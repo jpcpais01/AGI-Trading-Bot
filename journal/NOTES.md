@@ -1,6 +1,6 @@
 # Running market view (keep short, rewrite each session)
 
-Updated 2026-12-03 16:20 UTC (Thu, cash open; QUICK). Desk -2.76% vs QQQ proxy +0.36% (alpha -3.1). Long XYZ100 core.
+Updated 2026-12-03 16:45 UTC (Thu, cash open; QUICK). Desk -2.67% vs QQQ proxy +0.62% (alpha -3.3). Long XYZ100 core; MRVL limit 159.6.
 
 ## Account
 - LIVE. Start equity $99.80, QQQ proxy XYZ100 start 27,485.5 (init 04:18 UTC). Kill at $59.88.
@@ -18,11 +18,14 @@ Updated 2026-12-03 16:20 UTC (Thu, cash open; QUICK). Desk -2.76% vs QQQ proxy +
 - MRVL buying LITE all-stock at 4.5x (Nov 2); arb funds short MRVL into rallies. NVDA -40% from Oct peak, CA probe.
 
 ## Book
-- XYZ100 long 0.0017 @ 27,607 (core, 1.5% risk $1.40), stop 26,880 (below today's 26,955 low + pools), TP 27,980, horizon 3d.
-- Resting: MRVL buy 160.4 (0.15), stop 154.8, TP 168, 1% risk, expires 19:17 UTC. Cancel on a 15m close <159.5.
+- XYZ100 long 0.0017 @ 27,607 (core, ~1.3% risk), stop 26,880 (below today's 26,955 low + pools), TP 29,050 (~2R, treat as trail), horizon 3d.
+  Half off on a 1h close <27,378 (failed breakout); trail stop to ~27,350 after a 1h close >27,776.
+- Resting: MRVL buy 159.6 (0.18; re-priced under the 160.34 stop pool), stop 154.8, TP 168, 1% risk, expires 19:17 UTC.
+  Cancel on a 1h close <158. If filled: stop to 158 or trim before payrolls; trim ~166.
 - Regime: hike priced, AI-hardware squeeze (SOXL +13.6%) funded by selling megacap software (MSFT/AAPL RSI 24-27).
 
 ## Watching (next session ~17:40 UTC)
+- MSFT sweep long (464 limit, stop 459.4, TP 473.3) staged for Fri AFTER payrolls at 1.5%, only if MRVL is flat; no overnight resting limit.
 - MRVL: breakout fired 15:45 (163.74), wick 165.69 rejected on fading volume; LITE-arb sells rallies. Only the 160.4 retest.
 - Into payrolls Fri 13:30 UTC: total risk <=3%; if MRVL fills, stop to breakeven or trim before the print. Before 20:45
   session decide whether the core rides payrolls at 1.5% (it was sized to).

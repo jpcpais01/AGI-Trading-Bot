@@ -1,5 +1,20 @@
 # Decision log (newest at top)
 
+## 2026-12-03 16:43 UTC QUICK — Hold XYZ100 core; MRVL limit re-priced 160.4 -> 159.6 under the stop pool; MSFT staged for post-payrolls
+Think time: 2m 38s · agents: 6
+Regime: priced hike taken at the highs; narrow AI-hardware/cyber squeeze funded by selling megacap software; long beta small, no new beta before Fri payrolls (<=3% total).
+Book: XYZ100 long 0.0017 @ 27,607 HOLD, stop 26,880 (beyond 26,955x5 and the pools), TP 29,050 (~2R, treated as a trail target). Half off on a 1h close <27,378 (failed breakout); trail stop to ~27,350 after a 1h close >27,776.
+Orders: MRVL 160.4 REPRICE -> 159.6 (0.18, 1% risk $0.97, stop 154.8, TP 168, R:R 1.75, expires 19:17 UTC). 160.4 sat on top of the 160.34 pullback-low pool (Technician); 159.6 fills on the sweep into the 159.48 LVN. Cancel on a 1h close <158. If filled: stop to 158 (not BE) or trim before 13:30 UTC Fri; trim near 166 (LITE-arb supply).
+Taken: no new entries.
+Rejected:
+- MSFT sweep long limit 463.4-464, stop 459.4, TP 473.3, ~2-2.3R (Technician, Strategist C): Risk NOT ALLOWED / Short-seller KILL today: third long-tech leg into a binary print (3.3-4% total), and a limit resting overnight would most likely fill on a payrolls gap through a 0.9% stop. Stage for Fri after the print at 1.5%, only if MRVL is flat.
+- Keep MRVL at 160.4 (Analyst/Strategist): fills in front of the pool sweep; 159.6 has better R:R for the same thesis.
+- Cancel MRVL outright (Short-seller WEAKEN: adversely selected fill, ~20h to payrolls): small 1% size and the 19:17 expiry cap it; it is the only extra risk.
+- Cyber fade (CRWD/NET/PANW): unanimous pass, policy squeeze in 6-10bp books; only on a 1h lower high, day 2.
+- MRVL stop 151.2 (tool beyond-liquidity, behind the 152.26x3 pool): R:R ~1.0 and size under $10. Accepted the sweep risk at 154.8 (Execution flag).
+Floor: Strategist long beta small, hot print hits duration tech, MSFT RV after payrolls; Analyst semis mostly flow, MRVL 160-161 a buy (arb sells rallies not dips), NVDA lag is information; Technician XYZ100 accepted above 27,537 VAH, MRVL re-price 159.6, MSFT 465.2 sweep likely.
+Committee: Short-seller A SURVIVES (TP is really a trail), B WEAKEN (adverse fill), C KILL (gap fill into print), D rejection survives; Risk total ~2.1%, MRVL 1% re-priced, no MSFT, no more Nasdaq beta pre-print; Execution A 1.98R fine, MRVL 159.6/0.18, stop 154.8 sits ahead of the 152.26 pool (accepted), MSFT 464 limit if ever.
+
 ## 2026-12-03 16:17 UTC QUICK — Core long XYZ100 1.5% at market; MRVL retest limit 160.4 (1%); SKHX short killed
 Think time: 5m 08s · agents: 6
 Regime: hawkish Fed (Dec 9 hike priced) + narrow AI-hardware squeeze funded by selling megacap software; long beta lightly, <=3% risk into Fri payrolls.
