@@ -17,7 +17,7 @@ Taken:
   27,300 on a 1h close > 27,840. Horizon 3d. ODDS: stop 0.69 sd of 72h, noise touch 49%. Sponsor: Strategist (core),
   TAKE 6/6. Short-seller's best objection (hot payrolls, bond market on the other side) is answered by the size (0.66x,
   1.9% at the stop) and a stop past the obvious sweep.
-- IBM short LIMIT 277.0 (just under the 277.38 day high), 1% risk ($33), stop 284 (beyond the high, the 280 round and
+- IBM short LIMIT 277.0 (just under the 277.38 day high), FILLED 0.12 @ 277.0 at ~20:37 UTC, 1% risk ($33), stop 284 (beyond the high, the 280 round and
   +0.9 ATR; no volume above), TP 265 (through the 270.42 pool into the 264.4–266.5 node), R:R 1.71, horizon 2d, expires
   01:35 UTC. ODDS: noise 45%/48h, no-edge 37%, needs > 40%; our estimate ~50%: +4.5 sd on IBM's own CEO press release
   with 0 revisions and price above the 267 consensus target, afternoon push on ~10% of the morning's volume
