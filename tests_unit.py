@@ -1,3 +1,4 @@
+import json
 """Offline unit tests for resting limit entries. Every exchange call is mocked: nothing can reach Hyperliquid's
 /exchange endpoint. Run: python tests_unit.py"""
 import os
@@ -271,19 +272,26 @@ def test_session_clock_and_sketch():
     from desk import session as S
     d = Path(tempfile.mkdtemp())
     S.CLOCK, S.SKETCHES, S.SHARED = d / "clock.json", d / "sketches", d / "shared"
-    S.STYLE_LOG = S.SKETCHES / "styles.jsonl"
+    S.STYLE_LOG, S.DIRECTION = S.SKETCHES / "styles.jsonl", d / "direction.json"
     assert "MEDIUM:" in S.art_direction(seed=1)
     assert "unknown" in S.clock_stop()
     S.clock_start()
     first = S.clock_stop()
     assert first.startswith("Think time: 0m") and S.clock_stop() == first  # stop is idempotent
-    S._render_png = lambda svg, png: False  # no browser in unit tests
+    one = S.art_direction()
+    assert one == S.art_direction()  # same direction for the whole session, however often it is asked
+    S._render_png = lambda svg, out: Path(out).write_bytes(b"img") or True  # no browser in unit tests
     (d / "bad.svg").write_text("not svg")
     assert "failed" in S.file_sketch(str(d / "bad.svg"))  # never raises
     (d / "ok.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>')
-    out = S.file_sketch(str(d / "ok.svg"))
-    assert len(list(S.SKETCHES.glob("*.svg"))) == 1 and len(list(S.SHARED.glob("*.svg"))) == 1
-    assert S.STYLE_LOG.exists()  # the style is logged so the next sketch avoids it
+    out = S.file_sketch(str(d / "ok.svg"), title="T", caption="C", medium="M")
+    assert "Caption: T — C" in out
+    assert len(list(S.SKETCHES.glob("*.svg"))) == 1 and not list(S.SKETCHES.glob("*.jpg"))  # no images in git
+    assert len(list(S.SHARED.glob("*.jpg"))) == 1 and len(list(S.SHARED.glob("*.svg"))) == 1
+    row = json.loads(S.STYLE_LOG.read_text().splitlines()[-1])
+    assert row["medium"] == "M" and row["caption"] == "C"  # logs what was actually painted
+    assert (S.SHARED / "styles.jsonl").exists()  # shared log: the next session sees it at once
+    assert S.art_direction() != one  # filing clears the session's direction
 
 
 def test_low_rr_gate_and_tp_only_move():

@@ -23,8 +23,9 @@ below are the exception: change them only if João asks.
 - Never print, echo or commit `HL_AGENT_KEY`. Never `env`/`printenv`.
 
 ## Each session (scheduled hourly in US hours, every ~6h outside, or fired by the event watcher)
-Sessions run on Opus 5.5 at max effort (João, 2026-12-03): the scheduled tasks pin the model and
-`.claude/settings.json` sets `CLAUDE_CODE_EFFORT_LEVEL=max`. The sessions run on João's Claude Max plan, so depth is
+Sessions run on Opus 5.5 at max effort (João, 2026-12-03): the scheduled tasks pin the model, and
+`CLAUDE_CODE_EFFORT_LEVEL=max` is set in the cloud environment and in `.claude/settings.json` (Opus 5.5 starts every
+new session at medium unless that variable says otherwise). The sessions run on João's Claude Max plan, so depth is
 cheap; time is the constraint: an hourly session must be done well before the next one starts.
 Two depths, same firm (prompts/council.md). **QUICK** = hourly US-hours sessions and watcher events: 6 members,
 the council's floor closes at ~25 min. **DEEP** = the ~6h sessions and the first session of each US day: 8–9
@@ -94,9 +95,10 @@ members, floor closes at ~35 min. `desk clock lap` says where you are; at 40 min
    so a partial fill is unlikely (our orders are small) and cancel a partly filled order rather than let it hang.
    Manage: `desk stop NVDA --stop 151 --why "trail to breakeven"`; exit: `desk close NVDA --reason "..."`
    (close also cancels any resting order on that coin). The kill switch cancels all resting entries.
-8. Sketch: when the artist returns, `python -m desk sketch .desk_sketch.svg` (files it under journal/sketches/,
-   renders a PNG, copies both to the project files). If it failed or is still running after 15 min, skip it: the
-   decision never waits for the drawing.
+8. Sketch: when the artist returns, `python -m desk sketch .desk_sketch.svg --title "..." --caption "..." --medium "..."`
+   with its three reply lines (files the SVG under journal/sketches/, renders a JPEG into the project files; images
+   never go into git). If it failed or is still running after 15 min, skip it: the decision never waits for the
+   drawing.
    `python -m desk mark` (equity vs QQQ proxy), update `journal/NOTES.md` (market view; append the Reviewer's
    lessons under `## Lessons`, keep that list to the ~10 that still matter), then commit + push to
    `claude/desk-journal` (message: `session <UTC time>: <one-line summary>`). If the push is rejected, another session
@@ -118,7 +120,7 @@ members, floor closes at ~35 min. `desk clock lap` says where you are; at 40 min
    | Equity | $<x> (<±%>) · QQQ proxy <±%> · alpha <±pts> |
    | Watching | <the next level or event that would change the book> |
    | Firm | <QUICK|DEEP> · <n> agents · think time <from desk clock stop> |
-   | Sketch | <PNG path in /mnt/project-files/desk-sketches/ and its GitHub link, or "none (reason)"> |
+   | Sketch | <"TITLE": CAPTION> · <image path in /mnt/project-files/desk-sketches/> · <GitHub SVG link>, or "none (reason)" |
 
    > <one sentence: the sharpest thing said in the room today, and who said it>
    ```

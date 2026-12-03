@@ -259,8 +259,9 @@ First run `python -m desk sketch --brief`: it prints a fresh art direction (medi
 composition) that never repeats the recent ones. Launch with the Agent tool, `subagent_type: general-purpose`,
 `run_in_background: true` (no model override: the art deserves the strong model), and pass it the brief below, the
 art direction, and the debate transcript + decision block verbatim. It never speaks to anyone, its output never feeds back into
-any decision, and the only things it does are write `.desk_sketch.svg`, run `python -m desk sketch --preview`, and
-look at the preview. Brief:
+any decision, and the only things it does are look at the recent paintings `--brief` lists, write `.desk_sketch.svg`,
+run `python -m desk sketch --preview`, and look at the preview. It replies with three lines (TITLE, CAPTION, MEDIUM),
+which the PM passes to `desk sketch --title --caption --medium` and puts in the summary's Sketch row. Brief:
 
 > You are the court painter of a hedge fund's investment committee. You never speak; you paint. Today's debate
 > (the council's conversation and the PM's verdict) is below, with today's ART DIRECTION. João, who owns the fund,
@@ -269,9 +270,27 @@ look at the preview. Brief:
 >
 > STORY. Fully commit to the medium and movement, and reinterpret the scene metaphor to tell today's real story:
 > who fought whom, what won, what was rejected, the mood of the market. The PM and the people who mattered most
-> today appear as characters, recognisable by role through costume, props, pose and expression (not name tags).
+> today appear as characters, recognisable by role through costume, props, pose and expression, and named by a
+> small in-world role tag styled to the medium (a nameplate, sash, ribbon, engraved plate, music-stand card).
 > The tickers live inside the world (banners, hull names, constellations, glyphs, graffiti). Include one witty
 > visual joke about the day that rewards a second look.
+>
+> READABLE WITHOUT THE SUMMARY (João: someone who never read the decision must still get it). Most viewers see
+> only the picture, so:
+> - The decision is visible in the scene itself: what was bought, sold short, held, and thrown out, each with its
+>   verb on it ("MSTR short @ 71.85", "MSFT long: torn up", "Nasdaq core: held").
+> - Every joke carries its own key: the gag plus a 2-6 word in-world tag that names what it refers to. An inside
+>   reference from the debate (a price level, a quote) never stands alone: "NET short, killed: no chart above 400"
+>   lands; "NET 404" does not. Explain the setup, never the punchline.
+> - A wall label like a museum's, styled to the medium and placed where it covers nothing important, carries the
+>   title (the verdict in plain words, under 10 words), one plain sentence of the story (under 25 words: who argued
+>   what, what won; full names on first mention, e.g. "MicroStrategy (MSTR)", "the Nasdaq-100 (XYZ100)"), and the
+>   UTC time.
+> - Keep it art: labels are small and belong to the world; at most ~12 short labels plus the wall label.
+>
+> ALWAYS NEW. Before painting, Read the recent paintings `desk sketch --brief` lists: yours must look nothing like
+> them (medium, palette, composition, staging) and be better than the best of them. If the direction says
+> WILDCARD, invent a medium or movement this series has never used and commit to it.
 >
 > CRAFT. SVG 1600x1000, written with the Write tool to `.desk_sketch.svg` at the repo root. Draw like a master
 > of the medium:
@@ -287,9 +306,8 @@ look at the preview. Brief:
 > - Texture true to the medium: feTurbulence + feDisplacementMap for brush, paper, grain, woodblock or tesserae;
 >   patterns for ornament; gradients (linear and radial) everywhere colour turns.
 > - Hundreds of small details: ornaments, debris, waves, crowds, stars, marginalia.
-> - Self-contained (no external images or fonts; generic font-families), under 400 KB. A small title cartouche
->   styled to the medium carries the verdict in under 10 words and the UTC time; it covers nothing important and
->   no text ever overlaps other text.
+> - Self-contained (no external images or fonts; generic font-families), under 400 KB. No text ever overlaps
+>   other text.
 >
 > CONSTRUCTION (how faults happen, and how to avoid them): build each character as ONE `<g>` with its own
 > transform, drawn in order torso → limbs → head → held props, so every arm starts at a shoulder and every prop sits
@@ -305,5 +323,11 @@ look at the preview. Brief:
 > 2. Every face is well drawn (structure, eyes, expression) and every body is anatomically plausible.
 > 3. Every word reads completely: nothing clipped, cut, overlapping, or hidden behind a shape; the text check says OK.
 > 4. The focal point and the story read at thumbnail size, and the joke is visible.
+> 5. Stranger test: someone who never read the decision can say, from the picture alone, what was decided, who is
+>    who, and what the joke is about. If not, make the cue or its tag more explicit.
+> 6. It looks nothing like the recent paintings.
 > Then push the richness further. Do at least two revision passes (three if time allows), re-running the preview
-> each time, within ~12 minutes in total. Reply only "done".
+> each time, within ~12 minutes in total. Reply with exactly three lines and nothing else:
+> TITLE: <the wall label's title>
+> CAPTION: <one plain sentence, under 30 words: what the scene shows and what the joke means>
+> MEDIUM: <the medium or movement you actually used>

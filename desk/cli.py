@@ -751,7 +751,12 @@ def cmd_clock(a):
 
 def cmd_sketch(a):
     from . import session
-    print(session.art_direction() if a.brief else session.preview(a.svg) if a.preview else session.file_sketch(a.svg))
+    if a.brief:
+        print(session.art_direction())
+    elif a.preview:
+        print(session.preview(a.svg))
+    else:
+        print(session.file_sketch(a.svg, title=a.title, caption=a.caption, medium=a.medium))
 
 
 def main(argv=None):
@@ -863,10 +868,13 @@ def main(argv=None):
     p.add_argument("action", choices=["start", "lap", "stop"])
     p.add_argument("--depth", default="QUICK", choices=["QUICK", "DEEP", "quick", "deep"], help="for lap")
     p.set_defaults(f=cmd_clock)
-    p = sp.add_parser("sketch", help="file the sketch artist's SVG (journal/sketches + PNG + project files)")
+    p = sp.add_parser("sketch", help="file the artist's SVG (SVG to journal/sketches, JPEG to the project files), or --brief / --preview")
     p.add_argument("svg", nargs="?", default=".desk_sketch.svg")
     p.add_argument("--brief", action="store_true", help="print a fresh art direction for the artist (never repeats recent ones)")
     p.add_argument("--preview", action="store_true", help="render the SVG to a PNG the painter can look at, without filing it")
+    p.add_argument("--title", help="the painting's title (from the artist's reply)")
+    p.add_argument("--caption", help="one plain sentence: the scene and the joke (from the artist's reply)")
+    p.add_argument("--medium", help="the medium actually used (from the artist's reply; required for a WILDCARD)")
     p.set_defaults(f=cmd_sketch)
     a = ap.parse_args(argv)
     a.f(a)
