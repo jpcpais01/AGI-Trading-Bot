@@ -169,6 +169,17 @@ def stop_beyond(side: str, entry: float, a: float, lowpools: list, highpools: li
                 why.append(f"second pool {p['edge']:.6g} within {SWEEP_ATR} ATR behind: same sweep")
                 changed = True
     stop = edge - sgn * (BUFFER_ATR * a + 2 * spread_px)
+    # a stop must never sit just in front of a further pool: a sweep of that pool takes the stop with it
+    # (Dec 3: the chain stopped at XYZ100's 27,035 and printed 26,978, 23 pts above the 26,955x5 equal lows)
+    # (walks a staircase of pools to its end: each step moves to a strictly farther pool, so it terminates)
+    for _ in range(len(pls)):
+        trap = [p for p in pls if 0 <= sgn * (stop - p["edge"]) <= SWEEP_ATR * a]
+        if not trap:
+            break
+        p = min(trap, key=lambda q: sgn * q["edge"])  # the farthest pool inside the window
+        why.append(f"pool {p['edge']:.6g} sat {abs(stop - p['edge']) / a:.2f} ATR behind the stop: moved past it")
+        edge = p["edge"]
+        stop = edge - sgn * (BUFFER_ATR * a + 2 * spread_px)
     why.append(f"+{BUFFER_ATR} ATR + 2x spread buffer")
     obvious = near["edge"] - sgn * 0.05 * a
     return {"obvious": obvious, "zone_edge": edge, "stop": stop, "why": why}
