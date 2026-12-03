@@ -1,5 +1,18 @@
 # Decision log (newest at top)
 
+## 2026-12-03 19:47 UTC QUICK — hold core; MSTR short re-priced to 71.85/77.0; NET and MSFT shorts killed
+Think time: 6m 37s · agents: 6
+Regime: the day's story is a post-quantum encryption scare (NSA-led statement + Cloudflare CEO "do not ignore this"): flow, not information (no broken key, agencies say no immediate threat). Cyber/IBM +8-17%, BTC -12% to ~51.5k, crypto-beta -10-17%; not contagious (NDX +0.7%, VIX 18.7 contango). Index risk is the 10y at 5.07% into a possibly hot payrolls (claims 181K, ISM services 55.8). Strategist: +0.4-0.6x net beta into the print.
+Book: XYZ100 core #7 HOLD, stop 26,880 (beyond 26,955x5 and the 26,965-27,038 shelf, ~1.35 sd of a payrolls day), TP 29,050 — unanimous. Not moved to the tool's 26,979 (sits above the 26,955x5 pool, Execution); not widened to 26,540 (2.8% risk, book 5.8% over the pre-print 5% cap, Risk + Strategist).
+Orders: MSTR #8 @72.5 CANCEL -> REPRICE as #9: five lower highs (75.43 > 74.25 > 73.36 > 72.79 > 71.87) made 72.5 a no-fill (Technician), and 76.4 sat on the 76.40-76.50 breakdown shelf (Execution).
+Taken: MSTR short limit #9 0.181 @ 71.85 (+2.45% vs mid, a tick under the 71.87 lower high, inside the 69.5-73.5 node), stop 77.0 (beyond the 73.82/75.43 short-stop pools and the 76.40-76.50 shelf), TP 65.2 (ahead of the 65 bids), 1.29R, 1% risk ($13 notional), horizon 1d, expires 22:47 UTC (enforced at the next status run). ODDS: noise touch 23%/24h, breakeven 45%; our estimate ~45-48% (fill only on a bounce in a liquidating, lower-high tape; payrolls hurts MSTR either way). Thin edge, sized at 1% as the core's beta hedge (corr -0.70). Sponsor Strategist; terms from Execution, Technician, Short-seller. Short-seller's best objection (a walk-back bounce takes BTC to 55k and MSTR through 77) is answered by the 24/7 perp: the stop fills near 77, ~$1.1 loss; he lifted his BLOCK.
+Rejected: NET short 388-390 (Short-seller, backed by Analyst/Risk/Execution at 1-1.5%) — Technician: no history above 388.88, 400 is a magnet in price discovery; `desk levels` confirmed honest stop 409.8, R:R 1.38, breakeven 44% vs the sponsor's 38%. Sponsor conceded. Re-look after payrolls only if NET fails at 388.88 and the stop can sit beyond that failure high.
+Rejected: MSFT short 470.6-474.5 (Analyst) — no dated catalyst, 23x with a +35% target, basing at 465.2 (4 tests, rising lows, Technician), entry under the 475.5x4/476.7x4 short-stop pools; Risk: corr .64 = the core sold back to us. Sponsor conceded.
+Rejected: NET long (none) — honest stop under the 332.94 wick, 13-15% away (Risk BLOCK).
+Book after: 2.8% at stops if MSTR fills (index 1.8%, crypto-beta 1.0%), net beta +0.40x (+0.71x until it fills). Under 5% on purpose: tier-1 payrolls at 13:30 UTC on the thin pre-open book, and both new shorts failed their numbers; the ~2% returns after the print (core add if XYZ100 holds 27,378; NET fade per above).
+Council: 3 turns + closing, ended by consensus; transcript journal/debates/20261203-1946.md
+Turning points: Technician -> Short-seller on NET: "above 388.88 there is no history; 400 is a magnet and 404 is a third of a bar past it" — the PM's `desk levels` run (BE 44% > 38%) settled it, sponsor conceded. Risk -> Analyst on MSFT: "two-thirds of it is our own core sold back to us"; Analyst conceded on catalyst. Short-seller lifted his MSTR BLOCK on dollars, not direction: the 24/7 perp caps a walk-back squeeze at ~$1.1.
+
 ## 2026-12-03 18:58 UTC QUICK — core re-sized to 2%, MSTR short resting on a bounce; MRVL, NET, IBM rejected
 Think time: 5m 31s · agents: 6
 Regime: risk-on but rotational (cyber/memory/IBM bid, megacaps lag, crypto-beta liquidating) the day before payrolls; Strategist wants ~+0.6x net beta into the print.
