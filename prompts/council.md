@@ -31,7 +31,8 @@ model override: they think on the session's model, `name` = the role, e.g. `shor
 "How the council talks" (below) + the material block. During the conversation reach each member with SendMessage
 (by name), so each keeps its own memory of the meeting. If SendMessage is not available, re-launch the member each
 turn with its persona, its own earlier statements and the full transcript: the transcript is the meeting's memory.
-All members may run read-only desk commands (`python -m desk quote|candles|markets|scout|levels|book`), run small
+All members may run read-only desk commands (`python -m desk quote|candles|markets|scout|levels|book|brief --coin X`;
+`brief --coin X` = one name on every horizon + its analysts + its news, ~10 s), run small
 Python on candle data, and use web search. They must NEVER run `desk open|limit|cancel|orders|close|stop|kill|
 unlock|init|status|mark|sketch`, never print env vars, and never touch git or the journal. The exchange API is
 rate-limited per IP and the whole firm shares it: fetch what you need, not every market.
@@ -43,8 +44,13 @@ Equity $<x> (<±% from start>), benchmark XYZ100 <±%>. Caps: <=5 positions, <=5
 BOOK: <`desk book` output: slots, risk at stops vs budget, bets by cluster, net beta, co-movement> + per position
       <from scout BOOK: entry, now, R, stop, TP, thesis, invalidation, horizon, carry> or FLAT
 RESTING ORDERS: <from desk orders>
+MARKET BRIEF: <`desk brief --save` (journal/brief_latest.txt), pasted whole: REGIME (indices, VIX and its term
+      structure, rates, dollar, cross-asset, breadth, sector rotation), FEAR/GREED with its parts, POSITIONING (perp
+      funding, open interest and its change, premium to the underlying), CALENDAR (US macro + our earnings, 7 days),
+      COMPANIES in focus (forward P/E, consensus, target, EPS revisions), NEWS (breaking, per sector, focus names),
+      HISTORY (every name: 4h / 1d / 5d / 1m / 3m / 1y, 52w range, 50/200-day trend)>
 SCOUT: <top long/short, BREADTH (best long+short per cluster), LOW-CORRELATION movers, shocks, funding outliers>
-CATALYSTS: <the sweep: macro calendar, earnings this week, headlines behind each shock>
+CATALYSTS: <the PM's own searches on top of the brief: the story behind each shock and anything the brief flags>
 DESK MEMORY: <NOTES.md market view + Lessons>
 ```
 

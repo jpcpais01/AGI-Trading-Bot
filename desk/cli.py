@@ -663,6 +663,17 @@ def cmd_mark(a):
           f"(maxDD {bmdd:.1f}%)  -> alpha {float(last['ret_pct']) - float(last['bench_ret_pct']):+.2f} pts")
 
 
+def cmd_brief(a):
+    from . import brief
+    if a.coin:
+        print(brief.single(a.coin))
+        return
+    txt = brief.build([x for x in (a.focus or "").split(",") if x])
+    print(txt)
+    if a.save:
+        (K.JOURNAL / "brief_latest.txt").write_text(txt + "\n")
+
+
 def cmd_scout(a):
     from . import scout
     res = scout.scan()
@@ -755,6 +766,11 @@ def main(argv=None):
     p.add_argument("--top", type=int, default=6)
     p.add_argument("--save", action="store_true", help="also write journal/scout_latest.txt")
     p.set_defaults(f=cmd_scout)
+    p = sp.add_parser("brief", help="market brief: regime, fear/greed, positioning, history, calendar, companies, news")
+    p.add_argument("--coin", help="deep dive on one name instead of the whole brief")
+    p.add_argument("--focus", help="extra names for the company/news sections, comma-separated")
+    p.add_argument("--save", action="store_true", help="also write journal/brief_latest.txt")
+    p.set_defaults(f=cmd_brief)
     sp.add_parser("book", help="the book as one portfolio: risk budget used, bets, beta, correlation") \
         .set_defaults(f=cmd_book)
     p = sp.add_parser("levels", help="liquidity map: volume nodes, stop pools, stop BEYOND the liquidity + sizing")

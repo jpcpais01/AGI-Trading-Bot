@@ -567,6 +567,23 @@ def test_liquidity_sanity_and_sectors():
         W.pop("l2", None)
 
 
+def test_brief_arithmetic():
+    from desk import brief as Br
+    bars = [{"t": 1767225600 + i * 86400, "c": 100 + i, "h": 101 + i, "l": 99 + i, "v": 10} for i in range(260)]
+    s = Br.stats(bars)
+    assert abs(s["d1"] - (359 / 358 - 1) * 100) < 1e-9 and s["hi52"] == 360 and s["lo52"] == 99
+    assert s["ma50"] > 0 and s["ma200"] > 0 and 0.99 < s["rng"] <= 1
+    assert Br.pct_rank([1, 2, 3, 4], 3) == 75
+    # a calm, rising tape reads as greed; a crash with VIX in backwardation reads as fear
+    geo = [dict(b, c=100 * 1.003 ** i * (1 + 0.01 * (i % 3))) for i, b in enumerate(bars)]
+    up = {"^GSPC": Br.stats(geo), "^VIX": {"closes": [30 - i * 0.05 for i in range(260)]},
+          "^VIX3M": {"closes": [31 - i * 0.03 for i in range(260)]}}
+    down = {"^GSPC": Br.stats([dict(b, c=400 - b["c"]) for b in bars]),
+            "^VIX": {"closes": [15 + i * 0.1 for i in range(260)]}, "^VIX3M": {"closes": [20 + i * 0.05 for i in range(260)]}}
+    score = lambda d: float(Br.fear_greed(d, [])[0].split()[1].split("/")[0])  # noqa: E731
+    assert score(up) > 70 > 30 > score(down), (score(up), score(down))
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
