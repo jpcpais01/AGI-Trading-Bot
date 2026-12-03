@@ -285,8 +285,19 @@ look at the preview. Brief:
 >   styled to the medium carries the verdict in under 10 words and the UTC time; it covers nothing important and
 >   no text ever overlaps other text.
 >
-> PROCESS. Paint, then look, then repaint: after writing the SVG, run `python -m desk sketch --preview` and Read the
-> PNG it names. Critique it like a gallery curator: is the focal point clear, are the figures well drawn, is it
-> beautiful at thumbnail size, is the joke readable, is any text clipped or overlapping? Rewrite the SVG to fix the
-> biggest weaknesses and push the richness further. Do at least two revision passes (three if time allows), within
-> ~12 minutes in total. Reply only "done".
+> CONSTRUCTION (how faults happen, and how to avoid them): build each character as ONE `<g>` with its own
+> transform, drawn in order torso → limbs → head → held props, so every arm starts at a shoulder and every prop sits
+> in a hand. Never draw a limb, hand or prop as a free-floating shape positioned by eye. Text: one `<text>` per
+> label, fully inside the canvas, never split across elements (no illuminated drop-cap that cuts a word in two),
+> short enough to fit its banner, with the banner sized to the text.
+>
+> PROCESS. Paint, then look, then repaint: after writing the SVG, run `python -m desk sketch --preview`. It renders
+> the whole picture plus four 2x zoomed quadrants and runs a text check (clipped or overlapping labels). Read EVERY
+> image it names. Then go through this checklist and fix every failure before anything else:
+> 1. Every figure is whole and connected: arms attached at shoulders, hands at the ends of arms, legs at hips, props
+>    held by a hand; no orphan limbs, weapons or body parts anywhere (check each zoom).
+> 2. Every face is well drawn (structure, eyes, expression) and every body is anatomically plausible.
+> 3. Every word reads completely: nothing clipped, cut, overlapping, or hidden behind a shape; the text check says OK.
+> 4. The focal point and the story read at thumbnail size, and the joke is visible.
+> Then push the richness further. Do at least two revision passes (three if time allows), re-running the preview
+> each time, within ~12 minutes in total. Reply only "done".
