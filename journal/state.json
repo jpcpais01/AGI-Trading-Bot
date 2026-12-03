@@ -1,1 +1,9 @@
-{"paper_equity": 100.0}
+{
+  "paper_equity": 100.0,
+  "start_equity": 99.8,
+  "start_time": "2026-12-03T04:18:45Z",
+  "bench": "xyz:XYZ100",
+  "bench_start_px": 27485.5,
+  "account": "0x016bcdd4654dea82962173f0fc308c2db10c7107",
+  "paper": false
+}
