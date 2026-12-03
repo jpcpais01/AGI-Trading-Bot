@@ -111,7 +111,7 @@ def candles(c: str, interval: str = "1h", n: int = 200):
 
 # ---------------------------------------------------------------- account (reads ONLY HL_ACCOUNT_ADDRESS)
 def address() -> str | None:
-    a = os.environ.get("HL_ACCOUNT_ADDRESS", "").strip()
+    a = os.environ.get("HL_ACCOUNT_ADDRESS", "").strip().strip("<>").strip()
     return a or None
 
 
@@ -272,7 +272,7 @@ def exchange():
         raise RiskError("Not live: needs DESK_LIVE=1, HL_AGENT_KEY and HL_ACCOUNT_ADDRESS.")
     from eth_account import Account as EthAccount
     from hyperliquid.exchange import Exchange
-    wallet = EthAccount.from_key(os.environ["HL_AGENT_KEY"])
+    wallet = EthAccount.from_key(os.environ["HL_AGENT_KEY"].strip().strip("<>").strip())
     return Exchange(wallet, API, account_address=address(), perp_dexs=["", DEX])
 
 
