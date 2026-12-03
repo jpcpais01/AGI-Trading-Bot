@@ -1,5 +1,26 @@
 # Decision log (newest at top)
 
+## 2026-12-03 15:45 UTC QUICK — FLAT; MRVL trigger fired but R:R fails at 160.9, re-arm on pullback; XYZ100 dip still unfilled
+Scout: 39 scanned. Top long CRWD, PANW, NET, IBM, EWY, SKHX. Top short MSFT, MSTR, COIN, AAPL. Shocks CRWD +4.9sd,
+IBM +4.6sd, PANW +4.2sd, NET +3.6sd, MSTR -2.5sd, COIN -2.2sd. Funding SKHX +4.0, SMSN +3.0 bp/h (longs pay).
+Catalysts: ISM services 55.8 vs 54.5 est (new orders 61.9, employment 48.9, prices 68.5 eased). Crypto down on
+post-quantum encryption fears; cyber +13-20%. XYZ100 perp wicked 27,466 -> 27,776 -> 27,450 in the 15:30 bar (thin book).
+Book: flat.
+Taken: nothing.
+Rejected:
+- A MRVL long @160.9: the post-ISM 15m hold >160 did fire (closes 161.5/163.1), but at 160.9 with the 155.4 stop TP 165 is
+  0.75R and 168 is 1.3R, below the R:R 2 rule. Bull's 158.3 stop is ~1 ATR15m, i.e. noise (Risk). Contrarian: double
+  top 163.5/163.3 on falling volume, arb supply at 161-162. Re-arm: long 159.3-159.8 only if a 15m bar holds >159.6,
+  stop 155.4, TP 165 half / 168 rest, 2.5%; or a 15m close >163.6 (breakout), stop 159.4, TP 168, 2%.
+- B XYZ100 dip long 27,250-27,280, stop 27,050, TP 27,750: zone not hit (27,480). Keep armed (1.5% if MRVL is on, else
+  2%); drop it if not filled by Fri 13:00 UTC (payrolls).
+- C MSFT short 474-476: price 467.5, RSI 23; dead for today (Contrarian kill, a bounce would be mean reversion).
+- D Cyber fade: day 1 of a news move, wide spreads; day-2 lower high only.
+- E Flat into the next hour: taken.
+Council: Bull A MRVL only with tight 158.3 stop (B grade otherwise), B limit; Contrarian MRVL WEAKEN near kill (chase),
+B SURVIVES resting, C/D KILL; Risk A only at the pullback 2.5%, A+B one bet <=4%, max 5% total, <=1.5x notional.
+Desk gap: `desk open` is market-only, so "resting limits" can only be taken by a later session. Worth adding limit entries.
+
 ## 2026-12-03 14:45 UTC DEEP (first US session) — FLAT into ISM 15:00 UTC; MRVL pullback long and XYZ100 dip long armed for 15:40
 Scout: 39 scanned. Top long CRWD, PANW, NET (cyber squeeze, now verified: NSA + big-tech call to speed post-quantum
 crypto adoption), IBM, EWY, SKHX. Top short MSFT, COIN, MSTR, AAPL. Shocks CRWD +4.7sd (RSI 91), PANW +3.8sd, IBM
