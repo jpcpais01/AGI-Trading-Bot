@@ -1,8 +1,8 @@
 """Session bookkeeping: wall-clock think time and the courtroom sketch.
 
 `desk clock start` at the very start of a session, `desk clock stop` right after the decision is written.
-`desk sketch FILE.svg` files the sketch artist's drawing: validates it, renders a PNG when a headless
-browser is available, and copies both to the shared project folder when one is mounted.
+`desk sketch FILE.svg` files the sketch artist's drawing: the SVG goes into journal/sketches/ (git), the
+rendered JPEG only to the shared project folder (images never go into git: ~1.6 MB each, ~10 a day).
 Nothing here touches the exchange.
 """
 from __future__ import annotations
@@ -84,6 +84,28 @@ MEDIA = [
     "Greek black-figure amphora frieze", "Moebius-style ligne-claire sci-fi landscape",
     "Turner-like stormy romantic seascape", "Mexican muralism (Rivera-like), monumental workers and machines",
     "papercut layered shadow-box diorama", "Klimt golden mosaic portrait", "Studio-Ghibli-like watercolour vista",
+    # media that carry their own captions (they make the story explicit by nature)
+    "Bayeux-tapestry-like embroidered panorama with stitched Latin captions",
+    "Hogarth-like satirical engraving with numbered characters and a printed key",
+    "Victorian Punch-magazine political cartoon with labelled figures and a caption line",
+    "Daumier-like lithograph caricature of the stock exchange",
+    "Mexican Lotería card set: three titled cards, one per act of the day",
+    "tarot card triptych, each card titled and numbered",
+    "Leonardo-like notebook page: sepia studies with handwritten annotations",
+    "vintage patent drawing with numbered callouts and a parts list",
+    "naturalist's field plate: the council as specimens with Latin labels",
+    "detective's corkboard: photos, red string, pinned notes",
+    # more movements and crafts
+    "Dutch Golden Age group portrait (Night-Watch-like torchlight)", "Italian Futurist motion painting (speed lines)",
+    "Cubist fractured portrait (Picasso-like)", "German Expressionist woodcut, jagged and stark",
+    "Fauvist wild-colour landscape", "Norman-Rockwell-like magazine cover", "WPA national-park travel poster",
+    "Polish film-poster school, surreal and painterly", "Saul-Bass-like flat cut-paper film poster",
+    "1930s rubber-hose cartoon (bendy limbs, pie-cut eyes)", "isometric pixel-art diorama",
+    "claymation film still (plasticine texture, thumbprints)", "Wes-Anderson-like symmetrical pastel diorama",
+    "risograph zine print with misregistered colour layers", "Edward-Gorey-like pen-and-ink cross-hatching",
+    "Palekh lacquer miniature (gold on black)", "Ottoman miniature with flat perspective and gold sky",
+    "kintsugi ink painting: sumi-e brushwork with gold-repaired cracks", "Blue-Note-like jazz record cover",
+    "Portuguese azulejo tile panel in cobalt blue and white",
 ]
 SCENES = [
     "a battle at sea: the PM's flagship against a storm whose waves are price candles",
@@ -104,58 +126,130 @@ SCENES = [
     "a deep-sea dive past monsters of volatility to a treasure chest",
     "a medieval siege of a castle whose walls are resistance levels",
     "a celestial observatory reading the macro calendar in the stars",
+    "a courtroom trial: each idea in the dock, the Short-seller prosecuting, the PM on the bench",
+    "a cooking contest: the PM as head chef tasting each analyst's dish, some thrown out",
+    "a football match: the PM as coach at the touchline, tactics board full of tickers",
+    "a Formula 1 pit stop: Execution changing tyres against the clock",
+    "a Lisbon tram climbing a steep price hill, the council hanging on",
+    "a pirate ship's mutiny over which treasure map to follow",
+    "mission control at a rocket launch, countdown to the next macro print",
+    "a royal banquet where rejected ideas are carried out on silver platters",
+    "a samurai duel at dawn between the idea's sponsor and the Short-seller",
+    "a saloon poker table: who is bluffing, who folds, the PM all-in or not",
+    "a museum night heist through laser beams of stop orders",
+    "a boxing match: the idea in one corner, the Short-seller in the other, Risk as referee",
+    "an archaeological dig unearthing the day's chart like a fossil",
+    "a weather station: the council forecasting the storm on the horizon",
 ]
 PALETTES = ["midnight blue and molten gold", "blood orange and teal", "jade, ivory and cinnabar red",
             "neon magenta and electric cyan on black", "sepia and verdigris", "ultramarine and saffron",
             "storm grey with a single crimson accent", "pastel dawn pinks and lilacs", "emerald and copper",
-            "black, white and one acid yellow", "earth ochres and lapis", "deep violet and silver"]
+            "black, white and one acid yellow", "earth ochres and lapis", "deep violet and silver",
+            "cobalt and bone white", "rust, mustard and olive", "candy pastels with a black outline",
+            "charcoal and gold leaf", "sea-glass greens and coral", "infrared reds and night blues"]
 COMPOSITIONS = ["dramatic low-angle hero shot", "vast panorama with tiny figures", "tight close-up triptych",
                 "symmetrical altarpiece", "diagonal action composition", "bird's-eye view", "circular mandala",
-                "silhouettes against a giant light source"]
+                "silhouettes against a giant light source", "frieze: a single procession left to right",
+                "split screen: before and after", "worm's-eye view up a staircase", "keyhole / vignette frame",
+                "comic strip of three panels", "deep corridor with one-point perspective"]
+LIGHTS = ["golden hour", "moonlight", "lightning storm", "candlelight", "neon rain", "noon glare",
+          "aurora", "fog at dawn", "firelight", "eclipse", "spotlight in darkness", "underwater shafts of light"]
+WILDCARD = ("WILDCARD: invent a medium or art movement this series has never used (none of the recent ones "
+            "below) and commit to it fully; report its name with --medium")
+WILDCARD_ODDS = 0.2
 STYLE_LOG = SKETCHES / "styles.jsonl"
+DIRECTION = Path(tempfile.gettempdir()) / "desk_art_direction.json"
+
+
+def _style_history() -> list[dict]:
+    """Every painting so far, from the journal (git) and the shared folder (instant across sessions)."""
+    rows, seen = [], set()
+    for log in (STYLE_LOG, SHARED / "styles.jsonl"):
+        try:
+            for x in log.read_text().splitlines():
+                r = json.loads(x)
+                if r.get("file") not in seen:
+                    seen.add(r.get("file"))
+                    rows.append(r)
+        except (OSError, ValueError):
+            continue
+    return sorted(rows, key=lambda r: r.get("file", ""))
+
+
+def _recent_images(n: int = 3) -> list[Path]:
+    try:
+        imgs = [p for p in SHARED.iterdir() if p.suffix in (".jpg", ".png") and p.name[:8].isdigit()]
+    except OSError:
+        return []
+    return sorted(imgs, key=lambda p: p.name, reverse=True)[:n]
 
 
 def art_direction(seed: int | None = None) -> str:
-    """A fresh art direction, avoiding media and scenes used in the last 12 sketches."""
-    rng = random.Random(seed if seed is not None else time.time_ns())
-    recent = []
+    """A fresh art direction that avoids the recent ones. Idempotent within a session (same pick until filed)."""
     try:
-        recent = [json.loads(x) for x in STYLE_LOG.read_text().splitlines()[-12:]]
+        clock = json.loads(CLOCK.read_text()).get("start")
     except (OSError, ValueError):
-        pass
-    used_m, used_s = {r.get("medium") for r in recent}, {r.get("scene") for r in recent}
-    pick = {
-        "medium": rng.choice([m for m in MEDIA if m not in used_m] or MEDIA),
-        "scene": rng.choice([x for x in SCENES if x not in used_s] or SCENES),
-        "palette": rng.choice(PALETTES),
-        "composition": rng.choice(COMPOSITIONS),
-    }
-    (Path(tempfile.gettempdir()) / "desk_art_direction.json").write_text(json.dumps(pick))
-    return "\n".join(f"{k.upper()}: {v}" for k, v in pick.items()) + \
-        "\n(Treat the scene as a starting metaphor; reinterpret it freely to fit today's actual story.)"
+        clock = None
+    pick = None
+    if seed is None and clock is not None:
+        try:
+            old = json.loads(DIRECTION.read_text())
+            if old.get("clock") == clock:
+                pick = old
+        except (OSError, ValueError):
+            pass
+    if pick is None:
+        rng = random.Random(seed if seed is not None else time.time_ns())
+        hist = _style_history()
+
+        def fresh(pool, key, n):
+            used = {r.get(key) for r in hist[-n:]}
+            return rng.choice([x for x in pool if x not in used] or pool)
+        pick = {
+            "medium": WILDCARD if rng.random() < WILDCARD_ODDS else fresh(MEDIA, "medium", 20),
+            "scene": fresh(SCENES, "scene", 15),
+            "palette": fresh(PALETTES, "palette", 5),
+            "composition": fresh(COMPOSITIONS, "composition", 4),
+            "light": fresh(LIGHTS, "light", 4),
+            "clock": clock,
+        }
+        DIRECTION.write_text(json.dumps(pick))
+    lines = [f"{k.upper()}: {v}" for k, v in pick.items() if k != "clock"]
+    lines.append("(Treat the scene as a starting metaphor; reinterpret it freely to fit today's actual story. "
+                 "The medium is not optional: commit to it.)")
+    recent = [r.get("medium") for r in _style_history()[-8:] if r.get("medium")]
+    if recent:
+        lines.append("RECENT MEDIA (do not echo them): " + "; ".join(recent))
+    imgs = _recent_images()
+    if imgs:
+        lines.append("RECENT PAINTINGS (Read them first: yours must look nothing like them, and be better):")
+        lines += [f"  {p}" for p in imgs]
+    return "\n".join(lines)
 
 
 _RENDER_JS = r"""
 const { chromium } = require('playwright');
 (async () => {
-  const [svg, png] = process.argv.slice(1);
+  const [svg, out] = process.argv.slice(1);
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 2 });
   await p.goto('file://' + svg);
   const el = await p.$('svg');
-  await (el || p).screenshot({ path: png });
+  const jpg = /\.jpe?g$/i.test(out);
+  await (el || p).screenshot(jpg ? { path: out, type: 'jpeg', quality: 92 } : { path: out });
   await b.close();
 })().catch(e => { console.error(e.message); process.exit(1); });
 """
 
 
 def _render_png(svg: Path, png: Path) -> bool:
+    """Render svg to png or jpg (by the output's suffix) at 2x. False when no headless browser."""
     node = shutil.which("node")
     if not node:
         return False
     try:
         r = subprocess.run([node, "-e", _RENDER_JS, str(svg.resolve()), str(png.resolve())],
-                           capture_output=True, text=True, timeout=60)
+                           capture_output=True, text=True, timeout=90)
         return r.returncode == 0 and png.exists()
     except (OSError, subprocess.SubprocessError):
         return False
@@ -228,41 +322,66 @@ def preview(src: str) -> str:
     return "Preview: no headless browser here; check the SVG by reading its code"
 
 
-def file_sketch(src: str) -> str:
-    """Validate + file the sketch. Never raises: a failed drawing must not block the session."""
+def file_sketch(src: str, title: str | None = None, caption: str | None = None, medium: str | None = None) -> str:
+    """Validate + file the sketch. Never raises: a failed drawing must not block the session.
+
+    SVG -> journal/sketches/ (committed with the journal). JPEG -> the shared project folder only, never git.
+    The style log gets what was actually painted (medium, title, caption) so the next one avoids it."""
     try:
         svg = Path(src)
         root = ET.parse(svg).getroot()
         if not root.tag.endswith("svg"):
             return f"Sketch: rejected ({src} is not an SVG)"
         SKETCHES.mkdir(parents=True, exist_ok=True)
-        dst = SKETCHES / (time.strftime("%Y%m%d-%H%M", time.gmtime()) + ".svg")
+        stamp = time.strftime("%Y%m%d-%H%M", time.gmtime())
+        dst = SKETCHES / (stamp + ".svg")
         if svg.resolve() != dst.resolve():
             shutil.copyfile(svg, dst)
-        out = [dst]
-        try:
-            pick = json.loads((Path(tempfile.gettempdir()) / "desk_art_direction.json").read_text())
-            with STYLE_LOG.open("a") as f:
-                f.write(json.dumps({"file": dst.name, **pick}) + "\n")
-        except (OSError, ValueError):
-            pass
-        png = dst.with_suffix(".png")
-        if _render_png(dst, png):
-            out.append(png)
         lines = []
-        for p in out:
-            try:
-                rel = p.resolve().relative_to(K.JOURNAL.parent.resolve()).as_posix()
-                lines.append(f"Sketch: {rel}  ({REPO_URL}/{rel})")
-            except ValueError:
-                lines.append(f"Sketch: {p}")
+        try:
+            rel = dst.resolve().relative_to(K.JOURNAL.parent.resolve()).as_posix()
+            lines.append(f"Sketch SVG (git): {rel}  {REPO_URL}/{rel}")
+        except ValueError:
+            lines.append(f"Sketch SVG: {dst}")
         try:
             SHARED.mkdir(parents=True, exist_ok=True)
-            for p in out:
-                shutil.copyfile(p, SHARED / p.name)
-                lines.append(f"Sketch (project files): {SHARED / p.name}")
+            img_dir = SHARED
+        except OSError:
+            img_dir = Path(tempfile.gettempdir())
+        img = img_dir / (stamp + ".jpg")
+        if _render_png(dst, img):
+            lines.insert(0, f"Sketch image: {img}")
+        else:
+            lines.append("Sketch image: none (no headless browser); the SVG link above shows it")
+        if img_dir == SHARED:
+            try:
+                shutil.copyfile(dst, SHARED / dst.name)
+            except OSError:
+                pass
+        entry = {"file": dst.name}
+        try:
+            d = json.loads(DIRECTION.read_text())
+            entry.update({k: v for k, v in d.items() if k != "clock"})
+        except (OSError, ValueError):
+            pass
+        if medium:
+            entry["medium"] = medium
+        if title:
+            entry["title"] = title
+        if caption:
+            entry["caption"] = caption
+        for log in (STYLE_LOG, SHARED / "styles.jsonl"):
+            try:
+                with log.open("a") as f:
+                    f.write(json.dumps(entry) + "\n")
+            except OSError:
+                pass
+        try:
+            DIRECTION.unlink()  # the next painting gets a fresh direction
         except OSError:
             pass
+        if title or caption:
+            lines.append(f"Caption: {title or ''}{' — ' if title and caption else ''}{caption or ''}")
         return "\n".join(lines)
     except Exception as e:  # noqa: BLE001 - non-blocking by design
         return f"Sketch: failed ({type(e).__name__}: {e}); decision stands without it"
