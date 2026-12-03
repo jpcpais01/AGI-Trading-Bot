@@ -1,5 +1,27 @@
 # Decision log (newest at top)
 
+## 2026-12-03 13:55 UTC DEEP (off-hours) session — SKHX stopped out (-$2.76); stay FLAT through ISM; three conditional setups
+Scout: 39 scanned. Top long IBM, NET, PANW, CRWD (security-software squeeze +10-12%, driver unverified), EWY, SKHX.
+Top short MSTR, COIN (-12/-18%, RSI 18-23), MSFT, CRCL. Shocks IBM +4sd, MSTR -3.1sd, CRWD +2.9sd. SKHX funding flipped:
+longs now pay +1.75 bp/h. Search index stale: today's claims print and the drivers of the shocks are unverified.
+Book: SKHX long 1018.3 hit its 989 stop at 13:41 UTC (fill 987.74, -$2.76, -1.04R incl. slippage) on a pre-open wick,
+then bounced to ~1000. Lesson: stops just under an obvious low in the cash-closed book get run before the open. Not
+re-entering: longs now pay funding and the thesis (KRX-led momentum) has no new catalyst.
+Taken: nothing. 30 min before the cash open, 75 min before ISM, payrolls tomorrow, FOMC hike next week.
+Rejected:
+- A MRVL long @153.3: hourly highs stepping down from 159.1 (failed breakout, not a base), LITE-arb supply into
+  rallies, Q3 numbers (Dec 1) unverified. Next session: long only on a 15m close >155.3 after 15:00 UTC, stop 150,
+  TP 165, 2% risk. Contrarian's flip: short if cash loses 150, stop 154, TP 146.
+- B CRWD short <245 with stop 262: R:R 0.76 (Contrarian). Re-drafted: below 245 after the open, stop 252-253, TP 228,
+  1% risk, 15bp spread.
+- C MSFT short 474-476 rejection, stop 482, TP 460 (~2.1R), 1.5%: survives, but price 467 is at its 21d low; resting
+  plan only, also hedges A.
+- D COIN/MSTR either side: crypto beta in an equity wrapper, RSI 18-23 after -12/-18%, no edge. Killed.
+- E Flat through ISM: taken.
+Council: Bull: E (A-) > MRVL only on a 155.3 reclaim > CRWD with a 253 stop > MSFT > COIN. Contrarian: MRVL weaken/near
+kill pre-open, CRWD killed as drafted, MSFT survives conditional, flat survives as the best idea. Risk: max 4% total
+risk now, gross <=2x, B+C = one software-short bet capped at 2% combined, no more than 2 positions through payrolls.
+
 ## 2026-12-03 07:50 UTC DEEP session — HOLD SKHX (stop 989), no new trade; conditional setups for the 14:30 open
 Scout: 35 scanned. Top long NET, CRWD, SKHX, EWY, LITE. Top short MSFT, COIN, MSTR, SOXS. Shocks CRWD +2.4sd,
 NET +2.4sd, LITE +2.2sd, MRVL +2.0sd (moves came 05:00-07:00 UTC on thin books, not after the US close; catalyst
