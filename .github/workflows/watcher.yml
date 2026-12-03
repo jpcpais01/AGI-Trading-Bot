@@ -1,0 +1,26 @@
+name: event-watcher
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # GitHub may delay scheduled runs by several minutes under load
+  workflow_dispatch:
+concurrency: { group: watcher, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q requests
+      - uses: actions/cache/restore@v4
+        with: { path: .watch_state.json, key: watch-${{ github.run_id }}, restore-keys: watch- }
+      - run: python watcher/watch.py
+        env:
+          HL_ACCOUNT_ADDRESS: ${{ vars.HL_ACCOUNT_ADDRESS }}
+          ROUTINE_FIRE_URL: ${{ secrets.ROUTINE_FIRE_URL }}
+          ROUTINE_TOKEN: ${{ secrets.ROUTINE_TOKEN }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with: { path: .watch_state.json, key: watch-${{ github.run_id }} }
