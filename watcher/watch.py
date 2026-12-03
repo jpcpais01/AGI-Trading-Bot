@@ -1,11 +1,14 @@
 """Cheap event watcher (no keys, no trading). Runs on GitHub Actions every ~5 min.
 
 Fires a Claude trading session (Claude Code routine API trigger) when:
-  * a watched market moves > Z_MOVE x its normal 15-min volatility, or
-  * an open position moves against us by > ADVERSE_X x its usual 15-min range, or
-  * an open position has NO resting exchange stop (e.g. a partially filled limit entry), or
-  * a resting limit entry has filled (so the session can journal and review the new position).
-Cooldown per coin avoids repeat fires for the same event.
+  * an open position is not fully covered by a LIVE exchange stop (e.g. a partially filled limit entry: its attached
+    stop is not live until the parent fills completely), or
+  * a resting limit entry has filled (so the session can journal and review the new position), or
+  * an open position reaches -0.6R (most of the way to its stop: hold, cut or re-underwrite) or +1R (protect the
+    gain: trail the stop), measured against the stop actually resting on the exchange, or
+  * a watched market moves > Z_MOVE x its normal 15-min volatility (deferred while a scheduled session is running:
+    that session is already looking at the market, and two PMs on one book is how double trades happen).
+Cooldown per event key avoids repeat fires for the same event.
 """
 import json
 import math
@@ -22,8 +25,10 @@ DEX = "xyz"
 WATCH = ["XYZ100", "SP500", "NVDA", "TSLA", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "AMD", "MU", "AVGO",
          "SOXL", "SMH", "PLTR", "COIN", "MSTR", "HOOD", "ORCL", "INTC", "TSM", "SNDK", "NFLX", "LLY"]
 Z_MOVE = float(os.environ.get("Z_MOVE", 3.0))
-ADVERSE_X = float(os.environ.get("ADVERSE_X", 1.5))
+R_DANGER = -0.6   # position P&L in R (multiples of the entry-to-stop distance) that wakes the desk
+R_TRAIL = 1.0
 COOLDOWN_MIN = 60
+R_COOLDOWN_MIN = 180
 LOOKBACK_BARS = 576  # 2 days of 5m bars
 STATE = Path(os.environ.get("WATCH_STATE", ".watch_state.json"))
 
@@ -59,15 +64,24 @@ def analyse(coin, mid):
             "sd15_pct": sd15 * 100, "range15_pct": rng15 * 100}
 
 
+def live_stops(orders: list, c: str) -> list:
+    """Stops protecting an open position now. A resting entry's attached children are listed at the top level too,
+    but they only go live when the parent fills completely, so they do not count. (Mirror of desk.core.live_stops.)"""
+    pending_children = {ch["oid"] for o in orders if not o.get("isTrigger") for ch in (o.get("children") or [])}
+    return [o for o in orders if o["coin"] == c and o.get("reduceOnly") and o.get("isTrigger")
+            and "stop" in str(o.get("orderType", "")).lower() and o["oid"] not in pending_children]
+
+
 def book_events(positions: dict, orders: list, state: dict) -> list:
     """Order-book hygiene alerts. Updates state['entries'] (resting entry oid -> coin) as a side effect."""
     out = []
     for c, p in positions.items():
-        protected = any(o["coin"] == c and o.get("reduceOnly") and o.get("isTrigger")
-                        and "Stop" in str(o.get("orderType")) for o in orders)
-        if not protected:
+        stops = live_stops(orders, c)
+        covered = max((float(o.get("sz") or 0) for o in stops), default=0.0)
+        if covered < abs(float(p["szi"])) * (1 - 1e-6):
             out.append({"key": "naked:" + c, "coin": c,
-                        "reason": f"NAKED: position {p['szi']} has no exchange stop. Run `desk status` now."})
+                        "reason": f"NAKED: position {p['szi']} has live exchange stops for only {covered}. "
+                                  f"Run `desk status` now."})
     entries = {str(o["oid"]): o["coin"] for o in orders if not o.get("reduceOnly") and not o.get("isTrigger")}
     for oid, c in state.get("entries", {}).items():
         if oid not in entries and c in positions:
@@ -75,6 +89,41 @@ def book_events(positions: dict, orders: list, state: dict) -> list:
                         "reason": f"LIMIT ENTRY FILLED (oid {oid}): position {positions[c]['szi']}. Journal + review."})
     state["entries"] = entries
     return out
+
+
+def r_events(positions: dict, orders: list, mids: dict) -> list:
+    """P&L in R against the stop that is actually resting on the exchange."""
+    out = []
+    for c, p in positions.items():
+        stops = live_stops(orders, c)
+        if not stops or c not in mids:
+            continue
+        long, entry, mid = float(p["szi"]) > 0, float(p["entryPx"]), float(mids[c])
+        stop = max(float(o["triggerPx"]) for o in stops) if long else min(float(o["triggerPx"]) for o in stops)
+        risk = (entry - stop) if long else (stop - entry)
+        if risk <= 0:  # stop already at/through breakeven: nothing left to lose
+            continue
+        r = ((mid - entry) if long else (entry - mid)) / risk
+        if r <= R_DANGER:
+            out.append({"key": f"rdanger:{c}", "coin": c, "reason": f"{r:+.2f}R on the {'long' if long else 'short'} "
+                        f"(entry {entry}, stop {stop}, now {mid}): decide hold / cut before the stop decides"})
+        elif r >= R_TRAIL:
+            out.append({"key": f"rtrail:{c}:{int(r)}", "coin": c, "reason": f"{r:+.2f}R on the "
+                        f"{'long' if long else 'short'} (entry {entry}, stop {stop}, now {mid}): trail the stop"})
+    return out
+
+
+def in_session_window(t: float | None = None) -> bool:
+    """True while a scheduled session is probably running: :40 to :10 after its start, New York time.
+    Hourly 9:40-15:40 on weekdays, plus 2:40, 8:40 and 20:40 every day (keep in sync with the scheduled tasks)."""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    d = datetime.fromtimestamp(t or time.time(), ZoneInfo("America/New_York"))
+    if 10 <= d.minute < 40:
+        return False
+    start = d if d.minute >= 40 else d - timedelta(hours=1)  # the :40 start this window belongs to
+    start_h, weekday = start.hour, start.weekday() < 5
+    return start_h in (2, 8, 20) or (weekday and 9 <= start_h <= 15)
 
 
 def main():
@@ -96,6 +145,11 @@ def main():
         if now - state.get(e["key"], 0) > COOLDOWN_MIN * 60:
             events.append({"coin": e["coin"], "mid": mids.get(e["coin"]), "reasons": [e["reason"]]})
             state[e["key"]] = now
+    for e in r_events(positions, orders, mids):
+        if now - state.get(e["key"], 0) > R_COOLDOWN_MIN * 60:
+            events.append({"coin": e["coin"], "mid": mids.get(e["coin"]), "reasons": [e["reason"]]})
+            state[e["key"]] = now
+    busy = in_session_window(now)
     for c in coins:
         if c not in mids:
             continue
@@ -106,19 +160,16 @@ def main():
             continue
         if not a:
             continue
-        reasons = []
-        if abs(a["z"]) >= Z_MOVE:
-            reasons.append(f"{a['move_pct']:+.2f}% in 15m = {a['z']:+.1f} sigma")
-        pos = positions.get(c)
-        if pos:
-            long = float(pos["szi"]) > 0
-            adverse = -a["move_pct"] if long else a["move_pct"]
-            if adverse > ADVERSE_X * a["range15_pct"]:
-                reasons.append(f"ADVERSE on open {'long' if long else 'short'}: {adverse:.2f}% vs usual 15m range "
-                               f"{a['range15_pct']:.2f}% (uPnL {pos['unrealizedPnl']})")
-        print(f"{c:<12} {a['move_pct']:+.3f}% z {a['z']:+.2f} {'<-- ' + '; '.join(reasons) if reasons else ''}")
-        if reasons and now - state.get(c, 0) > COOLDOWN_MIN * 60:
-            events.append({**a, "reasons": reasons})
+        hit = abs(a["z"]) >= Z_MOVE
+        print(f"{c:<12} {a['move_pct']:+.3f}% z {a['z']:+.2f} {'<-- move' if hit else ''}")
+        if not hit:
+            continue
+        if busy:
+            print("   deferred: a scheduled session is running")
+            continue
+        if now - state.get(c, 0) > COOLDOWN_MIN * 60:
+            events.append({**a, "reasons": [f"{a['move_pct']:+.2f}% in 15m = {a['z']:+.1f} sigma"
+                                            + (" (open position)" if c in positions else "")]})
             state[c] = now
     STATE.write_text(json.dumps(state))
     if not events:
