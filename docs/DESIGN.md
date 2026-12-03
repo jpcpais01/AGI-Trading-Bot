@@ -42,7 +42,12 @@ looks through tickers to bets: a cluster map (`core.CLUSTER`), beta and correlat
   Strategist's beta) into a tier-1 print. Idle budget needs a reason, like flat does.
 - One bet <= 5% however many tickers express it (gate: `--same-bet`).
 - The core is the beta dial: a high-beta name long + a trimmed core = the name's own bet.
-- Universe widened inside the mandate: JP225, KORU, DRAM, SKHY, KIOXIA, SPCX, BE, TTWO. Not added: commodities and FX
+- Universe (João, 2026-12-03): every equity stock/ETF/index with ≥$0.5M/24h, any sector. Outside tech: healthcare
+  (LLY, XBI, MRNA, HIMS), financials (BX, ICE), energy/materials (XLE, CVX, URNM, USAR), staples (COST), EM (EWZ,
+  NIFTY), rates (TLT). Thin by venue standards, plenty for $10–$500 orders. Liquidity is a sanity check, not a size
+  limit (`core.liquidity`): refuse a spread > 15 bp or a round trip at our size > 30 bp, and budget the stop slippage
+  the book really has (2x impact, floor 20 bp). Only trade.xyz has depth: other HIP-3 dexes list thinner copies of
+  its tech names. Not added: commodities and FX
   (mandate), ANT (Claude trading Anthropic stock is a conflict of interest), pre-IPO and mid caps.
 
 ## One trade's life

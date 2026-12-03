@@ -18,7 +18,7 @@ volume. Other HIP-3 dexes (`io`, `para`, `flx`, `km`, `cash`) are thin, with 3�
 | xyz:INTC | 23 | 10 | ~1.4 (impact) | |
 | xyz:AAPL | 19 | 20 | 0.28 | |
 | xyz:AMD / META / MSFT | 9–15 | 10–20 | 1.5–1.8 (impact) | |
-| xyz:SMH / TQQQ / TLT | <1 | 10–20 | 8–18 (impact) | too thin; the code's $2M volume floor blocks them |
+| xyz:SMH / TQQQ / TLT | <1 | 10–20 | 8–18 (impact) | thin, but fine for our size; the desk checks spread and impact per order (floor $0.5M/24h) |
 
 Facts that shape the design:
 - **Collateral:** USDC. HIP-3 dexes keep separate margin; `desk init` switches the account to *unified* mode so

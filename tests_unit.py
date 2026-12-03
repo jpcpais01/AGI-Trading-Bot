@@ -60,6 +60,12 @@ def fake_info(body):
         return {"status": "order", "order": {"order": {"origSz": str(s["orig"]), "sz": str(s["rem"])}, "status": s["status"]}}
     if t == "frontendOpenOrders":
         return W["open_orders"]
+    if t == "l2Book":
+        if body["coin"] in W.get("l2", {}):
+            return {"levels": W["l2"][body["coin"]]}
+        mid = (W["bid"] + W["ask"]) / 2  # matches the 2 bp spread K.book reports
+        deep = [{"px": str(mid * 0.9999), "sz": "1e6"}], [{"px": str(mid * 1.0001), "sz": "1e6"}]
+        return {"levels": list(deep)}
     if t == "clearinghouseState":
         return {"assetPositions": [{"position": p} for p in W["positions"]]}
     raise AssertionError(f"unexpected info call {body}")
@@ -517,6 +523,48 @@ def test_book_cap_and_ladder():
         raise AssertionError("core-only not enforced")
     except K.RiskError as e:
         assert "core" in str(e)
+
+
+def test_liquidity_sanity_and_sectors():
+    acct, st = K.Account(100.0, [], [], False), {"start_equity": 100.0}
+    mk = K.markets
+    K.markets = lambda: dict(mk(), **{"xyz:XLE": {"dayNtlVlm": "6e5", "maxLeverage": 10, "szDecimals": 3},
+                                      "xyz:BX": {"dayNtlVlm": "1.5e5", "maxLeverage": 10, "szDecimals": 3}})
+    try:
+        mid = (W["bid"] + W["ask"]) / 2
+        bid, ask = mid * 0.9999, mid * 1.0001
+
+        def lv(*rows):
+            return {"px": str(rows[0]), "sz": str(rows[1])}
+        # thin but tight: $1,000 quoted at the touch, more 20 bp away -> tradable, slippage budgeted, $ risk unchanged
+        W.setdefault("l2", {})["xyz:XLE"] = [[lv(bid, 10), lv(bid * 0.998, 100)], [lv(ask, 10), lv(ask * 1.002, 100)]]
+        p = K.plan_trade("XLE", "long", 96.0, 110.0, 3.0, 5, None, acct, st, horizon_h=24)
+        assert p.liq["stop_slip"] >= K.STOP_SLIPPAGE and p.risk_usd <= 3.0 + 1e-9
+        # a wide book is refused, whatever the volume
+        W["l2"]["xyz:XLE"] = [[lv(bid * 0.998, 1000)], [lv(ask * 1.002, 1000)]]
+        try:
+            K.plan_trade("XLE", "long", 96.0, 110.0, 3.0, 5, None, acct, st, horizon_h=24)
+            raise AssertionError("wide spread not refused")
+        except K.RiskError as e:
+            assert "spread" in str(e), e
+        # below the activity floor: refused
+        try:
+            K.plan_trade("BX", "long", 96.0, 110.0, 3.0, 5, None, acct, st, horizon_h=24)
+            raise AssertionError("activity floor not enforced")
+        except K.RiskError as e:
+            assert "volume" in str(e), e
+        # a tight top but nothing behind it: walking the book costs too much -> refused
+        W["l2"]["xyz:XLE"] = [[lv(bid, 0.5), lv(bid * 0.99, 1000)], [lv(ask, 0.5), lv(ask * 1.01, 1000)]]
+        try:
+            K.plan_trade("XLE", "long", 96.0, 110.0, 3.0, 5, None, acct, st, horizon_h=24)
+            raise AssertionError("thin book not refused")
+        except K.RiskError as e:
+            assert "too thin" in str(e) or "minimum" in str(e), e
+        assert K.CLUSTER_OF["MRNA"] == "healthcare" and K.CLUSTER_OF["BX"] == "financials"
+        assert "ANT" not in K.ALLOWED and "GOLD" not in K.ALLOWED
+    finally:
+        K.markets = mk
+        W.pop("l2", None)
 
 
 if __name__ == "__main__":
