@@ -709,7 +709,7 @@ def cmd_clock(a):
 
 def cmd_sketch(a):
     from . import session
-    print(session.art_direction() if a.brief else session.file_sketch(a.svg))
+    print(session.art_direction() if a.brief else session.preview(a.svg) if a.preview else session.file_sketch(a.svg))
 
 
 def main(argv=None):
@@ -814,6 +814,7 @@ def main(argv=None):
     p = sp.add_parser("sketch", help="file the sketch artist's SVG (journal/sketches + PNG + project files)")
     p.add_argument("svg", nargs="?", default=".desk_sketch.svg")
     p.add_argument("--brief", action="store_true", help="print a fresh art direction for the artist (never repeats recent ones)")
+    p.add_argument("--preview", action="store_true", help="render the SVG to a PNG the painter can look at, without filing it")
     p.set_defaults(f=cmd_sketch)
     a = ap.parse_args(argv)
     a.f(a)
