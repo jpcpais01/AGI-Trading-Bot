@@ -8,6 +8,7 @@ Nothing here touches the exchange.
 from __future__ import annotations
 
 import json
+import random
 import shutil
 import subprocess
 import tempfile
@@ -46,12 +47,77 @@ def clock_stop() -> str:
     return f"Think time: {_hms(d['stop'] - d['start'])} (session start -> decision)"
 
 
+# ------------------------------------------------------------------ art direction (changes every session)
+MEDIA = [
+    "Renaissance fresco on a cracked chapel ceiling", "Japanese ukiyo-e woodblock print (Hokusai-like waves, flat colour)",
+    "Art Nouveau poster (Mucha-style ornamental frames, flowing hair)", "Soviet constructivist propaganda poster",
+    "Baroque oil painting with Caravaggio chiaroscuro", "stained-glass cathedral window with lead lines",
+    "1950s pulp sci-fi magazine cover", "Byzantine gold-leaf mosaic", "Bauhaus geometric abstraction",
+    "Van Gogh impasto swirls and starry skies", "Egyptian tomb wall painting in profile",
+    "Medieval illuminated manuscript with gold margins and marginalia monsters", "synthwave neon 80s poster",
+    "Ming-dynasty ink-wash scroll landscape", "Pop Art comic panel with Ben-Day dots (Lichtenstein-like)",
+    "Aztec codex glyph panel", "Persian miniature with patterned carpets and towers", "Art Deco skyscraper poster",
+    "Hieronymus Bosch-like crowded surreal panorama", "Dalí-like surrealist desert with melting clocks",
+    "Greek black-figure amphora frieze", "Moebius-style ligne-claire sci-fi landscape",
+    "Turner-like stormy romantic seascape", "Mexican muralism (Rivera-like), monumental workers and machines",
+    "papercut layered shadow-box diorama", "Klimt golden mosaic portrait", "Studio-Ghibli-like watercolour vista",
+]
+SCENES = [
+    "a battle at sea: the PM's flagship against a storm whose waves are price candles",
+    "an ancient throne room where the tickers are petitioners and the PM passes judgement",
+    "a heist planning table in a vault, blueprints of the market on the wall",
+    "a mountain expedition: the council roped together on a ridge of the price chart",
+    "a starship bridge, the market as a nebula on the viewscreen",
+    "a chess match against a giant faceless Market across a cosmic board",
+    "a war council in a tent at dawn, banners bearing the tickers",
+    "an alchemist's laboratory turning charts into gold (or lead)",
+    "a circus big top: tightrope walkers balancing over the stop-loss net",
+    "a cathedral of screens where the council kneels before the order book",
+    "a dragon hunt: the Short-seller wants to slay what the analysts want to ride",
+    "a gladiator arena: bulls and bears, the PM in the emperor's box with thumb up or down",
+    "a lighthouse in a storm; the risk manager keeps the light, ships are positions",
+    "a train robbery on the Wild West frontier of the 24/7 perp market",
+    "an orchestra: the PM conducts, each analyst an instrument, the tape is the score",
+    "a deep-sea dive past monsters of volatility to a treasure chest",
+    "a medieval siege of a castle whose walls are resistance levels",
+    "a celestial observatory reading the macro calendar in the stars",
+]
+PALETTES = ["midnight blue and molten gold", "blood orange and teal", "jade, ivory and cinnabar red",
+            "neon magenta and electric cyan on black", "sepia and verdigris", "ultramarine and saffron",
+            "storm grey with a single crimson accent", "pastel dawn pinks and lilacs", "emerald and copper",
+            "black, white and one acid yellow", "earth ochres and lapis", "deep violet and silver"]
+COMPOSITIONS = ["dramatic low-angle hero shot", "vast panorama with tiny figures", "tight close-up triptych",
+                "symmetrical altarpiece", "diagonal action composition", "bird's-eye view", "circular mandala",
+                "silhouettes against a giant light source"]
+STYLE_LOG = SKETCHES / "styles.jsonl"
+
+
+def art_direction(seed: int | None = None) -> str:
+    """A fresh art direction, avoiding media and scenes used in the last 12 sketches."""
+    rng = random.Random(seed if seed is not None else time.time_ns())
+    recent = []
+    try:
+        recent = [json.loads(x) for x in STYLE_LOG.read_text().splitlines()[-12:]]
+    except (OSError, ValueError):
+        pass
+    used_m, used_s = {r.get("medium") for r in recent}, {r.get("scene") for r in recent}
+    pick = {
+        "medium": rng.choice([m for m in MEDIA if m not in used_m] or MEDIA),
+        "scene": rng.choice([x for x in SCENES if x not in used_s] or SCENES),
+        "palette": rng.choice(PALETTES),
+        "composition": rng.choice(COMPOSITIONS),
+    }
+    (Path(tempfile.gettempdir()) / "desk_art_direction.json").write_text(json.dumps(pick))
+    return "\n".join(f"{k.upper()}: {v}" for k, v in pick.items()) + \
+        "\n(Treat the scene as a starting metaphor; reinterpret it freely to fit today's actual story.)"
+
+
 _RENDER_JS = r"""
 const { chromium } = require('playwright');
 (async () => {
   const [svg, png] = process.argv.slice(1);
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 2 });
+  const p = await b.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 2 });
   await p.goto('file://' + svg);
   const el = await p.$('svg');
   await (el || p).screenshot({ path: png });
@@ -84,6 +150,12 @@ def file_sketch(src: str) -> str:
         if svg.resolve() != dst.resolve():
             shutil.copyfile(svg, dst)
         out = [dst]
+        try:
+            pick = json.loads((Path(tempfile.gettempdir()) / "desk_art_direction.json").read_text())
+            with STYLE_LOG.open("a") as f:
+                f.write(json.dumps({"file": dst.name, **pick}) + "\n")
+        except (OSError, ValueError):
+            pass
         png = dst.with_suffix(".png")
         if _render_png(dst, png):
             out.append(png)

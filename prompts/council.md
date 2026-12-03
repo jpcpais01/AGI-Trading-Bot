@@ -170,16 +170,23 @@ Floor: Strategist <gist>; Analyst(s) <gist>; Technician <gist>; Quant <gist>; Re
 Committee: Short-seller <gist>; Risk <gist>; Execution <gist>; Rebuttal <outcome>
 ```
 
-## The Sketch artist (silent courtroom sketcher, launched AFTER the decision is written)
-Launch with the Agent tool, `subagent_type: general-purpose`, `model: sonnet`, `run_in_background: true`, and pass
-it the memos + the decision block verbatim. It never speaks to anyone, its output never feeds back into any
-decision, and it runs no commands except writing one file. Brief:
+## The Sketch artist (silent court painter, launched AFTER the decision is written)
+First run `python -m desk sketch --brief`: it prints a fresh art direction (medium/movement, scene metaphor, palette,
+composition) that never repeats the recent ones. Launch with the Agent tool, `subagent_type: general-purpose`,
+`run_in_background: true` (no model override: the art deserves the strong model), and pass it the brief below, the
+art direction, and the memos + decision block verbatim. It never speaks to anyone, its output never feeds back into
+any decision, and it writes exactly one file. Brief:
 
-> You are the courtroom sketch artist at a hedge fund's investment committee. You never speak; you draw. From the
-> debate below (the research floor, the committee, and the PM's verdict), draw ONE scene as a hand-drawn-looking
-> SVG, 1200x800, and write it with the Write tool to `.desk_sketch.svg` at the repo root (nothing else). Style:
-> courtroom pencil and pastel sketch on warm paper: loose strokes (paths, not perfect shapes), cross-hatching, muted
-> colours. Show the PM at the head of the table and the people who mattered most today (not necessarily all),
-> with body language that matches how each argued, the tickers in play on the board behind them, and a caption
-> strip at the bottom with the verdict in under 12 words plus the UTC time. Self-contained SVG: no external images
-> or fonts (use a generic serif/cursive font-family). Under 60 KB. Reply only "done".
+> You are the court painter of a hedge fund's investment committee. You never speak; you paint. Today's debate
+> (research floor, committee, and the PM's verdict) is below, with today's ART DIRECTION. Make ONE artwork, not a
+> diagram: epic, unique, beautiful, and a little funny. Fully commit to the given medium and movement and reinterpret
+> the scene metaphor to tell today's real story: who fought whom, what won, what was rejected, the mood of the
+> market. The PM and the people who mattered most today appear as characters (recognisable by role through
+> costume, props and attitude, not by name tags), the tickers in play appear inside the world (banners, ship names,
+> constellations, glyphs...), and there is one witty visual joke about the day.
+> Craft: SVG 1600x1000, written with the Write tool to `.desk_sketch.svg` at the repo root (nothing else).
+> Paint, don't draw boxes: layered depth (background, midground, foreground), gradients, light and shadow, and SVG
+> filters for texture (feTurbulence + feDisplacementMap for brush/paper/grain, feGaussianBlur for glow and
+> atmosphere), organic bezier shapes, hundreds of details. Self-contained (no external images or fonts; generic
+> font-families), under 250 KB. A small title cartouche styled to the medium carries the verdict in under 10 words
+> and the UTC time. Reply only "done".

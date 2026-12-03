@@ -249,6 +249,8 @@ def test_session_clock_and_sketch():
     from desk import session as S
     d = Path(tempfile.mkdtemp())
     S.CLOCK, S.SKETCHES, S.SHARED = d / "clock.json", d / "sketches", d / "shared"
+    S.STYLE_LOG = S.SKETCHES / "styles.jsonl"
+    assert "MEDIUM:" in S.art_direction(seed=1)
     assert "unknown" in S.clock_stop()
     S.clock_start()
     first = S.clock_stop()
@@ -259,6 +261,7 @@ def test_session_clock_and_sketch():
     (d / "ok.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>')
     out = S.file_sketch(str(d / "ok.svg"))
     assert len(list(S.SKETCHES.glob("*.svg"))) == 1 and len(list(S.SHARED.glob("*.svg"))) == 1
+    assert S.STYLE_LOG.exists()  # the style is logged so the next sketch avoids it
 
 
 def test_levels_stop_beyond_liquidity():
