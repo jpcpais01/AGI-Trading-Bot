@@ -6,6 +6,8 @@ unset DESK_LIVE HL_AGENT_KEY
 python -m desk markets --top 15
 python -m desk quote NVDA XYZ100
 python -m desk candles NVDA --interval 1h --n 48 --show 3
+python -m desk levels NVDA
+python -m desk levels XYZ100 --side short
 python -m desk status
 python -m desk scout --top 3 | head -20
 PX=$(python -c "from desk import core as K; print(K.book('xyz:NVDA')[2])")
@@ -13,4 +15,9 @@ python -m desk open NVDA long --stop $(python -c "print(round($PX*0.98,2))") --t
 python -m desk open NVDA short --stop $(python -c "print(round($PX*0.98,2))") --thesis "must be rejected (wrong-side stop)" && exit 1 || echo "OK: wrong-side stop rejected"
 python -m desk open BTC long --stop 1 --thesis "must be rejected (crypto)" && exit 1 || echo "OK: crypto rejected"
 python -m desk open NVDA long --stop $(python -c "print(round($PX*0.98,2))") --risk-pct 9 --thesis "must be rejected (risk)" && exit 1 || echo "OK: >5% risk rejected"
+python -m desk limit NVDA long --px $(python -c "print(round($PX*0.97,2))") --stop $(python -c "print(round($PX*0.95,2))") --tp $(python -c "print(round($PX*1.03,2))") --expires 6h --thesis "smoke test limit"
+python -m desk limit NVDA long --px $(python -c "print(round($PX*1.02,2))") --stop $(python -c "print(round($PX*0.95,2))") --thesis "must be rejected (marketable)" && exit 1 || echo "OK: marketable limit rejected"
+python -m desk limit NVDA long --px $(python -c "print(round($PX*0.97,2))") --stop $(python -c "print(round($PX*0.95,2))") --expires 10d --thesis "must be rejected (expiry)" && exit 1 || echo "OK: >7d expiry rejected"
+python -m desk orders
+python tests_unit.py
 python watcher/watch.py

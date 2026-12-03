@@ -58,11 +58,112 @@ def sync(acct: K.Account) -> list[str]:
     return msgs
 
 
+# ------------------------------------------------------------------ resting limit entries
+def _pending(mode: str | None = None) -> list:
+    mode = mode or ("live" if K.is_live() else "dry")
+    return [r for r in K.trades() if r["status"] == "pending" and r.get("mode") == mode]
+
+
+def _fill_row(r: dict, size: float, px: float, ms: int, how: str):
+    r.update(status="open", size=size, entry=px, opened_ms=ms, opened=time.strftime("%Y-%m-%dT%H:%M:%SZ",
+             time.gmtime(ms / 1000)), filled_from=how)
+
+
+def reconcile_orders() -> list[str]:
+    """Bring resting limit entries in the journal in line with the exchange: fills become open trades, cancelled or
+    expired orders are closed out, and expired orders still resting are cancelled (live only)."""
+    rows, msgs, changed = K.trades(), [], False
+    now = int(time.time() * 1000)
+    for r in rows:
+        if r["status"] != "pending":
+            continue
+        if r.get("mode") == "dry":  # paper: filled if price traded through the limit before expiry
+            end = min(now, r["expires_ms"])
+            n = int((now - r["placed_ms"]) / 300_000) + 3
+            cs = [x for x in K.candles(r["coin"], "5m", min(n, 4000)) if r["placed_ms"] <= x["t"] <= end]
+            long = r["side"] == "long"
+            hit = next((x for x in cs if (x["l"] <= r["limit"] if long else x["h"] >= r["limit"])), None)
+            if hit:
+                _fill_row(r, r["size"], r["limit"], hit["t"], "paper limit")
+                msgs.append(f"ORDER: paper limit {r['coin']} {r['side']} filled @ {r['limit']}")
+                changed = True
+            elif now >= r["expires_ms"]:
+                r.update(status="cancelled", closed=K.now_iso(), exit_reason="expired unfilled")
+                msgs.append(f"ORDER: paper limit {r['coin']} expired unfilled")
+                changed = True
+            continue
+        if not K.address():
+            continue
+        s = K.order_status(r["oid"])
+        expired = now >= r["expires_ms"]
+        if s["status"] == "unknownOid":  # never drop a tracked order on an unclear read; flag it instead
+            msgs.append(f"ORDER: !! {r['coin']} oid {r['oid']} unknown to the exchange; check `desk orders`")
+            continue
+        if s["status"] == "open" and expired:
+            if not K.is_live():
+                msgs.append(f"ORDER: {r['coin']} #{r['id']} expired but desk not live: cannot cancel it")
+                continue
+            K.cancel_oid(r["coin"], r["oid"])
+            s = K.order_status(r["oid"])
+            if s["status"] == "open":
+                msgs.append(f"ORDER: !! cancel of {r['coin']} oid {r['oid']} did not stick, retry `desk cancel`")
+                continue
+        if s["status"] == "open":
+            if s["filled"] > 0:
+                msgs.append(f"ORDER: {r['coin']} partially filled {s['filled']}/{s['orig']} (stop via ensure_stops)")
+            continue
+        if s["filled"] > 0:
+            fl = K.oid_fills(r["oid"], r["placed_ms"])
+            sz = sum(float(f["sz"]) for f in fl) or s["filled"]
+            px = sum(float(f["sz"]) * float(f["px"]) for f in fl) / sz if fl else r["limit"]
+            ms = min((int(f["time"]) for f in fl), default=now)
+            _fill_row(r, sz, round(px, 6), ms, f"limit ({s['status']})")
+            msgs.append(f"ORDER: {r['coin']} limit filled {sz} @ {px:.6g} ({s['status']})")
+        else:
+            why = "expired unfilled (cancelled by desk)" if expired else f"exchange status {s['status']}"
+            r.update(status="cancelled", closed=K.now_iso(), exit_reason=r.get("exit_reason") or why)
+            msgs.append(f"ORDER: {r['coin']} limit {why}")
+        changed = True
+    if changed:
+        K.write_trades(rows)
+    return msgs
+
+
+def ensure_stops(acct: K.Account) -> list[str]:
+    """Live safety net: any position without a resting exchange stop (e.g. a partially filled limit entry, whose
+    attached stop only activates on a full fill) gets one now, from its journal row. If price is already through the
+    stop, the position is closed."""
+    if not K.is_live():
+        return []
+    msgs = []
+    orders = K.info({"type": "frontendOpenOrders", "user": K.address(), "dex": K.DEX})
+    rows = K.trades()
+    for p in acct.positions:
+        c = p["coin"]
+        if K.has_stop(orders, c):
+            continue
+        r = next((x for x in reversed(rows) if x["coin"] == c and x["status"] in ("open", "pending")
+                  and x.get("mode") == "live"), None)
+        if not r:
+            msgs.append(f"!! {c} has NO exchange stop and no journal row: set one now with `desk stop`")
+            continue
+        try:
+            K.move_stop(c, None, None, acct, r.get("tp"), r.get("stop"))
+            msgs.append(f"PROTECT: {c} had no exchange stop; placed stop {r['stop']} tp {r.get('tp')}")
+        except K.RiskError as e:
+            fill = K.close(c)
+            if r["status"] == "open":
+                _journal_close(c, f"stop already breached while unprotected ({e})", fill)
+            msgs.append(f"PROTECT: {c} unprotected and {e}: closed at market")
+    return msgs
+
+
 def enforce_kill(acct, st):
     if K.kill_switch(acct, st) and not st.get("killed"):
         st["killed"] = K.now_iso()
         K.save_state(st)
         if K.is_live():
+            K.cancel_all_entries()
             for p in acct.positions:
                 K.close(p["coin"])
         return "KILL SWITCH TRIPPED: equity <= 60% of start. All positions flattened. Desk is locked."
@@ -72,6 +173,8 @@ def enforce_kill(acct, st):
 # ------------------------------------------------------------------ commands
 def cmd_status(a):
     st = K.load_state()
+    for m in reconcile_orders():
+        print(m)
     acct = K.account()
     for m in sync(acct):
         print(m)
@@ -79,6 +182,8 @@ def cmd_status(a):
     if k:
         print(k)
         acct = K.account()
+    for m in ensure_stops(acct):
+        print(m)
     start = st.get("start_equity")
     mode = "LIVE" if K.is_live() else ("DRY-RUN (reading real account)" if not acct.paper else "DRY-RUN (paper, no account)")
     print(f"mode: {mode}   time: {K.now_iso()}")
@@ -101,6 +206,20 @@ def cmd_status(a):
         print("journal open trades:")
         for t in opens:
             print(f"  #{t['id']} {t['coin']} {t['side']} stop {t['stop']} tp {t.get('tp')} [{t['mode']}] :: {t['thesis'][:100]}")
+    _print_pending()
+
+
+def _print_pending():
+    pend = [t for t in K.trades() if t["status"] == "pending"]
+    if not pend:
+        return
+    now = time.time() * 1000
+    print("resting limit entries (journal):")
+    for t in pend:
+        left = (t["expires_ms"] - now) / 3.6e6
+        print(f"  #{t['id']} {t['coin']} {t['side']} {t['size']} @ {t['limit']}  stop {t['stop']} tp {t.get('tp')}  "
+              f"oid {t.get('oid')}  expires {t['expires']} ({left:+.1f}h){'  EXPIRED' if left <= 0 else ''} "
+              f"[{t['mode']}] :: {t['thesis'][:80]}")
 
 
 def cmd_markets(a):
@@ -158,12 +277,15 @@ def cmd_candles(a):
 
 def cmd_open(a):
     st = K.load_state()
+    reconcile_orders()
     acct = K.account()
     sync(acct)
     if enforce_kill(acct, st):
         sys.exit("kill switch active")
+    for m in ensure_stops(acct):
+        print(m)
     try:
-        p = K.plan_trade(a.coin, a.side, a.stop, a.tp, a.risk_pct, a.lev, a.notional, acct, st)
+        p = K.plan_trade(a.coin, a.side, a.stop, a.tp, a.risk_pct, a.lev, a.notional, acct, st, pending=_pending())
     except K.RiskError as e:
         sys.exit(f"REJECTED by risk engine: {e}")
     rr = abs(p.tp - p.entry) / abs(p.entry - p.stop) if p.tp else None
@@ -191,6 +313,117 @@ def cmd_open(a):
     })
     K.write_trades(rows)
     print(f"journaled as trade #{rows[-1]['id']}")
+
+
+def cmd_limit(a):
+    """Resting limit entry: GTC limit with exchange-side stop (+TP) attached, cancelled by the desk at expiry."""
+    st = K.load_state()
+    for m in reconcile_orders():
+        print(m)
+    acct = K.account()
+    sync(acct)
+    if enforce_kill(acct, st):
+        sys.exit("kill switch active")
+    for m in ensure_stops(acct):
+        print(m)
+    try:
+        exp = K.parse_expiry(a.expires)
+        p = K.plan_trade(a.coin, a.side, a.stop, a.tp, a.risk_pct, a.lev, a.notional, acct, st, entry_px=a.px,
+                         pending=_pending())
+    except K.RiskError as e:
+        sys.exit(f"REJECTED by risk engine: {e}")
+    rr = abs(p.tp - p.entry) / abs(p.entry - p.stop) if p.tp else None
+    mid = K.book(p.coin)[2]
+    exp_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(exp / 1000))
+    print(f"PLAN LIMIT {p.coin} {'BUY' if p.is_long else 'SELL'} {p.size} @ {p.entry} ({(p.entry / mid - 1) * 100:+.2f}% "
+          f"vs mid {mid:.6g})  notional ${_fmt(p.notional)} ({p.notional / acct.equity:.2f}x equity) lev {p.leverage}x isolated")
+    print(f"     stop {p.stop}  tp {p.tp}  risk ${p.risk_usd:.2f} = {p.risk_pct:.2f}% equity"
+          f"{f'  R:R {rr:.2f}' if rr else ''}  expires {exp_iso}")
+    mode = "live" if K.is_live() else "dry"
+    res = None
+    if mode == "live":
+        res = K.place_limit(p)
+        print(f"RESTING oid {res['oid']}; stop{' + TP' if p.tp else ''} attached (live once fully filled).")
+    else:
+        print("DRY-RUN: nothing sent. (live needs DESK_LIVE=1 + HL_AGENT_KEY + HL_ACCOUNT_ADDRESS)")
+        if not a.journal_dry:
+            return
+    rows = K.trades()
+    now = int(time.time() * 1000)
+    row = {
+        "id": (max([r["id"] for r in rows]) + 1) if rows else 1, "mode": mode, "status": "pending",
+        "coin": p.coin, "side": "long" if p.is_long else "short", "placed": K.now_iso(), "placed_ms": now,
+        "oid": res["oid"] if res else None, "limit": p.entry, "expires": exp_iso, "expires_ms": exp,
+        "size": p.size, "entry": p.entry, "notional": round(p.notional, 4), "stop": p.stop, "tp": p.tp,
+        "leverage": p.leverage, "risk_usd": round(p.risk_usd, 4), "risk_pct": round(p.risk_pct, 3),
+        "equity_at_entry": round(acct.equity, 4), "thesis": a.thesis, "invalidation": a.invalidation,
+        "horizon": a.horizon, "trigger": a.trigger,
+    }
+    if res and res["filled"]:  # crossed while in flight: it is a position already
+        f = res["filled"]
+        _fill_row(row, float(f["totalSz"]), float(f["avgPx"]), now, "limit (immediate)")
+        print(f"FILLED immediately {f['totalSz']} @ {f['avgPx']}")
+    rows.append(row)
+    K.write_trades(rows)
+    print(f"journaled as #{row['id']} ({row['status']})")
+
+
+def cmd_orders(a):
+    """Reconcile resting entries (fills -> trades, expiry -> cancel), protect naked positions, list everything."""
+    for m in reconcile_orders():
+        print(m)
+    acct = K.account()
+    for m in sync(acct):
+        print(m)
+    for m in ensure_stops(acct):
+        print(m)
+    _print_pending()
+    tracked = {t.get("oid") for t in K.trades() if t["status"] == "pending"}
+    entries = [o for o in acct.orders if not o.get("reduceOnly") and not o.get("isTrigger")]
+    if entries:
+        print("exchange entry orders:")
+        for o in entries:
+            flag = "" if o["oid"] in tracked else "  UNTRACKED (not in journal: cancel it or journal it)"
+            print(f"  {o['coin']:<12} {o['side']} {o['sz']}/{o.get('origSz')} @ {o['limitPx']} oid {o['oid']} "
+                  f"children {len(o.get('children') or [])}{flag}")
+    if not entries and not any(t["status"] == "pending" for t in K.trades()):
+        print("no resting entries")
+
+
+def cmd_cancel(a):
+    """Cancel resting limit entries: by coin, --oid, or --all."""
+    for m in reconcile_orders():
+        print(m)
+    rows = K.trades()
+    c = K.coin(a.coin) if a.coin else None
+    targets = [r for r in rows if r["status"] == "pending" and (a.all or (c and r["coin"] == c) or
+                                                                 (a.oid and r.get("oid") == a.oid))]
+    extra = []
+    if K.is_live() and (a.all or a.oid):  # untracked exchange entry orders too
+        known = {r.get("oid") for r in targets}
+        for o in K.info({"type": "frontendOpenOrders", "user": K.address(), "dex": K.DEX}):
+            if not o.get("reduceOnly") and not o.get("isTrigger") and o["oid"] not in known and \
+                    (a.all or o["oid"] == a.oid):
+                extra.append(o)
+    if not targets and not extra:
+        sys.exit("nothing to cancel")
+    for r in targets:
+        if r["mode"] == "live":
+            if not K.is_live():
+                sys.exit("desk not live: cannot cancel live orders")
+            print(f"cancel {r['coin']} oid {r['oid']}:", K.cancel_oid(r["coin"], r["oid"]).get("status"))
+            r["exit_reason"] = "cancelled: " + a.reason
+        else:
+            r.update(status="cancelled", closed=K.now_iso(), exit_reason="cancelled: " + a.reason)
+            print(f"paper limit #{r['id']} {r['coin']} cancelled")
+    for o in extra:
+        print(f"cancel untracked {o['coin']} oid {o['oid']}:", K.cancel_oid(o["coin"], o["oid"]).get("status"))
+    K.write_trades(rows)
+    for m in reconcile_orders():  # live rows: records any partial fill, marks the rest cancelled
+        print(m)
+    if K.is_live():
+        for m in ensure_stops(K.account()):
+            print(m)
 
 
 def _journal_close(c, reason, fill):
@@ -244,6 +477,7 @@ def cmd_kill(a):
     st = K.load_state()
     acct = K.account()
     if K.is_live():
+        print("cancelled resting entries:", K.cancel_all_entries())
         for p in acct.positions:
             fill = K.close(p["coin"])
             _journal_close(p["coin"], "manual kill: " + a.reason, fill)
@@ -338,6 +572,21 @@ def cmd_scout(a):
         (K.JOURNAL / "scout_latest.txt").write_text(txt + "\n")
 
 
+def cmd_levels(a):
+    """Liquidity map + stop beyond the liquidity for one market (read-only)."""
+    from . import levels as LV
+    c = K.coin(a.coin)
+    bid, ask, mid, spr = K.book(c)
+    cs_prof = K.candles(c, "15m", int(a.days * 96))
+    cs_swing = K.candles(c, a.interval, a.n)
+    cs_atr = K.candles(c, "1h", 48)
+    try:
+        equity = a.equity or K.account().equity
+    except Exception:  # noqa: BLE001
+        equity = 100.0
+    print(LV.report(c, mid, spr, cs_prof, cs_swing, cs_atr, a.side, a.entry, a.tp, equity))
+
+
 def cmd_journal(a):
     rows = K.trades()
     closed = [r for r in rows if r["status"] == "closed" and r.get("pnl_usd") is not None]
@@ -348,6 +597,16 @@ def cmd_journal(a):
     if closed:
         print(f"closed {len(closed)}  win rate {len(wins) / len(closed) * 100:.0f}%  total pnl "
               f"${sum(r['pnl_usd'] for r in closed):+.2f}")
+
+
+def cmd_clock(a):
+    from . import session
+    print(session.clock_start() if a.action == "start" else session.clock_stop())
+
+
+def cmd_sketch(a):
+    from . import session
+    print(session.file_sketch(a.svg))
 
 
 def main(argv=None):
@@ -362,6 +621,16 @@ def main(argv=None):
     p.add_argument("--top", type=int, default=6)
     p.add_argument("--save", action="store_true", help="also write journal/scout_latest.txt")
     p.set_defaults(f=cmd_scout)
+    p = sp.add_parser("levels", help="liquidity map: volume nodes, stop pools, stop BEYOND the liquidity + sizing")
+    p.add_argument("coin")
+    p.add_argument("--side", choices=["long", "short"])
+    p.add_argument("--entry", type=float, help="planned entry (default: mid now)")
+    p.add_argument("--tp", type=float)
+    p.add_argument("--interval", default="15m", help="swing-point bars (default 15m)")
+    p.add_argument("--n", type=int, default=288, help="swing-point bar count (default 288 = 3 days of 15m)")
+    p.add_argument("--days", type=float, default=5, help="volume-profile lookback in days (15m bars)")
+    p.add_argument("--equity", type=float)
+    p.set_defaults(f=cmd_levels)
     p = sp.add_parser("quote")
     p.add_argument("coins", nargs="+")
     p.set_defaults(f=cmd_quote)
@@ -385,6 +654,30 @@ def main(argv=None):
     p.add_argument("--trigger", default="scheduled", help="scheduled | watcher | manual")
     p.add_argument("--journal-dry", action="store_true", help="journal a dry-run trade as a paper trade")
     p.set_defaults(f=cmd_open)
+    p = sp.add_parser("limit", help="resting limit entry with exchange-side stop (+TP) attached, expires")
+    p.add_argument("coin")
+    p.add_argument("side", choices=["long", "short"])
+    p.add_argument("--px", type=float, required=True, help="limit price (must rest: below ask for longs, above bid for shorts)")
+    p.add_argument("--stop", type=float, required=True)
+    p.add_argument("--tp", type=float)
+    p.add_argument("--expires", default="8h", help="90m | 6h | 2d | ISO UTC time; desk cancels it after (max 7d)")
+    p.add_argument("--risk-pct", type=float, default=3.0, help=f"equity at risk if stopped (max {K.MAX_RISK_PCT})")
+    p.add_argument("--lev", type=int, default=K.MAX_LEVERAGE)
+    p.add_argument("--notional", type=float, help="optional cap on position value in $")
+    p.add_argument("--thesis", required=True)
+    p.add_argument("--invalidation", default="")
+    p.add_argument("--horizon", default="")
+    p.add_argument("--trigger", default="scheduled", help="scheduled | watcher | manual")
+    p.add_argument("--journal-dry", action="store_true", help="journal a dry-run order as a paper limit")
+    p.set_defaults(f=cmd_limit)
+    sp.add_parser("orders", help="reconcile + list resting limit entries (fills, expiries, naked positions)") \
+        .set_defaults(f=cmd_orders)
+    p = sp.add_parser("cancel", help="cancel resting limit entries")
+    p.add_argument("coin", nargs="?")
+    p.add_argument("--oid", type=int)
+    p.add_argument("--all", action="store_true")
+    p.add_argument("--reason", default="manual")
+    p.set_defaults(f=cmd_cancel)
     p = sp.add_parser("close")
     p.add_argument("coin")
     p.add_argument("--reason", required=True)
@@ -407,6 +700,12 @@ def main(argv=None):
     p = sp.add_parser("journal")
     p.add_argument("--n", type=int, default=20)
     p.set_defaults(f=cmd_journal)
+    p = sp.add_parser("clock", help="session think-time clock: start at session start, stop after the decision")
+    p.add_argument("action", choices=["start", "stop"])
+    p.set_defaults(f=cmd_clock)
+    p = sp.add_parser("sketch", help="file the sketch artist's SVG (journal/sketches + PNG + project files)")
+    p.add_argument("svg")
+    p.set_defaults(f=cmd_sketch)
     a = ap.parse_args(argv)
     a.f(a)
 
