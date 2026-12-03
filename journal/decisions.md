@@ -1,5 +1,19 @@
 # Decision log (newest at top)
 
+## 2026-12-03 17:50 UTC QUICK — Hold XYZ100 core; MRVL limit re-staked with stop beyond the 152 pool; no new beta before payrolls
+Think time: 3m 27s · agents: 6
+Regime: priced hike shrugged off (index +3% off 26,955 on a hot ISM); crowd long AI hardware/cyber funded by selling megacap software; long beta at core size only, <=3% total into Fri payrolls.
+Book: XYZ100 long 0.0017 @ 27,607 HOLD (now 27,681), stop 26,880 (beyond 26,955 low, the 26,970-27,030 shelf and the 27,035/27,090/27,192 pools; noise 47%/3d), TP 29,050 (2.3R). Trail plan CHANGED (Execution): after a 1h close >27,776 trail to ~27,130 (beyond 27,192x6 + wick), not 27,350 (that sat in the 27,378x5 sweep zone). Half off on a 1h close <27,378 stands. Add 0.0009 (to ~0.75x, ~2.2% risk) on a 1h close >27,776 with MRVL dead, or Fri after payrolls if 27,192 holds (Risk).
+Orders: MRVL 159.6 REPRICED (stop only): cancel oid 623602009536, re-rest 0.11 @ 159.6, stop 151.2 (beyond 152.26x3 and the 154 shelf), TP 172 (beyond the 165.69 high), 1% risk $0.97, R:R 1.48, expires 19:14 UTC, oid 623666931186, trade #6. Execution + Short-seller: old 154.8 stop sat between the 155.78x2 pool and its shelf (one sweep takes both, noise 65%/24h); Analyst's "below the 153.95 base" was wrong. Do not re-rest overnight into payrolls.
+Taken: no new entries.
+Rejected:
+- Add to the core now, to 0.75x (Risk/Execution/Short-seller all no): buys a coil of lower highs (27,723/707/704/686) under the 27,776 pool the day before a two-sided print; with MRVL it breaks the 3% into-payrolls cap. Add on the break or after the print.
+- MSFT sweep long 463.5-464 (Strategist/Analyst/Technician, B): staged for Fri after payrolls only. Execution: the 459.4 stop is 0.94% away, noise 74%/2d, desk would refuse; enter on a 15m reclaim of 465.2 after the sweep, stop ~1 ATR under the wick, TP 473.3, 1.25-1.5%. Short-seller: the pool is obvious to everyone, a hot print could make it a breakdown; his other side: short ~464.5 on a failed reclaim, stop 469.5, TP 455.
+- Cancel MRVL / core only into the print (D): the order expires before the print, so cancelling adds no safety (Risk).
+- Cyber fade (CRWD/NET/PANW) and more memory/semis longs (SNDK, SOXL, MU): flow squeeze with no confirmed catalyst and wide books; same crowded bet as the book. CRWD short only after a 1h close <270.58.
+Floor: Strategist sellers exhausted, core size only, MSFT after print; Analyst MRVL = post-earnings drift (information), buy dips not rallies, cyber/memory flow; Technician XYZ100 coil, 27,776 goes today ~40%, first tell = losing 27,556, MRVL fill odds ~25%.
+Committee: Short-seller A hold SURVIVES / add KILL, B WEAKEN (fill = squeeze fading = core losing too: one bet), C WEAKEN (crowded pool); Risk 2.4% now -> 1.4% after 19:14, <=3.5% Fri after print, never add more AI-hardware; Execution core stop good, trail 27,350 is in a pool, MRVL stop to 151.2.
+
 ## 2026-12-03 16:43 UTC QUICK — Hold XYZ100 core; MRVL limit re-priced 160.4 -> 159.6 under the stop pool; MSFT staged for post-payrolls
 Think time: 2m 38s · agents: 6
 Regime: priced hike taken at the highs; narrow AI-hardware/cyber squeeze funded by selling megacap software; long beta small, no new beta before Fri payrolls (<=3% total).
