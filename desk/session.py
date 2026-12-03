@@ -115,7 +115,7 @@ def clock_done() -> str:
     return "session lock released"
 
 
-FLOOR_CLOSE_MIN = {"QUICK": 30, "DEEP": 45}  # daily review / weekly rebalance (and the build from flat)
+FLOOR_CLOSE_MIN = {"QUICK": 30, "DEEP": 45, "EVENT": 10}  # daily review / weekly rebalance and build / watcher event
 HARD_STOP_MIN = 60
 
 

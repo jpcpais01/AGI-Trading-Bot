@@ -25,7 +25,7 @@ is a gate that demands a reason (journaled with the trade). Everything else is t
 | Daily review | weekdays 12:40 ET (scheduled task "Claude desk: daily portfolio review") | QUICK: 6 members, floor ~30 min |
 | Weekly rebalance | Monday's review | DEEP: 8–9 members, floor ~45 min |
 | Build | the first run from flat | DEEP |
-| Event | the watcher fires it | the book only |
+| Event | the watcher fires it | EVENT: 3 members (Risk, Technician, the holding's sponsor), floor ~10 min; the book only |
 
 `clock start` -> `status` (reconcile orders, sync closed trades and cash flows, kill switch, protect naked
 positions, time stops, review dates; stop here if PAUSED) -> scout + brief + book + levels + one batch of catalyst

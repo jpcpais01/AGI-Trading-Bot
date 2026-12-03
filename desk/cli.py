@@ -1143,7 +1143,7 @@ def main(argv=None):
     p = sp.add_parser("clock", help="session clock + lock: start (takes the session lock), lap, stop (think time), "
                                     "done (releases the lock, last command of a session)")
     p.add_argument("action", choices=["start", "lap", "stop", "done"])
-    p.add_argument("--depth", default="QUICK", choices=["QUICK", "DEEP", "quick", "deep"], help="for lap")
+    p.add_argument("--depth", default="QUICK", type=str.upper, choices=["QUICK", "DEEP", "EVENT"], help="for lap")
     p.set_defaults(f=cmd_clock)
     p = sp.add_parser("sketch", help="file the artist's SVG (SVG to journal/sketches, JPEG to the project files), or --brief / --preview")
     p.add_argument("svg", nargs="?", default=".desk_sketch.svg")

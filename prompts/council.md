@@ -29,6 +29,10 @@ PM/CIO decides (consensus is executed unless the PM writes why not) → clock st
 clusters the book owns), Technician, Short-seller, Risk manager, Execution trader. DEEP (weekly rebalance and the
 build, 8–9): add a second Analyst (split: the holdings' sectors vs everything else, including shorts and hedges),
 the Quant, and the Reviewer (every holding past its review date, and every trade closed since the last DEEP).
+EVENT (fired by the watcher, 3): the Risk manager, the Technician and the named holding's sponsor (the Strategist
+for an index shock); the morning meeting shrinks to status, the alert verified against live prices, `desk levels`
+and the news on that holding. The move is live, so the floor closes at ~10 min: protect, hold, cut or re-underwrite
+the holding (or hedge the dial), nothing else.
 Research budget: QUICK ~3 web searches each, DEEP ~8, mostly in the opening; in the conversation members compute
 and look things up only to settle a disputed fact.
 
@@ -110,8 +114,8 @@ with levels and weight and no BLOCK stands; an item is KILLED when its sponsor c
 The conversation ends when:
 1. every item is AGREED or KILLED (consensus), or
 2. two turns in a row change no stance and add no new fact or idea (it has stopped producing), or
-3. the clock says stop: `python -m desk clock lap --depth <QUICK|DEEP>` before each turn; QUICK closes the floor at
-   ~30 min, DEEP at ~45 min, and no session goes past 60.
+3. the clock says stop: `python -m desk clock lap --depth <QUICK|DEEP|EVENT>` before each turn; QUICK closes the
+   floor at ~30 min, DEEP at ~45 min, EVENT at ~10 min, and no session goes past 60.
 Then one closing turn: every member gives a final one-line STANCE per live item. Typical QUICK: opening + 3–6 turns.
 
 ## The house numbers (everyone uses them)

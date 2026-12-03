@@ -636,6 +636,8 @@ def test_clock_lap():
     assert "CLOSE" in S.clock_lap("DEEP") and "CLOSE" in S.clock_lap("QUICK")
     S.CLOCK.write_text('{"start": %f}' % (time.time() - 61 * 60))
     assert "STOP" in S.clock_lap("DEEP")
+    S.CLOCK.write_text('{"start": %f}' % (time.time() - 11 * 60))
+    assert "CLOSE" in S.clock_lap("EVENT") and "GO" in S.clock_lap("QUICK")
 
 
 def test_book_cap_and_ladder():
