@@ -18,7 +18,7 @@ import requests
 
 API = "https://api.hyperliquid.xyz"
 ROOT = Path(__file__).resolve().parent.parent
-JOURNAL = ROOT / "journal"
+JOURNAL = Path(os.environ.get("DESK_JOURNAL") or ROOT / "journal")  # tests and the smoke run point it at a temp dir
 STATE_FILE = JOURNAL / "state.json"
 TRADES_FILE = JOURNAL / "trades.jsonl"
 EQUITY_FILE = JOURNAL / "equity.csv"
@@ -31,10 +31,15 @@ MAX_LEVERAGE = 5               # per position and for total notional / equity
 MAX_RISK_PCT = 5.0             # max equity lost if the stop is hit (incl. fees + slippage buffer)
 MAX_POSITIONS = 5              # João, 2026-12-03: 3 -> 5, paired with the book cap and the drawdown ladder below
 MAX_BOOK_RISK_PCT = 8.0        # all open stops + resting entries + the new trade: at most this much equity lost
-LADDER = ((0.25, "core"), (0.15, "half"))  # drawdown from PEAK equity: core-only entries / every risk % halved
+LADDER = ((0.25, "core"), (0.15, "half"))  # drawdown from the NAV peak: core-only entries / every risk % halved
 CORE_COINS = {"XYZ100", "SP500"}  # what "core only" allows
-KILL_DRAWDOWN = 0.40           # equity <= 60% of start equity -> flatten everything, no new trades
+KILL_DRAWDOWN = 0.40           # NAV <= 60% of start (cash flows excluded) -> flatten everything, no new trades
+MAX_HOLD_H = 8 * 7 * 24        # holding period cap: João, 2026-12-03 22:05 UTC, switch to a conviction portfolio held
+                               # for weeks ("1 week to a few months"); was 7 days. `desk status` closes at 8 weeks.
 MIN_NOTIONAL = 10.0            # Hyperliquid minimum order value
+# ---- PORTFOLIO TARGETS (judgement the desk reports on; not caps) ----
+EXPOSURE_BAND = (1.0, 1.5)     # net long exposure (notional / equity) a normal regime runs (João, 2026-12-03)
+ROLES = ("core", "theme", "sleeve")  # core = the beta dial (index), theme = a multi-week conviction, sleeve = tactical/hedge
 # ---- LIQUIDITY: a sanity check, not a size limit ----
 # Our orders are $10-$500 (João, 2026-12-03: "our volume is so low"). Any market above $0.5M/24h fills that; the
 # desk only refuses a book that is wide or empty right now, and budgets the stop slippage the book really has.
@@ -274,19 +279,114 @@ class Plan:
     liq: dict | None = None         # liquidity(): spread, impact, the market's size cap, stop slippage used
 
 
-def peak_equity(acct: Account, st: dict) -> float:
-    """Highest equity seen (state.json peak_equity, kept up to date here; start equity as the floor)."""
-    peak = max(float(st.get("peak_equity") or 0), float(st.get("start_equity") or 0), acct.equity)
-    if st.get("start_equity") is not None and peak > float(st.get("peak_equity") or 0):
-        st["peak_equity"] = round(peak, 4)
+# ---------------------------------------------------------------- NAV: performance net of deposits and withdrawals
+# The fund keeps units. At the start, units = start equity (NAV 1.0). A deposit or withdrawal buys or redeems units at
+# the NAV of that moment, so it never reads as a gain or a loss, and never moves the peak, the ladder or the kill line.
+_FLOWS = {"ok": False}  # flows synced in this process (the peak is only raised once they are)
+
+
+def flow_usd(d: dict, me: str) -> float | None:
+    """USDC moved into (+) or out of (-) the account by one ledger update; None for internal moves (spot <-> perp,
+    between our own dexes) and anything that is not a cash flow."""
+    t, me = d.get("type"), (me or "").lower()
+    if t == "deposit":
+        return float(d.get("usdc") or 0)
+    if t == "withdraw":
+        return -(float(d.get("usdc") or 0) + float(d.get("fee") or 0))
+    if t in ("send", "spotTransfer", "internalTransfer", "subAccountTransfer"):
+        amt = float(d.get("usdcValue") or d.get("usdc") or d.get("amount") or 0)
+        src, dst = str(d.get("user") or "").lower(), str(d.get("destination") or "").lower()
+        if dst == me and src != me:
+            return amt
+        if src == me and dst != me:
+            return -(amt + float(d.get("fee") or 0))
+    return None
+
+
+def ledger_flows(start_ms: int) -> list[dict]:
+    a = address()
+    if not a:
+        return []
+    out = []
+    for x in info({"type": "userNonFundingLedgerUpdates", "user": a, "startTime": int(start_ms)}) or []:
+        f = flow_usd(dict(x.get("delta") or {}), a)
+        if f:
+            ms = int(x["time"])
+            out.append({"ms": ms, "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ms / 1000)),
+                        "usd": round(f, 6), "type": x["delta"].get("type"), "hash": x.get("hash")})
+    return sorted(out, key=lambda f: f["ms"])
+
+
+def equity_before(ms: int) -> float | None:
+    """Account value at the last portfolio sample at or before ms (Hyperliquid samples every ~2 h on the day view)."""
+    pf = dict(info({"type": "portfolio", "user": address()}) or [])
+    best = None
+    for k in ("day", "week", "month", "allTime"):
+        for t, v in (pf.get(k) or {}).get("accountValueHistory", []):
+            if int(t) <= ms and (best is None or int(t) > best[0]):
+                best = (int(t), float(v))
+    return best[1] if best else None
+
+
+def sync_flows(acct: Account, st: dict) -> list[str]:
+    """Book deposits/withdrawals made since the last check as units at that moment's NAV. Never raises: a failed
+    ledger read leaves the units as they are (and the peak is not raised in this process)."""
+    if acct.paper or not address() or not st.get("start_equity"):
+        return []
+    try:
+        since = int(st.get("flows_checked_ms") or st.get("start_ms") or 0)
+        seen = {(f.get("ms"), f.get("usd")) for f in st.get("flows", [])}
+        new = [f for f in ledger_flows(since + 1) if f["ms"] > since and (f["ms"], f["usd"]) not in seen]
+    except Exception:  # noqa: BLE001  accounting must never block protecting or trading the book
+        return ["FLOW: ledger unavailable; cash flows not checked this run"]
+    msgs, changed = [], "units" not in st
+    st.setdefault("units", float(st["start_equity"]))
+    for i, f in enumerate(new):
+        try:
+            eb = equity_before(f["ms"])
+        except Exception:  # noqa: BLE001
+            eb = None
+        if not eb or eb <= 0:  # no sample before it: assume no P&L since the flow
+            eb = acct.equity - sum(x["usd"] for x in new[i:])
+        nav_t = eb / st["units"] if st["units"] else 1.0
+        st["units"] = st["units"] + f["usd"] / nav_t
+        st.setdefault("flows", []).append({**f, "nav": round(nav_t, 6), "equity_before": round(eb, 4)})
+        msgs.append(f"FLOW: {f['type']} {f['usd']:+.2f} USDC at {f['time']} booked at NAV {nav_t:.4f} "
+                    f"(units now {st['units']:.4f}): a cash flow, not P&L")
+        changed = True
+    if new:
+        st["flows_checked_ms"] = new[-1]["ms"]
+    if changed:
+        save_state(st)
+    _FLOWS["ok"] = True
+    return msgs
+
+
+def nav(acct: Account, st: dict) -> float:
+    units = st.get("units") or st.get("start_equity")
+    return acct.equity / float(units) if units else 1.0
+
+
+def flows_total(st: dict) -> float:
+    return sum(float(f.get("usd") or 0) for f in st.get("flows", []))
+
+
+def peak_nav(acct: Account, st: dict) -> float:
+    """Highest NAV seen (state.json peak_nav; 1.0 = the start is the floor). Raised only once this process has
+    synced the cash flows, so a fresh deposit can never pose as a new high."""
+    start = st.get("start_equity")
+    legacy = float(st.get("peak_equity") or 0) / float(start) if start else 0.0  # states from before NAV units
+    peak = max(float(st.get("peak_nav") or 0), legacy, 1.0 if start else 0.0, nav(acct, st))
+    if start and peak > float(st.get("peak_nav") or 0) + 1e-12 and (_FLOWS["ok"] or acct.paper or not address()):
+        st["peak_nav"] = round(peak, 6)
         save_state(st)
     return peak
 
 
 def ladder_step(acct: Account, st: dict) -> tuple[float, str | None]:
-    """(drawdown from peak, step) where step is None, 'half' or 'core' (LADDER)."""
-    peak = peak_equity(acct, st)
-    dd = 1 - acct.equity / peak if peak else 0.0
+    """(drawdown of NAV from its peak, step) where step is None, 'half' or 'core' (LADDER)."""
+    peak = peak_nav(acct, st)
+    dd = 1 - nav(acct, st) / peak if peak else 0.0
     return dd, next((step for lvl, step in LADDER if dd >= lvl), None)
 
 
@@ -307,7 +407,20 @@ def book_risk_usd(acct: Account, pending: list) -> float:
 
 def kill_switch(acct: Account, st: dict) -> bool:
     start = st.get("start_equity")
-    return bool(st.get("killed")) or (start is not None and acct.equity <= start * (1 - KILL_DRAWDOWN))
+    return bool(st.get("killed")) or (start is not None and nav(acct, st) <= 1 - KILL_DRAWDOWN)
+
+
+def kill_line_usd(st: dict) -> float | None:
+    """Equity at which the kill switch trips today (NAV 0.6 x units)."""
+    units = st.get("units") or st.get("start_equity")
+    return float(units) * (1 - KILL_DRAWDOWN) if units else None
+
+
+def paused(st: dict) -> dict | None:
+    """João's pause switch (`desk pause` / `desk resume`): while set, nothing adds risk. Closing, trimming and moving
+    stops always work."""
+    p = st.get("paused")
+    return p if p else None
 
 
 def liq_distance(leverage: int, max_leverage: int) -> float:
@@ -328,27 +441,36 @@ def per_unit_loss(entry: float, stop: float, funding_frac: float = 0.0, slip: fl
 
 def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: float, leverage: int,
                notional: float | None, acct: Account, st: dict, entry_px: float | None = None,
-               pending: list | None = None, horizon_h: float = 24.0) -> Plan:
+               pending: list | None = None, horizon_h: float = 24.0, weight: float | None = None) -> Plan:
     """Risk-check a new entry. entry_px=None: marketable entry now. entry_px=x: resting limit entry at x.
     pending = journal rows of resting limit entries; they count toward the position and notional caps
-    because they can fill at any time. horizon_h sizes the funding cost and the noise odds."""
+    because they can fill at any time. horizon_h sizes the funding cost and the noise odds.
+    Sizing: by `weight` (notional as a fraction of equity: the portfolio's way) or else by `risk_pct` at the stop.
+    Either way the loss at the stop is capped at MAX_RISK_PCT and the whole book at MAX_BOOK_RISK_PCT."""
     from . import odds
     c = coin(sym)
     check_scope(c)
     pending = pending or []
+    if paused(st):
+        p = paused(st)
+        raise RiskError(f"PAUSED since {p.get('since', '?')} ({p.get('reason', '')}). No new risk until "
+                        f"`desk resume` (João's call).")
     if kill_switch(acct, st):
-        raise RiskError("KILL SWITCH active (drawdown >= 40% from start). No new trades.")
-    if risk_pct <= 0 or risk_pct > MAX_RISK_PCT:
+        raise RiskError("KILL SWITCH active (NAV down >= 40% from start). No new trades.")
+    if weight is None and (risk_pct <= 0 or risk_pct > MAX_RISK_PCT):
         raise RiskError(f"risk_pct must be in (0, {MAX_RISK_PCT}].")
+    if weight is not None and not 0 < weight <= MAX_LEVERAGE:
+        raise RiskError(f"weight must be in (0, {MAX_LEVERAGE}] (notional as a multiple of equity).")
     dd, step = ladder_step(acct, st)
     if step == "core" and c.split(":")[1] not in CORE_COINS:
-        raise RiskError(f"Drawdown ladder: equity {dd * 100:.1f}% below peak (>= 25%): core index trades only.")
+        raise RiskError(f"Drawdown ladder: NAV {dd * 100:.1f}% below peak (>= 25%): core index trades only.")
     if step in ("half", "core"):
-        risk_pct = risk_pct / 2  # the ladder halves every trade's risk below -15% from peak
+        risk_pct = risk_pct / 2  # the ladder halves every trade's risk (and size) below -15% from peak
+        weight = weight / 2 if weight is not None else None
     if leverage < 1 or leverage > MAX_LEVERAGE:
         raise RiskError(f"leverage must be 1..{MAX_LEVERAGE}.")
     if not odds.MIN_HORIZON_H <= horizon_h <= odds.MAX_HORIZON_H:
-        raise RiskError("horizon must be 5m..7d (the mandate's holding period).")
+        raise RiskError("horizon must be 5m..8w (the mandate's holding period).")
     open_coins = {p["coin"] for p in acct.positions}
     if c in open_coins:
         raise RiskError(f"Already in {c}. Close or manage it instead of stacking.")
@@ -395,6 +517,8 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
     unit_loss = per_unit_loss(entry, stop, funding_frac)
     risk_usd = equity * risk_pct / 100
     size_by_risk = risk_usd / unit_loss
+    if weight is not None:  # portfolio sizing: the weight sets the size, the stop sets the risk (checked below)
+        size_by_risk = weight * equity / entry
     used_notional = sum(abs(float(p["positionValue"])) for p in acct.positions)
     used_notional += sum(float(r.get("notional") or 0) for r in pending)
     max_notional = max(0.0, MAX_LEVERAGE * equity - used_notional)
@@ -410,7 +534,14 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
                         f"{MAX_ROUNDTRIP_BPS:g} bps (book too thin). Size down or skip.")
     if liq["stop_slip"] > STOP_SLIPPAGE:
         unit_loss = per_unit_loss(entry, stop, funding_frac, liq["stop_slip"])
-        size_by_risk = risk_usd / unit_loss
+        if weight is None:
+            size_by_risk = risk_usd / unit_loss
+    if weight is not None and size_by_risk * unit_loss > equity * MAX_RISK_PCT / 100 + 1e-9:
+        max_w = equity * MAX_RISK_PCT / 100 / unit_loss * entry / equity
+        raise RiskError(f"A {weight:.2f}x weight with the stop at {stop} loses {size_by_risk * unit_loss / equity * 100:.1f}% "
+                        f"of equity (fees, slippage and {horizon_h:g}h of funding included) > {MAX_RISK_PCT:g}%. At this "
+                        f"stop the largest weight is {max_w:.2f}x: size down, or pick a calmer name. Never pull the "
+                        f"stop inside the liquidity to fit the size.")
     size = min(size_by_risk, max_notional / entry)
     sz_dec = int(m["szDecimals"])
     size = floor_sz(size, sz_dec)
@@ -492,7 +623,7 @@ def execute(plan: Plan) -> dict:
 
 
 # ---------------------------------------------------------------- resting limit entries
-MAX_ORDER_LIFE_H = 7 * 24      # a resting entry can live at most 7 days (the holding-period cap)
+MAX_ORDER_LIFE_H = 7 * 24      # a resting entry can live at most 7 days (re-decided at every review anyway)
 
 
 def parse_expiry(s: str, now_ms: int | None = None) -> int:
@@ -685,3 +816,159 @@ def move_stop(c: str, new_stop: float | None, new_tp: float | None, acct: Accoun
     for oid in old_sl + old_tp:
         ex.cancel(c, oid)
     return stop, tp
+
+
+# ---------------------------------------------------------------- portfolio: add to and trim a holding
+def _current_stop(orders: list, c: str, is_long: bool) -> float | None:
+    st = [float(o["triggerPx"]) for o in live_stops(orders, c)]
+    return (max(st) if is_long else min(st)) if st else None
+
+
+def plan_add(sym: str, notional: float, acct: Account, st: dict, pending: list | None = None,
+             horizon_h: float = 24.0 * 7) -> dict:
+    """Risk-check adding `notional` $ to an open position, at its current exchange stop. The caps apply to the whole
+    position after the add, from the price now: the loss if the stop fills <= MAX_RISK_PCT, the book at its stops
+    <= MAX_BOOK_RISK_PCT, total notional <= MAX_LEVERAGE x equity, liquidation >= LIQ_SAFETY stop-distances away."""
+    c = coin(sym)
+    check_scope(c)
+    pending = pending or []
+    if paused(st):
+        raise RiskError(f"PAUSED since {paused(st).get('since', '?')}: no new risk until `desk resume`.")
+    if kill_switch(acct, st):
+        raise RiskError("KILL SWITCH active. No new risk.")
+    dd, step = ladder_step(acct, st)
+    if step == "core" and c.split(":")[1] not in CORE_COINS:
+        raise RiskError(f"Drawdown ladder: NAV {dd * 100:.1f}% below peak (>= 25%): core index only.")
+    if step in ("half", "core"):
+        notional = notional / 2
+    pos = next((p for p in acct.positions if p["coin"] == c), None)
+    if not pos:
+        raise RiskError(f"No open position in {c}: use `desk open`.")
+    szi = float(pos["szi"])
+    is_long = szi > 0
+    stop = _current_stop(acct.orders, c, is_long)
+    if stop is None:
+        raise RiskError(f"{c} has no live exchange stop: protect it (`desk status`) before adding.")
+    m = markets()[c]
+    sz_dec, max_lev = int(m["szDecimals"]), int(m["maxLeverage"])
+    bid, ask, mid, _ = book(c)
+    px = ask if is_long else bid
+    if is_long and stop >= px or (not is_long) and stop <= px:
+        raise RiskError(f"Price {px} is through the stop {stop}.")
+    add_sz = floor_sz(notional / px, sz_dec)
+    if add_sz * px < MIN_NOTIONAL:
+        raise RiskError(f"Add of ${add_sz * px:.2f} < ${MIN_NOTIONAL} minimum order.")
+    equity = acct.equity
+    used = sum(abs(float(p["positionValue"])) for p in acct.positions) + sum(float(r.get("notional") or 0) for r in pending)
+    if used + add_sz * px > MAX_LEVERAGE * equity + 1e-9:
+        raise RiskError(f"Total notional would be {(used + add_sz * px) / equity:.2f}x equity > {MAX_LEVERAGE}x.")
+    liq = liquidity(c, add_sz * px)
+    if liq["spread_bp"] > MAX_SPREAD_BPS or liq["roundtrip_bp"] > MAX_ROUNDTRIP_BPS:
+        raise RiskError(f"{c} book too thin right now (spread {liq['spread_bp']:.1f} bp, round trip "
+                        f"{liq['roundtrip_bp']:.1f} bp).")
+    fund_h = float(m.get("funding") or 0) * (1 if is_long else -1)
+    funding_frac = max(0.0, fund_h) * horizon_h
+    new_sz = abs(szi) + add_sz
+    loss = new_sz * per_unit_loss(px, stop, funding_frac, liq["stop_slip"])
+    if loss > equity * MAX_RISK_PCT / 100 + 1e-9:
+        room = equity * MAX_RISK_PCT / 100 / per_unit_loss(px, stop, funding_frac, liq["stop_slip"]) - abs(szi)
+        raise RiskError(f"After the add, the stop at {stop} loses ${loss:.2f} = {loss / equity * 100:.1f}% of equity > "
+                        f"{MAX_RISK_PCT:g}% (max add here ~${max(0.0, room) * px:.0f}).")
+    others = book_risk_usd(Account(equity, [p for p in acct.positions if p["coin"] != c], acct.orders, acct.paper),
+                           pending)
+    if others + loss > equity * MAX_BOOK_RISK_PCT / 100 + 1e-9:
+        raise RiskError(f"Book cap: ${others:.2f} at risk elsewhere + ${loss:.2f} in {c} = "
+                        f"{(others + loss) / equity * 100:.1f}% of equity > {MAX_BOOK_RISK_PCT:g}%.")
+    entry = float(pos.get("entryPx") or px)
+    avg = (abs(szi) * entry + add_sz * px) / new_sz
+    lev = int((pos.get("leverage") or {}).get("value") or MAX_LEVERAGE)
+    stop_frac = abs(avg - stop) / avg
+    new_lev = min(lev, max_lev)
+    while new_lev > 1 and liq_distance(new_lev, max_lev) < LIQ_SAFETY * stop_frac:
+        new_lev -= 1
+    if liq_distance(new_lev, max_lev) < LIQ_SAFETY * stop_frac:
+        raise RiskError(f"The stop {stop_frac * 100:.1f}% from the new average entry is too close to liquidation even at 1x.")
+    tps = [float(o["triggerPx"]) for o in acct.orders if o["coin"] == c and o.get("isTrigger")
+           and "take profit" in str(o.get("orderType", "")).lower()]
+    tp = (min(tps) if is_long else max(tps)) if tps else None
+    return {"coin": c, "is_long": is_long, "add_sz": add_sz, "px": px, "stop": stop, "tp": tp, "new_sz": new_sz,
+            "avg": avg, "loss": loss, "loss_pct": loss / equity * 100, "book_pct": (others + loss) / equity * 100,
+            "leverage": new_lev, "lev_change": new_lev < lev, "sz_dec": sz_dec, "liq": liq,
+            "weight_after": new_sz * mid / equity}
+
+
+def execute_add(plan: dict) -> dict:
+    """IOC add, then a stop (+TP) for the WHOLE position placed before the old ones are cancelled, so the position is
+    never under-protected. If the new stop cannot be placed, the added part is sold back at once."""
+    ex = exchange()
+    c, is_long, sz_dec = plan["coin"], plan["is_long"], plan["sz_dec"]
+    if plan["lev_change"]:
+        r = ex.update_leverage(plan["leverage"], c, is_cross=False)
+        if r.get("status") != "ok":
+            raise RuntimeError(f"leverage error: {r}")
+    limit = round_px(plan["px"] * (1 + ENTRY_SLIPPAGE if is_long else 1 - ENTRY_SLIPPAGE), sz_dec)
+    st = _ok(ex.order(c, is_long, plan["add_sz"], limit, {"limit": {"tif": "Ioc"}}))
+    filled = st[0].get("filled") if st else None
+    if not filled:
+        raise RuntimeError(f"add not filled: {st}")
+    fsz, fpx = float(filled["totalSz"]), float(filled["avgPx"])
+    orders = info({"type": "frontendOpenOrders", "user": address(), "dex": DEX})
+    pend = {ch["oid"] for o in orders if not o.get("isTrigger") for ch in (o.get("children") or [])}
+    old = [o["oid"] for o in orders if o["coin"] == c and o.get("isTrigger") and o["oid"] not in pend]
+    pos = position(c)
+    full = abs(float(pos["szi"])) if pos else plan["new_sz"]
+    try:
+        _retry(lambda: place_tpsl(ex, c, is_long, full, round_px(plan["stop"], sz_dec),
+                                  round_px(plan["tp"], sz_dec) if plan["tp"] else None, sz_dec))
+    except Exception as e:  # noqa: BLE001  never hold an under-protected position
+        back = round_px(plan["px"] * (0.97 if is_long else 1.03), sz_dec)
+        ex.order(c, not is_long, fsz, back, {"limit": {"tif": "Ioc"}}, reduce_only=True)
+        raise RuntimeError(f"stop for the enlarged position failed, the add was sold back: {e}")
+    for oid in old:
+        ex.cancel(c, oid)
+    return {"size": fsz, "avg_px": fpx, "position": full}
+
+
+def trim(c: str, cut_sz: float) -> dict:
+    """Reduce-only IOC for part of a position, then its stop (+TP) re-placed at the new size (new first, old
+    cancelled after). The old reduce-only stops already cover the smaller position, so a failed re-place is safe."""
+    ex = exchange()
+    pos = position(c)
+    if not pos:
+        raise RiskError(f"No open position in {c}.")
+    szi = float(pos["szi"])
+    is_long = szi > 0
+    m = markets()[c]
+    sz_dec = int(m["szDecimals"])
+    cut = floor_sz(min(cut_sz, abs(szi)), sz_dec)
+    bid, ask, mid, _ = book(c)
+    if cut >= abs(szi) - 10 ** -sz_dec / 2:
+        raise RiskError("That is the whole position: use `desk close`.")
+    if cut * mid < MIN_NOTIONAL:
+        raise RiskError(f"Trim of ${cut * mid:.2f} < ${MIN_NOTIONAL} minimum order.")
+    if (abs(szi) - cut) * mid < MIN_NOTIONAL:
+        raise RiskError(f"What is left (${(abs(szi) - cut) * mid:.2f}) would be under the ${MIN_NOTIONAL} minimum: "
+                        f"close it instead.")
+    limit = round_px((bid if is_long else ask) * (0.99 if is_long else 1.01), sz_dec)
+    st = _ok(_retry(lambda: ex.order(c, not is_long, cut, limit, {"limit": {"tif": "Ioc"}}, reduce_only=True)))
+    filled = st[0].get("filled") if st else None
+    if not filled:
+        raise RuntimeError(f"trim not filled: {st}")
+    left = position(c)
+    rest = abs(float(left["szi"])) if left else 0.0
+    if rest > 0:
+        orders = info({"type": "frontendOpenOrders", "user": address(), "dex": DEX})
+        pend = {ch["oid"] for o in orders if not o.get("isTrigger") for ch in (o.get("children") or [])}
+        mine = [o for o in orders if o["coin"] == c and o.get("isTrigger") and o["oid"] not in pend]
+        stop = _current_stop(orders, c, is_long)
+        tps = [float(o["triggerPx"]) for o in mine if "take profit" in str(o.get("orderType", "")).lower()]
+        tp = (min(tps) if is_long else max(tps)) if tps else None
+        if stop is not None:
+            try:
+                _retry(lambda: place_tpsl(ex, c, is_long, rest, round_px(stop, sz_dec),
+                                          round_px(tp, sz_dec) if tp else None, sz_dec))
+                for o in mine:
+                    ex.cancel(c, o["oid"])
+            except Exception:  # noqa: BLE001  the old reduce-only stop still covers the smaller position
+                pass
+    return {"size": float(filled["totalSz"]), "avg_px": float(filled["avgPx"]), "left": rest}
