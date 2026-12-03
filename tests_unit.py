@@ -243,6 +243,24 @@ def test_sdk_wire():
     assert a["orders"][0]["a"] >= 100000  # HIP-3 asset id (builder dex), not a main-dex id
 
 
+def test_session_clock_and_sketch():
+    import tempfile
+    from pathlib import Path
+    from desk import session as S
+    d = Path(tempfile.mkdtemp())
+    S.CLOCK, S.SKETCHES, S.SHARED = d / "clock.json", d / "sketches", d / "shared"
+    assert "unknown" in S.clock_stop()
+    S.clock_start()
+    first = S.clock_stop()
+    assert first.startswith("Think time: 0m") and S.clock_stop() == first  # stop is idempotent
+    S._render_png = lambda svg, png: False  # no browser in unit tests
+    (d / "bad.svg").write_text("not svg")
+    assert "failed" in S.file_sketch(str(d / "bad.svg"))  # never raises
+    (d / "ok.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>')
+    out = S.file_sketch(str(d / "ok.svg"))
+    assert len(list(S.SKETCHES.glob("*.svg"))) == 1 and len(list(S.SHARED.glob("*.svg"))) == 1
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

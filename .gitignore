@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 .watch_state.json
 .env
+.desk_sketch.svg

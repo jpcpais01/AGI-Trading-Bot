@@ -19,9 +19,13 @@ below are the exception: change them only if João asks.
 - Never print, echo or commit `HL_AGENT_KEY`. Never `env`/`printenv`.
 
 ## Each session (scheduled hourly in US hours, every ~6h outside, or fired by the event watcher)
+Sessions run on Opus 5.5 at max effort (João, 2026-12-03): the scheduled tasks pin the model and
+`.claude/settings.json` sets `CLAUDE_CODE_EFFORT_LEVEL=max`. Max effort is slow, so finish inside the hour: a QUICK
+session that is still deciding at 40 min must cut research and decide, or the next hourly run overlaps it.
 Two depths. **QUICK** = hourly US-hours sessions and watcher events (aim ≤ 5 min). **DEEP** = the ~6h sessions and
 the first session of each US day (aim ≤ 15 min). Same steps; DEEP gets a bigger research budget (prompts/council.md).
 
+0. Clock: `python -m desk clock start` before anything else (think time is reported to João every session).
 1. Setup: `pip install -q -r requirements.txt`; switch to the journal branch:
    `git fetch origin claude/desk-journal && git checkout -B claude/desk-journal origin/claude/desk-journal && git merge --no-edit origin/main`
    (if the branch does not exist yet: `git checkout -B claude/desk-journal`).
@@ -44,8 +48,10 @@ the first session of each US day (aim ≤ 15 min). Same steps; DEEP gets a bigge
    (cancel + new limit) or cancel each one; a thesis that no longer holds means cancel, not "let it expire".
    Then new entries: up to 3 positions total, no one-trade limit, but correlated bets count as one bet when sizing. Only trade with a written thesis, an invalidation level
    (= stop) and a target; prefer R:R ≥ 2; size via `--risk-pct` (default 3%; 5% only for A+ setups the Contrarian
-   could not kill). Doing nothing is a position. Write the decision to the top of `journal/decisions.md` (format in
-   prompts/council.md), including every rejected idea and why.
+   could not kill). Doing nothing is a position. Run `python -m desk clock stop` the moment you have decided and put its "Think time" line in the
+   decision. Write the decision to the top of `journal/decisions.md` (format in prompts/council.md), including every
+   rejected idea and why. Then launch the **Sketch artist** (prompts/council.md) in the background; it never
+   speaks and never influences anything.
 7. Act: `python -m desk open NVDA long --stop 148.5 --tp 160 --risk-pct 3 --thesis "..." --invalidation "..." --horizon "2d" --trigger scheduled`
    Planned entry at a better price (a dip/rip level you won't be awake for): rest a limit instead of chasing:
    `python -m desk limit MRVL long --px 159.5 --stop 156.8 --tp 166 --expires 6h --risk-pct 3 --thesis "..." --invalidation "..." --horizon "2d"`
@@ -59,9 +65,19 @@ the first session of each US day (aim ≤ 15 min). Same steps; DEEP gets a bigge
    so a partial fill is unlikely (our orders are small) and cancel a partly filled order rather than let it hang.
    Manage: `desk stop NVDA --stop 151 --why "trail to breakeven"`; exit: `desk close NVDA --reason "..."`
    (close also cancels any resting order on that coin). The kill switch cancels all resting entries.
-8. `python -m desk mark` (equity vs QQQ proxy), update `journal/NOTES.md`, then commit + push to
+8. Sketch: when the artist returns, `python -m desk sketch .desk_sketch.svg` (files it under journal/sketches/,
+   renders a PNG, copies both to the project files). If it failed or is still running after 5 min, skip it: the
+   decision never waits for the drawing.
+   `python -m desk mark` (equity vs QQQ proxy), update `journal/NOTES.md`, then commit + push to
    `claude/desk-journal` (message: `session <UTC time>: <one-line summary>`).
-9. End with a 3-line summary: equity vs QQQ, what the council decided (and what it rejected), what you're watching.
+9. End with this summary (the coordinator relays it to João after every session):
+   ```
+   Decision: <what the council decided, and what it rejected>
+   Think time: <from desk clock stop>
+   Equity: $<x> (<±%>) vs QQQ proxy <±%>
+   Watching: <levels / events>
+   Sketch: <PNG path in /mnt/project-files/desk-sketches/ and its GitHub link, or "none (reason)">
+   ```
 
 ## Market facts (verified 2026-12-03, see MARKETS.md)
 - trade.xyz trades 24/7. Outside US cash hours prices come from the perp's own order book (thin, can gap at
