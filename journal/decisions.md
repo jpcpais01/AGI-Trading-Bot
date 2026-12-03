@@ -23,7 +23,7 @@ Taken:
   with 0 revisions and price above the 267 consensus target, afternoon push on ~10% of the morning's volume
   (distribution). Sponsor: Analyst, TAKE 6/6 at 1%. Short-seller's best objection (IBM co-wrote the NIST post-quantum
   standards, so the story can run; a $3.3M/day perp can gap the stop) → 1% size, never chase below the high.
-- MSTR short LIMIT 73.55 (just under the 73.82 short-stop pool), 1% risk ($11.6), stop 79.5 (beyond the 75.43 pool, the
+- MSTR short LIMIT 73.55 (just under the 73.82 short-stop pool), FILLED 0.157 @ 73.55 after the cash close (seen 21:26 UTC), 1% risk ($11.6), stop 79.5 (beyond the 75.43 pool, the
   76.5 high, the 77.07 gap and the 78.4–78.9 node), TP 65.5 (through the 69.33x2 / 68.03 lows), R:R 1.35, horizon 2d,
   expires 01:35 UTC. ODDS: noise 34%/48h, needs > 44%; our estimate ~50% given a fill: selling a rip in a broken trend
   (bitcoin −10% today; MSTR has no premium left and trades ~1.5x BTC; shorts paid 0.26 bp/h). Sponsors Analyst and

@@ -27,12 +27,14 @@ trades) is archived and is not to be read. Form your own view from today's mater
 ## Book (facts only; `desk status` / `desk book` are the truth)
 - XYZ100 long 0.0023 @ 27,610 (core, 1.9% at stop): stop 26,870, no TP, 3d; trail to 27,300 on a 1h close > 27,840.
 - IBM short 0.12 @ 277.0 (1%): stop 284, TP 265, 2d.
-- MSTR short LIMIT 0.157 @ 73.55 (1%): stop 79.5, TP 65.5, 2d; expires 01:35 UTC (re-decide at the 01:40 session).
+- MSTR short 0.157 @ 73.55 (1%, the limit filled after the cash close on a bounce): stop 79.5, TP 65.5, 2d.
+- At 21:26 UTC: 3/5 slots, 4.1% at stops, net beta +0.28x (below the Strategist's 0.4–0.6x band because the MSTR rip
+  filled; acceptable into payrolls, re-set at the 13:40 UTC session).
 
 ## Desk issues
-- `desk levels` beyond-liquidity stop can land just in front of a further pool ~0.6 ATR behind the chain (XYZ100's
-  26,978 sat 23 pts above the 26,955x5 equal lows on Dec 3; the IBM tool stop 278.87 had 72% noise). Until fixed, check
-  every printed stop against the full pools list.
+- Fixed (PR #20, merged 20:42 UTC Dec 3): `desk levels` printed beyond-liquidity stops just in front of a further pool
+  (XYZ100's 26,978 sat 23 pts above the 26,955x5 equal lows). The stop now walks past any pool within 0.6 ATR behind
+  it. Still judge the printed stop: the IBM tool stop 278.87 had 72% noise over 2d (the council used 284).
 
 ## Lessons
 - None yet (no trade has closed).
