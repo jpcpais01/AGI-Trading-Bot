@@ -64,9 +64,9 @@ IP and the whole firm shares it: fetch what you need, not every market.
 Session: <PORTFOLIO QUICK|PORTFOLIO DEEP|BUILD|TACTICAL|EVENT> <UTC time> (<ET time>), US cash <open|closed|opens in
       Xh>. Next events: <calendar>
 NAV <x> (<±% since start>) vs XYZ100 <±%>; equity $<x>. Caps: account <=8 positions, <=5x, <=5% of NAV at a
-      position's stop, <=20% at all stops, isolated, one team per coin. Portfolio team: <=5 positions, net 1.3-2.0x of
+      position's stop, <=14% at all stops, isolated, one team per coin. Portfolio team: <=5 positions, net 1.3-2.0x of
       its half (0.65-1.0x of NAV), <=8% of NAV at its stops, holds 1w-8w. Tactical team: <=3 positions, <=5x of its
-      half, budget <6|12>% of NAV at its stops, holds 5m-3d.
+      half, budget 6% of NAV at its stops, holds 5m-3d.
 THE BOOK: <`desk book`: the PORTFOLIO and TACTICAL lines, net exposure, risk at stops, weekly vol vs XYZ100,
       funding $/week, bets by cluster, co-movement> + per position <from scout BOOK: role, weight, entry -> now, R,
       stop and its noise odds over the time left, review date, carry, today's score, sponsor> + its thesis and
@@ -247,14 +247,14 @@ You protect the fund's ability to keep playing and its edge over QQQ: a smaller 
 the win condition. Look at the account as one book and at each team's book (`desk book`): net exposure vs the
 portfolio's band, which positions are the same bet in different tickers (inside a team, and across the two teams:
 a tactical index long on top of the core is more of the same beta), the risk at the stops vs each team's budget,
-the 5% per position and the account's 20%, the book's weekly vol vs XYZ100's, funding carry per week, the events
+the 5% per position and the account's 14%, the book's weekly vol vs XYZ100's, funding carry per week, the events
 inside every horizon (earnings of a holding, CPI, payrolls, FOMC), liquidity, and the distance to the ladder (−15%
 from the NAV peak) and the kill line. You do not say no by reflex: a portfolio under the band in a rising market
 loses to the benchmark as surely as a blown stop. For each position: HOLD / ADD / TRIM / EXIT (CUT) / MOVE STOP and
 the size; for each new idea: allowed or not, size, and why. You run the **budgets**:
 - The portfolio team runs net long 1.3–2.0x of its half (0.65–1.0x of NAV) across 3–5 DIFFERENT bets, at most 8% of
-  NAV at its stops. The tactical team carries at most its budget (6% of NAV until its last 20 closed trades are net
-  positive, then 12%) at its stops, at most 3 trades and 5x of its half.
+  NAV at its stops. The tactical team carries at most its budget (6% of NAV, João's cap for now) at its stops, at
+  most 3 trades and 5x of its half.
 - One bet (a cluster, or anything with |corr| >= 0.7 on daily returns) carries at most 5% at its stops inside a
   team, however many tickers express it (the desk refuses more without `--same-bet`).
 - Before a tier-1 print inside a holding's horizon (its earnings, CPI, payrolls, FOMC), decide in writing: hold
@@ -339,7 +339,7 @@ you may overrule with a written reason:
   3 days.
 - **Conviction sizes.** Core ~0.3–0.5x of NAV; a theme 0.1–0.25x, up to the weight the 5% cap allows for an A+ theme
   the Short-seller could not kill; the portfolio together 0.65–1.0x of NAV (1.3–2.0x of its half). A tactical trade
-  1–4% of NAV at its stop.
+  1–3% of NAV at its stop.
 
 Then `python -m desk clock stop`, and write the decision to the top of `journal/decisions.md`. Portfolio council
 (BUILD and EVENT use the same block):
