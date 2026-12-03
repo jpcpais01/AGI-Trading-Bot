@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Read-only smoke test against the real Hyperliquid API. Sends no orders (DESK_LIVE unset).
 set -euo pipefail
+# NEVER trade from the smoke test, even in an environment where the desk is live.
+unset DESK_LIVE HL_AGENT_KEY
 python -m desk markets --top 15
 python -m desk quote NVDA XYZ100
 python -m desk candles NVDA --interval 1h --n 48 --show 3
