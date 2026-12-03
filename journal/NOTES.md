@@ -1,6 +1,6 @@
 # Running market view (keep short, rewrite each session)
 
-Updated 2026-12-03 13:55 UTC (Thu, pre-open; DEEP off-hours session). Desk -2.7%, flat.
+Updated 2026-12-03 14:45 UTC (Thu, cash open; DEEP first-US session). Desk -2.75% vs QQQ proxy -0.40%, flat.
 
 ## Account
 - LIVE. Start equity $99.80, QQQ proxy XYZ100 start 27,485.5 (init 04:18 UTC). Kill at $59.88.
@@ -22,8 +22,12 @@ Updated 2026-12-03 13:55 UTC (Thu, pre-open; DEEP off-hours session). Desk -2.7%
   Lesson: in the cash-closed book, put stops beyond the obvious low by ~0.5 ATR, or size smaller and widen.
 
 ## Watching (for the 15:40 UTC session, after ISM 15:00 UTC)
-- MRVL long on a 15m close >155.3 after 15:00 UTC, stop 150, TP 165, 2%. Flip: short if cash loses 150, stop 154, TP 146.
-- CRWD short only below 245 after the open, stop 252-253, TP 228, 1% (15bp spread, $5M/day).
-- MSFT short on a 474-476 rejection, stop 482, TP 460, 1.5% (hedge; price 467 at 21d low).
-- CRWD + MSFT both short software = one bet, 2% combined. Max 4% total risk, <=2 positions into payrolls Fri 13:30 UTC.
-- No COIN/MSTR (crypto beta), no SKHX re-entry while longs pay ~42bp/day funding.
+- Cyber squeeze is real news: NSA + big tech urging faster post-quantum crypto adoption (CRWD/PANW/NET). Don't fade day 1.
+- MRVL opened 156 -> 162 on 10x volume. Long 159-160 on a pullback or 15m hold >160 post-ISM, stop 155.4,
+  TP 165 half / 168 rest, 2.5%. Flip short on a 15m close <155.7, stop 158.5, TP 152.5, 1.5%. 161-162 = supply.
+- XYZ100 dip long 27,250-27,280, stop 27,050, TP 27,750, 2% (longs paid ~10bp/day). Same bet as MRVL: one full,
+  or both at ~4% combined.
+- MSFT short only on a 474-476 rejection, stop 482, TP 460, 1.5% (hedge vs a tech long).
+- CRWD short: dead today; revisit Fri only on a failed 265 retest.
+- Max 4.5% total risk, <=2 positions; into Fri payrolls 13:30 UTC trail to breakeven or cut to <=3%.
+- No COIN/MSTR (crypto beta), no SKHX re-entry while longs pay ~65bp/day funding.

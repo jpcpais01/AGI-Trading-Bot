@@ -1,5 +1,27 @@
 # Decision log (newest at top)
 
+## 2026-12-03 14:45 UTC DEEP (first US session) — FLAT into ISM 15:00 UTC; MRVL pullback long and XYZ100 dip long armed for 15:40
+Scout: 39 scanned. Top long CRWD, PANW, NET (cyber squeeze, now verified: NSA + big-tech call to speed post-quantum
+crypto adoption), IBM, EWY, SKHX. Top short MSFT, COIN, MSTR, AAPL. Shocks CRWD +4.7sd (RSI 91), PANW +3.8sd, IBM
++2.8sd, NET +2.6sd, MSTR/COIN -2.3sd. Funding: SKHX +2.7, SMSN +2.2 bp/h (longs pay); XYZ100 -0.4 bp/h (longs paid).
+Cash open: MRVL opening drive 156.2 -> 162.1 on ~10x volume (the 155.3 trigger fired, but before ISM and as a
+chase); XYZ100 27,250 -> 27,390 while S&P/Dow cash opened -0.7/-0.8%.
+Book: flat.
+Taken: nothing. ISM services in 15 min, MRVL is 6-7 above a sane stop, and all three memos say wait for the print.
+Rejected / armed:
+- A MRVL long: armed, not taken. 161-162 is where Wed's post-earnings drop started (supply) and LITE-arb funds sell
+  rallies (Contrarian: gap fill, not breakout). Next session: long 159-160 on a pullback or a post-ISM 15m hold >160,
+  stop 155.4, TP 165 half / 168 rest, 2.5% risk. Flip: 15m close <155.7 -> short, stop 158.5, TP 152.5, 1.5%.
+- B CRWD fade short: killed by all three. R:R 1.2-1.5, day-1 sector policy move on a red tape usually gets a day 2.
+  Revisit Fri only on a failed 265 retest.
+- C MSFT short 474-476 rejection, stop 482, TP 460, 1.5%: survives as a conditional only; price 468 at 21d low.
+- D XYZ100 dip long 27,250-27,280, stop 27,050, TP 27,750, 2%: survives (Contrarian's best idea: funding pays
+  longs ~10bp/day, perp ~14bp under oracle). Same tech-beta bet as A: take one at full size, or both at ~4% combined.
+- E Flat until ISM: taken.
+Council: Bull A- MRVL on pullback, B+ XYZ100, C MSFT, no CRWD; Contrarian MRVL WEAKEN (target 165-166, 2% max),
+CRWD KILL, MSFT conditional, XYZ100 SURVIVES best; Risk max 4.5% total (A 3% + C 1.5%), A+D = one bet, no entries
+before 15:00, cut to <=3% into payrolls by trailing to breakeven.
+
 ## 2026-12-03 13:55 UTC DEEP (off-hours) session — SKHX stopped out (-$2.76); stay FLAT through ISM; three conditional setups
 Scout: 39 scanned. Top long IBM, NET, PANW, CRWD (security-software squeeze +10-12%, driver unverified), EWY, SKHX.
 Top short MSTR, COIN (-12/-18%, RSI 18-23), MSFT, CRCL. Shocks IBM +4sd, MSTR -3.1sd, CRWD +2.9sd. SKHX funding flipped:
