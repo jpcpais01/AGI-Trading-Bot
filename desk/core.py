@@ -34,8 +34,10 @@ KILL_DRAWDOWN = 0.40           # equity <= 60% of start equity -> flatten everyt
 MIN_NOTIONAL = 10.0            # Hyperliquid minimum order value
 MIN_DAY_VOLUME = 2_000_000     # refuse illiquid markets
 MAX_SPREAD_BPS = 10.0
-TAKER_FEE = 0.0009             # conservative upper bound per side (actual HIP-3 growth-mode fee is lower)
+TAKER_FEE = 0.0002             # per side. Measured on our fills: 0.86-0.90 bp (HIP-3 growth mode); 2 bp keeps headroom
+STOP_SLIPPAGE = 0.002          # a market stop fills past its trigger (SKHX: 12.7 bp); budgeted into every risk check
 ENTRY_SLIPPAGE = 0.005         # IOC limit 0.5% through the mid
+LIQ_SAFETY = 2.0               # liquidation must sit at least this many stop-distances away (else leverage is lowered)
 
 # Scope: ETFs, indices and high-cap US stocks (+ a few mega-cap Asian chip names). NO crypto, FX or commodities.
 ALLOWED = {
@@ -206,6 +208,9 @@ class Plan:
     risk_pct: float
     isolated: bool
     sz_decimals: int
+    odds: dict | None = None        # desk/odds.py assess(): noise vs stop/TP over the horizon
+    funding_cost: float = 0.0       # expected funding paid over the horizon, $ (0 when funding pays us)
+    liq_px: float | None = None     # estimated isolated liquidation price
 
 
 def kill_switch(acct: Account, st: dict) -> bool:
@@ -213,12 +218,29 @@ def kill_switch(acct: Account, st: dict) -> bool:
     return bool(st.get("killed")) or (start is not None and acct.equity <= start * (1 - KILL_DRAWDOWN))
 
 
+def liq_distance(leverage: int, max_leverage: int) -> float:
+    """Isolated position: liquidation when the loss eats the initial margin down to maintenance
+    (maintenance = half the initial margin at the market's max leverage)."""
+    return 1 / leverage - 1 / (2 * max_leverage)
+
+
+def vol(c: str) -> dict:
+    from . import odds
+    return odds.realised_vol(candles(c, "1h", 240), candles(c, "1d", 30))
+
+
+def per_unit_loss(entry: float, stop: float, funding_frac: float = 0.0) -> float:
+    """$ lost per unit if the stop fills: distance + taker fees both sides + stop slippage + funding we pay."""
+    return abs(entry - stop) + entry * 2 * TAKER_FEE + stop * STOP_SLIPPAGE + entry * funding_frac
+
+
 def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: float, leverage: int,
                notional: float | None, acct: Account, st: dict, entry_px: float | None = None,
-               pending: list | None = None) -> Plan:
+               pending: list | None = None, horizon_h: float = 24.0) -> Plan:
     """Risk-check a new entry. entry_px=None: marketable entry now. entry_px=x: resting limit entry at x.
     pending = journal rows of resting limit entries; they count toward the position and notional caps
-    because they can fill at any time."""
+    because they can fill at any time. horizon_h sizes the funding cost and the noise odds."""
+    from . import odds
     c = coin(sym)
     check_scope(c)
     pending = pending or []
@@ -228,6 +250,8 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
         raise RiskError(f"risk_pct must be in (0, {MAX_RISK_PCT}].")
     if leverage < 1 or leverage > MAX_LEVERAGE:
         raise RiskError(f"leverage must be 1..{MAX_LEVERAGE}.")
+    if not odds.MIN_HORIZON_H <= horizon_h <= odds.MAX_HORIZON_H:
+        raise RiskError("horizon must be 5m..7d (the mandate's holding period).")
     open_coins = {p["coin"] for p in acct.positions}
     if c in open_coins:
         raise RiskError(f"Already in {c}. Close or manage it instead of stacking.")
@@ -245,7 +269,8 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
     bid, ask, mid, spread = book(c)
     if spread > MAX_SPREAD_BPS:
         raise RiskError(f"{c} spread {spread:.1f} bps > {MAX_SPREAD_BPS} bps.")
-    leverage = min(leverage, int(m["maxLeverage"]))
+    max_lev = int(m["maxLeverage"])
+    leverage = min(leverage, max_lev)
     is_long = side.lower() in ("long", "buy", "l")
     entry = ask if is_long else bid
     if entry_px is not None:
@@ -259,10 +284,22 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
     if tp is not None and (is_long and not tp > entry or (not is_long) and not tp < entry):
         raise RiskError(f"Take-profit {tp} is on the wrong side of entry {entry}.")
 
+    # Leverage only sets the margin, but at high leverage a wide stop can sit beyond the liquidation price, where
+    # the stop never fires. Step leverage down until liquidation is LIQ_SAFETY stop-distances away.
+    stop_frac = abs(entry - stop) / entry
+    while leverage > 1 and liq_distance(leverage, max_lev) < LIQ_SAFETY * stop_frac:
+        leverage -= 1
+    if liq_distance(leverage, max_lev) < LIQ_SAFETY * stop_frac:
+        raise RiskError(f"Stop {stop_frac * 100:.1f}% away is too close to liquidation even at 1x.")
+
+    # Funding is a cost of holding: hourly rate x horizon, counted only when we pay it (longs pay when > 0).
+    fund_h = float(m.get("funding") or 0) * (1 if is_long else -1)
+    funding_frac = max(0.0, fund_h) * horizon_h
+
     equity = acct.equity
-    per_unit_loss = abs(entry - stop) + entry * (2 * TAKER_FEE) + stop * 0.002  # fees + stop slippage buffer
+    unit_loss = per_unit_loss(entry, stop, funding_frac)
     risk_usd = equity * risk_pct / 100
-    size_by_risk = risk_usd / per_unit_loss
+    size_by_risk = risk_usd / unit_loss
     used_notional = sum(abs(float(p["positionValue"])) for p in acct.positions)
     used_notional += sum(float(r.get("notional") or 0) for r in pending)
     max_notional = max(0.0, MAX_LEVERAGE * equity - used_notional)
@@ -275,12 +312,20 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
     final_notional = size * entry
     if final_notional < MIN_NOTIONAL:
         raise RiskError(f"Order value ${final_notional:.2f} < ${MIN_NOTIONAL} minimum (stop too wide or caps hit).")
-    real_risk = size * per_unit_loss
+    real_risk = size * unit_loss
     if real_risk > equity * MAX_RISK_PCT / 100 + 1e-9:
         raise RiskError("Risk check failed after rounding.")
     isolated = True  # always isolated: a blown position can never eat the rest of the account
+    cost = 2 * TAKER_FEE + STOP_SLIPPAGE * stop / entry + funding_frac
+    try:
+        v = vol(c)
+        o = odds.assess(entry, stop, tp, horizon_h, v, cost) if odds.sigma(v, horizon_h) > 0 else None
+    except Exception:  # noqa: BLE001  odds are advisory; never block a plan on a candle read
+        o = None
+    ld = liq_distance(leverage, max_lev)
     return Plan(c, is_long, size, entry, round_px(stop, sz_dec), round_px(tp, sz_dec) if tp else None, leverage,
-                final_notional, real_risk, real_risk / equity * 100 if equity else 0, isolated, sz_dec)
+                final_notional, real_risk, real_risk / equity * 100 if equity else 0, isolated, sz_dec, o,
+                size * entry * funding_frac, entry * (1 - ld if is_long else 1 + ld))
 
 
 # ---------------------------------------------------------------- execution
@@ -406,10 +451,24 @@ def cancel_oid(c: str, oid: int):
     return exchange().cancel(c, oid)
 
 
-def has_stop(orders: list, c: str) -> bool:
-    """True if a live (top-level, untriggered) reduce-only stop order protects coin c."""
-    return any(o["coin"] == c and o.get("reduceOnly") and o.get("isTrigger") and "Stop" in str(o.get("orderType"))
-               for o in orders)
+def live_stops(orders: list, c: str) -> list:
+    """Reduce-only stop triggers that protect an OPEN position in c right now.
+    frontendOpenOrders lists a resting entry's attached children (normalTpsl) twice: inside the parent and again at
+    the top level. Those children only go live when the parent fills completely, so they protect nothing yet (a
+    partial fill is naked). Exclude them."""
+    pending_children = {ch["oid"] for o in orders if not o.get("isTrigger") for ch in (o.get("children") or [])}
+    return [o for o in orders if o["coin"] == c and o.get("reduceOnly") and o.get("isTrigger")
+            and "stop" in str(o.get("orderType", "")).lower() and o["oid"] not in pending_children]
+
+
+def has_stop(orders: list, c: str, size: float | None = None) -> bool:
+    """True if live stops on c exist and (when size is given) cover the whole position."""
+    st = live_stops(orders, c)
+    if not st:
+        return False
+    if size is None:
+        return True
+    return max(float(o.get("sz") or 0) for o in st) >= abs(size) * (1 - 1e-6)
 
 
 def cancel_all_entries() -> int:
@@ -446,18 +505,32 @@ def _retry(fn, tries: int = 5):
             time.sleep(min(20, 2 * 2 ** i))
 
 
+def position(c: str) -> dict | None:
+    ch = info({"type": "clearinghouseState", "user": address(), "dex": DEX})
+    return next((p["position"] for p in ch["assetPositions"]
+                 if p["position"]["coin"] == c and float(p["position"]["szi"]) != 0), None)
+
+
 def close(c: str) -> dict | None:
+    """Market-close c, then cancel its orders, but only once the position is really gone: an IOC close can fill
+    partly in a thin book, and cancelling the stop first would leave the rest naked."""
     ex = exchange()
-    resp = ex.market_close(c, slippage=0.01)
-    cancel_coin_orders(ex, c)
-    if resp is None:
-        return None
-    st = _ok(resp)
-    return st[0].get("filled") if st else None
+    filled = None
+    for slip in (0.01, 0.03):
+        resp = _retry(lambda: ex.market_close(c, slippage=slip))
+        if resp is not None:
+            st = _ok(resp)
+            filled = (st[0].get("filled") if st else None) or filled
+        if position(c) is None:
+            cancel_coin_orders(ex, c)
+            return filled
+    raise RuntimeError(f"{c} close left a residual position; its stop orders were kept. Retry `desk close`.")
 
 
 def move_stop(c: str, new_stop: float | None, new_tp: float | None, acct: Account, keep_tp: float | None,
               keep_stop: float | None):
+    """Re-place the stop and/or TP of an open position. New orders go in BEFORE the old ones are cancelled, so the
+    position is never without a stop, and a failed placement leaves the old protection in place."""
     pos = next((p for p in acct.positions if p["coin"] == c), None)
     if not pos:
         raise RiskError(f"No open position in {c}.")
@@ -468,21 +541,32 @@ def move_stop(c: str, new_stop: float | None, new_tp: float | None, acct: Accoun
     mid = book(c)[2]
     stop = new_stop if new_stop is not None else keep_stop
     tp = new_tp if new_tp is not None else keep_tp
-    if stop is not None and (is_long and stop >= mid or (not is_long) and stop <= mid):
-        raise RiskError("New stop would trigger immediately.")
     if stop is None:
         raise RiskError("Every position must keep a stop.")
+    if is_long and stop >= mid or (not is_long) and stop <= mid:
+        raise RiskError("New stop would trigger immediately.")
+    if tp is not None and (is_long and tp <= mid or (not is_long) and tp >= mid):
+        if new_tp is not None:
+            raise RiskError("New TP would trigger immediately.")
+        tp = None  # a kept TP that price already passed: protect with the stop alone, manage the exit by hand
+    entry = float(pos.get("entryPx") or mid)
+    loss = abs(szi) * per_unit_loss(entry, stop) if (is_long and stop < entry or not is_long and stop > entry) else 0
+    if new_stop is not None and loss > acct.equity * MAX_RISK_PCT / 100:
+        raise RiskError(f"Stop {stop} would lose ${loss:.2f} > {MAX_RISK_PCT}% of equity from entry {entry}: the "
+                        f"risk cap also applies to moved stops. Trim the position first.")
     ex = exchange()
     stop_r, tp_r = round_px(stop, sz_dec), round_px(tp, sz_dec) if tp else None
-    if new_stop is None and new_tp is not None:
-        # TP-only change: the stop is never touched, so the position is never without one.
-        cancel_coin_orders(ex, c, only_triggers=True, kind="tp")
+    orders = info({"type": "frontendOpenOrders", "user": address(), "dex": DEX})
+    pend = {ch["oid"] for o in orders if not o.get("isTrigger") for ch in (o.get("children") or [])}
+    mine = [o for o in orders if o["coin"] == c and o.get("isTrigger") and o["oid"] not in pend]
+    old_tp = [o["oid"] for o in mine if "take profit" in str(o.get("orderType", "")).lower()]
+    old_sl = [o["oid"] for o in mine if "stop" in str(o.get("orderType", "")).lower()]
+    if new_stop is None and new_tp is not None:  # TP-only: the stop is never touched
         _retry(lambda: place_tpsl(ex, c, is_long, abs(szi), None, tp_r, sz_dec))
+        for oid in old_tp:
+            ex.cancel(c, oid)
         return stop, tp
-    cancel_coin_orders(ex, c, only_triggers=True)
-    try:
-        _retry(lambda: place_tpsl(ex, c, is_long, abs(szi), stop_r, tp_r, sz_dec))
-    except Exception as e:
-        ex.market_close(c)
-        raise RuntimeError(f"re-placing stop failed, position flattened: {e}")
+    _retry(lambda: place_tpsl(ex, c, is_long, abs(szi), stop_r, tp_r, sz_dec))
+    for oid in old_sl + old_tp:
+        ex.cancel(c, oid)
     return stop, tp

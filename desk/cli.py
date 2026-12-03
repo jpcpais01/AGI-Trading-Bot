@@ -130,9 +130,10 @@ def reconcile_orders() -> list[str]:
 
 
 def ensure_stops(acct: K.Account) -> list[str]:
-    """Live safety net: any position without a resting exchange stop (e.g. a partially filled limit entry, whose
-    attached stop only activates on a full fill) gets one now, from its journal row. If price is already through the
-    stop, the position is closed."""
+    """Live safety net: any position whose stops do not cover it (e.g. a partially filled limit entry, whose attached
+    stop only activates on a full fill) gets one now, from its journal row. A partly filled entry's resting remainder
+    is cancelled first: half a fill is a position to protect, not an order to leave hanging. If price is already
+    through the stop, the position is closed."""
     if not K.is_live():
         return []
     msgs = []
@@ -140,8 +141,15 @@ def ensure_stops(acct: K.Account) -> list[str]:
     rows = K.trades()
     for p in acct.positions:
         c = p["coin"]
-        if K.has_stop(orders, c):
+        if K.has_stop(orders, c, float(p["szi"])):
             continue
+        for o in orders:
+            if o["coin"] == c and not o.get("reduceOnly") and not o.get("isTrigger"):
+                K.cancel_oid(c, o["oid"])
+                msgs.append(f"PROTECT: cancelled the unfilled rest of {c} entry oid {o['oid']}")
+        if any(m.startswith("PROTECT: cancelled") for m in msgs):
+            msgs += reconcile_orders()  # the cancelled entry's filled part becomes an open journal row
+            rows = K.trades()
         r = next((x for x in reversed(rows) if x["coin"] == c and x["status"] in ("open", "pending")
                   and x.get("mode") == "live"), None)
         if not r:
@@ -149,12 +157,40 @@ def ensure_stops(acct: K.Account) -> list[str]:
             continue
         try:
             K.move_stop(c, None, None, acct, r.get("tp"), r.get("stop"))
-            msgs.append(f"PROTECT: {c} had no exchange stop; placed stop {r['stop']} tp {r.get('tp')}")
+            msgs.append(f"PROTECT: {c} had no full exchange stop; placed stop {r['stop']} tp {r.get('tp')}")
         except K.RiskError as e:
             fill = K.close(c)
             if r["status"] == "open":
                 _journal_close(c, f"stop already breached while unprotected ({e})", fill)
             msgs.append(f"PROTECT: {c} unprotected and {e}: closed at market")
+    return msgs
+
+
+def time_stops(acct: K.Account) -> list[str]:
+    """Holding-period mandate: flag positions past their horizon; close any held longer than 7 days."""
+    from . import odds
+    msgs, now = [], time.time() * 1000
+    live = {p["coin"] for p in acct.positions}
+    for r in K.trades():
+        if r["status"] != "open" or (r.get("mode") == "live" and r["coin"] not in live):
+            continue
+        held_h = (now - r["opened_ms"]) / 3.6e6
+        try:
+            hz = odds.parse_hours(r.get("horizon") or "")
+        except ValueError:
+            hz = None
+        if held_h >= odds.MAX_HORIZON_H:
+            if r.get("mode") == "live" and K.is_live():
+                fill = K.close(r["coin"])
+                _journal_close(r["coin"], "time stop: 7-day holding cap (mandate)", fill)
+                msgs.append(f"TIME STOP: {r['coin']} held {held_h / 24:.1f}d, closed (7-day mandate)")
+            elif r.get("mode") == "dry":
+                _journal_close(r["coin"], "time stop: 7-day holding cap (mandate)", None)
+                msgs.append(f"TIME STOP: paper {r['coin']} closed at 7 days")
+            else:
+                msgs.append(f"!! {r['coin']} held {held_h / 24:.1f}d > 7d: close it (desk not live)")
+        elif hz and held_h > hz:
+            msgs.append(f"HORIZON: {r['coin']} held {held_h:.1f}h > its {r['horizon']} horizon: re-underwrite or exit")
     return msgs
 
 
@@ -165,9 +201,29 @@ def enforce_kill(acct, st):
         if K.is_live():
             K.cancel_all_entries()
             for p in acct.positions:
-                K.close(p["coin"])
+                try:
+                    _journal_close(p["coin"], "kill switch", K.close(p["coin"]))
+                except RuntimeError as e:  # keep flattening the rest; the stops on a residual stay in place
+                    print(f"!! kill switch: {e}")
         return "KILL SWITCH TRIPPED: equity <= 60% of start. All positions flattened. Desk is locked."
     return None
+
+
+def book_risk(acct: K.Account) -> str:
+    """The whole book at its stops: what we lose from here if every stop fills, and the net index beta proxy."""
+    rows = {t["coin"]: t for t in K.trades() if t["status"] == "open"}
+    at_risk, gross = 0.0, 0.0
+    for p in acct.positions:
+        sz, val = float(p["szi"]), abs(float(p["positionValue"]))
+        gross += val
+        live = [float(o["triggerPx"]) for o in K.live_stops(acct.orders, p["coin"])]  # the stop that really rests
+        st = (max(live) if sz > 0 else min(live)) if live else rows.get(p["coin"], {}).get("stop")
+        if st:
+            mark = val / abs(sz)
+            at_risk += abs(sz) * K.per_unit_loss(mark, st) if (sz > 0 and st < mark or sz < 0 and st > mark) else 0
+    eq = acct.equity or 1
+    return (f"book: gross ${_fmt(gross)} ({gross / eq:.2f}x equity), loss if every stop fills from here "
+            f"${_fmt(at_risk)} ({at_risk / eq * 100:.1f}% of equity)")
 
 
 # ------------------------------------------------------------------ commands
@@ -184,6 +240,11 @@ def cmd_status(a):
         acct = K.account()
     for m in ensure_stops(acct):
         print(m)
+    tmsgs = time_stops(acct)
+    for m in tmsgs:
+        print(m)
+    if any(m.startswith("TIME STOP") for m in tmsgs):
+        acct = K.account()
     start = st.get("start_equity")
     mode = "LIVE" if K.is_live() else ("DRY-RUN (reading real account)" if not acct.paper else "DRY-RUN (paper, no account)")
     print(f"mode: {mode}   time: {K.now_iso()}")
@@ -191,6 +252,7 @@ def cmd_status(a):
     print(f"equity: ${_fmt(acct.equity)}{dd}   kill at: ${_fmt(start * 0.6) if start else 'n/a (run init)'}")
     if st.get("killed"):
         print(f"!! DESK LOCKED by kill switch at {st['killed']}")
+    print(book_risk(acct))
     print(f"positions ({len(acct.positions)}/{K.MAX_POSITIONS}):")
     for p in acct.positions:
         print(f"  {p['coin']:<12} sz {p['szi']:>10}  entry {p['entryPx']:>10}  value ${_fmt(float(p['positionValue']))}"
@@ -275,6 +337,45 @@ def cmd_candles(a):
               f"l {x['l']:<10g} c {x['c']:<10g} v {x['v']:g}")
 
 
+def _plan(a, acct, st, entry_px=None):
+    """Shared by open and limit: risk engine, then the two judgement gates (each can be overridden with a written
+    reason, which is journaled): a TP that pays less than the risk, and a stop the horizon's noise takes."""
+    from . import odds
+    try:
+        hz = odds.parse_hours(a.horizon)
+    except ValueError as e:
+        sys.exit(f"REJECTED: {e} (the horizon sizes funding and the stop's noise odds; 5m..7d)")
+    try:
+        p = K.plan_trade(a.coin, a.side, a.stop, a.tp, a.risk_pct, a.lev, a.notional, acct, st, entry_px=entry_px,
+                         pending=_pending(), horizon_h=hz)
+    except K.RiskError as e:
+        sys.exit(f"REJECTED by risk engine: {e}")
+    rr = abs(p.tp - p.entry) / abs(p.entry - p.stop) if p.tp else None
+    if rr is not None and rr < 1 and not a.low_rr:
+        sys.exit(f"REJECTED: TP {p.tp} pays {rr:.2f}R, less than the risk to the stop. Move the TP out (>=1R, ideally"
+                 f" 2R), drop it and manage with a trailing stop, or argue it: --low-rr \"<why>\".")
+    if p.odds is None:
+        print("ODDS: unavailable (candle read failed); noise gate skipped")
+    else:
+        print(odds.describe(p.odds))
+        if p.odds["p_stop"] >= odds.NOISE_REFUSE and not a.noise_ok:
+            sys.exit(f"REJECTED: noise alone touches this stop {p.odds['p_stop'] * 100:.0f}% of the time within the "
+                     f"{a.horizon} horizon (stop = {p.odds['stop_sd']:.2f} sd). Widen it beyond the liquidity and size "
+                     f"down, shorten the horizon, or argue it: --noise-ok \"<why>\".")
+    if p.funding_cost > 0.005:
+        print(f"FUNDING: we pay ~${p.funding_cost:.2f} over {a.horizon} at today's rate (included in the risk)")
+    print(f"LIQUIDATION ~{p.liq_px:.6g} at {p.leverage}x isolated (stop {p.stop})")
+    return p, rr
+
+
+def _audit(a, p) -> dict:
+    """What the journal keeps about the decision's arithmetic and any override."""
+    o = p.odds or {}
+    return {"p_stop_noise": round(o["p_stop"], 3) if o else None,
+            "breakeven_winrate": round(o["breakeven"], 3) if o.get("breakeven") is not None else None,
+            "low_rr_reason": a.low_rr or None, "noise_ok_reason": a.noise_ok or None}
+
+
 def cmd_open(a):
     st = K.load_state()
     reconcile_orders()
@@ -284,14 +385,7 @@ def cmd_open(a):
         sys.exit("kill switch active")
     for m in ensure_stops(acct):
         print(m)
-    try:
-        p = K.plan_trade(a.coin, a.side, a.stop, a.tp, a.risk_pct, a.lev, a.notional, acct, st, pending=_pending())
-    except K.RiskError as e:
-        sys.exit(f"REJECTED by risk engine: {e}")
-    rr = abs(p.tp - p.entry) / abs(p.entry - p.stop) if p.tp else None
-    if rr is not None and rr < 1 and not a.low_rr:
-        sys.exit(f"REJECTED: TP {p.tp} pays {rr:.2f}R, less than the risk to the stop. Move the TP out (>=1R, ideally"
-                 f" 2R), drop it and manage with a trailing stop, or argue it: --low-rr \"<why>\".")
+    p, rr = _plan(a, acct, st)
     print(f"PLAN {p.coin} {'LONG' if p.is_long else 'SHORT'} size {p.size} @ ~{p.entry}  notional ${_fmt(p.notional)} "
           f"({p.notional / acct.equity:.2f}x equity) lev {p.leverage}x isolated")
     print(f"     stop {p.stop}  tp {p.tp}  risk ${p.risk_usd:.2f} = {p.risk_pct:.2f}% equity"
@@ -313,6 +407,7 @@ def cmd_open(a):
         "entry": fill["avg_px"] if fill else p.entry, "stop": p.stop, "tp": p.tp, "leverage": p.leverage,
         "risk_usd": round(p.risk_usd, 4), "risk_pct": round(p.risk_pct, 3), "equity_at_entry": round(acct.equity, 4),
         "thesis": a.thesis, "invalidation": a.invalidation, "horizon": a.horizon, "trigger": a.trigger,
+        **_audit(a, p),
     })
     K.write_trades(rows)
     print(f"journaled as trade #{rows[-1]['id']}")
@@ -331,14 +426,9 @@ def cmd_limit(a):
         print(m)
     try:
         exp = K.parse_expiry(a.expires)
-        p = K.plan_trade(a.coin, a.side, a.stop, a.tp, a.risk_pct, a.lev, a.notional, acct, st, entry_px=a.px,
-                         pending=_pending())
     except K.RiskError as e:
         sys.exit(f"REJECTED by risk engine: {e}")
-    rr = abs(p.tp - p.entry) / abs(p.entry - p.stop) if p.tp else None
-    if rr is not None and rr < 1 and not a.low_rr:
-        sys.exit(f"REJECTED: TP {p.tp} pays {rr:.2f}R, less than the risk to the stop. Move the TP out (>=1R, ideally"
-                 f" 2R), drop it and manage with a trailing stop, or argue it: --low-rr \"<why>\".")
+    p, rr = _plan(a, acct, st, entry_px=a.px)
     mid = K.book(p.coin)[2]
     exp_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(exp / 1000))
     print(f"PLAN LIMIT {p.coin} {'BUY' if p.is_long else 'SELL'} {p.size} @ {p.entry} ({(p.entry / mid - 1) * 100:+.2f}% "
@@ -363,7 +453,7 @@ def cmd_limit(a):
         "size": p.size, "entry": p.entry, "notional": round(p.notional, 4), "stop": p.stop, "tp": p.tp,
         "leverage": p.leverage, "risk_usd": round(p.risk_usd, 4), "risk_pct": round(p.risk_pct, 3),
         "equity_at_entry": round(acct.equity, 4), "thesis": a.thesis, "invalidation": a.invalidation,
-        "horizon": a.horizon, "trigger": a.trigger,
+        "horizon": a.horizon, "trigger": a.trigger, **_audit(a, p),
     }
     if res and res["filled"]:  # crossed while in flight: it is a position already
         f = res["filled"]
@@ -485,9 +575,11 @@ def cmd_kill(a):
     if K.is_live():
         print("cancelled resting entries:", K.cancel_all_entries())
         for p in acct.positions:
-            fill = K.close(p["coin"])
-            _journal_close(p["coin"], "manual kill: " + a.reason, fill)
-            print("flattened", p["coin"])
+            try:
+                _journal_close(p["coin"], "manual kill: " + a.reason, K.close(p["coin"]))
+                print("flattened", p["coin"])
+            except RuntimeError as e:
+                print(f"!! {e}")
     st["killed"] = K.now_iso()
     st["kill_reason"] = a.reason
     K.save_state(st)
@@ -585,12 +677,17 @@ def cmd_levels(a):
     bid, ask, mid, spr = K.book(c)
     cs_prof = K.candles(c, "15m", int(a.days * 96))
     cs_swing = K.candles(c, a.interval, a.n)
-    cs_atr = K.candles(c, "1h", 48)
+    cs_atr = K.candles(c, "1h", 120)
     try:
         equity = a.equity or K.account().equity
     except Exception:  # noqa: BLE001
         equity = 100.0
-    print(LV.report(c, mid, spr, cs_prof, cs_swing, cs_atr, a.side, a.entry, a.tp, equity))
+    from . import odds
+    try:
+        hz = odds.parse_hours(a.horizon)
+    except ValueError as e:
+        sys.exit(str(e))
+    print(LV.report(c, mid, spr, cs_prof, cs_swing, cs_atr, a.side, a.entry, a.tp, equity, vol=K.vol(c), horizon_h=hz))
 
 
 def cmd_journal(a):
@@ -612,7 +709,7 @@ def cmd_clock(a):
 
 def cmd_sketch(a):
     from . import session
-    print(session.art_direction() if a.brief else session.file_sketch(a.svg))
+    print(session.art_direction() if a.brief else session.preview(a.svg) if a.preview else session.file_sketch(a.svg))
 
 
 def main(argv=None):
@@ -636,6 +733,7 @@ def main(argv=None):
     p.add_argument("--n", type=int, default=288, help="swing-point bar count (default 288 = 3 days of 15m)")
     p.add_argument("--days", type=float, default=5, help="volume-profile lookback in days (15m bars)")
     p.add_argument("--equity", type=float)
+    p.add_argument("--horizon", default="1d", help="holding horizon for the noise odds (default 1d)")
     p.set_defaults(f=cmd_levels)
     p = sp.add_parser("quote")
     p.add_argument("coins", nargs="+")
@@ -656,8 +754,9 @@ def main(argv=None):
     p.add_argument("--notional", type=float, help="optional cap on position value in $")
     p.add_argument("--thesis", required=True)
     p.add_argument("--low-rr", dest="low_rr", default="", help="reason for a TP closer than the stop (R:R < 1)")
+    p.add_argument("--noise-ok", dest="noise_ok", default="", help="reason for a stop the horizon's noise likely takes")
     p.add_argument("--invalidation", default="")
-    p.add_argument("--horizon", default="")
+    p.add_argument("--horizon", required=True, help="holding horizon, 5m..7d (e.g. 90m, 6h, 2d)")
     p.add_argument("--trigger", default="scheduled", help="scheduled | watcher | manual")
     p.add_argument("--journal-dry", action="store_true", help="journal a dry-run trade as a paper trade")
     p.set_defaults(f=cmd_open)
@@ -673,8 +772,9 @@ def main(argv=None):
     p.add_argument("--notional", type=float, help="optional cap on position value in $")
     p.add_argument("--thesis", required=True)
     p.add_argument("--low-rr", dest="low_rr", default="", help="reason for a TP closer than the stop (R:R < 1)")
+    p.add_argument("--noise-ok", dest="noise_ok", default="", help="reason for a stop the horizon's noise likely takes")
     p.add_argument("--invalidation", default="")
-    p.add_argument("--horizon", default="")
+    p.add_argument("--horizon", required=True, help="holding horizon, 5m..7d (e.g. 90m, 6h, 2d)")
     p.add_argument("--trigger", default="scheduled", help="scheduled | watcher | manual")
     p.add_argument("--journal-dry", action="store_true", help="journal a dry-run order as a paper limit")
     p.set_defaults(f=cmd_limit)
@@ -714,6 +814,7 @@ def main(argv=None):
     p = sp.add_parser("sketch", help="file the sketch artist's SVG (journal/sketches + PNG + project files)")
     p.add_argument("svg", nargs="?", default=".desk_sketch.svg")
     p.add_argument("--brief", action="store_true", help="print a fresh art direction for the artist (never repeats recent ones)")
+    p.add_argument("--preview", action="store_true", help="render the SVG to a PNG the painter can look at, without filing it")
     p.set_defaults(f=cmd_sketch)
     a = ap.parse_args(argv)
     a.f(a)
