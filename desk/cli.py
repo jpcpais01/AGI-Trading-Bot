@@ -169,10 +169,10 @@ def ensure_stops(acct: K.Account) -> list[str]:
 
 
 def time_stops(acct: K.Account) -> list[str]:
-    """Holding-period mandate: flag positions past their horizon or review date; close any held past MAX_HOLD_H."""
+    """Holding-period mandate: flag positions past their horizon or review date; close any held past its team's cap
+    (the portfolio team 8 weeks, the tactical team 3 days: core.TEAMS)."""
     from . import odds
     msgs, now = [], time.time() * 1000
-    cap_d = K.MAX_HOLD_H / 24
     live = {p["coin"] for p in acct.positions}
     for r in K.trades():
         if r["status"] != "open" or (r.get("mode") == "live" and r["coin"] not in live):
@@ -182,17 +182,20 @@ def time_stops(acct: K.Account) -> list[str]:
             hz = odds.parse_hours(r.get("horizon") or "")
         except ValueError:
             hz = None
-        why = f"time stop: {cap_d / 7:g}-week holding cap (mandate)"
-        if held_h >= K.MAX_HOLD_H:
+        team = K.team_of(r.get("role"))
+        cap_h = K.TEAMS[team]["horizon_h"][1] if team else K.MAX_HOLD_H
+        cap = K._dur(cap_h)
+        why = f"time stop: the {team or 'desk'}'s {cap} holding cap (mandate)"
+        if held_h >= cap_h:
             if r.get("mode") == "live" and K.is_live():
                 fill = K.close(r["coin"])
                 _journal_close(r["coin"], why, fill)
-                msgs.append(f"TIME STOP: {r['coin']} held {held_h / 24:.1f}d, closed ({cap_d / 7:g}-week mandate)")
+                msgs.append(f"TIME STOP: {r['coin']} held {held_h / 24:.1f}d, closed ({team or 'desk'} cap {cap})")
             elif r.get("mode") == "dry":
                 _journal_close(r["coin"], why, None)
-                msgs.append(f"TIME STOP: paper {r['coin']} closed at {cap_d / 7:g} weeks")
+                msgs.append(f"TIME STOP: paper {r['coin']} closed at {cap} ({team or 'desk'} cap)")
             else:
-                msgs.append(f"!! {r['coin']} held {held_h / 24:.1f}d > {cap_d:g}d: close it (desk not live)")
+                msgs.append(f"!! {r['coin']} held {held_h / 24:.1f}d > the {cap} cap: close it (desk not live)")
         elif hz and held_h > hz:
             msgs.append(f"HORIZON: {r['coin']} held {held_h / 24:.1f}d > its {r['horizon']} horizon: re-underwrite it "
                         f"as if new (would we buy it here, today?) or exit")
@@ -224,13 +227,9 @@ def exposure(acct: K.Account) -> tuple[float, float]:
     return gross / eq, net / eq
 
 
-def band_note(net: float) -> str:
-    lo, hi = K.EXPOSURE_BAND
-    if net < lo - 1e-9:
-        return f"UNDER the {lo:g}-{hi:g}x band: needs a written regime argument, or fill it"
-    if net > hi + 1e-9:
-        return f"OVER the {lo:g}-{hi:g}x band"
-    return f"in the {lo:g}-{hi:g}x band"
+def team_lines(acct: K.Account) -> list[str]:
+    from . import book as B
+    return B.team_lines(K.team_usage(acct, _pending()), acct.equity)
 
 
 def nav_line(acct: K.Account, st: dict) -> str:
@@ -244,7 +243,7 @@ def nav_line(acct: K.Account, st: dict) -> str:
 
 
 def book_risk(acct: K.Account) -> str:
-    """The whole book at its stops: what we lose from here if every stop fills, and the exposure."""
+    """The whole account at its stops: what we lose from here if every stop fills, the exposure, then each team."""
     rows = {t["coin"]: t for t in K.trades() if t["status"] == "open"}
     at_risk, gross = 0.0, 0.0
     for p in acct.positions:
@@ -257,8 +256,9 @@ def book_risk(acct: K.Account) -> str:
             at_risk += abs(sz) * K.per_unit_loss(mark, st) if (sz > 0 and st < mark or sz < 0 and st > mark) else 0
     eq = acct.equity or 1
     _, net = exposure(acct)
-    return (f"book: net {net:+.2f}x ({band_note(net)}), gross ${_fmt(gross)} ({gross / eq:.2f}x); loss if every stop "
-            f"fills from here ${_fmt(at_risk)} ({at_risk / eq * 100:.1f}% of equity, cap {K.MAX_BOOK_RISK_PCT:g}%)")
+    return "\n".join([f"book: net {net:+.2f}x of NAV, gross ${_fmt(gross)} ({gross / eq:.2f}x); loss if every stop "
+                      f"fills from here ${_fmt(at_risk)} ({at_risk / eq * 100:.1f}% of NAV, account cap "
+                      f"{K.MAX_BOOK_RISK_PCT:g}%)"] + team_lines(acct))
 
 
 # ------------------------------------------------------------------ commands
@@ -293,17 +293,24 @@ def cmd_status(a):
     if st.get("killed"):
         print(f"!! DESK LOCKED by kill switch at {st['killed']}")
     print(book_risk(acct))
+    from . import session
+    print(session.agenda(portfolio_held=K.team_usage(acct, _pending())["portfolio"]["n"] > 0))
     if start:
         dd, step = K.ladder_step(acct, st)
         print(f"drawdown of NAV from its peak {K.peak_nav(acct, st):.4f}: {dd * 100:.1f}%  ladder: "
               + {None: "normal", "half": "RISK HALVED (<= -15%): cut every holding to half", "core":
                  "CORE ONLY (<= -25%): close everything but the core index"}[step])
     print(f"positions ({len(acct.positions)}/{K.MAX_POSITIONS}):")
+    owned = K.coin_teams()
     for p in acct.positions:
         w = (1 if float(p["szi"]) > 0 else -1) * abs(float(p["positionValue"])) / (acct.equity or 1)
         print(f"  {p['coin']:<12} sz {p['szi']:>10}  entry {p['entryPx']:>10}  value ${_fmt(float(p['positionValue']))}"
               f" ({w:+.2f}x)  uPnL ${float(p['unrealizedPnl']):+.2f}  lev {p['leverage']['value']}x "
-              f"{p['leverage']['type']}  liq {p.get('liquidationPx')}")
+              f"{p['leverage']['type']}  liq {p.get('liquidationPx')}  [{owned.get(p['coin']) or 'MANUAL'}]")
+        if not owned.get(p["coin"]):
+            print(f"!! {p['coin']} is not the desk's (no open journal row: opened by hand or outside the desk). It "
+                  f"counts against the account caps and blocks the coin, but no team owns or manages it. Leave it to "
+                  f"João unless he hands it over.")
     print("open orders:")
     for o in acct.orders:
         kind = o.get("orderType")
@@ -313,7 +320,8 @@ def cmd_status(a):
     if opens:
         print("journal open trades:")
         for t in opens:
-            print(f"  #{t['id']} {t['coin']} {t['side']} {t.get('role', '')} stop {t['stop']} tp {t.get('tp')} horizon "
+            print(f"  #{t['id']} {t['coin']} {t['side']} {t.get('role', '')} ({K.team_of(t.get('role')) or '?'}) stop "
+                  f"{t['stop']} tp {t.get('tp')} horizon "
                   f"{t.get('horizon')} review {t.get('review', '-')} [{t['mode']}] :: {t['thesis'][:90]}")
     _print_pending()
 
@@ -391,10 +399,12 @@ def _plan(a, acct, st, entry_px=None):
     try:
         hz = odds.parse_hours(a.horizon)
     except ValueError as e:
-        sys.exit(f"REJECTED: {e} (the horizon sizes funding and the stop's noise odds; 5m..8w)")
+        sys.exit(f"REJECTED: {e} (the horizon sizes funding and the stop's noise odds: portfolio 1w..8w, tactical "
+                 f"5m..3d)")
     try:
         p = K.plan_trade(a.coin, a.side, a.stop, a.tp, a.risk_pct, a.lev, a.notional, acct, st, entry_px=entry_px,
-                         pending=_pending(), horizon_h=hz, weight=getattr(a, "weight", None))
+                         pending=_pending(), horizon_h=hz, weight=getattr(a, "weight", None),
+                         role=getattr(a, "role", None))
     except K.RiskError as e:
         sys.exit(f"REJECTED by risk engine: {e}")
     rr = abs(p.tp - p.entry) / abs(p.entry - p.stop) if p.tp else None
@@ -419,14 +429,15 @@ def _plan(a, acct, st, entry_px=None):
     from . import book as B
     try:
         v = B.view(acct, _pending(), {"coin": p.coin, "sign": 1 if p.is_long else -1, "notional": p.notional,
-                                      "risk": p.risk_usd})
+                                      "risk": p.risk_usd, "role": getattr(a, "role", None)})
     except Exception as e:  # noqa: BLE001  the book view is advisory except for the same-bet gate below
         print(f"BOOK AFTER: unavailable ({type(e).__name__})")
         return p, rr
     print("BOOK AFTER this order:\n" + "\n".join(v["lines"]))
     same = B.same_bet_risk(v, p.coin)
     if same > acct.equity * B.CLUSTER_MAX_PCT / 100 + 1e-9 and not a.same_bet:
-        sys.exit(f"REJECTED: this is the same bet as risk already on (cluster or |corr| >= {B.SAME_BET_CORR}): "
+        sys.exit(f"REJECTED: this is the same bet as risk the {p.team} team already has on (cluster or |corr| >= "
+                 f"{B.SAME_BET_CORR}): "
                  f"${same:.2f} = {same / acct.equity * 100:.1f}% of equity > {B.CLUSTER_MAX_PCT:g}% for one bet. "
                  f"Size it down, trade a different bet, hedge it, or argue it: --same-bet \"<why>\".")
     return p, rr
@@ -457,8 +468,9 @@ def when_ms(s: str) -> int:
 
 
 def _portfolio_fields(a) -> dict:
-    """Role (core / theme / sleeve), the member who owns the thesis, the weight asked for, and the review date: the
-    day the thesis is re-underwritten from scratch (default: the horizon, at most one week out)."""
+    """Role (core / theme: the portfolio team; tactical: the tactical team), the member who owns the thesis, the
+    weight asked for, and the review date: the day the thesis is re-underwritten from scratch (default: the horizon,
+    at most one week out)."""
     from . import odds
     out = {"role": getattr(a, "role", None) or None, "sponsor": getattr(a, "sponsor", None) or None,
            "weight": getattr(a, "weight", None)}
@@ -481,8 +493,8 @@ def cmd_open(a):
     for m in ensure_stops(acct):
         print(m)
     p, rr = _plan(a, acct, st)
-    print(f"PLAN {p.coin} {'LONG' if p.is_long else 'SHORT'} size {p.size} @ ~{p.entry}  notional ${_fmt(p.notional)} "
-          f"({p.notional / acct.equity:.2f}x equity) lev {p.leverage}x isolated")
+    print(f"PLAN {p.team.upper()} {p.coin} {'LONG' if p.is_long else 'SHORT'} size {p.size} @ ~{p.entry}  notional "
+          f"${_fmt(p.notional)} ({p.notional / acct.equity:.2f}x equity) lev {p.leverage}x isolated")
     print(f"     stop {p.stop}  tp {p.tp}  risk ${p.risk_usd:.2f} = {p.risk_pct:.2f}% equity"
           f"{f'  R:R {rr:.2f}' if rr else ''}")
     mode = "live" if K.is_live() else "dry"
@@ -526,7 +538,7 @@ def cmd_limit(a):
     p, rr = _plan(a, acct, st, entry_px=a.px)
     mid = K.book(p.coin)[2]
     exp_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(exp / 1000))
-    print(f"PLAN LIMIT {p.coin} {'BUY' if p.is_long else 'SELL'} {p.size} @ {p.entry} ({(p.entry / mid - 1) * 100:+.2f}% "
+    print(f"PLAN LIMIT {p.team.upper()} {p.coin} {'BUY' if p.is_long else 'SELL'} {p.size} @ {p.entry} ({(p.entry / mid - 1) * 100:+.2f}% "
           f"vs mid {mid:.6g})  notional ${_fmt(p.notional)} ({p.notional / acct.equity:.2f}x equity) lev {p.leverage}x isolated")
     print(f"     stop {p.stop}  tp {p.tp}  risk ${p.risk_usd:.2f} = {p.risk_pct:.2f}% equity"
           f"{f'  R:R {rr:.2f}' if rr else ''}  expires {exp_iso}")
@@ -694,10 +706,10 @@ def cmd_add(a):
     row = next((t for t in reversed(K.trades()) if t["coin"] == c and t["status"] == "open"), {})
     try:
         hz = odds.parse_hours(a.horizon or row.get("horizon") or "1w")
-        plan = K.plan_add(c, notional, acct, st, _pending(), hz)
+        plan = K.plan_add(c, notional, acct, st, _pending(), hz, role=row.get("role"))
     except (K.RiskError, ValueError) as e:
         sys.exit(f"REJECTED by risk engine: {e}")
-    print(f"PLAN ADD {c} {'LONG' if plan['is_long'] else 'SHORT'} +{plan['add_sz']} @ ~{plan['px']} "
+    print(f"PLAN ADD {(plan['team'] or '?').upper()} {c} {'LONG' if plan['is_long'] else 'SHORT'} +{plan['add_sz']} @ ~{plan['px']} "
           f"(${plan['add_sz'] * plan['px']:.2f}) -> {plan['new_sz']} = {plan['weight_after']:.2f}x equity, "
           f"avg entry ~{plan['avg']:.6g}")
     lev = f"; leverage lowered to {plan['leverage']}x for liquidation room" if plan["lev_change"] else ""
@@ -814,7 +826,13 @@ def cmd_init(a):
 
 
 MARK_COLS = ["time", "equity", "units", "nav", "flows_usd", "bench_px", "ret_pct", "bench_ret_pct", "alpha_pts",
-             "dd_pct", "bench_dd_pct", "net_x", "gross_x"]
+             "dd_pct", "bench_dd_pct", "net_x", "gross_x", "pnl_portfolio_usd", "pnl_tactical_usd"]
+
+
+def team_pnl(acct: K.Account) -> dict:
+    """Each team's P&L since the start: its closed trades (net of fees) plus its open positions' unrealized P&L."""
+    use = K.team_usage(acct, _pending())
+    return {t: K.team_record(t)["net"] + use[t]["upnl"] for t in K.TEAMS}
 
 
 def cmd_mark(a):
@@ -835,6 +853,7 @@ def cmd_mark(a):
     bpeak = max([float(r["bench_px"]) for r in rows] + [px, float(st["bench_start_px"])])
     gross, net = exposure(acct)
     ret, bret = (nv - 1) * 100, (px / st["bench_start_px"] - 1) * 100
+    tp = team_pnl(acct)
     new = not rows
     with K.EQUITY_FILE.open("a", newline="") as f:
         w = csv.writer(f)
@@ -842,12 +861,15 @@ def cmd_mark(a):
             w.writerow(MARK_COLS)
         w.writerow([K.now_iso(), round(acct.equity, 4), round(float(st.get("units") or st["start_equity"]), 6),
                     round(nv, 6), round(K.flows_total(st), 4), px, round(ret, 3), round(bret, 3), round(ret - bret, 3),
-                    round((nv / peak - 1) * 100, 3), round((px / bpeak - 1) * 100, 3), round(net, 3), round(gross, 3)])
+                    round((nv / peak - 1) * 100, 3), round((px / bpeak - 1) * 100, 3), round(net, 3), round(gross, 3),
+                    round(tp["portfolio"], 4), round(tp["tactical"], 4)])
     allrows = list(csv.DictReader(K.EQUITY_FILE.open()))
     mdd = min(float(r["dd_pct"]) for r in allrows)
     bmdd = min(float(r["bench_dd_pct"]) for r in allrows)
     print(f"desk NAV {nv:.4f} ({ret:+.2f}%, maxDD {mdd:.1f}%) vs QQQ-proxy {bret:+.2f}% (maxDD {bmdd:.1f}%) -> alpha "
           f"{ret - bret:+.2f} pts · net {net:+.2f}x, gross {gross:.2f}x · equity ${acct.equity:.2f}")
+    print(f"teams since the start: portfolio ${tp['portfolio']:+.2f} · tactical ${tp['tactical']:+.2f} "
+          f"(closed trades net of fees + open P&L)")
 
 
 def cmd_brief(a):
@@ -914,8 +936,8 @@ def cmd_scout(a):
     by = {r["coin"]: r for r in res["rows"]}
     acct = K.account()
     gross, net = exposure(acct)
-    lines = ["", f"BOOK ({len(acct.positions)}/{K.MAX_POSITIONS})  equity ${_fmt(acct.equity)}  net {net:+.2f}x "
-                 f"({band_note(net)}), gross {gross:.2f}x"]
+    lines = ["", f"BOOK ({len(acct.positions)}/{K.MAX_POSITIONS})  equity ${_fmt(acct.equity)}  net {net:+.2f}x of NAV, "
+                 f"gross {gross:.2f}x"] + team_lines(acct)
     lines += holding_lines(acct, by) or ["  flat"]
     txt += "\n".join(lines)
     print(txt)
@@ -1002,7 +1024,8 @@ def cmd_sketch(a):
 
 def _portfolio_args(p):
     p.add_argument("--role", required=True, choices=K.ROLES,
-                   help="core = the index beta dial; theme = a multi-week conviction; sleeve = tactical trade or hedge")
+                   help="the team: core (the index dial) or theme (a multi-week conviction) = the portfolio team, "
+                        "1w..8w; tactical = the tactical team, 5m..3d")
     p.add_argument("--weight", type=float,
                    help="size as notional / equity (e.g. 0.35). The stop still caps the loss at 5%%; without it the "
                         "size comes from --risk-pct")
@@ -1064,7 +1087,8 @@ def main(argv=None):
     p.add_argument("--noise-ok", dest="noise_ok", default="", help="reason for a stop the horizon's noise likely takes")
     p.add_argument("--same-bet", dest="same_bet", default="", help="reason to put >5%% equity at risk in one bet")
     p.add_argument("--invalidation", default="")
-    p.add_argument("--horizon", required=True, help="holding horizon, 5m..8w (e.g. 6h, 2d, 3w)")
+    p.add_argument("--horizon", required=True, help="holding horizon: portfolio 1w..8w (e.g. 3w), tactical 5m..3d "
+                                                    "(e.g. 6h, 2d)")
     p.add_argument("--trigger", default="scheduled", help="scheduled | watcher | manual")
     p.add_argument("--journal-dry", action="store_true", help="journal a dry-run trade as a paper trade")
     _portfolio_args(p)
@@ -1084,7 +1108,8 @@ def main(argv=None):
     p.add_argument("--noise-ok", dest="noise_ok", default="", help="reason for a stop the horizon's noise likely takes")
     p.add_argument("--same-bet", dest="same_bet", default="", help="reason to put >5%% equity at risk in one bet")
     p.add_argument("--invalidation", default="")
-    p.add_argument("--horizon", required=True, help="holding horizon, 5m..8w (e.g. 6h, 2d, 3w)")
+    p.add_argument("--horizon", required=True, help="holding horizon: portfolio 1w..8w (e.g. 3w), tactical 5m..3d "
+                                                    "(e.g. 6h, 2d)")
     p.add_argument("--trigger", default="scheduled", help="scheduled | watcher | manual")
     p.add_argument("--journal-dry", action="store_true", help="journal a dry-run order as a paper limit")
     _portfolio_args(p)
@@ -1143,7 +1168,8 @@ def main(argv=None):
     p = sp.add_parser("clock", help="session clock + lock: start (takes the session lock), lap, stop (think time), "
                                     "done (releases the lock, last command of a session)")
     p.add_argument("action", choices=["start", "lap", "stop", "done"])
-    p.add_argument("--depth", default="QUICK", type=str.upper, choices=["QUICK", "DEEP", "EVENT"], help="for lap")
+    p.add_argument("--depth", default="QUICK", type=str.upper, choices=["QUICK", "DEEP", "TACTICAL", "EVENT"],
+                   help="for lap: the council in session (QUICK/DEEP = the portfolio council)")
     p.set_defaults(f=cmd_clock)
     p = sp.add_parser("sketch", help="file the artist's SVG (SVG to journal/sketches, JPEG to the project files), or --brief / --preview")
     p.add_argument("svg", nargs="?", default=".desk_sketch.svg")

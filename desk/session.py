@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 import shutil
 import subprocess
 import tempfile
@@ -29,7 +30,7 @@ def _hms(sec: float) -> str:
     return f"{m}m {s:02d}s"
 
 
-LOCK_TTL_MIN = 90  # a crashed or overlong session never blocks the desk for long (the review is daily)
+LOCK_TTL_MIN = 50  # sessions run every hour: a crashed one must not block the next (laps and filings extend it)
 
 
 def _lock_path() -> Path:
@@ -115,7 +116,8 @@ def clock_done() -> str:
     return "session lock released"
 
 
-FLOOR_CLOSE_MIN = {"QUICK": 30, "DEEP": 45, "EVENT": 10}  # daily review / weekly rebalance and build / watcher event
+FLOOR_CLOSE_MIN = {"QUICK": 30, "DEEP": 45, "TACTICAL": 12, "EVENT": 10}  # portfolio review / weekly rebalance and
+# build / the hourly tactical council / a watcher event
 HARD_STOP_MIN = 60
 
 
@@ -137,6 +139,48 @@ def clock_lap(depth: str = "QUICK") -> str:
     else:
         verdict = f"GO: {close - m:.0f} min of floor left."
     return f"clock: {_hms(m * 60)} elapsed ({depth.upper()}). {verdict}"
+
+
+# ------------------------------------------------------------------ the agenda: which council this session runs
+PORTFOLIO_REVIEW_ET = (12, 30)  # the portfolio council meets once a weekday: the first session at or after 12:30 ET
+_HEAD = re.compile(r"^## (\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})\S*\s+(?:UTC\s+)?(.*)$")
+
+
+def portfolio_reviews(path: Path | None = None) -> list:
+    """New York dates of the portfolio council's decisions: the PORTFOLIO / BUILD headers of journal/decisions.md."""
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+    try:
+        lines = (path or K.JOURNAL / "decisions.md").read_text().splitlines()
+    except OSError:
+        return []
+    out = []
+    for ln in lines:
+        m = _HEAD.match(ln)
+        if m and re.match(r"(PORTFOLIO|BUILD)\b", m.group(3)):
+            t = datetime.fromisoformat(f"{m.group(1)}T{m.group(2)}:00").replace(tzinfo=timezone.utc)
+            out.append(t.astimezone(ZoneInfo("America/New_York")).date())
+    return out
+
+
+def agenda(now: float | None = None, portfolio_held: bool = True, path: Path | None = None) -> str:
+    """Which council this session runs (`desk status` prints it). A watcher-fired session runs EVENT whatever it says.
+    BUILD: the portfolio team holds nothing and has not met today. PORTFOLIO: weekday, past 12:30 New York time, and
+    no portfolio decision yet today (DEEP when it is the week's first). Otherwise TACTICAL."""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    et = datetime.fromtimestamp(now or time.time(), ZoneInfo("America/New_York"))
+    done = portfolio_reviews(path)
+    today, monday = et.date(), et.date() - timedelta(days=et.weekday())
+    at = f"{PORTFOLIO_REVIEW_ET[0]}:{PORTFOLIO_REVIEW_ET[1]:02d}"
+    if not portfolio_held and today not in done:
+        return ("AGENDA: BUILD (DEEP) — the portfolio team holds nothing: its council builds the book from cash, then "
+                "the session ends (the tactical council meets at the next hourly session).")
+    if et.weekday() < 5 and (et.hour, et.minute) >= PORTFOLIO_REVIEW_ET and today not in done:
+        depth = "QUICK" if any(d >= monday for d in done) else "DEEP"
+        extra = "; the week's first: every holding re-underwritten" if depth == "DEEP" else ""
+        return f"AGENDA: PORTFOLIO {depth} — today's portfolio review (the first session after {at} New York time{extra})."
+    return f"AGENDA: TACTICAL — the tactical council (the portfolio council meets once a weekday, after {at} New York time)."
 
 
 def clock_stop() -> str:
