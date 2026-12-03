@@ -34,9 +34,15 @@ STATE = Path(os.environ.get("WATCH_STATE", ".watch_state.json"))
 
 
 def post(body):
-    r = requests.post(API, json=body, timeout=15)
-    r.raise_for_status()
-    return r.json()
+    # Hyperliquid rate-limits per IP and GitHub runners share IPs: back off on 429 instead of dying (a crashed watcher
+    # wakes nobody). Same policy as desk/core.py info().
+    for attempt in range(6):
+        r = requests.post(API, json=body, timeout=15)
+        if r.status_code == 429 and attempt < 5:
+            time.sleep(min(30, 3 * 2 ** attempt))
+            continue
+        r.raise_for_status()
+        return r.json()
 
 
 def bars(coin):
