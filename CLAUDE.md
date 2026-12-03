@@ -31,7 +31,10 @@ Two depths, same firm (prompts/council.md). **QUICK** = hourly US-hours sessions
 the council's floor closes at ~25 min. **DEEP** = the ~6h sessions and the first session of each US day: 8–9
 members, floor closes at ~35 min. `desk clock lap` says where you are; at 40 min the PM decides with what was said.
 
-0. Clock: `python -m desk clock start` before anything else (think time is reported to João every session).
+0. Clock and lock: `python -m desk clock start` before anything else (think time is reported to João every session).
+   It also takes the desk's session lock, so two councils never run at once. If it prints **LOCKED**, another
+   session is mid-run: a scheduled session stops right there (its whole reply is the Skipped line it prints;
+   commit nothing); a watcher-fired session handles only its event (the book), not new ideas.
 1. Setup: `pip install -q -r requirements.txt`; switch to the journal branch:
    `git fetch origin claude/desk-journal && git checkout -B claude/desk-journal origin/claude/desk-journal && git merge --no-edit origin/main`
    (if the branch does not exist yet: `git checkout -B claude/desk-journal`).
@@ -106,6 +109,8 @@ members, floor closes at ~35 min. `desk clock lap` says where you are; at 40 min
    any conflict (decisions newest first; trades.jsonl one row per id, the later state wins), push again.
    A watcher-fired session that finds a decision less than 15 minutes old at the top of decisions.md handles only
    the event (the book), not new ideas: the other session is the one deciding.
+   Last command of every session, after the push: `python -m desk clock done` (releases the session lock; a lock
+   left behind by a crashed session expires after 55 min, before the next hourly run).
 9. End with this summary (the coordinator relays it to João after every session). It is read on a phone in ten
    seconds: the verdict first, one line per row, plain words, no jargon soup, nothing the rows don't need. Omit a
    row that is empty (nothing Changed, nothing Passed). Exactly this shape:

@@ -746,7 +746,11 @@ def cmd_journal(a):
 
 def cmd_clock(a):
     from . import session
-    print({"start": session.clock_start, "stop": session.clock_stop}.get(a.action, lambda: session.clock_lap(a.depth))())
+    out = {"start": session.clock_start, "stop": session.clock_stop, "done": session.clock_done}.get(
+        a.action, lambda: session.clock_lap(a.depth))()
+    print(out)
+    if out.startswith("LOCKED"):
+        sys.exit(3)
 
 
 def cmd_sketch(a):
@@ -864,8 +868,9 @@ def main(argv=None):
     p = sp.add_parser("journal")
     p.add_argument("--n", type=int, default=20)
     p.set_defaults(f=cmd_journal)
-    p = sp.add_parser("clock", help="session think-time clock: start at session start, stop after the decision")
-    p.add_argument("action", choices=["start", "lap", "stop"])
+    p = sp.add_parser("clock", help="session clock + lock: start (takes the session lock), lap, stop (think time), "
+                                    "done (releases the lock, last command of a session)")
+    p.add_argument("action", choices=["start", "lap", "stop", "done"])
     p.add_argument("--depth", default="QUICK", choices=["QUICK", "DEEP", "quick", "deep"], help="for lap")
     p.set_defaults(f=cmd_clock)
     p = sp.add_parser("sketch", help="file the artist's SVG (SVG to journal/sketches, JPEG to the project files), or --brief / --preview")
