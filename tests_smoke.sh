@@ -6,6 +6,8 @@ unset DESK_LIVE HL_AGENT_KEY
 python -m desk markets --top 15
 python -m desk quote NVDA XYZ100
 python -m desk candles NVDA --interval 1h --n 48 --show 3
+python -m desk levels NVDA
+python -m desk levels XYZ100 --side short
 python -m desk status
 python -m desk scout --top 3 | head -20
 PX=$(python -c "from desk import core as K; print(K.book('xyz:NVDA')[2])")
