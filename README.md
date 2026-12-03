@@ -7,6 +7,7 @@ gives it the tools: a risk-capped CLI, a trade journal, an equity log vs QQQ, an
 |---|---|
 | Trading CLI with hard risk caps | `python -m desk -h` (`desk/`) |
 | Trader's operating manual | `CLAUDE.md` |
+| How the desk works and why (start here for a review) | `docs/DESIGN.md` |
 | Venue reality check | `MARKETS.md` |
 | Journal (trades, equity vs QQQ, notes) | `journal/` on branch `claude/desk-journal` |
 | Event watcher (GitHub Actions, every ~5 min) | `watcher/watch.py`, `.github/workflows/watcher.yml` |

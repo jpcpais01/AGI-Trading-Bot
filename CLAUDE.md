@@ -11,11 +11,13 @@ below are the exception: change them only if João asks.
 
 ## Mandate (hard)
 - Universe: `xyz:` ETFs, indices and high-cap stocks only (allowlist in `desk/core.py`). No crypto, FX, commodities.
-- Holding period 5 min to 7 days.
+- Holding period 5 min to 7 days (enforced: every entry needs `--horizon`, and `desk status` closes a position at 7 days).
 - Every position has an exchange-side stop from the moment it opens (the CLI does this; never bypass it). Limit
   entries carry their stop as an attached child order (`desk limit`); never rest a bare entry order.
 - Risk caps are enforced in code: ≤5x leverage (per position and total notional/equity), ≤5% equity lost at the
-  stop, ≤3 positions, isolated margin, kill switch at −40% from start equity (flattens and locks the desk).
+  stop (fees, stop slippage and funding over the horizon included; also enforced when a stop is moved), ≤3
+  positions, isolated margin, kill switch at −40% from start equity (flattens and locks the desk).
+- How the desk works and why: `docs/DESIGN.md`.
 - Never print, echo or commit `HL_AGENT_KEY`. Never `env`/`printenv`.
 
 ## Each session (scheduled hourly in US hours, every ~6h outside, or fired by the event watcher)
@@ -58,7 +60,9 @@ min. Any session still deciding at 40 min decides with what it has.
    it, never the default. Size via `--risk-pct` (3% normal; 5% only for A+ ideas the Short-seller could not kill;
    1.5–2% for the core or B ideas). The TP pays at least the risk (≥1R, ideally 2R; the core gets a far TP or
    none and a trailing stop); the desk refuses R:R < 1 unless argued with `--low-rr "<why>"` (João, 2026-12-03, after
-   the first core long went out with a 0.5R TP).
+   the first core long went out with a 0.5R TP). The stop must also survive the horizon's noise: the desk refuses a
+   stop that noise alone touches ≥70% of the time within `--horizon` unless argued with `--noise-ok "<why>"` (the
+   ODDS line; prompts/council.md "house numbers"). Re-quote right before each order: the firm took 20 minutes.
    Run `python -m desk clock stop` the moment you have decided and put its "Think time" line in the decision.
    Write the decision to the top of `journal/decisions.md` (format in prompts/council.md), including every
    rejected idea and why. Then run `python -m desk sketch --brief` and launch the **Sketch artist** (prompts/council.md)
@@ -81,7 +85,11 @@ min. Any session still deciding at 40 min decides with what it has.
    decision never waits for the drawing.
    `python -m desk mark` (equity vs QQQ proxy), update `journal/NOTES.md` (market view; append the Reviewer's
    lessons under `## Lessons`, keep that list to the ~10 that still matter), then commit + push to
-   `claude/desk-journal` (message: `session <UTC time>: <one-line summary>`).
+   `claude/desk-journal` (message: `session <UTC time>: <one-line summary>`). If the push is rejected, another session
+   (usually a watcher event) pushed meanwhile: `git pull --no-rebase origin claude/desk-journal`, keep both sides of
+   any conflict (decisions newest first; trades.jsonl one row per id, the later state wins), push again.
+   A watcher-fired session that finds a decision less than 15 minutes old at the top of decisions.md handles only
+   the event (the book), not new ideas: the other session is the one deciding.
 9. End with this summary (the coordinator relays it to João after every session). It is read on a phone in ten
    seconds: the verdict first, one line per row, plain words, no jargon soup, nothing the rows don't need. Omit a
    row that is empty (nothing Changed, nothing Passed). Exactly this shape:
@@ -104,8 +112,8 @@ min. Any session still deciding at 40 min decides with what it has.
 ## Market facts (verified 2026-12-03, see MARKETS.md)
 - trade.xyz trades 24/7. Outside US cash hours prices come from the perp's own order book (thin, can gap at
   the open). Funding is hourly. Top-of-book spreads on liquid names are 0.1–0.7 bp.
-- Fees: base tier 4.5 bp taker / 1.5 bp maker, ×2 on HIP-3, −90% in growth mode ⇒ roughly 0.9 bp taker. The
-  risk engine assumes 9 bp/side to stay conservative.
+- Fees: measured on our fills 0.86–0.90 bp taker (HIP-3 growth mode). The risk engine assumes 2 bp/side, plus
+  20 bp stop slippage (SKHX's stop filled 12.7 bp through) and the funding we would pay over the horizon.
 - Min order $10. Many names are isolated-only; the desk always uses isolated margin.
 - `xyz:XYZ100` (Nasdaq-100) is the QQQ benchmark proxy.
 

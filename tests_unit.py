@@ -37,12 +37,14 @@ class FakeEx:
 
     def cancel(self, c, oid):
         self.calls.append(("cancel", c, oid))
-        W["status"][oid]["status"] = "canceled"
+        W["status"].setdefault(oid, {"orig": 0, "rem": 0})["status"] = "canceled"
         W["open_orders"] = [o for o in W["open_orders"] if o["oid"] != oid]
         return {"status": "ok"}
 
     def market_close(self, c, slippage=0.01):
         self.calls.append(("close", c))
+        if not W.get("stuck"):  # a thin book can leave a residual: W["stuck"] simulates it
+            W["positions"] = [p for p in W["positions"] if p["coin"] != c]
         return None
 
 
@@ -58,6 +60,8 @@ def fake_info(body):
         return {"status": "order", "order": {"order": {"origSz": str(s["orig"]), "sz": str(s["rem"])}, "status": s["status"]}}
     if t == "frontendOpenOrders":
         return W["open_orders"]
+    if t == "clearinghouseState":
+        return {"assetPositions": [{"position": p} for p in W["positions"]]}
     raise AssertionError(f"unexpected info call {body}")
 
 
@@ -76,7 +80,7 @@ class A:  # argparse stand-in
     def __init__(self, **kw):
         base = dict(coin="NVDA", side="long", px=98.0, stop=96.0, tp=104.0, expires="6h", risk_pct=3.0, lev=5,
                     notional=None, thesis="t", invalidation="", horizon="1d", trigger="manual", journal_dry=False,
-                    oid=None, all=False, reason="test", low_rr="")
+                    oid=None, all=False, reason="test", low_rr="", noise_ok="")
         base.update(kw)
         self.__dict__.update(base)
 
@@ -212,8 +216,20 @@ def test_watcher_book_events():
     ev = watch.book_events(pos, [], st)
     keys = {e["key"] for e in ev}
     assert keys == {"naked:xyz:MU", "fill:777"}, keys
-    stop = [{"coin": "xyz:MU", "reduceOnly": True, "isTrigger": True, "orderType": "Stop Market", "oid": 1}]
+    stop = [{"coin": "xyz:MU", "reduceOnly": True, "isTrigger": True, "orderType": "Stop Market", "oid": 1, "sz": "0.5"}]
     assert watch.book_events(pos, stop, {}) == []
+    # a partial fill: the only stop is the resting parent's attached child, which is not live yet -> NAKED
+    parent = {"coin": "xyz:MU", "reduceOnly": False, "isTrigger": False, "oid": 9, "children": [dict(stop[0], oid=10)]}
+    assert [e["key"] for e in watch.book_events(pos, [parent, dict(stop[0], oid=10)], {})] == ["naked:xyz:MU"]
+    # a stop smaller than the position -> NAKED
+    assert [e["key"] for e in watch.book_events(pos, [dict(stop[0], sz="0.2")], {})] == ["naked:xyz:MU"]
+    # R alerts against the resting stop
+    p = {"xyz:MU": {"szi": "0.5", "entryPx": "100"}}
+    st = [dict(stop[0], triggerPx="96")]
+    assert watch.r_events(p, st, {"xyz:MU": "97.5"})[0]["key"] == "rdanger:xyz:MU"      # -0.625R
+    assert watch.r_events(p, st, {"xyz:MU": "99"}) == []                               # -0.25R: noise
+    assert watch.r_events(p, st, {"xyz:MU": "104.5"})[0]["key"] == "rtrail:xyz:MU:1"   # +1.1R
+    assert watch.r_events(p, [dict(stop[0], triggerPx="101")], {"xyz:MU": "90"}) == []  # stop past breakeven
 
 
 def test_sdk_wire():
@@ -301,13 +317,143 @@ def test_levels_stop_beyond_liquidity():
     none = LV.stop_beyond("short", 110.0, 1.0, lp, hp, prof)
     assert none["obvious"] is None and none["stop"] > 111.5
     z = LV.size_at(100.0, 104.0, s["stop"], 3.0)
-    assert abs(z["size"] * (abs(104 - s["stop"]) + 104 * 0.0018 + s["stop"] * 0.002) - 3.0) < 1e-9
+    assert abs(z["size"] * K.per_unit_loss(104.0, s["stop"]) - 3.0) < 1e-9
+    # ATR never shrinks below the window's average (the quiet overnight book must not tighten buffers)
+    quiet = [{"h": 100 + (2 if i < 40 else 0.2), "l": 100, "c": 100} for i in range(60)]
+    assert LV.atr(quiet) > 0.2 * 1.5
     cs, t = [], 0  # report runs end to end on synthetic bars
     for p in [103, 101, 100, 102, 104, 101.5, 100.05, 102, 103, 100.2, 99.6, 101, 103, 104, 105, 104] * 4:
         cs.append({"t": t, "o": p, "h": p + 0.4, "l": p - 0.4, "c": p, "v": 50 if p <= 101.5 else 10})
         t += 900_000
     out = LV.report("xyz:TEST", 104.0, 1.0, cs, cs, cs, "long", None, 110.0, 100.0)
     assert "BEYOND-LIQUIDITY" in out and "R:R" in out and "POC" in out
+
+def test_odds():
+    from desk import odds
+    assert abs(odds.touch(1.0, 1.0) - 0.3173) < 1e-3 and odds.touch(0.0, 1.0) == 1.0
+    assert odds.parse_hours("90m") == 1.5 and odds.parse_hours("2d") == 48 and odds.parse_hours("1w") == 168
+    for bad in ("", "soon", "2 days"):
+        try:
+            odds.parse_hours(bad)
+            raise AssertionError(bad)
+        except ValueError:
+            pass
+    v = {"sd_h": 0.01, "sd_d": 0.07}           # SKHX-like: 1h sd 1%, daily sd 7%
+    o = odds.assess(1018.3, 989.0, None, 48, v)  # the stop that was run on Dec 3
+    assert o["p_stop"] > 0.7, o
+    o = odds.assess(100, 95, 110, 24, v, 0.001)
+    assert abs(o["p_first"] - 1 / 3) < 1e-9 and abs(o["breakeven"] - 0.051 / 0.15) < 1e-9
+
+
+def test_noise_gate_leverage_funding():
+    os.environ.pop("DESK_LIVE", None)
+    W.update(positions=[], open_orders=[], status={}, bid=99.9, ask=100.1)
+    t0 = NOW - 300 * 3_600_000
+    W["candles"] = [{"t": t0 + i * 3_600_000, "o": 100, "h": 101, "l": 99, "c": 100 * (1.03 if i % 2 else 1.0),
+                     "v": 1} for i in range(300)]  # ~3% per bar: very noisy
+    assert rejected(cli.cmd_open, A(stop=98.0, tp=104.0, horizon="2d"))                    # noise takes the stop
+    try:
+        cli.cmd_open(A(stop=98.0, tp=104.0, horizon="2d", noise_ok="test: event scalp"))  # argued: allowed
+    except SystemExit as e:
+        raise AssertionError(f"argued noise stop refused: {e}")
+    assert rejected(cli.cmd_open, A(stop=98.0, tp=104.0, horizon="9d", noise_ok="x"))     # past the 7d mandate
+    assert rejected(cli.cmd_open, A(stop=98.0, tp=104.0, horizon="soon", noise_ok="x"))   # unparseable
+    W["candles"] = []
+    acct = K.Account(100.0, [], [], False)
+    wide = K.plan_trade("NVDA", "long", 85.0, 130.0, 3.0, 5, None, acct, {}, horizon_h=24)  # 15% stop
+    assert wide.leverage < 5 and K.liq_distance(wide.leverage, 10) >= 2 * 0.15 - 1e-9, wide.leverage
+    tight = K.plan_trade("NVDA", "long", 98.0, 104.0, 3.0, 5, None, acct, {}, horizon_h=24)
+    assert tight.leverage == 5
+    real = K.markets
+    K.markets = lambda: {"xyz:NVDA": {"dayNtlVlm": "5e7", "maxLeverage": 10, "szDecimals": 3, "funding": "0.0005"}}
+    try:  # longs pay 5 bp/h: 48h = 2.4% of notional, counted as risk -> much smaller size
+        paying = K.plan_trade("NVDA", "long", 98.0, 104.0, 3.0, 5, None, acct, {}, horizon_h=48)
+        assert paying.size < tight.size * 0.6 and paying.funding_cost > 0 and paying.risk_usd <= 3.0 + 1e-9
+        shorting = K.plan_trade("NVDA", "short", 102.0, 96.0, 3.0, 5, None, acct, {}, horizon_h=48)
+        assert shorting.funding_cost == 0  # shorts are paid
+    finally:
+        K.markets = real
+
+
+def test_stops_never_lifted():
+    os.environ["DESK_LIVE"] = "1"
+    try:
+        W.update(bid=99.9, ask=100.1, status={})
+        W["positions"] = [{"coin": "xyz:NVDA", "szi": "0.5", "entryPx": "100", "positionValue": "50", "unrealizedPnl": "0"}]
+        sl = {"coin": "xyz:NVDA", "oid": 1, "orderType": "Stop Market", "isTrigger": True, "reduceOnly": True, "sz": "0.5"}
+        W["open_orders"] = [sl]
+        W["status"] = {1: {"status": "open"}}
+        assert K.has_stop(W["open_orders"], "xyz:NVDA", 0.5) and not K.has_stop(W["open_orders"], "xyz:NVDA", 0.8)
+        # a resting entry's child stop is listed top-level but protects nothing yet
+        parent = {"coin": "xyz:MU", "oid": 7, "isTrigger": False, "reduceOnly": False, "children": [dict(sl, coin="xyz:MU", oid=8)]}
+        assert not K.has_stop([parent, dict(sl, coin="xyz:MU", oid=8)], "xyz:MU", 0.1)
+        # widening the stop past the 5% cap is refused (0.5 x 100 = $50 notional; a stop at 80 loses $10 = 10%)
+        try:
+            K.move_stop("xyz:NVDA", 80.0, None, K.account(), None, 96.0)
+            raise AssertionError("widened stop past the risk cap")
+        except K.RiskError:
+            pass
+        # a normal move: the new stop is placed BEFORE the old one is cancelled
+        EX.calls.clear()
+        K.move_stop("xyz:NVDA", 97.0, None, K.account(), None, 96.0)
+        kinds = [c[0] for c in EX.calls]
+        assert kinds.index("bulk") < kinds.index("cancel") and ("cancel", "xyz:NVDA", 1) in EX.calls, EX.calls
+        # a close that leaves a residual keeps the stop and says so
+        W["open_orders"], W["stuck"] = [sl], True
+        EX.calls.clear()
+        try:
+            K.close("xyz:NVDA")
+            raise AssertionError("residual close passed silently")
+        except RuntimeError:
+            pass
+        assert not [c for c in EX.calls if c[0] == "cancel"], EX.calls
+        W["stuck"] = False
+        K.close("xyz:NVDA")
+        assert ("cancel", "xyz:NVDA", 1) in EX.calls and not W["positions"]
+    finally:
+        os.environ.pop("DESK_LIVE", None)
+        W.update(positions=[], open_orders=[], status={})
+
+
+def test_partial_fill_gets_protected():
+    """A partly filled limit entry: its child stop is listed but not live. ensure_stops cancels the unfilled rest,
+    journals the filled part as an open trade, and places a position stop."""
+    os.environ["DESK_LIVE"] = "1"
+    try:
+        K.write_trades([{"id": 1, "mode": "live", "status": "pending", "coin": "xyz:MU", "side": "long", "oid": 50,
+                         "limit": 98.0, "size": 1.0, "entry": 98.0, "stop": 95.0, "tp": 104.0, "placed_ms": NOW,
+                         "expires_ms": NOW + 3_600_000, "notional": 98.0, "thesis": "t", "horizon": "1d"}])
+        child = {"coin": "xyz:MU", "oid": 51, "orderType": "Stop Market", "isTrigger": True, "reduceOnly": True, "sz": "1.0"}
+        W["open_orders"] = [{"coin": "xyz:MU", "oid": 50, "isTrigger": False, "reduceOnly": False, "children": [child]}, child]
+        W["positions"] = [{"coin": "xyz:MU", "szi": "0.4", "entryPx": "98", "positionValue": "39.2", "unrealizedPnl": "0"}]
+        W["status"] = {50: {"orig": 1.0, "rem": 0.6, "status": "open"}}
+        W["fills"] = [{"oid": 50, "sz": "0.4", "px": "98.0", "time": NOW + 1, "closedPnl": "0", "fee": "0"}]
+        W.update(bid=99.9, ask=100.1)
+        EX.calls.clear()
+        msgs = cli.ensure_stops(K.account())
+        assert ("cancel", "xyz:MU", 50) in EX.calls, (msgs, EX.calls)
+        r = K.trades()[0]
+        assert r["status"] == "open" and abs(r["size"] - 0.4) < 1e-9, r
+        bulk = [c for c in EX.calls if c[0] == "bulk"]
+        assert bulk and bulk[0][1][0]["sz"] == 0.4 and bulk[0][1][0]["order_type"]["trigger"]["triggerPx"] == 95.0
+    finally:
+        os.environ.pop("DESK_LIVE", None)
+        W.update(positions=[], open_orders=[], status={}, fills=[])
+        K.write_trades([])
+
+
+def test_time_stops():
+    K.write_trades([{"id": 1, "mode": "dry", "status": "open", "coin": "xyz:NVDA", "side": "long", "entry": 100.0,
+                     "size": 0.1, "stop": 96.0, "tp": None, "opened_ms": NOW - 30 * 3_600_000, "horizon": "1d",
+                     "thesis": "t"},
+                    {"id": 2, "mode": "dry", "status": "open", "coin": "xyz:MU", "side": "long", "entry": 100.0,
+                     "size": 0.1, "stop": 96.0, "tp": None, "opened_ms": NOW - 8 * 86_400_000, "horizon": "2d",
+                     "thesis": "t"}])
+    msgs = cli.time_stops(K.Account(100.0, [], [], True))
+    assert any(m.startswith("HORIZON: xyz:NVDA") for m in msgs) and any(m.startswith("TIME STOP") for m in msgs), msgs
+    assert next(r for r in K.trades() if r["coin"] == "xyz:MU")["status"] == "closed"
+    K.write_trades([])
+
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):

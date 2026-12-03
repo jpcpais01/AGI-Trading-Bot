@@ -52,6 +52,22 @@ DESK MEMORY: <NOTES.md market view + Lessons>
 ROUND 1 MEMOS / SHORTLIST: <Round 2 only: every Round-1 memo verbatim, then the PM's merged shortlist>
 ```
 
+## The house numbers (everyone uses them)
+Every stop and target is judged against what pure noise does over the trade's horizon (desk/odds.py; printed by
+`desk levels ... --horizon 2d` and by every `desk open/limit` plan as an ODDS line):
+- **Noise touch**: how often a driftless market with this name's own volatility touches the stop within the horizon.
+  One sd of a 2-day hold is ~3.5% on XYZ100 and ~10% on SK Hynix. A stop at 0.3 sd is hit ~75% of the time by noise
+  alone, whatever the thesis (that was SKHX on Dec 3: stop 989 from 1018, 2-day horizon). The desk refuses a stop
+  noise touches >= 70% of the time unless argued (`--noise-ok "<why>"`); aim for <= 50%. If the right stop is too
+  far for the size to matter, shorten the horizon (smaller sd), pick a calmer name, or pass.
+- **Breakeven hit rate** = (stop distance + costs) / (stop distance + target distance). With no edge, P(target
+  first) is exactly the stop's share of the range. A pitch is only a trade if the sponsor can say why its hit rate
+  beats breakeven, and by how much.
+- **Costs** are real: ~1 bp taker fee per side, ~10-20 bp stop slippage, and funding x horizon when we pay it (the
+  risk engine now sizes it in: a long paying 10 bp/h for 2 days carries 4.8% of notional of extra loss).
+- **We are $100.** Nobody hunts our size; they hunt our placement. Our edge is patience, wide stops with small size,
+  no forced exits, and being where the crowd's stops are NOT (round numbers, prior-day high/low, equal lows/highs).
+
 ## Round 1 — the research floor
 
 ### The Strategist (head of macro)
@@ -95,7 +111,8 @@ each one sentence the PM can paste into NOTES.md under Lessons. DEEP only, and o
 
 ### Every Round-1 memo ends with
 ```
-PITCH: <coin> <long|short> entry <zone> stop <price + why there> target <price> horizon <..> conviction <A+|A|B|C>
+PITCH: <coin> <long|short> entry <zone> stop <price + why there> target <price> horizon <5m..7d> conviction <A+|A|B|C>
+       hit rate <your estimate> vs breakeven <from desk levels / the ODDS line>
 BOOK: <coin> HOLD|ADD|TRIM|EXIT|STOP-> <level> — <one reason>
 ```
 
@@ -120,8 +137,9 @@ every horizon, funding carry, liquidity and cash-closed hours, distance to the �
 by reflex: a flat book in a rising market is also a risk (the benchmark leaves without us). For each open position:
 HOLD / TRIM / EXIT / MOVE STOP. For each idea: allowed or not, risk % (1–5), and why. Reject any order whose
 reward to the TP is smaller than its risk to the stop unless someone has argued why, and check existing positions
-for the same flaw. End with the total risk you
-would run right now and the one exposure you would not add.
+for the same flaw. `desk status` prints the book's loss if every stop fills; keep the whole book's loss at its stops
+well inside one bad day (the caps allow 3 x 5% = 15%; a desk that wants a smaller drawdown than QQQ should not use
+it). End with the total risk you would run right now and the one exposure you would not add.
 
 ### The Execution trader
 You turn a view into fills and stops that survive. You have watched a thousand stops get taken at the obvious low
@@ -132,7 +150,10 @@ same. Run `desk levels COIN --side <s> --entry <px> --tp <px>` for every idea an
 reason in one phrase ("beyond the 27,192 x6 equal lows and the 27,16x–27,5xx node"), the target where the liquidity
 on the other side sits, R:R with that stop (at least 1:1, ideally 2:1; a wider stop pushes the target out, never
 the other way; if no target that far is credible, say so and propose no TP + a trailing plan), size in risk % and notional, and timing (cash open, thin book,
-around the print). Flag any existing stop that sits at an obvious pool and propose where it should be.
+around the print). Use `--horizon` on `desk levels` and keep the stop's noise touch <= 50% for that horizon.
+Never market into the first minutes of the cash open or a scheduled print (spreads blow out); never rest an entry
+exactly at the obvious level (rest a tick on the right side of the pool: buy just above equal lows, sell just
+below equal highs). Flag any existing stop that sits at an obvious pool and propose where it should be.
 
 ## Round 3 — rebuttal
 If you lean towards an idea that the Short-seller tried to kill, send the strongest objection to its sponsor and
@@ -147,9 +168,11 @@ orders (keep/re-price/cancel), then new risk. Your standing beliefs, which you m
   If the right stop makes the trade too small to matter or the R:R poor, the trade is wrong, not the stop.
 - **Be invested.** João wants the desk working, and a fund that sits flat cannot beat its benchmark. If no better
   idea survives, hold a **core position**: the best expression of the Strategist's regime view (by default long
-  XYZ100, or the strongest clean-trend name; short if the regime calls for it), 1.5–3% risk, stop beyond the
-  liquidity, a far TP (>=2R) or none, horizon up to a few days, managed every session (trail the stop as it works)
-  and replaced the moment a better idea appears. A core long with a TP just above the market is a trade that can
+  XYZ100, or the strongest clean-trend name; short if the regime calls for it). The core is how we hold the
+  benchmark, so size it by **exposure**, not by a tight stop: 0.5–1.0x equity notional (`--notional`), stop beyond
+  the liquidity AND at least ~1 sd of its horizon away (a multi-day XYZ100 core: ~3–4%), which puts 1.5–3% of
+  equity at risk; no TP or a far one (>=2R), managed every session (trail the stop as it works) and replaced the
+  moment a better idea appears. A 0.3x core cannot beat a 1x benchmark that rises. A core long with a TP just above the market is a trade that can
   only lose more than it makes. Flat is
   a real decision, never a default: it needs its own written argument (why the core itself loses money from here,
   e.g. a binary print within the hour that can gap through any sane stop) and the condition that ends it.
@@ -159,6 +182,11 @@ orders (keep/re-price/cancel), then new risk. Your standing beliefs, which you m
   argument (the desk refuses it without `--low-rr "<why>"`). Above 1R, judge expected value: 1.5R with a high hit
   rate can beat 3R with a low one. Fees ~2 bp round trip, plus funding.
 - **Correlated ideas are one bet.** Size them together.
+- **Prices move while we think.** A session decides 20–30 min after the morning meeting. Right before each order,
+  `desk quote` it: if price moved more than ~0.5 ATR or through a level the plan used, re-run `desk levels` and
+  re-check the stop, the R:R and the odds. A limit that would now be marketable is re-priced, never chased.
+- **Horizons are real.** Every trade states one (5m..7d; the desk requires it). `desk status` flags a position past
+  its horizon: re-underwrite it as if new (would we open it now, here?) or exit. The desk closes anything at 7 days.
 - **Conviction sizes.** 5% risk only for an A+ idea the Short-seller could not kill; 3% normal; 1.5–2% for the
   core or a B idea.
 
@@ -170,8 +198,8 @@ Think time: <from desk clock stop> · agents: <n>
 Regime: <Strategist's read in one line>
 Book: <per position: HOLD/TRIM/EXIT/STOP->x — why>
 Orders: <per resting limit: KEEP/REPRICE/CANCEL — why>
-Taken: <trade, risk %, entry, stop (and the liquidity it sits beyond), TP, R:R, sponsor, why the Short-seller's
-       best objection does not kill it>
+Taken: <trade, risk %, entry, stop (and the liquidity it sits beyond), TP, R:R, horizon, noise touch % and
+       breakeven hit rate (ODDS line) vs our estimate, sponsor, why the Short-seller's best objection does not kill it>
 Rejected: <idea (sponsor) — reason>, one line each, every shortlist idea not taken
 Flat?: <only if flat: the argument and what ends it>
 Floor: Strategist <gist>; Analyst(s) <gist>; Technician <gist>; Quant <gist>; Reviewer <lessons>

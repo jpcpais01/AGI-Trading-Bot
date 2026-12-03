@@ -24,7 +24,7 @@ Facts that shape the design:
 - **Collateral:** USDC. HIP-3 dexes keep separate margin; `desk init` switches the account to *unified* mode so
   USDC is usable on `xyz` without manual transfers.
 - **Fees:** base taker 4.5 bp / maker 1.5 bp; HIP-3 is 2x base, and growth mode cuts it 90%, so ~0.9 bp taker.
-  The first live fill will confirm the real number.
+  Confirmed on our first five live fills: 0.86–0.90 bp.
 - **Hours:** 24/7. Volume at 03:40 UTC was still ~1.8k trades/hour on XYZ100. Outside US cash hours the price
   comes from the perp's own book, so expect gaps at the 9:30 ET open.
 - **Funding:** hourly, currently tiny (≈0.06 bp/h on most names), multiplier 0.5.

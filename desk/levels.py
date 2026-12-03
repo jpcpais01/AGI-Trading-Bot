@@ -25,9 +25,13 @@ BINS = 80
 
 
 def atr(cs: list, n: int = 14) -> float:
+    """max(ATR over the last n bars, ATR over the whole window). The perp trades 24/7 and the cash-closed hours are
+    quieter (XYZ100: ~0.35% vs ~0.95% per hour at the US open), so a plain ATR14 read before the open shrinks every
+    buffer just when the book is thinnest and the wicks are longest. Buffers must not shrink at night."""
     trs = [max(c["h"], p["c"]) - min(c["l"], p["c"]) for p, c in zip(cs, cs[1:])]
-    trs = trs[-n:]
-    return sum(trs) / len(trs) if trs else 0.0
+    if not trs:
+        return 0.0
+    return max(sum(trs[-n:]) / len(trs[-n:]), sum(trs) / len(trs))
 
 
 def profile(cs: list, bins: int = BINS) -> dict:
@@ -170,16 +174,18 @@ def stop_beyond(side: str, entry: float, a: float, lowpools: list, highpools: li
     return {"obvious": obvious, "zone_edge": edge, "stop": stop, "why": why}
 
 
-def size_at(equity: float, entry: float, stop: float, risk_pct: float, fee: float = 0.0009) -> dict:
-    """Same per-unit loss model as core.plan_trade (fees both sides + 0.2% stop slippage)."""
-    per_unit = abs(entry - stop) + entry * 2 * fee + stop * 0.002
+def size_at(equity: float, entry: float, stop: float, risk_pct: float) -> dict:
+    """Same per-unit loss model as core.plan_trade (fees both sides + stop slippage; funding is added there)."""
+    from .core import per_unit_loss
+    per_unit = per_unit_loss(entry, stop)
     size = equity * risk_pct / 100 / per_unit if per_unit else 0
     notional = size * entry
     return {"size": size, "notional": notional, "lev": notional / equity if equity else 0}
 
 
 def report(c: str, px: float, spread_bp: float, cs_prof: list, cs_swing: list, cs_atr: list, side: str | None,
-           entry: float | None, tp: float | None, equity: float, risk_pcts=(2.0, 3.0, 5.0)) -> str:
+           entry: float | None, tp: float | None, equity: float, risk_pcts=(2.0, 3.0, 5.0),
+           vol: dict | None = None, horizon_h: float | None = None) -> str:
     a = atr(cs_atr)
     prof = profile(cs_prof)
     lows, highs = swings(cs_swing)
@@ -228,6 +234,14 @@ def report(c: str, px: float, spread_bp: float, cs_prof: list, cs_swing: list, c
         L.append(f"     size on ${equity:.0f}: " + "  ".join(sizes) + "   (cap 5x; min order $10)")
         if tp:
             L.append(f"     R:R to TP {tp:g}: {abs(tp - e) / dist:.2f}")
+        if vol and horizon_h:
+            from . import odds
+            if s["obvious"] is not None:
+                ob = odds.assess(e, s["obvious"], None, horizon_h, vol)
+                L.append(f"     obvious stop: noise touches it {ob['p_stop'] * 100:.0f}% within {horizon_h:g}h "
+                         f"({ob['stop_sd']:.2f} sd)")
+            from .core import STOP_SLIPPAGE, TAKER_FEE
+            L.append("     " + odds.describe(odds.assess(e, s["stop"], tp, horizon_h, vol, 2 * TAKER_FEE + STOP_SLIPPAGE)))
     return "\n".join(L)
 
 
