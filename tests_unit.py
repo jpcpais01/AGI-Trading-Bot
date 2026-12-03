@@ -76,7 +76,7 @@ class A:  # argparse stand-in
     def __init__(self, **kw):
         base = dict(coin="NVDA", side="long", px=98.0, stop=96.0, tp=104.0, expires="6h", risk_pct=3.0, lev=5,
                     notional=None, thesis="t", invalidation="", horizon="1d", trigger="manual", journal_dry=False,
-                    oid=None, all=False, reason="test")
+                    oid=None, all=False, reason="test", low_rr="")
         base.update(kw)
         self.__dict__.update(base)
 
@@ -259,6 +259,28 @@ def test_session_clock_and_sketch():
     (d / "ok.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>')
     out = S.file_sketch(str(d / "ok.svg"))
     assert len(list(S.SKETCHES.glob("*.svg"))) == 1 and len(list(S.SHARED.glob("*.svg"))) == 1
+
+
+def test_low_rr_gate_and_tp_only_move():
+    os.environ.pop("DESK_LIVE", None)
+    W["positions"], W["open_orders"], W["status"] = [], [], {}
+    assert rejected(cli.cmd_limit, A(px=98.0, stop=96.0, tp=99.0))           # 0.5R: refused
+    try:
+        cli.cmd_limit(A(px=98.0, stop=96.0, tp=99.0, low_rr="test reason"))  # argued: allowed (dry)
+    except SystemExit as e:
+        raise AssertionError(f"argued low R:R was refused: {e}")
+    # TP-only change cancels only the TP trigger; the stop order is never cancelled
+    W["positions"] = [{"coin": "xyz:NVDA", "szi": "0.5", "entryPx": "100", "positionValue": "50", "unrealizedPnl": "0"}]
+    W["open_orders"] = [{"coin": "xyz:NVDA", "oid": 1, "orderType": "Stop Market", "isTrigger": True},
+                        {"coin": "xyz:NVDA", "oid": 2, "orderType": "Take Profit Market", "isTrigger": True}]
+    W["status"] = {1: {"status": "open"}, 2: {"status": "open"}}
+    EX.calls.clear()
+    stop, tp = K.move_stop("xyz:NVDA", None, 110.0, K.account(), 104.0, 96.0)
+    assert (stop, tp) == (96.0, 110.0)
+    assert [c for c in EX.calls if c[0] == "cancel"] == [("cancel", "xyz:NVDA", 2)], EX.calls
+    bulk = [c for c in EX.calls if c[0] == "bulk"][0]
+    assert len(bulk[1]) == 1 and bulk[1][0]["order_type"]["trigger"]["tpsl"] == "tp"
+    W["positions"], W["open_orders"], W["status"] = [], [], {}
 
 
 def test_levels_stop_beyond_liquidity():
