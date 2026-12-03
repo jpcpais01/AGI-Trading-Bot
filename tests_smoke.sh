@@ -17,6 +17,7 @@ python -m desk open BTC long --stop 1 --horizon 2h --thesis "must be rejected (c
 python -m desk open NVDA long --stop $(python -c "print(round($PX*0.98,2))") --risk-pct 9 --horizon 2h --thesis "must be rejected (risk)" && exit 1 || echo "OK: >5% risk rejected"
 python -m desk open NVDA long --stop $(python -c "print(round($PX*0.98,2))") --tp $(python -c "print(round($PX*1.01,2))") --horizon 2h --thesis "must be rejected (R:R 0.5)" && exit 1 || echo "OK: TP closer than stop rejected"
 python -m desk limit NVDA long --px $(python -c "print(round($PX*0.97,2))") --stop $(python -c "print(round($PX*0.95,2))") --tp $(python -c "print(round($PX*1.03,2))") --expires 6h --horizon 2h --thesis "smoke test limit"
+python -m desk book
 python -m desk limit NVDA long --px $(python -c "print(round($PX*1.02,2))") --stop $(python -c "print(round($PX*0.95,2))") --horizon 2h --thesis "must be rejected (marketable)" && exit 1 || echo "OK: marketable limit rejected"
 python -m desk limit NVDA long --px $(python -c "print(round($PX*0.97,2))") --stop $(python -c "print(round($PX*0.95,2))") --expires 10d --horizon 2h --thesis "must be rejected (expiry)" && exit 1 || echo "OK: >7d expiry rejected"
 python -m desk open NVDA long --stop $(python -c "print(round($PX*0.995,2))") --tp $(python -c "print(round($PX*1.02,2))") --horizon 5d --thesis "must be rejected (noise takes the stop)" && exit 1 || echo "OK: stop inside the horizon's noise rejected"

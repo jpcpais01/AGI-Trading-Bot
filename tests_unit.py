@@ -455,6 +455,39 @@ def test_time_stops():
     K.write_trades([])
 
 
+def test_breadth_book_and_same_bet():
+    from desk import book as B, scout as S
+    assert K.CLUSTER_OF["NVDA"] == "semis/memory" and "ANT" not in K.ALLOWED and "GOLD" not in K.ALLOWED
+    a = {i: 0.01 * ((i * 7) % 5 - 2) for i in range(100)}
+    b2 = {i: 2 * v for i, v in a.items()}
+    beta, corr = S.beta_corr(b2, a)
+    assert abs(beta - 2) < 1e-9 and abs(corr - 1) < 1e-9
+    # book: one open NVDA long with 4% at its live stop; a new MU long (same cluster) at 3% -> 7% in one bet
+    acct = K.Account(100.0, [{"coin": "xyz:NVDA", "szi": "1", "positionValue": "100"}],
+                     [{"coin": "xyz:NVDA", "oid": 1, "orderType": "Stop Market", "isTrigger": True, "reduceOnly": True,
+                       "sz": "1", "triggerPx": "96.2"}], False)
+    rets = {"xyz:NVDA": a, "xyz:MU": b2, "xyz:TSLA": {i: -v for i, v in a.items()}, K.BENCH: a}
+    v = B.view(acct, [], {"coin": "xyz:MU", "sign": 1, "notional": 50, "risk": 3.0}, rets)
+    assert 3.9 < v["by_cluster"]["semis/memory"] - 3.0 < 4.1, v["by_cluster"]
+    assert B.same_bet_risk(v, "xyz:MU") > 5.0
+    # short MU against long NVDA (they move together): a pair, i.e. a hedge, not more of the same bet
+    v = B.view(acct, [], {"coin": "xyz:MU", "sign": -1, "notional": 50, "risk": 3.0}, rets)
+    assert B.same_bet_risk(v, "xyz:MU") == 3.0 and abs(v["beta_x"] - (1.0 - 1.0)) < 1e-9, v["beta_x"]
+    # short TSLA, which moves AGAINST the NVDA long: economically the same long bet twice
+    v = B.view(acct, [], {"coin": "xyz:TSLA", "sign": -1, "notional": 50, "risk": 3.0}, rets)
+    assert B.same_bet_risk(v, "xyz:TSLA") > 5.0 and abs(v["beta_x"] - 1.5) < 1e-9
+
+
+def test_clock_lap():
+    from desk import session as S
+    d = Path(tempfile.mkdtemp())
+    S.CLOCK = d / "c.json"
+    S.CLOCK.write_text('{"start": %f}' % (time.time() - 21 * 60))
+    assert "WRAP UP" in S.clock_lap("QUICK") and "GO" in S.clock_lap("DEEP")
+    S.CLOCK.write_text('{"start": %f}' % (time.time() - 41 * 60))
+    assert "STOP" in S.clock_lap("DEEP")
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -7,11 +7,11 @@ after fees, with a smaller max drawdown.
 ## The split: judgement in prompts, safety in code
 | Layer | Owns | Where |
 |---|---|---|
-| The firm (Opus subagents) | ideas, views, debate | `prompts/council.md` |
+| The council (Opus agents, one per role) | ideas, views, a real debate | `prompts/council.md` |
 | PM/CIO (the session) | the decision, the journal | `CLAUDE.md` |
 | Risk engine | caps nobody can argue past | `desk/core.py` (`plan_trade`, `move_stop`, `kill_switch`) |
 | Judgement gates | rules that need a *written* reason to break | `desk/cli.py` (`_plan`): `--low-rr`, `--noise-ok` |
-| Tools | the numbers | `desk/scout.py`, `desk/levels.py`, `desk/odds.py` |
+| Tools | the numbers | `desk/scout.py`, `desk/levels.py`, `desk/odds.py`, `desk/book.py` |
 | Watcher | waking the desk between sessions | `watcher/watch.py` (GitHub Actions, ~5 min) |
 
 Rule of thumb: if breaking it could blow up the account, it is a cap in code. If breaking it is sometimes right, it
@@ -19,10 +19,31 @@ is a gate that demands a reason (journaled with the trade). Everything else is t
 
 ## Session pipeline
 `clock start` -> `status` (reconcile orders, sync closed trades, kill switch, protect naked positions, time stops)
--> scout + levels + one batch of catalyst searches -> Round 1 research floor (parallel) -> PM shortlist ->
-Round 2 committee: Short-seller, Risk, Execution (parallel) -> Round 3 rebuttal (optional) -> PM decides ->
-`clock stop` -> journal -> re-quote -> act -> mark, notes, push -> phone summary.
-QUICK (hourly, US hours) ~20 min; DEEP (every ~6 h + first US session) ~30 min.
+-> scout + book + levels + one batch of catalyst searches -> opening statements (all members, parallel) ->
+**the conversation** -> PM decides -> `clock stop` -> journal + transcript -> re-quote -> act -> mark, notes, push
+-> phone summary. QUICK (hourly, US hours): 6 members, floor closes ~25 min. DEEP (every ~6 h + first US session):
+8–9 members, ~35 min. Hard stop 40 min (the next hourly run starts at :40).
+
+## The council is a meeting
+Each member is a separate Claude agent with its own persona brief, context and tools, kept alive for the whole
+meeting (SendMessage by name; fallback: re-launch with the transcript). The PM chairs one shared transcript
+(`journal/debates/`) with an agenda board: every idea, position and order is an item that moves LIVE ->
+AGREED | KILLED. Each turn, every member sees what was said since its last turn and answers by name: replies,
+challenges, questions (ASK), new or modified ideas (PROPOSE), and a STANCE per item (TAKE / MODIFY / PASS / BLOCK;
+a BLOCK must cite evidence). AGREED = sponsor + Risk + Execution TAKE with levels and no BLOCK standing. The meeting
+ends at consensus, after two turns that change nothing, or when `desk clock lap` says close. The PM executes the
+consensus unless he writes why not.
+
+## Breadth and the risk budget (`desk/book.py`, scout BREADTH)
+The liquid part of this venue is mostly AI/semis/Nasdaq beta, so "different tickers" are often one bet. The desk
+looks through tickers to bets: a cluster map (`core.CLUSTER`), beta and correlation to XYZ100, the residual
+(non-index) move, and signed co-movement between legs (long A + short B that move together = a hedge).
+- Budget: 5–9% of equity at the stops across 2–3 different bets in a normal market, <= 5% (or hedged to the
+  Strategist's beta) into a tier-1 print. Idle budget needs a reason, like flat does.
+- One bet <= 5% however many tickers express it (gate: `--same-bet`).
+- The core is the beta dial: a high-beta name long + a trimmed core = the name's own bet.
+- Universe widened inside the mandate: JP225, KORU, DRAM, SKHY, KIOXIA, SPCX, BE, TTWO. Not added: commodities and FX
+  (mandate), ANT (Claude trading Anthropic stock is a conflict of interest), pre-IPO and mid caps.
 
 ## One trade's life
 1. **Plan** (`plan_trade`): mandate scope, kill switch, ≤3 positions incl. resting entries, liquidity/spread
@@ -68,6 +89,8 @@ Worked: SKHX on Dec 3 (stop 989 from 1018, 2d, daily sd ~7%) -> noise touch ~77%
 | Firm acts on 20-minute-old prices | re-quote and re-level before each order |
 
 ## Proposals for João (caps change only with your OK)
+0. **More slots (João asked for more positions): 3 -> 5**, paired with the book-level cap below so more slots means
+   more *different* bets, not more of the same risk.
 1. **Book-level loss cap 8%.** Today three positions × 5% = 15% can be lost in one move; for "smaller drawdown
    than QQQ", cap the sum of losses at all stops at ~8% of equity.
 2. **Drawdown ladder before the −40% kill.** At −15% from peak, halve every risk %; at −25%, core only. The kill

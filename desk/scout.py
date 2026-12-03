@@ -37,7 +37,27 @@ def _ret(cl, bars):
     return cl[-1] / cl[-1 - bars] - 1 if len(cl) > bars else float("nan")
 
 
-def analyse(name: str, m: dict, cs: list, bench_cl: list | None) -> dict | None:
+def hourly_returns(cs: list, bars: int = 10 * BARS_PER_DAY) -> dict:
+    """{bar time: log return} over the last `bars` hourly bars (keyed by time so two markets align exactly)."""
+    cs = cs[-bars - 1:]
+    return {cs[i]["t"]: math.log(cs[i]["c"] / cs[i - 1]["c"]) for i in range(1, len(cs)) if cs[i - 1]["c"] > 0}
+
+
+def beta_corr(a: dict, b: dict) -> tuple[float, float]:
+    """(beta of a on b, correlation) over their common hourly bars."""
+    ts = [t for t in a if t in b]
+    if len(ts) < 48:
+        return float("nan"), float("nan")
+    x, y = [b[t] for t in ts], [a[t] for t in ts]
+    mx, my = statistics.fmean(x), statistics.fmean(y)
+    cov = sum((xi - mx) * (yi - my) for xi, yi in zip(x, y)) / len(ts)
+    vx, vy = statistics.pvariance(x), statistics.pvariance(y)
+    if not vx or not vy:
+        return float("nan"), float("nan")
+    return cov / vx, cov / math.sqrt(vx * vy)
+
+
+def analyse(name: str, m: dict, cs: list, bench_cl: list | None, bench_rets: dict | None = None) -> dict | None:
     # Splits / re-denominations show up as a single >40% hourly jump: only use bars after the last one.
     brk = [i for i in range(1, len(cs)) if abs(math.log(cs[i]["o"] / cs[i - 1]["c"])) > 0.4]
     if brk:
@@ -61,6 +81,11 @@ def analyse(name: str, m: dict, cs: list, bench_cl: list | None) -> dict | None:
     rs5d = None
     if bench_cl and len(bench_cl) > 5 * BARS_PER_DAY:
         rs5d = r5d - _ret(bench_cl, 5 * BARS_PER_DAY)
+    rets_h = hourly_returns(cs)
+    beta, corr = beta_corr(rets_h, bench_rets) if bench_rets else (float("nan"), float("nan"))
+    # Residual (idiosyncratic) 5d move: what the name did beyond its index beta. This is the part of a trade that is
+    # NOT another Nasdaq bet, and the part a beta-hedged position (name vs a smaller core) actually earns.
+    resid5d = r5d - beta * _ret(bench_cl, 5 * BARS_PER_DAY) if bench_cl and beta == beta else float("nan")
     fund = float(m["funding"]) * 1e4                       # bp per hour, paid by longs when > 0
     imp = m.get("impactPxs") or None
     spr = (float(imp[1]) - float(imp[0])) / px * 1e4 if imp and imp[0] else float("nan")
@@ -76,6 +101,11 @@ def analyse(name: str, m: dict, cs: list, bench_cl: list | None) -> dict | None:
         "trend": trend, "rsi": _rsi(cl), "rng20": rng_pos, "rs5d": rs5d * 100 if rs5d is not None else None,
         "mom": mom, "carry_long": carry_long, "score_long": mom + 0.5 * carry_long,
         "score_short": -mom - 0.5 * carry_long, "data_break": bool(brk), "days": round(len(cs) / BARS_PER_DAY, 1),
+        "cluster": K.CLUSTER_OF.get(name.split(":")[1], "other"), "beta": beta, "corr": corr,
+        "resid5d": resid5d * 100 if resid5d == resid5d else float("nan"),
+        "resid_z": resid5d / (sd_d * math.sqrt(5) * math.sqrt(max(0.0, 1 - corr ** 2)) or 1e-9)
+        if resid5d == resid5d and corr == corr else float("nan"),
+        "_rets": rets_h,
     }
 
 
@@ -113,8 +143,10 @@ def scan(min_vol: float = K.MIN_DAY_VOLUME, workers: int = 4) -> dict:
 
     with ThreadPoolExecutor(workers) as ex:
         cs = dict(ex.map(fetch, list(liquid)))
-    bench_cl = [x["c"] for x in cs.get(K.BENCH) or K.candles(K.BENCH, "1h", DAYS * BARS_PER_DAY)]
-    rows = [r for n, m in liquid.items() if (r := analyse(n, m, cs.get(n, []), bench_cl))]
+    bench_cs = cs.get(K.BENCH) or K.candles(K.BENCH, "1h", DAYS * BARS_PER_DAY)
+    bench_cl = [x["c"] for x in bench_cs]
+    bench_rets = hourly_returns(bench_cs)
+    rows = [r for n, m in liquid.items() if (r := analyse(n, m, cs.get(n, []), bench_cl, bench_rets))]
     for r in rows:
         r["flags"] = flags(r)
     return {"time": K.now_iso(), "secs": round(time.time() - t0, 1), "n_scanned": len(rows),
@@ -125,11 +157,12 @@ def _line(r):
     rs = f"{r['rs5d']:+6.1f}" if r["rs5d"] is not None else "   n/a"
     return (f"{r['coin'][4:]:<7}{r['px']:>10.4g}{r['vol24_m']:>7.0f}{r['r24h']:>+7.1f}{r['r5d']:>+7.1f}{r['r20d']:>+7.1f}"
             f"{rs}{r['vol_d']:>6.1f}{r['z24']:>+6.1f}{r['trend']:>+4d}{r['rsi']:>5.0f}{r['rng20']:>5.2f}"
-            f"{r['funding_bph']:>+7.2f}{r['spread_bp']:>5.1f}{r['mom']:>+6.2f}  {' | '.join(r['flags'])}")
+            f"{r['funding_bph']:>+7.2f}{r['spread_bp']:>5.1f}{r['mom']:>+6.2f}{r['beta']:>5.1f}{r['corr']:>5.2f}"
+            f"{r['resid5d']:>+7.1f}  {' | '.join(r['flags'])}")
 
 
 HEADER = (f"{'coin':<7}{'px':>10}{'vol$M':>7}{'24h%':>7}{'5d%':>7}{'20d%':>7}{'rs5d':>6}{'vol/d':>6}{'z24':>6}"
-          f"{'trd':>4}{'rsi':>5}{'rng':>5}{'fund':>7}{'spr':>5}{'mom':>6}  flags")
+          f"{'trd':>4}{'rsi':>5}{'rng':>5}{'fund':>7}{'spr':>5}{'mom':>6}{'beta':>5}{'corr':>5}{'res5d':>7}  flags")
 
 
 def report(res: dict, top: int = 6) -> str:
@@ -137,7 +170,8 @@ def report(res: dict, top: int = 6) -> str:
     out = [f"SCOUT {res['time']}  scanned {res['n_scanned']} liquid in-mandate markets in {res['secs']}s "
            f"(skipped {len(res['skipped_illiquid'])} below ${K.MIN_DAY_VOLUME / 1e6:.0f}M/24h)",
            "legend: r=returns %, rs5d=5d return minus XYZ100, vol/d=daily realised vol %, z24=24h move in daily sds,",
-           "        trd=-2..+2 trend structure, rng=position in 21d range, fund=bp/h (+ = longs pay), mom=vol-adj momentum", ""]
+           "        trd=-2..+2 trend structure, rng=position in 21d range, fund=bp/h (+ = longs pay), mom=vol-adj momentum,",
+           "        beta/corr = to XYZ100 (hourly, 10d), res5d = 5d return beyond beta x XYZ100 (the non-index part)", ""]
     bench = next((r for r in rows if r["coin"] == K.BENCH), None)
     if bench:
         out += ["BENCHMARK", HEADER, _line(bench), ""]
@@ -145,6 +179,19 @@ def report(res: dict, top: int = 6) -> str:
     out += [_line(r) for r in sorted(rows, key=lambda r: -r["score_long"])[:top]]
     out += ["", f"TOP {top} SHORT candidates", HEADER]
     out += [_line(r) for r in sorted(rows, key=lambda r: -r["score_short"])[:top]]
+    out += ["", "BREADTH: best long and best short in every cluster (same cluster = same bet; |corr| < 0.5 = a"
+            " different bet from the index). res-z = residual 5d move in sds: the non-index edge", HEADER]
+    by_cl: dict = {}
+    for r in rows:
+        by_cl.setdefault(r["cluster"], []).append(r)
+    for cl in sorted(by_cl):
+        grp = by_cl[cl]
+        lo, sh = max(grp, key=lambda r: r["score_long"]), max(grp, key=lambda r: r["score_short"])
+        out.append(f"[{cl}] long {lo['coin'][4:]} (score {lo['score_long']:+.2f}, res-z {lo['resid_z']:+.1f})  "
+                   f"short {sh['coin'][4:]} (score {sh['score_short']:+.2f}, res-z {sh['resid_z']:+.1f})")
+    low = sorted((r for r in rows if r["corr"] == r["corr"] and abs(r["corr"]) < 0.5), key=lambda r: -abs(r["mom"]))
+    out += ["", "LOW-CORRELATION movers (|corr to XYZ100| < 0.5, strongest momentum either way)", HEADER]
+    out += [_line(r) for r in low[:top]] or ["  none"]
     movers = [r for r in rows if abs(r["z24"]) >= 1.5]
     out += ["", "SHOCKS (|z24| >= 1.5: event / gap candidates, fade or follow)", HEADER]
     out += [_line(r) for r in sorted(movers, key=lambda r: -abs(r["z24"]))] or ["  none"]
