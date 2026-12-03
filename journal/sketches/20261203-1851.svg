@@ -1,0 +1,424 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000" viewBox="0 0 1600 1000">
+<defs>
+  <filter id="plaster" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="7" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.31  0 0 0 0 0.24  0 0 0 0.55 -0.18" result="speck"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="3" result="m"/>
+    <feColorMatrix in="m" type="matrix" values="0 0 0 0 0.4  0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0.35 -0.08" result="mottle"/>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="mottle"/><feMergeNode in="speck"/></feMerge>
+  </filter>
+  <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="1.3" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="flake" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="4" seed="21" result="f"/>
+    <feColorMatrix in="f" type="matrix" values="0 0 0 0 0.93  0 0 0 0 0.91  0 0 0 0 0.85  0 0 0 -9 5.2"/>
+  </filter>
+  <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFFDF5"/><stop offset="0.6" stop-color="#F1ECDD"/><stop offset="1" stop-color="#D9D1BC"/>
+  </linearGradient>
+  <radialGradient id="cheek" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#000" stop-opacity="0.16"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="linen" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFFFFB"/><stop offset="1" stop-color="#E4DECD"/>
+  </linearGradient>
+  <radialGradient id="sun" cx="0.4" cy="0.35" r="0.7">
+    <stop offset="0" stop-color="#F6FF7A"/><stop offset="0.6" stop-color="#DDF200"/><stop offset="1" stop-color="#9DB000"/>
+  </radialGradient>
+  <pattern id="nemes" width="10" height="10" patternUnits="userSpaceOnUse">
+    <rect width="10" height="10" fill="#DDF200"/><rect y="0" width="10" height="4.5" fill="#111"/>
+  </pattern>
+  <pattern id="mesh" width="22" height="16" patternUnits="userSpaceOnUse">
+    <path d="M0,8 L11,0 L22,8 L11,16 Z" fill="none" stroke="#111" stroke-width="1.6"/>
+    <circle cx="11" cy="0" r="1.8" fill="#DDF200"/><circle cx="0" cy="8" r="1.8" fill="#DDF200"/><circle cx="22" cy="8" r="1.8" fill="#DDF200"/>
+  </pattern>
+  <pattern id="water" width="40" height="18" patternUnits="userSpaceOnUse">
+    <rect width="40" height="18" fill="#111"/>
+    <path d="M0,6 L5,2 L10,6 L15,2 L20,6 L25,2 L30,6 L35,2 L40,6" fill="none" stroke="#EFEAD9" stroke-width="1.6"/>
+    <path d="M0,14 L5,10 L10,14 L15,10 L20,14 L25,10 L30,14 L35,10 L40,14" fill="none" stroke="#DDF200" stroke-width="1.3"/>
+  </pattern>
+  <pattern id="kheker" width="28" height="40" patternUnits="userSpaceOnUse">
+    <rect width="28" height="40" fill="#EFEAD9"/>
+    <path d="M6,40 L6,14 C6,4 22,4 22,14 L22,40 Z" fill="#111"/>
+    <ellipse cx="14" cy="12" rx="5" ry="6" fill="#DDF200"/>
+    <rect x="9" y="22" width="10" height="3" fill="#EFEAD9"/><rect x="9" y="30" width="10" height="3" fill="#EFEAD9"/>
+  </pattern>
+  <pattern id="blocks" width="20" height="60" patternUnits="userSpaceOnUse">
+    <rect width="20" height="20" fill="#111"/><rect y="20" width="20" height="20" fill="#EFEAD9"/><rect y="40" width="20" height="20" fill="#DDF200"/>
+    <rect y="19" width="20" height="2" fill="#111"/><rect y="39" width="20" height="2" fill="#111"/>
+  </pattern>
+  <pattern id="stars" width="60" height="50" patternUnits="userSpaceOnUse">
+    <rect width="60" height="50" fill="#111"/>
+    <path d="M15,12 L17,18 L23,18 L18,22 L20,28 L15,24 L10,28 L12,22 L7,18 L13,18 Z" fill="#DDF200"/>
+    <path d="M45,32 L47,38 L53,38 L48,42 L50,48 L45,44 L40,48 L42,42 L37,38 L43,38 Z" fill="#DDF200"/>
+  </pattern>
+  <pattern id="feather" width="8" height="8" patternUnits="userSpaceOnUse">
+    <path d="M0,8 L8,0" stroke="#111" stroke-width="1"/>
+  </pattern>
+
+  <!-- profile head, facing right; neck base at (0,74) -->
+  <g id="face">
+    <path d="M-14,26 C-12,44 -14,60 -20,76 L24,76 C18,62 16,50 16,42 Z" fill="url(#skin)" stroke="#111" stroke-width="2.4"/>
+    <path d="M-6,50 C0,60 10,66 20,70" fill="none" stroke="#111" stroke-width="1" opacity="0.4"/>
+    <path d="M2,-48 C14,-50 24,-40 27,-26 C28,-20 27,-15 29,-11 C33,-4 39,2 41,8 C42,11 39,13 34,13 C35,16 34,18 31,19 C33,21 33,23 31,24.5 C32,26.5 31,28.5 28.5,29.5 C26.5,31 27,34 28,37 C28.5,44 22,48.5 13,48 C3,47.5 -6,43 -14,35 C-26,28 -36,16 -40,-2 C-44,-24 -30,-46 2,-48 Z" fill="url(#skin)" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/>
+    <ellipse cx="10" cy="8" rx="13" ry="11" fill="url(#cheek)"/>
+    <path d="M-12,30 C-2,40 8,44 18,44" fill="none" stroke="#111" stroke-width="1.1" opacity="0.45"/>
+    <path d="M4,4 C10,0 18,2 22,8" fill="none" stroke="#111" stroke-width="1" opacity="0.35"/>
+    <path d="M30,10 C32,12.5 35,12.5 37,10.5" fill="none" stroke="#111" stroke-width="1.6"/>
+    <path d="M31.5,24.5 L25,24.8" fill="none" stroke="#111" stroke-width="1.6"/>
+    <path d="M-6,-14 C-16,-16 -22,-4 -18,8 C-15,16 -8,18 -5,12 C-4,8 -8,6 -8,2" fill="url(#skin)" stroke="#111" stroke-width="2.2"/>
+    <path d="M-10,-6 C-14,-2 -13,6 -9,9" fill="none" stroke="#111" stroke-width="1.2"/>
+    <path d="M6,-8 C11,-14.5 21,-14.5 26,-8.5 C21,-4 11,-3 6,-8 Z" fill="#FFFFFF" stroke="#111" stroke-width="1.4"/>
+    <circle cx="17.5" cy="-8.8" r="3.6" fill="#111"/><circle cx="18.6" cy="-10" r="1" fill="#fff"/>
+    <path d="M5,-8 C11,-15.5 21,-15.5 27,-8.5" fill="none" stroke="#111" stroke-width="3"/>
+    <path d="M7,-7.8 L-6,-5.5" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M8,-5 C13,-2.8 20,-3 25,-6.5" fill="none" stroke="#111" stroke-width="1"/>
+  </g>
+  <g id="wig">
+    <path d="M24,-30 C26,-58 -8,-70 -34,-54 C-52,-42 -56,-14 -52,14 L-56,44 L-22,40 C-22,22 -20,4 -20,-12 C-10,-26 8,-32 24,-30 Z" fill="#111"/>
+    <g stroke="#EFEAD9" stroke-width="0.9" opacity="0.5" fill="none">
+      <path d="M18,-36 C8,-52 -20,-52 -30,-36"/><path d="M-26,-48 C-40,-30 -42,0 -44,40"/><path d="M-34,-44 C-48,-24 -50,8 -50,40"/><path d="M-22,-30 C-28,-10 -30,14 -32,40"/><path d="M-14,-40 C-22,-22 -24,10 -26,40"/><path d="M10,-46 C0,-38 -10,-32 -16,-20"/>
+    </g>
+    <path d="M24,-30 C10,-33 -8,-28 -20,-14" fill="none" stroke="#DDF200" stroke-width="3"/>
+  </g>
+  <!-- torso + collar + kilt, neck base 0,0, facing right -->
+  <g id="torso">
+    <path d="M-42,2 C-50,8 -50,22 -44,36 C-38,56 -30,74 -26,92 L24,92 C27,72 34,50 42,32 C48,18 47,7 40,2 C20,-6 -22,-6 -42,2 Z" fill="url(#skin)" stroke="#111" stroke-width="2.6"/>
+    <path d="M14,46 C22,52 32,50 38,42" fill="none" stroke="#111" stroke-width="1.2" opacity="0.6"/>
+    <path d="M-6,60 C-2,72 6,80 16,84" fill="none" stroke="#111" stroke-width="1" opacity="0.35"/>
+    <path d="M-40,3 C-36,52 36,52 40,3" fill="none" stroke="#111" stroke-width="9"/>
+    <path d="M-38,3 C-34,48 34,48 38,3" fill="none" stroke="#DDF200" stroke-width="5"/>
+    <path d="M-33,2 C-29,38 29,38 33,2" fill="none" stroke="#111" stroke-width="5" stroke-dasharray="3 2"/>
+    <path d="M-28,1 C-24,30 24,30 28,1" fill="none" stroke="#DDF200" stroke-width="4"/>
+    <path d="M-22,0 C-18,20 18,20 22,0" fill="none" stroke="#111" stroke-width="2.5"/>
+    <path d="M-42,52 C-38,50 -34,50 -30,52" fill="none" stroke="#111" stroke-width="1"/>
+    <path d="M-28,90 L26,90 L26,102 L-29,102 Z" fill="#DDF200" stroke="#111" stroke-width="2.2"/>
+    <path d="M-20,90 L-20,102 M-10,90 L-10,102 M0,90 L0,102 M10,90 L10,102 M20,90 L20,102" stroke="#111" stroke-width="1.4"/>
+    <path d="M-29,102 L26,102 C36,130 44,156 50,176 C22,185 -14,185 -38,176 C-36,150 -32,124 -29,102 Z" fill="url(#linen)" stroke="#111" stroke-width="2.4"/>
+    <g stroke="#111" stroke-width="0.9" opacity="0.7"><path d="M-22,104 L-30,176"/><path d="M-14,104 L-19,179"/><path d="M-6,104 L-8,180"/><path d="M2,104 L4,181"/><path d="M10,104 L16,181"/><path d="M18,104 L28,180"/><path d="M24,106 L40,178"/></g>
+    <path d="M6,102 L30,102 L48,174 L22,180 Z" fill="#EFEAD9" stroke="#111" stroke-width="2"/>
+    <path d="M12,108 L36,170 M20,106 L42,166" stroke="#111" stroke-width="0.8"/>
+  </g>
+  <g id="legs">
+    <path d="M-28,176 C-28,206 -30,236 -31,258 C-33,276 -34,290 -34,298 C-36,304 -38,307 -36,309 L-2,310 C0,306 -6,302 -14,298 C-14,286 -12,266 -10,250 C-8,226 -8,200 -8,179 Z" fill="url(#skin)" stroke="#111" stroke-width="2.4"/>
+    <path d="M12,180 C16,208 24,236 32,258 C36,272 39,286 41,296 C42,302 40,306 41,309 L84,310 C84,304 74,300 60,296 C56,284 52,266 50,252 C46,228 40,200 36,180 Z" fill="url(#skin)" stroke="#111" stroke-width="2.4"/>
+    <path d="M-30,236 C-26,240 -20,240 -16,236 M30,236 C36,240 42,240 46,234" fill="none" stroke="#111" stroke-width="1" opacity="0.5"/>
+    <path d="M-36,300 L-14,300 M42,300 L62,300" stroke="#DDF200" stroke-width="3"/>
+  </g>
+  <!-- kneeling legs facing right -->
+  <g id="kneel">
+    <path d="M-34,150 C-46,184 -40,206 -20,212 L72,214 C84,212 84,198 70,194 L24,182 C10,176 -4,160 -10,150 Z" fill="url(#linen)" stroke="#111" stroke-width="2.4"/>
+    <path d="M-34,206 C-48,206 -62,210 -66,214 L-30,214 Z" fill="url(#skin)" stroke="#111" stroke-width="2.2"/>
+    <path d="M60,196 C70,200 76,206 76,212" fill="none" stroke="#111" stroke-width="1"/>
+    <path d="M-20,160 L40,186 M-26,174 L30,194 M-30,190 L10,204" stroke="#111" stroke-width="0.8" opacity="0.6"/>
+  </g>
+  <g id="cart">
+    <rect x="-46" y="-20" width="92" height="40" rx="20" fill="#EFEAD9" stroke="#111" stroke-width="3"/>
+    <rect x="46" y="-22" width="6" height="44" fill="#111"/>
+  </g>
+</defs>
+
+<!-- ground plaster -->
+<rect width="1600" height="1000" fill="#E4DCC6"/>
+<rect width="1600" height="1000" fill="#E4DCC6" filter="url(#plaster)"/>
+
+<g filter="url(#wobble)">
+<!-- BIG TOP as starry vault with rays -->
+<path d="M800,22 L1560,196 L40,196 Z" fill="url(#stars)"/>
+<g fill="#EFEAD9">
+  <path d="M800,22 L120,196 L210,196 Z"/><path d="M800,22 L300,196 L390,196 Z"/><path d="M800,22 L480,196 L570,196 Z"/><path d="M800,22 L660,196 L740,196 Z"/>
+  <path d="M800,22 L860,196 L940,196 Z"/><path d="M800,22 L1030,196 L1120,196 Z"/><path d="M800,22 L1210,196 L1300,196 Z"/><path d="M800,22 L1390,196 L1480,196 Z"/>
+</g>
+<path d="M800,22 L1560,196 L40,196 Z" fill="none" stroke="#111" stroke-width="5"/>
+<!-- valance -->
+<path d="M40,196 L1560,196 L1560,212 L40,212 Z" fill="#111"/>
+<g fill="#DDF200" stroke="#111" stroke-width="2">
+<path d="M40,212 l38,0 l-19,26 z"/><path d="M78,212 l38,0 l-19,26 z"/><path d="M116,212 l38,0 l-19,26 z"/><path d="M154,212 l38,0 l-19,26 z"/><path d="M192,212 l38,0 l-19,26 z"/><path d="M230,212 l38,0 l-19,26 z"/><path d="M268,212 l38,0 l-19,26 z"/><path d="M306,212 l38,0 l-19,26 z"/><path d="M344,212 l38,0 l-19,26 z"/><path d="M382,212 l38,0 l-19,26 z"/><path d="M420,212 l38,0 l-19,26 z"/><path d="M458,212 l38,0 l-19,26 z"/>
+<path d="M1104,212 l38,0 l-19,26 z"/><path d="M1142,212 l38,0 l-19,26 z"/><path d="M1180,212 l38,0 l-19,26 z"/><path d="M1218,212 l38,0 l-19,26 z"/><path d="M1256,212 l38,0 l-19,26 z"/><path d="M1294,212 l38,0 l-19,26 z"/><path d="M1332,212 l38,0 l-19,26 z"/><path d="M1370,212 l38,0 l-19,26 z"/><path d="M1408,212 l38,0 l-19,26 z"/><path d="M1446,212 l38,0 l-19,26 z"/><path d="M1484,212 l38,0 l-19,26 z"/><path d="M1522,212 l38,0 l-19,26 z"/>
+</g>
+
+<!-- winged sun: payrolls -->
+<g transform="translate(800,88)">
+  <path d="M-30,-4 C-90,-30 -170,-26 -250,-6 C-180,-2 -110,6 -36,18 Z" fill="#EFEAD9" stroke="#111" stroke-width="2.5"/>
+  <path d="M30,-4 C90,-30 170,-26 250,-6 C180,-2 110,6 36,18 Z" fill="#EFEAD9" stroke="#111" stroke-width="2.5"/>
+  <g stroke="#111" stroke-width="1.5" fill="none">
+    <path d="M-50,-12 L-46,12 M-70,-16 L-66,10 M-90,-18 L-86,8 M-110,-19 L-106,6 M-130,-19 L-126,4 M-150,-18 L-146,2 M-170,-17 L-166,0 M-190,-15 L-186,-1 M-210,-12 L-206,-3 M-230,-9 L-228,-5"/>
+    <path d="M50,-12 L46,12 M70,-16 L66,10 M90,-18 L86,8 M110,-19 L106,6 M130,-19 L126,4 M150,-18 L146,2 M170,-17 L166,0 M190,-15 L186,-1 M210,-12 L206,-3 M230,-9 L228,-5"/>
+    <path d="M-40,2 C-110,-14 -180,-12 -240,-6 M40,2 C110,-14 180,-12 240,-6" stroke="#DDF200" stroke-width="3"/>
+  </g>
+  <circle r="30" fill="url(#sun)" stroke="#111" stroke-width="3"/>
+  <path d="M-34,14 C-40,0 -36,-18 -28,-24 C-30,-14 -30,0 -24,10 Z" fill="#111"/>
+  <path d="M34,14 C40,0 36,-18 28,-24 C30,-14 30,0 24,10 Z" fill="#111"/>
+  <text x="0" y="6" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="15" font-weight="bold" fill="#111" letter-spacing="1">NFP</text>
+</g>
+
+<!-- ARCHITECTURE: papyrus columns -->
+<g>
+  <g id="col">
+    <path d="M488,250 L512,250 L516,850 L484,850 Z" fill="#EFEAD9" stroke="#111" stroke-width="3"/>
+    <path d="M492,260 L494,840 M500,260 L500,840 M508,260 L506,840" stroke="#111" stroke-width="1" opacity="0.5"/>
+    <path d="M470,250 C470,226 486,216 500,216 C514,216 530,226 530,250 Z" fill="#DDF200" stroke="#111" stroke-width="3"/>
+    <path d="M478,246 L490,222 M500,246 L500,218 M522,246 L510,222" stroke="#111" stroke-width="1.6"/>
+    <rect x="484" y="300" width="32" height="12" fill="#111"/><rect x="484" y="316" width="32" height="5" fill="#DDF200" stroke="#111"/>
+    <rect x="482" y="836" width="36" height="16" fill="#111"/>
+  </g>
+  <use xlink:href="#col" transform="translate(600,0)"/>
+  <rect x="40" y="238" width="18" height="612" fill="url(#blocks)" stroke="#111" stroke-width="2"/>
+  <rect x="1542" y="238" width="18" height="612" fill="url(#blocks)" stroke="#111" stroke-width="2"/>
+</g>
+
+<!-- register lines -->
+<path d="M58,646 L484,646 M1116,646 L1542,646" stroke="#111" stroke-width="4"/>
+<path d="M58,652 L484,652 M1116,652 L1542,652" stroke="#DDF200" stroke-width="4"/>
+
+<!-- OLD NET (27,378): cut away, ghost -->
+<g>
+  <path d="M516,560 Q800,620 1084,560" fill="none" stroke="#111" stroke-width="2.2" stroke-dasharray="6 9" opacity="0.7"/>
+  <path d="M516,560 l26,30 l-6,22 M546,566 l10,40 M1084,560 l-22,32 l4,20 M1054,566 l-8,36" fill="none" stroke="#111" stroke-width="1.6" opacity="0.7"/>
+  <g transform="translate(940,598) rotate(-4)">
+    <use xlink:href="#cart"/>
+    <text x="0" y="6" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="bold" fill="#111">27,378</text>
+    <path d="M-50,-16 L50,16" stroke="#111" stroke-width="2"/>
+  </g>
+  <!-- downward arrow (hieroglyphic) -->
+  <path d="M1000,622 L1000,660 M990,650 L1000,664 L1010,650" fill="none" stroke="#111" stroke-width="3"/>
+</g>
+
+<!-- NEW NET (27,160) -->
+<g>
+  <path d="M516,684 Q800,712 1084,684 Q800,820 516,684 Z" fill="url(#mesh)" stroke="#111" stroke-width="3"/>
+  <path d="M516,684 Q800,712 1084,684" fill="none" stroke="#DDF200" stroke-width="5"/>
+  <path d="M516,684 Q800,712 1084,684" fill="none" stroke="#111" stroke-width="1.5"/>
+  <g transform="translate(672,724)">
+    <rect x="-56" y="-19" width="112" height="38" rx="19" fill="#DDF200" stroke="#111" stroke-width="3"/>
+    <rect x="56" y="-21" width="6" height="42" fill="#111"/>
+    <text x="0" y="7" text-anchor="middle" font-family="Georgia, serif" font-size="19" font-weight="bold" fill="#111">27,160</text>
+  </g>
+</g>
+
+<!-- WATER + crocodile (the stop hunter) -->
+<rect x="516" y="800" width="568" height="50" fill="url(#water)" stroke="#111" stroke-width="2"/>
+<g transform="translate(700,814)">
+  <path stroke="#EFEAD9" stroke-width="2.5" d="M0,10 C30,-6 80,-10 130,-6 C150,-4 166,-8 182,-24 L230,-58 C236,-62 240,-58 236,-52 L196,-14 L240,-30 C246,-32 248,-26 242,-22 L196,0 C180,10 160,14 130,14 C80,16 40,18 0,10 Z" fill="#111"/>
+  <path stroke="#EFEAD9" stroke-width="2.5" d="M0,10 C-30,6 -60,14 -86,26 C-60,22 -30,20 0,18 Z" fill="#111"/>
+  <path d="M192,-18 L228,-52 M198,-6 L236,-26" stroke="#EFEAD9" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <circle cx="176" cy="-16" r="4.5" fill="#DDF200" stroke="#EFEAD9" stroke-width="1"/><circle cx="177" cy="-16" r="1.8" fill="#111"/>
+  <path d="M30,-4 l6,-8 l6,8 M50,-6 l6,-8 l6,8 M70,-7 l6,-8 l6,8 M90,-7 l6,-8 l6,8 M110,-7 l6,-8 l6,8" fill="#111" stroke="#111"/>
+  <path d="M60,12 l-4,14 l10,-2 M120,12 l-2,14 l10,-2" stroke="#111" stroke-width="5" fill="none"/>
+  <!-- napkin bib: came for dinner -->
+  <path d="M150,4 L176,6 L160,30 Z" fill="#EFEAD9" stroke="#111" stroke-width="1.5"/>
+  <path d="M154,10 L170,10 M158,18 L166,18" stroke="#DDF200" stroke-width="2"/>
+</g>
+<!-- empty plate of stops floating -->
+<g transform="translate(600,814)">
+  <ellipse cx="0" cy="0" rx="34" ry="8" fill="#EFEAD9" stroke="#111" stroke-width="2"/>
+  <ellipse cx="0" cy="-1" rx="22" ry="4.5" fill="none" stroke="#DDF200" stroke-width="2"/>
+  <path d="M-12,-2 L10,-2 M-8,-5 L-8,1 M-2,-5 L-2,1 M4,-5 L4,1" stroke="#111" stroke-width="1.3"/>
+</g>
+
+<!-- TIGHTROPE -->
+<path d="M500,470 Q800,482 1100,470" fill="none" stroke="#111" stroke-width="5"/>
+<path d="M500,470 Q800,482 1100,470" fill="none" stroke="#DDF200" stroke-width="1.6" stroke-dasharray="4 5"/>
+
+<!-- PM: the tightrope walker, pharaoh of the core -->
+<g transform="translate(800,214) scale(0.85)">
+  <!-- balancing pole -->
+  <path d="M-310,62 L310,62" stroke="#111" stroke-width="7" stroke-linecap="round"/>
+  <path d="M-310,62 L310,62" stroke="#DDF200" stroke-width="2.4" stroke-dasharray="12 10"/>
+  <!-- left jar: stop -->
+  <g transform="translate(-290,62)">
+    <path d="M0,0 L-14,40 M0,0 L14,40" stroke="#111" stroke-width="2"/>
+    <path d="M-26,40 C-30,60 -24,96 0,104 C24,96 30,60 26,40 Z" fill="#111"/>
+    <path d="M-20,48 L20,48" stroke="#DDF200" stroke-width="3"/>
+    <text x="0" y="78" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="bold" fill="#DDF200">26,880</text>
+    <text x="0" y="94" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#EFEAD9" letter-spacing="1.5">STOP</text>
+  </g>
+  <!-- right jar: target -->
+  <g transform="translate(290,62)">
+    <path d="M0,0 L-14,40 M0,0 L14,40" stroke="#111" stroke-width="2"/>
+    <path d="M-26,40 C-30,60 -24,96 0,104 C24,96 30,60 26,40 Z" fill="#EFEAD9" stroke="#111" stroke-width="3"/>
+    <path d="M-20,48 L20,48" stroke="#DDF200" stroke-width="3"/>
+    <text x="0" y="78" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="bold" fill="#111">29,050</text>
+    <text x="0" y="94" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#111" letter-spacing="1.5">TRAIL</text>
+  </g>
+  <use xlink:href="#legs"/>
+  <use xlink:href="#torso"/>
+  <!-- core apron cartouche -->
+  <g transform="translate(26,136) rotate(74)"><rect x="-30" y="-10" width="60" height="20" rx="10" fill="#DDF200" stroke="#111" stroke-width="2"/></g>
+  <text x="30" y="140" text-anchor="middle" font-family="Georgia, serif" font-size="11" font-weight="bold" fill="#111" transform="rotate(74 30 136)">XYZ100</text>
+  <!-- arms out to the pole -->
+  <path d="M36,0 C62,10 80,26 90,40 C100,50 112,54 124,54 L124,70 C108,70 92,64 80,56 C66,44 50,34 30,26 Z" fill="url(#skin)" stroke="#111" stroke-width="2.4"/>
+  <path d="M-36,0 C-62,10 -80,26 -90,40 C-100,50 -112,54 -124,54 L-124,70 C-108,70 -92,64 -80,56 C-66,44 -50,34 -30,26 Z" fill="url(#skin)" stroke="#111" stroke-width="2.4"/>
+  <path d="M120,50 C130,48 140,52 140,62 C140,72 130,76 120,72 Z" fill="url(#skin)" stroke="#111" stroke-width="2.2"/>
+  <path d="M-120,50 C-130,48 -140,52 -140,62 C-140,72 -130,76 -120,72 Z" fill="url(#skin)" stroke="#111" stroke-width="2.2"/>
+  <path d="M86,44 l8,10 M-86,44 l-8,10" stroke="#DDF200" stroke-width="5"/>
+  <!-- head with nemes -->
+  <g transform="translate(6,-72)">
+    <use xlink:href="#face"/>
+    <path d="M26,-30 C28,-60 -6,-72 -36,-56 C-52,-44 -56,-16 -54,10 L-62,52 L-30,56 C-28,30 -24,6 -22,-14 C-12,-26 8,-32 26,-30 Z" fill="url(#nemes)" stroke="#111" stroke-width="2.4"/>
+    <path d="M-20,-16 L-14,40 L-20,76 L2,76 L0,40 L-8,-18 Z" fill="url(#nemes)" stroke="#111" stroke-width="2"/>
+    <path d="M26,-30 C10,-34 -10,-28 -22,-14" fill="none" stroke="#111" stroke-width="4"/>
+    <path d="M22,-34 C26,-46 32,-50 30,-40 C34,-44 36,-36 28,-30 Z" fill="#DDF200" stroke="#111" stroke-width="1.6"/>
+    <!-- calm brow, faint smile -->
+    <path d="M8,-19 C14,-22.5 22,-22 29,-17.5" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M25,25.5 C26.5,24.5 28,24 29.5,24.2" fill="none" stroke="#111" stroke-width="1.4"/>
+    <path d="M18,46 L20,74 L30,74 L28,46 Z" fill="#111"/><path d="M19,54 L28,54 M19.5,62 L29,62" stroke="#DDF200" stroke-width="1.5"/>
+  </g>
+</g>
+
+<!-- SHORT-SELLER smiting the three killed ideas (left wing, facing right) -->
+<g transform="translate(200,366) scale(0.9)">
+  <!-- raised khopesh arm (behind) -->
+  <path d="M-36,4 C-56,-14 -70,-40 -74,-70 C-76,-92 -70,-116 -60,-132 L-46,-128 C-54,-110 -58,-90 -56,-70 C-52,-44 -40,-24 -22,-8 Z" fill="url(#skin)" stroke="#111" stroke-width="2.4"/>
+  <path d="M-66,-128 C-70,-140 -58,-150 -48,-142 C-42,-136 -44,-126 -52,-122 Z" fill="url(#skin)" stroke="#111" stroke-width="2.2"/>
+  <path d="M-56,-138 L-52,-170" stroke="#111" stroke-width="7" stroke-linecap="round"/>
+  <path d="M-52,-168 C-40,-206 10,-214 44,-186 C56,-176 62,-160 58,-146 C50,-164 30,-182 4,-184 C-20,-186 -36,-176 -46,-160 Z" fill="#DDF200" stroke="#111" stroke-width="3"/>
+  <path d="M-40,-176 C-20,-196 20,-196 46,-172" fill="none" stroke="#111" stroke-width="1.2"/>
+  <use xlink:href="#legs"/>
+  <use xlink:href="#torso"/>
+  <!-- front arm grabbing the bundle -->
+  <path d="M36,2 C62,12 86,24 108,30 C118,32 128,32 136,30 L138,46 C124,48 110,48 96,44 C74,38 52,30 30,26 Z" fill="url(#skin)" stroke="#111" stroke-width="2.4"/>
+  <path d="M134,26 C146,22 156,28 156,38 C156,48 146,52 136,48 Z" fill="url(#skin)" stroke="#111" stroke-width="2.2"/>
+  <path d="M140,30 l8,0 M141,36 l9,0 M140,42 l8,0" stroke="#111" stroke-width="1"/>
+  <path d="M96,32 l6,12" stroke="#DDF200" stroke-width="5"/>
+  <g transform="translate(6,-72)">
+    <use xlink:href="#face"/>
+    <!-- war crown -->
+    <path d="M26,-28 C30,-60 18,-84 -6,-94 C-30,-104 -54,-90 -56,-60 C-58,-36 -52,-12 -46,4 L-22,-6 C-20,-18 -16,-26 -10,-30 C2,-32 14,-30 26,-28 Z" fill="#111" stroke="#111" stroke-width="2"/>
+    <g fill="#DDF200"><circle cx="-30" cy="-70" r="2.5"/><circle cx="-18" cy="-80" r="2.5"/><circle cx="-6" cy="-74" r="2.5"/><circle cx="-36" cy="-52" r="2.5"/><circle cx="-22" cy="-58" r="2.5"/><circle cx="-8" cy="-56" r="2.5"/><circle cx="6" cy="-62" r="2.5"/><circle cx="-40" cy="-32" r="2.5"/><circle cx="-26" cy="-40" r="2.5"/><circle cx="-12" cy="-40" r="2.5"/><circle cx="4" cy="-44" r="2.5"/><circle cx="16" cy="-46" r="2.5"/></g>
+    <path d="M26,-28 C12,-32 -6,-30 -22,-8" fill="none" stroke="#DDF200" stroke-width="3"/>
+    <!-- hard frown -->
+    <path d="M6,-22 C14,-22 22,-19 30,-13" fill="none" stroke="#111" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M22,-21 C24,-26 26,-27 28,-25" fill="none" stroke="#111" stroke-width="1" opacity="0.6"/>
+    <path d="M31,25 C28,27 25,28.5 22,30" fill="none" stroke="#111" stroke-width="1.8"/>
+    <path d="M26,14 C20,18 16,24 16,30" fill="none" stroke="#111" stroke-width="1" opacity="0.6"/>
+  </g>
+</g>
+<!-- the killed ideas, bound by the hair-rope -->
+<g>
+  <path d="M336,404 C350,430 360,452 372,470 M336,404 C376,440 400,480 412,530 M336,404 C346,470 350,540 360,600" fill="none" stroke="#111" stroke-width="3"/>
+  <g transform="translate(386,486) rotate(-18)"><use xlink:href="#cart"/><path d="M-40,14 L40,-14" stroke="#DDF200" stroke-width="9" opacity="0.85"/><text x="0" y="7" text-anchor="middle" font-family="Georgia, serif" font-size="19" font-weight="bold" fill="#111">MRVL</text><path d="M-42,16 L42,-16" stroke="#111" stroke-width="1.2"/></g>
+  <g transform="translate(424,558) rotate(12)"><use xlink:href="#cart"/><path d="M-40,14 L40,-14" stroke="#DDF200" stroke-width="9" opacity="0.85"/><text x="0" y="7" text-anchor="middle" font-family="Georgia, serif" font-size="19" font-weight="bold" fill="#111">MU</text><path d="M-42,16 L42,-16" stroke="#111" stroke-width="1.2"/></g>
+  <g transform="translate(366,622) rotate(-8)"><use xlink:href="#cart"/><path d="M-40,14 L40,-14" stroke="#DDF200" stroke-width="9" opacity="0.85"/><text x="0" y="7" text-anchor="middle" font-family="Georgia, serif" font-size="19" font-weight="bold" fill="#111">META</text><path d="M-42,16 L42,-16" stroke="#111" stroke-width="1.2"/></g>
+</g>
+
+<!-- RISK MANAGER with the scales (right wing, facing left) -->
+<g>
+  <!-- scales -->
+  <path d="M1210,645 L1210,420" stroke="#111" stroke-width="6"/>
+  <path d="M1190,645 L1230,645 L1222,631 L1198,631 Z" fill="#111"/>
+  <path d="M1140,424 L1280,424" stroke="#111" stroke-width="5"/>
+  <path d="M1200,410 L1210,398 L1220,410 Z" fill="#DDF200" stroke="#111" stroke-width="2"/>
+  <path d="M1210,424 L1210,446" stroke="#DDF200" stroke-width="3"/>
+  <path d="M1146,424 L1128,508 M1146,424 L1164,508 M1274,424 L1256,508 M1274,424 L1292,508" stroke="#111" stroke-width="1.6"/>
+  <path d="M1120,508 L1172,508 C1166,522 1126,522 1120,508 Z" fill="#111"/>
+  <path d="M1248,508 L1300,508 C1294,522 1254,522 1248,508 Z" fill="#111"/>
+  <!-- heart jar 2.4% -->
+  <path d="M1132,506 C1128,488 1134,474 1146,472 C1158,474 1164,488 1160,506 Z" fill="#DDF200" stroke="#111" stroke-width="2"/>
+  <text x="1146" y="498" text-anchor="middle" font-family="Georgia, serif" font-size="11" font-weight="bold" fill="#111">2.4%</text>
+  <!-- feather -->
+  <path d="M1274,506 C1270,480 1272,456 1284,440 C1290,460 1288,486 1278,506 Z" fill="url(#feather)" stroke="#111" stroke-width="2"/>
+  <path d="M1278,506 C1278,480 1280,460 1284,440" stroke="#111" stroke-width="1.4" fill="none"/>
+</g>
+<g transform="translate(1400,366) scale(-0.9,0.9)">
+  <use xlink:href="#legs"/>
+  <use xlink:href="#torso"/>
+  <!-- back arm: holds ankh low -->
+  <path d="M-36,4 C-50,30 -56,60 -56,90 L-42,92 C-40,62 -34,38 -22,20 Z" fill="url(#skin)" stroke="#111" stroke-width="2.4"/>
+  <path d="M-56,90 C-60,100 -52,108 -44,104 C-38,100 -40,92 -42,90 Z" fill="url(#skin)" stroke="#111" stroke-width="2"/>
+  <g transform="translate(-50,124)"><path d="M0,-10 C-10,-12 -12,-28 0,-30 C12,-28 10,-12 0,-10 Z" fill="none" stroke="#111" stroke-width="5"/><path d="M-14,-8 L14,-8 M0,-10 L0,22" stroke="#111" stroke-width="5"/><path d="M0,-10 L0,22" stroke="#DDF200" stroke-width="2"/></g>
+  <!-- front arm raised to the beam -->
+  <path d="M36,0 C62,10 80,26 90,40 C100,50 112,54 124,54 L124,70 C108,70 92,64 80,56 C66,44 50,34 30,26 Z" fill="url(#skin)" stroke="#111" stroke-width="2.4"/>
+  <path d="M120,50 C130,48 140,52 140,62 C140,72 130,76 120,72 Z" fill="url(#skin)" stroke="#111" stroke-width="2.2"/>
+  
+  <path d="M86,44 l8,10" stroke="#DDF200" stroke-width="5"/>
+  <g transform="translate(6,-72)">
+    <use xlink:href="#face"/>
+    <use xlink:href="#wig"/>
+    <!-- feather of Ma'at -->
+    <path d="M-30,-58 C-40,-90 -36,-120 -22,-140 C-14,-118 -16,-86 -24,-58 Z" fill="#DDF200" stroke="#111" stroke-width="2"/>
+    <path d="M-27,-60 C-28,-90 -26,-116 -22,-138" stroke="#111" stroke-width="1.2" fill="none"/>
+    <!-- arched, measuring brow; lips pressed -->
+    <path d="M7,-20 C12,-27 22,-27 28,-20" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M31,24.6 L24,24.6" stroke="#111" stroke-width="2"/>
+  </g>
+</g>
+
+<!-- TECHNICIAN kneeling, hauling the net rope (left lower register) -->
+<path d="M247,768 C360,770 450,730 516,686" fill="none" stroke="#111" stroke-width="4"/>
+<path d="M247,768 C360,770 450,730 516,686" fill="none" stroke="#DDF200" stroke-width="1.4" stroke-dasharray="3 4"/>
+<g transform="translate(170,728) scale(0.58)">
+  <use xlink:href="#kneel"/>
+  <use xlink:href="#torso" transform="scale(1,0.86)"/>
+  <path d="M36,2 C60,18 84,40 104,56 C112,62 120,66 126,66 L122,80 C112,80 100,74 90,66 C70,52 52,38 30,26 Z" fill="url(#skin)" stroke="#111" stroke-width="2.4"/>
+  <path d="M122,60 C134,58 140,66 138,74 C136,82 126,84 120,80 Z" fill="url(#skin)" stroke="#111" stroke-width="2"/>
+  <!-- measuring rod -->
+  <path d="M-40,-10 L-70,200" stroke="#111" stroke-width="6"/>
+  <path d="M-44,20 l8,1 M-48,50 l8,1 M-52,80 l8,1 M-56,110 l8,1 M-60,140 l8,1 M-64,170 l8,1" stroke="#DDF200" stroke-width="3"/>
+  <path d="M-36,4 C-42,0 -46,-6 -44,-12 L-36,-14" fill="url(#skin)" stroke="#111" stroke-width="2"/>
+  <g transform="translate(6,-72)">
+    <use xlink:href="#face"/><use xlink:href="#wig"/>
+    <path d="M8,-19 C14,-22 22,-21 28,-17" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M31,24.5 C28,24 26,24 24,24.8" stroke="#111" stroke-width="1.6" fill="none"/>
+  </g>
+</g>
+
+<!-- EXECUTION TRADER kneeling, hauling the other end (right lower register) -->
+<path d="M1353,768 C1240,770 1150,730 1084,686" fill="none" stroke="#111" stroke-width="4"/>
+<path d="M1353,768 C1240,770 1150,730 1084,686" fill="none" stroke="#DDF200" stroke-width="1.4" stroke-dasharray="3 4"/>
+<g transform="translate(1430,728) scale(-0.58,0.58)">
+  <use xlink:href="#kneel"/>
+  <use xlink:href="#torso" transform="scale(1,0.86)"/>
+  <path d="M36,2 C60,18 84,40 104,56 C112,62 120,66 126,66 L122,80 C112,80 100,74 90,66 C70,52 52,38 30,26 Z" fill="url(#skin)" stroke="#111" stroke-width="2.4"/>
+  <path d="M122,60 C134,58 140,66 138,74 C136,82 126,84 120,80 Z" fill="url(#skin)" stroke="#111" stroke-width="2"/>
+  <!-- mallet and peg -->
+  <path d="M-30,10 L-80,120" stroke="#111" stroke-width="6"/>
+  <path d="M-94,108 L-66,130 L-76,142 L-104,120 Z" fill="#DDF200" stroke="#111" stroke-width="2.4"/>
+  <g transform="translate(6,-72)">
+    <use xlink:href="#face"/><use xlink:href="#wig"/>
+    <path d="M7,-18 C13,-21 21,-22 28,-19" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M31,24.5 C28,25.5 26,25.5 24,24" stroke="#111" stroke-width="1.6" fill="none"/>
+  </g>
+</g>
+<g transform="translate(446,250)">
+<g id="glyphs" fill="#111" stroke="#111">
+ <path d="M0,0 C6,-10 18,-10 22,0 C18,6 6,6 0,0 Z M8,-1 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" fill-rule="evenodd" stroke="none"/>
+ <path d="M2,22 L2,40 M10,20 L10,40 M18,22 L18,40" stroke-width="2.5" fill="none"/>
+ <path d="M0,54 L4,50 L8,54 L12,50 L16,54 L20,50 L22,54" fill="none" stroke-width="2"/>
+ <path d="M4,90 C0,80 4,70 12,70 C20,70 22,80 18,86 L22,92 L4,92 Z" stroke="none"/>
+ <circle cx="11" cy="108" r="7" fill="#DDF200" stroke-width="2"/>
+ <path d="M4,124 L18,124 L18,140 L4,140 Z M11,124 L11,118" fill="none" stroke-width="2.5"/>
+</g></g><g transform="translate(1132,250)"><use xlink:href="#glyphs"/></g>
+<!-- MRVL ba-bird asleep on the left column with its water-clock -->
+<g transform="translate(486,448)">
+  <path d="M0,0 C6,-16 24,-20 36,-12 C44,-6 44,4 36,8 L4,10 Z" fill="#111"/>
+  <path d="M34,-14 C42,-26 56,-24 58,-14 C58,-6 48,-2 40,-6 Z" fill="url(#skin)" stroke="#111" stroke-width="1.6"/>
+  <path d="M44,-16 C47,-14 50,-14 52,-16" stroke="#111" stroke-width="1.4" fill="none"/>
+  <path d="M58,-14 L64,-12 L58,-10" fill="#DDF200" stroke="#111"/>
+  <path d="M0,0 L-14,6 L2,8 Z" fill="#111"/>
+  <text x="66" y="-26" font-family="Georgia, serif" font-size="10" font-style="italic" fill="#111">z z</text>
+</g>
+<g transform="translate(450,412)">
+  <path d="M-12,0 L12,0 L8,30 L-8,30 Z" fill="#EFEAD9" stroke="#111" stroke-width="2"/>
+  <path d="M-10,20 L10,20 L8,30 L-8,30 Z" fill="#DDF200"/>
+  <text x="0" y="14" text-anchor="middle" font-family="Georgia, serif" font-size="8" font-weight="bold" fill="#111">19:14</text>
+</g>
+</g>
+
+<!-- DADO + title cartouche -->
+<rect x="40" y="850" width="1520" height="12" fill="#111"/>
+<rect x="40" y="862" width="1520" height="110" fill="url(#kheker)" opacity="0.0"/>
+<rect x="40" y="862" width="1520" height="44" fill="url(#kheker)"/>
+<rect x="40" y="906" width="1520" height="6" fill="#DDF200" stroke="#111" stroke-width="2"/>
+<rect x="40" y="912" width="1520" height="60" fill="#111"/>
+<g transform="translate(800,928)">
+  <rect x="-330" y="-34" width="660" height="68" rx="34" fill="#EFEAD9" stroke="#DDF200" stroke-width="5"/>
+  <rect x="-330" y="-34" width="660" height="68" rx="34" fill="none" stroke="#111" stroke-width="1.5"/>
+  <rect x="330" y="-36" width="9" height="72" fill="#DDF200" stroke="#111"/>
+  <text x="0" y="0" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="23" font-weight="bold" fill="#111" letter-spacing="1.5">CORE WALKS INTO PAYROLLS · NET LOWERED</text>
+  <text x="0" y="22" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#111" letter-spacing="4">18:45 UTC</text>
+</g>
+<rect x="30" y="12" width="1540" height="970" fill="none" stroke="#111" stroke-width="6"/>
+</svg>
