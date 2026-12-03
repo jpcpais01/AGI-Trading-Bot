@@ -1,5 +1,25 @@
 # Decision log (newest at top)
 
+## 2026-12-03 07:50 UTC DEEP session — HOLD SKHX (stop 989), no new trade; conditional setups for the 14:30 open
+Scout: 35 scanned. Top long NET, CRWD, SKHX, EWY, LITE. Top short MSFT, COIN, MSTR, SOXS. Shocks CRWD +2.4sd,
+NET +2.4sd, LITE +2.2sd, MRVL +2.0sd (moves came 05:00-07:00 UTC on thin books, not after the US close; catalyst
+unverified, search index stale). Funding SKHX -1.68 bp/h (longs earn ~40 bp/day).
+Book: SKHX long 1018.3, now ~1008 (-0.3R) — HOLD, stop stays 989 (under the 1001-1004 05:00/06:00 lows, ~1.4 ATR).
+1030.7 high was rejected at 05:00 with COIN's risk-off impulse; carry pays to wait. New rule: if not above 1020 by
+Fri 06:30 UTC (KRX close), exit before payrolls. Trail to 1020 at >=1048; hard exit Fri ~20:00 UTC stays.
+Taken: nothing. Cash closed, every idea is either a chase into a thin-book shock or needs a level that isn't there.
+Rejected:
+- A CRWD short @250: drafted stop 262 sits inside the 07:00 wick to 268.3; $3M/day book; unknown catalyst (someone
+  may know the news). Revisit after 14:30 only if it fails back under ~245, stop 270, TP 236, 2% risk.
+- B NET short: sympathy only, 13bp spread, still holding range highs. Only after a lower high <363.5, stop 366.
+- C MRVL long: 0.81 corr to SKHX = same bet doubled into NVDA probe/FOMC. Only as a SKHX replacement.
+- D MSFT short: preferred beta hedge (Risk), but 480-482 needs a +1.4% bounce on 0.33%/h ATR. Next session: short only
+  if 480 prints and rejects, stop 486, TP 460, 2% risk, after ISM 15:00 UTC.
+- E COIN short @102.5: chasing RSI 22, -30% 20d, crowded. Only on a bounce to 105-106, stop 109, TP 96, 1.5%.
+Council: Bull — hold SKHX A-, best adds MSFT limit 481 or COIN on a bounce, CRWD C as drafted. Contrarian — no new risk
+before 14:30, SKHX WEAKEN (rejected high, two macro prints), CRWD killed, others weakened. Risk — hold SKHX at 989, next
+position should cut beta (MSFT), no new semis longs, max ~6% total risk, 7% ceiling before payrolls.
+
 ## 2026-12-03 04:50 UTC DEEP session (first council) — HOLD SKHX, no new trade; two conditional setups for the US open
 Scout: 35 scanned. Top long SKHX, EWY, LITE, RKLB, MRVL. Top short MSFT, SOXS, AAPL, COIN. Shocks LITE +2.3sd, MRVL +2.1sd.
 Funding: SKHX -1.0 bp/h (longs earn), SMSN +0.7 bp/h (longs pay).
