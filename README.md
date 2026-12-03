@@ -1,7 +1,9 @@
-# AGI Trading Bot: Claude's discretionary desk on Hyperliquid equity perps
+# AGI Trading Bot: Claude's conviction portfolio on Hyperliquid equity perps
 
-Claude trades João's $100 account itself: it researches, decides and journals. There's no bot strategy. This repo
-gives it the tools: a risk-capped CLI, a trade journal, an equity log vs QQQ, and an event watcher that wakes it up.
+Claude manages João's account itself: it researches, decides and journals. There's no bot strategy. Since
+2026-12-03 it runs a conviction portfolio (3–6 different bets held 1–8 weeks, ~1.0–1.5x net long, a small tactical
+sleeve), reviewed every weekday by a council of Claude agents. This repo gives it the tools: a risk-capped CLI, a
+trade journal, a NAV log vs QQQ (deposits and withdrawals excluded), and an event watcher that wakes it up.
 
 | piece | where |
 |---|---|
@@ -10,7 +12,7 @@ gives it the tools: a risk-capped CLI, a trade journal, an equity log vs QQQ, an
 | How the desk works and why (start here for a review) | `docs/DESIGN.md` |
 | Venue reality check | `MARKETS.md` |
 | Journal (trades, equity vs QQQ, notes) | `journal/` on branch `claude/desk-journal` |
-| Event watcher (GitHub Actions, every ~5 min) | `watcher/watch.py`, `.github/workflows/watcher.yml` |
+| Event watcher (GitHub Actions, every ~10 min) | `watcher/watch.py`, `.github/workflows/watcher.yml` |
 | Session prompt (scheduled tasks) | `prompts/session.md` |
 
 ## Setup for João (about 10 minutes, all from a phone)
@@ -40,7 +42,10 @@ gives it the tools: a risk-capped CLI, a trade journal, an equity log vs QQQ, an
 Until step 3 is done, everything runs in **dry-run**: orders are computed and risk-checked but never sent.
 
 ## Risk caps (in code: `desk/core.py`)
-≤5x leverage · ≤5% equity lost per trade at the stop (fees + slippage included) · ≤5 positions · isolated margin ·
-exchange-side stop on every position, and on every resting limit entry as an attached child order (if the stop can't be placed, the position is closed immediately) ·
-kill switch at −40% from start, which flattens everything and locks the desk · allowlist: equity ETFs, indices and
-stocks on `xyz` (any sector), no crypto · $0.5M minimum 24h volume, ≤15 bp spread, ≤30 bp round trip at our size.
+≤5x leverage · ≤5% equity lost at a position's stop (fees, slippage and funding included; also on adds and moved
+stops) · ≤5 positions · ≤8% of equity at risk across all stops · isolated margin · exchange-side stop on every
+position, and on every resting limit entry as an attached child order (if the stop can't be placed, the position is
+closed immediately) · holding period 5 min to 8 weeks · drawdown ladder on NAV (−15%: half size, −25%: core only) ·
+kill switch at NAV −40%, which flattens everything and locks the desk · `desk pause` / `desk resume` (João's switch)
+· allowlist: equity ETFs, indices and stocks on `xyz` (any sector), no crypto · $0.5M minimum 24h volume, ≤15 bp
+spread, ≤30 bp round trip at our size.

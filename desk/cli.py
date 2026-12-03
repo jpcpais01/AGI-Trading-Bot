@@ -39,6 +39,8 @@ def sync(acct: K.Account) -> list[str]:
                     changed = True
                     break
     for r in rows:
+        if acct.paper:  # no account to read: a live row's position is unknown, never "closed"
+            break
         if r["status"] == "open" and r.get("mode") == "live" and r["coin"] not in live:
             fl = K.fills_since(r["opened_ms"], r["coin"])
             closing = [f for f in fl if float(f.get("closedPnl", 0)) != 0 or f["dir"].startswith("Close")]
@@ -167,9 +169,10 @@ def ensure_stops(acct: K.Account) -> list[str]:
 
 
 def time_stops(acct: K.Account) -> list[str]:
-    """Holding-period mandate: flag positions past their horizon; close any held longer than 7 days."""
+    """Holding-period mandate: flag positions past their horizon or review date; close any held past MAX_HOLD_H."""
     from . import odds
     msgs, now = [], time.time() * 1000
+    cap_d = K.MAX_HOLD_H / 24
     live = {p["coin"] for p in acct.positions}
     for r in K.trades():
         if r["status"] != "open" or (r.get("mode") == "live" and r["coin"] not in live):
@@ -179,18 +182,22 @@ def time_stops(acct: K.Account) -> list[str]:
             hz = odds.parse_hours(r.get("horizon") or "")
         except ValueError:
             hz = None
-        if held_h >= odds.MAX_HORIZON_H:
+        why = f"time stop: {cap_d / 7:g}-week holding cap (mandate)"
+        if held_h >= K.MAX_HOLD_H:
             if r.get("mode") == "live" and K.is_live():
                 fill = K.close(r["coin"])
-                _journal_close(r["coin"], "time stop: 7-day holding cap (mandate)", fill)
-                msgs.append(f"TIME STOP: {r['coin']} held {held_h / 24:.1f}d, closed (7-day mandate)")
+                _journal_close(r["coin"], why, fill)
+                msgs.append(f"TIME STOP: {r['coin']} held {held_h / 24:.1f}d, closed ({cap_d / 7:g}-week mandate)")
             elif r.get("mode") == "dry":
-                _journal_close(r["coin"], "time stop: 7-day holding cap (mandate)", None)
-                msgs.append(f"TIME STOP: paper {r['coin']} closed at 7 days")
+                _journal_close(r["coin"], why, None)
+                msgs.append(f"TIME STOP: paper {r['coin']} closed at {cap_d / 7:g} weeks")
             else:
-                msgs.append(f"!! {r['coin']} held {held_h / 24:.1f}d > 7d: close it (desk not live)")
+                msgs.append(f"!! {r['coin']} held {held_h / 24:.1f}d > {cap_d:g}d: close it (desk not live)")
         elif hz and held_h > hz:
-            msgs.append(f"HORIZON: {r['coin']} held {held_h:.1f}h > its {r['horizon']} horizon: re-underwrite or exit")
+            msgs.append(f"HORIZON: {r['coin']} held {held_h / 24:.1f}d > its {r['horizon']} horizon: re-underwrite it "
+                        f"as if new (would we buy it here, today?) or exit")
+        elif r.get("review_ms") and now >= r["review_ms"]:
+            msgs.append(f"REVIEW DUE: {r['coin']} (review date {r.get('review')}): re-underwrite the thesis from scratch")
     return msgs
 
 
@@ -205,12 +212,39 @@ def enforce_kill(acct, st):
                     _journal_close(p["coin"], "kill switch", K.close(p["coin"]))
                 except RuntimeError as e:  # keep flattening the rest; the stops on a residual stay in place
                     print(f"!! kill switch: {e}")
-        return "KILL SWITCH TRIPPED: equity <= 60% of start. All positions flattened. Desk is locked."
+        return "KILL SWITCH TRIPPED: NAV <= 60% of start. All positions flattened. Desk is locked."
     return None
 
 
+def exposure(acct: K.Account) -> tuple[float, float]:
+    """(gross, net) notional as multiples of equity: net counts shorts negative."""
+    eq = acct.equity or 1
+    gross = sum(abs(float(p["positionValue"])) for p in acct.positions)
+    net = sum((1 if float(p["szi"]) > 0 else -1) * abs(float(p["positionValue"])) for p in acct.positions)
+    return gross / eq, net / eq
+
+
+def band_note(net: float) -> str:
+    lo, hi = K.EXPOSURE_BAND
+    if net < lo - 1e-9:
+        return f"UNDER the {lo:g}-{hi:g}x band: needs a written regime argument, or fill it"
+    if net > hi + 1e-9:
+        return f"OVER the {lo:g}-{hi:g}x band"
+    return f"in the {lo:g}-{hi:g}x band"
+
+
+def nav_line(acct: K.Account, st: dict) -> str:
+    start = st.get("start_equity")
+    if not start:
+        return f"equity: ${_fmt(acct.equity)}   (not initialised: `desk init`)"
+    nv, flows = K.nav(acct, st), K.flows_total(st)
+    fl = f", net cash flows ${flows:+.2f} excluded" if flows else ""
+    return (f"equity: ${_fmt(acct.equity)}   NAV {nv:.4f} ({(nv - 1) * 100:+.2f}% since {st.get('start_time', '?')[:10]}"
+            f"{fl})   kill at: ${_fmt(K.kill_line_usd(st))} (NAV 0.60)")
+
+
 def book_risk(acct: K.Account) -> str:
-    """The whole book at its stops: what we lose from here if every stop fills, and the net index beta proxy."""
+    """The whole book at its stops: what we lose from here if every stop fills, and the exposure."""
     rows = {t["coin"]: t for t in K.trades() if t["status"] == "open"}
     at_risk, gross = 0.0, 0.0
     for p in acct.positions:
@@ -222,8 +256,9 @@ def book_risk(acct: K.Account) -> str:
             mark = val / abs(sz)
             at_risk += abs(sz) * K.per_unit_loss(mark, st) if (sz > 0 and st < mark or sz < 0 and st > mark) else 0
     eq = acct.equity or 1
-    return (f"book: gross ${_fmt(gross)} ({gross / eq:.2f}x equity), loss if every stop fills from here "
-            f"${_fmt(at_risk)} ({at_risk / eq * 100:.1f}% of equity)")
+    _, net = exposure(acct)
+    return (f"book: net {net:+.2f}x ({band_note(net)}), gross ${_fmt(gross)} ({gross / eq:.2f}x); loss if every stop "
+            f"fills from here ${_fmt(at_risk)} ({at_risk / eq * 100:.1f}% of equity, cap {K.MAX_BOOK_RISK_PCT:g}%)")
 
 
 # ------------------------------------------------------------------ commands
@@ -232,6 +267,8 @@ def cmd_status(a):
     for m in reconcile_orders():
         print(m)
     acct = K.account()
+    for m in K.sync_flows(acct, st):
+        print(m)
     for m in sync(acct):
         print(m)
     k = enforce_kill(acct, st)
@@ -248,21 +285,25 @@ def cmd_status(a):
     start = st.get("start_equity")
     mode = "LIVE" if K.is_live() else ("DRY-RUN (reading real account)" if not acct.paper else "DRY-RUN (paper, no account)")
     print(f"mode: {mode}   time: {K.now_iso()}")
-    dd = f"  vs start {(acct.equity / start - 1) * 100:+.1f}%" if start else ""
-    print(f"equity: ${_fmt(acct.equity)}{dd}   kill at: ${_fmt(start * 0.6) if start else 'n/a (run init)'}")
+    if K.paused(st):
+        pz = K.paused(st)
+        print(f"!! PAUSED since {pz.get('since')}: {pz.get('reason')}. A scheduled session stops here; nothing adds "
+              f"risk until `desk resume` (João's call). Stops, trims and closes still work.")
+    print(nav_line(acct, st))
     if st.get("killed"):
         print(f"!! DESK LOCKED by kill switch at {st['killed']}")
     print(book_risk(acct))
     if start:
         dd, step = K.ladder_step(acct, st)
-        print(f"drawdown from peak ${K.peak_equity(acct, st):.2f}: {dd * 100:.1f}%  ladder: "
-              + {None: "normal", "half": "RISK HALVED (<= -15%)", "core": "CORE ONLY (<= -25%)"}[step]
-              + f"   book cap {K.MAX_BOOK_RISK_PCT:g}% at stops")
+        print(f"drawdown of NAV from its peak {K.peak_nav(acct, st):.4f}: {dd * 100:.1f}%  ladder: "
+              + {None: "normal", "half": "RISK HALVED (<= -15%): cut every holding to half", "core":
+                 "CORE ONLY (<= -25%): close everything but the core index"}[step])
     print(f"positions ({len(acct.positions)}/{K.MAX_POSITIONS}):")
     for p in acct.positions:
+        w = (1 if float(p["szi"]) > 0 else -1) * abs(float(p["positionValue"])) / (acct.equity or 1)
         print(f"  {p['coin']:<12} sz {p['szi']:>10}  entry {p['entryPx']:>10}  value ${_fmt(float(p['positionValue']))}"
-              f"  uPnL ${float(p['unrealizedPnl']):+.2f}  lev {p['leverage']['value']}x {p['leverage']['type']}"
-              f"  liq {p.get('liquidationPx')}")
+              f" ({w:+.2f}x)  uPnL ${float(p['unrealizedPnl']):+.2f}  lev {p['leverage']['value']}x "
+              f"{p['leverage']['type']}  liq {p.get('liquidationPx')}")
     print("open orders:")
     for o in acct.orders:
         kind = o.get("orderType")
@@ -272,7 +313,8 @@ def cmd_status(a):
     if opens:
         print("journal open trades:")
         for t in opens:
-            print(f"  #{t['id']} {t['coin']} {t['side']} stop {t['stop']} tp {t.get('tp')} [{t['mode']}] :: {t['thesis'][:100]}")
+            print(f"  #{t['id']} {t['coin']} {t['side']} {t.get('role', '')} stop {t['stop']} tp {t.get('tp')} horizon "
+                  f"{t.get('horizon')} review {t.get('review', '-')} [{t['mode']}] :: {t['thesis'][:90]}")
     _print_pending()
 
 
@@ -349,10 +391,10 @@ def _plan(a, acct, st, entry_px=None):
     try:
         hz = odds.parse_hours(a.horizon)
     except ValueError as e:
-        sys.exit(f"REJECTED: {e} (the horizon sizes funding and the stop's noise odds; 5m..7d)")
+        sys.exit(f"REJECTED: {e} (the horizon sizes funding and the stop's noise odds; 5m..8w)")
     try:
         p = K.plan_trade(a.coin, a.side, a.stop, a.tp, a.risk_pct, a.lev, a.notional, acct, st, entry_px=entry_px,
-                         pending=_pending(), horizon_h=hz)
+                         pending=_pending(), horizon_h=hz, weight=getattr(a, "weight", None))
     except K.RiskError as e:
         sys.exit(f"REJECTED by risk engine: {e}")
     rr = abs(p.tp - p.entry) / abs(p.entry - p.stop) if p.tp else None
@@ -400,6 +442,35 @@ def _audit(a, p) -> dict:
             "stop_slip_bp": round(p.liq["stop_slip"] * 1e4, 1) if p.liq else None}
 
 
+def when_ms(s: str) -> int:
+    """'3d' | '2w' | ISO date or time (UTC) -> epoch ms."""
+    from . import odds
+    try:
+        return int(time.time() * 1000 + odds.parse_hours(s) * 3.6e6)
+    except ValueError:
+        from datetime import datetime, timezone
+        try:
+            d = datetime.fromisoformat(s.strip().replace("Z", "+00:00"))
+        except ValueError:
+            sys.exit(f"REJECTED: review date {s!r}: use a duration (3d, 2w) or a date (2026-12-18)")
+        return int((d if d.tzinfo else d.replace(tzinfo=timezone.utc)).timestamp() * 1000)
+
+
+def _portfolio_fields(a) -> dict:
+    """Role (core / theme / sleeve), the member who owns the thesis, the weight asked for, and the review date: the
+    day the thesis is re-underwritten from scratch (default: the horizon, at most one week out)."""
+    from . import odds
+    out = {"role": getattr(a, "role", None) or None, "sponsor": getattr(a, "sponsor", None) or None,
+           "weight": getattr(a, "weight", None)}
+    rv = getattr(a, "review", None)
+    if rv:
+        ms = when_ms(rv)
+    else:
+        ms = int(time.time() * 1000 + min(odds.parse_hours(a.horizon), 7 * 24) * 3.6e6)
+    out.update(review=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ms / 1000)), review_ms=ms)
+    return out
+
+
 def cmd_open(a):
     st = K.load_state()
     reconcile_orders()
@@ -431,7 +502,7 @@ def cmd_open(a):
         "entry": fill["avg_px"] if fill else p.entry, "stop": p.stop, "tp": p.tp, "leverage": p.leverage,
         "risk_usd": round(p.risk_usd, 4), "risk_pct": round(p.risk_pct, 3), "equity_at_entry": round(acct.equity, 4),
         "thesis": a.thesis, "invalidation": a.invalidation, "horizon": a.horizon, "trigger": a.trigger,
-        **_audit(a, p),
+        **_portfolio_fields(a), **_audit(a, p),
     })
     K.write_trades(rows)
     print(f"journaled as trade #{rows[-1]['id']}")
@@ -477,7 +548,7 @@ def cmd_limit(a):
         "size": p.size, "entry": p.entry, "notional": round(p.notional, 4), "stop": p.stop, "tp": p.tp,
         "leverage": p.leverage, "risk_usd": round(p.risk_usd, 4), "risk_pct": round(p.risk_pct, 3),
         "equity_at_entry": round(acct.equity, 4), "thesis": a.thesis, "invalidation": a.invalidation,
-        "horizon": a.horizon, "trigger": a.trigger, **_audit(a, p),
+        "horizon": a.horizon, "trigger": a.trigger, **_portfolio_fields(a), **_audit(a, p),
     }
     if res and res["filled"]:  # crossed while in flight: it is a position already
         f = res["filled"]
@@ -546,10 +617,10 @@ def cmd_cancel(a):
             print(m)
 
 
-def _journal_close(c, reason, fill):
+def _journal_close(c, reason, fill, modes=("live", "dry")):
     rows = K.trades()
     for r in reversed(rows):
-        if r["coin"] == c and r["status"] == "open":
+        if r["coin"] == c and r["status"] == "open" and r.get("mode", "live") in modes:
             fl = K.fills_since(r["opened_ms"], c) if r["mode"] == "live" else []
             pnl = sum(float(f["closedPnl"]) for f in fl) - sum(float(f["fee"]) for f in fl) if fl else None
             exit_px = float(fill["avgPx"]) if fill else None
@@ -572,9 +643,114 @@ def cmd_close(a):
         print(f"closed {c}: {fill}")
     else:
         print("DRY-RUN: would market-close", c)
-    r = _journal_close(c, a.reason, fill)
+    r = _journal_close(c, a.reason, fill, modes=("live", "dry") if K.is_live() else ("dry",))
     if r:
         print(f"journal #{r['id']} closed, pnl {r.get('pnl_usd')}")
+
+
+def _adjust_row(c: str, action: str, size_delta: float, px: float, why: str):
+    """Record an add or a trim on the holding's open journal row (size and average entry follow)."""
+    rows = K.trades()
+    r = next((x for x in reversed(rows) if x["coin"] == c and x["status"] == "open"), None)
+    if not r:
+        return None
+    old = float(r.get("size") or 0)
+    new = old + size_delta
+    if size_delta > 0 and new > 0:
+        r["entry"] = round((old * float(r["entry"]) + size_delta * px) / new, 6)
+    r["size"] = round(new, 8)
+    r.setdefault("adjustments", []).append({"t": K.now_iso(), "action": action, "size": round(size_delta, 8),
+                                            "px": px, "why": why})
+    K.write_trades(rows)
+    return r
+
+
+def _position(acct: K.Account, c: str) -> dict:
+    pos = next((p for p in acct.positions if p["coin"] == c), None)
+    if not pos:
+        sys.exit(f"REJECTED: no open position in {c}.")
+    return pos
+
+
+def cmd_add(a):
+    """Add to a holding at its current exchange stop (risk-checked as one position), then re-protect all of it."""
+    from . import odds
+    st = K.load_state()
+    reconcile_orders()
+    acct = K.account()
+    K.sync_flows(acct, st)
+    sync(acct)
+    if enforce_kill(acct, st):
+        sys.exit("kill switch active")
+    for m in ensure_stops(acct):
+        print(m)
+    acct = K.account()
+    c = K.coin(a.coin)
+    pos = _position(acct, c)
+    have = abs(float(pos["positionValue"]))
+    notional = a.to_weight * acct.equity - have if a.to_weight is not None else a.notional
+    if not notional or notional <= 0:
+        sys.exit(f"REJECTED: {c} is already at {have / acct.equity:.2f}x: nothing to add (use `desk trim`).")
+    row = next((t for t in reversed(K.trades()) if t["coin"] == c and t["status"] == "open"), {})
+    try:
+        hz = odds.parse_hours(a.horizon or row.get("horizon") or "1w")
+        plan = K.plan_add(c, notional, acct, st, _pending(), hz)
+    except (K.RiskError, ValueError) as e:
+        sys.exit(f"REJECTED by risk engine: {e}")
+    print(f"PLAN ADD {c} {'LONG' if plan['is_long'] else 'SHORT'} +{plan['add_sz']} @ ~{plan['px']} "
+          f"(${plan['add_sz'] * plan['px']:.2f}) -> {plan['new_sz']} = {plan['weight_after']:.2f}x equity, "
+          f"avg entry ~{plan['avg']:.6g}")
+    lev = f"; leverage lowered to {plan['leverage']}x for liquidation room" if plan["lev_change"] else ""
+    print(f"     at the live stop {plan['stop']}: whole position loses ${plan['loss']:.2f} = {plan['loss_pct']:.2f}% "
+          f"of equity; book at its stops {plan['book_pct']:.1f}% (cap {K.MAX_BOOK_RISK_PCT:g}%){lev}")
+    if not K.is_live():
+        print("DRY-RUN: nothing sent.")
+        return
+    res = K.execute_add(plan)
+    print(f"ADDED {res['size']} @ {res['avg_px']}; stop {plan['stop']}{' + TP' if plan['tp'] else ''} now covers "
+          f"{res['position']}.")
+    _adjust_row(c, "add", res["size"], res["avg_px"], a.why)
+
+
+def cmd_trim(a):
+    """Sell part of a holding (reduce-only); its stop is re-placed at the smaller size."""
+    acct = K.account()
+    c = K.coin(a.coin)
+    pos = _position(acct, c)
+    sz, have = abs(float(pos["szi"])), abs(float(pos["positionValue"]))
+    px = have / sz
+    if a.pct is not None:
+        cut = sz * a.pct / 100
+    elif a.to_weight is not None:
+        cut = (have - a.to_weight * acct.equity) / px
+    else:
+        cut = (a.notional or 0) / px
+    if cut <= 0:
+        sys.exit(f"REJECTED: {c} is at {have / acct.equity:.2f}x already: nothing to trim.")
+    print(f"PLAN TRIM {c}: sell {cut:.6g} of {sz} (~${cut * px:.2f}) -> ~{(have - cut * px) / acct.equity:.2f}x equity")
+    if not K.is_live():
+        print("DRY-RUN: nothing sent.")
+        return
+    try:
+        res = K.trim(c, cut)
+    except K.RiskError as e:
+        sys.exit(f"REJECTED: {e}")
+    print(f"TRIMMED {res['size']} @ {res['avg_px']}; {res['left']} left, stop re-placed at that size.")
+    _adjust_row(c, "trim", -res["size"], res["avg_px"], a.why)
+
+
+def cmd_pause(a):
+    st = K.load_state()
+    st["paused"] = {"since": K.now_iso(), "reason": a.reason}
+    K.save_state(st)
+    print(f"desk PAUSED: {a.reason}. Nothing adds risk until `python -m desk resume`; stops, trims and closes work.")
+
+
+def cmd_resume(a):
+    st = K.load_state()
+    was = st.pop("paused", None)
+    K.save_state(st)
+    print(f"desk resumed (was paused since {was.get('since')}: {was.get('reason')})" if was else "desk was not paused")
 
 
 def cmd_stop(a):
@@ -624,8 +800,11 @@ def cmd_init(a):
         sys.exit(f"already initialised: {st}")
     acct = K.account()
     bench = K.book(K.BENCH)[2]
-    st.update(start_equity=round(acct.equity, 4), start_time=K.now_iso(), bench=K.BENCH, bench_start_px=bench,
-              account=K.address(), paper=acct.paper)
+    now_ms = int(time.time() * 1000)
+    st.update(start_equity=round(acct.equity, 4), start_time=K.now_iso(), start_ms=now_ms, bench=K.BENCH,
+              bench_start_px=bench, account=K.address(), paper=acct.paper, units=round(acct.equity, 6), peak_nav=1.0,
+              flows=[], flows_checked_ms=now_ms)
+    st.pop("peak_equity", None)
     K.save_state(st)
     print("initialised:", json.dumps(st))
     if K.is_live() and not a.no_abstraction:
@@ -634,33 +813,41 @@ def cmd_init(a):
     cmd_mark(a)
 
 
+MARK_COLS = ["time", "equity", "units", "nav", "flows_usd", "bench_px", "ret_pct", "bench_ret_pct", "alpha_pts",
+             "dd_pct", "bench_dd_pct", "net_x", "gross_x"]
+
+
 def cmd_mark(a):
-    """Append equity vs QQQ (Nasdaq-100 perp) buy-and-hold to journal/equity.csv."""
+    """Append NAV (performance net of deposits/withdrawals) vs QQQ (Nasdaq-100 perp) buy-and-hold to equity.csv."""
     st = K.load_state()
     if not st.get("start_equity"):
         print("not initialised; skip mark")
         return
     acct = K.account()
+    for m in K.sync_flows(acct, st):
+        print(m)
     px = K.book(K.BENCH)[2]
-    bench_eq = st["start_equity"] * px / st["bench_start_px"]
-    new = not K.EQUITY_FILE.exists()
-    rows = list(csv.DictReader(K.EQUITY_FILE.open())) if not new else []
-    peak = max([float(r["equity"]) for r in rows] + [acct.equity])
-    bpeak = max([float(r["bench_equity"]) for r in rows] + [bench_eq])
+    nv = K.nav(acct, st)
+    if K.EQUITY_FILE.exists() and K.EQUITY_FILE.read_text().split("\n", 1)[0].split(",") != MARK_COLS:
+        K.EQUITY_FILE.rename(K.EQUITY_FILE.with_name("equity.legacy.csv"))  # older format: keep it, start clean
+    rows = list(csv.DictReader(K.EQUITY_FILE.open())) if K.EQUITY_FILE.exists() else []
+    peak = max([float(r["nav"]) for r in rows] + [nv, 1.0])
+    bpeak = max([float(r["bench_px"]) for r in rows] + [px, float(st["bench_start_px"])])
+    gross, net = exposure(acct)
+    ret, bret = (nv - 1) * 100, (px / st["bench_start_px"] - 1) * 100
+    new = not rows
     with K.EQUITY_FILE.open("a", newline="") as f:
         w = csv.writer(f)
         if new:
-            w.writerow(["time", "equity", "bench_px", "bench_equity", "ret_pct", "bench_ret_pct", "dd_pct", "bench_dd_pct"])
-        w.writerow([K.now_iso(), round(acct.equity, 4), px, round(bench_eq, 4),
-                    round((acct.equity / st["start_equity"] - 1) * 100, 3),
-                    round((px / st["bench_start_px"] - 1) * 100, 3),
-                    round((acct.equity / peak - 1) * 100, 3), round((bench_eq / bpeak - 1) * 100, 3)])
+            w.writerow(MARK_COLS)
+        w.writerow([K.now_iso(), round(acct.equity, 4), round(float(st.get("units") or st["start_equity"]), 6),
+                    round(nv, 6), round(K.flows_total(st), 4), px, round(ret, 3), round(bret, 3), round(ret - bret, 3),
+                    round((nv / peak - 1) * 100, 3), round((px / bpeak - 1) * 100, 3), round(net, 3), round(gross, 3)])
     allrows = list(csv.DictReader(K.EQUITY_FILE.open()))
     mdd = min(float(r["dd_pct"]) for r in allrows)
     bmdd = min(float(r["bench_dd_pct"]) for r in allrows)
-    last = allrows[-1]
-    print(f"desk {float(last['ret_pct']):+.2f}% (maxDD {mdd:.1f}%) vs QQQ-proxy {float(last['bench_ret_pct']):+.2f}% "
-          f"(maxDD {bmdd:.1f}%)  -> alpha {float(last['ret_pct']) - float(last['bench_ret_pct']):+.2f} pts")
+    print(f"desk NAV {nv:.4f} ({ret:+.2f}%, maxDD {mdd:.1f}%) vs QQQ-proxy {bret:+.2f}% (maxDD {bmdd:.1f}%) -> alpha "
+          f"{ret - bret:+.2f} pts · net {net:+.2f}x, gross {gross:.2f}x · equity ${acct.equity:.2f}")
 
 
 def cmd_brief(a):
@@ -674,31 +861,62 @@ def cmd_brief(a):
         (K.JOURNAL / "brief_latest.txt").write_text(txt + "\n")
 
 
+def holding_lines(acct: K.Account, by: dict | None = None) -> list[str]:
+    """One block per holding: role, weight, P&L, R against the live stop, the stop's distance in noise terms over the
+    time left, the holding clock and review date, carry, and today's multi-week score (the incumbent's hurdle)."""
+    from . import odds
+    by = by or {}
+    opens = {t["coin"]: t for t in K.trades() if t["status"] == "open"}
+    eq = acct.equity or 1
+    out = []
+    now = time.time() * 1000
+    for p in acct.positions:
+        c, szi, entry = p["coin"], float(p["szi"]), float(p["entryPx"])
+        t, r = opens.get(c, {}), by.get(c)
+        px = r["px"] if r else K.book(c)[2]
+        sign = 1 if szi > 0 else -1
+        stops = [float(o["triggerPx"]) for o in K.live_stops(acct.orders, c)]
+        stop = (max(stops) if sign > 0 else min(stops)) if stops else t.get("stop")
+        risk = abs(entry - stop) if stop else None
+        rmult = sign * (px - entry) / risk if risk else float("nan")
+        held_d = (now - t["opened_ms"]) / 8.64e7 if t.get("opened_ms") else float("nan")
+        try:
+            hz_h = odds.parse_hours(t.get("horizon") or "")
+        except ValueError:
+            hz_h = None
+        left_h = max(1.0, hz_h - held_d * 24) if hz_h and held_d == held_d else 7 * 24
+        noise = ""
+        if stop:
+            try:
+                o = odds.assess(px, stop, None, left_h, K.vol(c))
+                noise = f", noise touches it {o['p_stop'] * 100:.0f}% in the {left_h / 24:.0f}d left"
+            except Exception:  # noqa: BLE001
+                pass
+        w = sign * abs(float(p["positionValue"])) / eq
+        fund_wk = float(r["fund_wk"]) if r else float("nan")
+        score = r.get("score_port", float("nan")) if r else float("nan")
+        out.append(f"  {c[4:]} {'LONG' if sign > 0 else 'SHORT'} [{t.get('role') or '?'}] weight {w:+.2f}x  "
+                   f"{entry:.6g} -> {px:.6g} ({sign * (px / entry - 1) * 100:+.1f}%, {rmult:+.2f}R, "
+                   f"uPnL ${float(p['unrealizedPnl']):+.2f})  held {held_d:.1f}d of {t.get('horizon', '?')}, "
+                   f"review {(t.get('review') or '-')[:10]}")
+        out.append(f"     stop {stop} ({abs(px - stop) / px * 100:.1f}% away{noise})  tp {t.get('tp')}  carry "
+                   f"{-sign * fund_wk:+.2f}%/wk  multi-week score now {score:+.2f}  sponsor {t.get('sponsor') or '-'}"
+                   if stop else f"     !! NO STOP on record  tp {t.get('tp')}")
+        if t.get("invalidation"):
+            out.append(f"     invalidation: {t['invalidation']}")
+    return out
+
+
 def cmd_scout(a):
     from . import scout
     res = scout.scan()
     txt = scout.report(res, a.top)
     by = {r["coin"]: r for r in res["rows"]}
     acct = K.account()
-    opens = {t["coin"]: t for t in K.trades() if t["status"] == "open"}
-    lines = ["", f"BOOK ({len(acct.positions)}/{K.MAX_POSITIONS})  equity ${_fmt(acct.equity)}"]
-    for p in acct.positions:
-        c, szi, entry = p["coin"], float(p["szi"]), float(p["entryPx"])
-        t, r = opens.get(c, {}), by.get(c)
-        px = r["px"] if r else K.book(c)[2]
-        sign = 1 if szi > 0 else -1
-        risk = abs(entry - t["stop"]) if t.get("stop") else None
-        rmult = sign * (px - entry) / risk if risk else float("nan")
-        held = (time.time() * 1000 - t["opened_ms"]) / 3.6e6 if t.get("opened_ms") else float("nan")
-        to_stop = abs(px - t["stop"]) / px * 100 if t.get("stop") else float("nan")
-        to_tp = abs(t["tp"] - px) / px * 100 if t.get("tp") else float("nan")
-        carry = -sign * float(r["funding_bph"]) * 24 if r else float("nan")
-        lines.append(f"  {c[4:]} {'LONG' if sign > 0 else 'SHORT'} {abs(szi)} @ {entry} now {px:.5g}  {rmult:+.2f}R  "
-                     f"uPnL ${float(p['unrealizedPnl']):+.2f}  held {held:.1f}h/{t.get('horizon', '?')}  "
-                     f"stop {t.get('stop')} ({to_stop:.1f}% away)  tp {t.get('tp')} ({to_tp:.1f}% away)  "
-                     f"carry {carry:+.1f}bp/day  vol/d {r['vol_d'] if r else float('nan'):.1f}%")
-        if t.get("invalidation"):
-            lines.append(f"     invalidation: {t['invalidation']}")
+    gross, net = exposure(acct)
+    lines = ["", f"BOOK ({len(acct.positions)}/{K.MAX_POSITIONS})  equity ${_fmt(acct.equity)}  net {net:+.2f}x "
+                 f"({band_note(net)}), gross {gross:.2f}x"]
+    lines += holding_lines(acct, by) or ["  flat"]
     txt += "\n".join(lines)
     print(txt)
     if a.save:
@@ -706,30 +924,45 @@ def cmd_scout(a):
 
 
 def cmd_book(a):
-    """The book as one portfolio: slots, risk at stops vs the budget, bets (clusters), beta, co-movement."""
+    """The book as one portfolio: NAV, exposure vs the band, risk at stops, weekly vol vs the index, funding, bets
+    (clusters), beta, co-movement, then each holding."""
     from . import book as B
+    st = K.load_state()
     acct = K.account()
+    if st.get("start_equity"):
+        print(nav_line(acct, st))
     print("\n".join(B.view(acct, _pending())["lines"]))
+    if acct.positions:
+        ms = K.markets()
+        by = {c: {"px": float(ms[c]["markPx"]), "fund_wk": float(ms[c].get("funding") or 0) * 168 * 100,
+                  "score_port": float("nan")} for c in {p["coin"] for p in acct.positions} if c in ms}
+        print("HOLDINGS (multi-week scores: `desk scout`)")
+        print("\n".join(holding_lines(acct, by)))
 
 
 def cmd_levels(a):
     """Liquidity map + stop beyond the liquidity for one market (read-only)."""
     from . import levels as LV
-    c = K.coin(a.coin)
-    bid, ask, mid, spr = K.book(c)
-    cs_prof = K.candles(c, "15m", int(a.days * 96))
-    cs_swing = K.candles(c, a.interval, a.n)
-    cs_atr = K.candles(c, "1h", 120)
-    try:
-        equity = a.equity or K.account().equity
-    except Exception:  # noqa: BLE001
-        equity = 100.0
     from . import odds
     try:
         hz = odds.parse_hours(a.horizon)
     except ValueError as e:
         sys.exit(str(e))
-    print(LV.report(c, mid, spr, cs_prof, cs_swing, cs_atr, a.side, a.entry, a.tp, equity, vol=K.vol(c), horizon_h=hz))
+    c = K.coin(a.coin)
+    bid, ask, mid, spr = K.book(c)
+    fr = LV.frames(hz)  # the structure the stop must survive grows with the horizon
+    prof_iv, prof_n = ("15m", int(a.days * 96)) if a.days else fr["prof"]
+    swing_iv, swing_n = (a.interval or fr["swing"][0], a.n or fr["swing"][1])
+    cs_prof = K.candles(c, prof_iv, prof_n)
+    cs_swing = K.candles(c, swing_iv, swing_n)
+    cs_atr = K.candles(c, *fr["atr"])
+    try:
+        equity = a.equity or K.account().equity
+    except Exception:  # noqa: BLE001
+        equity = 100.0
+    print(LV.report(c, mid, spr, cs_prof, cs_swing, cs_atr, a.side, a.entry, a.tp, equity, vol=K.vol(c), horizon_h=hz,
+                    atr_label=fr["atr"][0], frame=f"{fr['label']} for a {a.horizon} horizon",
+                    lone_ok=fr["lone_ok"] and swing_iv == "1d"))
 
 
 def cmd_journal(a):
@@ -767,6 +1000,16 @@ def cmd_sketch(a):
         print(session.file_sketch(a.svg, title=a.title, caption=a.caption, medium=a.medium))
 
 
+def _portfolio_args(p):
+    p.add_argument("--role", required=True, choices=K.ROLES,
+                   help="core = the index beta dial; theme = a multi-week conviction; sleeve = tactical trade or hedge")
+    p.add_argument("--weight", type=float,
+                   help="size as notional / equity (e.g. 0.35). The stop still caps the loss at 5%%; without it the "
+                        "size comes from --risk-pct")
+    p.add_argument("--sponsor", default="", help="the council member who owns the thesis")
+    p.add_argument("--review", help="re-underwrite date: 5d, 2w or 2026-12-18 (default: the horizon, at most 1w)")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="desk", description="Claude's Hyperliquid equity-perp desk")
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -791,11 +1034,13 @@ def main(argv=None):
     p.add_argument("--side", choices=["long", "short"])
     p.add_argument("--entry", type=float, help="planned entry (default: mid now)")
     p.add_argument("--tp", type=float)
-    p.add_argument("--interval", default="15m", help="swing-point bars (default 15m)")
-    p.add_argument("--n", type=int, default=288, help="swing-point bar count (default 288 = 3 days of 15m)")
-    p.add_argument("--days", type=float, default=5, help="volume-profile lookback in days (15m bars)")
+    p.add_argument("--interval", choices=["5m", "15m", "30m", "1h", "4h", "1d"],
+                   help="swing-point bars (default: set by --horizon: 15m to 1d, 1h to 5d, daily beyond)")
+    p.add_argument("--n", type=int, help="swing-point bar count (default: set by --horizon)")
+    p.add_argument("--days", type=float, help="volume profile on 15m bars over this many days (default: by horizon)")
     p.add_argument("--equity", type=float)
-    p.add_argument("--horizon", default="1d", help="holding horizon for the noise odds (default 1d)")
+    p.add_argument("--horizon", default="2w", help="holding horizon: sets the timeframes and the noise odds "
+                                                   "(default 2w; 1d for a tactical trade)")
     p.set_defaults(f=cmd_levels)
     p = sp.add_parser("quote")
     p.add_argument("coins", nargs="+")
@@ -819,9 +1064,10 @@ def main(argv=None):
     p.add_argument("--noise-ok", dest="noise_ok", default="", help="reason for a stop the horizon's noise likely takes")
     p.add_argument("--same-bet", dest="same_bet", default="", help="reason to put >5%% equity at risk in one bet")
     p.add_argument("--invalidation", default="")
-    p.add_argument("--horizon", required=True, help="holding horizon, 5m..7d (e.g. 90m, 6h, 2d)")
+    p.add_argument("--horizon", required=True, help="holding horizon, 5m..8w (e.g. 6h, 2d, 3w)")
     p.add_argument("--trigger", default="scheduled", help="scheduled | watcher | manual")
     p.add_argument("--journal-dry", action="store_true", help="journal a dry-run trade as a paper trade")
+    _portfolio_args(p)
     p.set_defaults(f=cmd_open)
     p = sp.add_parser("limit", help="resting limit entry with exchange-side stop (+TP) attached, expires")
     p.add_argument("coin")
@@ -838,9 +1084,10 @@ def main(argv=None):
     p.add_argument("--noise-ok", dest="noise_ok", default="", help="reason for a stop the horizon's noise likely takes")
     p.add_argument("--same-bet", dest="same_bet", default="", help="reason to put >5%% equity at risk in one bet")
     p.add_argument("--invalidation", default="")
-    p.add_argument("--horizon", required=True, help="holding horizon, 5m..7d (e.g. 90m, 6h, 2d)")
+    p.add_argument("--horizon", required=True, help="holding horizon, 5m..8w (e.g. 6h, 2d, 3w)")
     p.add_argument("--trigger", default="scheduled", help="scheduled | watcher | manual")
     p.add_argument("--journal-dry", action="store_true", help="journal a dry-run order as a paper limit")
+    _portfolio_args(p)
     p.set_defaults(f=cmd_limit)
     sp.add_parser("orders", help="reconcile + list resting limit entries (fills, expiries, naked positions)") \
         .set_defaults(f=cmd_orders)
@@ -854,6 +1101,27 @@ def main(argv=None):
     p.add_argument("coin")
     p.add_argument("--reason", required=True)
     p.set_defaults(f=cmd_close)
+    p = sp.add_parser("add", help="add to a holding at its live stop (caps checked on the whole position); the stop "
+                                  "is re-placed for all of it")
+    p.add_argument("coin")
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--notional", type=float, help="$ to add")
+    g.add_argument("--to-weight", dest="to_weight", type=float, help="weight after the add (notional / equity)")
+    p.add_argument("--horizon", help="time left in the holding, for the funding we pay (default: the holding's)")
+    p.add_argument("--why", required=True)
+    p.set_defaults(f=cmd_add)
+    p = sp.add_parser("trim", help="sell part of a holding (reduce-only); its stop is re-placed at the new size")
+    p.add_argument("coin")
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--pct", type=float, help="percent of the position to sell")
+    g.add_argument("--to-weight", dest="to_weight", type=float, help="weight after the trim (notional / equity)")
+    g.add_argument("--notional", type=float, help="$ to sell")
+    p.add_argument("--why", required=True)
+    p.set_defaults(f=cmd_trim)
+    p = sp.add_parser("pause", help="João's pause: nothing adds risk until `desk resume` (stops, trims, closes work)")
+    p.add_argument("--reason", required=True)
+    p.set_defaults(f=cmd_pause)
+    sp.add_parser("resume", help="lift the pause (João's call)").set_defaults(f=cmd_resume)
     p = sp.add_parser("stop", help="move stop and/or TP on an open position")
     p.add_argument("coin")
     p.add_argument("--stop", type=float)

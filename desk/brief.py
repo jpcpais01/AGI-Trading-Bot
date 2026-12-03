@@ -6,8 +6,8 @@
                 premium to the underlying (what traders pay to be in when cash is closed)
     HISTORY     every name in the universe on four horizons: 4h on 15m bars, 1d/5d on the perp, 1m/3m/1y on the
                 underlying's daily bars, plus its 52-week range and 50/200-day trend
-    CALENDAR    US macro releases for the next days and earnings in the universe for the next 7 days
-    COMPANIES   the names in focus (book, scout leaders, shocks): forward P/E, analyst consensus and target, EPS
+    CALENDAR    US macro releases for the week ahead and earnings in the universe for the next 14 days
+    COMPANIES   the names in focus (book, multi-week leaders, shocks): forward P/E, analyst consensus and target, EPS
                 revisions, recent upgrades and downgrades
     NEWS        breaking (<6h), today per sector (so no corner goes dark), and the focus names
 
@@ -18,7 +18,6 @@ never blocks a session. Pure data: no opinions. The council does the thinking.
 from __future__ import annotations
 
 import json
-import math
 import statistics
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -303,7 +302,7 @@ def calendar(names: set[str], days: int = 7) -> list[str]:
         rows = (nasdaq(f"calendar/earnings?date={d}") or {}).get("rows") or []
         return d, [x for x in rows if x.get("symbol") in names]
     with ThreadPoolExecutor(6) as ex:
-        ec = list(ex.map(econ, dates[:3]))
+        ec = list(ex.map(econ, dates[:5]))  # the week ahead: a portfolio is held through these
         ea = list(ex.map(earn, dates))
     L.append(" US macro, market-moving releases only (ET; consensus / previous; actual once out)")
     any_ec = False
@@ -320,7 +319,8 @@ def calendar(names: set[str], days: int = 7) -> list[str]:
                      f"prev {(x.get('previous') or '').strip() or '-':>8}" + (f"  ACTUAL {act}" if act else ""))
     if not any_ec:
         L.append("  unavailable or none")
-    L.append(" Earnings in our universe, next 7 days (bmo = before the open, amc = after the close)")
+    L.append(f" Earnings in our universe, next {days} days (bmo = before the open, amc = after the close): a holding "
+             f"that reports inside its horizon carries a gap its stop cannot stop")
     any_ea = False
     for d, rows in ea:
         for x in rows:
@@ -420,9 +420,11 @@ def build(focus_extra: list[str] | None = None, workers: int = 8) -> str:
     except Exception:  # noqa: BLE001
         pass
     focus += [t["coin"][4:] for t in K.trades() if t.get("status") == "pending"]
-    focus += [r["coin"][4:] for r in sorted(rows, key=lambda r: -r["score_long"])[:4]]
-    focus += [r["coin"][4:] for r in sorted(rows, key=lambda r: -r["score_short"])[:3]]
-    focus += [r["coin"][4:] for r in sorted(rows, key=lambda r: -abs(r["z24"])) if abs(r["z24"]) >= 2][:4]
+    port = [r for r in rows if r.get("score_port") == r.get("score_port") and "score_port" in r]
+    focus += [r["coin"][4:] for r in sorted(port, key=lambda r: -r["score_port"])[:5]]  # multi-week challengers
+    focus += [r["coin"][4:] for r in sorted(port, key=lambda r: r["score_port"])[:2]]   # weakest: shorts / hedges
+    focus += [r["coin"][4:] for r in sorted(rows, key=lambda r: -r["score_long"])[:2]]  # tactical
+    focus += [r["coin"][4:] for r in sorted(rows, key=lambda r: -abs(r["z24"])) if abs(r["z24"]) >= 2][:3]
     focus += [f.upper() for f in (focus_extra or [])]
     focus = list(dict.fromkeys(f for f in focus if f in syms))[:14]
 
@@ -434,8 +436,8 @@ def build(focus_extra: list[str] | None = None, workers: int = 8) -> str:
     L = [f"MARKET BRIEF {K.now_iso()}  ({len(rows)} perps, {len(macro)} macro series)", ""]
     L += regime(data) + [""] + fear_greed(data, hist_rows) + [""]
     L += positioning(ms, [r["coin"] for r in rows]) + [""]
-    L += calendar(set(names)) + [""]
-    L += ["COMPANIES IN FOCUS (book, scout leaders, shocks): Nasdaq consensus data"] + \
+    L += calendar(set(names), days=14) + [""]
+    L += ["COMPANIES IN FOCUS (book, multi-week leaders and laggards, tactical leaders, shocks): Nasdaq consensus data"] + \
          ([x for c in comp for x in c] or ["  unavailable"]) + [""]
     L += news(focus, sorted({r["cluster"] for r in rows})) + [""]
     L += hist_lines

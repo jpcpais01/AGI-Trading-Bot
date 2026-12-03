@@ -1,10 +1,13 @@
 name: event-watcher
 on:
   schedule:
-    - cron: "*/5 * * * *"   # GitHub may delay scheduled runs by several minutes under load
+    - cron: "*/10 * * * *"   # GitHub may delay scheduled runs by several minutes under load
   workflow_dispatch:
-concurrency: { group: watcher, cancel-in-progress: false }
-permissions: { contents: read }
+concurrency:
+  group: watcher
+  cancel-in-progress: false
+permissions:
+  contents: read
 jobs:
   watch:
     runs-on: ubuntu-latest
@@ -12,15 +15,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+        with:
+          python-version: "3.12"
       - run: pip install -q requests
+      - name: desk state (pause / kill lock) from the journal branch
+        run: |
+          git fetch -q --depth 1 origin claude/desk-journal \
+            && git show FETCH_HEAD:journal/state.json > desk_state.json \
+            || echo '{}' > desk_state.json
       - uses: actions/cache/restore@v4
-        with: { path: .watch_state.json, key: watch-${{ github.run_id }}, restore-keys: watch- }
+        with:
+          path: .watch_state.json
+          key: "watch-${{ github.run_id }}"
+          restore-keys: watch-
       - run: python watcher/watch.py
         env:
           HL_ACCOUNT_ADDRESS: ${{ vars.HL_ACCOUNT_ADDRESS }}
           ROUTINE_FIRE_URL: ${{ secrets.ROUTINE_FIRE_URL }}
           ROUTINE_TOKEN: ${{ secrets.ROUTINE_TOKEN }}
+          DESK_STATE: desk_state.json
       - uses: actions/cache/save@v4
         if: always()
-        with: { path: .watch_state.json, key: watch-${{ github.run_id }} }
+        with:
+          path: .watch_state.json
+          key: "watch-${{ github.run_id }}"

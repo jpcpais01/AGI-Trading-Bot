@@ -1,13 +1,16 @@
-"""Cheap event watcher (no keys, no trading). Runs on GitHub Actions every ~5 min.
+"""Cheap event watcher (no keys, no trading). Runs on GitHub Actions every ~10 min.
 
-Fires a Claude trading session (Claude Code routine API trigger) when:
+The desk holds a portfolio for weeks; the daily review does the thinking. The watcher only wakes the desk when the
+book needs a decision before the next review. It fires a Claude session (Claude Code routine API trigger) when:
   * an open position is not fully covered by a LIVE exchange stop (e.g. a partially filled limit entry: its attached
     stop is not live until the parent fills completely), or
   * a resting limit entry has filled (so the session can journal and review the new position), or
-  * an open position reaches -0.6R (most of the way to its stop: hold, cut or re-underwrite) or +1R (protect the
-    gain: trail the stop), measured against the stop actually resting on the exchange, or
-  * a watched market moves > Z_MOVE x its normal 15-min volatility (deferred while a scheduled session is running:
-    that session is already looking at the market, and two PMs on one book is how double trades happen).
+  * a holding reaches -0.6R (most of the way to its stop, measured against the stop actually resting on the
+    exchange): hold, cut or re-underwrite before the stop decides, or
+  * a holding or the index (XYZ100, SP500) moves > Z_MOVE x its normal 15-min volatility: news or a regime break
+    (deferred while the scheduled review is running: that session is already looking at the market).
+While the desk is PAUSED or LOCKED (journal/state.json on the journal branch, fetched by the workflow into
+DESK_STATE), only the book events fire: market moves wake nobody when nothing may be traded.
 Cooldown per event key avoids repeat fires for the same event.
 """
 import json
@@ -22,15 +25,14 @@ import requests
 
 API = "https://api.hyperliquid.xyz/info"
 DEX = "xyz"
-WATCH = ["XYZ100", "SP500", "NVDA", "TSLA", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "AMD", "MU", "AVGO",
-         "SOXL", "SMH", "PLTR", "COIN", "MSTR", "HOOD", "ORCL", "INTC", "TSM", "SNDK", "NFLX", "LLY"]
-Z_MOVE = float(os.environ.get("Z_MOVE", 3.0))
+WATCH = ["XYZ100", "SP500"]  # the regime; every holding is watched too
+Z_MOVE = float(os.environ.get("Z_MOVE", 4.0))  # a multi-week book ignores the ordinary 3-sigma quarter hour
 R_DANGER = -0.6   # position P&L in R (multiples of the entry-to-stop distance) that wakes the desk
-R_TRAIL = 1.0
-COOLDOWN_MIN = 60
-R_COOLDOWN_MIN = 180
+COOLDOWN_MIN = 180
+R_COOLDOWN_MIN = 360
 LOOKBACK_BARS = 576  # 2 days of 5m bars
 STATE = Path(os.environ.get("WATCH_STATE", ".watch_state.json"))
+DESK_STATE = Path(os.environ.get("DESK_STATE", "desk_state.json"))
 
 
 def post(body):
@@ -113,23 +115,29 @@ def r_events(positions: dict, orders: list, mids: dict) -> list:
         if r <= R_DANGER:
             out.append({"key": f"rdanger:{c}", "coin": c, "reason": f"{r:+.2f}R on the {'long' if long else 'short'} "
                         f"(entry {entry}, stop {stop}, now {mid}): decide hold / cut before the stop decides"})
-        elif r >= R_TRAIL:
-            out.append({"key": f"rtrail:{c}:{int(r)}", "coin": c, "reason": f"{r:+.2f}R on the "
-                        f"{'long' if long else 'short'} (entry {entry}, stop {stop}, now {mid}): trail the stop"})
     return out
 
 
 def in_session_window(t: float | None = None) -> bool:
-    """True while a scheduled session is probably running: :40 to :10 after its start, New York time.
-    Hourly 9:40-15:40 on weekdays, plus 2:40, 8:40 and 20:40 every day (keep in sync with the scheduled tasks)."""
-    from datetime import datetime, timedelta
+    """True while the scheduled daily review is probably running: weekdays 12:40-14:10 New York time (keep in sync
+    with the scheduled task, desk/session.py's hard stop at 60 min and the painter's 15)."""
+    from datetime import datetime
     from zoneinfo import ZoneInfo
     d = datetime.fromtimestamp(t or time.time(), ZoneInfo("America/New_York"))
-    if 10 <= d.minute < 40:
-        return False
-    start = d if d.minute >= 40 else d - timedelta(hours=1)  # the :40 start this window belongs to
-    start_h, weekday = start.hour, start.weekday() < 5
-    return start_h in (2, 8, 20) or (weekday and 9 <= start_h <= 15)
+    m = d.hour * 60 + d.minute
+    return d.weekday() < 5 and 12 * 60 + 40 <= m < 14 * 60 + 10
+
+
+def desk_hold() -> str | None:
+    """Why the desk takes no new risk now (paused by João, or locked by the kill switch), else None."""
+    try:
+        st = json.loads(DESK_STATE.read_text())
+    except (OSError, ValueError):
+        return None
+    if st.get("killed"):
+        return f"LOCKED since {st['killed']}"
+    p = st.get("paused")
+    return f"PAUSED since {p.get('since', '?')}: {p.get('reason', '')}" if p else None
 
 
 def main():
@@ -143,7 +151,10 @@ def main():
             if szi:
                 positions[p["position"]["coin"]] = p["position"]
         orders = post({"type": "frontendOpenOrders", "user": acct, "dex": DEX})
-    coins = sorted({f"{DEX}:{c}" for c in WATCH} | set(positions))
+    hold = desk_hold()
+    coins = [] if hold else sorted({f"{DEX}:{c}" for c in WATCH} | set(positions))
+    if hold:
+        print(f"desk {hold}: watching the book only (no market-move alerts)")
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
     now = time.time()
     events = []
@@ -175,7 +186,8 @@ def main():
             continue
         if now - state.get(c, 0) > COOLDOWN_MIN * 60:
             events.append({**a, "reasons": [f"{a['move_pct']:+.2f}% in 15m = {a['z']:+.1f} sigma"
-                                            + (" (open position)" if c in positions else "")]})
+                                            + (" (a holding: re-underwrite it)" if c in positions
+                                               else " (the index: regime check)")]})
             state[c] = now
     STATE.write_text(json.dumps(state))
     if not events:
