@@ -35,33 +35,52 @@ LADDER = ((0.25, "core"), (0.15, "half"))  # drawdown from PEAK equity: core-onl
 CORE_COINS = {"XYZ100", "SP500"}  # what "core only" allows
 KILL_DRAWDOWN = 0.40           # equity <= 60% of start equity -> flatten everything, no new trades
 MIN_NOTIONAL = 10.0            # Hyperliquid minimum order value
-MIN_DAY_VOLUME = 2_000_000     # refuse illiquid markets
-MAX_SPREAD_BPS = 10.0
+# ---- LIQUIDITY: a sanity check, not a size limit ----
+# Our orders are $10-$500 (João, 2026-12-03: "our volume is so low"). Any market above $0.5M/24h fills that; the
+# desk only refuses a book that is wide or empty right now, and budgets the stop slippage the book really has.
+MIN_DAY_VOLUME = 500_000       # the universe floor (João, 2026-12-03)
+MAX_SPREAD_BPS = 15.0          # top-of-book spread now
+MAX_ROUNDTRIP_BPS = 30.0       # spread + walking the book in and out at our size
 TAKER_FEE = 0.0002             # per side. Measured on our fills: 0.86-0.90 bp (HIP-3 growth mode); 2 bp keeps headroom
 STOP_SLIPPAGE = 0.002          # a market stop fills past its trigger (SKHX: 12.7 bp); budgeted into every risk check
+                               # (the floor: a thin book gets 2 x its impact at our size, liquidity())
 ENTRY_SLIPPAGE = 0.005         # IOC limit 0.5% through the mid
 LIQ_SAFETY = 2.0               # liquidation must sit at least this many stop-distances away (else leverage is lowered)
 
-# Scope: ETFs, indices and high-cap stocks (US + a few mega-cap Asian names). NO crypto, FX or commodities.
+# Scope: equity ETFs, indices and stocks above the $0.5M/24h floor, any sector (João, 2026-12-03). NO crypto, FX or
+# commodities.
 # CLUSTER = the bet a name really is. Names in one cluster move together: the firm sizes them as one bet, and the
 # scout shows the best long and short of each cluster so ideas do not all come from the same corner.
 CLUSTER = {
     "index": ["XYZ100", "SP500", "MAGS", "TQQQ"],
     "semis/memory": ["NVDA", "AMD", "AVGO", "MU", "INTC", "TSM", "ASML", "MRVL", "SNDK", "QCOM", "ARM", "AMAT", "LRCX",
-                     "WDC", "STX", "SMH", "SOXL", "SOXS", "DRAM", "KIOXIA", "LITE"],
-    "Korea/Asia": ["SKHX", "SKHY", "SMSN", "EWY", "KORU", "EWT", "EWJ", "JP225", "BABA"],
+                     "WDC", "STX", "SMH", "SOXL", "SOXS", "DRAM", "KIOXIA", "LITE", "MUU", "AAOI"],
+    "Korea/Asia": ["SKHX", "SKHY", "SMSN", "EWY", "KORU", "EWT", "EWJ", "JP225", "KR200", "HYUNDAI", "SOFTBANK",
+                   "BABA"],
     "AI infra/cloud": ["ORCL", "DELL", "CRWV", "NBIS", "IREN", "IBM", "GEV", "BE"],
-    "software/cyber": ["MSFT", "CRWD", "PANW", "NET", "NOW", "SNOW", "PLTR"],
-    "platforms/consumer": ["AAPL", "GOOGL", "AMZN", "META", "NFLX", "TSLA", "UBER", "RDDT", "COST", "TTWO"],
+    "software/cyber": ["MSFT", "CRWD", "PANW", "NET", "NOW", "SNOW", "PLTR", "ZM", "BB"],
+    "platforms/consumer": ["AAPL", "GOOGL", "AMZN", "META", "NFLX", "TSLA", "UBER", "RDDT", "TTWO", "EBAY", "GME",
+                           "RIVN", "DKNG"],
     "crypto-beta": ["COIN", "HOOD", "MSTR", "CRCL"],
     "space": ["RKLB", "SPCX"],
-    "defensive/other": ["LLY", "XBI", "TLT", "XLE", "CVX", "EWZ"],
+    # Outside tech (João, 2026-12-03: "it's a bit all tech stocks"). Thinner on this venue but plenty for our size;
+    # their value is that they do NOT move with XYZ100. Names under the $0.5M floor today stay listed: the floor
+    # decides each day what is tradable.
+    "healthcare": ["LLY", "XBI", "MRNA", "HIMS"],
+    "financials": ["BX", "ICE"],
+    "energy/materials": ["XLE", "CVX", "URNM", "USAR"],
+    "staples/retail": ["COST"],
+    "EM/other": ["EWZ", "NIFTY", "NOK"],
+    "rates": ["TLT"],
 }
 ALLOWED = {n for names in CLUSTER.values() for n in names}
 CLUSTER_OF = {n: k for k, names in CLUSTER.items() for n in names}
-# Deliberately NOT allowed although listed and liquid: GOLD/SILVER/CL/BRENTOIL/NATGAS/COPPER/PLATINUM (commodities)
-# and EUR/JPY/GBP (FX) by mandate; ANT (Anthropic) because Claude trading its maker's stock is a conflict of interest;
-# pre-IPO and small/mid caps (ZHIPU, MINIMAX, UNITREE, CXMT, CBRS, MRNA, ...).
+# Deliberately NOT allowed although listed: GOLD/SILVER/CL/BRENTOIL/NATGAS/COPPER/PLATINUM/PALLADIUM/HO
+# (commodities) and EUR/JPY/GBP (FX) by mandate; ANT (Anthropic) because Claude trading its maker's stock is a
+# conflict of interest; pre-IPO names (ZHIPU, MINIMAX, UNITREE, CXMT, CBRS, SHEIN, JIO, ...); crypto vehicles beyond the
+# four crypto-beta stocks (BMNR, PURRDAT, STRC); and listings we could not identify as a stock or equity ETF (SNXX,
+# QNT, SHAZ, BOT, ...). Mid caps are in since João widened the universe to every equity above $0.5M/24h
+# (2026-12-03). Other HIP-3 dexes (io, para, ...) list only thinner copies of xyz names (checked 2026-12-03).
 
 
 class RiskError(Exception):
@@ -115,6 +134,34 @@ def book(c: str):
     bid, ask = float(b["levels"][0][0]["px"]), float(b["levels"][1][0]["px"])
     mid = (bid + ask) / 2
     return bid, ask, mid, (ask - bid) / mid * 1e4
+
+
+def liquidity(c: str, notional: float) -> dict:
+    """What our size costs in this market right now, from the live book (one l2Book read).
+    impact_bp = average fill vs mid for `notional` on that side (includes the half spread)."""
+    b = info({"type": "l2Book", "coin": c})
+    bids, asks = b["levels"]
+    bid, ask = float(bids[0]["px"]), float(asks[0]["px"])
+    mid = (bid + ask) / 2
+
+    def impact(levels) -> float:
+        got = qty = 0.0
+        for lv in levels:
+            px, sz = float(lv["px"]), float(lv["sz"])
+            take = min(px * sz, notional - got)
+            got, qty = got + take, qty + take / px
+            if got >= notional - 1e-9:
+                break
+        if got < notional - 1e-9:
+            return float("inf")
+        return abs(got / qty - mid) / mid * 1e4
+
+    spread = (ask - bid) / mid * 1e4
+    imp_buy, imp_sell = impact(asks), impact(bids)
+    roundtrip = imp_buy + imp_sell  # each impact already includes the half spread
+    slip = max(STOP_SLIPPAGE, 2 * max(imp_buy, imp_sell) / 1e4)
+    return {"bid": bid, "ask": ask, "mid": mid, "spread_bp": spread, "impact_buy_bp": imp_buy,
+            "impact_sell_bp": imp_sell, "roundtrip_bp": roundtrip, "stop_slip": slip}
 
 
 def candles(c: str, interval: str = "1h", n: int = 200):
@@ -224,6 +271,7 @@ class Plan:
     odds: dict | None = None        # desk/odds.py assess(): noise vs stop/TP over the horizon
     funding_cost: float = 0.0       # expected funding paid over the horizon, $ (0 when funding pays us)
     liq_px: float | None = None     # estimated isolated liquidation price
+    liq: dict | None = None         # liquidity(): spread, impact, the market's size cap, stop slippage used
 
 
 def peak_equity(acct: Account, st: dict) -> float:
@@ -273,9 +321,9 @@ def vol(c: str) -> dict:
     return odds.realised_vol(candles(c, "1h", 240), candles(c, "1d", 30))
 
 
-def per_unit_loss(entry: float, stop: float, funding_frac: float = 0.0) -> float:
+def per_unit_loss(entry: float, stop: float, funding_frac: float = 0.0, slip: float = STOP_SLIPPAGE) -> float:
     """$ lost per unit if the stop fills: distance + taker fees both sides + stop slippage + funding we pay."""
-    return abs(entry - stop) + entry * 2 * TAKER_FEE + stop * STOP_SLIPPAGE + entry * funding_frac
+    return abs(entry - stop) + entry * 2 * TAKER_FEE + stop * slip + entry * funding_frac
 
 
 def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: float, leverage: int,
@@ -315,9 +363,7 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
         raise RiskError(f"{c} not listed.")
     if float(m["dayNtlVlm"]) < MIN_DAY_VOLUME:
         raise RiskError(f"{c} 24h volume ${float(m['dayNtlVlm']):,.0f} < ${MIN_DAY_VOLUME:,} minimum.")
-    bid, ask, mid, spread = book(c)
-    if spread > MAX_SPREAD_BPS:
-        raise RiskError(f"{c} spread {spread:.1f} bps > {MAX_SPREAD_BPS} bps.")
+    bid, ask, mid, _ = book(c)
     max_lev = int(m["maxLeverage"])
     leverage = min(leverage, max_lev)
     is_long = side.lower() in ("long", "buy", "l")
@@ -355,6 +401,16 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
     max_notional = min(max_notional, leverage * equity)
     if notional is not None:
         max_notional = min(max_notional, notional)
+    # Liquidity, read at the largest size this trade could reach: spread and impact sanity gates, and the stop slippage a thin book really has (it feeds the size, so dollars at risk stay honest).
+    liq = liquidity(c, max(MIN_NOTIONAL, min(max_notional, size_by_risk * entry)))
+    if liq["spread_bp"] > MAX_SPREAD_BPS:
+        raise RiskError(f"{c} spread {liq['spread_bp']:.1f} bps > {MAX_SPREAD_BPS:g} bps.")
+    if liq["roundtrip_bp"] > MAX_ROUNDTRIP_BPS:
+        raise RiskError(f"{c}: entering and exiting this size costs {liq['roundtrip_bp']:.1f} bps > "
+                        f"{MAX_ROUNDTRIP_BPS:g} bps (book too thin). Size down or skip.")
+    if liq["stop_slip"] > STOP_SLIPPAGE:
+        unit_loss = per_unit_loss(entry, stop, funding_frac, liq["stop_slip"])
+        size_by_risk = risk_usd / unit_loss
     size = min(size_by_risk, max_notional / entry)
     sz_dec = int(m["szDecimals"])
     size = floor_sz(size, sz_dec)
@@ -371,7 +427,7 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
                         f"Size down (room ${max(0.0, equity * MAX_BOOK_RISK_PCT / 100 - on_book):.2f}) or cut risk "
                         f"elsewhere.")
     isolated = True  # always isolated: a blown position can never eat the rest of the account
-    cost = 2 * TAKER_FEE + STOP_SLIPPAGE * stop / entry + funding_frac
+    cost = 2 * TAKER_FEE + liq["stop_slip"] * stop / entry + funding_frac
     try:
         v = vol(c)
         o = odds.assess(entry, stop, tp, horizon_h, v, cost) if odds.sigma(v, horizon_h) > 0 else None
@@ -380,7 +436,7 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
     ld = liq_distance(leverage, max_lev)
     return Plan(c, is_long, size, entry, round_px(stop, sz_dec), round_px(tp, sz_dec) if tp else None, leverage,
                 final_notional, real_risk, real_risk / equity * 100 if equity else 0, isolated, sz_dec, o,
-                size * entry * funding_frac, entry * (1 - ld if is_long else 1 + ld))
+                size * entry * funding_frac, entry * (1 - ld if is_long else 1 + ld), liq)
 
 
 # ---------------------------------------------------------------- execution
@@ -605,7 +661,11 @@ def move_stop(c: str, new_stop: float | None, new_tp: float | None, acct: Accoun
             raise RiskError("New TP would trigger immediately.")
         tp = None  # a kept TP that price already passed: protect with the stop alone, manage the exit by hand
     entry = float(pos.get("entryPx") or mid)
-    loss = abs(szi) * per_unit_loss(entry, stop) if (is_long and stop < entry or not is_long and stop > entry) else 0
+    try:
+        slip = liquidity(c, abs(szi) * mid)["stop_slip"]
+    except Exception:  # noqa: BLE001  a book read must never stop us protecting a position
+        slip = STOP_SLIPPAGE
+    loss = abs(szi) * per_unit_loss(entry, stop, 0.0, slip) if (is_long and stop < entry or not is_long and stop > entry) else 0
     if new_stop is not None and loss > acct.equity * MAX_RISK_PCT / 100:
         raise RiskError(f"Stop {stop} would lose ${loss:.2f} > {MAX_RISK_PCT}% of equity from entry {entry}: the "
                         f"risk cap also applies to moved stops. Trim the position first.")
