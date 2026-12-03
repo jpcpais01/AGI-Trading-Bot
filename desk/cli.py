@@ -365,6 +365,19 @@ def _plan(a, acct, st, entry_px=None):
     if p.funding_cost > 0.005:
         print(f"FUNDING: we pay ~${p.funding_cost:.2f} over {a.horizon} at today's rate (included in the risk)")
     print(f"LIQUIDATION ~{p.liq_px:.6g} at {p.leverage}x isolated (stop {p.stop})")
+    from . import book as B
+    try:
+        v = B.view(acct, _pending(), {"coin": p.coin, "sign": 1 if p.is_long else -1, "notional": p.notional,
+                                      "risk": p.risk_usd})
+    except Exception as e:  # noqa: BLE001  the book view is advisory except for the same-bet gate below
+        print(f"BOOK AFTER: unavailable ({type(e).__name__})")
+        return p, rr
+    print("BOOK AFTER this order:\n" + "\n".join(v["lines"]))
+    same = B.same_bet_risk(v, p.coin)
+    if same > acct.equity * B.CLUSTER_MAX_PCT / 100 + 1e-9 and not a.same_bet:
+        sys.exit(f"REJECTED: this is the same bet as risk already on (cluster or |corr| >= {B.SAME_BET_CORR}): "
+                 f"${same:.2f} = {same / acct.equity * 100:.1f}% of equity > {B.CLUSTER_MAX_PCT:g}% for one bet. "
+                 f"Size it down, trade a different bet, hedge it, or argue it: --same-bet \"<why>\".")
     return p, rr
 
 
@@ -373,7 +386,8 @@ def _audit(a, p) -> dict:
     o = p.odds or {}
     return {"p_stop_noise": round(o["p_stop"], 3) if o else None,
             "breakeven_winrate": round(o["breakeven"], 3) if o.get("breakeven") is not None else None,
-            "low_rr_reason": a.low_rr or None, "noise_ok_reason": a.noise_ok or None}
+            "low_rr_reason": a.low_rr or None, "noise_ok_reason": a.noise_ok or None,
+            "same_bet_reason": getattr(a, "same_bet", "") or None}
 
 
 def cmd_open(a):
@@ -670,6 +684,13 @@ def cmd_scout(a):
         (K.JOURNAL / "scout_latest.txt").write_text(txt + "\n")
 
 
+def cmd_book(a):
+    """The book as one portfolio: slots, risk at stops vs the budget, bets (clusters), beta, co-movement."""
+    from . import book as B
+    acct = K.account()
+    print("\n".join(B.view(acct, _pending())["lines"]))
+
+
 def cmd_levels(a):
     """Liquidity map + stop beyond the liquidity for one market (read-only)."""
     from . import levels as LV
@@ -704,7 +725,7 @@ def cmd_journal(a):
 
 def cmd_clock(a):
     from . import session
-    print(session.clock_start() if a.action == "start" else session.clock_stop())
+    print({"start": session.clock_start, "stop": session.clock_stop}.get(a.action, lambda: session.clock_lap(a.depth))())
 
 
 def cmd_sketch(a):
@@ -724,6 +745,8 @@ def main(argv=None):
     p.add_argument("--top", type=int, default=6)
     p.add_argument("--save", action="store_true", help="also write journal/scout_latest.txt")
     p.set_defaults(f=cmd_scout)
+    sp.add_parser("book", help="the book as one portfolio: risk budget used, bets, beta, correlation") \
+        .set_defaults(f=cmd_book)
     p = sp.add_parser("levels", help="liquidity map: volume nodes, stop pools, stop BEYOND the liquidity + sizing")
     p.add_argument("coin")
     p.add_argument("--side", choices=["long", "short"])
@@ -755,6 +778,7 @@ def main(argv=None):
     p.add_argument("--thesis", required=True)
     p.add_argument("--low-rr", dest="low_rr", default="", help="reason for a TP closer than the stop (R:R < 1)")
     p.add_argument("--noise-ok", dest="noise_ok", default="", help="reason for a stop the horizon's noise likely takes")
+    p.add_argument("--same-bet", dest="same_bet", default="", help="reason to put >5%% equity at risk in one bet")
     p.add_argument("--invalidation", default="")
     p.add_argument("--horizon", required=True, help="holding horizon, 5m..7d (e.g. 90m, 6h, 2d)")
     p.add_argument("--trigger", default="scheduled", help="scheduled | watcher | manual")
@@ -773,6 +797,7 @@ def main(argv=None):
     p.add_argument("--thesis", required=True)
     p.add_argument("--low-rr", dest="low_rr", default="", help="reason for a TP closer than the stop (R:R < 1)")
     p.add_argument("--noise-ok", dest="noise_ok", default="", help="reason for a stop the horizon's noise likely takes")
+    p.add_argument("--same-bet", dest="same_bet", default="", help="reason to put >5%% equity at risk in one bet")
     p.add_argument("--invalidation", default="")
     p.add_argument("--horizon", required=True, help="holding horizon, 5m..7d (e.g. 90m, 6h, 2d)")
     p.add_argument("--trigger", default="scheduled", help="scheduled | watcher | manual")
@@ -809,7 +834,8 @@ def main(argv=None):
     p.add_argument("--n", type=int, default=20)
     p.set_defaults(f=cmd_journal)
     p = sp.add_parser("clock", help="session think-time clock: start at session start, stop after the decision")
-    p.add_argument("action", choices=["start", "stop"])
+    p.add_argument("action", choices=["start", "lap", "stop"])
+    p.add_argument("--depth", default="QUICK", choices=["QUICK", "DEEP", "quick", "deep"], help="for lap")
     p.set_defaults(f=cmd_clock)
     p = sp.add_parser("sketch", help="file the sketch artist's SVG (journal/sketches + PNG + project files)")
     p.add_argument("svg", nargs="?", default=".desk_sketch.svg")

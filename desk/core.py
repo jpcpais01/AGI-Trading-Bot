@@ -39,16 +39,26 @@ STOP_SLIPPAGE = 0.002          # a market stop fills past its trigger (SKHX: 12.
 ENTRY_SLIPPAGE = 0.005         # IOC limit 0.5% through the mid
 LIQ_SAFETY = 2.0               # liquidation must sit at least this many stop-distances away (else leverage is lowered)
 
-# Scope: ETFs, indices and high-cap US stocks (+ a few mega-cap Asian chip names). NO crypto, FX or commodities.
-ALLOWED = {
-    # indices / ETFs
-    "XYZ100", "SP500", "SMH", "SOXL", "SOXS", "TQQQ", "MAGS", "EWY", "EWZ", "EWT", "EWJ", "TLT", "XBI", "XLE",
-    # high-cap stocks
-    "NVDA", "TSLA", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "AMD", "AVGO", "MU", "INTC", "ORCL", "PLTR",
-    "NFLX", "COIN", "HOOD", "MSTR", "TSM", "ASML", "LLY", "COST", "MRVL", "SNDK", "QCOM", "ARM", "DELL",
-    "IBM", "CRWD", "PANW", "NET", "NOW", "AMAT", "LRCX", "WDC", "STX", "LITE", "CRWV", "NBIS", "CRCL",
-    "BABA", "SKHX", "SMSN", "GEV", "CVX", "RKLB", "IREN", "SNOW", "RDDT", "UBER",
+# Scope: ETFs, indices and high-cap stocks (US + a few mega-cap Asian names). NO crypto, FX or commodities.
+# CLUSTER = the bet a name really is. Names in one cluster move together: the firm sizes them as one bet, and the
+# scout shows the best long and short of each cluster so ideas do not all come from the same corner.
+CLUSTER = {
+    "index": ["XYZ100", "SP500", "MAGS", "TQQQ"],
+    "semis/memory": ["NVDA", "AMD", "AVGO", "MU", "INTC", "TSM", "ASML", "MRVL", "SNDK", "QCOM", "ARM", "AMAT", "LRCX",
+                     "WDC", "STX", "SMH", "SOXL", "SOXS", "DRAM", "KIOXIA", "LITE"],
+    "Korea/Asia": ["SKHX", "SKHY", "SMSN", "EWY", "KORU", "EWT", "EWJ", "JP225", "BABA"],
+    "AI infra/cloud": ["ORCL", "DELL", "CRWV", "NBIS", "IREN", "IBM", "GEV", "BE"],
+    "software/cyber": ["MSFT", "CRWD", "PANW", "NET", "NOW", "SNOW", "PLTR"],
+    "platforms/consumer": ["AAPL", "GOOGL", "AMZN", "META", "NFLX", "TSLA", "UBER", "RDDT", "COST", "TTWO"],
+    "crypto-beta": ["COIN", "HOOD", "MSTR", "CRCL"],
+    "space": ["RKLB", "SPCX"],
+    "defensive/other": ["LLY", "XBI", "TLT", "XLE", "CVX", "EWZ"],
 }
+ALLOWED = {n for names in CLUSTER.values() for n in names}
+CLUSTER_OF = {n: k for k, names in CLUSTER.items() for n in names}
+# Deliberately NOT allowed although listed and liquid: GOLD/SILVER/CL/BRENTOIL/NATGAS/COPPER/PLATINUM (commodities)
+# and EUR/JPY/GBP (FX) by mandate; ANT (Anthropic) because Claude trading its maker's stock is a conflict of interest;
+# pre-IPO and small/mid caps (ZHIPU, MINIMAX, UNITREE, CXMT, CBRS, MRNA, ...).
 
 
 class RiskError(Exception):
