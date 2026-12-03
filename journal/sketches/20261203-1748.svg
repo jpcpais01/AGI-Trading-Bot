@@ -1,0 +1,429 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000" viewBox="0 0 1600 1000">
+<defs>
+  <filter id="oil" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="3" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="brush" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3"/>
+  </filter>
+  <filter id="canvas" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9 0.85" numOctaves="2" seed="11" result="t"/>
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0.55 -0.12" result="g"/>
+    <feComposite in="g" in2="SourceGraphic" operator="in"/>
+  </filter>
+  <filter id="craquelure" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="turbulence" baseFrequency="0.035" numOctaves="2" seed="21" result="t"/>
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 0.1  0 0 0 0 0.07  0 0 0 0 0.03  0 0 0 -2.2 0.95" result="c"/>
+    <feComposite in="c" in2="SourceGraphic" operator="in"/>
+  </filter>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="haze" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="tiny" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter>
+
+  <radialGradient id="bgVig" cx="50%" cy="50%" r="70%">
+    <stop offset="0" stop-color="#2a1a0c"/><stop offset="0.6" stop-color="#140c06"/><stop offset="1" stop-color="#050302"/>
+  </radialGradient>
+  <radialGradient id="sky" cx="58%" cy="38%" r="62%">
+    <stop offset="0" stop-color="#3d5c8f"/><stop offset="0.35" stop-color="#1f3566"/><stop offset="0.7" stop-color="#0f1b3a"/><stop offset="1" stop-color="#060a16"/>
+  </radialGradient>
+  <radialGradient id="lantern" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#fff4c8" stop-opacity="1"/><stop offset="0.15" stop-color="#ffd27a" stop-opacity="0.9"/><stop offset="0.45" stop-color="#c9761f" stop-opacity="0.35"/><stop offset="1" stop-color="#5a2a08" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="pool" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#e8a94a" stop-opacity="0.55"/><stop offset="1" stop-color="#e8a94a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="rock" x1="0" y1="0" x2="0.3" y2="1">
+    <stop offset="0" stop-color="#8a5a26"/><stop offset="0.18" stop-color="#5a3816"/><stop offset="0.5" stop-color="#2a1a0a"/><stop offset="1" stop-color="#0c0703"/>
+  </linearGradient>
+  <linearGradient id="rockFar" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4a5f86"/><stop offset="1" stop-color="#16213b"/>
+  </linearGradient>
+  <linearGradient id="spire" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#121a30"/><stop offset="0.55" stop-color="#2d3f66"/><stop offset="1" stop-color="#6f86b4"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f3d48a"/><stop offset="0.3" stop-color="#b8822e"/><stop offset="0.55" stop-color="#ffe7a8"/><stop offset="0.8" stop-color="#8a5a1c"/><stop offset="1" stop-color="#d7a952"/>
+  </linearGradient>
+  <linearGradient id="lapisRing" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#2a4c9c"/><stop offset="0.5" stop-color="#14286a"/><stop offset="1" stop-color="#1e3a86"/>
+  </linearGradient>
+  <linearGradient id="cloakRed" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#d9482a"/><stop offset="0.35" stop-color="#8e1f12"/><stop offset="1" stop-color="#2a0805"/>
+  </linearGradient>
+  <linearGradient id="cloakOchre" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e0a548"/><stop offset="0.4" stop-color="#8f5a1c"/><stop offset="1" stop-color="#241405"/>
+  </linearGradient>
+  <linearGradient id="cloakLapis" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#4f78c8"/><stop offset="0.4" stop-color="#1d3a85"/><stop offset="1" stop-color="#070f2a"/>
+  </linearGradient>
+  <linearGradient id="cloakDark" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#4a3a2c"/><stop offset="0.5" stop-color="#1c140d"/><stop offset="1" stop-color="#060403"/>
+  </linearGradient>
+  <radialGradient id="skin" cx="0.35" cy="0.35" r="0.75">
+    <stop offset="0" stop-color="#ffd9a8"/><stop offset="0.45" stop-color="#d39260"/><stop offset="1" stop-color="#4a2410"/>
+  </radialGradient>
+  <radialGradient id="skinDim" cx="0.6" cy="0.3" r="0.8">
+    <stop offset="0" stop-color="#c88a58"/><stop offset="0.6" stop-color="#7a4422"/><stop offset="1" stop-color="#2a1006"/>
+  </radialGradient>
+  <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9cc0ff"/>
+  </linearGradient>
+  <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#55688f"/><stop offset="0.5" stop-color="#26355a"/><stop offset="1" stop-color="#0b1226"/>
+  </linearGradient>
+  <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff6d0"/><stop offset="0.4" stop-color="#ffb347"/><stop offset="1" stop-color="#ff4d1a" stop-opacity="0"/>
+  </linearGradient>
+  <pattern id="ornament" width="40" height="40" patternUnits="userSpaceOnUse">
+    <path d="M20 4 C26 12 28 16 20 20 C12 16 14 12 20 4Z M20 36 C26 28 28 24 20 20 C12 24 14 28 20 36Z" fill="#c99a44" opacity="0.55"/>
+    <circle cx="0" cy="20" r="2.2" fill="#e8c574" opacity="0.6"/><circle cx="40" cy="20" r="2.2" fill="#e8c574" opacity="0.6"/>
+  </pattern>
+  <pattern id="lapisFleck" width="23" height="19" patternUnits="userSpaceOnUse">
+    <circle cx="4" cy="5" r="0.9" fill="#e9c66c" opacity="0.7"/><circle cx="16" cy="13" r="0.6" fill="#f5dc93" opacity="0.6"/><circle cx="11" cy="2" r="0.4" fill="#fff" opacity="0.4"/>
+  </pattern>
+  <clipPath id="tondo"><circle cx="800" cy="500" r="430"/></clipPath>
+  <g id="star"><path d="M0 -3 L0.7 -0.7 L3 0 L0.7 0.7 L0 3 L-0.7 0.7 L-3 0 L-0.7 -0.7Z" fill="#f6e3a8"/></g>
+  <g id="knot"><path d="M-4 0 C-4 -5 4 -5 4 0 C4 5 -4 5 -4 0 M-6 2 L6 -2" stroke="#d9b377" stroke-width="1.6" fill="none"/></g>
+  <g id="pebble"><path d="M-3 0 C-3 -2 2 -3 3 -1 C4 1 1 2 -1 2 C-2 2 -3 1 -3 0Z" fill="#6b4520"/></g>
+</defs>
+
+<!-- ===== Ground: dark varnished panel ===== -->
+<rect width="1600" height="1000" fill="url(#bgVig)"/>
+<rect width="1600" height="1000" fill="url(#bgVig)" filter="url(#canvas)" opacity="0.9"/>
+
+<!-- corner spandrels: gilded acanthus scrolls -->
+<g opacity="0.75" filter="url(#brush)">
+  <g id="spandrel" fill="none" stroke="url(#gold)" stroke-width="3">
+    <path d="M40 40 C140 60 220 120 260 220 C230 160 170 120 110 120 C150 150 160 190 140 230 C120 180 80 160 40 170"/>
+    <path d="M40 40 C60 140 120 220 220 260 C160 230 120 170 120 110 C150 150 190 160 230 140 C180 120 160 80 170 40"/>
+    <circle cx="70" cy="70" r="14" fill="#3a2410" stroke-width="2"/><circle cx="70" cy="70" r="5" fill="#e3bd6a" stroke="none"/>
+    <path d="M100 100 C130 90 150 110 140 140" stroke-width="1.5"/>
+  </g>
+  <use href="#spandrel" transform="translate(1600 0) scale(-1 1)"/>
+  <use href="#spandrel" transform="translate(0 1000) scale(1 -1)"/>
+</g>
+<!-- left-side marginalia: a scribe's ledger -->
+<g font-family="Georgia, 'Times New Roman', serif" fill="#b48a4a" opacity="0.7" font-style="italic">
+  <text x="58" y="430" font-size="17">Liber Rationum</text>
+  <text x="58" y="460" font-size="13">XYZ100 · long · 27,607</text>
+  <text x="58" y="482" font-size="13">clavus · 26,880</text>
+  <text x="58" y="504" font-size="13">summa · 29,050</text>
+  <text x="58" y="540" font-size="13">MRVL · 159.6 · cl. 151.2</text>
+  <text x="58" y="562" font-size="13">MSFT · post tempestatem</text>
+  <path d="M58 580 C110 572 160 590 210 578" stroke="#b48a4a" fill="none" stroke-width="1.2"/>
+</g>
+<g font-family="Georgia, serif" fill="#8aa0cf" opacity="0.6" font-style="italic" text-anchor="end">
+  <text x="1542" y="430" font-size="17">Tempestas Veneris</text>
+  <text x="1542" y="460" font-size="13">Nonfarm · 13:30</text>
+  <text x="1542" y="482" font-size="13">non ascendimus</text>
+  <text x="1542" y="504" font-size="13">ante tonitrum</text>
+</g>
+
+<!-- ===== Outer mandala rings ===== -->
+<circle cx="800" cy="500" r="492" fill="#1a0f06"/>
+<circle cx="800" cy="500" r="486" fill="none" stroke="url(#gold)" stroke-width="6"/>
+<circle cx="800" cy="500" r="470" fill="none" stroke="url(#lapisRing)" stroke-width="28"/>
+<circle cx="800" cy="500" r="470" fill="none" stroke="url(#lapisFleck)" stroke-width="28"/>
+<circle cx="800" cy="500" r="455" fill="none" stroke="url(#gold)" stroke-width="3"/>
+<circle cx="800" cy="500" r="446" fill="none" stroke="url(#ornament)" stroke-width="16"/>
+<circle cx="800" cy="500" r="437" fill="none" stroke="url(#gold)" stroke-width="2.5"/>
+<!-- ticker glyphs around the lapis ring -->
+<g font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#f0d68f" letter-spacing="3" font-weight="bold">
+  <path id="ringPath" d="M800 500 m-470 0 a470 470 0 1 1 940 0 a470 470 0 1 1 -940 0" fill="none"/>
+  <text dy="5"><textPath href="#ringPath" startOffset="0">✦ XYZ100 ✦ MRVL ✦ MSFT ✦ CRWD ✦ NET ✦ PANW ✦ NVDA ✦ LITE ✦ SOXL ✦ MU ✦ SNDK ✦ META ✦ AAPL ✦ XYZ100 ✦ MRVL ✦ MSFT ✦ CRWD ✦ NET ✦ PANW ✦ NVDA ✦ LITE ✦ SOXL ✦ MU ✦ SNDK ✦ META ✦ AAPL</textPath></text>
+</g>
+
+<!-- ===== Inside the tondo ===== -->
+<g clip-path="url(#tondo)">
+  <rect x="360" y="60" width="880" height="880" fill="url(#sky)"/>
+  <!-- stars -->
+  <g opacity="0.8">
+    <use href="#star" x="560" y="140"/><use href="#star" x="620" y="110" transform="scale(1)"/><use href="#star" x="1050" y="150"/>
+    <use href="#star" x="1120" y="230"/><use href="#star" x="980" y="110"/><use href="#star" x="700" y="95"/>
+    <circle cx="590" cy="190" r="1.2" fill="#fff"/><circle cx="660" cy="160" r="1" fill="#fff"/><circle cx="760" cy="120" r="1.3" fill="#fff"/>
+    <circle cx="880" cy="100" r="1" fill="#fff"/><circle cx="930" cy="140" r="1.4" fill="#fff"/><circle cx="1010" cy="200" r="1" fill="#fff"/>
+    <circle cx="1080" cy="120" r="1.2" fill="#fff"/><circle cx="1150" cy="190" r="0.9" fill="#fff"/><circle cx="530" cy="230" r="1" fill="#fff"/>
+    <circle cx="820" cy="150" r="0.8" fill="#fff"/><circle cx="1180" cy="280" r="1" fill="#fff"/><circle cx="480" cy="300" r="1" fill="#fff"/>
+  </g>
+  <!-- the storm: Friday's payrolls, rolling in from the left -->
+  <g filter="url(#oil)">
+    <path d="M360 120 C420 70 520 80 560 130 C600 90 690 100 700 160 C760 150 800 190 780 240 C740 270 660 250 620 280 C560 300 480 290 440 260 C400 280 360 260 360 240Z" fill="url(#cloud)" opacity="0.95"/>
+    <path d="M380 200 C440 170 520 190 540 230 C600 210 660 240 640 280 C580 320 470 310 420 300 C390 300 370 280 380 200Z" fill="#0c142c" opacity="0.85"/>
+    <path d="M430 110 C470 95 520 105 540 125" stroke="#8fa4cc" stroke-width="5" fill="none" opacity="0.5"/>
+    <path d="M600 135 C640 125 680 140 690 165" stroke="#8fa4cc" stroke-width="4" fill="none" opacity="0.4"/>
+  </g>
+  <!-- rain sheets -->
+  <g stroke="#7f95c4" stroke-width="1" opacity="0.35">
+    <path d="M420 290 L400 380 M440 295 L418 390 M465 300 L444 395 M490 300 L468 392 M515 298 L494 385 M540 296 L520 380 M565 292 L546 370 M590 288 L572 360 M612 285 L596 350 M635 280 L620 335"/>
+  </g>
+  <!-- lightning bolt forming "NFP" -->
+  <g>
+    <path d="M610 250 L590 300 L604 302 L582 360 L630 292 L614 290 L634 250Z" fill="url(#bolt)" filter="url(#tiny)"/>
+    <path d="M610 250 L590 300 L604 302 L582 360 L630 292 L614 290 L634 250Z" fill="#cfe0ff" filter="url(#glow)" opacity="0.8"/>
+  </g>
+  <text x="500" y="262" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#c7d6f5" opacity="0.55" letter-spacing="8" font-style="italic">NFP</text>
+  <!-- payslips blown from the storm (the joke's cousin) -->
+  <g fill="#e6dcc0" opacity="0.7" stroke="#6b5a3a" stroke-width="0.6">
+    <path d="M680 200 l18 -4 l3 12 l-18 4Z"/><path d="M720 245 l14 4 l-3 11 l-14 -4Z"/><path d="M655 320 l15 -7 l5 10 l-15 7Z"/>
+    <path d="M745 190 l12 2 l-2 10 l-12 -2Z"/>
+  </g>
+
+  <!-- far range (atmospheric, lapis) -->
+  <path d="M360 560 L420 500 L470 520 L530 450 L590 480 L640 430 L700 470 L760 420 L820 450 L880 400 L960 440 L1040 390 L1100 430 L1160 380 L1240 420 L1240 940 L360 940Z" fill="url(#rockFar)" opacity="0.55" filter="url(#oil)"/>
+  <rect x="360" y="420" width="880" height="200" fill="#3a5486" opacity="0.18" filter="url(#haze)"/>
+
+  <!-- moon (second, cold light: rim on the cyber spire) -->
+  <circle cx="1090" cy="170" r="60" fill="#cfe0ff" opacity="0.35" filter="url(#glow)"/>
+  <circle cx="1090" cy="170" r="24" fill="#eef4ff"/>
+  <circle cx="1082" cy="164" r="5" fill="#cfd9ee"/><circle cx="1098" cy="178" r="3.5" fill="#d6def0"/>
+  <!-- cyber spire (right): the cliff the firm won't follow -->
+  <g filter="url(#oil)">
+    <path d="M1110 940 L1120 600 L1135 420 L1150 300 L1162 210 L1172 170 L1186 215 L1196 320 L1212 470 L1240 640 L1240 940Z" fill="url(#spire)"/>
+    <path d="M1172 170 L1186 215 L1196 320 L1212 470 L1240 640" stroke="#a9c0ee" stroke-width="3" fill="none" opacity="0.7"/>
+  </g>
+  <!-- cyber climbers on rockets -->
+  <g>
+    <g transform="translate(1150 330) rotate(-8) scale(1.7)">
+      <path d="M0 0 C-6 -4 -6 -16 0 -22 C6 -16 6 -4 0 0Z" fill="#3c4f7c" stroke="#9fb6e8" stroke-width="1"/>
+      <path d="M-4 0 L0 26 L4 0Z" fill="url(#flame)"/>
+      <circle cx="0" cy="-28" r="5" fill="#2a3556"/>
+      <path d="M-3 -18 C-12 -24 -14 -30 -10 -36 M3 -18 C12 -26 12 -34 8 -40" stroke="#2a3556" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(1185 245) rotate(6) scale(1.7)">
+      <path d="M0 0 C-6 -4 -6 -16 0 -22 C6 -16 6 -4 0 0Z" fill="#3c4f7c" stroke="#9fb6e8" stroke-width="1"/>
+      <path d="M-4 0 L0 30 L4 0Z" fill="url(#flame)"/>
+      <circle cx="0" cy="-28" r="5" fill="#2a3556"/>
+      <path d="M-3 -18 C-12 -24 -12 -32 -6 -38 M3 -18 C12 -22 14 -28 12 -34" stroke="#2a3556" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(1205 430) rotate(-3) scale(1.7)">
+      <path d="M0 0 C-6 -4 -6 -16 0 -22 C6 -16 6 -4 0 0Z" fill="#3c4f7c" stroke="#9fb6e8" stroke-width="1"/>
+      <path d="M-4 0 L0 34 L4 0Z" fill="url(#flame)"/>
+      <circle cx="0" cy="-28" r="5" fill="#2a3556"/>
+    </g>
+    <path d="M1150 356 C1146 400 1152 440 1140 500 M1186 275 C1190 320 1182 360 1192 400 M1205 464 C1206 500 1200 540 1210 580" stroke="#ffcf8a" stroke-width="2" fill="none" opacity="0.35" stroke-dasharray="3 6"/>
+    <g font-family="Georgia, serif" font-size="15" font-weight="bold" fill="#cfe0ff" opacity="0.85">
+      <text x="1098" y="380">CRWD</text>
+      <text x="1198" y="196">NET</text>
+      <text x="1150" y="520">PANW</text>
+    </g>
+  </g>
+
+  <!-- ===== the ridge: the price chart as a mountain ===== -->
+  <g filter="url(#oil)">
+    <path d="M360 760 L400 720 L430 745 L470 690 L505 705 L540 640 L575 660 L610 590 L650 610 L690 530 L720 548 L742 500 L768 516 L790 486 L812 500 L838 470 L860 484 L884 456 L905 468 L930 436 L960 452 L988 400 L1010 340 L1034 300 L1056 360 L1080 420 L1110 470 L1130 560 L1160 640 L1240 700 L1240 940 L360 940Z" fill="url(#rock)"/>
+    <!-- lit edge of the ridge (lantern + moon) -->
+    <path d="M360 760 L400 720 L430 745 L470 690 L505 705 L540 640 L575 660 L610 590 L650 610 L690 530 L720 548 L742 500 L768 516 L790 486 L812 500 L838 470 L860 484 L884 456 L905 468 L930 436 L960 452 L988 400 L1010 340 L1034 300" stroke="#f0b860" stroke-width="4" fill="none" opacity="0.85" stroke-linejoin="round"/>
+    <!-- rock strata -->
+    <g stroke="#1a0f05" stroke-width="2" fill="none" opacity="0.7">
+      <path d="M480 740 C540 720 600 730 660 700"/><path d="M560 800 C640 760 720 770 800 740"/><path d="M700 640 C760 610 820 620 880 590"/>
+      <path d="M840 700 C900 660 960 650 1020 600"/><path d="M420 840 C520 820 620 830 720 810"/><path d="M900 560 C940 530 980 520 1020 480"/>
+      <path d="M760 860 C860 830 960 840 1060 800"/>
+    </g>
+    <g stroke="#b47a36" stroke-width="1.5" fill="none" opacity="0.45">
+      <path d="M700 560 L730 600 L720 640"/><path d="M790 520 L810 560"/><path d="M880 490 L900 540 L890 580"/><path d="M620 620 L640 680"/>
+      <path d="M960 470 L980 520"/><path d="M1000 380 L1020 430"/>
+    </g>
+  </g>
+  <!-- the summit: 27,776, unclimbed today -->
+  <g>
+    <path d="M1034 300 L1034 236" stroke="#3a2410" stroke-width="3"/>
+    <path d="M1034 238 C1052 232 1068 246 1088 238 L1088 268 C1068 276 1052 262 1034 268Z" fill="#b8862e" filter="url(#brush)"/>
+    <text x="1040" y="258" font-family="Georgia, serif" font-size="11" font-weight="bold" fill="#2a1505">27,776</text>
+  </g>
+  <!-- coiling lower highs: small gilded tick marks along the ridge -->
+  <g fill="#ffe2a0" opacity="0.8">
+    <circle cx="838" cy="470" r="2.5"/><circle cx="884" cy="456" r="2.5"/><circle cx="930" cy="436" r="2.5"/><circle cx="988" cy="400" r="2.5"/>
+  </g>
+
+  <!-- MSFT ledge, lower left: every rope in the crowd tied to it -->
+  <g>
+    <path d="M430 690 L560 676 C572 682 570 694 556 698 L436 712 Z" fill="#6b4420" stroke="#d29a52" stroke-width="2" filter="url(#brush)"/>
+    <text x="446" y="736" font-family="Georgia, serif" font-size="16" font-weight="bold" fill="#e8c27a">MSFT · 465</text>
+    <!-- the crowd's ropes, all on the same ledge -->
+    <g stroke="#c7a06a" stroke-width="1.3" fill="none" opacity="0.8">
+      <path d="M445 700 C420 760 400 800 380 880"/><path d="M455 699 C440 770 430 820 420 900"/><path d="M466 698 C460 780 456 830 452 920"/>
+      <path d="M478 697 C480 770 486 840 490 930"/><path d="M490 696 C500 760 520 820 530 920"/><path d="M502 695 C520 760 550 830 570 910"/>
+      <path d="M514 694 C540 750 580 800 610 880"/><path d="M526 692 C560 740 610 790 650 850"/><path d="M538 690 C580 720 640 760 690 800"/>
+      <path d="M548 688 C600 700 660 730 720 760"/>
+    </g>
+    <g>
+      <use href="#knot" x="445" y="700"/><use href="#knot" x="455" y="699"/><use href="#knot" x="466" y="698"/><use href="#knot" x="478" y="697"/>
+      <use href="#knot" x="490" y="696"/><use href="#knot" x="502" y="695"/><use href="#knot" x="514" y="694"/><use href="#knot" x="526" y="692"/>
+      <use href="#knot" x="538" y="690"/><use href="#knot" x="548" y="688"/>
+    </g>
+    <!-- the joke: a tiny reserved card propped on the crowded ledge -->
+    <g transform="translate(470 636) rotate(-4)">
+      <path d="M0 0 L58 0 L58 26 L0 26Z" fill="#efe3c4" stroke="#7a5a2a" stroke-width="1"/>
+      <text x="29" y="11" text-anchor="middle" font-family="Georgia, serif" font-size="8" fill="#5a2a10" font-style="italic">Reserved</text>
+      <text x="29" y="21" text-anchor="middle" font-family="Georgia, serif" font-size="7.5" fill="#5a2a10">Fri, after 13:30</text>
+      <path d="M8 26 L4 40 M50 26 L54 40" stroke="#7a5a2a" stroke-width="1.2"/>
+    </g>
+  </g>
+
+  <g opacity="0.85"><g transform="translate(420 860) rotate(10)"><path d="M0 0 C-4 4 -4 14 0 18 C4 14 4 4 0 0Z" fill="#3a2a1a"/><circle cx="0" cy="-4" r="3.5" fill="#8a5a36"/></g><g transform="translate(452 890) rotate(-5)"><path d="M0 0 C-4 4 -4 14 0 18 C4 14 4 4 0 0Z" fill="#3a2a1a"/><circle cx="0" cy="-4" r="3.5" fill="#8a5a36"/></g><g transform="translate(490 880) rotate(0)"><path d="M0 0 C-4 4 -4 14 0 18 C4 14 4 4 0 0Z" fill="#3a2a1a"/><circle cx="0" cy="-4" r="3.5" fill="#8a5a36"/></g><g transform="translate(540 860) rotate(-14)"><path d="M0 0 C-4 4 -4 14 0 18 C4 14 4 4 0 0Z" fill="#3a2a1a"/><circle cx="0" cy="-4" r="3.5" fill="#8a5a36"/></g><g transform="translate(600 840) rotate(-24)"><path d="M0 0 C-4 4 -4 14 0 18 C4 14 4 4 0 0Z" fill="#3a2a1a"/><circle cx="0" cy="-4" r="3.5" fill="#8a5a36"/></g><g transform="translate(660 810) rotate(-30)"><path d="M0 0 C-4 4 -4 14 0 18 C4 14 4 4 0 0Z" fill="#3a2a1a"/><circle cx="0" cy="-4" r="3.5" fill="#8a5a36"/></g></g>
+  <!-- ===== the lantern light (the single source) ===== -->
+  <circle cx="846" cy="270" r="300" fill="url(#lantern)" opacity="0.75"/>
+  <ellipse cx="812" cy="500" rx="200" ry="40" fill="url(#pool)"/>
+
+  <!-- ===== the main rope connecting the party ===== -->
+  <path d="M640 560 C680 540 700 520 728 492 C760 470 790 470 812 440 C840 440 870 450 900 420 C930 410 950 410 972 386" stroke="#e8c788" stroke-width="3" fill="none" opacity="0.9"/>
+  <path d="M640 560 C680 540 700 520 728 492 C760 470 790 470 812 440 C840 440 870 450 900 420 C930 410 950 410 972 386" stroke="#5a3a18" stroke-width="1" fill="none" stroke-dasharray="2 3"/>
+
+  <!-- ===== Risk manager (left, bracing, rope coiled over shoulder, lapis cloak) ===== -->
+  <g transform="translate(632 540) scale(1.3)">
+    <path d="M-30 -20 C-26 -50 -10 -70 8 -72 C26 -70 34 -52 30 -20 C34 0 30 30 24 52 L-22 52 C-30 30 -34 0 -30 -20Z" fill="url(#cloakLapis)" filter="url(#brush)"/>
+    <path d="M-14 -40 C-6 -20 -10 10 -16 48 M8 -50 C12 -20 10 20 12 50" stroke="#0a1230" stroke-width="2" fill="none" opacity="0.7"/>
+    <path d="M18 -60 C30 -50 34 -30 30 -10" stroke="#8fb0f0" stroke-width="2" fill="none" opacity="0.7"/>
+    <!-- coiled rope -->
+    <ellipse cx="-6" cy="-36" rx="22" ry="12" fill="none" stroke="#c8a06a" stroke-width="3" transform="rotate(-25 -6 -36)"/>
+    <ellipse cx="-6" cy="-36" rx="17" ry="9" fill="none" stroke="#a37c48" stroke-width="2.5" transform="rotate(-25 -6 -36)"/>
+    <!-- legs braced -->
+    <path d="M-18 52 C-26 64 -36 70 -46 74 L-38 80 C-24 76 -14 68 -6 56Z" fill="#1c1410"/>
+    <path d="M10 52 C14 62 18 70 20 80 L30 78 C28 66 24 58 20 50Z" fill="#1c1410"/>
+    <!-- head, turned toward the PM -->
+    <path d="M6 -96 C18 -98 24 -88 22 -78 C20 -70 14 -66 6 -68 C-2 -70 -6 -80 -4 -88 C-2 -94 2 -96 6 -96Z" fill="url(#skin)"/>
+    <path d="M-6 -90 C-2 -102 16 -104 24 -92 C18 -96 6 -96 -6 -90Z" fill="#2a1a10"/>
+    <path d="M14 -84 L17 -84" stroke="#2a1408" stroke-width="1.6"/><path d="M12 -74 C15 -73 17 -74 19 -75" stroke="#6a2a14" stroke-width="1.2" fill="none"/>
+    <!-- hands gripping the rope -->
+    <path d="M26 -20 C34 -24 40 -22 42 -16 C40 -12 32 -12 26 -14Z" fill="url(#skin)"/>
+    <!-- ledger tablet: risk sums -->
+    <path d="M-34 -6 L-14 -10 L-12 14 L-32 18Z" fill="#d9c49a" stroke="#5a4020" stroke-width="1"/>
+    <path d="M-30 -2 L-16 -5 M-30 4 L-16 1 M-30 10 L-18 7" stroke="#5a4020" stroke-width="0.8"/>
+  </g>
+
+  <!-- ===== Execution trader (lower right of party), driving the MRVL piton deeper ===== -->
+  <g transform="translate(912 474) scale(1.3)">
+    <!-- kneeling body, ochre doublet -->
+    <path d="M-26 -30 C-20 -56 4 -64 22 -54 C34 -44 34 -20 28 0 C24 16 10 26 -6 26 C-22 24 -30 10 -26 -30Z" fill="url(#cloakOchre)" filter="url(#brush)"/>
+    <path d="M-10 -46 C-4 -30 -6 -10 -12 18 M10 -50 C14 -30 14 -10 10 16" stroke="#3a2008" stroke-width="2" fill="none" opacity="0.6"/>
+    <path d="M-6 26 C-14 34 -26 40 -40 42 L-36 52 C-18 50 -4 42 6 30Z" fill="#2a1a0c"/>
+    <path d="M14 22 C20 32 24 44 22 56 L34 56 C36 42 30 28 22 18Z" fill="#2a1a0c"/>
+    <!-- head bent to the work, face caught in lantern light -->
+    <path d="M-22 -72 C-10 -80 4 -74 6 -62 C6 -52 -2 -46 -12 -48 C-22 -50 -28 -60 -22 -72Z" fill="url(#skin)"/>
+    <path d="M-26 -68 C-24 -84 0 -86 8 -70 C-2 -78 -14 -78 -26 -68Z" fill="#3a2010"/>
+    <path d="M-6 -62 L-2 -61" stroke="#2a1408" stroke-width="1.5"/><path d="M-8 -52 C-5 -51 -2 -52 0 -54" stroke="#6a2a14" stroke-width="1.2" fill="none"/>
+    <!-- raised arm with hammer -->
+    <path d="M18 -48 C34 -64 46 -84 52 -100 L60 -96 C56 -78 42 -56 26 -40Z" fill="url(#cloakOchre)"/>
+    <path d="M50 -104 C56 -110 62 -108 64 -100 C62 -94 56 -94 52 -98Z" fill="url(#skin)"/>
+    <path d="M58 -102 L44 -132" stroke="#4a2c10" stroke-width="4" stroke-linecap="round"/>
+    <path d="M34 -140 L56 -128 L52 -120 L30 -132Z" fill="#9aa2b0" stroke="#e8eef8" stroke-width="1"/>
+    <!-- other hand holding piton into the rock -->
+    <path d="M-20 -20 C-30 -12 -38 0 -40 10 C-34 14 -28 12 -24 6 C-20 -2 -14 -10 -10 -18Z" fill="url(#cloakOchre)"/>
+    <path d="M-44 6 C-40 0 -32 2 -32 10 C-34 16 -42 16 -44 12Z" fill="url(#skin)"/>
+  </g>
+  <!-- MRVL piton: new one driven deep, old one pulled out -->
+  <g>
+    <path d="M846 494 L870 486 L872 492 L848 500Z" fill="#c9ced8" stroke="#ffffff" stroke-width="0.8"/>
+    <circle cx="870" cy="488" r="5" fill="none" stroke="#e8eef8" stroke-width="2"/>
+    <circle cx="858" cy="494" r="16" fill="#ffd690" opacity="0.4" filter="url(#soft)"/>
+    <!-- sparks -->
+    <g stroke="#ffe7a0" stroke-width="1.4"><path d="M876 482 L888 474 M878 488 L892 488 M874 478 L880 466 M872 494 L884 502"/></g>
+    <text x="836" y="548" font-family="Georgia, serif" font-size="14" font-weight="bold" fill="#ffe2a0">MRVL 151.2</text>
+    <!-- the old 154.8 piton, discarded, tumbling -->
+    <g transform="translate(960 560) rotate(40)">
+      <path d="M0 0 L22 -6 L23 0 L1 6Z" fill="#7a7f88"/>
+      <circle cx="22" cy="-3" r="4" fill="none" stroke="#9aa0a8" stroke-width="1.6"/>
+    </g>
+    <text x="972" y="590" font-family="Georgia, serif" font-size="11" fill="#b0907a" font-style="italic" text-decoration="line-through">154.8</text>
+  </g>
+
+  <!-- ===== the PM: centre, cloaked in red, lantern raised, other hand halting the climb ===== -->
+  <g transform="translate(806 478) scale(1.35)">
+    <!-- cast shadow on ridge -->
+    <ellipse cx="20" cy="40" rx="50" ry="8" fill="#000" opacity="0.5" filter="url(#soft)"/>
+    <!-- cloak -->
+    <path d="M-34 -70 C-24 -96 22 -100 34 -72 C44 -40 46 0 40 36 C30 42 -4 46 -40 38 C-48 0 -46 -40 -34 -70Z" fill="url(#cloakRed)" filter="url(#brush)"/>
+    <!-- folds -->
+    <path d="M-20 -60 C-24 -20 -26 10 -28 36 M-2 -66 C-4 -30 -2 0 0 40 M18 -64 C22 -30 26 10 26 38" stroke="#3a0805" stroke-width="2.5" fill="none" opacity="0.7"/>
+    <path d="M-30 -60 C-36 -30 -38 0 -36 30" stroke="#ff8a5a" stroke-width="2" fill="none" opacity="0.5"/>
+    <!-- white collar -->
+    <path d="M-18 -82 C-8 -74 8 -74 18 -82 C14 -72 6 -68 0 -68 C-8 -68 -14 -72 -18 -82Z" fill="#efe6d2"/>
+    <!-- head: three-quarter, looking up to the summit -->
+    <path d="M-4 -124 C10 -128 22 -118 22 -104 C22 -92 14 -84 2 -84 C-10 -84 -18 -94 -18 -106 C-18 -116 -12 -122 -4 -124Z" fill="url(#skin)"/>
+    <path d="M-20 -108 C-22 -126 -6 -136 10 -132 C22 -128 26 -118 24 -110 C16 -122 2 -124 -8 -118 C-14 -114 -18 -110 -20 -108Z" fill="#2a160a"/>
+    <path d="M-20 -104 C-24 -96 -22 -88 -16 -86" stroke="#2a160a" stroke-width="3" fill="none"/>
+    <path d="M6 -108 L12 -110 M16 -108 L20 -110" stroke="#2a1408" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M14 -104 C16 -100 16 -98 14 -96" stroke="#8a4a24" stroke-width="1.2" fill="none"/>
+    <path d="M6 -92 C10 -91 14 -92 16 -94" stroke="#6a2010" stroke-width="1.4" fill="none"/>
+    <!-- beard -->
+    <path d="M-6 -90 C0 -82 10 -82 16 -90 C14 -84 8 -78 2 -78 C-4 -80 -6 -84 -6 -90Z" fill="#3a2010" opacity="0.8"/>
+    <!-- right arm raised with lantern -->
+    <path d="M18 -70 C26 -88 28 -104 26 -118 L36 -120 C40 -100 36 -82 28 -62Z" fill="url(#cloakRed)"/>
+    <path d="M22 -122 C24 -130 34 -132 38 -124 C38 -118 32 -114 26 -116Z" fill="url(#skin)"/>
+    <path d="M30 -128 L30 -138" stroke="#3a2410" stroke-width="2"/>
+    <!-- lantern -->
+    <g transform="translate(30 -150)">
+      <path d="M-6 -24 L6 -24 L10 -18 L-10 -18Z" fill="#5a3a14"/>
+      <path d="M-10 -18 L10 -18 L8 6 L-8 6Z" fill="#fff0c0" stroke="#7a4a14" stroke-width="2"/>
+      <path d="M0 -14 C4 -8 3 -2 0 2 C-3 -2 -4 -8 0 -14Z" fill="#ff9a2a"/>
+      <path d="M-8 6 L8 6 L6 10 L-6 10Z" fill="#5a3a14"/>
+      <path d="M0 -24 C-4 -30 4 -34 0 -38" stroke="#5a3a14" stroke-width="1.5" fill="none"/>
+    </g>
+    <!-- left hand out, palm down: hold, do not climb -->
+    <g transform="translate(-30 -55) scale(0.72) translate(30 55)">
+    <path d="M-30 -60 C-46 -54 -60 -48 -72 -46 L-72 -36 C-58 -36 -42 -40 -26 -46Z" fill="url(#cloakRed)"/>
+    <path d="M-74 -48 C-86 -50 -94 -46 -96 -40 C-92 -36 -84 -34 -74 -36 C-70 -40 -70 -44 -74 -48Z" fill="url(#skin)"/>
+    <path d="M-94 -44 L-100 -45 M-95 -41 L-101 -40 M-93 -38 L-99 -35" stroke="#c88a58" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <!-- boots -->
+    <path d="M-30 36 C-32 44 -36 50 -42 52 L-18 52 C-16 46 -16 40 -16 36Z" fill="#1a0e06"/>
+    <path d="M10 38 C12 46 18 50 26 52 L4 52 C2 46 2 42 2 38Z" fill="#1a0e06"/>
+    <!-- belt with XYZ100 seal -->
+    <path d="M-38 -14 C-14 -8 16 -8 40 -14 L40 -6 C16 0 -14 0 -38 -6Z" fill="#3a1a0a"/>
+    <circle cx="0" cy="-8" r="6" fill="url(#gold)"/>
+  </g>
+  <!-- XYZ100 banner on the PM's ice-axe planted in the ridge -->
+  <g>
+    <path d="M612 600 L606 370" stroke="#4a2c10" stroke-width="4" stroke-linecap="round"/>
+    <path d="M598 370 L616 366 L622 376 L606 378Z" fill="#9aa2b0"/>
+    <path d="M608 382 C588 386 570 380 546 388 L550 416 C572 408 592 414 611 410Z" fill="#e8d6a8" filter="url(#brush)"/>
+    <text x="553" y="404" font-family="Georgia, serif" font-size="12" font-weight="bold" fill="#5a1a0a">XYZ100</text>
+  </g>
+
+  <!-- ===== Short-seller: hooded, in the shadow below, pointing down the drop ===== -->
+  <g transform="translate(1010 588) scale(1.3)">
+    <path d="M-24 -40 C-30 -64 -12 -84 6 -82 C24 -78 30 -58 26 -36 C30 -6 26 24 22 48 L-24 48 C-30 20 -30 -10 -24 -40Z" fill="url(#cloakDark)" filter="url(#brush)"/>
+    <!-- hood -->
+    <path d="M-16 -70 C-14 -94 18 -100 24 -74 C24 -60 14 -52 4 -52 C-8 -52 -16 -60 -16 -70Z" fill="#1a120c"/>
+    <path d="M-6 -72 C0 -78 12 -76 14 -68 C14 -60 6 -56 0 -58 C-6 -60 -8 -66 -6 -72Z" fill="url(#skinDim)"/>
+    <path d="M2 -68 L6 -67" stroke="#120804" stroke-width="1.4"/>
+    <path d="M0 -61 C3 -62 6 -61 8 -60" stroke="#3a1006" stroke-width="1" fill="none"/>
+    <path d="M22 -74 C28 -60 30 -40 28 -20" stroke="#6f86b4" stroke-width="2" fill="none" opacity="0.7"/>
+    <!-- arm pointing down to the abyss -->
+    <path d="M20 -34 C34 -22 44 -6 50 10 L42 14 C36 0 26 -14 14 -24Z" fill="#1c140d"/>
+    <path d="M44 10 C48 18 52 24 50 30 C46 30 42 24 42 16Z" fill="url(#skinDim)"/>
+    <path d="M50 28 L54 40" stroke="#a06a40" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- rope dropping to the abyss & the 26,880 stop anchor glowing below -->
+  <path d="M640 560 C620 620 600 700 610 790" stroke="#c8a06a" stroke-width="2" fill="none" opacity="0.7"/>
+  <g>
+    <circle cx="610" cy="796" r="22" fill="#ffcf80" opacity="0.3" filter="url(#soft)"/>
+    <path d="M598 794 L622 790 L624 798 L600 802Z" fill="#c9ced8"/>
+    <text x="632" y="806" font-family="Georgia, serif" font-size="13" fill="#e8c27a" font-style="italic">26,880</text>
+  </g>
+
+  <!-- foreground scree & pebbles -->
+  <g opacity="0.85">
+    <use href="#pebble" x="700" y="900"/><use href="#pebble" x="760" y="880"/><use href="#pebble" x="820" y="910"/><use href="#pebble" x="880" y="890"/>
+    <use href="#pebble" x="940" y="905"/><use href="#pebble" x="1000" y="880"/><use href="#pebble" x="660" y="870"/><use href="#pebble" x="560" y="890"/>
+    <use href="#pebble" x="1060" y="860"/><use href="#pebble" x="1100" y="890"/><use href="#pebble" x="620" y="920"/><use href="#pebble" x="740" y="925"/>
+  </g>
+  <!-- deep vignette inside the tondo -->
+  <circle cx="800" cy="500" r="430" fill="none" stroke="#050302" stroke-width="140" opacity="0.55" filter="url(#haze)"/>
+</g>
+
+<!-- craquelure / varnish over everything -->
+<rect width="1600" height="1000" fill="#000" filter="url(#craquelure)" opacity="0.1"/>
+
+<!-- ===== title cartouche (bottom-right spandrel) ===== -->
+<g transform="translate(1290 860)">
+  <path d="M-10 0 C-10 -30 20 -40 60 -40 L230 -40 C270 -40 300 -30 300 0 C300 30 270 40 230 40 L60 40 C20 40 -10 30 -10 0Z" fill="#1d1208" stroke="url(#gold)" stroke-width="3"/>
+  <path d="M0 0 C0 -24 24 -32 60 -32 L230 -32 C264 -32 290 -24 290 0 C290 24 264 32 230 32 L60 32 C24 32 0 24 0 0Z" fill="none" stroke="#8a5a1c" stroke-width="1"/>
+  <text x="145" y="-6" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#f0d68f" font-style="italic">Hold the ridge; drive the piton deeper</text>
+  <text x="145" y="18" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#b48a4a" letter-spacing="2">3 · XII · 2026 · 17:50 UTC</text>
+</g>
+</svg>
