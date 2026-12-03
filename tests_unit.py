@@ -42,6 +42,21 @@ class FakeEx:
         W["open_orders"] = [o for o in W["open_orders"] if o["oid"] != oid]
         return {"status": "ok"}
 
+    def order(self, c, is_buy, sz, limit_px, order_type, reduce_only=False):
+        """IOC fill at the touch; the position follows (adds and trims)."""
+        self.calls.append(("order", c, is_buy, sz, reduce_only))
+        px = W["ask"] if is_buy else W["bid"]
+        pos = next((p for p in W["positions"] if p["coin"] == c), None)
+        delta = sz if is_buy else -sz
+        if pos:
+            new = round(float(pos["szi"]) + delta, 8)
+            pos.update(szi=str(new), positionValue=str(abs(new) * px))
+        elif not reduce_only:
+            W["positions"].append({"coin": c, "szi": str(delta), "entryPx": str(px), "positionValue": str(sz * px),
+                                   "unrealizedPnl": "0", "leverage": {"value": 5, "type": "isolated"}})
+        return {"status": "ok", "response": {"type": "order", "data": {"statuses": [
+            {"filled": {"totalSz": str(sz), "avgPx": str(px), "oid": 4242}}]}}}
+
     def market_close(self, c, slippage=0.01):
         self.calls.append(("close", c))
         if not W.get("stuck"):  # a thin book can leave a residual: W["stuck"] simulates it
@@ -69,6 +84,10 @@ def fake_info(body):
         return {"levels": list(deep)}
     if t == "clearinghouseState":
         return {"assetPositions": [{"position": p} for p in W["positions"]]}
+    if t == "userNonFundingLedgerUpdates" and "ledger" in W:
+        return [x for x in W["ledger"] if x["time"] >= body["startTime"]]
+    if t == "portfolio" and "pf" in W:
+        return [["day", {"accountValueHistory": W["pf"]}]]
     raise AssertionError(f"unexpected info call {body}")
 
 
@@ -235,8 +254,27 @@ def test_watcher_book_events():
     st = [dict(stop[0], triggerPx="96")]
     assert watch.r_events(p, st, {"xyz:MU": "97.5"})[0]["key"] == "rdanger:xyz:MU"      # -0.625R
     assert watch.r_events(p, st, {"xyz:MU": "99"}) == []                               # -0.25R: noise
-    assert watch.r_events(p, st, {"xyz:MU": "104.5"})[0]["key"] == "rtrail:xyz:MU:1"   # +1.1R
+    assert watch.r_events(p, st, {"xyz:MU": "104.5"}) == []  # +1.1R: gains wake nobody, the daily review trails
     assert watch.r_events(p, [dict(stop[0], triggerPx="101")], {"xyz:MU": "90"}) == []  # stop past breakeven
+    # paused or locked desk (journal state fetched by the workflow): book events only
+    d = Path(tempfile.mkdtemp())
+    keep = watch.DESK_STATE
+    try:
+        watch.DESK_STATE = d / "none.json"
+        assert watch.desk_hold() is None                       # no state file: watch normally
+        watch.DESK_STATE.write_text(json.dumps({"paused": {"since": "2026-12-03T22:13:38Z", "reason": "rebuild"}}))
+        assert watch.desk_hold().startswith("PAUSED")
+        watch.DESK_STATE.write_text(json.dumps({"killed": "2026-12-03T22:13:38Z"}))
+        assert watch.desk_hold().startswith("LOCKED")
+        watch.DESK_STATE.write_text("garbage")
+        assert watch.desk_hold() is None                       # a broken file never silences the watcher
+    finally:
+        watch.DESK_STATE = keep
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    ny = lambda *a: datetime(*a, tzinfo=ZoneInfo("America/New_York")).timestamp()  # noqa: E731
+    assert watch.in_session_window(ny(2026, 12, 7, 12, 50)) and watch.in_session_window(ny(2026, 12, 7, 14, 0))
+    assert not watch.in_session_window(ny(2026, 12, 7, 10, 50)) and not watch.in_session_window(ny(2026, 12, 6, 12, 50))
 
 
 def test_sdk_wire():
@@ -461,7 +499,7 @@ def test_noise_gate_leverage_funding():
         cli.cmd_open(A(stop=98.0, tp=104.0, horizon="2d", noise_ok="test: event scalp"))  # argued: allowed
     except SystemExit as e:
         raise AssertionError(f"argued noise stop refused: {e}")
-    assert rejected(cli.cmd_open, A(stop=98.0, tp=104.0, horizon="9d", noise_ok="x"))     # past the 7d mandate
+    assert rejected(cli.cmd_open, A(stop=98.0, tp=104.0, horizon="9w", noise_ok="x"))     # past the 8-week mandate
     assert rejected(cli.cmd_open, A(stop=98.0, tp=104.0, horizon="soon", noise_ok="x"))   # unparseable
     W["candles"] = []
     acct = K.Account(100.0, [], [], False)
@@ -552,11 +590,16 @@ def test_time_stops():
                      "size": 0.1, "stop": 96.0, "tp": None, "opened_ms": NOW - 30 * 3_600_000, "horizon": "1d",
                      "thesis": "t"},
                     {"id": 2, "mode": "dry", "status": "open", "coin": "xyz:MU", "side": "long", "entry": 100.0,
-                     "size": 0.1, "stop": 96.0, "tp": None, "opened_ms": NOW - 8 * 86_400_000, "horizon": "2d",
-                     "thesis": "t"}])
+                     "size": 0.1, "stop": 96.0, "tp": None, "opened_ms": NOW - 57 * 86_400_000, "horizon": "8w",
+                     "thesis": "t"},
+                    {"id": 3, "mode": "dry", "status": "open", "coin": "xyz:AMD", "side": "long", "entry": 100.0,
+                     "size": 0.1, "stop": 96.0, "tp": None, "opened_ms": NOW - 9 * 86_400_000, "horizon": "4w",
+                     "review": "2026-01-01T00:00:00Z", "review_ms": NOW - 1000, "thesis": "t"}])
     msgs = cli.time_stops(K.Account(100.0, [], [], True))
     assert any(m.startswith("HORIZON: xyz:NVDA") for m in msgs) and any(m.startswith("TIME STOP") for m in msgs), msgs
-    assert next(r for r in K.trades() if r["coin"] == "xyz:MU")["status"] == "closed"
+    assert any(m.startswith("REVIEW DUE: xyz:AMD") for m in msgs), msgs  # 9 days into 4 weeks: held, but re-underwritten
+    rows = {r["coin"]: r for r in K.trades()}
+    assert rows["xyz:MU"]["status"] == "closed" and rows["xyz:AMD"]["status"] == "open"  # 8-week cap, not 7 days
     K.write_trades([])
 
 
@@ -587,9 +630,11 @@ def test_clock_lap():
     from desk import session as S
     d = Path(tempfile.mkdtemp())
     S.CLOCK = d / "c.json"
-    S.CLOCK.write_text('{"start": %f}' % (time.time() - 21 * 60))
+    S.CLOCK.write_text('{"start": %f}' % (time.time() - 26 * 60))
     assert "WRAP UP" in S.clock_lap("QUICK") and "GO" in S.clock_lap("DEEP")
-    S.CLOCK.write_text('{"start": %f}' % (time.time() - 41 * 60))
+    S.CLOCK.write_text('{"start": %f}' % (time.time() - 46 * 60))
+    assert "CLOSE" in S.clock_lap("DEEP") and "CLOSE" in S.clock_lap("QUICK")
+    S.CLOCK.write_text('{"start": %f}' % (time.time() - 61 * 60))
     assert "STOP" in S.clock_lap("DEEP")
 
 
@@ -681,6 +726,167 @@ def test_brief_arithmetic():
             "^VIX": {"closes": [15 + i * 0.1 for i in range(260)]}, "^VIX3M": {"closes": [20 + i * 0.05 for i in range(260)]}}
     score = lambda d: float(Br.fear_greed(d, [])[0].split()[1].split("/")[0])  # noqa: E731
     assert score(up) > 70 > 30 > score(down), (score(up), score(down))
+
+
+def test_nav_flows_and_kill_line():
+    """A withdrawal is a cash flow, not a loss: it redeems units at that moment's NAV, and never moves the peak,
+    the drawdown ladder or the kill switch."""
+    me = os.environ["HL_ACCOUNT_ADDRESS"]
+    assert K.flow_usd({"type": "deposit", "usdc": "25"}, me) == 25.0
+    assert K.flow_usd({"type": "withdraw", "usdc": "6.0", "fee": "1.0"}, me) == -7.0
+    assert K.flow_usd({"type": "send", "user": "0xabc", "destination": me, "usdcValue": "5"}, me) == 5.0
+    assert K.flow_usd({"type": "send", "user": me, "destination": "0xabc", "usdcValue": "5"}, me) == -5.0
+    assert K.flow_usd({"type": "accountClassTransfer", "usdc": "40"}, me) is None  # spot <-> perp: ours both sides
+    t0 = NOW - 3 * 3_600_000
+    st = {"start_equity": 100.0, "start_ms": t0, "units": 100.0, "peak_nav": 1.0}
+    W["ledger"] = [{"time": t0 + 3_600_000, "hash": "0x1", "delta": {"type": "withdraw", "usdc": "6.0", "fee": "1.0"}}]
+    W["pf"] = [[t0, "100"], [t0 + 1_800_000, "101.0"], [t0 + 7_200_000, "94.0"]]  # +1% before the withdrawal
+    try:
+        acct = K.Account(94.0, [], [], False)
+        msgs = K.sync_flows(acct, st)
+        assert msgs and "not P&L" in msgs[0], msgs
+        assert abs(st["units"] - (100 - 7 / 1.01)) < 1e-9, st["units"]
+        assert abs(K.nav(acct, st) - 94.0 / st["units"]) < 1e-12 and K.nav(acct, st) > 1.0  # still up ~1%, not -6%
+        assert K.sync_flows(acct, st) == [] and len(st["flows"]) == 1  # booked once
+        assert abs(K.kill_line_usd(st) - st["units"] * 0.6) < 1e-9 and not K.kill_switch(acct, st)
+        assert K.ladder_step(acct, st)[1] is None and abs(K.flows_total(st) + 7.0) < 1e-12
+        # NAV drives the kill switch: equity at 59% of the units trips it, whatever the start equity was
+        assert K.kill_switch(K.Account(st["units"] * 0.59, [], [], False), st)
+    finally:
+        W.pop("ledger", None)
+        W.pop("pf", None)
+    st2 = {"start_equity": 100.0, "start_ms": NOW, "units": 100.0}  # ledger unreadable: nothing changes, no crash
+    assert K.sync_flows(K.Account(100.0, [], [], False), st2)[0].startswith("FLOW: ledger unavailable")
+    assert st2["units"] == 100.0
+
+
+def test_pause_weight_sizing_and_fields():
+    os.environ.pop("DESK_LIVE", None)
+    W.update(positions=[], open_orders=[], status={}, bid=99.9, ask=100.1, candles=[])
+    acct, st = K.Account(100.0, [], [], False), {"start_equity": 100.0}
+    try:
+        K.plan_trade("NVDA", "long", 96.0, None, 3.0, 5, None, acct, dict(st, paused={"since": "x", "reason": "rebuild"}))
+        raise AssertionError("paused desk took risk")
+    except K.RiskError as e:
+        assert "PAUSED" in str(e)
+    w = K.plan_trade("NVDA", "long", 96.0, None, 3.0, 5, None, acct, st, horizon_h=21 * 24, weight=0.5)
+    assert abs(w.notional - 50) < 0.2 and 2.0 < w.risk_pct < 2.5, (w.notional, w.risk_pct)  # the weight sets the size
+    try:
+        K.plan_trade("NVDA", "long", 96.0, None, 3.0, 5, None, acct, st, horizon_h=21 * 24, weight=1.5)
+        raise AssertionError("a weight losing > 5% at its stop was accepted")
+    except K.RiskError as e:
+        assert "largest weight" in str(e), e
+    # the CLI pause switch and the fields every portfolio row carries
+    saved = K.load_state()
+    try:
+        K.save_state({"start_equity": 100.0})
+        cli.cmd_pause(A(reason="João: rebuild"))
+        assert K.paused(K.load_state())["reason"] == "João: rebuild"
+        assert rejected(cli.cmd_open, A(stop=96.0, tp=None, horizon="3w", role="theme", noise_ok="x"))
+        cli.cmd_resume(A())
+        assert not K.paused(K.load_state())
+    finally:
+        K.save_state(saved)
+    f = cli._portfolio_fields(A(horizon="3w", role="theme", sponsor="Analyst", weight=0.4, review=None))
+    assert f["role"] == "theme" and 6.9 < (f["review_ms"] - time.time() * 1000) / 8.64e7 <= 7.0  # weekly at most
+    f = cli._portfolio_fields(A(horizon="2d", review=None))
+    assert 1.9 < (f["review_ms"] - time.time() * 1000) / 8.64e7 <= 2.0                          # or the horizon
+    f = cli._portfolio_fields(A(horizon="3w", review="2w"))
+    assert 13.9 < (f["review_ms"] - time.time() * 1000) / 8.64e7 <= 14.0
+    assert cli._portfolio_fields(A(horizon="3w", review="2027-01-15"))["review"] == "2027-01-15T00:00:00Z"
+
+
+def test_add_and_trim_keep_the_position_protected():
+    os.environ["DESK_LIVE"] = "1"
+    try:
+        W.update(bid=99.9, ask=100.1, status={}, candles=[])
+        W["positions"] = [{"coin": "xyz:NVDA", "szi": "0.5", "entryPx": "100", "positionValue": "50",
+                           "unrealizedPnl": "0", "leverage": {"value": 5, "type": "isolated"}}]
+        sl = {"coin": "xyz:NVDA", "oid": 1, "orderType": "Stop Market", "isTrigger": True, "reduceOnly": True,
+              "sz": "0.5", "triggerPx": "96"}
+        W["open_orders"] = [sl]
+        st = {"start_equity": 100.0}
+        plan = K.plan_add("NVDA", 25.0, K.account(), st, [], 21 * 24)
+        assert plan["stop"] == 96.0 and abs(plan["new_sz"] - 0.749) < 1e-9 and plan["loss_pct"] < 5, plan
+        try:  # the cap applies to the whole position after the add
+            K.plan_add("NVDA", 150.0, K.account(), st, [], 21 * 24)
+            raise AssertionError("add past the 5% cap accepted")
+        except K.RiskError as e:
+            assert "max add" in str(e), e
+        try:
+            K.plan_add("NVDA", 25.0, K.account(), dict(st, paused={"since": "x"}), [], 24)
+            raise AssertionError("paused desk added risk")
+        except K.RiskError:
+            pass
+        EX.calls.clear()
+        res = K.execute_add(plan)
+        kinds = [c[0] for c in EX.calls]
+        bulk = next(c for c in EX.calls if c[0] == "bulk")
+        assert kinds.index("order") < kinds.index("bulk") < kinds.index("cancel"), EX.calls  # new stop before old goes
+        assert bulk[1][0]["sz"] == 0.749 and bulk[1][0]["order_type"]["trigger"]["triggerPx"] == 96.0
+        assert ("cancel", "xyz:NVDA", 1) in EX.calls and res["position"] == 0.749
+        # trim: reduce-only, and the stop follows the smaller size
+        W["open_orders"] = [dict(sl, oid=2, sz="0.749")]
+        EX.calls.clear()
+        out = K.trim("xyz:NVDA", 0.3)
+        order = next(c for c in EX.calls if c[0] == "order")
+        bulk = next(c for c in EX.calls if c[0] == "bulk")
+        assert order[4] is True and abs(out["left"] - 0.449) < 1e-9, (order, out)
+        assert bulk[1][0]["sz"] == 0.449 and ("cancel", "xyz:NVDA", 2) in EX.calls
+        try:
+            K.trim("xyz:NVDA", 0.449)
+            raise AssertionError("trim of the whole position")
+        except K.RiskError as e:
+            assert "desk close" in str(e)
+    finally:
+        os.environ.pop("DESK_LIVE", None)
+        W.update(positions=[], open_orders=[], status={})
+
+
+def test_dry_close_never_closes_a_live_row():
+    os.environ.pop("DESK_LIVE", None)
+    K.write_trades([{"id": 1, "mode": "live", "status": "open", "coin": "xyz:NVDA", "side": "long", "entry": 100.0,
+                     "size": 0.5, "stop": 96.0, "opened_ms": NOW, "thesis": "t", "horizon": "3w"}])
+    cli.cmd_close(A(coin="NVDA", reason="dry run"))
+    assert K.trades()[0]["status"] == "open"
+    K.write_trades([])
+
+
+def test_levels_frames_and_scout_factors():
+    from desk import levels as LV, scout as S
+    assert LV.frames(2)["swing"] == ("15m", 288) and LV.frames(72)["swing"][0] == "1h"
+    wk = LV.frames(21 * 24)
+    assert wk["swing"][0] == "1d" and wk["atr"][0] == "1d" and wk["lone_ok"]
+    lp = [{"edge": 98.0, "touches": 1}, {"edge": 95.0, "touches": 2}]
+    assert LV.stop_beyond("long", 100.0, 1.0, lp, [], {})["zone_edge"] == 95.0   # intraday: equal lows are structure
+    assert LV.stop_beyond("long", 100.0, 1.0, lp, [], {}, lone_ok=True)["zone_edge"] == 98.0  # daily: one swing is
+    assert "largest weight" in LV.weights_line(100.0, 100.0, 95.0)
+    day = 86_400_000
+    up = [{"t": i * day, "o": 100 * 1.004 ** i, "h": 100 * 1.004 ** i * 1.01, "l": 100 * 1.004 ** i * 0.99,
+           "c": 100 * 1.004 ** i * (1.002 if i % 2 else 0.998)} for i in range(200)]
+    f = S.portfolio_factors(up, up[-1]["c"], 0.1, None)
+    assert f["pmom"] > 1 and f["trend_d"] == 2 and f["r1m"] > 0 and f["r6m"] > f["r3m"] > 0 and f["from_hi"] <= 0
+    assert abs(f["fund_wk"] - 0.1 * 168 / 100) < 1e-12 and f["score_port"] < f["pmom"] + 0.5 + 1e-9  # carry costs
+    split = up[:150] + [dict(b, o=b["o"] / 10, h=b["h"] / 10, l=b["l"] / 10, c=b["c"] / 10) for b in up[150:]]
+    g = S.portfolio_factors(split, split[-1]["c"], 0.0, None)
+    assert g["d_days"] == 50 and g["r6m"] != g["r6m"]                               # history cut at the split
+    assert S.portfolio_factors(up[:20], 100.0, 0.0, None)["score_port"] != S.portfolio_factors(up[:20], 100.0, 0.0,
+                                                                                               None)["score_port"]  # NaN
+
+
+def test_mark_nav_columns():
+    saved = K.load_state()
+    try:
+        K.save_state({"start_equity": 100.0, "start_ms": NOW, "units": 100.0, "bench_start_px": 100.0})
+        if K.EQUITY_FILE.exists():
+            K.EQUITY_FILE.unlink()
+        K.EQUITY_FILE.write_text("time,equity,bench_px\nx,1,2\n")  # an older format is kept aside, not mixed in
+        cli.cmd_mark(A())
+        rows = K.EQUITY_FILE.read_text().splitlines()
+        assert rows[0].split(",") == cli.MARK_COLS and len(rows) == 2
+        assert K.EQUITY_FILE.with_name("equity.legacy.csv").exists()
+    finally:
+        K.save_state(saved)
 
 
 if __name__ == "__main__":

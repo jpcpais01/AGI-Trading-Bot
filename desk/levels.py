@@ -5,7 +5,7 @@ The execution trader's tool. For one market it builds, from the perp's own candl
     market accepted and will defend) and low-volume gaps (LVN: price it skips through);
   - swing highs/lows (fractal pivots), clustered: equal lows / highs are liquidity pools where the crowd's stops sit,
     and the first place a sweep goes;
-  - the prior UTC day's high/low and nearby round numbers (more stop magnets);
+  - the prior UTC day's (or, on daily bars, the prior bar's) high/low and nearby round numbers (more stop magnets);
   - for a side + entry: the OBVIOUS stop (just past the nearest pool, where everyone puts it) and a stop BEYOND the
     liquidity: past the pool, past any volume node defending it, past any second pool just behind it, plus a buffer
     of ATR and spread. Then the size that keeps the loss at the chosen risk %.
@@ -132,8 +132,10 @@ def prior_day(cs: list) -> tuple[float, float] | None:
 
 
 def stop_beyond(side: str, entry: float, a: float, lowpools: list, highpools: list, prof: dict,
-                spread_px: float = 0.0) -> dict:
-    """The obvious stop and the stop beyond the liquidity, for a long (below) or a short (above)."""
+                spread_px: float = 0.0, lone_ok: bool = False) -> dict:
+    """The obvious stop and the stop beyond the liquidity, for a long (below) or a short (above).
+    lone_ok: a single swing point counts as structure (daily bars: one daily swing low IS the weekly structure);
+    intraday, a lone pivot is noise and the nearest equal lows/highs are the structure."""
     long = side.lower() in ("long", "buy", "l")
     sgn = 1 if long else -1
     pls = lowpools if long else highpools
@@ -145,7 +147,7 @@ def stop_beyond(side: str, entry: float, a: float, lowpools: list, highpools: li
                 "why": ["no swing pool on this side in the window: 1.5 ATR + buffer fallback"]}
     # structure = the nearest pool the market has tested twice (equal lows/highs); a lone pivot only if none
     multi = [p for p in cand if p["touches"] >= 2]
-    near = max(multi or cand, key=lambda p: sgn * p["edge"])
+    near = max(cand if lone_ok else (multi or cand), key=lambda p: sgn * p["edge"])
     why = [f"nearest pool {near['edge']:.6g} ({near['touches']} touch{'es' if near['touches'] > 1 else ''})"]
     edge = near["edge"]
     # a volume node sitting on/just behind the pool defends it: the real zone ends at the node's far edge
@@ -185,6 +187,32 @@ def stop_beyond(side: str, entry: float, a: float, lowpools: list, highpools: li
     return {"obvious": obvious, "zone_edge": edge, "stop": stop, "why": why}
 
 
+def frames(horizon_h: float) -> dict:
+    """The structure a stop must survive grows with the holding: a 2-hour trade hides behind 15-minute swings, a
+    three-week holding behind the daily swings and the weekly lows. (interval, bars) for the volume profile, the
+    swing points and the ATR that sets every buffer."""
+    if horizon_h <= 24:
+        return {"prof": ("15m", 480), "swing": ("15m", 288), "atr": ("1h", 120), "label": "intraday (15m swings)",
+                "lone_ok": False}
+    if horizon_h <= 5 * 24:
+        return {"prof": ("1h", 480), "swing": ("1h", 240), "atr": ("4h", 90), "label": "multi-day (1h swings)",
+                "lone_ok": False}
+    return {"prof": ("4h", 540), "swing": ("1d", 150), "atr": ("1d", 60), "label": "multi-week (daily swings)",
+            "lone_ok": True}
+
+
+def weights_line(equity: float, entry: float, stop: float) -> str:
+    """Portfolio sizing at this stop: what a weight (notional / equity) loses if the stop fills, and the largest
+    weight the 5% cap allows (funding over the horizon comes on top: `desk open` adds it)."""
+    from .core import MAX_LEVERAGE, MAX_RISK_PCT, per_unit_loss
+    per_w = per_unit_loss(entry, stop) / entry  # equity fraction lost per 1.0x of weight
+    if per_w <= 0:
+        return "weights: n/a"
+    mx = min(MAX_LEVERAGE, MAX_RISK_PCT / 100 / per_w)
+    return ("weights: " + "  ".join(f"{w:g}x loses {w * per_w * 100:.1f}%" for w in (0.25, 0.5, 1.0))
+            + f"   largest weight inside the {MAX_RISK_PCT:g}% cap: {mx:.2f}x")
+
+
 def size_at(equity: float, entry: float, stop: float, risk_pct: float) -> dict:
     """Same per-unit loss model as core.plan_trade (fees both sides + stop slippage; funding is added there)."""
     from .core import per_unit_loss
@@ -196,14 +224,15 @@ def size_at(equity: float, entry: float, stop: float, risk_pct: float) -> dict:
 
 def report(c: str, px: float, spread_bp: float, cs_prof: list, cs_swing: list, cs_atr: list, side: str | None,
            entry: float | None, tp: float | None, equity: float, risk_pcts=(2.0, 3.0, 5.0),
-           vol: dict | None = None, horizon_h: float | None = None) -> str:
+           vol: dict | None = None, horizon_h: float | None = None, atr_label: str = "1h", frame: str = "",
+           lone_ok: bool = False) -> str:
     a = atr(cs_atr)
     prof = profile(cs_prof)
     lows, highs = swings(cs_swing)
     lp, hp = pools(lows, TOL_ATR * a, True), pools(highs, TOL_ATR * a, False)
     span = 4 * a
-    L = [f"{c} px {px:.6g}  ATR(1h) {a:.4g} ({a / px * 100:.2f}%)  spread {spread_bp:.1f}bp  "
-         f"profile {len(cs_prof)} bars, swings {len(cs_swing)} bars"]
+    L = [f"{c} px {px:.6g}  ATR({atr_label}) {a:.4g} ({a / px * 100:.2f}%)  spread {spread_bp:.1f}bp  "
+         f"profile {len(cs_prof)} bars, swings {len(cs_swing)} bars{f'  [{frame}]' if frame else ''}"]
     L.append(f"  POC {prof['poc']:.6g}  value area {prof['val']:.6g}-{prof['vah']:.6g}  "
              f"range {prof['lo']:.6g}-{prof['hi']:.6g}")
     near_h = [h for h in prof["hvn"] if h["lo"] - span <= px <= h["hi"] + span]
@@ -232,7 +261,7 @@ def report(c: str, px: float, spread_bp: float, cs_prof: list, cs_swing: list, c
     sides = [side] if side else ["long", "short"]
     for sd in sides:
         e = entry or px
-        s = stop_beyond(sd, e, a, lp, hp, prof, spread_bp / 1e4 * px)
+        s = stop_beyond(sd, e, a, lp, hp, prof, spread_bp / 1e4 * px, lone_ok=lone_ok)
         dist = abs(e - s["stop"])
         L.append(f"  {sd.upper()} from {e:.6g}: obvious stop {s['obvious']:.6g}" if s["obvious"] is not None
                  else f"  {sd.upper()} from {e:.6g}: no obvious stop")
@@ -243,6 +272,7 @@ def report(c: str, px: float, spread_bp: float, cs_prof: list, cs_swing: list, c
             z = size_at(equity, e, s["stop"], rp)
             sizes.append(f"{rp:g}% -> ${z['notional']:.0f} ({z['lev']:.1f}x)")
         L.append(f"     size on ${equity:.0f}: " + "  ".join(sizes) + "   (cap 5x; min order $10)")
+        L.append("     " + weights_line(equity, e, s["stop"]))
         if tp:
             L.append(f"     R:R to TP {tp:g}: {abs(tp - e) / dist:.2f}")
         if vol and horizon_h:

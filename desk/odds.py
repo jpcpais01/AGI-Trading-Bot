@@ -18,7 +18,7 @@ import re
 import statistics
 
 MIN_HORIZON_H = 5 / 60          # mandate: holding period 5 min ..
-MAX_HORIZON_H = 7 * 24          # .. 7 days
+MAX_HORIZON_H = 8 * 7 * 24      # .. 8 weeks (João, 2026-12-03: a portfolio held for weeks; was 7 days)
 NOISE_REFUSE = 0.70             # refuse a stop that noise alone touches this often within the horizon (overridable)
 NOISE_WARN = 0.50
 
@@ -28,10 +28,10 @@ def phi(x: float) -> float:
 
 
 def parse_hours(s: str) -> float:
-    """'45m' | '6h' | '2d' | '1w' -> hours. Raises ValueError on anything else."""
+    """'45m' | '6h' | '2d' | '3w' -> hours. Raises ValueError on anything else."""
     m = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*([mhdw])\s*", (s or "").lower())
     if not m:
-        raise ValueError(f"horizon {s!r}: use a duration like 45m, 6h, 2d")
+        raise ValueError(f"horizon {s!r}: use a duration like 45m, 6h, 2d, 3w")
     return float(m.group(1)) * {"m": 1 / 60, "h": 1, "d": 24, "w": 168}[m.group(2)]
 
 

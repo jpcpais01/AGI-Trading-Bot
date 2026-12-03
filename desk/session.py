@@ -29,7 +29,7 @@ def _hms(sec: float) -> str:
     return f"{m}m {s:02d}s"
 
 
-LOCK_TTL_MIN = 55  # a crashed or overlong session never blocks the next hourly run (60 min later)
+LOCK_TTL_MIN = 90  # a crashed or overlong session never blocks the desk for long (the review is daily)
 
 
 def _lock_path() -> Path:
@@ -115,8 +115,8 @@ def clock_done() -> str:
     return "session lock released"
 
 
-FLOOR_CLOSE_MIN = {"QUICK": 25, "DEEP": 35}
-HARD_STOP_MIN = 40
+FLOOR_CLOSE_MIN = {"QUICK": 30, "DEEP": 45}  # daily review / weekly rebalance (and the build from flat)
+HARD_STOP_MIN = 60
 
 
 def clock_lap(depth: str = "QUICK") -> str:
@@ -127,7 +127,7 @@ def clock_lap(depth: str = "QUICK") -> str:
         return "clock: not started (`desk clock start`)"
     _touch_lock(20)
     m = (time.time() - d["start"]) / 60
-    close = FLOOR_CLOSE_MIN.get(depth.upper(), 25)
+    close = FLOOR_CLOSE_MIN.get(depth.upper(), FLOOR_CLOSE_MIN["QUICK"])
     if m >= HARD_STOP_MIN:
         verdict = "STOP: past the hard limit. No more turns: the PM decides now with what was said."
     elif m >= close:
@@ -222,6 +222,15 @@ SCENES = [
     "a boxing match: the idea in one corner, the Short-seller in the other, Risk as referee",
     "an archaeological dig unearthing the day's chart like a fossil",
     "a weather station: the council forecasting the storm on the horizon",
+    # the portfolio years: holding, pruning, waiting
+    "a walled garden: the PM as gardener pruning some plants, watering others, uprooting a weed",
+    "a ship's captain choosing which cargo stays aboard for the long voyage and which goes over the side",
+    "an art collector's gallery: each holding a painting on the wall, challengers waiting in crates at the door",
+    "a vineyard at harvest: which barrels age another month, which are poured out",
+    "a Noah's-ark loading ramp: only a few pairs of tickers get aboard before the flood",
+    "a football transfer window: incumbents defending their shirts against challengers",
+    "a bonsai master shaping one small tree over weeks, refusing to cut on impulse",
+    "a caravan crossing a desert of weeks, choosing which camels carry which loads",
 ]
 PALETTES = ["midnight blue and molten gold", "blood orange and teal", "jade, ivory and cinnabar red",
             "neon magenta and electric cyan on black", "sepia and verdigris", "ultramarine and saffron",
