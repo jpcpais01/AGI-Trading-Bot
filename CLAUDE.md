@@ -61,8 +61,8 @@ min. Any session still deciding at 40 min decides with what it has.
    the first core long went out with a 0.5R TP).
    Run `python -m desk clock stop` the moment you have decided and put its "Think time" line in the decision.
    Write the decision to the top of `journal/decisions.md` (format in prompts/council.md), including every
-   rejected idea and why. Then launch the **Sketch artist** (prompts/council.md) in the background; it never
-   speaks and never influences anything.
+   rejected idea and why. Then run `python -m desk sketch --brief` and launch the **Sketch artist** (prompts/council.md)
+   in the background with that art direction; it never speaks and never influences anything.
 7. Act: `python -m desk open NVDA long --stop 148.5 --tp 160 --risk-pct 3 --thesis "..." --invalidation "..." --horizon "2d" --trigger scheduled`
    Planned entry at a better price (a dip/rip level you won't be awake for): rest a limit instead of chasing:
    `python -m desk limit MRVL long --px 159.5 --stop 156.8 --tp 166 --expires 6h --risk-pct 3 --thesis "..." --invalidation "..." --horizon "2d"`
@@ -77,7 +77,7 @@ min. Any session still deciding at 40 min decides with what it has.
    Manage: `desk stop NVDA --stop 151 --why "trail to breakeven"`; exit: `desk close NVDA --reason "..."`
    (close also cancels any resting order on that coin). The kill switch cancels all resting entries.
 8. Sketch: when the artist returns, `python -m desk sketch .desk_sketch.svg` (files it under journal/sketches/,
-   renders a PNG, copies both to the project files). If it failed or is still running after 5 min, skip it: the
+   renders a PNG, copies both to the project files). If it failed or is still running after 10 min, skip it: the
    decision never waits for the drawing.
    `python -m desk mark` (equity vs QQQ proxy), update `journal/NOTES.md` (market view; append the Reviewer's
    lessons under `## Lessons`, keep that list to the ~10 that still matter), then commit + push to
