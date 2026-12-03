@@ -294,6 +294,38 @@ def test_session_clock_and_sketch():
     assert S.art_direction() != one  # filing clears the session's direction
 
 
+def test_session_lock():
+    import tempfile
+    from pathlib import Path
+    from desk import session as S
+    keep = S.CLOCK, S.SHARED
+    try:
+        d = Path(tempfile.mkdtemp())
+        S.SHARED = d / "desk-sketches"  # the lock sits next to it, in the (here: fake) project files
+        S.CLOCK = d / "a.json"  # session A's container
+        assert "lock held until" in S.clock_start() and S._read_lock()["token"] == S._my_token()
+        assert not S.clock_start().startswith("LOCKED")  # A re-running its own start is fine
+        S.CLOCK = d / "b.json"  # session B starts while A runs
+        assert S.clock_start().startswith("LOCKED") and S.clock_stop().startswith("Think time")  # clock still runs
+        assert "no session lock of ours" in S.clock_done()  # B can't release A's lock
+        S.CLOCK = d / "a.json"
+        assert S.clock_done() == "session lock released"
+        S.CLOCK = d / "b.json"
+        assert not S.clock_start().startswith("LOCKED")  # free again: B takes it
+        held = S._read_lock()
+        held["until_ts"] = time.time() - 1  # B crashed and its lock expired
+        S._lock_path().write_text(json.dumps(held))
+        S.CLOCK = d / "c.json"
+        assert not S.clock_start().startswith("LOCKED")
+        S._lock_path().write_text("garbage")  # a broken lock file never blocks
+        S.CLOCK = d / "e.json"
+        assert not S.clock_start().startswith("LOCKED")
+        S.SHARED, S.CLOCK = Path("/nonexistent-desk-test/desk-sketches"), d / "f.json"
+        assert "no session lock" in S.clock_start()  # CI / laptop: no project files, no lock
+    finally:
+        S.CLOCK, S.SHARED = keep
+
+
 def test_low_rr_gate_and_tp_only_move():
     os.environ.pop("DESK_LIVE", None)
     W["positions"], W["open_orders"], W["status"] = [], [], {}
