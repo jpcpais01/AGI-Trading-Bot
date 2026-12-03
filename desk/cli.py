@@ -307,6 +307,37 @@ def cmd_mark(a):
           f"(maxDD {bmdd:.1f}%)  -> alpha {float(last['ret_pct']) - float(last['bench_ret_pct']):+.2f} pts")
 
 
+def cmd_scout(a):
+    from . import scout
+    res = scout.scan()
+    txt = scout.report(res, a.top)
+    by = {r["coin"]: r for r in res["rows"]}
+    acct = K.account()
+    opens = {t["coin"]: t for t in K.trades() if t["status"] == "open"}
+    lines = ["", f"BOOK ({len(acct.positions)}/{K.MAX_POSITIONS})  equity ${_fmt(acct.equity)}"]
+    for p in acct.positions:
+        c, szi, entry = p["coin"], float(p["szi"]), float(p["entryPx"])
+        t, r = opens.get(c, {}), by.get(c)
+        px = r["px"] if r else K.book(c)[2]
+        sign = 1 if szi > 0 else -1
+        risk = abs(entry - t["stop"]) if t.get("stop") else None
+        rmult = sign * (px - entry) / risk if risk else float("nan")
+        held = (time.time() * 1000 - t["opened_ms"]) / 3.6e6 if t.get("opened_ms") else float("nan")
+        to_stop = abs(px - t["stop"]) / px * 100 if t.get("stop") else float("nan")
+        to_tp = abs(t["tp"] - px) / px * 100 if t.get("tp") else float("nan")
+        carry = -sign * float(r["funding_bph"]) * 24 if r else float("nan")
+        lines.append(f"  {c[4:]} {'LONG' if sign > 0 else 'SHORT'} {abs(szi)} @ {entry} now {px:.5g}  {rmult:+.2f}R  "
+                     f"uPnL ${float(p['unrealizedPnl']):+.2f}  held {held:.1f}h/{t.get('horizon', '?')}  "
+                     f"stop {t.get('stop')} ({to_stop:.1f}% away)  tp {t.get('tp')} ({to_tp:.1f}% away)  "
+                     f"carry {carry:+.1f}bp/day  vol/d {r['vol_d'] if r else float('nan'):.1f}%")
+        if t.get("invalidation"):
+            lines.append(f"     invalidation: {t['invalidation']}")
+    txt += "\n".join(lines)
+    print(txt)
+    if a.save:
+        (K.JOURNAL / "scout_latest.txt").write_text(txt + "\n")
+
+
 def cmd_journal(a):
     rows = K.trades()
     closed = [r for r in rows if r["status"] == "closed" and r.get("pnl_usd") is not None]
@@ -327,6 +358,10 @@ def main(argv=None):
     p.add_argument("--top", type=int, default=40)
     p.add_argument("--all", action="store_true", help="include out-of-mandate markets (view only)")
     p.set_defaults(f=cmd_markets)
+    p = sp.add_parser("scout", help="breadth scan of every liquid in-mandate market + book review")
+    p.add_argument("--top", type=int, default=6)
+    p.add_argument("--save", action="store_true", help="also write journal/scout_latest.txt")
+    p.set_defaults(f=cmd_scout)
     p = sp.add_parser("quote")
     p.add_argument("coins", nargs="+")
     p.set_defaults(f=cmd_quote)

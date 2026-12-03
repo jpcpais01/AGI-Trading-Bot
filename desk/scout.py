@@ -1,0 +1,158 @@
+"""Scout: systematic breadth scan of every liquid in-mandate xyz market.
+
+One metaAndAssetCtxs call + one 1h-candle call per liquid market (21 days of hourly bars, 24/7 market).
+For each market: trend, momentum (vol-normalised), realised vol, 24h shock z-score, RSI, 20d range position,
+relative strength vs XYZ100, funding carry, liquidity. Ranks long and short candidates and flags anomalies.
+Pure arithmetic: no opinions, no news. The council does the thinking.
+"""
+from __future__ import annotations
+
+import json
+import math
+import statistics
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+from . import core as K
+
+DAYS = 21
+BARS_PER_DAY = 24  # trade.xyz perps trade 24/7
+
+
+def _ema(xs, n):
+    a, e = 2 / (n + 1), xs[0]
+    for x in xs[1:]:
+        e = a * x + (1 - a) * e
+    return e
+
+
+def _rsi(closes, n=14):
+    gains = [max(0.0, closes[i] - closes[i - 1]) for i in range(1, len(closes))][-n:]
+    losses = [max(0.0, closes[i - 1] - closes[i]) for i in range(1, len(closes))][-n:]
+    g, l = sum(gains) / n, sum(losses) / n
+    return 100.0 if l == 0 else 100 - 100 / (1 + g / l)
+
+
+def _ret(cl, bars):
+    return cl[-1] / cl[-1 - bars] - 1 if len(cl) > bars else float("nan")
+
+
+def analyse(name: str, m: dict, cs: list, bench_cl: list | None) -> dict | None:
+    # Splits / re-denominations show up as a single >40% hourly jump: only use bars after the last one.
+    brk = [i for i in range(1, len(cs)) if abs(math.log(cs[i]["o"] / cs[i - 1]["c"])) > 0.4]
+    if brk:
+        cs = cs[brk[-1]:]
+    if len(cs) < 5 * BARS_PER_DAY:
+        return None
+    cl = [x["c"] for x in cs]
+    px = float(m["markPx"])
+    rets = [math.log(cl[i] / cl[i - 1]) for i in range(1, len(cl)) if cl[i - 1] > 0]
+    sd_h = statistics.pstdev(rets[-10 * BARS_PER_DAY:]) or 1e-9
+    sd_d = sd_h * math.sqrt(BARS_PER_DAY)                  # daily vol (fraction)
+    r1h, r4h, r24h = _ret(cl, 1), _ret(cl, 4), _ret(cl, 24)
+    r5d, r20d = _ret(cl, 5 * BARS_PER_DAY), _ret(cl, min(20 * BARS_PER_DAY, len(cl) - 1))
+    z24 = r24h / sd_d
+    z5d = r5d / (sd_d * math.sqrt(5))
+    z20d = r20d / (sd_d * math.sqrt(20))
+    ema_f, ema_s = _ema(cl[-120:], 20), _ema(cl, 100)    # ~1d and ~4d hourly EMAs
+    trend = (1 if px > ema_f else -1) + (1 if ema_f > ema_s else -1)  # -2..+2
+    hi20, lo20 = max(x["h"] for x in cs), min(x["l"] for x in cs)
+    rng_pos = (px - lo20) / (hi20 - lo20) if hi20 > lo20 else 0.5
+    rs5d = None
+    if bench_cl and len(bench_cl) > 5 * BARS_PER_DAY:
+        rs5d = r5d - _ret(bench_cl, 5 * BARS_PER_DAY)
+    fund = float(m["funding"]) * 1e4                       # bp per hour, paid by longs when > 0
+    imp = m.get("impactPxs") or None
+    spr = (float(imp[1]) - float(imp[0])) / px * 1e4 if imp and imp[0] else float("nan")
+    # Momentum composite: vol-normalised medium + long trend, a little short-term, plus trend structure.
+    mom = 0.5 * z5d + 0.3 * z20d + 0.2 * z24 + 0.25 * trend
+    # Carry: funding a long earns per day, in units of daily vol (so it is comparable across names).
+    carry_long = -fund * 24 / 1e4 / sd_d
+    return {
+        "coin": name, "px": px, "vol24_m": float(m["dayNtlVlm"]) / 1e6, "oi_m": float(m["openInterest"]) * px / 1e6,
+        "spread_bp": spr, "funding_bph": fund, "max_lev": m["maxLeverage"],
+        "r1h": r1h * 100, "r4h": r4h * 100, "r24h": r24h * 100, "r5d": r5d * 100, "r20d": r20d * 100,
+        "vol_d": sd_d * 100, "atr_d_pct": sd_d * 100 * 1.25, "z24": z24, "z5d": z5d, "z20d": z20d,
+        "trend": trend, "rsi": _rsi(cl), "rng20": rng_pos, "rs5d": rs5d * 100 if rs5d is not None else None,
+        "mom": mom, "carry_long": carry_long, "score_long": mom + 0.5 * carry_long,
+        "score_short": -mom - 0.5 * carry_long, "data_break": bool(brk), "days": round(len(cs) / BARS_PER_DAY, 1),
+    }
+
+
+def flags(r: dict) -> list[str]:
+    f = []
+    if abs(r["z24"]) >= 2:
+        f.append(f"SHOCK {r['z24']:+.1f}sd/24h")
+    if abs(r["funding_bph"]) >= 0.5:
+        f.append(f"FUND {r['funding_bph']:+.2f}bp/h ({'longs pay' if r['funding_bph'] > 0 else 'shorts pay'})")
+    if r["rsi"] >= 75 or r["rsi"] <= 25:
+        f.append(f"RSI {r['rsi']:.0f}")
+    if r["rng20"] >= 0.97:
+        f.append("AT 20D HIGH")
+    elif r["rng20"] <= 0.03:
+        f.append("AT 20D LOW")
+    if r["data_break"]:
+        f.append(f"SPLIT? only {r['days']}d of clean history")
+    if r["spread_bp"] == r["spread_bp"] and r["spread_bp"] > 6:
+        f.append(f"WIDE {r['spread_bp']:.0f}bp")
+    return f
+
+
+def scan(min_vol: float = K.MIN_DAY_VOLUME, workers: int = 4) -> dict:
+    t0 = time.time()
+    ms = K.markets()
+    liquid = {n: m for n, m in ms.items()
+              if n.split(":")[1] in K.ALLOWED and float(m["dayNtlVlm"]) >= min_vol}
+    skipped = sorted(n for n, m in ms.items() if n.split(":")[1] in K.ALLOWED and n not in liquid)
+
+    def fetch(n):
+        try:
+            return n, K.candles(n, "1h", DAYS * BARS_PER_DAY)
+        except Exception:
+            return n, []
+
+    with ThreadPoolExecutor(workers) as ex:
+        cs = dict(ex.map(fetch, list(liquid)))
+    bench_cl = [x["c"] for x in cs.get(K.BENCH) or K.candles(K.BENCH, "1h", DAYS * BARS_PER_DAY)]
+    rows = [r for n, m in liquid.items() if (r := analyse(n, m, cs.get(n, []), bench_cl))]
+    for r in rows:
+        r["flags"] = flags(r)
+    return {"time": K.now_iso(), "secs": round(time.time() - t0, 1), "n_scanned": len(rows),
+            "skipped_illiquid": skipped, "rows": rows}
+
+
+def _line(r):
+    rs = f"{r['rs5d']:+6.1f}" if r["rs5d"] is not None else "   n/a"
+    return (f"{r['coin'][4:]:<7}{r['px']:>10.4g}{r['vol24_m']:>7.0f}{r['r24h']:>+7.1f}{r['r5d']:>+7.1f}{r['r20d']:>+7.1f}"
+            f"{rs}{r['vol_d']:>6.1f}{r['z24']:>+6.1f}{r['trend']:>+4d}{r['rsi']:>5.0f}{r['rng20']:>5.2f}"
+            f"{r['funding_bph']:>+7.2f}{r['spread_bp']:>5.1f}{r['mom']:>+6.2f}  {' | '.join(r['flags'])}")
+
+
+HEADER = (f"{'coin':<7}{'px':>10}{'vol$M':>7}{'24h%':>7}{'5d%':>7}{'20d%':>7}{'rs5d':>6}{'vol/d':>6}{'z24':>6}"
+          f"{'trd':>4}{'rsi':>5}{'rng':>5}{'fund':>7}{'spr':>5}{'mom':>6}  flags")
+
+
+def report(res: dict, top: int = 6) -> str:
+    rows = res["rows"]
+    out = [f"SCOUT {res['time']}  scanned {res['n_scanned']} liquid in-mandate markets in {res['secs']}s "
+           f"(skipped {len(res['skipped_illiquid'])} below ${K.MIN_DAY_VOLUME / 1e6:.0f}M/24h)",
+           "legend: r=returns %, rs5d=5d return minus XYZ100, vol/d=daily realised vol %, z24=24h move in daily sds,",
+           "        trd=-2..+2 trend structure, rng=position in 21d range, fund=bp/h (+ = longs pay), mom=vol-adj momentum", ""]
+    bench = next((r for r in rows if r["coin"] == K.BENCH), None)
+    if bench:
+        out += ["BENCHMARK", HEADER, _line(bench), ""]
+    out += [f"TOP {top} LONG candidates (momentum + carry)", HEADER]
+    out += [_line(r) for r in sorted(rows, key=lambda r: -r["score_long"])[:top]]
+    out += ["", f"TOP {top} SHORT candidates", HEADER]
+    out += [_line(r) for r in sorted(rows, key=lambda r: -r["score_short"])[:top]]
+    movers = [r for r in rows if abs(r["z24"]) >= 1.5]
+    out += ["", "SHOCKS (|z24| >= 1.5: event / gap candidates, fade or follow)", HEADER]
+    out += [_line(r) for r in sorted(movers, key=lambda r: -abs(r["z24"]))] or ["  none"]
+    carry = [r for r in rows if abs(r["funding_bph"]) >= 0.3]
+    out += ["", "FUNDING (|fund| >= 0.3 bp/h)", HEADER]
+    out += [_line(r) for r in sorted(carry, key=lambda r: -abs(r["funding_bph"]))] or ["  none"]
+    out += ["", "FULL UNIVERSE (by 24h volume)", HEADER]
+    out += [_line(r) for r in sorted(rows, key=lambda r: -r["vol24_m"])]
+    return "\n".join(out)
+
+

@@ -1,0 +1,57 @@
+# Council briefs (used by the PM in step 5 of the session protocol)
+
+Launch all three in ONE message with the Agent tool (`subagent_type: general-purpose`) so they run in parallel.
+Each brief = the role text below + the shared context block. The PM fills the context block; agents may also run
+read-only desk commands themselves (`python -m desk quote|candles|markets|scout`) and use web search.
+Agents must NEVER run `desk open|close|stop|kill|unlock|init`, never print env vars, and never touch git.
+
+Budget: QUICK session = max 3 web searches and ~250 words each. DEEP session = max 8 web searches and ~500 words.
+
+## Shared context block (PM fills this in)
+```
+Session: <QUICK|DEEP>, <UTC time>, US cash <open|closed>, next catalysts: <macro calendar>
+Equity $<x>, positions <n>/3, risk caps: <=5x lev, <=5% equity at stop per trade, <=3 positions, isolated.
+BOOK (from `desk scout` BOOK section, with thesis/invalidation from the journal):
+<...>
+SHORTLIST (PM picks 3-5 ideas from the scout ranks/shocks/funding, each with a one-line draft thesis,
+entry zone, stop, target):
+<...>
+NOTES.md market view:
+<...>
+```
+
+## Bull (the best honest case)
+You are the Bull on a discretionary equity-perp desk. For EACH shortlist idea and EACH open position, build the
+strongest honest case for acting on it now: the catalyst, why the move is not finished, the cleanest
+entry/stop/target (stop at the level that proves the thesis wrong, target at a level the market can reach within
+the horizon), and the expected R:R after ~2 bp round-trip fees and funding. Rank the ideas by conviction (A+/A/B/C).
+If an idea has no real case, say so: a Bull who loves everything is useless. Output a short table + 1-2 lines each.
+
+## Contrarian (try to kill every idea)
+You are the Contrarian. Your job is to kill ideas. For EACH shortlist idea and EACH open position: what is already
+priced in, who is on the other side and why they might be right, crowding (funding, extended RSI, 20d highs),
+mean-reversion risk after a shock, the specific scheduled event that could gap it through the stop, and whether the
+perp is dislocated from the underlying (cash closed = thin book). Check facts with web search rather than assuming.
+Verdict per idea: KILL / WEAKEN / SURVIVES, with the single strongest reason. If you'd take the OPPOSITE side,
+say so with levels.
+
+## Risk (sizing, correlation, event risk, the book as a whole)
+You are the Risk manager. Look at the book as a whole, not idea by idea: correlation between open positions and
+candidates (e.g. SKHX, MU, SOXL, EWY, SMSN are one memory/Korea-chips bet), net beta to XYZ100, total notional vs
+5x cap, total equity at risk at stops, scheduled events inside each horizon (earnings, CPI, payrolls, FOMC, KRX/US
+open gaps), funding carry per day, and liquidity (spread, volume, cash-closed hours). For each open position:
+HOLD / TRIM / EXIT / MOVE STOP (give the level and why). For each new idea: allowed? risk-pct (1-5) and why,
+or "no: duplicates existing exposure". End with the max total risk you'd run right now.
+
+## PM (the main session) decides
+Read the three memos, then decide alone. Votes don't decide; arguments do. Write the decision to
+`journal/decisions.md` (newest at top) in this shape:
+
+```
+## <UTC time> <QUICK|DEEP> session — <one-line decision>
+Scout: <n scanned>, top long <..>, top short <..>, shocks <..>
+Book: <per position: HOLD/TRIM/EXIT/STOP->x, why>
+Taken: <trade, size, stop, tp, R:R, why the Contrarian's best objection doesn't kill it>
+Rejected: <idea — reason> (one line each, every shortlist idea that wasn't taken)
+Council: Bull <gist>; Contrarian <gist>; Risk <gist>
+```
