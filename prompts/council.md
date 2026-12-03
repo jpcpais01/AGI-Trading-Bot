@@ -39,7 +39,7 @@ rate-limited per IP and the whole firm shares it: fetch what you need, not every
 ## Material block (PM fills this in for every member)
 ```
 Session: <QUICK|DEEP> <UTC time> (<ET time>), US cash <open|closed|opens in Xh>. Next catalysts: <calendar>
-Equity $<x> (<±% from start>), benchmark XYZ100 <±%>. Caps: <=3 positions, <=5x, <=5% equity at the stop, isolated.
+Equity $<x> (<±% from start>), benchmark XYZ100 <±%>. Caps: <=5 positions, <=5x, <=5% equity at the stop, isolated.
 BOOK: <`desk book` output: slots, risk at stops vs budget, bets by cluster, net beta, co-movement> + per position
       <from scout BOOK: entry, now, R, stop, TP, thesis, invalidation, horizon, carry> or FLAT
 RESTING ORDERS: <from desk orders>
@@ -171,7 +171,7 @@ by reflex: a flat book in a rising market is also a risk (the benchmark leaves w
 HOLD / TRIM / EXIT / MOVE STOP. For each idea: allowed or not, risk % (1–5), and why. Reject any order whose
 reward to the TP is smaller than its risk to the stop unless someone has argued why. You run the **risk budget**
 (`desk book`), and an idle budget is as much your failure as a blown one:
-- A normal book runs 5–9% of equity at its stops across 2–3 DIFFERENT bets. One bet (a cluster, or anything with
+- A normal book runs 5–8% of equity at its stops across 2–4 DIFFERENT bets. One bet (a cluster, or anything with
   |corr| >= 0.7) carries at most 5%, however many tickers express it (the desk refuses more without `--same-bet`).
 - Before a tier-1 scheduled print inside the horizons (payrolls, CPI, FOMC, a held name's earnings), bring the book
   to <= 5% and/or bring net beta to the Strategist's number with a hedge; do not simply go to zero.
@@ -219,7 +219,7 @@ beliefs, which you may overrule with a written reason:
   argument (the desk refuses it without `--low-rr "<why>"`). Above 1R, judge expected value: 1.5R with a high hit
   rate can beat 3R with a low one. Fees ~2 bp round trip, plus funding.
 - **Correlated ideas are one bet.** Size them together.
-- **Use the slots for different bets.** Three slots holding one index long and a limit with a 25% fill chance is an
+- **Use the slots for different bets.** Five slots holding one index long and a limit with a 25% fill chance is an
   idle desk. Fill the budget with bets that do not move together (a cluster the book lacks, a short, a
   low-correlation name, a name against a trimmed core). A resting limit that probably won't fill does not get to
   hold a slot a qualified bet is waiting for.

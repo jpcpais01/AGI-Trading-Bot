@@ -253,6 +253,11 @@ def cmd_status(a):
     if st.get("killed"):
         print(f"!! DESK LOCKED by kill switch at {st['killed']}")
     print(book_risk(acct))
+    if start:
+        dd, step = K.ladder_step(acct, st)
+        print(f"drawdown from peak ${K.peak_equity(acct, st):.2f}: {dd * 100:.1f}%  ladder: "
+              + {None: "normal", "half": "RISK HALVED (<= -15%)", "core": "CORE ONLY (<= -25%)"}[step]
+              + f"   book cap {K.MAX_BOOK_RISK_PCT:g}% at stops")
     print(f"positions ({len(acct.positions)}/{K.MAX_POSITIONS}):")
     for p in acct.positions:
         print(f"  {p['coin']:<12} sz {p['szi']:>10}  entry {p['entryPx']:>10}  value ${_fmt(float(p['positionValue']))}"
