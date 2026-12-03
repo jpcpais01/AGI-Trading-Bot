@@ -29,10 +29,73 @@ def _hms(sec: float) -> str:
     return f"{m}m {s:02d}s"
 
 
+LOCK_TTL_MIN = 55  # a crashed or overlong session never blocks the next hourly run (60 min later)
+
+
+def _lock_path() -> Path:
+    """The desk's session lock lives in the project files, which every session of the project sees at once."""
+    return SHARED.parent / "desk-state" / "session.lock.json"
+
+
+def _my_token() -> str | None:
+    try:
+        return json.loads(CLOCK.read_text()).get("token")
+    except (OSError, ValueError):
+        return None
+
+
+def _read_lock() -> dict | None:
+    try:
+        return json.loads(_lock_path().read_text())
+    except (OSError, ValueError):
+        return None
+
+
 def clock_start() -> str:
+    """Start the think-time clock and take the desk's session lock, so two councils never run at once.
+
+    If another session holds a live lock, the clock still starts but the lock is not taken, and the reply starts
+    with LOCKED: a scheduled session stops there, a watcher-fired one handles only its event (CLAUDE.md step 0).
+    No project-files folder (CI, a laptop) means no lock: never block trading on the lock's own plumbing."""
     now = time.time()
-    CLOCK.write_text(json.dumps({"start": now}))
-    return f"session clock started {time.strftime('%H:%M:%S', time.gmtime(now))} UTC"
+    hhmm = time.strftime("%H:%M", time.gmtime(now))
+    mine = _my_token()
+    held = _read_lock()
+    if held and held.get("until_ts", 0) > now and held.get("token") != mine:
+        CLOCK.write_text(json.dumps({"start": now}))
+        return (f"LOCKED: another desk session is mid-run ({held.get('by', '?')}, since {held.get('since', '?')}; "
+                f"lock until {held.get('until', '?')}). A scheduled session stops here: reply only "
+                f"'**Skipped: the {held.get('since', '?')[11:16]} UTC session is still running**' and commit nothing. "
+                f"A watcher-fired session handles only its event (the book), no new ideas. "
+                f"(clock started {hhmm} UTC)")
+    token = mine or f"{now:.0f}-{random.randrange(16**6):06x}"
+    CLOCK.write_text(json.dumps({"start": now, "token": token}))
+    msg = f"session clock started {time.strftime('%H:%M:%S', time.gmtime(now))} UTC"
+    if not SHARED.parent.is_dir():
+        return msg + " (no project files folder: no session lock)"
+    until = now + LOCK_TTL_MIN * 60
+    lock = {"token": token, "by": f"session started {hhmm} UTC",
+            "since": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
+            "until": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(until)), "until_ts": until}
+    try:
+        _lock_path().parent.mkdir(parents=True, exist_ok=True)
+        _lock_path().write_text(json.dumps(lock) + "\n")
+    except OSError as e:
+        return msg + f" (session lock not taken: {e})"
+    return msg + f"; session lock held until {time.strftime('%H:%M', time.gmtime(until))} UTC (release: `desk clock done`)"
+
+
+def clock_done() -> str:
+    """Release the session lock: the very last command of a session, after the journal push."""
+    held, mine = _read_lock(), _my_token()
+    if not (held and mine and held.get("token") == mine and held.get("until_ts", 0) > 0):
+        return "no session lock of ours to release"
+    held.update(until_ts=0, released=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+    try:
+        _lock_path().write_text(json.dumps(held) + "\n")
+    except OSError as e:
+        return f"session lock not released ({e}); it expires at {held.get('until')}"
+    return "session lock released"
 
 
 FLOOR_CLOSE_MIN = {"QUICK": 25, "DEEP": 35}

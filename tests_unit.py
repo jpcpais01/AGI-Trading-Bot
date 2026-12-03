@@ -294,6 +294,38 @@ def test_session_clock_and_sketch():
     assert S.art_direction() != one  # filing clears the session's direction
 
 
+def test_session_lock():
+    import tempfile
+    from pathlib import Path
+    from desk import session as S
+    keep = S.CLOCK, S.SHARED
+    try:
+        d = Path(tempfile.mkdtemp())
+        S.SHARED = d / "desk-sketches"  # the lock sits next to it, in the (here: fake) project files
+        S.CLOCK = d / "a.json"  # session A's container
+        assert "lock held until" in S.clock_start() and S._read_lock()["token"] == S._my_token()
+        assert not S.clock_start().startswith("LOCKED")  # A re-running its own start is fine
+        S.CLOCK = d / "b.json"  # session B starts while A runs
+        assert S.clock_start().startswith("LOCKED") and S.clock_stop().startswith("Think time")  # clock still runs
+        assert "no session lock of ours" in S.clock_done()  # B can't release A's lock
+        S.CLOCK = d / "a.json"
+        assert S.clock_done() == "session lock released"
+        S.CLOCK = d / "b.json"
+        assert not S.clock_start().startswith("LOCKED")  # free again: B takes it
+        held = S._read_lock()
+        held["until_ts"] = time.time() - 1  # B crashed and its lock expired
+        S._lock_path().write_text(json.dumps(held))
+        S.CLOCK = d / "c.json"
+        assert not S.clock_start().startswith("LOCKED")
+        S._lock_path().write_text("garbage")  # a broken lock file never blocks
+        S.CLOCK = d / "e.json"
+        assert not S.clock_start().startswith("LOCKED")
+        S.SHARED, S.CLOCK = Path("/nonexistent-desk-test/desk-sketches"), d / "f.json"
+        assert "no session lock" in S.clock_start()  # CI / laptop: no project files, no lock
+    finally:
+        S.CLOCK, S.SHARED = keep
+
+
 def test_low_rr_gate_and_tp_only_move():
     os.environ.pop("DESK_LIVE", None)
     W["positions"], W["open_orders"], W["status"] = [], [], {}
@@ -330,6 +362,20 @@ def test_levels_stop_beyond_liquidity():
     assert abs(sh["stop"] - 108.3) < 1e-9, sh
     none = LV.stop_beyond("short", 110.0, 1.0, lp, hp, prof)
     assert none["obvious"] is None and none["stop"] > 111.5
+    # Dec 3 XYZ100: the chain stops 1 ATR past the defended zone (27,035) and the buffered stop (26,978) sat
+    # 23 pts in front of the 26,955x5 equal lows; the stop must move past that pool
+    xl = [{"edge": e, "touches": n} for e, n in
+          [(27514, 1), (27378, 5), (27319, 1), (27192, 6), (27090, 4), (27035, 3), (26955, 5)]]
+    xprof = {"hvn": [{"lo": 27173.3, "hi": 27496.7, "peak": 27445.2, "share": 0.51},
+                     {"lo": 26967.5, "hi": 27026.3, "peak": 27000.0, "share": 0.07}]}
+    xs = LV.stop_beyond("long", 27598.5, 182.6, xl, [], xprof, 1.0)
+    assert xs["zone_edge"] == 26955 and abs(xs["stop"] - (26955 - 0.3 * 182.6 - 2.0)) < 1e-6, xs
+    assert any("behind the stop" in w for w in xs["why"]), xs["why"]
+    assert not [p for p in xl if 0 <= xs["stop"] - p["edge"] <= LV.SWEEP_ATR * 182.6]  # no pool right behind it
+    # 20:45 the same day the 27,492-27,514 shelf became a 2-touch pool: the stop walks the whole staircase of pools
+    # below it (27,378 / 27,319 / 27,192 / 27,090-27,035 / 26,955) instead of stopping in front of one of them
+    xs2 = LV.stop_beyond("long", 27598.5, 182.6, xl + [{"edge": 27492, "touches": 2}], [], xprof, 1.0)
+    assert xs2["zone_edge"] == 26955 and abs(xs2["stop"] - xs["stop"]) < 1e-6, xs2
     z = LV.size_at(100.0, 104.0, s["stop"], 3.0)
     assert abs(z["size"] * K.per_unit_loss(104.0, s["stop"]) - 3.0) < 1e-9
     # ATR never shrinks below the window's average (the quiet overnight book must not tighten buffers)
