@@ -35,6 +35,29 @@ def clock_start() -> str:
     return f"session clock started {time.strftime('%H:%M:%S', time.gmtime(now))} UTC"
 
 
+FLOOR_CLOSE_MIN = {"QUICK": 25, "DEEP": 35}
+HARD_STOP_MIN = 40
+
+
+def clock_lap(depth: str = "QUICK") -> str:
+    """Elapsed so far + what the chair should do about it. Called before every council turn."""
+    try:
+        d = json.loads(CLOCK.read_text())
+    except (OSError, ValueError):
+        return "clock: not started (`desk clock start`)"
+    m = (time.time() - d["start"]) / 60
+    close = FLOOR_CLOSE_MIN.get(depth.upper(), 25)
+    if m >= HARD_STOP_MIN:
+        verdict = "STOP: past the hard limit. No more turns: the PM decides now with what was said."
+    elif m >= close:
+        verdict = "CLOSE: run the closing turn (final STANCE lines), then decide."
+    elif m >= close - 5:
+        verdict = f"WRAP UP: about {close - m:.0f} min of floor left; drive the open items to AGREED or KILLED."
+    else:
+        verdict = f"GO: {close - m:.0f} min of floor left."
+    return f"clock: {_hms(m * 60)} elapsed ({depth.upper()}). {verdict}"
+
+
 def clock_stop() -> str:
     """Elapsed start -> decision. Idempotent: the first stop is kept, later calls repeat it."""
     try:
