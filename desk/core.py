@@ -30,7 +30,7 @@ BENCH = "xyz:XYZ100"   # Nasdaq-100 perp, used as the QQQ buy-and-hold proxy
 MAX_LEVERAGE = 5               # per position and for total notional / equity
 MAX_RISK_PCT = 5.0             # max equity lost if the stop is hit (incl. fees + slippage buffer)
 MAX_POSITIONS = 8              # the whole account: the portfolio team's 5 + the tactical team's 3 (TEAMS below)
-MAX_BOOK_RISK_PCT = 20.0       # every stop and resting entry, both teams: the portfolio's 8% + the tactical's 12%
+MAX_BOOK_RISK_PCT = 14.0       # every stop and resting entry, both teams: the portfolio's 8% + the tactical's 6%
 LADDER = ((0.25, "core"), (0.15, "half"))  # drawdown from the NAV peak: core index only / every new risk % halved
 CORE_COINS = {"XYZ100", "SP500"}  # what "core only" allows (role core)
 KILL_DRAWDOWN = 0.40           # NAV <= 60% of start (cash flows excluded) -> flatten everything, no new trades
@@ -38,20 +38,22 @@ MIN_NOTIONAL = 10.0            # Hyperliquid minimum order value
 
 # ---- TWO TEAMS (João, 2026-12-03 23:14 UTC) ----
 # One account, two books. The PORTFOLIO team owns half the equity and keeps it invested at 1.3-2x for 1 week to 2
-# months; its council meets once a day. The TACTICAL team trades minutes to a few days, with up to 12% of NAV at risk
-# at its stops at once (João: "~$10 on $90"); its council meets every hour of the US session. Hyperliquid nets one
-# position per coin, so a coin belongs to one team at a time.
+# months; its council meets once a day. The TACTICAL team trades minutes to a few days with at most 6% of NAV at risk
+# at its stops at once (João first asked for 12%, then 23:52 UTC: "keep at 6% always for now"); its council meets
+# every hour of the US session. Hyperliquid nets one position per coin, so a coin belongs to one team at a time.
 #   capital       share of equity the team trades on (its margin pool)
 #   band          portfolio: net exposure as a multiple of its capital ("at least 90% invested, 1.3-2x leverage")
 #   max_x         gross notional cap as a multiple of its capital (portfolio 2x; tactical 5x = the leverage cap)
 #   risk_pct      $ lost if every stop of the team fills, as % of NAV (the team's book cap)
-#   ramp          tactical: (start %, n): the start budget until the team's last n closed trades are net positive
+#   ramp          tactical, optional: (start %, n) runs the start budget until the team's last n closed trades are
+#                 net positive, then risk_pct (off: João keeps the team at 6%; e.g. risk_pct 12.0, ramp (6.0, 20))
+#   note          why the budget is what it is (printed by `desk book`)
 #   horizon_h     the holding period an entry may declare; `desk status` closes a holding at the upper bound
 TEAMS = {
     "portfolio": {"roles": ("core", "theme"), "capital": 0.5, "band": (1.3, 2.0), "max_x": 2.0, "max_positions": 5,
                   "risk_pct": 8.0, "horizon_h": (7 * 24, 8 * 7 * 24)},
-    "tactical": {"roles": ("tactical",), "capital": 0.5, "max_x": 5.0, "max_positions": 3, "risk_pct": 12.0,
-                 "ramp": (6.0, 20), "horizon_h": (5 / 60, 3 * 24)},
+    "tactical": {"roles": ("tactical",), "capital": 0.5, "max_x": 5.0, "max_positions": 3, "risk_pct": 6.0,
+                 "ramp": None, "note": "João's cap for now", "horizon_h": (5 / 60, 3 * 24)},
 }
 ROLES = ("core", "theme", "tactical")  # core = the index dial, theme = a multi-week conviction, tactical = minutes-days
 TEAM_OF = {r: t for t, d in TEAMS.items() for r in d["roles"]}
@@ -475,7 +477,7 @@ def tactical_budget_pct(rows: list | None = None) -> tuple[float, str]:
     budget until its last n closed trades are net positive, and drops back after a losing run of n."""
     d = TEAMS["tactical"]
     if not d.get("ramp"):
-        return d["risk_pct"], "the full budget"
+        return d["risk_pct"], d.get("note") or "the full budget"
     start, n = d["ramp"]
     rows = trades() if rows is None else rows
     closed = [r for r in rows if r["status"] == "closed" and team_of(r.get("role")) == "tactical"

@@ -15,12 +15,12 @@ account runs two teams, each with its own book, budget, council and scoreboard (
 | Exposure | net long 1.3–2.0x of its half (0.65–1.0x of NAV): always ≥90% invested | up to 5x of its half in notional (2.5x of NAV), long or short |
 | Holds | 1 to 8 weeks | 5 minutes to 3 days |
 | Positions | the core + 2–4 themes, at most 5 | at most 3 |
-| Risk at its stops | ≤8% of NAV | ≤12% of NAV (João); it starts at 6% and earns 12% (below) |
+| Risk at its stops | ≤8% of NAV | ≤6% of NAV (João, 23:52 UTC: "keep at 6% always for now") |
 | Council | once a weekday (PORTFOLIO QUICK / DEEP, BUILD) | every other hourly session in US hours (TACTICAL) |
 | Judged on | NAV vs QQQ and the drawdown | its own record: hit rate, average R, net $ after fees |
 
-The tactical budget ramp (`core.tactical_budget_pct`): 6% of NAV until the team's last 20 closed trades are net
-positive, then 12%; a losing run of 20 drops it back to 6%. The budget is a ceiling, not a quota.
+João first asked for 12% for the tactical team, then set 6% for now. A ramp that would let the team earn 12% from its
+record exists in code (`core.tactical_budget_pct`) and is off. The budget is a ceiling, not a quota.
 
 Sessions **review and rebalance the portfolio; they do not re-trade it**: a holding stays until its thesis breaks,
 its review fails or a clearly better challenger takes its place. Churn costs fees, slippage and the trend we were
@@ -43,8 +43,8 @@ below are the exception: change them only if João asks.
   re-place the stop for the whole position, new stop first, old one cancelled after.
 - Risk caps: ≤5x leverage (per position and total notional/equity); ≤5% of equity lost at a position's stop (fees,
   stop slippage and funding over the horizon included; enforced on entries, adds and moved stops); ≤8 positions
-  (portfolio 5, tactical 3); ≤20% of equity at risk across all stops and resting entries (the portfolio's 8% plus
-  the tactical team's 12%); each team inside its own notional cap, slots and risk budget (the table above);
+  (portfolio 5, tactical 3); ≤14% of equity at risk across all stops and resting entries (the portfolio's 8% plus
+  the tactical team's 6%); each team inside its own notional cap, slots and risk budget (the table above);
   isolated margin; one position per coin (Hyperliquid nets them), owned by one team; a drawdown ladder on NAV (at
   −15% from the NAV peak the desk halves every new risk % and weight, and the PM trims every holding to half; at
   −25% only the core index may be held or opened, so the tactical team stops); kill switch at NAV −40% (flattens
@@ -97,7 +97,7 @@ below are the exception: change them only if João asks.
   to fade), the print itself (earnings, CPI, payrolls, FOMC) and the drift after it, momentum bursts and breakouts
   on the hourly tape, funding extremes (the crowded side pays), pairs and relative value, and the hedges the
   portfolio council asks for.
-- **Size by risk**: `--risk-pct` (% of NAV lost at the stop, costs included), 1–4% a trade; the team's stops
+- **Size by risk**: `--risk-pct` (% of NAV lost at the stop, costs included), 1–3% a trade; the team's stops
   together stay inside its budget (`desk book`, the TACTICAL line). The TP pays at least the risk (≥1R; `--low-rr`
   to argue less).
 - **Stops beyond the intraday liquidity**: `desk levels COIN --side <s> --horizon 6h` (or `1d`, `2d`: the trade's
@@ -112,7 +112,8 @@ below are the exception: change them only if João asks.
   per coin). An index trade that leans the same way as the core adds to the account's beta: the Risk manager counts
   it.
 - **Scoreboard.** The team is judged on its own closed trades (`desk book`, `desk mark`). If it can't beat its
-  fees over 20 trades, the Reviewer says so plainly, and the budget falls back to 6% by itself.
+  fees over 20 trades, the Reviewer says so plainly; if it clearly beats them, that record is the case for asking
+  João for a bigger budget.
 
 ## Sessions
 | Session | When | Depth | Job |

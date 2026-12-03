@@ -717,18 +717,26 @@ def test_book_cap_and_ladder():
     acct = K.Account(100.0, [], [], False)
     full = K.plan_trade("NVDA", "long", 96.0, 110.0, 5.0, 5, None, acct, st, horizon_h=24, role="tactical")
     assert full.risk_pct > 4.9 and full.team == "tactical"
-    # the tactical team's budget: 2 resting tactical entries at 2% each (4%) + a new 3% trade = 7% > its 6% start
+    # the tactical team's budget: 2 resting tactical entries at 2% each (4%) + a new 3% trade = 7% > its 6% (João)
     pend = [{"coin": f"xyz:X{i}", "notional": 10, "risk_usd": 2.0, "role": "tactical", "side": "long"} for i in range(2)]
     try:
         K.plan_trade("NVDA", "long", 96.0, 110.0, 3.0, 5, None, acct, st, pending=pend, horizon_h=24, role="tactical")
         raise AssertionError("tactical budget not enforced")
     except K.RiskError as e:
         assert "Tactical team budget" in str(e) and "6%" in str(e), e
-    # the same 7% fits once the ramp unlocks the full 12% (the last 20 closed tactical trades net positive)
+    # João keeps it at 6% however the team does (2026-12-03 23:52 UTC: "keep at 6% always for now")
     won = [{"id": i, "status": "closed", "role": "tactical", "pnl_usd": 0.1, "risk_usd": 1.0, "coin": "xyz:MU"}
            for i in range(20)]
-    assert K.tactical_budget_pct(won)[0] == 12.0 and K.tactical_budget_pct(won[:19])[0] == 6.0
-    assert K.tactical_budget_pct(won[:10] + [dict(won[0], pnl_usd=-5.0)] * 10)[0] == 6.0  # a losing run takes it back
+    assert K.tactical_budget_pct(won) == (6.0, "João's cap for now")
+    # the ramp, off for now, still works: with (6%, 20) and 12%, 12% unlocks after 20 net-positive trades
+    saved = dict(K.TEAMS["tactical"])
+    K.TEAMS["tactical"].update(risk_pct=12.0, ramp=(6.0, 20))
+    try:
+        assert K.tactical_budget_pct(won)[0] == 12.0 and K.tactical_budget_pct(won[:19])[0] == 6.0
+        assert K.tactical_budget_pct(won[:10] + [dict(won[0], pnl_usd=-5.0)] * 10)[0] == 6.0  # a losing run: back
+    finally:
+        K.TEAMS["tactical"].clear()
+        K.TEAMS["tactical"].update(saved)
     # the tactical team's third slot is its last
     three = pend + [{"coin": "xyz:X9", "notional": 10, "risk_usd": 0.1, "role": "tactical", "side": "long"}]
     try:
@@ -736,8 +744,8 @@ def test_book_cap_and_ladder():
         raise AssertionError("tactical slots not enforced")
     except K.RiskError as e:
         assert "3/3 slots" in str(e), e
-    # the account cap catches what no team owns: 4 untagged entries at 4.5% (18%) + 3% new = 21% > 20%
-    loose = [{"coin": f"xyz:X{i}", "notional": 10, "risk_usd": 4.5} for i in range(4)]
+    # the account cap catches what no team owns: 3 untagged entries at 4.5% (13.5%) + 3% new = 16.5% > 14%
+    loose = [{"coin": f"xyz:X{i}", "notional": 10, "risk_usd": 4.5} for i in range(3)]
     try:
         K.plan_trade("NVDA", "long", 96.0, 110.0, 3.0, 5, None, acct, st, pending=loose, horizon_h=24, role="tactical")
         raise AssertionError("account book cap not enforced")
