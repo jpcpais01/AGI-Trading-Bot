@@ -261,7 +261,7 @@ def portfolio_report(rows: list, top: int = 8) -> list[str]:
         out += ["BENCHMARK (the core)", PHEADER, _pline(bench), ""]
     out += [f"TOP {top} PORTFOLIO LONGS (multi-week momentum + trend + carry)", PHEADER]
     out += [_pline(r) for r in sorted(ok, key=lambda r: -r["score_port"])[:top]]
-    out += ["", f"TOP {top} PORTFOLIO SHORTS / HEDGES (weakest multi-week: sleeve shorts, pair legs)", PHEADER]
+    out += ["", f"TOP {top} PORTFOLIO SHORTS / HEDGES (weakest multi-week: shorts, hedges, pair legs)", PHEADER]
     out += [_pline(r) for r in sorted(ok, key=lambda r: r["score_port"])[:top]]
     out += ["", "BEST LONG PER CLUSTER (multi-week; one cluster = one bet)"]
     by_cl: dict = {}
@@ -283,7 +283,7 @@ def report(res: dict, top: int = 6) -> str:
     out = [f"SCOUT {res['time']}  scanned {res['n_scanned']} in-mandate markets in {res['secs']}s (skipped "
            f"{len(res['skipped_illiquid'])} below ${K.MIN_DAY_VOLUME / 1e6:g}M/24h today)", ""]
     out += portfolio_report(rows, max(top, 8))
-    out += ["", "TACTICAL VIEW (hours to days: the sleeve, entries and exits)",
+    out += ["", "TACTICAL VIEW (minutes to days: the tactical team, and entries and exits for the portfolio)",
             "legend: r=returns %, rs5d=5d return minus XYZ100, vol/d=daily realised vol %, z24=24h move in daily sds,",
             "        trd=-2..+2 trend structure, rng=position in 21d range, fund=bp/h (+ = longs pay), mom=vol-adj momentum,",
             "        beta/corr = to XYZ100 (hourly, 10d), res5d = 5d return beyond beta x XYZ100 (the non-index part)", ""]

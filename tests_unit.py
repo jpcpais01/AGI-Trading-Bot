@@ -106,7 +106,7 @@ class A:  # argparse stand-in
     def __init__(self, **kw):
         base = dict(coin="NVDA", side="long", px=98.0, stop=96.0, tp=104.0, expires="6h", risk_pct=3.0, lev=5,
                     notional=None, thesis="t", invalidation="", horizon="1d", trigger="manual", journal_dry=False,
-                    oid=None, all=False, reason="test", low_rr="", noise_ok="")
+                    oid=None, all=False, reason="test", low_rr="", noise_ok="", role="tactical")
         base.update(kw)
         self.__dict__.update(base)
 
@@ -273,8 +273,21 @@ def test_watcher_book_events():
     from datetime import datetime
     from zoneinfo import ZoneInfo
     ny = lambda *a: datetime(*a, tzinfo=ZoneInfo("America/New_York")).timestamp()  # noqa: E731
-    assert watch.in_session_window(ny(2026, 12, 7, 12, 50)) and watch.in_session_window(ny(2026, 12, 7, 14, 0))
-    assert not watch.in_session_window(ny(2026, 12, 7, 10, 50)) and not watch.in_session_window(ny(2026, 12, 6, 12, 50))
+    assert watch.in_session_window(ny(2026, 12, 7, 9, 45)) and watch.in_session_window(ny(2026, 12, 7, 16, 30))
+    assert not watch.in_session_window(ny(2026, 12, 7, 9, 30)) and not watch.in_session_window(ny(2026, 12, 7, 16, 45))
+    assert not watch.in_session_window(ny(2026, 12, 6, 12, 50))                       # Sunday: no councils
+    # tactical trades are left to their stops and the hourly council: no -0.6R wake-up for them
+    keep = watch.DESK_TRADES
+    try:
+        watch.DESK_TRADES = d / "trades.jsonl"
+        watch.DESK_TRADES.write_text(json.dumps({"coin": "xyz:MU", "status": "open", "role": "tactical"}) + "\n"
+                                     + json.dumps({"coin": "xyz:NVDA", "status": "open", "role": "theme"}) + "\n")
+        assert watch.tactical_coins() == {"xyz:MU"}
+        assert watch.r_events(p, st, {"xyz:MU": "97.5"}, watch.tactical_coins()) == []
+        watch.DESK_TRADES = d / "missing.jsonl"
+        assert watch.tactical_coins() == set()                                         # no file: every holding alerts
+    finally:
+        watch.DESK_TRADES = keep
 
 
 def test_sdk_wire():
@@ -503,16 +516,16 @@ def test_noise_gate_leverage_funding():
     assert rejected(cli.cmd_open, A(stop=98.0, tp=104.0, horizon="soon", noise_ok="x"))   # unparseable
     W["candles"] = []
     acct = K.Account(100.0, [], [], False)
-    wide = K.plan_trade("NVDA", "long", 85.0, 130.0, 3.0, 5, None, acct, {}, horizon_h=24)  # 15% stop
+    wide = K.plan_trade("NVDA", "long", 85.0, 130.0, 3.0, 5, None, acct, {}, horizon_h=24, role="tactical")  # 15% stop
     assert wide.leverage < 5 and K.liq_distance(wide.leverage, 10) >= 2 * 0.15 - 1e-9, wide.leverage
-    tight = K.plan_trade("NVDA", "long", 98.0, 104.0, 3.0, 5, None, acct, {}, horizon_h=24)
+    tight = K.plan_trade("NVDA", "long", 98.0, 104.0, 3.0, 5, None, acct, {}, horizon_h=24, role="tactical")
     assert tight.leverage == 5
     real = K.markets
     K.markets = lambda: {"xyz:NVDA": {"dayNtlVlm": "5e7", "maxLeverage": 10, "szDecimals": 3, "funding": "0.0005"}}
     try:  # longs pay 5 bp/h: 48h = 2.4% of notional, counted as risk -> much smaller size
-        paying = K.plan_trade("NVDA", "long", 98.0, 104.0, 3.0, 5, None, acct, {}, horizon_h=48)
+        paying = K.plan_trade("NVDA", "long", 98.0, 104.0, 3.0, 5, None, acct, {}, horizon_h=48, role="tactical")
         assert paying.size < tight.size * 0.6 and paying.funding_cost > 0 and paying.risk_usd <= 3.0 + 1e-9
-        shorting = K.plan_trade("NVDA", "short", 102.0, 96.0, 3.0, 5, None, acct, {}, horizon_h=48)
+        shorting = K.plan_trade("NVDA", "short", 102.0, 96.0, 3.0, 5, None, acct, {}, horizon_h=48, role="tactical")
         assert shorting.funding_cost == 0  # shorts are paid
     finally:
         K.markets = real
@@ -600,7 +613,64 @@ def test_time_stops():
     assert any(m.startswith("REVIEW DUE: xyz:AMD") for m in msgs), msgs  # 9 days into 4 weeks: held, but re-underwritten
     rows = {r["coin"]: r for r in K.trades()}
     assert rows["xyz:MU"]["status"] == "closed" and rows["xyz:AMD"]["status"] == "open"  # 8-week cap, not 7 days
+    # each team has its own cap: a tactical trade goes at 3 days, a portfolio holding of the same age stays
+    base = {"mode": "dry", "status": "open", "side": "long", "entry": 100.0, "size": 0.1, "stop": 96.0, "tp": None,
+            "opened_ms": NOW - 73 * 3_600_000, "thesis": "t"}
+    K.write_trades([dict(base, id=4, coin="xyz:NVDA", role="tactical", horizon="2d"),
+                    dict(base, id=5, coin="xyz:MU", role="theme", horizon="3w")])
+    msgs = cli.time_stops(K.Account(100.0, [], [], True))
+    rows = {r["coin"]: r for r in K.trades()}
+    assert rows["xyz:NVDA"]["status"] == "closed" and "tactical" in rows["xyz:NVDA"]["exit_reason"], msgs
+    assert rows["xyz:MU"]["status"] == "open", msgs
     K.write_trades([])
+
+
+def test_teams_own_their_coins_budgets_and_agenda():
+    from desk import book as B, session as S
+    os.environ.pop("DESK_LIVE", None)
+    W.update(positions=[], open_orders=[], status={}, bid=99.9, ask=100.1, candles=[])
+    st = {"start_equity": 100.0}
+    # the portfolio team holds MU: the tactical team cannot trade it (one position per coin on Hyperliquid)
+    K.write_trades([{"id": 1, "mode": "live", "status": "open", "coin": "xyz:MU", "side": "long", "entry": 100.0,
+                     "size": 0.5, "stop": 94.0, "role": "core", "opened_ms": NOW, "horizon": "3w", "thesis": "t"}])
+    pos = [{"coin": "xyz:MU", "szi": "0.5", "entryPx": "100", "positionValue": "50", "unrealizedPnl": "1.5",
+            "leverage": {"value": 2, "type": "isolated"}}]
+    sl = [{"coin": "xyz:MU", "oid": 1, "orderType": "Stop Market", "isTrigger": True, "reduceOnly": True, "sz": "0.5",
+           "triggerPx": "94"}]
+    acct = K.Account(100.0, pos, sl, False)
+    try:
+        K.plan_trade("MU", "short", 103.0, 95.0, 2.0, 5, None, acct, st, horizon_h=6, role="tactical")
+        raise AssertionError("two teams in one coin")
+    except K.RiskError as e:
+        assert "portfolio team holds it" in str(e), e
+    use = K.team_usage(acct, [])
+    assert use["portfolio"]["n"] == 1 and abs(use["portfolio"]["gross"] - 50) < 1e-9 and use["tactical"]["n"] == 0
+    assert 3.0 < use["portfolio"]["risk"] < 3.3 and use["portfolio"]["upnl"] == 1.5, use
+    lines = B.team_lines(use, 100.0, [])
+    assert "1.00x of its $50.00 half (UNDER the band" in lines[0] and "budget 6%" in lines[1], lines
+    # an add is checked against its team: the portfolio team's 2x of its half
+    try:
+        K.plan_add("MU", 60.0, acct, st, [], 21 * 24, role="core")
+        raise AssertionError("portfolio add past 2x of its half")
+    except K.RiskError as e:
+        assert "portfolio team would hold" in str(e), e
+    K.write_trades([])
+    # the agenda: BUILD from flat, the portfolio review once a weekday after 12:30 New York time, else TACTICAL
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    ny = lambda *a: datetime(*a, tzinfo=ZoneInfo("America/New_York")).timestamp()  # noqa: E731
+    d = Path(tempfile.mkdtemp()) / "decisions.md"
+    d.write_text("# Decision log (newest at top)\n")
+    assert S.agenda(ny(2026, 12, 4, 9, 40), portfolio_held=False, path=d).startswith("AGENDA: BUILD")
+    assert S.agenda(ny(2026, 12, 4, 10, 40), path=d).startswith("AGENDA: TACTICAL")
+    assert S.agenda(ny(2026, 12, 4, 12, 40), path=d).startswith("AGENDA: PORTFOLIO DEEP")
+    d.write_text("## 2026-12-04 17:50 UTC PORTFOLIO DEEP — held\n## 2026-12-04 16:40 UTC TACTICAL — passed\n")
+    assert S.agenda(ny(2026, 12, 4, 13, 40), path=d).startswith("AGENDA: TACTICAL")          # done for today
+    assert S.agenda(ny(2026, 12, 4, 13, 40), portfolio_held=False, path=d).startswith("AGENDA: TACTICAL")
+    assert S.agenda(ny(2026, 12, 7, 12, 40), path=d).startswith("AGENDA: PORTFOLIO DEEP")    # Monday: the week's first
+    d.write_text("## 2026-12-07 17:50 UTC PORTFOLIO DEEP — held\n")
+    assert S.agenda(ny(2026, 12, 8, 12, 40), path=d).startswith("AGENDA: PORTFOLIO QUICK")   # Tuesday
+    assert S.agenda(ny(2026, 12, 5, 12, 40), path=d).startswith("AGENDA: TACTICAL")          # Saturday
 
 
 def test_breadth_book_and_same_bet():
@@ -636,6 +706,8 @@ def test_clock_lap():
     assert "CLOSE" in S.clock_lap("DEEP") and "CLOSE" in S.clock_lap("QUICK")
     S.CLOCK.write_text('{"start": %f}' % (time.time() - 61 * 60))
     assert "STOP" in S.clock_lap("DEEP")
+    S.CLOCK.write_text('{"start": %f}' % (time.time() - 11 * 60))
+    assert "CLOSE" in S.clock_lap("EVENT") and "GO" in S.clock_lap("QUICK")
 
 
 def test_book_cap_and_ladder():
@@ -643,27 +715,53 @@ def test_book_cap_and_ladder():
     W.update(positions=[], open_orders=[], status={}, bid=99.9, ask=100.1, candles=[])
     st = {"start_equity": 100.0}
     acct = K.Account(100.0, [], [], False)
-    full = K.plan_trade("NVDA", "long", 96.0, 110.0, 5.0, 5, None, acct, st, horizon_h=24)
-    assert full.risk_pct > 4.9
-    # 4 resting entries at 1.5% each (6%) + a new 3% trade = 9% > the 8% book cap
-    pend = [{"coin": f"xyz:X{i}", "notional": 10, "risk_usd": 1.5} for i in range(4)]
+    full = K.plan_trade("NVDA", "long", 96.0, 110.0, 5.0, 5, None, acct, st, horizon_h=24, role="tactical")
+    assert full.risk_pct > 4.9 and full.team == "tactical"
+    # the tactical team's budget: 2 resting tactical entries at 2% each (4%) + a new 3% trade = 7% > its 6% start
+    pend = [{"coin": f"xyz:X{i}", "notional": 10, "risk_usd": 2.0, "role": "tactical", "side": "long"} for i in range(2)]
     try:
-        K.plan_trade("NVDA", "long", 96.0, 110.0, 3.0, 5, None, acct, st, pending=pend, horizon_h=24)
-        raise AssertionError("book cap not enforced")
+        K.plan_trade("NVDA", "long", 96.0, 110.0, 3.0, 5, None, acct, st, pending=pend, horizon_h=24, role="tactical")
+        raise AssertionError("tactical budget not enforced")
+    except K.RiskError as e:
+        assert "Tactical team budget" in str(e) and "6%" in str(e), e
+    # the same 7% fits once the ramp unlocks the full 12% (the last 20 closed tactical trades net positive)
+    won = [{"id": i, "status": "closed", "role": "tactical", "pnl_usd": 0.1, "risk_usd": 1.0, "coin": "xyz:MU"}
+           for i in range(20)]
+    assert K.tactical_budget_pct(won)[0] == 12.0 and K.tactical_budget_pct(won[:19])[0] == 6.0
+    assert K.tactical_budget_pct(won[:10] + [dict(won[0], pnl_usd=-5.0)] * 10)[0] == 6.0  # a losing run takes it back
+    # the tactical team's third slot is its last
+    three = pend + [{"coin": "xyz:X9", "notional": 10, "risk_usd": 0.1, "role": "tactical", "side": "long"}]
+    try:
+        K.plan_trade("NVDA", "long", 96.0, 110.0, 0.5, 5, None, acct, st, pending=three, horizon_h=24, role="tactical")
+        raise AssertionError("tactical slots not enforced")
+    except K.RiskError as e:
+        assert "3/3 slots" in str(e), e
+    # the account cap catches what no team owns: 4 untagged entries at 4.5% (18%) + 3% new = 21% > 20%
+    loose = [{"coin": f"xyz:X{i}", "notional": 10, "risk_usd": 4.5} for i in range(4)]
+    try:
+        K.plan_trade("NVDA", "long", 96.0, 110.0, 3.0, 5, None, acct, st, pending=loose, horizon_h=24, role="tactical")
+        raise AssertionError("account book cap not enforced")
     except K.RiskError as e:
         assert "Book cap" in str(e), e
+    # horizons belong to teams: a 4-day trade is not tactical, a 3-day one is not a portfolio holding
+    for role, hz in (("tactical", 96), ("theme", 72), ("core", 9 * 168)):
+        try:
+            K.plan_trade("NVDA", "long", 96.0, None, 2.0, 5, None, acct, st, horizon_h=hz, role=role)
+            raise AssertionError(f"{role} {hz}h accepted")
+        except K.RiskError as e:
+            assert "team holds" in str(e), e
     # a position with no live stop counts as a full 5% at risk
     naked = K.Account(100.0, [{"coin": "xyz:MU", "szi": "1", "positionValue": "50"}], [], False)
     assert K.book_risk_usd(naked, []) == 5.0
     # ladder: -16% from a peak of 120 halves risk; -26% allows core index trades only
     hurt = K.Account(100.8, [], [], False)
     half = K.plan_trade("NVDA", "long", 96.0, 110.0, 5.0, 5, None, hurt, {"start_equity": 100.0, "peak_equity": 120.0},
-                        horizon_h=24)
+                        horizon_h=24, role="tactical")
     assert 2.4 < half.risk_pct <= 2.5 + 1e-9, half.risk_pct
     deep = K.Account(88.0, [], [], False)
     try:
         K.plan_trade("NVDA", "long", 96.0, 110.0, 3.0, 5, None, deep, {"start_equity": 100.0, "peak_equity": 120.0},
-                     horizon_h=24)
+                     horizon_h=24, role="tactical")
         raise AssertionError("core-only not enforced")
     except K.RiskError as e:
         assert "core" in str(e)
@@ -682,25 +780,25 @@ def test_liquidity_sanity_and_sectors():
             return {"px": str(rows[0]), "sz": str(rows[1])}
         # thin but tight: $1,000 quoted at the touch, more 20 bp away -> tradable, slippage budgeted, $ risk unchanged
         W.setdefault("l2", {})["xyz:XLE"] = [[lv(bid, 10), lv(bid * 0.998, 100)], [lv(ask, 10), lv(ask * 1.002, 100)]]
-        p = K.plan_trade("XLE", "long", 96.0, 110.0, 3.0, 5, None, acct, st, horizon_h=24)
+        p = K.plan_trade("XLE", "long", 96.0, 110.0, 3.0, 5, None, acct, st, horizon_h=24, role="tactical")
         assert p.liq["stop_slip"] >= K.STOP_SLIPPAGE and p.risk_usd <= 3.0 + 1e-9
         # a wide book is refused, whatever the volume
         W["l2"]["xyz:XLE"] = [[lv(bid * 0.998, 1000)], [lv(ask * 1.002, 1000)]]
         try:
-            K.plan_trade("XLE", "long", 96.0, 110.0, 3.0, 5, None, acct, st, horizon_h=24)
+            K.plan_trade("XLE", "long", 96.0, 110.0, 3.0, 5, None, acct, st, horizon_h=24, role="tactical")
             raise AssertionError("wide spread not refused")
         except K.RiskError as e:
             assert "spread" in str(e), e
         # below the activity floor: refused
         try:
-            K.plan_trade("BX", "long", 96.0, 110.0, 3.0, 5, None, acct, st, horizon_h=24)
+            K.plan_trade("BX", "long", 96.0, 110.0, 3.0, 5, None, acct, st, horizon_h=24, role="tactical")
             raise AssertionError("activity floor not enforced")
         except K.RiskError as e:
             assert "volume" in str(e), e
         # a tight top but nothing behind it: walking the book costs too much -> refused
         W["l2"]["xyz:XLE"] = [[lv(bid, 0.5), lv(bid * 0.99, 1000)], [lv(ask, 0.5), lv(ask * 1.01, 1000)]]
         try:
-            K.plan_trade("XLE", "long", 96.0, 110.0, 3.0, 5, None, acct, st, horizon_h=24)
+            K.plan_trade("XLE", "long", 96.0, 110.0, 3.0, 5, None, acct, st, horizon_h=24, role="tactical")
             raise AssertionError("thin book not refused")
         except K.RiskError as e:
             assert "too thin" in str(e) or "minimum" in str(e), e
@@ -765,17 +863,23 @@ def test_pause_weight_sizing_and_fields():
     W.update(positions=[], open_orders=[], status={}, bid=99.9, ask=100.1, candles=[])
     acct, st = K.Account(100.0, [], [], False), {"start_equity": 100.0}
     try:
-        K.plan_trade("NVDA", "long", 96.0, None, 3.0, 5, None, acct, dict(st, paused={"since": "x", "reason": "rebuild"}))
+        K.plan_trade("NVDA", "long", 96.0, None, 3.0, 5, None, acct, dict(st, paused={"since": "x", "reason": "rebuild"}),
+                     role="tactical")
         raise AssertionError("paused desk took risk")
     except K.RiskError as e:
         assert "PAUSED" in str(e)
-    w = K.plan_trade("NVDA", "long", 96.0, None, 3.0, 5, None, acct, st, horizon_h=21 * 24, weight=0.5)
+    w = K.plan_trade("NVDA", "long", 96.0, None, 3.0, 5, None, acct, st, horizon_h=21 * 24, weight=0.5, role="theme")
     assert abs(w.notional - 50) < 0.2 and 2.0 < w.risk_pct < 2.5, (w.notional, w.risk_pct)  # the weight sets the size
     try:
-        K.plan_trade("NVDA", "long", 96.0, None, 3.0, 5, None, acct, st, horizon_h=21 * 24, weight=1.5)
+        K.plan_trade("NVDA", "long", 94.0, None, 3.0, 5, None, acct, st, horizon_h=21 * 24, weight=0.95, role="theme")
         raise AssertionError("a weight losing > 5% at its stop was accepted")
     except K.RiskError as e:
         assert "largest weight" in str(e), e
+    try:  # the portfolio team runs at most 2x of its half of the equity (1.0x of NAV)
+        K.plan_trade("NVDA", "long", 96.0, None, 3.0, 5, None, acct, st, horizon_h=21 * 24, weight=1.2, role="core")
+        raise AssertionError("the portfolio team went past 2x of its half")
+    except K.RiskError as e:
+        assert "room 1.00x" in str(e), e
     # the CLI pause switch and the fields every portfolio row carries
     saved = K.load_state()
     try:

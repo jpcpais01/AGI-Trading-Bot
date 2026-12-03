@@ -18,11 +18,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q requests
-      - name: desk state (pause / kill lock) from the journal branch
+      - name: desk state (pause / kill lock) and the teams' trades from the journal branch
         run: |
-          git fetch -q --depth 1 origin claude/desk-journal \
-            && git show FETCH_HEAD:journal/state.json > desk_state.json \
-            || echo '{}' > desk_state.json
+          git fetch -q --depth 1 origin claude/desk-journal || true
+          git show FETCH_HEAD:journal/state.json > desk_state.json 2>/dev/null || echo '{}' > desk_state.json
+          git show FETCH_HEAD:journal/trades.jsonl > desk_trades.jsonl 2>/dev/null || : > desk_trades.jsonl
       - uses: actions/cache/restore@v4
         with:
           path: .watch_state.json
@@ -34,6 +34,7 @@ jobs:
           ROUTINE_FIRE_URL: ${{ secrets.ROUTINE_FIRE_URL }}
           ROUTINE_TOKEN: ${{ secrets.ROUTINE_TOKEN }}
           DESK_STATE: desk_state.json
+          DESK_TRADES: desk_trades.jsonl
       - uses: actions/cache/save@v4
         if: always()
         with:

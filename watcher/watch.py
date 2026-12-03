@@ -1,14 +1,16 @@
 """Cheap event watcher (no keys, no trading). Runs on GitHub Actions every ~10 min.
 
-The desk holds a portfolio for weeks; the daily review does the thinking. The watcher only wakes the desk when the
-book needs a decision before the next review. It fires a Claude session (Claude Code routine API trigger) when:
+Two teams share the book: the portfolio team (weeks, reviewed once a day) and the tactical team (minutes to days,
+whose council meets every hour of the US session). The watcher only wakes the desk when the book needs a decision
+before the next session. It fires a Claude session (Claude Code routine API trigger) when:
   * an open position is not fully covered by a LIVE exchange stop (e.g. a partially filled limit entry: its attached
     stop is not live until the parent fills completely), or
   * a resting limit entry has filled (so the session can journal and review the new position), or
-  * a holding reaches -0.6R (most of the way to its stop, measured against the stop actually resting on the
-    exchange): hold, cut or re-underwrite before the stop decides, or
+  * a PORTFOLIO holding reaches -0.6R (most of the way to its stop, measured against the stop actually resting on the
+    exchange): hold, cut or re-underwrite before the stop decides. Tactical trades are left to their stops and the
+    hourly council (journal/trades.jsonl, fetched into DESK_TRADES, says which team holds what), or
   * a holding or the index (XYZ100, SP500) moves > Z_MOVE x its normal 15-min volatility: news or a regime break
-    (deferred while the scheduled review is running: that session is already looking at the market).
+    (deferred during the US session's hourly councils: the next one is at most an hour away).
 While the desk is PAUSED or LOCKED (journal/state.json on the journal branch, fetched by the workflow into
 DESK_STATE), only the book events fire: market moves wake nobody when nothing may be traded.
 Cooldown per event key avoids repeat fires for the same event.
@@ -33,6 +35,7 @@ R_COOLDOWN_MIN = 360
 LOOKBACK_BARS = 576  # 2 days of 5m bars
 STATE = Path(os.environ.get("WATCH_STATE", ".watch_state.json"))
 DESK_STATE = Path(os.environ.get("DESK_STATE", "desk_state.json"))
+DESK_TRADES = Path(os.environ.get("DESK_TRADES", "desk_trades.jsonl"))
 
 
 def post(body):
@@ -99,12 +102,21 @@ def book_events(positions: dict, orders: list, state: dict) -> list:
     return out
 
 
-def r_events(positions: dict, orders: list, mids: dict) -> list:
-    """P&L in R against the stop that is actually resting on the exchange."""
+def tactical_coins() -> set:
+    """Coins the tactical team holds now (open rows of journal/trades.jsonl on the journal branch)."""
+    try:
+        rows = [json.loads(ln) for ln in DESK_TRADES.read_text().splitlines() if ln.strip()]
+    except (OSError, ValueError):
+        return set()
+    return {r.get("coin") for r in rows if r.get("status") == "open" and r.get("role") in ("tactical", "sleeve")}
+
+
+def r_events(positions: dict, orders: list, mids: dict, skip: set = frozenset()) -> list:
+    """P&L in R against the stop that is actually resting on the exchange (positions in `skip` are left out)."""
     out = []
     for c, p in positions.items():
         stops = live_stops(orders, c)
-        if not stops or c not in mids:
+        if not stops or c not in mids or c in skip:
             continue
         long, entry, mid = float(p["szi"]) > 0, float(p["entryPx"]), float(mids[c])
         stop = max(float(o["triggerPx"]) for o in stops) if long else min(float(o["triggerPx"]) for o in stops)
@@ -119,13 +131,13 @@ def r_events(positions: dict, orders: list, mids: dict) -> list:
 
 
 def in_session_window(t: float | None = None) -> bool:
-    """True while the scheduled daily review is probably running: weekdays 12:40-14:10 New York time (keep in sync
-    with the scheduled task, desk/session.py's hard stop at 60 min and the painter's 15)."""
+    """True while the hourly councils run: weekdays 9:40-16:40 New York time (the scheduled task fires at :40 from
+    9:40 to 15:40; the last one ends within the hour). Keep in sync with the scheduled task."""
     from datetime import datetime
     from zoneinfo import ZoneInfo
     d = datetime.fromtimestamp(t or time.time(), ZoneInfo("America/New_York"))
     m = d.hour * 60 + d.minute
-    return d.weekday() < 5 and 12 * 60 + 40 <= m < 14 * 60 + 10
+    return d.weekday() < 5 and 9 * 60 + 40 <= m < 16 * 60 + 40
 
 
 def desk_hold() -> str | None:
@@ -162,7 +174,7 @@ def main():
         if now - state.get(e["key"], 0) > COOLDOWN_MIN * 60:
             events.append({"coin": e["coin"], "mid": mids.get(e["coin"]), "reasons": [e["reason"]]})
             state[e["key"]] = now
-    for e in r_events(positions, orders, mids):
+    for e in r_events(positions, orders, mids, tactical_coins()):
         if now - state.get(e["key"], 0) > R_COOLDOWN_MIN * 60:
             events.append({"coin": e["coin"], "mid": mids.get(e["coin"]), "reasons": [e["reason"]]})
             state[e["key"]] = now
