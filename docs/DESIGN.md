@@ -71,10 +71,10 @@ nothing, or when `desk clock lap` says close. The PM executes the consensus unle
 | capital | 50% of NAV | 50% of NAV |
 | notional cap | 2x of its half (1x of NAV); band: net long 1.3–2.0x of its half | 5x of its half (2.5x of NAV) |
 | slots | 5 | 3 |
-| risk at its stops | 8% of NAV | 12% of NAV, with a ramp: 6% until the last 20 closed tactical trades are net positive |
+| risk at its stops | 8% of NAV | 6% of NAV (João, 23:52 UTC: "keep at 6% always for now"; a ramp to 12% exists in code, off) |
 | horizons | 1 week to 8 weeks (closed at 8 weeks) | 5 minutes to 3 days (closed at 3 days) |
 
-The account caps sit on top: 8 positions, 5x total notional, 5% of NAV at any one stop, 20% at all stops, the ladder
+The account caps sit on top: 8 positions, 5x total notional, 5% of NAV at any one stop, 14% at all stops, the ladder
 and the kill switch. A coin belongs to one team at a time (Hyperliquid nets one position per coin), so the journal
 row that opened it says whose it is (`core.coin_teams`). A position with no open journal row is João's
 (`[MANUAL]`): it uses account room but no team's. Every check names the team that binds ("The tactical team has 3/3
@@ -134,7 +134,7 @@ blocks a session.
 2. **Size**: loss per unit = stop distance + 2 × fee + stop slippage + funding we would pay over the horizon. By
    weight: size = weight × equity / price, refused if that loses > 5%. By risk: size = risk % × equity / loss per
    unit. Either way capped by the team's notional cap, 5x total notional, the team's risk budget and the account's
-   20% book cap.
+   14% book cap.
 3. **Leverage**: only sets isolated margin, but a wide stop can sit past liquidation. Leverage steps down until
    liquidation is ≥2 stop-distances away.
 4. **Gates**: R:R < 1 refused without `--low-rr`; a stop that noise touches ≥70% of the time inside the horizon
@@ -206,11 +206,11 @@ touch probability is the firm's to argue, with numbers. Worked: SKHX on Dec 3 (s
 
 ## Caps João approved (2026-12-03)
 - **Two teams** (23:14 UTC): the portfolio team on 50% of the NAV at 1.3–2x, held 1 week to 2 months, ≥90% invested;
-  the tactical team trading minutes to days with 12% of the NAV at risk. In code: the portfolio's 2x of its half,
-  5 slots and 8% at its stops; the tactical team's 5x of its half, 3 slots and 12% (the ramp starts it at 6%).
-- **8 positions and a 20% book cap** for the account (was 5 and 8%): the two teams' slots and budgets added up. A
-  full stop-out of both books at once (~20%) would pass the −15% ladder line; the ramp and each team's own cap are
-  what keep that unlikely.
+  the tactical team trading minutes to days. In code: the portfolio's 2x of its half, 5 slots and 8% at its stops;
+  the tactical team's 5x of its half, 3 slots and 6% at its stops (João asked for 12%, then at 23:52 UTC: "keep at
+  6% always for now").
+- **8 positions and a 14% book cap** for the account (was 5 and 8%): the two teams' slots and budgets added up. A
+  full stop-out of both books at once (~14%) stays above the −15% ladder line.
 - **Drawdown ladder** (from the NAV peak): at −15% every risk % and weight is halved; at −25% only core index
   trades (XYZ100, SP500). The −40% kill switch stays as the last line.
 - **Holding periods**: portfolio up to 8 weeks (João, 22:05 UTC: "1 week to a few months"), tactical up to 3 days.
