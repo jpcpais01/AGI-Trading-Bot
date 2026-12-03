@@ -11,7 +11,7 @@ after fees, with a smaller max drawdown.
 | PM/CIO (the session) | the decision, the journal | `CLAUDE.md` |
 | Risk engine | caps nobody can argue past | `desk/core.py` (`plan_trade`, `move_stop`, `kill_switch`) |
 | Judgement gates | rules that need a *written* reason to break | `desk/cli.py` (`_plan`): `--low-rr`, `--noise-ok` |
-| Tools | the numbers | `desk/scout.py`, `desk/levels.py`, `desk/odds.py`, `desk/book.py` |
+| Tools | the numbers | `desk/scout.py`, `desk/brief.py`, `desk/levels.py`, `desk/odds.py`, `desk/book.py` |
 | Watcher | waking the desk between sessions | `watcher/watch.py` (GitHub Actions, ~5 min) |
 
 Rule of thumb: if breaking it could blow up the account, it is a cap in code. If breaking it is sometimes right, it
@@ -33,6 +33,16 @@ challenges, questions (ASK), new or modified ideas (PROPOSE), and a STANCE per i
 a BLOCK must cite evidence). AGREED = sponsor + Risk + Execution TAKE with levels and no BLOCK standing. The meeting
 ends at consensus, after two turns that change nothing, or when `desk clock lap` says close. The PM executes the
 consensus unless he writes why not.
+
+## The market brief (`desk/brief.py`)
+One page per session, so the firm argues about the same facts: regime (8 indices, VIX 9d/1m/3m + VVIX + MOVE, the
+curve, dollar, gold/oil/copper/bitcoin, credit, 15 sector ETFs ranked by 1m), a fear/greed gauge (mean of 1y
+percentiles: S&P vs 125d average, VIX inverted, VIX3M/VIX, stocks vs bonds, high yield vs IG, equal vs cap weight,
+participation; each part printed), perp positioning (funding, OI change since the last brief, premium to the
+underlying), the US macro and universe earnings calendar, Nasdaq analyst data for the names in focus, news in three
+layers and every name's history from 4h to 1y. Sources: Hyperliquid, Yahoo Finance charts/headlines, Nasdaq; all
+public and keyless, allowed in the cloud environment's network list. A failed source prints "unavailable"; the
+brief never blocks a session.
 
 ## Breadth and the risk budget (`desk/book.py`, scout BREADTH)
 The liquid part of this venue is mostly AI/semis/Nasdaq beta, so "different tickers" are often one bet. The desk

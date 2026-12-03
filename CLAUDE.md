@@ -45,11 +45,15 @@ members, floor closes at ~35 min. `desk clock lap` says where you are; at 40 min
    market (~60, ≥$0.5M/24h, every sector) in ~10 s: returns, vol-normalised momentum, trend, RSI, 21d range, relative strength vs
    XYZ100, funding, spread, shocks, beta/correlation to XYZ100 and the residual (non-index) move, a BREADTH table
    (best long and short in every cluster) and LOW-CORRELATION movers, plus a BOOK review of open positions.
+   `python -m desk brief --save` (~45 s; run it alongside the scout): the market on one page, layered by horizon:
+   regime (indices, VIX term structure, rates, dollar, cross-asset, breadth, sector rotation), a fear/greed gauge
+   with its parts, perp positioning (funding, OI change, premium), the US macro and earnings calendar, analyst data
+   for the names in focus, news (breaking, per sector, focus names) and every name's 4h-to-1y history.
    `python -m desk book`: the book as one portfolio (risk at stops vs the 5–8% budget, bets by cluster, net beta,
    co-movement). `python -m desk levels COIN` for each open
-   position (liquidity map: volume nodes, stop pools, the stop beyond the liquidity). Then the catalyst sweep in ONE
-   batch of parallel web searches: today's macro calendar, earnings this week for the top names, the headline
-   behind every SHOCK. This is the material block for the firm.
+   position (liquidity map: volume nodes, stop pools, the stop beyond the liquidity). Then ONE batch of parallel web
+   searches for what the brief only names: the story behind every SHOCK and any headline that could move the book.
+   This is the material block for the firm.
 5. **The council (prompts/council.md):** a real meeting, not a pipeline. Every member (Strategist, Analyst(s),
    Technician, Short-seller, Risk manager, Execution trader; DEEP adds an Analyst, the Quant and the Reviewer) gives
    an opening statement in parallel, then the PM chairs an open conversation on one shared transcript
