@@ -55,15 +55,17 @@ class RiskError(Exception):
 
 # ---------------------------------------------------------------- info (public, no key)
 def info(body: dict):
-    for attempt in range(4):
+    # Several council agents may read market data at once: back off harder on 429 (IP weight limit, 1-min window).
+    for attempt in range(7):
         try:
             r = requests.post(f"{API}/info", json=body, timeout=15)
             r.raise_for_status()
             return r.json()
-        except requests.RequestException:
-            if attempt == 3:
+        except requests.RequestException as e:
+            if attempt == 6:
                 raise
-            time.sleep(1.5 * (attempt + 1))
+            limited = getattr(getattr(e, "response", None), "status_code", None) == 429
+            time.sleep(min(30, 3 * 2 ** attempt) if limited else 1.5 * (attempt + 1))
 
 
 def coin(sym: str) -> str:

@@ -261,6 +261,29 @@ def test_session_clock_and_sketch():
     assert len(list(S.SKETCHES.glob("*.svg"))) == 1 and len(list(S.SHARED.glob("*.svg"))) == 1
 
 
+def test_levels_stop_beyond_liquidity():
+    from desk import levels as LV
+    # pools: equal lows at 100.0/100.1 (one pool), a second pool 0.3 behind at 99.7, a lone pivot at 103 (noise)
+    lp = LV.pools([(100.1, 1), (100.0, 2), (99.7, 3), (103.0, 4)], tol=0.15, lows=True)
+    assert [p["touches"] for p in lp] == [1, 2, 1] and lp[1]["edge"] == 100.0
+    hp = LV.pools([(108.0, 5)], tol=0.15, lows=False)
+    prof = {"hvn": [{"lo": 99.9, "hi": 100.8, "peak": 100.3, "share": 0.4}]}
+    s = LV.stop_beyond("long", 104.0, 1.0, lp, hp, prof)
+    assert abs(s["obvious"] - 99.95) < 1e-9          # the crowd's stop: just under the equal lows
+    assert s["zone_edge"] == 99.7 and abs(s["stop"] - 99.4) < 1e-9, s  # past node + second pool + 0.3 ATR
+    sh = LV.stop_beyond("short", 104.0, 1.0, lp, hp, prof)
+    assert abs(sh["stop"] - 108.3) < 1e-9, sh
+    none = LV.stop_beyond("short", 110.0, 1.0, lp, hp, prof)
+    assert none["obvious"] is None and none["stop"] > 111.5
+    z = LV.size_at(100.0, 104.0, s["stop"], 3.0)
+    assert abs(z["size"] * (abs(104 - s["stop"]) + 104 * 0.0018 + s["stop"] * 0.002) - 3.0) < 1e-9
+    cs, t = [], 0  # report runs end to end on synthetic bars
+    for p in [103, 101, 100, 102, 104, 101.5, 100.05, 102, 103, 100.2, 99.6, 101, 103, 104, 105, 104] * 4:
+        cs.append({"t": t, "o": p, "h": p + 0.4, "l": p - 0.4, "c": p, "v": 50 if p <= 101.5 else 10})
+        t += 900_000
+    out = LV.report("xyz:TEST", 104.0, 1.0, cs, cs, cs, "long", None, 110.0, 100.0)
+    assert "BEYOND-LIQUIDITY" in out and "R:R" in out and "POC" in out
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

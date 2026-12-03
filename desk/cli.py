@@ -572,6 +572,21 @@ def cmd_scout(a):
         (K.JOURNAL / "scout_latest.txt").write_text(txt + "\n")
 
 
+def cmd_levels(a):
+    """Liquidity map + stop beyond the liquidity for one market (read-only)."""
+    from . import levels as LV
+    c = K.coin(a.coin)
+    bid, ask, mid, spr = K.book(c)
+    cs_prof = K.candles(c, "15m", int(a.days * 96))
+    cs_swing = K.candles(c, a.interval, a.n)
+    cs_atr = K.candles(c, "1h", 48)
+    try:
+        equity = a.equity or K.account().equity
+    except Exception:  # noqa: BLE001
+        equity = 100.0
+    print(LV.report(c, mid, spr, cs_prof, cs_swing, cs_atr, a.side, a.entry, a.tp, equity))
+
+
 def cmd_journal(a):
     rows = K.trades()
     closed = [r for r in rows if r["status"] == "closed" and r.get("pnl_usd") is not None]
@@ -606,6 +621,16 @@ def main(argv=None):
     p.add_argument("--top", type=int, default=6)
     p.add_argument("--save", action="store_true", help="also write journal/scout_latest.txt")
     p.set_defaults(f=cmd_scout)
+    p = sp.add_parser("levels", help="liquidity map: volume nodes, stop pools, stop BEYOND the liquidity + sizing")
+    p.add_argument("coin")
+    p.add_argument("--side", choices=["long", "short"])
+    p.add_argument("--entry", type=float, help="planned entry (default: mid now)")
+    p.add_argument("--tp", type=float)
+    p.add_argument("--interval", default="15m", help="swing-point bars (default 15m)")
+    p.add_argument("--n", type=int, default=288, help="swing-point bar count (default 288 = 3 days of 15m)")
+    p.add_argument("--days", type=float, default=5, help="volume-profile lookback in days (15m bars)")
+    p.add_argument("--equity", type=float)
+    p.set_defaults(f=cmd_levels)
     p = sp.add_parser("quote")
     p.add_argument("coins", nargs="+")
     p.set_defaults(f=cmd_quote)
