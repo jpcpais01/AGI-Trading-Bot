@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="Georgia, 'Comic Sans MS', cursive, serif">
+<defs>
+<pattern id="h" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="8" stroke="#6b5b4b" stroke-width="1" opacity=".5"/></pattern>
+<pattern id="h2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><line x1="0" y1="0" x2="0" y2="7" stroke="#6b5b4b" stroke-width="1" opacity=".4"/></pattern>
+</defs>
+<rect width="1200" height="800" fill="#efe4cc"/>
+<rect width="1200" height="800" fill="#d9c9a6" opacity=".25"/>
+<!-- back wall + board -->
+<path d="M60 40 L1140 46 L1136 430 L66 424 Z" fill="#cdd6c8" stroke="#4a4036" stroke-width="3" stroke-linejoin="round"/>
+<path d="M80 60 L1120 64 L1118 410 L84 406 Z" fill="#dfe7da" stroke="#5a4e42" stroke-width="2"/>
+<text x="110" y="105" font-size="30" fill="#3a3028" font-style="italic">XYZ100  27,660</text>
+<text x="110" y="140" font-size="20" fill="#3a3028">stop 26,880 (was 26,980)</text>
+<path d="M110 150 L330 152" stroke="#a33" stroke-width="3" fill="none"/>
+<!-- chart line -->
+<path d="M110 330 L170 300 L220 315 L280 270 L330 285 L390 230 L450 245 L520 190 L560 200" stroke="#2f6b4f" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M110 360 L560 362" stroke="#a33" stroke-width="2" stroke-dasharray="10 8"/>
+<text x="120" y="385" font-size="16" fill="#a33">low 26,955</text>
+<text x="640" y="105" font-size="30" fill="#3a3028" font-style="italic">MRVL  limit 160.4</text>
+<text x="640" y="145" font-size="24" fill="#a33" text-decoration="line-through">SKHX short</text>
+<path d="M636 132 L860 150 M640 150 L850 128" stroke="#a33" stroke-width="5" stroke-linecap="round"/>
+<text x="640" y="190" font-size="18" fill="#3a3028">Korea open gap?</text>
+<path d="M650 330 L700 280 L750 300 L800 230 L860 250 L920 200 L980 215" stroke="#b6772c" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M650 355 L1000 352" stroke="#4a6a9a" stroke-width="2" stroke-dasharray="8 8"/>
+<text x="1010" y="360" font-size="16" fill="#4a6a9a">160.4</text>
+<!-- table -->
+<path d="M40 560 L1160 556 L1180 640 L20 646 Z" fill="#a8825a" stroke="#4a3626" stroke-width="3"/>
+<path d="M40 560 L1160 556 L1180 640 L20 646 Z" fill="url(#h)"/>
+<path d="M20 646 L1180 640 L1180 700 L20 706 Z" fill="#8a6a46" stroke="#4a3626" stroke-width="3"/>
+<path d="M20 646 L1180 640 L1180 700 L20 706 Z" fill="url(#h2)"/>
+<!-- papers -->
+<path d="M300 580 L400 574 L410 610 L305 616 Z" fill="#f7f1e2" stroke="#4a4036" stroke-width="1.5"/>
+<path d="M780 578 L880 574 L886 612 L790 618 Z" fill="#f7f1e2" stroke="#4a4036" stroke-width="1.5"/>
+<!-- PM center -->
+<g stroke="#2b2420" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M520 560 C515 480 530 450 600 445 C670 450 685 480 680 560 Z" fill="#3d4a63"/>
+<path d="M520 560 C515 480 530 450 600 445 C670 450 685 480 680 560 Z" fill="url(#h)"/>
+<path d="M585 450 L600 520 L615 450" fill="#f2ead8"/>
+<path d="M600 455 L596 520 L604 520 Z" fill="#a33"/>
+<ellipse cx="600" cy="400" rx="38" ry="46" fill="#e4bf9c"/>
+<path d="M562 392 C565 352 635 350 638 392 C625 372 575 372 562 392" fill="#4a3a2c"/>
+<path d="M582 400 L592 398 M608 398 L618 400" fill="none"/>
+<path d="M588 424 L612 424" fill="none"/>
+<path d="M540 500 L470 570 M660 500 L720 565" fill="none" stroke-width="12" stroke="#3d4a63"/>
+<path d="M540 500 L470 570 M660 500 L720 565" fill="none" stroke-width="2" stroke="#2b2420"/>
+</g>
+<!-- gavel -->
+<path d="M705 548 L745 524" stroke="#5a3b22" stroke-width="6" stroke-linecap="round"/>
+<path d="M735 512 L760 534" stroke="#5a3b22" stroke-width="14" stroke-linecap="round"/>
+<text x="560" y="350" font-size="16" fill="#2b2420" font-style="italic">PM</text>
+<!-- Short-seller left, pointing -->
+<g stroke="#2b2420" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M180 570 C175 500 195 465 250 460 C305 465 325 500 320 570 Z" fill="#6e3b3b"/>
+<path d="M180 570 C175 500 195 465 250 460 C305 465 325 500 320 570 Z" fill="url(#h2)"/>
+<ellipse cx="255" cy="420" rx="34" ry="42" fill="#e0b894"/>
+<path d="M222 412 C225 375 285 372 290 408 C275 392 240 392 222 412" fill="#222"/>
+<path d="M240 420 L252 430 M270 422 L282 418" fill="none"/>
+<path d="M245 442 L270 438" fill="none"/>
+<path d="M200 500 L150 440 L120 380" fill="none" stroke="#6e3b3b" stroke-width="12"/>
+<path d="M200 500 L150 440 L120 380" fill="none" stroke-width="2"/>
+<path d="M120 380 L110 340" fill="none" stroke-width="5"/>
+</g>
+<text x="170" y="600" font-size="16" fill="#2b2420" font-style="italic">Short-seller</text>
+<path d="M118 335 L135 280" stroke="#a33" stroke-width="2" fill="none"/>
+<text x="330" y="440" font-size="18" fill="#a33" transform="rotate(-6 330 440)">"the SKHX mistake again"</text>
+<!-- Risk manager right-center, arms crossed -->
+<g stroke="#2b2420" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M780 570 C775 505 795 470 850 465 C905 470 925 505 920 570 Z" fill="#5e7a62"/>
+<path d="M780 570 C775 505 795 470 850 465 C905 470 925 505 920 570 Z" fill="url(#h)"/>
+<ellipse cx="850" cy="425" rx="33" ry="41" fill="#dcb08c"/>
+<path d="M818 420 C820 380 880 380 884 418 C870 400 835 400 818 420" fill="#8a8a8a"/>
+<path d="M834 424 L846 424 M856 424 L868 424" fill="none"/>
+<path d="M840 446 L862 446" fill="none"/>
+<path d="M800 520 L900 505 M805 535 L905 525" fill="none" stroke-width="10" stroke="#5e7a62"/>
+</g>
+<text x="800" y="602" font-size="16" fill="#2b2420" font-style="italic">Risk mgr</text>
+<rect x="940" y="410" width="140" height="62" fill="#f7f1e2" stroke="#4a4036" stroke-width="2" transform="rotate(3 1010 440)"/>
+<text x="950" y="436" font-size="17" fill="#3a3028" transform="rotate(3 1010 440)">A 1.5%  B 1%</text>
+<text x="950" y="458" font-size="17" fill="#a33" transform="rotate(3 1010 440)">no 4th slot</text>
+<!-- Execution trader far right leaning in -->
+<g stroke="#2b2420" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M1000 575 C985 520 1010 495 1050 485 C1095 485 1115 520 1110 575 Z" fill="#b6772c"/>
+<path d="M1000 575 C985 520 1010 495 1050 485 C1095 485 1115 520 1110 575 Z" fill="url(#h2)"/>
+<ellipse cx="1010" cy="470" rx="31" ry="38" fill="#e2bb98" transform="rotate(-18 1010 470)"/>
+<path d="M980 462 C984 428 1040 430 1040 462 C1025 445 995 448 980 462" fill="#5a3b22"/>
+<path d="M995 470 L1006 466 M1018 464 L1028 462" fill="none"/>
+<path d="M1000 488 L1020 484" fill="none"/>
+<path d="M1040 525 L960 575" fill="none" stroke="#b6772c" stroke-width="10"/>
+</g>
+<text x="1010" y="610" font-size="16" fill="#2b2420" font-style="italic">Execution</text>
+<text x="900" y="395" font-size="18" fill="#2f6b4f" transform="rotate(-4 900 395)">"buy it NOW"</text>
+<!-- Strategist/analyst small figures left-back -->
+<g stroke="#2b2420" stroke-width="2.5" fill="#8a9bb0">
+<path d="M380 575 C378 530 395 510 425 508 C455 510 468 530 466 575 Z"/>
+<ellipse cx="423" cy="485" rx="22" ry="28" fill="#e0b894"/>
+</g>
+<!-- caption -->
+<rect x="0" y="710" width="1200" height="90" fill="#2e2822"/>
+<text x="600" y="755" font-size="30" fill="#f2ead8" text-anchor="middle" font-style="italic">Core long XYZ100 now; MRVL retest limit; SKHX short killed</text>
+<text x="600" y="785" font-size="18" fill="#cdbf9f" text-anchor="middle">Dec 3, 16:17 UTC</text>
+<!-- smudges -->
+<path d="M30 30 C300 20 900 25 1170 34" stroke="#6b5b4b" stroke-width="1" fill="none" opacity=".4"/>
+</svg>
