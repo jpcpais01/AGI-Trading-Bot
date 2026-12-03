@@ -289,6 +289,9 @@ def cmd_open(a):
     except K.RiskError as e:
         sys.exit(f"REJECTED by risk engine: {e}")
     rr = abs(p.tp - p.entry) / abs(p.entry - p.stop) if p.tp else None
+    if rr is not None and rr < 1 and not a.low_rr:
+        sys.exit(f"REJECTED: TP {p.tp} pays {rr:.2f}R, less than the risk to the stop. Move the TP out (>=1R, ideally"
+                 f" 2R), drop it and manage with a trailing stop, or argue it: --low-rr \"<why>\".")
     print(f"PLAN {p.coin} {'LONG' if p.is_long else 'SHORT'} size {p.size} @ ~{p.entry}  notional ${_fmt(p.notional)} "
           f"({p.notional / acct.equity:.2f}x equity) lev {p.leverage}x isolated")
     print(f"     stop {p.stop}  tp {p.tp}  risk ${p.risk_usd:.2f} = {p.risk_pct:.2f}% equity"
@@ -333,6 +336,9 @@ def cmd_limit(a):
     except K.RiskError as e:
         sys.exit(f"REJECTED by risk engine: {e}")
     rr = abs(p.tp - p.entry) / abs(p.entry - p.stop) if p.tp else None
+    if rr is not None and rr < 1 and not a.low_rr:
+        sys.exit(f"REJECTED: TP {p.tp} pays {rr:.2f}R, less than the risk to the stop. Move the TP out (>=1R, ideally"
+                 f" 2R), drop it and manage with a trailing stop, or argue it: --low-rr \"<why>\".")
     mid = K.book(p.coin)[2]
     exp_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(exp / 1000))
     print(f"PLAN LIMIT {p.coin} {'BUY' if p.is_long else 'SELL'} {p.size} @ {p.entry} ({(p.entry / mid - 1) * 100:+.2f}% "
@@ -606,7 +612,7 @@ def cmd_clock(a):
 
 def cmd_sketch(a):
     from . import session
-    print(session.file_sketch(a.svg))
+    print(session.art_direction() if a.brief else session.file_sketch(a.svg))
 
 
 def main(argv=None):
@@ -649,6 +655,7 @@ def main(argv=None):
     p.add_argument("--lev", type=int, default=K.MAX_LEVERAGE)
     p.add_argument("--notional", type=float, help="optional cap on position value in $")
     p.add_argument("--thesis", required=True)
+    p.add_argument("--low-rr", dest="low_rr", default="", help="reason for a TP closer than the stop (R:R < 1)")
     p.add_argument("--invalidation", default="")
     p.add_argument("--horizon", default="")
     p.add_argument("--trigger", default="scheduled", help="scheduled | watcher | manual")
@@ -665,6 +672,7 @@ def main(argv=None):
     p.add_argument("--lev", type=int, default=K.MAX_LEVERAGE)
     p.add_argument("--notional", type=float, help="optional cap on position value in $")
     p.add_argument("--thesis", required=True)
+    p.add_argument("--low-rr", dest="low_rr", default="", help="reason for a TP closer than the stop (R:R < 1)")
     p.add_argument("--invalidation", default="")
     p.add_argument("--horizon", default="")
     p.add_argument("--trigger", default="scheduled", help="scheduled | watcher | manual")
@@ -704,7 +712,8 @@ def main(argv=None):
     p.add_argument("action", choices=["start", "stop"])
     p.set_defaults(f=cmd_clock)
     p = sp.add_parser("sketch", help="file the sketch artist's SVG (journal/sketches + PNG + project files)")
-    p.add_argument("svg")
+    p.add_argument("svg", nargs="?", default=".desk_sketch.svg")
+    p.add_argument("--brief", action="store_true", help="print a fresh art direction for the artist (never repeats recent ones)")
     p.set_defaults(f=cmd_sketch)
     a = ap.parse_args(argv)
     a.f(a)

@@ -422,11 +422,28 @@ def cancel_all_entries() -> int:
     return n
 
 
-def cancel_coin_orders(ex, c: str, only_triggers: bool = False):
+def cancel_coin_orders(ex, c: str, only_triggers: bool = False, kind: str | None = None):
+    """kind='tp' cancels only take-profit triggers, kind='sl' only stops (by the order type's name)."""
     a = address()
     for o in info({"type": "frontendOpenOrders", "user": a, "dex": DEX}):
         if o["coin"] == c and (not only_triggers or o.get("isTrigger")):
+            ot = str(o.get("orderType", "")).lower()
+            if kind == "tp" and "take profit" not in ot or kind == "sl" and "stop" not in ot:
+                continue
             ex.cancel(c, o["oid"])
+
+
+def _retry(fn, tries: int = 5):
+    """Retry an exchange call through rate limits and network blips (an order *error* is not retried)."""
+    for i in range(tries):
+        try:
+            return fn()
+        except RuntimeError:
+            raise
+        except Exception:  # noqa: BLE001  (429 / timeouts from the SDK)
+            if i == tries - 1:
+                raise
+            time.sleep(min(20, 2 * 2 ** i))
 
 
 def close(c: str) -> dict | None:
@@ -456,9 +473,15 @@ def move_stop(c: str, new_stop: float | None, new_tp: float | None, acct: Accoun
     if stop is None:
         raise RiskError("Every position must keep a stop.")
     ex = exchange()
+    stop_r, tp_r = round_px(stop, sz_dec), round_px(tp, sz_dec) if tp else None
+    if new_stop is None and new_tp is not None:
+        # TP-only change: the stop is never touched, so the position is never without one.
+        cancel_coin_orders(ex, c, only_triggers=True, kind="tp")
+        _retry(lambda: place_tpsl(ex, c, is_long, abs(szi), None, tp_r, sz_dec))
+        return stop, tp
     cancel_coin_orders(ex, c, only_triggers=True)
     try:
-        place_tpsl(ex, c, is_long, abs(szi), round_px(stop, sz_dec), round_px(tp, sz_dec) if tp else None, sz_dec)
+        _retry(lambda: place_tpsl(ex, c, is_long, abs(szi), stop_r, tp_r, sz_dec))
     except Exception as e:
         ex.market_close(c)
         raise RuntimeError(f"re-placing stop failed, position flattened: {e}")
