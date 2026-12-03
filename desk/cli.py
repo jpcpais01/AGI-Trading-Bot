@@ -584,6 +584,16 @@ def cmd_journal(a):
               f"${sum(r['pnl_usd'] for r in closed):+.2f}")
 
 
+def cmd_clock(a):
+    from . import session
+    print(session.clock_start() if a.action == "start" else session.clock_stop())
+
+
+def cmd_sketch(a):
+    from . import session
+    print(session.file_sketch(a.svg))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="desk", description="Claude's Hyperliquid equity-perp desk")
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -665,6 +675,12 @@ def main(argv=None):
     p = sp.add_parser("journal")
     p.add_argument("--n", type=int, default=20)
     p.set_defaults(f=cmd_journal)
+    p = sp.add_parser("clock", help="session think-time clock: start at session start, stop after the decision")
+    p.add_argument("action", choices=["start", "stop"])
+    p.set_defaults(f=cmd_clock)
+    p = sp.add_parser("sketch", help="file the sketch artist's SVG (journal/sketches + PNG + project files)")
+    p.add_argument("svg")
+    p.set_defaults(f=cmd_sketch)
     a = ap.parse_args(argv)
     a.f(a)
 

@@ -45,12 +45,27 @@ open gaps), funding carry per day, and liquidity (spread, volume, cash-closed ho
 HOLD / TRIM / EXIT / MOVE STOP (give the level and why). For each new idea: allowed? risk-pct (1-5) and why,
 or "no: duplicates existing exposure". End with the max total risk you'd run right now.
 
+## Sketch artist (silent courtroom sketcher, launched AFTER the decision is written)
+Launch with the Agent tool, `subagent_type: general-purpose`, `model: sonnet`, `run_in_background: true`, and
+pass it the three memos + the decision block verbatim. It never speaks to the council, its output never feeds
+back into any decision, and it runs no commands except writing one file. Brief:
+
+> You are the courtroom sketch artist at a trading desk's council. You never speak; you draw. From the debate
+> below (Bull, Contrarian, Risk, and the PM's verdict), draw ONE scene as a hand-drawn-looking SVG, 1200x800, and
+> write it with the Write tool to `.desk_sketch.svg` at the repo root (nothing else). Style: courtroom pencil and
+> pastel sketch on warm paper: loose strokes (paths, not perfect shapes), cross-hatching, muted colours. Show the
+> PM as judge at the bench, Bull / Contrarian / Risk as figures in the room with body language that matches how
+> each argued, the tickers in play on the exhibit board, and a caption strip at the bottom with the verdict in
+> under 12 words plus the UTC time. Self-contained SVG: no external images or fonts (use a generic
+> serif/cursive font-family). Under 60 KB. Reply only "done".
+
 ## PM (the main session) decides
 Read the three memos, then decide alone. Votes don't decide; arguments do. Write the decision to
 `journal/decisions.md` (newest at top) in this shape:
 
 ```
 ## <UTC time> <QUICK|DEEP> session — <one-line decision>
+Think time: <from `desk clock stop`>
 Scout: <n scanned>, top long <..>, top short <..>, shocks <..>
 Book: <per position: HOLD/TRIM/EXIT/STOP->x, why>
 Orders: <per resting limit entry: KEEP/REPRICE/CANCEL, why> (new limits go under Taken with px + expiry)
