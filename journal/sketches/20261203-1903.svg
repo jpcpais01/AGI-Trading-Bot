@@ -1,0 +1,500 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+<defs>
+  <filter id="paper" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="4" seed="7" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.22  0 0 0 0 0.1  0 0 0 0.22 0" result="g"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.008" numOctaves="2" seed="3" result="m"/>
+    <feColorMatrix in="m" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.3  0 0 0 0 0.12  0 0 0 0.35 -0.05" result="mm"/>
+    <feMerge><feMergeNode in="mm"/><feMergeNode in="g"/></feMerge>
+  </filter>
+  <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="11" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+    <feGaussianBlur stdDeviation="9" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="soft4"><feGaussianBlur stdDeviation="4"/></filter>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#7a5a18"/><stop offset=".3" stop-color="#f6dc84"/>
+    <stop offset=".55" stop-color="#b8892c"/><stop offset=".8" stop-color="#ffe9a3"/><stop offset="1" stop-color="#8a6420"/>
+  </linearGradient>
+  <linearGradient id="goldV" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fbe8a2"/><stop offset=".5" stop-color="#c39434"/><stop offset="1" stop-color="#6e5014"/>
+  </linearGradient>
+  <radialGradient id="parch" cx=".5" cy=".45" r=".75">
+    <stop offset="0" stop-color="#f4e7c6"/><stop offset=".7" stop-color="#e6d0a0"/><stop offset="1" stop-color="#c9a76c"/>
+  </radialGradient>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2c5d55"/><stop offset=".55" stop-color="#5f9a88"/><stop offset="1" stop-color="#c7c49a"/>
+  </linearGradient>
+  <linearGradient id="canvasA" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#e9d6a8"/><stop offset="1" stop-color="#b99662"/>
+  </linearGradient>
+  <linearGradient id="canvasB" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4f9584"/><stop offset="1" stop-color="#244f46"/>
+  </linearGradient>
+  <radialGradient id="skin" cx=".38" cy=".35" r=".75">
+    <stop offset="0" stop-color="#f6dfc0"/><stop offset=".6" stop-color="#deb48a"/><stop offset="1" stop-color="#a87650"/>
+  </radialGradient>
+  <radialGradient id="skinDark" cx=".7" cy=".4" r=".8">
+    <stop offset="0" stop-color="#f3c88e"/><stop offset=".45" stop-color="#b9824f"/><stop offset="1" stop-color="#5a3519"/>
+  </radialGradient>
+  <linearGradient id="verd" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#8cc6b2"/><stop offset=".45" stop-color="#3e8a78"/><stop offset="1" stop-color="#1d4740"/>
+  </linearGradient>
+  <linearGradient id="sepiaRobe" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#8a6038"/><stop offset=".5" stop-color="#5a3a20"/><stop offset="1" stop-color="#2b1a0e"/>
+  </linearGradient>
+  <linearGradient id="greyRobe" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#cfc5a6"/><stop offset=".5" stop-color="#9c8f6c"/><stop offset="1" stop-color="#5f553d"/>
+  </linearGradient>
+  <radialGradient id="flame" cx=".5" cy=".7" r=".6">
+    <stop offset="0" stop-color="#fffbe0"/><stop offset=".4" stop-color="#ffd36a"/><stop offset="1" stop-color="#d0631c" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="spot" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#fff4cf" stop-opacity=".65"/><stop offset="1" stop-color="#fff4cf" stop-opacity="0"/>
+  </radialGradient>
+  <pattern id="mesh" width="22" height="16" patternUnits="userSpaceOnUse">
+    <path d="M0,8 L11,0 L22,8 L11,16 Z" fill="none" stroke="#4a2f1a" stroke-width="1.4"/>
+  </pattern>
+  <pattern id="vine" width="80" height="50" patternUnits="userSpaceOnUse">
+    <path d="M0,25 C20,5 40,45 60,25 S80,5 80,25" fill="none" stroke="#2f6b5e" stroke-width="2.4"/>
+    <path d="M20,15 C14,6 24,2 26,10 C27,16 22,18 20,15 Z" fill="#3e8a78"/>
+    <path d="M60,35 C66,44 56,48 54,40 C53,34 58,32 60,35 Z" fill="#3e8a78"/>
+    <circle cx="40" cy="25" r="3.2" fill="url(#gold)" stroke="#6e5014" stroke-width=".6"/>
+    <path d="M8,30 q4,6 9,3" fill="none" stroke="#8b5e34" stroke-width="1"/>
+  </pattern>
+  <pattern id="vineV" width="50" height="80" patternUnits="userSpaceOnUse">
+    <path d="M25,0 C5,20 45,40 25,60 S5,80 25,80" fill="none" stroke="#2f6b5e" stroke-width="2.4"/>
+    <path d="M15,20 C6,14 2,24 10,26 C16,27 18,22 15,20 Z" fill="#3e8a78"/>
+    <path d="M35,60 C44,66 48,56 40,54 C34,53 32,58 35,60 Z" fill="#3e8a78"/>
+    <circle cx="25" cy="40" r="3.2" fill="url(#gold)" stroke="#6e5014" stroke-width=".6"/>
+  </pattern>
+  <pattern id="crowd" width="26" height="22" patternUnits="userSpaceOnUse">
+    <path d="M3,22 C3,14 8,12 13,12 C18,12 23,14 23,22 Z" fill="#3a2614" opacity=".75"/>
+    <ellipse cx="13" cy="8" rx="4.6" ry="5.4" fill="#6b4a2c"/>
+    <path d="M9,6 q4,-5 8,0" fill="#2a1a0c"/>
+  </pattern>
+  <linearGradient id="crowdShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f06" stop-opacity=".75"/><stop offset=".6" stop-color="#2b1a0e" stop-opacity=".25"/><stop offset="1" stop-color="#3a2614" stop-opacity=".6"/></linearGradient>
+  <pattern id="diaper" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M14,0 L28,14 L14,28 L0,14 Z" fill="none" stroke="#8cc6b2" stroke-width=".8" opacity=".35"/><circle cx="14" cy="14" r="1.6" fill="#f3d77a" opacity=".7"/></pattern>
+  <pattern id="sawdust" width="12" height="9" patternUnits="userSpaceOnUse">
+    <path d="M2,3 l3,1 M8,7 l2,-1 M6,1 l1,2" stroke="#8b6a3e" stroke-width=".9"/>
+  </pattern>
+</defs>
+
+<!-- PAGE -->
+<rect width="1600" height="1000" fill="url(#parch)"/>
+<rect width="1600" height="1000" filter="url(#paper)"/>
+
+<!-- outer illuminated border -->
+<g filter="url(#ink)">
+  <rect x="26" y="26" width="1548" height="948" fill="none" stroke="url(#gold)" stroke-width="9"/>
+  <rect x="40" y="40" width="1520" height="34" fill="url(#vine)" opacity=".9"/>
+  <rect x="40" y="926" width="1520" height="34" fill="url(#vine)" opacity=".9"/>
+  <rect x="40" y="74" width="34" height="852" fill="url(#vineV)" opacity=".9"/>
+  <rect x="1526" y="74" width="34" height="852" fill="url(#vineV)" opacity=".9"/>
+  <rect x="38" y="38" width="1524" height="924" fill="none" stroke="#4a2f1a" stroke-width="1.5"/>
+  <rect x="76" y="76" width="1448" height="848" fill="none" stroke="#4a2f1a" stroke-width="1.5"/>
+  <!-- corner bosses -->
+  <g fill="url(#gold)" stroke="#5a3a14" stroke-width="1.5">
+    <path d="M57,30 L84,57 L57,84 L30,57 Z"/><path d="M1543,30 L1570,57 L1543,84 L1516,57 Z"/>
+    <path d="M57,916 L84,943 L57,970 L30,943 Z"/><path d="M1543,916 L1570,943 L1543,970 L1516,943 Z"/>
+  </g>
+  <g fill="#2f6b5e"><circle cx="57" cy="57" r="7"/><circle cx="1543" cy="57" r="7"/><circle cx="57" cy="943" r="7"/><circle cx="1543" cy="943" r="7"/></g>
+</g>
+
+<!-- MINIATURE PANEL (gothic arch) -->
+<clipPath id="panel"><path d="M110,800 L110,250 C110,160 200,100 330,100 L640,100 C700,100 760,96 800,84 C840,96 900,100 960,100 L1270,100 C1400,100 1490,160 1490,250 L1490,800 Z"/></clipPath>
+<g clip-path="url(#panel)">
+  <rect x="100" y="80" width="1400" height="730" fill="url(#sky)"/>
+  <rect x="100" y="80" width="1400" height="400" fill="url(#diaper)"/>
+  <!-- distant stars / gold dots in the dome sky -->
+  <g fill="#f3d77a" opacity=".85">
+    <circle cx="210" cy="190" r="2"/><circle cx="300" cy="140" r="1.6"/><circle cx="420" cy="170" r="2.2"/><circle cx="1180" cy="150" r="2"/>
+    <circle cx="1300" cy="200" r="1.6"/><circle cx="1400" cy="170" r="2.2"/><circle cx="1240" cy="120" r="1.4"/><circle cx="360" cy="230" r="1.4"/>
+  </g>
+  <!-- BIG TOP canvas -->
+  <g filter="url(#ink)">
+    <path d="M800,92 L90,470 L1510,470 Z" fill="url(#canvasA)"/>
+    <path d="M800,92 L90,470 L200,470 Z M800,92 L330,470 L460,470 Z M800,92 L600,470 L730,470 Z M800,92 L870,470 L1000,470 Z M800,92 L1140,470 L1270,470 Z M800,92 L1400,470 L1510,470 Z" fill="url(#canvasB)"/>
+    <!-- scalloped valance -->
+    <path d="M90,470 q40,34 80,0 q40,34 80,0 q40,34 80,0 q40,34 80,0 q40,34 80,0 q40,34 80,0 q40,34 80,0 q40,34 80,0 q40,34 80,0 q40,34 80,0 q40,34 80,0 q40,34 80,0 q40,34 80,0 q40,34 80,0 q40,34 80,0 q40,34 80,0 q40,34 80,0 q40,34 80,0 L1510,470 Z" fill="#7a5530" stroke="#3a2614" stroke-width="2"/>
+    <path d="M90,470 L1510,470" stroke="url(#gold)" stroke-width="5"/>
+    <!-- pennant at peak -->
+    <path d="M800,92 L800,40" stroke="#3a2614" stroke-width="4"/>
+    <path d="M800,42 C830,36 860,50 900,44 L878,58 L900,72 C862,76 832,62 800,68 Z" fill="#3e8a78" stroke="#1d4740" stroke-width="1.5"/>
+  </g>
+  <!-- interior darkness below valance -->
+  <rect x="100" y="486" width="1400" height="330" fill="#3a2614"/>
+  <rect x="100" y="486" width="1400" height="200" fill="url(#crowd)" opacity=".55"/>
+  <rect x="100" y="486" width="1400" height="200" fill="url(#crowdShade)"/>
+  <!-- spotlight cone from the peak onto the PM -->
+  <path d="M780,96 L600,720 L1060,720 L820,96 Z" fill="#fff2c4" opacity=".13" filter="url(#soft4)"/>
+  <ellipse cx="830" cy="718" rx="240" ry="26" fill="#fff2c4" opacity=".22" filter="url(#soft4)"/>
+  <ellipse cx="820" cy="380" rx="230" ry="200" fill="url(#spot)"/>
+  <!-- ring floor -->
+  <path d="M100,690 C400,660 1200,660 1500,690 L1500,810 L100,810 Z" fill="#a98352"/>
+  <path d="M100,690 C400,660 1200,660 1500,690 L1500,810 L100,810 Z" fill="url(#sawdust)" opacity=".7"/>
+  <path d="M180,742 C500,700 1100,700 1420,742" fill="none" stroke="url(#gold)" stroke-width="7"/>
+  <path d="M180,742 C500,700 1100,700 1420,742" fill="none" stroke="#3a2614" stroke-width="1.5" stroke-dasharray="3 9"/>
+</g>
+
+<!-- panel frame -->
+<path d="M110,800 L110,250 C110,160 200,100 330,100 L640,100 C700,100 760,96 800,84 C840,96 900,100 960,100 L1270,100 C1400,100 1490,160 1490,250 L1490,800 Z" fill="none" stroke="url(#gold)" stroke-width="12" filter="url(#ink)"/>
+<path d="M110,800 L110,250 C110,160 200,100 330,100 L640,100 C700,100 760,96 800,84 C840,96 900,100 960,100 L1270,100 C1400,100 1490,160 1490,250 L1490,800 Z" fill="none" stroke="#3a2614" stroke-width="1.6" transform="translate(0,0)"/>
+
+<!-- ===== PLATFORMS, ROPES, NET ===== -->
+<g filter="url(#ink)">
+  <!-- left pole + platform -->
+  <path d="M214,800 L222,640 L238,640 L246,800 Z" fill="#5a3a20"/>
+  <path d="M190,640 L270,640 L262,656 L198,656 Z" fill="url(#goldV)" stroke="#3a2614" stroke-width="1.5"/>
+  <!-- right pole + platform -->
+  <path d="M1352,800 L1360,262 L1374,262 L1382,800 Z" fill="#5a3a20"/>
+  <path d="M1318,262 L1414,262 L1404,278 L1328,278 Z" fill="url(#goldV)" stroke="#3a2614" stroke-width="1.5"/>
+  <!-- ladder on right pole -->
+  <g stroke="#7a5530" stroke-width="4">
+    <path d="M1392,800 L1400,290"/><path d="M1426,800 L1432,290"/>
+  </g>
+  <g stroke="#7a5530" stroke-width="3">
+    <path d="M1393,770 L1426,770 M1394,735 L1427,735 M1394,700 L1427,700 M1395,665 L1428,665 M1395,630 L1428,630 M1396,595 L1429,595 M1396,560 L1429,560 M1397,525 L1430,525 M1397,490 L1430,490 M1398,455 L1430,455 M1398,420 L1431,420 M1399,385 L1431,385 M1399,350 L1432,350 M1400,315 L1432,315"/>
+  </g>
+  <!-- the main rope: diagonal, the core line -->
+  <path d="M260,642 L1330,262" fill="none" stroke="#2b1a0e" stroke-width="5"/>
+  <path d="M260,642 L1330,262" fill="none" stroke="#c9a76c" stroke-width="1.5" stroke-dasharray="4 5"/>
+</g>
+
+<g fill="#2b1a0e" opacity=".35" filter="url(#soft4)"><ellipse cx="250" cy="806" rx="110" ry="10"/><ellipse cx="1300" cy="806" rx="100" ry="10"/><ellipse cx="830" cy="740" rx="70" ry="8"/></g>
+<!-- STOP-LOSS NET -->
+<g filter="url(#ink)">
+  <path d="M300,676 C520,742 1060,742 1300,676 L1300,690 C1060,760 520,760 300,690 Z" fill="url(#mesh)" opacity=".95"/>
+  <path d="M300,676 C520,742 1060,742 1300,676" fill="none" stroke="#2b1a0e" stroke-width="3"/>
+  <path d="M300,690 C520,760 1060,760 1300,690" fill="none" stroke="#2b1a0e" stroke-width="2"/>
+  <path d="M300,676 L300,800 M1300,676 L1300,800" stroke="#5a3a20" stroke-width="5"/>
+</g>
+<!-- net label ribbon -->
+<g>
+  <path d="M960,770 C1000,760 1080,760 1120,770 L1112,786 L1120,800 C1080,792 1000,792 960,800 L968,786 Z" fill="#efe0bf" stroke="#4a2f1a" stroke-width="1.5"/>
+  <text x="1040" y="790" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-style="italic" fill="#4a2f1a" letter-spacing="2">rete stop-loss</text>
+</g>
+
+<!-- ===== NET walker tumbling into the net ===== -->
+<g transform="translate(560,700) rotate(-28)">
+  <!-- legs up -->
+  <path d="M-6,-10 C-20,-40 -26,-62 -18,-84 L-10,-82 C-14,-62 -6,-42 6,-16 Z" fill="#3e8a78" stroke="#1d4740" stroke-width="1.2"/>
+  <path d="M8,-14 C14,-44 30,-60 44,-74 L50,-68 C38,-54 26,-38 20,-10 Z" fill="#c9a76c" stroke="#5a3a20" stroke-width="1.2"/>
+  <path d="M-20,-86 C-24,-92 -14,-96 -10,-88 Z M44,-76 C48,-84 58,-78 52,-70 Z" fill="#3a2614"/>
+  <!-- torso tunic (motley) -->
+  <path d="M-22,-12 C-18,-24 22,-26 26,-12 C30,8 24,26 14,34 L-16,34 C-26,24 -28,4 -22,-12 Z" fill="url(#verd)" stroke="#1d4740" stroke-width="1.2"/>
+  <path d="M2,-20 L4,34" stroke="#f3d77a" stroke-width="2"/>
+  <text x="-10" y="16" font-family="Georgia, serif" font-weight="bold" font-size="13" fill="#f6dc84">NET</text>
+  <!-- flailing arms -->
+  <path d="M-20,-4 C-40,4 -54,20 -60,40 L-52,42 C-46,26 -34,14 -16,8 Z" fill="url(#verd)"/>
+  <path d="M-60,40 c-6,4 -6,12 0,12 c6,0 8,-6 4,-12 Z" fill="url(#skin)"/>
+  <path d="M22,-4 C42,0 58,-10 66,-26 L72,-20 C64,-2 46,10 22,10 Z" fill="url(#verd)"/>
+  <path d="M70,-24 c4,-6 12,-4 10,2 c-2,6 -8,6 -10,-2 Z" fill="url(#skin)"/>
+  <!-- head, upside down-ish, alarmed -->
+  <g transform="translate(-2,52) rotate(180) scale(.62)">
+    <path d="M-11,28 L-12,46 L12,46 L11,28 Z" fill="url(#skin)"/>
+    <path d="M-27,-14 C-28,-40 -14,-52 0,-52 C14,-52 28,-40 27,-14 C27,0 24,14 17,25 C11,34 5,38 0,38 C-5,38 -11,34 -17,25 C-24,14 -27,0 -27,-14 Z" fill="url(#skin)" stroke="#6b4a2c" stroke-width="1.4"/>
+    <path d="M-26,-8 C-34,-12 -35,6 -25,8 Z M26,-8 C34,-12 35,6 25,8 Z" fill="#d9a983" stroke="#6b4a2c"/>
+    <path d="M-28,-20 C-34,-50 -4,-66 18,-56 C34,-48 34,-30 28,-18 C22,-34 8,-42 -6,-40 C-18,-38 -24,-30 -28,-20 Z" fill="#3a2614"/>
+    <ellipse cx="-10" cy="-8" rx="6" ry="5" fill="#fff8ea"/><ellipse cx="10" cy="-8" rx="6" ry="5" fill="#fff8ea"/>
+    <circle cx="-10" cy="-8" r="2.3" fill="#1a0f06"/><circle cx="10" cy="-8" r="2.3" fill="#1a0f06"/>
+    <path d="M-18,-20 Q-10,-28 -3,-20 M3,-20 Q10,-28 18,-20" fill="none" stroke="#3a2614" stroke-width="2.4"/>
+    <path d="M-1,-6 C-2,2 -5,6 -5,9 C-2,12 3,12 5,9" fill="none" stroke="#7a4a2a" stroke-width="1.6"/>
+    <ellipse cx="0" cy="21" rx="6" ry="7" fill="#5a2410"/>
+    <path d="M-27,-14 C-27,0 -24,14 -17,25" fill="none" stroke="#a87650" stroke-width="3" opacity=".5"/>
+  </g>
+</g>
+<!-- motion lines of the fall -->
+<g stroke="#efe0bf" stroke-width="1.6" opacity=".7" fill="none">
+  <path d="M470,560 q20,40 60,70"/><path d="M500,540 q24,42 70,64"/><path d="M450,590 q16,32 46,50"/>
+</g>
+
+<!-- the burnt NET rope: a second, lower line from the left platform, snapped -->
+<g filter="url(#ink)">
+  <path d="M262,650 Q320,620 366,536" fill="none" stroke="#e8c98a" stroke-width="6.5"/>
+  <path d="M262,650 Q320,620 366,536" fill="none" stroke="#2b1a0e" stroke-width="3.5"/>
+  <path d="M352,560 Q360,548 366,536" fill="none" stroke="#1a0a02" stroke-width="5"/>
+  <path d="M366,536 l6,-5 m-6,5 l8,1 m-8,-1 l2,-8" stroke="#2b1a0e" stroke-width="1.5"/>
+  <circle cx="368" cy="534" r="5" fill="#ff9a3a" filter="url(#glow)"/>
+</g>
+<!-- smoke curl rising from the burnt end -->
+<path d="M372,528 C362,508 384,494 374,474 C366,458 384,444 378,426" fill="none" stroke="#efe0bf" stroke-width="3" opacity=".55" filter="url(#soft4)"/>
+
+<!-- ===== SHORT-SELLER: hooded friar with the 332.94 candle ===== -->
+<g filter="url(#ink)">
+  <!-- candle glow -->
+  <circle cx="352" cy="600" r="80" fill="#ffd36a" opacity=".22" filter="url(#soft)"/>
+  <!-- robe -->
+  <path d="M150,810 C150,740 160,680 190,640 C210,612 236,600 262,600 C292,602 312,620 322,650 C336,700 340,760 336,810 Z" fill="url(#sepiaRobe)" stroke="#1a0f06" stroke-width="1.6"/>
+  <!-- robe folds -->
+  <g fill="none" stroke="#1a0f06" stroke-width="1.6" opacity=".7">
+    <path d="M200,660 C190,720 186,770 190,810"/><path d="M236,640 C232,710 236,770 244,810"/><path d="M286,650 C296,720 300,770 298,810"/>
+  </g>
+  <g fill="none" stroke="#c9905a" stroke-width="1.4" opacity=".55">
+    <path d="M296,640 C312,690 318,750 316,808"/><path d="M262,630 C270,700 274,760 272,810"/>
+  </g>
+  <!-- rope belt -->
+  <path d="M180,700 C230,712 290,712 330,700" fill="none" stroke="#c9a76c" stroke-width="4"/>
+  <path d="M232,710 C230,740 236,760 228,780 M240,710 C244,736 252,752 246,774" stroke="#c9a76c" stroke-width="3" fill="none"/>
+  <!-- raised arm holding candle -->
+  <path d="M286,640 C304,626 322,610 334,594 C340,588 350,590 350,598 C346,612 330,632 306,662 Z" fill="url(#sepiaRobe)" stroke="#1a0f06" stroke-width="1.2"/>
+  <!-- hand -->
+  <path d="M338,592 C334,584 340,576 348,578 C354,574 362,578 362,586 C366,590 364,598 356,600 C350,604 340,602 338,592 Z" fill="url(#skinDark)" stroke="#5a3519" stroke-width="1"/>
+  <path d="M344,584 l10,-1 M346,590 l11,-1" stroke="#5a3519" stroke-width=".9"/>
+  <!-- candle -->
+  <path d="M344,586 L344,552 C344,546 360,546 360,552 L360,586 Z" fill="#efe3c4" stroke="#6b4a2c" stroke-width="1.2"/>
+  <path d="M346,552 c2,6 0,10 2,14" stroke="#cdbb92" stroke-width="2" fill="none"/>
+  <path d="M352,548 L352,540" stroke="#1a0f06" stroke-width="1.6"/>
+  <path d="M352,512 C362,526 362,538 352,544 C342,538 342,526 352,512 Z" fill="url(#flame)" filter="url(#glow)"/>
+  <!-- candle label -->
+  <path d="M362,566 L404,562 L404,578 L362,580 Z" fill="#efe0bf" stroke="#4a2f1a" stroke-width="1"/>
+  <text x="383" y="575" text-anchor="middle" font-family="Georgia, serif" font-size="11" font-weight="bold" fill="#4a2f1a">332.94</text>
+  <!-- other hand: pointing finger toward the falling NET walker -->
+  <path d="M200,660 C214,670 238,680 262,682 L262,692 C236,694 208,686 192,676 Z" fill="url(#sepiaRobe)" stroke="#1a0f06"/>
+  <path d="M260,680 C268,678 278,680 296,679 C298,682 296,684 290,684 L274,686 C272,692 266,694 260,692 Z" fill="url(#skinDark)" stroke="#5a3519" stroke-width="1"/>
+  <!-- hood -->
+  <path d="M206,610 C196,560 220,520 258,516 C292,514 314,540 316,574 C318,598 312,616 300,626 C276,638 230,636 206,610 Z" fill="url(#sepiaRobe)" stroke="#1a0f06" stroke-width="1.6"/>
+  <path d="M226,604 C222,572 236,544 262,542 C288,542 304,562 304,588 C304,604 296,616 284,622 C264,628 238,624 226,604 Z" fill="#1a0f06"/>
+  <!-- face in hood, 3/4 right, candle-lit -->
+  <g transform="translate(270,586) scale(.62)">
+    <path d="M-30,-20 C-20,-44 14,-46 28,-28 C34,-18 36,-10 44,-2 C40,2 37,3 36,6 C38,10 36,14 32,16 C34,24 26,34 14,38 C2,42 -14,36 -22,24 C-30,12 -34,-6 -30,-20 Z" fill="url(#skinDark)" stroke="#3a2010" stroke-width="1.5"/>
+    <!-- cheekbone / shadow on far side -->
+    <path d="M-30,-20 C-34,-6 -30,12 -22,24 C-16,14 -18,-6 -14,-20 Z" fill="#3a2010" opacity=".55"/>
+    <!-- narrowed eyes -->
+    <path d="M2,-10 Q10,-15 18,-10 Q10,-7 2,-10 Z" fill="#f4e0c0"/><circle cx="12" cy="-10" r="2" fill="#120a04"/>
+    <path d="M24,-10 Q30,-14 35,-9 Q30,-7 24,-10 Z" fill="#f4e0c0"/><circle cx="31" cy="-10" r="1.7" fill="#120a04"/>
+    <path d="M0,-12 Q10,-18 19,-12 M23,-12 Q30,-17 36,-11" fill="none" stroke="#1a0f06" stroke-width="2"/>
+    <!-- brows: one arched, mischievous -->
+    <path d="M0,-20 Q10,-28 20,-20" fill="none" stroke="#1a0f06" stroke-width="2.6"/>
+    <path d="M24,-18 Q31,-20 37,-16" fill="none" stroke="#1a0f06" stroke-width="2.4"/>
+    <!-- hooked nose -->
+    <path d="M30,-8 C34,-2 40,0 42,0 C40,5 35,6 31,5" fill="none" stroke="#3a2010" stroke-width="1.6"/>
+    <!-- sly smile -->
+    <path d="M6,18 C14,22 24,20 30,12" fill="none" stroke="#3a1408" stroke-width="2.2"/>
+    <path d="M28,14 l4,-4" stroke="#3a1408" stroke-width="1.6"/>
+    <!-- stubble chin -->
+    <path d="M-6,30 C4,38 18,36 28,26" fill="none" stroke="#3a2010" stroke-width="1" stroke-dasharray="1 2"/>
+    <!-- rim light from candle -->
+    <path d="M28,-28 C34,-18 36,-10 44,-2" fill="none" stroke="#ffe7a6" stroke-width="2.4" opacity=".9"/>
+  </g>
+  <!-- hood rim light -->
+  <path d="M258,516 C292,514 314,540 316,574 C318,598 312,616 300,626" fill="none" stroke="#ffcf7a" stroke-width="3" opacity=".7"/>
+</g>
+
+<!-- ===== THE PM ===== -->
+<g filter="url(#ink)" transform="translate(0,-18)">
+  <!-- balancing pole, tilted with the diagonal -->
+  <path d="M600,410 L1060,326" stroke="#3a2614" stroke-width="6" stroke-linecap="round"/>
+  <path d="M600,410 L1060,326" stroke="#c9a76c" stroke-width="1.6"/>
+  <!-- left weight: gold sack -->
+  <path d="M574,404 C560,430 566,470 600,476 C634,474 640,432 626,404 C618,396 584,396 574,404 Z" fill="url(#gold)" stroke="#5a3a14" stroke-width="1.6"/>
+  <path d="M586,402 L614,402 L610,392 L590,392 Z" fill="#7a5a18"/>
+  <!-- right weight: bigger gold sack (core enlarged) -->
+  <path d="M1030,326 C1010,358 1018,412 1062,420 C1106,416 1114,362 1094,326 C1082,314 1042,314 1030,326 Z" fill="url(#gold)" stroke="#5a3a14" stroke-width="1.8"/>
+  <path d="M1046,324 L1080,324 L1074,312 L1052,312 Z" fill="#7a5a18"/>
+  <text x="1062" y="380" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="bold" fill="#3a2614">XYZ</text>
+  <text x="1062" y="398" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="bold" fill="#3a2614">100</text>
+  <!-- tiny +marks: it was enlarged -->
+  <path d="M1100,330 l10,0 m-5,-5 l0,10" stroke="#f6dc84" stroke-width="2.4"/>
+  <!-- legs in hose, feet on rope -->
+  <path d="M800,370 C796,400 790,430 786,462 L798,464 C804,432 812,402 818,374 Z" fill="#244f46" stroke="#12302a" stroke-width="1.2"/>
+  <path d="M826,372 C834,396 846,420 862,438 L852,446 C836,428 822,404 814,380 Z" fill="#3e8a78" stroke="#12302a" stroke-width="1.2"/>
+  <path d="M780,462 C788,458 800,460 808,464 C804,470 790,470 780,468 Z" fill="#2b1a0e"/>
+  <path d="M846,444 C856,436 868,440 872,446 C866,452 854,452 846,448 Z" fill="#2b1a0e"/>
+  <!-- cloak flowing behind on the diagonal wind -->
+  <path d="M790,282 C760,300 730,340 700,360 C680,374 660,380 640,380 C670,392 700,396 728,388 C756,380 780,370 800,350 Z" fill="url(#verd)" stroke="#12302a" stroke-width="1.4"/>
+  <path d="M700,360 C720,372 744,376 770,368" stroke="#12302a" stroke-width="1" fill="none"/>
+  <path d="M640,380 C660,380 680,374 700,360" stroke="url(#gold)" stroke-width="3" fill="none"/>
+  <!-- doublet -->
+  <path d="M788,276 C800,268 832,268 846,278 C852,300 852,336 840,376 C826,382 806,382 796,376 C784,340 780,300 788,276 Z" fill="url(#sepiaRobe)" stroke="#1a0f06" stroke-width="1.4"/>
+  <path d="M817,272 L816,380" stroke="url(#gold)" stroke-width="3"/>
+  <g fill="url(#gold)"><circle cx="817" cy="292" r="2.6"/><circle cx="817" cy="310" r="2.6"/><circle cx="817" cy="328" r="2.6"/><circle cx="817" cy="346" r="2.6"/></g>
+  <path d="M794,356 C810,362 830,362 846,356" stroke="url(#gold)" stroke-width="4" fill="none"/>
+  <!-- arms holding pole -->
+  <path d="M792,282 C770,300 744,334 724,382 L736,388 C756,344 780,312 800,296 Z" fill="url(#sepiaRobe)" stroke="#1a0f06" stroke-width="1.2"/>
+  <path d="M842,282 C870,296 900,330 924,356 L934,348 C912,318 880,286 850,274 Z" fill="url(#sepiaRobe)" stroke="#1a0f06" stroke-width="1.2"/>
+  <path d="M716,378 C716,370 726,366 734,370 C742,372 744,382 738,388 C732,394 720,392 716,384 Z" fill="url(#skin)" stroke="#6b4a2c"/>
+  <path d="M924,346 C930,340 940,342 942,350 C944,358 936,362 930,360 C924,358 920,352 924,346 Z" fill="url(#skin)" stroke="#6b4a2c"/>
+  <!-- ruff collar -->
+  <path d="M790,270 q6,-8 12,0 q6,-8 12,0 q6,-8 12,0 q6,-8 12,0 q6,-8 6,2 C830,280 800,280 790,270 Z" fill="#efe3c4" stroke="#6b4a2c" stroke-width="1"/>
+  <!-- head -->
+  <g transform="translate(818,224) scale(.92)">
+    <path d="M-11,28 L-12,48 L12,48 L11,28 Z" fill="url(#skin)" stroke="#6b4a2c"/>
+    <path d="M-27,-14 C-28,-40 -14,-52 0,-52 C14,-52 28,-40 27,-14 C27,0 24,14 17,25 C11,34 5,38 0,38 C-5,38 -11,34 -17,25 C-24,14 -27,0 -27,-14 Z" fill="url(#skin)" stroke="#6b4a2c" stroke-width="1.4"/>
+    <path d="M27,-14 C27,0 24,14 17,25 C11,34 5,38 0,38 C10,30 18,14 20,-6 C21,-20 18,-34 12,-44 C22,-38 28,-28 27,-14 Z" fill="#8a5a36" opacity=".45"/>
+    <path d="M-26,-8 C-34,-12 -35,6 -25,8 Z M26,-8 C34,-12 35,6 25,8 Z" fill="#d9a983" stroke="#6b4a2c"/>
+    <!-- hair masses -->
+    <path d="M-28,-14 C-34,-36 -20,-56 0,-56 C20,-56 34,-36 28,-14 C26,-26 22,-34 16,-38 C6,-34 -8,-34 -16,-38 C-22,-32 -26,-24 -28,-14 Z" fill="#4a2f1a"/>
+    <path d="M-20,-40 q4,8 2,16 M-10,-44 q2,6 0,12 M10,-44 q-2,6 0,12 M20,-40 q-4,8 -2,16" stroke="#7a5530" stroke-width="1.2" fill="none"/>
+    <!-- trimmed beard defines the jaw -->
+    <path d="M-24,6 C-22,22 -12,36 0,40 C12,36 22,22 24,6 C20,16 14,22 8,24 C4,20 -4,20 -8,24 C-14,22 -20,16 -24,6 Z" fill="#4a2f1a"/>
+    <!-- eyes looking up the rope (to the right) -->
+    <path d="M-17,-10 Q-10,-16 -3,-10 Q-10,-6 -17,-10 Z" fill="#fff8ea"/>
+    <path d="M3,-10 Q10,-16 17,-10 Q10,-6 3,-10 Z" fill="#fff8ea"/>
+    <circle cx="-7.5" cy="-11" r="2.4" fill="#1d4740"/><circle cx="12.5" cy="-11" r="2.4" fill="#1d4740"/>
+    <circle cx="-7" cy="-11.5" r=".8" fill="#fff"/><circle cx="13" cy="-11.5" r=".8" fill="#fff"/>
+    <path d="M-18,-11 Q-10,-18 -2,-11 M2,-11 Q10,-18 18,-11" fill="none" stroke="#2b1a0e" stroke-width="1.8"/>
+    <path d="M-19,-21 Q-11,-25 -3,-21 M3,-21 Q11,-26 19,-22" fill="none" stroke="#3a2614" stroke-width="2.6"/>
+    <path d="M-1,-8 C-2,0 -5,6 -5,9 C-2,12 3,12 5,9" fill="none" stroke="#7a4a2a" stroke-width="1.6"/>
+    <!-- calm determined mouth -->
+    <path d="M-8,17 Q0,20 8,16" fill="none" stroke="#6a2a14" stroke-width="2.2"/>
+    <path d="M-5,21 Q0,23 5,21" fill="none" stroke="#a8644a" stroke-width="1.2"/>
+    <ellipse cx="-14" cy="6" rx="5" ry="3" fill="#d98a6a" opacity=".35"/>
+    <!-- crown -->
+    <path d="M-24,-44 L-26,-72 L-14,-58 L-6,-80 L2,-60 L12,-80 L18,-58 L28,-72 L24,-44 C10,-40 -10,-40 -24,-44 Z" fill="url(#gold)" stroke="#5a3a14" stroke-width="1.6"/>
+    <circle cx="0" cy="-50" r="3.4" fill="#3e8a78" stroke="#12302a"/><circle cx="-14" cy="-49" r="2.4" fill="#8a2a1a"/><circle cx="14" cy="-49" r="2.4" fill="#8a2a1a"/>
+  </g>
+  <!-- rim light from spotlight on PM's right edge -->
+  <path d="M846,280 C852,300 852,336 840,376" fill="none" stroke="#fff2c4" stroke-width="2" opacity=".8"/>
+</g>
+
+<!-- ===== RISK MANAGER: tonsured monk barring the ladder ===== -->
+<g filter="url(#ink)">
+  <path d="M1220,810 C1214,760 1218,700 1236,664 C1252,636 1276,626 1300,628 C1326,632 1342,654 1350,684 C1360,730 1362,776 1358,810 Z" fill="url(#greyRobe)" stroke="#3a2614" stroke-width="1.6"/>
+  <g fill="none" stroke="#5f553d" stroke-width="1.6">
+    <path d="M1250,690 C1244,740 1244,780 1248,810"/><path d="M1288,670 C1286,730 1290,780 1296,810"/><path d="M1330,680 C1340,740 1342,780 1340,810"/>
+  </g>
+  <!-- scapular verdigris -->
+  <path d="M1272,640 L1316,640 L1320,810 L1270,810 Z" fill="url(#verd)" opacity=".9"/>
+  <!-- crozier / staff barring the ladder -->
+  <path d="M1250,800 L1442,560" stroke="#5a3a20" stroke-width="7" stroke-linecap="round"/>
+  <path d="M1442,560 C1458,540 1452,516 1432,516 C1414,518 1412,538 1426,544" fill="none" stroke="url(#gold)" stroke-width="6"/>
+  <!-- arm along staff -->
+  <path d="M1330,670 C1350,680 1366,690 1374,700 L1366,712 C1352,702 1336,694 1322,690 Z" fill="url(#greyRobe)" stroke="#3a2614"/>
+  <path d="M1366,692 C1376,690 1384,698 1380,708 C1374,714 1364,712 1362,704 Z" fill="url(#skin)" stroke="#6b4a2c"/>
+  <!-- raised palm: halt -->
+  <path d="M1246,666 C1226,650 1210,624 1204,598 L1218,594 C1226,618 1240,640 1258,652 Z" fill="url(#greyRobe)" stroke="#3a2614"/>
+  <path d="M1196,596 C1192,580 1194,566 1198,560 C1202,558 1204,562 1204,572 L1206,556 C1208,550 1214,552 1214,558 L1214,570 L1218,556 C1220,550 1226,552 1226,558 L1224,574 L1228,564 C1232,560 1236,564 1234,570 L1226,598 C1220,604 1204,606 1196,596 Z" fill="url(#skin)" stroke="#6b4a2c" stroke-width="1.1"/>
+  <!-- cowl -->
+  <path d="M1258,642 C1270,656 1324,656 1336,642 C1330,630 1266,630 1258,642 Z" fill="#7a6e50"/>
+  <!-- head: stern, tonsure -->
+  <g transform="translate(1298,596) scale(.78)">
+    <path d="M-11,28 L-12,48 L12,48 L11,28 Z" fill="url(#skin)" stroke="#6b4a2c"/>
+    <path d="M-27,-14 C-28,-40 -14,-52 0,-52 C14,-52 28,-40 27,-14 C27,0 24,14 17,25 C11,34 5,38 0,38 C-5,38 -11,34 -17,25 C-24,14 -27,0 -27,-14 Z" fill="url(#skin)" stroke="#6b4a2c" stroke-width="1.4"/>
+    <path d="M27,-14 C27,0 24,14 17,25 C11,34 5,38 0,38 C10,30 18,14 20,-6 C21,-20 18,-34 12,-44 C22,-38 28,-28 27,-14 Z" fill="#8a5a36" opacity=".4"/>
+    <path d="M-26,-8 C-34,-12 -35,6 -25,8 Z M26,-8 C34,-12 35,6 25,8 Z" fill="#d9a983" stroke="#6b4a2c"/>
+    <!-- tonsure ring of hair -->
+    <path d="M-28,-14 C-30,-26 -26,-36 -20,-42 C-14,-38 -12,-34 -14,-28 C-20,-24 -24,-20 -26,-12 Z M28,-14 C30,-26 26,-36 20,-42 C14,-38 12,-34 14,-28 C20,-24 24,-20 26,-12 Z" fill="#8a8170"/>
+    <ellipse cx="0" cy="-44" rx="14" ry="6" fill="#f6dfc0" opacity=".7"/>
+    <!-- furrowed brows -->
+    <path d="M-19,-18 Q-11,-17 -3,-13 M3,-13 Q11,-17 19,-18" fill="none" stroke="#5a4a38" stroke-width="3"/>
+    <path d="M-2,-22 l0,6 M2,-22 l0,6" stroke="#8a5a36" stroke-width="1"/>
+    <path d="M-17,-8 Q-10,-12 -3,-8 Q-10,-5 -17,-8 Z" fill="#fff8ea"/><path d="M3,-8 Q10,-12 17,-8 Q10,-5 3,-8 Z" fill="#fff8ea"/>
+    <circle cx="-11" cy="-8" r="2.2" fill="#1a0f06"/><circle cx="9" cy="-8" r="2.2" fill="#1a0f06"/>
+    <path d="M-18,-9 Q-10,-14 -2,-9 M2,-9 Q10,-14 18,-9" fill="none" stroke="#2b1a0e" stroke-width="1.6"/>
+    <path d="M-1,-6 C-2,2 -5,7 -5,10 C-2,13 3,13 5,10" fill="none" stroke="#7a4a2a" stroke-width="1.6"/>
+    <!-- firm downturned mouth -->
+    <path d="M-9,21 Q0,17 9,21" fill="none" stroke="#6a2a14" stroke-width="2.4"/>
+    <path d="M-14,14 Q-12,20 -10,22 M14,14 Q12,20 10,22" fill="none" stroke="#a87650" stroke-width="1.2"/>
+    <path d="M-27,-14 C-27,0 -24,14 -17,25" fill="none" stroke="#a87650" stroke-width="2.4" opacity=".5"/>
+  </g>
+</g>
+
+<!-- MRVL acrobat halted on the ladder, looking back -->
+<g filter="url(#ink)" transform="translate(1410,470)">
+  <path d="M-8,10 C-12,30 -14,48 -12,66 L-4,66 C-4,50 -2,34 2,16 Z" fill="#c9a76c" stroke="#5a3a20"/>
+  <path d="M6,12 C10,30 16,46 22,58 L28,54 C22,42 18,28 14,10 Z" fill="#3e8a78" stroke="#1d4740"/>
+  <path d="M-14,-24 C-10,-34 12,-34 16,-24 C20,-6 16,10 10,16 L-8,16 C-16,6 -18,-10 -14,-24 Z" fill="url(#verd)" stroke="#1d4740"/>
+  <text x="1" y="2" text-anchor="middle" font-family="Georgia, serif" font-size="9" font-weight="bold" fill="#f6dc84">MRVL</text>
+  <path d="M14,-20 C22,-28 26,-40 22,-52 L16,-50 C18,-40 14,-30 8,-24 Z" fill="url(#verd)"/>
+  <path d="M18,-56 c2,-6 10,-4 8,2 c-2,4 -8,4 -8,-2 Z" fill="url(#skin)"/>
+  <path d="M-12,-18 C-22,-14 -28,-4 -30,6 L-24,8 C-22,0 -16,-8 -8,-12 Z" fill="url(#verd)"/>
+  <g transform="translate(-2,-46) scale(.42)">
+    <path d="M-27,-14 C-28,-40 -14,-52 0,-52 C14,-52 28,-40 27,-14 C27,0 24,14 17,25 C11,34 5,38 0,38 C-5,38 -11,34 -17,25 C-24,14 -27,0 -27,-14 Z" fill="url(#skin)" stroke="#6b4a2c" stroke-width="2"/>
+    <path d="M-28,-16 C-32,-46 -2,-62 20,-52 C32,-44 32,-28 28,-16 C20,-34 -10,-38 -28,-16 Z" fill="#2b1a0e"/>
+    <circle cx="-14" cy="-8" r="3.4" fill="#1a0f06"/><circle cx="6" cy="-8" r="3.4" fill="#1a0f06"/>
+    <path d="M-22,-20 Q-14,-14 -6,-18 M0,-18 Q8,-14 14,-20" fill="none" stroke="#2b1a0e" stroke-width="3.4"/>
+    <path d="M-12,20 Q-4,14 4,20" fill="none" stroke="#6a2a14" stroke-width="3.4"/>
+  </g>
+</g>
+<!-- banner from Risk: same bet -->
+<g>
+  <path d="M1150,520 C1180,508 1240,512 1260,520 L1252,536 L1262,550 C1236,542 1180,540 1152,550 L1160,536 Z" fill="#efe0bf" stroke="#4a2f1a" stroke-width="1.4"/>
+  <text x="1206" y="537" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-style="italic" fill="#4a2f1a">idem pignus</text>
+  <path d="M1206,550 C1208,566 1200,574 1204,584" stroke="#4a2f1a" stroke-width="1" fill="none"/>
+</g>
+
+<!-- ===== PAYROLLS: storm-angel in the upper-left spandrel ===== -->
+<g filter="url(#ink)">
+  <path d="M150,190 C150,160 190,140 220,150 C240,128 290,130 300,160 C330,156 352,178 340,200 C356,214 340,240 314,234 C300,252 250,252 238,236 C210,250 170,240 172,220 C146,218 140,200 150,190 Z" fill="#4c4a40" opacity=".9"/>
+  <path d="M170,210 C200,196 240,200 270,214 C290,206 320,208 334,220" fill="none" stroke="#9a9580" stroke-width="2"/>
+  <path d="M230,246 L218,276 L232,274 L220,306" fill="none" stroke="url(#gold)" stroke-width="4"/>
+  <!-- scroll -->
+  <path d="M190,262 C240,252 300,258 340,268 L334,292 C294,284 240,280 194,288 Z" fill="#efe0bf" stroke="#4a2f1a" stroke-width="1.3"/>
+  <text x="264" y="282" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-style="italic" fill="#4a2f1a">die Veneris · NFP</text>
+</g>
+
+<!-- ===== MSTR, upper-right spandrel: the coin-wyrm bouncing, a lance waiting at 72.5 ===== -->
+<g filter="url(#ink)">
+  <!-- springboard -->
+  <path d="M1180,250 L1286,236 L1284,246 L1182,260 Z" fill="#7a5530" stroke="#3a2614"/>
+  <!-- wyrm -->
+  <path d="M1200,220 C1196,190 1214,168 1240,170 C1266,172 1278,196 1272,220 C1268,236 1250,244 1234,242 C1216,240 1202,234 1200,220 Z" fill="url(#gold)" stroke="#5a3a14" stroke-width="1.5"/>
+  <text x="1237" y="216" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="bold" fill="#5a3a14">₿</text>
+  <path d="M1270,196 C1290,180 1300,160 1296,140 C1306,146 1312,160 1308,174 C1304,184 1290,196 1276,206 Z" fill="#3e8a78" stroke="#1d4740"/>
+  <path d="M1296,140 C1300,130 1312,128 1316,136 C1322,134 1326,142 1318,146 C1312,152 1302,150 1296,140 Z" fill="#3e8a78" stroke="#1d4740"/>
+  <circle cx="1310" cy="138" r="2" fill="#f6dc84"/>
+  <path d="M1316,144 l8,2 l-6,3" fill="#8a2a1a"/>
+  <path d="M1202,214 C1186,206 1170,214 1166,228 C1176,222 1186,222 1196,226" fill="#3e8a78" stroke="#1d4740"/>
+  <path d="M1220,172 C1210,150 1222,132 1240,138 C1232,148 1232,160 1238,170 Z" fill="#8cc6b2" stroke="#1d4740"/>
+  <path d="M1250,172 C1262,148 1282,146 1286,160 C1274,160 1264,166 1258,176 Z" fill="#8cc6b2" stroke="#1d4740"/>
+  <text x="1232" y="272" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#efe0bf" letter-spacing="2">MSTR</text>
+  <!-- bounce arcs -->
+  <path d="M1236,248 C1236,232 1236,214 1236,198" stroke="#efe0bf" stroke-width="1.2" stroke-dasharray="3 4" fill="none"/>
+  <!-- lance waiting above at 72.5 -->
+  <path d="M1080,130 L1190,186" stroke="#3a2614" stroke-width="4"/>
+  <path d="M1190,186 L1206,190 L1192,178 Z" fill="url(#gold)" stroke="#3a2614"/>
+  <path d="M1086,120 C1094,114 1104,120 1102,130 L1090,138 C1080,134 1078,126 1086,120 Z" fill="#c9a76c" stroke="#3a2614"/>
+  <path d="M1124,150 C1142,146 1158,156 1160,166 L1140,172 Z" fill="#3e8a78" stroke="#1d4740"/>
+  <text x="1134" y="148" font-family="Georgia, serif" font-size="12" font-style="italic" fill="#efe0bf">72·5</text>
+</g>
+
+<!-- ===== MARGINALIA MONSTERS in the border ===== -->
+<!-- left margin: a snail-knight (fear of payrolls) -->
+<g transform="translate(57,470)" filter="url(#ink)">
+  <path d="M-12,30 C-14,10 0,-4 12,0 C22,4 20,20 10,24 C2,26 0,16 6,14" fill="none" stroke="#4a2f1a" stroke-width="2"/>
+  <path d="M-14,32 C-6,26 14,26 18,32 Z" fill="#3e8a78" stroke="#1d4740"/>
+  <path d="M16,30 C20,22 18,14 22,10 M18,28 C24,22 24,16 28,14" stroke="#4a2f1a" stroke-width="1.2" fill="none"/>
+</g>
+<!-- right margin: grotesque with a long tongue pointing at the ladder -->
+<g transform="translate(1543,640)" filter="url(#ink)">
+  <path d="M-14,-16 C-10,-28 10,-28 14,-16 C18,-4 12,10 0,12 C-12,10 -18,-4 -14,-16 Z" fill="url(#gold)" stroke="#5a3a14"/>
+  <circle cx="-5" cy="-10" r="2" fill="#2b1a0e"/><circle cx="5" cy="-10" r="2" fill="#2b1a0e"/>
+  <path d="M-6,2 C-2,6 2,6 6,2 M0,4 C-2,16 -8,24 -14,30" stroke="#8a2a1a" stroke-width="2" fill="none"/>
+  <path d="M-12,-22 L-16,-32 L-8,-24 M12,-22 L16,-32 L8,-24" fill="#3e8a78" stroke="#1d4740"/>
+</g>
+
+<!-- ===== TEXT BLOCK: illuminated initial + rubric ===== -->
+<g>
+  <!-- initial C -->
+  <rect x="132" y="826" width="84" height="84" fill="#2f6b5e" stroke="url(#gold)" stroke-width="5"/>
+  <path d="M136,830 L212,830 L212,906 L136,906 Z" fill="url(#vine)" opacity=".35"/>
+  <text x="174" y="895" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="78" font-weight="bold" fill="url(#gold)" stroke="#3a2614" stroke-width="1.2">C</text>
+  <text x="232" y="862" font-family="Georgia, 'Times New Roman', serif" font-size="30" fill="#3a2614">ore up, MSTR short waits, NET wicked out</text>
+  <text x="232" y="898" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-style="italic" fill="#8a2a1a">Explicit consilium · 3 Dec 2026 · 18:58 UTC</text>
+  <path d="M232,910 C420,902 700,904 900,910" stroke="url(#gold)" stroke-width="2.4" fill="none"/>
+</g>
+<!-- small drollery at the line end: hare with candle-snuffer (the joke echoed) -->
+<g transform="translate(1000,880)" filter="url(#ink)">
+  <path d="M-30,22 C-34,4 -20,-10 0,-10 C18,-10 30,0 30,18 L30,24 L-30,24 Z" fill="#c9a76c" stroke="#4a2f1a" stroke-width="1.4"/>
+  <path d="M14,-8 C12,-30 18,-42 22,-44 C26,-36 24,-20 22,-8 Z M24,-8 C26,-28 34,-38 38,-38 C40,-28 34,-16 30,-6 Z" fill="#c9a76c" stroke="#4a2f1a"/>
+  <circle cx="22" cy="2" r="2" fill="#2b1a0e"/>
+  <path d="M30,8 L70,-18" stroke="#4a2f1a" stroke-width="2.4"/>
+  <path d="M66,-22 L80,-14 L72,-6 Z" fill="url(#gold)" stroke="#4a2f1a"/>
+</g>
+<g transform="translate(1330,872)" filter="url(#ink)">
+  <path d="M-110,10 C-80,-30 -30,-34 0,-10 C24,10 60,12 90,-6 C100,-12 110,-6 104,4 C90,26 50,34 16,22 C-20,10 -60,6 -90,26 C-100,32 -116,24 -110,10 Z" fill="url(#verd)" stroke="#1d4740" stroke-width="1.6"/>
+  <path d="M-40,-20 C-50,-48 -30,-62 -12,-52 C-24,-44 -26,-32 -20,-18 Z" fill="#8cc6b2" stroke="#1d4740"/>
+  <path d="M-8,-16 C0,-44 22,-50 32,-36 C18,-34 10,-24 8,-10 Z" fill="#8cc6b2" stroke="#1d4740"/>
+  <path d="M104,4 C112,-2 124,0 126,8 C120,10 116,14 114,18 C108,16 104,12 104,4 Z" fill="#3e8a78" stroke="#1d4740"/>
+  <circle cx="116" cy="4" r="1.8" fill="#f6dc84"/>
+  <path d="M-110,10 C-122,0 -132,8 -126,18 C-120,26 -112,22 -110,16" fill="none" stroke="#1d4740" stroke-width="2"/>
+  <path d="M-60,8 l-4,12 M-30,12 l-3,12 M10,22 l0,12 M40,26 l2,12" stroke="#1d4740" stroke-width="2"/>
+  <g fill="url(#gold)"><circle cx="-70" cy="-2" r="2"/><circle cx="-40" cy="-8" r="2"/><circle cx="-10" cy="-2" r="2"/><circle cx="30" cy="10" r="2"/><circle cx="60" cy="10" r="2"/></g>
+</g>
+</svg>
