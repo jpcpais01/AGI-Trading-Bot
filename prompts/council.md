@@ -189,4 +189,4 @@ any decision, and it writes exactly one file. Brief:
 > filters for texture (feTurbulence + feDisplacementMap for brush/paper/grain, feGaussianBlur for glow and
 > atmosphere), organic bezier shapes, hundreds of details. Self-contained (no external images or fonts; generic
 > font-families), under 250 KB. A small title cartouche styled to the medium carries the verdict in under 10 words
-> and the UTC time. Reply only "done".
+> and the UTC time; place it where it covers nothing important, and never let text overlap other text. Reply only "done".
