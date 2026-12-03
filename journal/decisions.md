@@ -1,5 +1,20 @@
 # Decision log (newest at top)
 
+## 2026-12-03 18:45 UTC QUICK — Hold XYZ100 core into payrolls; exit rule moved below the volume node; MRVL left to expire
+Think time: 4m 24s · agents: 6
+Regime: hiking cycle (10y >5%, Dec 9 hike priced); payrolls moves the 2027 terminal and is asymmetric for duration; beta only works through AI-capex momentum, which is a crowded squeeze. Core size only into the print.
+Book: XYZ100 long 0.0017 @ 27,607 HOLD (now 27,544, -0.09R), stop 26,880 unchanged (beyond every pool down to 26,955x5 and the 26,976-27,035 shelf; noise 52% over the ~70h left), TP 29,050 (trail target). Management rule CHANGED (Execution, Risk, Short-seller, Technician all agree): drop "half off on a 1h close <27,378"; 27,378x5 is the most obvious pool on the board, inside the 27,169-27,495 node (52% of volume), so halving there sells into the sweep. New: half off on a 1h close <27,160 (acceptance below the node; 27,192x6 itself will be wicked), rest rides to the stop. Around payrolls judge on the 14:30 UTC 1h close, never the 13:30 spike bar. Rides payrolls at ~1.4% risk (stop 2.4% away vs a 1-1.5% typical payroll shock).
+Orders: MRVL 159.6 KEEP to its 19:14 UTC expiry (stop 151.2, TP 172, 1%, R:R 1.47, noise 43%/24h; fill odds ~35%). Not renewed, nothing rests overnight into payrolls.
+Taken: no new entries.
+Rejected:
+- MRVL re-bid 156.2 / stop 151.2 / TP 165.5 (Technician): Execution: stop is the obvious one under 152.26, noise 63%/24h; the reworked 155.7 / 148.5 / 165.5 is only ~1.3R and only fills below the 158 cancel line. Short-seller KILL: a fill near 20:00 is a semis-beta long held overnight into payrolls, the same bet as the core, TP under LITE-arb supply.
+- MU long 732-736 post-payrolls (Analyst, B): Short-seller KILL: +39% in 8 sessions, buying the first crack of a parabola for ~1.1R; Risk only at >=1.2R net. Short-seller's flip on watch: after payrolls, 1h close <726 -> short, stop 752, TP 703.
+- XYZ100 add 27,190-27,400 post-payrolls (Strategist, B): staged for Fri, 2% if 27,192 holds after the 14:30 close; combined XYZ100 risk <=3% and horizon ending before Dec 9 18:00 UTC (FOMC).
+- META 625 sweep-and-reclaim squeeze (Technician): no trigger, and a fresh duration long into payrolls. Staged for Fri after the print: buy ~627 after a 15m sweep of 625 + reclaim, stop 616 (beyond 622.15 + wick, noise 48%/1d), TP 648.5 (under 648.74x7), 1.7R, 1.5%; counts as one bet with the core.
+- Move core stop to 26,850 to meet the 50% noise house number (Execution, optional): +$0.05 risk for 2 points of odds; not worth an order, revisit when the trail starts.
+Floor: Strategist ride payrolls at core size, add only after the print; Analyst today's moves are flow (semis/memory squeeze, cyber), software sells on rates; Technician XYZ100 range with lower highs 27,738/690/650/613, 27,378 probe ~35% before the close vs 27,776 ~12%, real kill <27,192.
+Committee: Short-seller core WEAKEN (two binaries in 7 days, we are the trapped breakout buyer) but keep it, MRVL both KILL ("a limit that fills only because the tape is breaking is the market telling you you're wrong"), MU KILL, META KILL today; Risk total ~2.4% max now, 5-6% after payrolls, no semis momentum long before the print; Execution core stop clean, rule to 27,160, B2 only reworked and marginal.
+
 ## 2026-12-03 17:50 UTC QUICK — Hold XYZ100 core; MRVL limit re-staked with stop beyond the 152 pool; no new beta before payrolls
 Think time: 3m 27s · agents: 6
 Regime: priced hike shrugged off (index +3% off 26,955 on a hot ISM); crowd long AI hardware/cyber funded by selling megacap software; long beta at core size only, <=3% total into Fri payrolls.
