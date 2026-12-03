@@ -161,15 +161,70 @@ def _render_png(svg: Path, png: Path) -> bool:
         return False
 
 
+_PREVIEW_JS = r"""
+const { chromium } = require('playwright');
+(async () => {
+  const [svg, out] = process.argv.slice(1);
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
+  await p.goto('file://' + svg);
+  await p.screenshot({ path: out + '.png' });
+  // 2x zoomed quadrants (with overlap) so small faults are visible
+  const q = [[0, 0], [700, 0], [0, 450], [700, 450]];
+  const z = await chromium.launch();
+  const pz = await z.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 2 });
+  await pz.goto('file://' + svg);
+  for (let i = 0; i < 4; i++)
+    await pz.screenshot({ path: `${out}-zoom${i + 1}.png`, clip: { x: q[i][0], y: q[i][1], width: 900, height: 550 } });
+  // text check: clipped by the canvas, or overlapping other text
+  const issues = await p.evaluate(() => {
+    const root = document.querySelector('svg'); const vb = root.viewBox.baseVal;
+    const W = vb && vb.width ? vb.width : 1600, H = vb && vb.height ? vb.height : 1000;
+    const out = [], boxes = [];
+    for (const t of root.querySelectorAll('text')) {
+      const s = (t.textContent || '').trim(); if (!s) continue;
+      const r = t.getBoundingClientRect(); const sx = 1600 / W, sy = 1000 / H;
+      const bx = { x: r.x / sx, y: r.y / sy, w: r.width / sx, h: r.height / sy, s };
+      if (bx.w === 0) out.push(`text "${s}" renders empty (font/visibility?)`);
+      if (bx.x < 0 || bx.y < 0 || bx.x + bx.w > W || bx.y + bx.h > H) out.push(`text "${s}" is clipped by the canvas edge`);
+      boxes.push(bx);
+    }
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], c = boxes[j];
+      const ox = Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x), oy = Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y);
+      if (ox > 4 && oy > 4) out.push(`text "${a.s}" overlaps text "${c.s}"`);
+    }
+    return out;
+  });
+  console.log(JSON.stringify(issues));
+  await z.close(); await b.close();
+})().catch(e => { console.error(e.message); process.exit(1); });
+"""
+
+
 def preview(src: str) -> str:
     """Render the work in progress so the painter can look at it and revise. Never raises."""
     try:
         ET.parse(src)
     except Exception as e:  # noqa: BLE001
         return f"Preview: SVG does not parse ({type(e).__name__}: {e}); fix it and retry"
-    png = Path(tempfile.gettempdir()) / "desk_sketch_preview.png"
-    if _render_png(Path(src), png):
-        return f"Preview: {png} ({Path(src).stat().st_size // 1024} KB SVG). Read it to look at your painting."
+    node = shutil.which("node")
+    out = Path(tempfile.gettempdir()) / "desk_sketch_preview"
+    if node:
+        try:
+            r = subprocess.run([node, "-e", _PREVIEW_JS, str(Path(src).resolve()), str(out)],
+                               capture_output=True, text=True, timeout=120)
+            if r.returncode == 0:
+                issues = json.loads((r.stdout.strip().splitlines() or ["[]"])[-1])
+                lines = [f"Preview ({Path(src).stat().st_size // 1024} KB SVG). Read ALL of these:",
+                         f"  whole picture: {out}.png"]
+                lines += [f"  zoom {i} (2x, {q}): {out}-zoom{i}.png" for i, q in
+                          enumerate(["top-left", "top-right", "bottom-left", "bottom-right"], 1)]
+                lines.append("Text check: " + ("OK" if not issues else f"{len(issues)} problem(s):"))
+                lines += [f"  - {x}" for x in issues[:30]]
+                return "\n".join(lines)
+        except (OSError, subprocess.SubprocessError, ValueError):
+            pass
     return "Preview: no headless browser here; check the SVG by reading its code"
 
 

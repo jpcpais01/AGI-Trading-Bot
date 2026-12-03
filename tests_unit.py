@@ -60,6 +60,12 @@ def fake_info(body):
         return {"status": "order", "order": {"order": {"origSz": str(s["orig"]), "sz": str(s["rem"])}, "status": s["status"]}}
     if t == "frontendOpenOrders":
         return W["open_orders"]
+    if t == "l2Book":
+        if body["coin"] in W.get("l2", {}):
+            return {"levels": W["l2"][body["coin"]]}
+        mid = (W["bid"] + W["ask"]) / 2  # matches the 2 bp spread K.book reports
+        deep = [{"px": str(mid * 0.9999), "sz": "1e6"}], [{"px": str(mid * 1.0001), "sz": "1e6"}]
+        return {"levels": list(deep)}
     if t == "clearinghouseState":
         return {"assetPositions": [{"position": p} for p in W["positions"]]}
     raise AssertionError(f"unexpected info call {body}")
@@ -486,6 +492,96 @@ def test_clock_lap():
     assert "WRAP UP" in S.clock_lap("QUICK") and "GO" in S.clock_lap("DEEP")
     S.CLOCK.write_text('{"start": %f}' % (time.time() - 41 * 60))
     assert "STOP" in S.clock_lap("DEEP")
+
+
+def test_book_cap_and_ladder():
+    os.environ.pop("DESK_LIVE", None)
+    W.update(positions=[], open_orders=[], status={}, bid=99.9, ask=100.1, candles=[])
+    st = {"start_equity": 100.0}
+    acct = K.Account(100.0, [], [], False)
+    full = K.plan_trade("NVDA", "long", 96.0, 110.0, 5.0, 5, None, acct, st, horizon_h=24)
+    assert full.risk_pct > 4.9
+    # 4 resting entries at 1.5% each (6%) + a new 3% trade = 9% > the 8% book cap
+    pend = [{"coin": f"xyz:X{i}", "notional": 10, "risk_usd": 1.5} for i in range(4)]
+    try:
+        K.plan_trade("NVDA", "long", 96.0, 110.0, 3.0, 5, None, acct, st, pending=pend, horizon_h=24)
+        raise AssertionError("book cap not enforced")
+    except K.RiskError as e:
+        assert "Book cap" in str(e), e
+    # a position with no live stop counts as a full 5% at risk
+    naked = K.Account(100.0, [{"coin": "xyz:MU", "szi": "1", "positionValue": "50"}], [], False)
+    assert K.book_risk_usd(naked, []) == 5.0
+    # ladder: -16% from a peak of 120 halves risk; -26% allows core index trades only
+    hurt = K.Account(100.8, [], [], False)
+    half = K.plan_trade("NVDA", "long", 96.0, 110.0, 5.0, 5, None, hurt, {"start_equity": 100.0, "peak_equity": 120.0},
+                        horizon_h=24)
+    assert 2.4 < half.risk_pct <= 2.5 + 1e-9, half.risk_pct
+    deep = K.Account(88.0, [], [], False)
+    try:
+        K.plan_trade("NVDA", "long", 96.0, 110.0, 3.0, 5, None, deep, {"start_equity": 100.0, "peak_equity": 120.0},
+                     horizon_h=24)
+        raise AssertionError("core-only not enforced")
+    except K.RiskError as e:
+        assert "core" in str(e)
+
+
+def test_liquidity_sanity_and_sectors():
+    acct, st = K.Account(100.0, [], [], False), {"start_equity": 100.0}
+    mk = K.markets
+    K.markets = lambda: dict(mk(), **{"xyz:XLE": {"dayNtlVlm": "6e5", "maxLeverage": 10, "szDecimals": 3},
+                                      "xyz:BX": {"dayNtlVlm": "1.5e5", "maxLeverage": 10, "szDecimals": 3}})
+    try:
+        mid = (W["bid"] + W["ask"]) / 2
+        bid, ask = mid * 0.9999, mid * 1.0001
+
+        def lv(*rows):
+            return {"px": str(rows[0]), "sz": str(rows[1])}
+        # thin but tight: $1,000 quoted at the touch, more 20 bp away -> tradable, slippage budgeted, $ risk unchanged
+        W.setdefault("l2", {})["xyz:XLE"] = [[lv(bid, 10), lv(bid * 0.998, 100)], [lv(ask, 10), lv(ask * 1.002, 100)]]
+        p = K.plan_trade("XLE", "long", 96.0, 110.0, 3.0, 5, None, acct, st, horizon_h=24)
+        assert p.liq["stop_slip"] >= K.STOP_SLIPPAGE and p.risk_usd <= 3.0 + 1e-9
+        # a wide book is refused, whatever the volume
+        W["l2"]["xyz:XLE"] = [[lv(bid * 0.998, 1000)], [lv(ask * 1.002, 1000)]]
+        try:
+            K.plan_trade("XLE", "long", 96.0, 110.0, 3.0, 5, None, acct, st, horizon_h=24)
+            raise AssertionError("wide spread not refused")
+        except K.RiskError as e:
+            assert "spread" in str(e), e
+        # below the activity floor: refused
+        try:
+            K.plan_trade("BX", "long", 96.0, 110.0, 3.0, 5, None, acct, st, horizon_h=24)
+            raise AssertionError("activity floor not enforced")
+        except K.RiskError as e:
+            assert "volume" in str(e), e
+        # a tight top but nothing behind it: walking the book costs too much -> refused
+        W["l2"]["xyz:XLE"] = [[lv(bid, 0.5), lv(bid * 0.99, 1000)], [lv(ask, 0.5), lv(ask * 1.01, 1000)]]
+        try:
+            K.plan_trade("XLE", "long", 96.0, 110.0, 3.0, 5, None, acct, st, horizon_h=24)
+            raise AssertionError("thin book not refused")
+        except K.RiskError as e:
+            assert "too thin" in str(e) or "minimum" in str(e), e
+        assert K.CLUSTER_OF["MRNA"] == "healthcare" and K.CLUSTER_OF["BX"] == "financials"
+        assert "ANT" not in K.ALLOWED and "GOLD" not in K.ALLOWED
+    finally:
+        K.markets = mk
+        W.pop("l2", None)
+
+
+def test_brief_arithmetic():
+    from desk import brief as Br
+    bars = [{"t": 1767225600 + i * 86400, "c": 100 + i, "h": 101 + i, "l": 99 + i, "v": 10} for i in range(260)]
+    s = Br.stats(bars)
+    assert abs(s["d1"] - (359 / 358 - 1) * 100) < 1e-9 and s["hi52"] == 360 and s["lo52"] == 99
+    assert s["ma50"] > 0 and s["ma200"] > 0 and 0.99 < s["rng"] <= 1
+    assert Br.pct_rank([1, 2, 3, 4], 3) == 75
+    # a calm, rising tape reads as greed; a crash with VIX in backwardation reads as fear
+    geo = [dict(b, c=100 * 1.003 ** i * (1 + 0.01 * (i % 3))) for i, b in enumerate(bars)]
+    up = {"^GSPC": Br.stats(geo), "^VIX": {"closes": [30 - i * 0.05 for i in range(260)]},
+          "^VIX3M": {"closes": [31 - i * 0.03 for i in range(260)]}}
+    down = {"^GSPC": Br.stats([dict(b, c=400 - b["c"]) for b in bars]),
+            "^VIX": {"closes": [15 + i * 0.1 for i in range(260)]}, "^VIX3M": {"closes": [20 + i * 0.05 for i in range(260)]}}
+    score = lambda d: float(Br.fear_greed(d, [])[0].split()[1].split("/")[0])  # noqa: E731
+    assert score(up) > 70 > 30 > score(down), (score(up), score(down))
 
 
 if __name__ == "__main__":

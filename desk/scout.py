@@ -155,7 +155,7 @@ def scan(min_vol: float = K.MIN_DAY_VOLUME, workers: int = 4) -> dict:
 
 def _line(r):
     rs = f"{r['rs5d']:+6.1f}" if r["rs5d"] is not None else "   n/a"
-    return (f"{r['coin'][4:]:<7}{r['px']:>10.4g}{r['vol24_m']:>7.0f}{r['r24h']:>+7.1f}{r['r5d']:>+7.1f}{r['r20d']:>+7.1f}"
+    return (f"{r['coin'][4:]:<7}{r['px']:>10.4g}{r['vol24_m']:>7.1f}{r['r24h']:>+7.1f}{r['r5d']:>+7.1f}{r['r20d']:>+7.1f}"
             f"{rs}{r['vol_d']:>6.1f}{r['z24']:>+6.1f}{r['trend']:>+4d}{r['rsi']:>5.0f}{r['rng20']:>5.2f}"
             f"{r['funding_bph']:>+7.2f}{r['spread_bp']:>5.1f}{r['mom']:>+6.2f}{r['beta']:>5.1f}{r['corr']:>5.2f}"
             f"{r['resid5d']:>+7.1f}  {' | '.join(r['flags'])}")
@@ -167,8 +167,8 @@ HEADER = (f"{'coin':<7}{'px':>10}{'vol$M':>7}{'24h%':>7}{'5d%':>7}{'20d%':>7}{'r
 
 def report(res: dict, top: int = 6) -> str:
     rows = res["rows"]
-    out = [f"SCOUT {res['time']}  scanned {res['n_scanned']} liquid in-mandate markets in {res['secs']}s "
-           f"(skipped {len(res['skipped_illiquid'])} below ${K.MIN_DAY_VOLUME / 1e6:.0f}M/24h)",
+    out = [f"SCOUT {res['time']}  scanned {res['n_scanned']} in-mandate markets in {res['secs']}s (skipped "
+           f"{len(res['skipped_illiquid'])} below ${K.MIN_DAY_VOLUME / 1e6:g}M/24h today)",
            "legend: r=returns %, rs5d=5d return minus XYZ100, vol/d=daily realised vol %, z24=24h move in daily sds,",
            "        trd=-2..+2 trend structure, rng=position in 21d range, fund=bp/h (+ = longs pay), mom=vol-adj momentum,",
            "        beta/corr = to XYZ100 (hourly, 10d), res5d = 5d return beyond beta x XYZ100 (the non-index part)", ""]

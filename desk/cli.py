@@ -253,6 +253,11 @@ def cmd_status(a):
     if st.get("killed"):
         print(f"!! DESK LOCKED by kill switch at {st['killed']}")
     print(book_risk(acct))
+    if start:
+        dd, step = K.ladder_step(acct, st)
+        print(f"drawdown from peak ${K.peak_equity(acct, st):.2f}: {dd * 100:.1f}%  ladder: "
+              + {None: "normal", "half": "RISK HALVED (<= -15%)", "core": "CORE ONLY (<= -25%)"}[step]
+              + f"   book cap {K.MAX_BOOK_RISK_PCT:g}% at stops")
     print(f"positions ({len(acct.positions)}/{K.MAX_POSITIONS}):")
     for p in acct.positions:
         print(f"  {p['coin']:<12} sz {p['szi']:>10}  entry {p['entryPx']:>10}  value ${_fmt(float(p['positionValue']))}"
@@ -365,6 +370,10 @@ def _plan(a, acct, st, entry_px=None):
     if p.funding_cost > 0.005:
         print(f"FUNDING: we pay ~${p.funding_cost:.2f} over {a.horizon} at today's rate (included in the risk)")
     print(f"LIQUIDATION ~{p.liq_px:.6g} at {p.leverage}x isolated (stop {p.stop})")
+    if p.liq:
+        q = p.liq
+        print(f"LIQUIDITY: spread {q['spread_bp']:.1f}bp, in+out at this size {q['roundtrip_bp']:.1f}bp, "
+              f"stop slippage budget {q['stop_slip'] * 1e4:.0f}bp")
     from . import book as B
     try:
         v = B.view(acct, _pending(), {"coin": p.coin, "sign": 1 if p.is_long else -1, "notional": p.notional,
@@ -387,7 +396,8 @@ def _audit(a, p) -> dict:
     return {"p_stop_noise": round(o["p_stop"], 3) if o else None,
             "breakeven_winrate": round(o["breakeven"], 3) if o.get("breakeven") is not None else None,
             "low_rr_reason": a.low_rr or None, "noise_ok_reason": a.noise_ok or None,
-            "same_bet_reason": getattr(a, "same_bet", "") or None}
+            "same_bet_reason": getattr(a, "same_bet", "") or None,
+            "stop_slip_bp": round(p.liq["stop_slip"] * 1e4, 1) if p.liq else None}
 
 
 def cmd_open(a):
@@ -653,6 +663,17 @@ def cmd_mark(a):
           f"(maxDD {bmdd:.1f}%)  -> alpha {float(last['ret_pct']) - float(last['bench_ret_pct']):+.2f} pts")
 
 
+def cmd_brief(a):
+    from . import brief
+    if a.coin:
+        print(brief.single(a.coin))
+        return
+    txt = brief.build([x for x in (a.focus or "").split(",") if x])
+    print(txt)
+    if a.save:
+        (K.JOURNAL / "brief_latest.txt").write_text(txt + "\n")
+
+
 def cmd_scout(a):
     from . import scout
     res = scout.scan()
@@ -745,6 +766,11 @@ def main(argv=None):
     p.add_argument("--top", type=int, default=6)
     p.add_argument("--save", action="store_true", help="also write journal/scout_latest.txt")
     p.set_defaults(f=cmd_scout)
+    p = sp.add_parser("brief", help="market brief: regime, fear/greed, positioning, history, calendar, companies, news")
+    p.add_argument("--coin", help="deep dive on one name instead of the whole brief")
+    p.add_argument("--focus", help="extra names for the company/news sections, comma-separated")
+    p.add_argument("--save", action="store_true", help="also write journal/brief_latest.txt")
+    p.set_defaults(f=cmd_brief)
     sp.add_parser("book", help="the book as one portfolio: risk budget used, bets, beta, correlation") \
         .set_defaults(f=cmd_book)
     p = sp.add_parser("levels", help="liquidity map: volume nodes, stop pools, stop BEYOND the liquidity + sizing")

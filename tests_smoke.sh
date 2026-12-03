@@ -9,6 +9,7 @@ python -m desk candles NVDA --interval 1h --n 48 --show 3
 python -m desk levels NVDA
 python -m desk levels XYZ100 --side short
 python -m desk status
+python -m desk brief --coin LLY | head -4
 python -m desk scout --top 3 > "${TMPDIR:-/tmp}/scout_smoke.txt" && head -20 "${TMPDIR:-/tmp}/scout_smoke.txt"
 PX=$(python -c "from desk import core as K; print(K.book('xyz:NVDA')[2])")
 python -m desk open NVDA long --stop $(python -c "print(round($PX*0.98,2))") --tp $(python -c "print(round($PX*1.05,2))") --horizon 2h --thesis "smoke test"

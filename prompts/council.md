@@ -31,7 +31,8 @@ model override: they think on the session's model, `name` = the role, e.g. `shor
 "How the council talks" (below) + the material block. During the conversation reach each member with SendMessage
 (by name), so each keeps its own memory of the meeting. If SendMessage is not available, re-launch the member each
 turn with its persona, its own earlier statements and the full transcript: the transcript is the meeting's memory.
-All members may run read-only desk commands (`python -m desk quote|candles|markets|scout|levels|book`), run small
+All members may run read-only desk commands (`python -m desk quote|candles|markets|scout|levels|book|brief --coin X`;
+`brief --coin X` = one name on every horizon + its analysts + its news, ~10 s), run small
 Python on candle data, and use web search. They must NEVER run `desk open|limit|cancel|orders|close|stop|kill|
 unlock|init|status|mark|sketch`, never print env vars, and never touch git or the journal. The exchange API is
 rate-limited per IP and the whole firm shares it: fetch what you need, not every market.
@@ -39,12 +40,17 @@ rate-limited per IP and the whole firm shares it: fetch what you need, not every
 ## Material block (PM fills this in for every member)
 ```
 Session: <QUICK|DEEP> <UTC time> (<ET time>), US cash <open|closed|opens in Xh>. Next catalysts: <calendar>
-Equity $<x> (<±% from start>), benchmark XYZ100 <±%>. Caps: <=3 positions, <=5x, <=5% equity at the stop, isolated.
+Equity $<x> (<±% from start>), benchmark XYZ100 <±%>. Caps: <=5 positions, <=5x, <=5% equity at the stop, isolated.
 BOOK: <`desk book` output: slots, risk at stops vs budget, bets by cluster, net beta, co-movement> + per position
       <from scout BOOK: entry, now, R, stop, TP, thesis, invalidation, horizon, carry> or FLAT
 RESTING ORDERS: <from desk orders>
+MARKET BRIEF: <`desk brief --save` (journal/brief_latest.txt), pasted whole: REGIME (indices, VIX and its term
+      structure, rates, dollar, cross-asset, breadth, sector rotation), FEAR/GREED with its parts, POSITIONING (perp
+      funding, open interest and its change, premium to the underlying), CALENDAR (US macro + our earnings, 7 days),
+      COMPANIES in focus (forward P/E, consensus, target, EPS revisions), NEWS (breaking, per sector, focus names),
+      HISTORY (every name: 4h / 1d / 5d / 1m / 3m / 1y, 52w range, 50/200-day trend)>
 SCOUT: <top long/short, BREADTH (best long+short per cluster), LOW-CORRELATION movers, shocks, funding outliers>
-CATALYSTS: <the sweep: macro calendar, earnings this week, headlines behind each shock>
+CATALYSTS: <the PM's own searches on top of the brief: the story behind each shock and anything the brief flags>
 DESK MEMORY: <NOTES.md market view + Lessons>
 ```
 
@@ -171,7 +177,7 @@ by reflex: a flat book in a rising market is also a risk (the benchmark leaves w
 HOLD / TRIM / EXIT / MOVE STOP. For each idea: allowed or not, risk % (1–5), and why. Reject any order whose
 reward to the TP is smaller than its risk to the stop unless someone has argued why. You run the **risk budget**
 (`desk book`), and an idle budget is as much your failure as a blown one:
-- A normal book runs 5–9% of equity at its stops across 2–3 DIFFERENT bets. One bet (a cluster, or anything with
+- A normal book runs 5–8% of equity at its stops across 2–4 DIFFERENT bets. One bet (a cluster, or anything with
   |corr| >= 0.7) carries at most 5%, however many tickers express it (the desk refuses more without `--same-bet`).
 - Before a tier-1 scheduled print inside the horizons (payrolls, CPI, FOMC, a held name's earnings), bring the book
   to <= 5% and/or bring net beta to the Strategist's number with a hedge; do not simply go to zero.
@@ -219,7 +225,7 @@ beliefs, which you may overrule with a written reason:
   argument (the desk refuses it without `--low-rr "<why>"`). Above 1R, judge expected value: 1.5R with a high hit
   rate can beat 3R with a low one. Fees ~2 bp round trip, plus funding.
 - **Correlated ideas are one bet.** Size them together.
-- **Use the slots for different bets.** Three slots holding one index long and a limit with a 25% fill chance is an
+- **Use the slots for different bets.** Five slots holding one index long and a limit with a 25% fill chance is an
   idle desk. Fill the budget with bets that do not move together (a cluster the book lacks, a short, a
   low-correlation name, a name against a trimmed core). A resting limit that probably won't fill does not get to
   hold a slot a qualified bet is waiting for.
@@ -285,8 +291,19 @@ look at the preview. Brief:
 >   styled to the medium carries the verdict in under 10 words and the UTC time; it covers nothing important and
 >   no text ever overlaps other text.
 >
-> PROCESS. Paint, then look, then repaint: after writing the SVG, run `python -m desk sketch --preview` and Read the
-> PNG it names. Critique it like a gallery curator: is the focal point clear, are the figures well drawn, is it
-> beautiful at thumbnail size, is the joke readable, is any text clipped or overlapping? Rewrite the SVG to fix the
-> biggest weaknesses and push the richness further. Do at least two revision passes (three if time allows), within
-> ~12 minutes in total. Reply only "done".
+> CONSTRUCTION (how faults happen, and how to avoid them): build each character as ONE `<g>` with its own
+> transform, drawn in order torso → limbs → head → held props, so every arm starts at a shoulder and every prop sits
+> in a hand. Never draw a limb, hand or prop as a free-floating shape positioned by eye. Text: one `<text>` per
+> label, fully inside the canvas, never split across elements (no illuminated drop-cap that cuts a word in two),
+> short enough to fit its banner, with the banner sized to the text.
+>
+> PROCESS. Paint, then look, then repaint: after writing the SVG, run `python -m desk sketch --preview`. It renders
+> the whole picture plus four 2x zoomed quadrants and runs a text check (clipped or overlapping labels). Read EVERY
+> image it names. Then go through this checklist and fix every failure before anything else:
+> 1. Every figure is whole and connected: arms attached at shoulders, hands at the ends of arms, legs at hips, props
+>    held by a hand; no orphan limbs, weapons or body parts anywhere (check each zoom).
+> 2. Every face is well drawn (structure, eyes, expression) and every body is anatomically plausible.
+> 3. Every word reads completely: nothing clipped, cut, overlapping, or hidden behind a shape; the text check says OK.
+> 4. The focal point and the story read at thumbnail size, and the joke is visible.
+> Then push the richness further. Do at least two revision passes (three if time allows), re-running the preview
+> each time, within ~12 minutes in total. Reply only "done".
