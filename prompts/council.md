@@ -229,8 +229,12 @@ look at the preview. Brief:
 > of the medium:
 > - Composition first: a clear focal point, a strong value structure (darks, mids, lights), leading lines, and
 >   atmospheric perspective across background, midground and foreground.
-> - Figures with real anatomy and gesture: heads, hands, folds of clothing, faces with expression, built from
->   organic bezier paths. No circles-on-sticks, no rectangles for bodies.
+> - Figures with real anatomy and gesture: hands, folds of clothing, built from organic bezier paths. No
+>   circles-on-sticks, no rectangles for bodies.
+> - Heads and faces get the most care (João's note: they must never look weird): a real skull shape with jaw,
+>   cheekbones, ears and neck, never a plain circle or blank oval; eyes with lids and pupils, brows, nose, mouth,
+>   hair with strands or masses; shading that models the form; an expression that tells you what that person argued.
+>   Draw them large enough to read, and in the preview pass zoom in mentally on every face and fix any that look off.
 > - Light: a named light source, cast shadows, rim light, glow (feGaussianBlur), reflections.
 > - Texture true to the medium: feTurbulence + feDisplacementMap for brush, paper, grain, woodblock or tesserae;
 >   patterns for ornament; gradients (linear and radial) everywhere colour turns.
