@@ -212,9 +212,14 @@ def kill_switch(acct: Account, st: dict) -> bool:
 
 
 def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: float, leverage: int,
-               notional: float | None, acct: Account, st: dict) -> Plan:
+               notional: float | None, acct: Account, st: dict, entry_px: float | None = None,
+               pending: list | None = None) -> Plan:
+    """Risk-check a new entry. entry_px=None: marketable entry now. entry_px=x: resting limit entry at x.
+    pending = journal rows of resting limit entries; they count toward the position and notional caps
+    because they can fill at any time."""
     c = coin(sym)
     check_scope(c)
+    pending = pending or []
     if kill_switch(acct, st):
         raise RiskError("KILL SWITCH active (drawdown >= 40% from start). No new trades.")
     if risk_pct <= 0 or risk_pct > MAX_RISK_PCT:
@@ -224,8 +229,11 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
     open_coins = {p["coin"] for p in acct.positions}
     if c in open_coins:
         raise RiskError(f"Already in {c}. Close or manage it instead of stacking.")
-    if len(open_coins) >= MAX_POSITIONS:
-        raise RiskError(f"Max {MAX_POSITIONS} concurrent positions.")
+    pending_coins = {r["coin"] for r in pending}
+    if c in pending_coins:
+        raise RiskError(f"A resting limit entry on {c} already exists. `desk cancel {c[len(DEX) + 1:]}` first.")
+    if len(open_coins | pending_coins) >= MAX_POSITIONS:
+        raise RiskError(f"Max {MAX_POSITIONS} concurrent positions (open positions + resting limit entries).")
 
     m = markets().get(c)
     if not m:
@@ -238,6 +246,12 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
     leverage = min(leverage, int(m["maxLeverage"]))
     is_long = side.lower() in ("long", "buy", "l")
     entry = ask if is_long else bid
+    if entry_px is not None:
+        entry_px = round_px(entry_px, int(m["szDecimals"]))
+        if is_long and entry_px >= ask or (not is_long) and entry_px <= bid:
+            raise RiskError(f"Limit {entry_px} is marketable (bid {bid} / ask {ask}): it would fill now. "
+                            f"Use `desk open` for an immediate entry.")
+        entry = entry_px
     if is_long and not stop < entry or (not is_long) and not stop > entry:
         raise RiskError(f"Stop {stop} is on the wrong side of entry {entry}.")
     if tp is not None and (is_long and not tp > entry or (not is_long) and not tp < entry):
@@ -248,6 +262,7 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
     risk_usd = equity * risk_pct / 100
     size_by_risk = risk_usd / per_unit_loss
     used_notional = sum(abs(float(p["positionValue"])) for p in acct.positions)
+    used_notional += sum(float(r.get("notional") or 0) for r in pending)
     max_notional = max(0.0, MAX_LEVERAGE * equity - used_notional)
     max_notional = min(max_notional, leverage * equity)
     if notional is not None:
@@ -316,6 +331,93 @@ def execute(plan: Plan) -> dict:
         ex.market_close(plan.coin)
         raise RuntimeError(f"stop placement failed, position flattened: {e}")
     return {"size": fsz, "avg_px": fpx}
+
+
+# ---------------------------------------------------------------- resting limit entries
+MAX_ORDER_LIFE_H = 7 * 24      # a resting entry can live at most 7 days (the holding-period cap)
+
+
+def parse_expiry(s: str, now_ms: int | None = None) -> int:
+    """'90m' | '6h' | '2d' | ISO UTC time ('2026-12-04T14:30Z') -> expiry in epoch ms."""
+    now_ms = now_ms or int(time.time() * 1000)
+    s = s.strip()
+    units = {"m": 60_000, "h": 3_600_000, "d": 86_400_000}
+    if s[-1:].lower() in units and s[:-1].replace(".", "", 1).isdigit():
+        exp = now_ms + int(float(s[:-1]) * units[s[-1].lower()])
+    else:
+        from datetime import datetime, timezone
+        d = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=timezone.utc)
+        exp = int(d.timestamp() * 1000)
+    if exp <= now_ms + 60_000:
+        raise RiskError(f"Expiry {s} is in the past or under a minute away.")
+    if exp > now_ms + MAX_ORDER_LIFE_H * 3_600_000:
+        raise RiskError(f"Expiry {s} is more than {MAX_ORDER_LIFE_H // 24} days away.")
+    return exp
+
+
+def place_limit(plan: Plan) -> dict:
+    """Resting GTC limit entry with exchange-side SL (+TP) attached as children (grouping normalTpsl).
+    Hyperliquid activates the children when the parent fills completely. A PARTIAL fill leaves the filled part
+    without a stop until the parent finishes or is cancelled: `desk status` / `desk orders` (ensure_stops) and the
+    watcher's NAKED alert cover that gap."""
+    ex = exchange()
+    lev = ex.update_leverage(plan.leverage, plan.coin, is_cross=not plan.isolated)
+    if lev.get("status") != "ok":
+        raise RuntimeError(f"leverage error: {lev}")
+    reqs = [{"coin": plan.coin, "is_buy": plan.is_long, "sz": plan.size, "limit_px": plan.entry,
+             "order_type": {"limit": {"tif": "Gtc"}}, "reduce_only": False}]
+    reqs.append({"coin": plan.coin, "is_buy": not plan.is_long, "sz": plan.size, "reduce_only": True,
+                 "limit_px": round_px(plan.stop * (0.9 if plan.is_long else 1.1), plan.sz_decimals),
+                 "order_type": {"trigger": {"triggerPx": plan.stop, "isMarket": True, "tpsl": "sl"}}})
+    if plan.tp is not None:
+        reqs.append({"coin": plan.coin, "is_buy": not plan.is_long, "sz": plan.size, "reduce_only": True,
+                     "limit_px": round_px(plan.tp * (0.95 if plan.is_long else 1.05), plan.sz_decimals),
+                     "order_type": {"trigger": {"triggerPx": plan.tp, "isMarket": True, "tpsl": "tp"}}})
+    st = _ok(ex.bulk_orders(reqs, grouping="normalTpsl"))
+    first = st[0] if st else {}
+    if "resting" in first:
+        return {"oid": first["resting"]["oid"], "filled": None}
+    if "filled" in first:  # price moved through the limit while we sent it: children go live with the fill
+        return {"oid": first["filled"]["oid"], "filled": first["filled"]}
+    raise RuntimeError(f"unexpected order status: {st}")
+
+
+def order_status(oid: int) -> dict:
+    """-> {status: open|filled|canceled|marginCanceled|..., orig, remaining, filled} for one of our orders."""
+    r = info({"type": "orderStatus", "user": address(), "oid": oid})
+    if r.get("status") != "order":
+        return {"status": "unknownOid", "orig": 0.0, "remaining": 0.0, "filled": 0.0}
+    o = r["order"]["order"]
+    orig, rem = float(o["origSz"]), float(o["sz"])
+    if r["order"]["status"] == "filled":
+        rem = 0.0
+    return {"status": r["order"]["status"], "orig": orig, "remaining": rem, "filled": orig - rem}
+
+
+def oid_fills(oid: int, since_ms: int) -> list:
+    return [f for f in fills_since(since_ms - 60_000) if f.get("oid") == oid]
+
+
+def cancel_oid(c: str, oid: int):
+    return exchange().cancel(c, oid)
+
+
+def has_stop(orders: list, c: str) -> bool:
+    """True if a live (top-level, untriggered) reduce-only stop order protects coin c."""
+    return any(o["coin"] == c and o.get("reduceOnly") and o.get("isTrigger") and "Stop" in str(o.get("orderType"))
+               for o in orders)
+
+
+def cancel_all_entries() -> int:
+    """Cancel every resting (non-reduce-only) entry order on the dex. Used by the kill switch."""
+    ex, n = exchange(), 0
+    for o in info({"type": "frontendOpenOrders", "user": address(), "dex": DEX}):
+        if not o.get("reduceOnly") and not o.get("isTrigger"):
+            ex.cancel(o["coin"], o["oid"])
+            n += 1
+    return n
 
 
 def cancel_coin_orders(ex, c: str, only_triggers: bool = False):

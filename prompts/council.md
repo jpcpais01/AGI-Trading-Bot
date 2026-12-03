@@ -3,7 +3,7 @@
 Launch all three in ONE message with the Agent tool (`subagent_type: general-purpose`) so they run in parallel.
 Each brief = the role text below + the shared context block. The PM fills the context block; agents may also run
 read-only desk commands themselves (`python -m desk quote|candles|markets|scout`) and use web search.
-Agents must NEVER run `desk open|close|stop|kill|unlock|init`, never print env vars, and never touch git.
+Agents must NEVER run `desk open|limit|cancel|orders|close|stop|kill|unlock|init`, never print env vars, and never touch git.
 
 Budget: QUICK session = max 3 web searches and ~250 words each. DEEP session = max 8 web searches and ~500 words.
 
@@ -12,6 +12,8 @@ Budget: QUICK session = max 3 web searches and ~250 words each. DEEP session = m
 Session: <QUICK|DEEP>, <UTC time>, US cash <open|closed>, next catalysts: <macro calendar>
 Equity $<x>, positions <n>/3, risk caps: <=5x lev, <=5% equity at stop per trade, <=3 positions, isolated.
 BOOK (from `desk scout` BOOK section, with thesis/invalidation from the journal):
+<...>
+RESTING LIMIT ENTRIES (from `desk orders`: coin, side, px, stop, tp, expiry, thesis):
 <...>
 SHORTLIST (PM picks 3-5 ideas from the scout ranks/shocks/funding, each with a one-line draft thesis,
 entry zone, stop, target):
@@ -51,6 +53,7 @@ Read the three memos, then decide alone. Votes don't decide; arguments do. Write
 ## <UTC time> <QUICK|DEEP> session — <one-line decision>
 Scout: <n scanned>, top long <..>, top short <..>, shocks <..>
 Book: <per position: HOLD/TRIM/EXIT/STOP->x, why>
+Orders: <per resting limit entry: KEEP/REPRICE/CANCEL, why> (new limits go under Taken with px + expiry)
 Taken: <trade, size, stop, tp, R:R, why the Contrarian's best objection doesn't kill it>
 Rejected: <idea — reason> (one line each, every shortlist idea that wasn't taken)
 Council: Bull <gist>; Contrarian <gist>; Risk <gist>
