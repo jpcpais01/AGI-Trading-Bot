@@ -84,7 +84,8 @@ members, floor closes at ~35 min. `desk clock lap` says where you are; at 40 min
    Run `python -m desk clock stop` the moment you have decided and put its "Think time" line in the decision.
    Write the decision to the top of `journal/decisions.md` (format in prompts/council.md), including every
    rejected idea and why. Then run `python -m desk sketch --brief` and launch the **Sketch artist** (prompts/council.md)
-   in the background with that art direction; it never speaks and never influences anything.
+   in the background with that art direction; it never speaks and never influences anything, and it has a hard
+   15-minute DEADLINE (printed by `--brief`). Nothing in the session waits for it until step 10.
 7. Act: `python -m desk open NVDA long --stop 148.5 --tp 160 --risk-pct 3 --thesis "..." --invalidation "..." --horizon "2d" --trigger scheduled`
    Planned entry at a better price (a dip/rip level you won't be awake for): rest a limit instead of chasing:
    `python -m desk limit MRVL long --px 159.5 --stop 156.8 --tp 166 --expires 6h --risk-pct 3 --thesis "..." --invalidation "..." --horizon "2d"`
@@ -98,22 +99,17 @@ members, floor closes at ~35 min. `desk clock lap` says where you are; at 40 min
    so a partial fill is unlikely (our orders are small) and cancel a partly filled order rather than let it hang.
    Manage: `desk stop NVDA --stop 151 --why "trail to breakeven"`; exit: `desk close NVDA --reason "..."`
    (close also cancels any resting order on that coin). The kill switch cancels all resting entries.
-8. Sketch: when the artist returns, `python -m desk sketch .desk_sketch.svg --title "..." --caption "..." --medium "..."`
-   with its three reply lines (files the SVG under journal/sketches/, renders a JPEG into the project files; images
-   never go into git). If it failed or is still running after 15 min, skip it: the decision never waits for the
-   drawing.
-   `python -m desk mark` (equity vs QQQ proxy), update `journal/NOTES.md` (market view; append the Reviewer's
-   lessons under `## Lessons`, keep that list to the ~10 that still matter), then commit + push to
+8. Record, without waiting for the painter: `python -m desk mark` (equity vs QQQ proxy), update `journal/NOTES.md`
+   (market view; append the Reviewer's lessons under `## Lessons`, keep that list to the ~10 that still matter), then commit + push to
    `claude/desk-journal` (message: `session <UTC time>: <one-line summary>`). If the push is rejected, another session
    (usually a watcher event) pushed meanwhile: `git pull --no-rebase origin claude/desk-journal`, keep both sides of
    any conflict (decisions newest first; trades.jsonl one row per id, the later state wins), push again.
    A watcher-fired session that finds a decision less than 15 minutes old at the top of decisions.md handles only
    the event (the book), not new ideas: the other session is the one deciding.
-   Last command of every session, after the push: `python -m desk clock done` (releases the session lock; a lock
-   left behind by a crashed session expires after 55 min, before the next hourly run).
-9. End with this summary (the coordinator relays it to João after every session). It is read on a phone in ten
-   seconds: the verdict first, one line per row, plain words, no jargon soup, nothing the rows don't need. Omit a
-   row that is empty (nothing Changed, nothing Passed). Exactly this shape:
+9. Post this summary now, right after trading and the push, never held back for the painting (the coordinator
+   relays it to João after every session). It is read on a phone in ten seconds: the verdict first, one line per
+   row, plain words, no jargon soup, nothing the rows don't need. Omit a row that is empty (nothing Changed,
+   nothing Passed). Exactly this shape:
    ```
    **<Verdict in under 10 words, e.g. "Long XYZ100 as core; MRVL breakout on watch">**
 
@@ -125,10 +121,19 @@ members, floor closes at ~35 min. `desk clock lap` says where you are; at 40 min
    | Equity | $<x> (<±%>) · QQQ proxy <±%> · alpha <±pts> |
    | Watching | <the next level or event that would change the book> |
    | Firm | <QUICK|DEEP> · <n> agents · think time <from desk clock stop> |
-   | Sketch | <"TITLE": CAPTION> · <image path in /mnt/project-files/desk-sketches/> · <GitHub SVG link>, or "none (reason)" |
+   | Sketch | coming by <HH:MM> UTC (the painter's deadline), or "none (reason)" |
 
    > <one sentence: the sharpest thing said in the room today, and who said it>
    ```
+
+10. The painting, as its own message after the summary: run `python -m desk sketch --wait` in the background. It
+   returns when the painter marks `.desk_sketch.json` done or at the deadline, whichever comes first, and files the
+   best draft on disk (SVG under journal/sketches/, JPEG into the project files; images never go into git) with the
+   painter's title and caption. Post one short message: `**Sketch: "<TITLE>"**`, the caption and the GitHub SVG link,
+   with the JPEG attached (or "No sketch this session: <reason>"). Stop the painter if it is still running. Commit +
+   push the SVG (`session <UTC time>: sketch`). Last command of every session: `python -m desk clock done`. It
+   releases the session lock, which every `clock lap`, the decision, the brief and the filing keep alive; a lock left
+   by a crashed session lapses on its own (55 min after start, or 25 min after its last desk command if later).
 
 ## Market facts (verified 2026-12-03, see MARKETS.md)
 - trade.xyz trades 24/7. Outside US cash hours prices come from the perp's own order book (thin, can gap at
