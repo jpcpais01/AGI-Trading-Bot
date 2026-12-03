@@ -38,7 +38,7 @@ consensus unless he writes why not.
 The liquid part of this venue is mostly AI/semis/Nasdaq beta, so "different tickers" are often one bet. The desk
 looks through tickers to bets: a cluster map (`core.CLUSTER`), beta and correlation to XYZ100, the residual
 (non-index) move, and signed co-movement between legs (long A + short B that move together = a hedge).
-- Budget: 5–9% of equity at the stops across 2–3 different bets in a normal market, <= 5% (or hedged to the
+- Budget: 5–8% of equity at the stops across 2–4 different bets in a normal market, <= 5% (or hedged to the
   Strategist's beta) into a tier-1 print. Idle budget needs a reason, like flat does.
 - One bet <= 5% however many tickers express it (gate: `--same-bet`).
 - The core is the beta dial: a high-beta name long + a trimmed core = the name's own bet.
@@ -46,7 +46,7 @@ looks through tickers to bets: a cluster map (`core.CLUSTER`), beta and correlat
   (mandate), ANT (Claude trading Anthropic stock is a conflict of interest), pre-IPO and mid caps.
 
 ## One trade's life
-1. **Plan** (`plan_trade`): mandate scope, kill switch, ≤3 positions incl. resting entries, liquidity/spread
+1. **Plan** (`plan_trade`): mandate scope, kill switch, ≤5 positions incl. resting entries, liquidity/spread
    floors, stop/TP on the right side, horizon 5m..7d.
 2. **Size**: loss per unit = stop distance + 2 × fee + stop slippage + funding we would pay over the horizon.
    Size = risk % × equity / that, then capped by 5x total notional. The loss at the stop is ≤5% of equity.
@@ -88,14 +88,13 @@ Worked: SKHX on Dec 3 (stop 989 from 1018, 2d, daily sd ~7%) -> noise touch ~77%
 | Core position sized off a tight stop (0.48x exposure vs a 1x benchmark) | core sized by exposure, 0.5–1.0x, stop ≥ ~1 sd of horizon |
 | Firm acts on 20-minute-old prices | re-quote and re-level before each order |
 
-## Proposals for João (caps change only with your OK)
-0. **More slots (João asked for more positions): 3 -> 5**, paired with the book-level cap below so more slots means
-   more *different* bets, not more of the same risk.
-1. **Book-level loss cap 8%.** Today three positions × 5% = 15% can be lost in one move; for "smaller drawdown
-   than QQQ", cap the sum of losses at all stops at ~8% of equity.
-2. **Drawdown ladder before the −40% kill.** At −15% from peak, halve every risk %; at −25%, core only. The kill
-   switch stays as the last line.
-3. **Keep** 5x, 3 positions, 5% per trade: they are not what has hurt us; stop placement and sizing were.
+## Caps João approved (2026-12-03, decision card)
+- **5 positions** (was 3), so the desk can hold several *different* bets at once.
+- **Book cap 8%**: all open stops (from the current mark) + resting entries + the new trade lose at most 8% of
+  equity. Without it, five positions at 5% each could lose 25% in one move.
+- **Drawdown ladder** (from peak equity, tracked in state.json): at −15% every trade's risk % is halved; at −25%
+  only core index trades (XYZ100, SP500). The −40% kill switch stays as the last line.
+- Unchanged: 5x, 5% per trade, isolated margin.
 
 ## Known limits (honest)
 - The watcher can't cancel (no key in CI) and GitHub cron can lag 10+ min: exchange-side stops are the real guard.

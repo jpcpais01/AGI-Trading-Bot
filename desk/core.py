@@ -29,7 +29,10 @@ BENCH = "xyz:XYZ100"   # Nasdaq-100 perp, used as the QQQ buy-and-hold proxy
 # ---- HARD RISK CAPS (code-enforced, not advisory) ----
 MAX_LEVERAGE = 5               # per position and for total notional / equity
 MAX_RISK_PCT = 5.0             # max equity lost if the stop is hit (incl. fees + slippage buffer)
-MAX_POSITIONS = 3
+MAX_POSITIONS = 5              # João, 2026-12-03: 3 -> 5, paired with the book cap and the drawdown ladder below
+MAX_BOOK_RISK_PCT = 8.0        # all open stops + resting entries + the new trade: at most this much equity lost
+LADDER = ((0.25, "core"), (0.15, "half"))  # drawdown from PEAK equity: core-only entries / every risk % halved
+CORE_COINS = {"XYZ100", "SP500"}  # what "core only" allows
 KILL_DRAWDOWN = 0.40           # equity <= 60% of start equity -> flatten everything, no new trades
 MIN_NOTIONAL = 10.0            # Hyperliquid minimum order value
 MIN_DAY_VOLUME = 2_000_000     # refuse illiquid markets
@@ -223,6 +226,37 @@ class Plan:
     liq_px: float | None = None     # estimated isolated liquidation price
 
 
+def peak_equity(acct: Account, st: dict) -> float:
+    """Highest equity seen (state.json peak_equity, kept up to date here; start equity as the floor)."""
+    peak = max(float(st.get("peak_equity") or 0), float(st.get("start_equity") or 0), acct.equity)
+    if st.get("start_equity") is not None and peak > float(st.get("peak_equity") or 0):
+        st["peak_equity"] = round(peak, 4)
+        save_state(st)
+    return peak
+
+
+def ladder_step(acct: Account, st: dict) -> tuple[float, str | None]:
+    """(drawdown from peak, step) where step is None, 'half' or 'core' (LADDER)."""
+    peak = peak_equity(acct, st)
+    dd = 1 - acct.equity / peak if peak else 0.0
+    return dd, next((step for lvl, step in LADDER if dd >= lvl), None)
+
+
+def book_risk_usd(acct: Account, pending: list) -> float:
+    """$ lost if every open stop fills from the current mark, plus the risk of every resting entry."""
+    risk = 0.0
+    for p in acct.positions:
+        sz, val = float(p["szi"]), abs(float(p["positionValue"]))
+        st = [float(o["triggerPx"]) for o in live_stops(acct.orders, p["coin"])]
+        if not st:  # no live stop: count the worst case the cap allows
+            risk += acct.equity * MAX_RISK_PCT / 100
+            continue
+        stop, mark = (max(st) if sz > 0 else min(st)), val / abs(sz)
+        if sz > 0 and stop < mark or sz < 0 and stop > mark:
+            risk += abs(sz) * per_unit_loss(mark, stop)
+    return risk + sum(float(r.get("risk_usd") or 0) for r in pending)
+
+
 def kill_switch(acct: Account, st: dict) -> bool:
     start = st.get("start_equity")
     return bool(st.get("killed")) or (start is not None and acct.equity <= start * (1 - KILL_DRAWDOWN))
@@ -258,6 +292,11 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
         raise RiskError("KILL SWITCH active (drawdown >= 40% from start). No new trades.")
     if risk_pct <= 0 or risk_pct > MAX_RISK_PCT:
         raise RiskError(f"risk_pct must be in (0, {MAX_RISK_PCT}].")
+    dd, step = ladder_step(acct, st)
+    if step == "core" and c.split(":")[1] not in CORE_COINS:
+        raise RiskError(f"Drawdown ladder: equity {dd * 100:.1f}% below peak (>= 25%): core index trades only.")
+    if step in ("half", "core"):
+        risk_pct = risk_pct / 2  # the ladder halves every trade's risk below -15% from peak
     if leverage < 1 or leverage > MAX_LEVERAGE:
         raise RiskError(f"leverage must be 1..{MAX_LEVERAGE}.")
     if not odds.MIN_HORIZON_H <= horizon_h <= odds.MAX_HORIZON_H:
@@ -325,6 +364,12 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
     real_risk = size * unit_loss
     if real_risk > equity * MAX_RISK_PCT / 100 + 1e-9:
         raise RiskError("Risk check failed after rounding.")
+    on_book = book_risk_usd(acct, pending)
+    if on_book + real_risk > equity * MAX_BOOK_RISK_PCT / 100 + 1e-9:
+        raise RiskError(f"Book cap: ${on_book:.2f} already at risk across the book + ${real_risk:.2f} new = "
+                        f"{(on_book + real_risk) / equity * 100:.1f}% of equity > {MAX_BOOK_RISK_PCT:g}%. "
+                        f"Size down (room ${max(0.0, equity * MAX_BOOK_RISK_PCT / 100 - on_book):.2f}) or cut risk "
+                        f"elsewhere.")
     isolated = True  # always isolated: a blown position can never eat the rest of the account
     cost = 2 * TAKER_FEE + STOP_SLIPPAGE * stop / entry + funding_frac
     try:

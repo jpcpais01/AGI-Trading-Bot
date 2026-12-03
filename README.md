@@ -40,7 +40,7 @@ gives it the tools: a risk-capped CLI, a trade journal, an equity log vs QQQ, an
 Until step 3 is done, everything runs in **dry-run**: orders are computed and risk-checked but never sent.
 
 ## Risk caps (in code: `desk/core.py`)
-≤5x leverage · ≤5% equity lost per trade at the stop (fees + slippage included) · ≤3 positions · isolated margin ·
+≤5x leverage · ≤5% equity lost per trade at the stop (fees + slippage included) · ≤5 positions · isolated margin ·
 exchange-side stop on every position, and on every resting limit entry as an attached child order (if the stop can't be placed, the position is closed immediately) ·
 kill switch at −40% from start, which flattens everything and locks the desk · allowlist: ETFs, indices and high-cap
 stocks on `xyz`, no crypto · $2M minimum 24h volume, ≤10 bp spread.

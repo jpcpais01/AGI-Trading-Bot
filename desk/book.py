@@ -7,7 +7,8 @@ stacking the same one.
 
 Risk budget (judgement, inside the hard caps; prompts/council.md):
   CLUSTER_MAX_PCT   one bet (cluster, or |corr| >= 0.7) carries at most the per-trade cap, however many tickers
-  BOOK_TARGET_PCT   a normal book with 2-3 qualifying, different bets runs this much at its stops
+  BOOK_TARGET_PCT   a normal book with several qualifying, different bets runs this much at its stops (the
+                    upper end is the hard book cap, core.MAX_BOOK_RISK_PCT)
 """
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ from . import scout as S
 
 CLUSTER_MAX_PCT = K.MAX_RISK_PCT
 SAME_BET_CORR = 0.7
-BOOK_TARGET_PCT = (5.0, 9.0)
+BOOK_TARGET_PCT = (5.0, K.MAX_BOOK_RISK_PCT)
 
 
 def legs(acct: K.Account, pending: list) -> list:

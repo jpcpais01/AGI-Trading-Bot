@@ -488,6 +488,37 @@ def test_clock_lap():
     assert "STOP" in S.clock_lap("DEEP")
 
 
+def test_book_cap_and_ladder():
+    os.environ.pop("DESK_LIVE", None)
+    W.update(positions=[], open_orders=[], status={}, bid=99.9, ask=100.1, candles=[])
+    st = {"start_equity": 100.0}
+    acct = K.Account(100.0, [], [], False)
+    full = K.plan_trade("NVDA", "long", 96.0, 110.0, 5.0, 5, None, acct, st, horizon_h=24)
+    assert full.risk_pct > 4.9
+    # 4 resting entries at 1.5% each (6%) + a new 3% trade = 9% > the 8% book cap
+    pend = [{"coin": f"xyz:X{i}", "notional": 10, "risk_usd": 1.5} for i in range(4)]
+    try:
+        K.plan_trade("NVDA", "long", 96.0, 110.0, 3.0, 5, None, acct, st, pending=pend, horizon_h=24)
+        raise AssertionError("book cap not enforced")
+    except K.RiskError as e:
+        assert "Book cap" in str(e), e
+    # a position with no live stop counts as a full 5% at risk
+    naked = K.Account(100.0, [{"coin": "xyz:MU", "szi": "1", "positionValue": "50"}], [], False)
+    assert K.book_risk_usd(naked, []) == 5.0
+    # ladder: -16% from a peak of 120 halves risk; -26% allows core index trades only
+    hurt = K.Account(100.8, [], [], False)
+    half = K.plan_trade("NVDA", "long", 96.0, 110.0, 5.0, 5, None, hurt, {"start_equity": 100.0, "peak_equity": 120.0},
+                        horizon_h=24)
+    assert 2.4 < half.risk_pct <= 2.5 + 1e-9, half.risk_pct
+    deep = K.Account(88.0, [], [], False)
+    try:
+        K.plan_trade("NVDA", "long", 96.0, 110.0, 3.0, 5, None, deep, {"start_equity": 100.0, "peak_equity": 120.0},
+                     horizon_h=24)
+        raise AssertionError("core-only not enforced")
+    except K.RiskError as e:
+        assert "core" in str(e)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
