@@ -1,13 +1,33 @@
 {
   "paper_equity": 100.0,
-  "start_equity": 96.9353,
-  "start_time": "2026-12-03T20:07:42Z",
+  "start_equity": 90.263,
+  "start_time": "2026-12-03T22:13:38Z",
+  "start_ms": 1796336018004,
   "bench": "xyz:XYZ100",
-  "bench_start_px": 27559.5,
+  "bench_start_px": 27629.5,
+  "ndx_start": 27610.99,
+  "qqq_start": 672.16,
   "account": "0x016bcdd4654dea82962173f0fc308c2db10c7107",
   "paper": false,
-  "peak_equity": 97.1581,
-  "ndx_start": 27565.143,
-  "qqq_start": 671.09,
-  "note": "Real start (Jo\u00e3o, 2026-12-03 ~20:10 UTC) from a flat book; the test day is in journal/archive/."
+  "peak_equity": 90.263,
+  "killed": "2026-12-03T22:13:38Z",
+  "kill_reason": "PAUSED for the portfolio rebuild (Jo\u00e3o, 2026-12-03 22:07 UTC). Not a drawdown kill: lifted when Jo\u00e3o says to run.",
+  "prior_periods": [
+    {
+      "name": "2026-12-03 hourly desk",
+      "from": "2026-12-03T20:07:42Z",
+      "to": "2026-12-03T22:09:00Z",
+      "start_equity": 96.9353,
+      "trading_pnl_usd": 0.33,
+      "flows": [
+        {
+          "time": "2026-12-03T21:46:25Z",
+          "usd": -7.0,
+          "what": "Jo\u00e3o withdrew $6.00 USDC; Hyperliquid withdrawal fee $1.00"
+        }
+      ],
+      "archive": "journal/archive/2026-12-03-hourly-desk/"
+    }
+  ],
+  "note": "Portfolio start 2026-12-03 ~22:10 UTC (Jo\u00e3o) from a flat book after the switch to a conviction portfolio. Earlier periods are archived and not to be read."
 }
