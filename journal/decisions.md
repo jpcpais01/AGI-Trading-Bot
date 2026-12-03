@@ -1,6 +1,6 @@
 # Decision log (newest at top)
 
-## 2026-12-03 23:55 UTC REDESIGN — two teams in one account (PR #24); still paused until João says to run
+## 2026-12-03 23:47 UTC REDESIGN — two teams in one account (PR #24); still paused until João says to run
 João (23:14 UTC): a portfolio team on half the NAV (net long 1.3-2.0x of it, always >= 90% invested, holds 1 week to
 2 months, its council once a weekday) and a tactical team on the other half (minutes to 3 days, up to 12% of NAV at
 its stops; the desk starts it at 6% until its last 20 closed trades are net positive). Account caps: 8 positions,
