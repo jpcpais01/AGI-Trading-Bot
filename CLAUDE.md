@@ -56,7 +56,9 @@ min. Any session still deciding at 40 min decides with what it has.
    **Be invested** (João, 2026-12-03): when nothing better survives, hold a core position (the regime's best
    expression, default long XYZ100, 1.5–3% risk); flat is an explicit, argued decision with the condition that ends
    it, never the default. Size via `--risk-pct` (3% normal; 5% only for A+ ideas the Short-seller could not kill;
-   1.5–2% for the core or B ideas). R:R is a guide (expected value decides), not a gate.
+   1.5–2% for the core or B ideas). The TP pays at least the risk (≥1R, ideally 2R; the core gets a far TP or
+   none and a trailing stop); the desk refuses R:R < 1 unless argued with `--low-rr "<why>"` (João, 2026-12-03, after
+   the first core long went out with a 0.5R TP).
    Run `python -m desk clock stop` the moment you have decided and put its "Think time" line in the decision.
    Write the decision to the top of `journal/decisions.md` (format in prompts/council.md), including every
    rejected idea and why. Then launch the **Sketch artist** (prompts/council.md) in the background; it never
