@@ -850,6 +850,20 @@ def test_nav_flows_and_kill_line():
         assert K.ladder_step(acct, st)[1] is None and abs(K.flows_total(st) + 7.0) < 1e-12
         # NAV drives the kill switch: equity at 59% of the units trips it, whatever the start equity was
         assert K.kill_switch(K.Account(st["units"] * 0.59, [], [], False), st)
+        # Hyperliquid samples the account AT a ledger event, after it (João's $8.92 send, 2026-12-03 23:15:50.411, has a
+        # sample at that very ms): the flow is backed out of it, so the deposit buys units at the NAV just before it
+        t1, start = t0 + 5_400_000, t0 + 600_000
+        W["ledger"] = [{"time": t1, "hash": "0x2", "delta": {"type": "send", "user": "0xabc", "destination": me,
+                                                             "usdcValue": "9.0"}}]
+        W["pf"] = [[t0, "97.0"], [t1, "98.1"], [t1 + 600_000, "98.0"]]  # t0: before the start (a withdrawal since)
+        st3 = {"start_equity": 90.0, "start_ms": start, "units": 90.0, "peak_nav": 1.0}
+        assert "booked at NAV 0.9900" in K.sync_flows(K.Account(98.0, [], [], False), st3)[0]
+        assert abs(st3["units"] - (90 + 9 / 0.99)) < 1e-9, st3
+        # a lone sample from before the start says nothing about the flow: assume no P&L since it
+        W["pf"] = [[t0, "97.0"]]
+        st4 = {"start_equity": 90.0, "start_ms": start, "units": 90.0, "peak_nav": 1.0}
+        K.sync_flows(K.Account(98.0, [], [], False), st4)
+        assert abs(st4["flows"][0]["equity_before"] - 89.0) < 1e-9, st4
     finally:
         W.pop("ledger", None)
         W.pop("pf", None)

@@ -334,15 +334,21 @@ def ledger_flows(start_ms: int) -> list[dict]:
     return sorted(out, key=lambda f: f["ms"])
 
 
-def equity_before(ms: int) -> float | None:
-    """Account value at the last portfolio sample at or before ms (Hyperliquid samples every ~2 h on the day view)."""
+def equity_before(ms: int, usd: float = 0.0, after_ms: int = 0) -> float | None:
+    """Account value just before a cash flow of `usd` at ms, from the portfolio history (a sample every ~2 h on the
+    day view). Hyperliquid also samples the account AT a ledger event, after it: João's $8.92 send at 23:15:50.411 on
+    2026-12-03 has a sample at that very millisecond that already includes it. So a sample at the flow's time (or up
+    to a second later) is taken as after the flow, which is backed out; the last sample before it is used as is. A
+    sample older than `after_ms` (the start, or the previous flow) says nothing about this moment: None."""
     pf = dict(info({"type": "portfolio", "user": address()}) or [])
     best = None
     for k in ("day", "week", "month", "allTime"):
         for t, v in (pf.get(k) or {}).get("accountValueHistory", []):
-            if int(t) <= ms and (best is None or int(t) > best[0]):
+            if int(t) <= ms + 1000 and (best is None or int(t) > best[0]):
                 best = (int(t), float(v))
-    return best[1] if best else None
+    if not best or best[0] < after_ms:
+        return None
+    return best[1] - usd if best[0] >= ms else best[1]
 
 
 def sync_flows(acct: Account, st: dict) -> list[str]:
@@ -358,12 +364,14 @@ def sync_flows(acct: Account, st: dict) -> list[str]:
         return ["FLOW: ledger unavailable; cash flows not checked this run"]
     msgs, changed = [], "units" not in st
     st.setdefault("units", float(st["start_equity"]))
+    booked = [int(x.get("ms") or 0) for x in st.get("flows", [])]
     for i, f in enumerate(new):
+        after = max([int(st.get("start_ms") or 0)] + booked + [x["ms"] for x in new[:i]])
         try:
-            eb = equity_before(f["ms"])
+            eb = equity_before(f["ms"], f["usd"], after)
         except Exception:  # noqa: BLE001
             eb = None
-        if not eb or eb <= 0:  # no sample before it: assume no P&L since the flow
+        if not eb or eb <= 0:  # no usable sample: assume no P&L since the flow
             eb = acct.equity - sum(x["usd"] for x in new[i:])
         nav_t = eb / st["units"] if st["units"] else 1.0
         st["units"] = st["units"] + f["usd"] / nav_t
