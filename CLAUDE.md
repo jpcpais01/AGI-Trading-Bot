@@ -81,7 +81,7 @@ min. Any session still deciding at 40 min decides with what it has.
    Manage: `desk stop NVDA --stop 151 --why "trail to breakeven"`; exit: `desk close NVDA --reason "..."`
    (close also cancels any resting order on that coin). The kill switch cancels all resting entries.
 8. Sketch: when the artist returns, `python -m desk sketch .desk_sketch.svg` (files it under journal/sketches/,
-   renders a PNG, copies both to the project files). If it failed or is still running after 10 min, skip it: the
+   renders a PNG, copies both to the project files). If it failed or is still running after 15 min, skip it: the
    decision never waits for the drawing.
    `python -m desk mark` (equity vs QQQ proxy), update `journal/NOTES.md` (market view; append the Reviewer's
    lessons under `## Lessons`, keep that list to the ~10 that still matter), then commit + push to

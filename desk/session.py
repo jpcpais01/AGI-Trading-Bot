@@ -138,6 +138,18 @@ def _render_png(svg: Path, png: Path) -> bool:
         return False
 
 
+def preview(src: str) -> str:
+    """Render the work in progress so the painter can look at it and revise. Never raises."""
+    try:
+        ET.parse(src)
+    except Exception as e:  # noqa: BLE001
+        return f"Preview: SVG does not parse ({type(e).__name__}: {e}); fix it and retry"
+    png = Path(tempfile.gettempdir()) / "desk_sketch_preview.png"
+    if _render_png(Path(src), png):
+        return f"Preview: {png} ({Path(src).stat().st_size // 1024} KB SVG). Read it to look at your painting."
+    return "Preview: no headless browser here; check the SVG by reading its code"
+
+
 def file_sketch(src: str) -> str:
     """Validate + file the sketch. Never raises: a failed drawing must not block the session."""
     try:
