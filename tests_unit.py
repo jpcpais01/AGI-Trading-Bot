@@ -326,6 +326,51 @@ def test_session_lock():
         S.CLOCK, S.SHARED = keep
 
 
+def test_painter_deadline_and_lock_heartbeat():
+    import tempfile
+    from pathlib import Path
+    from desk import session as S
+    names = ("CLOCK", "SHARED", "SKETCHES", "STYLE_LOG", "DIRECTION", "PAINTER_BUDGET_MIN", "_render_png",
+             "_preview_render")
+    keep = {n: getattr(S, n) for n in names}
+    try:
+        d = Path(tempfile.mkdtemp())
+        S.CLOCK, S.SHARED, S.SKETCHES = d / "clock.json", d / "desk-sketches", d / "sketches"
+        S.STYLE_LOG, S.DIRECTION = S.SKETCHES / "styles.jsonl", d / "direction.json"
+        S._render_png = lambda svg, out: Path(out).write_bytes(b"img") or True  # no browser in unit tests
+        S._preview_render = lambda src: "Preview: rendered"
+        S.clock_start()
+        lock = S._read_lock()
+        lock["until_ts"] = time.time() + 60  # the session is about to outlive its lock
+        S._lock_path().write_text(json.dumps(lock))
+        S.clock_stop()  # the decision stretches the lock over acting + painting + posting
+        assert S._read_lock()["until_ts"] > time.time() + (S.PAINTER_BUDGET_MIN + 9) * 60
+        S.PAINTER_BUDGET_MIN = 0.03  # ~2 s
+        svg = d / "w.svg"
+        assert "DEADLINE:" in S.art_direction() and "left" in S.sketch_time()
+        assert S.sketch_wait(str(svg), poll=0.1).startswith("Sketch: none")  # nothing on disk by the deadline
+        assert "TIME UP" in S.sketch_time()
+        S.DIRECTION.unlink()  # next painting: the painter previews a good draft, then breaks the file
+        S.art_direction()
+        svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="5" height="5"/></svg>')
+        assert "min left" in S.preview(str(svg)) and S._good(str(svg)).exists()
+        svg.write_text("<svg half-written")
+        svg.with_suffix(".json").write_text(json.dumps({"title": "T", "caption": "C", "medium": "M"}))
+        out = S.sketch_wait(str(svg), poll=0.1)
+        assert "cut off" in out and "Caption: T — C" in out  # filed at the deadline, with the label file
+        filed = sorted(S.SKETCHES.glob("*.svg"))[-1].read_text()
+        assert "<rect" in filed  # the last good draft, not the broken one
+        S.art_direction()  # a third painting that finishes early: no waiting
+        svg.with_suffix(".json").write_text(json.dumps({"title": "T2", "caption": "C2", "medium": "M2", "done": True}))
+        svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>')
+        t0 = time.time()
+        out = S.sketch_wait(str(svg), poll=0.1)
+        assert out.startswith("Painter finished in time.") and time.time() - t0 < 1 and "T2" in out
+    finally:
+        for n, x in keep.items():
+            setattr(S, n, x)
+
+
 def test_low_rr_gate_and_tp_only_move():
     os.environ.pop("DESK_LIVE", None)
     W["positions"], W["open_orders"], W["status"] = [], [], {}

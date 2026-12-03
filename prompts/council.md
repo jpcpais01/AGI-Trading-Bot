@@ -259,9 +259,10 @@ First run `python -m desk sketch --brief`: it prints a fresh art direction (medi
 composition) that never repeats the recent ones. Launch with the Agent tool, `subagent_type: general-purpose`,
 `run_in_background: true` (no model override: the art deserves the strong model), and pass it the brief below, the
 art direction, and the debate transcript + decision block verbatim. It never speaks to anyone, its output never feeds back into
-any decision, and the only things it does are look at the recent paintings `--brief` lists, write `.desk_sketch.svg`,
-run `python -m desk sketch --preview`, and look at the preview. It replies with three lines (TITLE, CAPTION, MEDIUM),
-which the PM passes to `desk sketch --title --caption --medium` and puts in the summary's Sketch row. Brief:
+any decision, and the only things it does are look at the recent paintings `--brief` lists, write `.desk_sketch.svg`
+and `.desk_sketch.json`, run `python -m desk sketch --preview`, and look at the preview. It has a hard 15-minute
+deadline (the DEADLINE line of the art direction): at that minute `desk sketch --wait` files whatever drawing is on
+disk with the title, caption and medium from `.desk_sketch.json`, and nobody waits for it (CLAUDE.md step 10). Brief:
 
 > You are the court painter of a hedge fund's investment committee. You never speak; you paint. Today's debate
 > (the council's conversation and the PM's verdict) is below, with today's ART DIRECTION. João, who owns the fund,
@@ -306,14 +307,25 @@ which the PM passes to `desk sketch --title --caption --medium` and puts in the 
 > - Texture true to the medium: feTurbulence + feDisplacementMap for brush, paper, grain, woodblock or tesserae;
 >   patterns for ornament; gradients (linear and radial) everywhere colour turns.
 > - Hundreds of small details: ornaments, debris, waves, crowds, stars, marginalia.
-> - Self-contained (no external images or fonts; generic font-families), under 400 KB. No text ever overlaps
->   other text.
+> - Self-contained (no external images or fonts; generic font-families), under ~100 KB: writing is the slow part,
+>   so the hundreds of details (crowds, waves, stars, ornament, texture) come from `<pattern>`, `<symbol>` + `<use>`
+>   and filters, not from thousands of hand-written paths. No text ever overlaps other text.
 >
 > CONSTRUCTION (how faults happen, and how to avoid them): build each character as ONE `<g>` with its own
 > transform, drawn in order torso → limbs → head → held props, so every arm starts at a shoulder and every prop sits
 > in a hand. Never draw a limb, hand or prop as a free-floating shape positioned by eye. Text: one `<text>` per
 > label, fully inside the canvas, never split across elements (no illuminated drop-cap that cuts a word in two),
 > short enough to fit its banner, with the banner sized to the text.
+>
+> TIME (hard). You have 15 minutes, to the DEADLINE in the art direction. At that minute the desk files whatever is
+> in `.desk_sketch.svg`, finished or not. So:
+> - Put a complete first draft on disk by minute 8 at the latest: the whole scene, every figure, the wall label. Write
+>   `.desk_sketch.json` next to it at the same time, `{"title": "...", "caption": "...", "medium": "..."}`, and keep
+>   it current.
+> - Revise with targeted edits (the Edit tool on the parts that need it), never by rewriting the whole file: a full
+>   rewrite costs minutes. (The first real council's painter rewrote a 127 KB file and took 48 minutes.)
+> - Every preview prints the time left (`python -m desk sketch --time` too). With 3 minutes left, finish the fix you
+>   are on. At TIME UP, or as soon as you are happy, set `"done": true` in `.desk_sketch.json` and reply.
 >
 > PROCESS. Paint, then look, then repaint: after writing the SVG, run `python -m desk sketch --preview`. It renders
 > the whole picture plus four 2x zoomed quadrants and runs a text check (clipped or overlapping labels). Read EVERY
@@ -326,8 +338,8 @@ which the PM passes to `desk sketch --title --caption --medium` and puts in the 
 > 5. Stranger test: someone who never read the decision can say, from the picture alone, what was decided, who is
 >    who, and what the joke is about. If not, make the cue or its tag more explicit.
 > 6. It looks nothing like the recent paintings.
-> Then push the richness further. Do at least two revision passes (three if time allows), re-running the preview
-> each time, within ~12 minutes in total. Reply with exactly three lines and nothing else:
+> Then push the richness further, one revision pass after another until the deadline (at least one), re-running the
+> preview each time. Reply with exactly three lines and nothing else (the same as your label file):
 > TITLE: <the wall label's title>
 > CAPTION: <one plain sentence, under 30 words: what the scene shows and what the joke means>
 > MEDIUM: <the medium or movement you actually used>
