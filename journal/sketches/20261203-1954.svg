@@ -1,0 +1,565 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000" viewBox="0 0 1600 1000">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2a1a4e"/>
+    <stop offset=".35" stop-color="#6b4a93"/>
+    <stop offset=".62" stop-color="#d88fc0"/>
+    <stop offset=".72" stop-color="#ffc4d8"/>
+  </linearGradient>
+  <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff6d6"/>
+    <stop offset=".35" stop-color="#ffd9c4"/>
+    <stop offset=".7" stop-color="#ff9fc9"/>
+    <stop offset="1" stop-color="#d870b8"/>
+  </linearGradient>
+  <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+    <stop offset=".55" stop-color="#ffd3e6" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#ffd3e6" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7d4a8e"/>
+    <stop offset=".25" stop-color="#3a1d55"/>
+    <stop offset="1" stop-color="#140a24"/>
+  </linearGradient>
+  <linearGradient id="mtn" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#8e5aa8"/>
+    <stop offset="1" stop-color="#3b2258"/>
+  </linearGradient>
+  <linearGradient id="suit" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#3e2160"/>
+    <stop offset=".6" stop-color="#22113a"/>
+    <stop offset="1" stop-color="#140823"/>
+  </linearGradient>
+  <linearGradient id="suitL" x1="1" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#5a3380"/>
+    <stop offset=".5" stop-color="#2b1546"/>
+    <stop offset="1" stop-color="#160a26"/>
+  </linearGradient>
+  <radialGradient id="skin" cx=".78" cy=".38" r=".85">
+    <stop offset="0" stop-color="#f6c7d6"/>
+    <stop offset=".45" stop-color="#c88aa8"/>
+    <stop offset="1" stop-color="#5a2f62"/>
+  </radialGradient>
+  <radialGradient id="skinPM" cx=".72" cy=".4" r=".9">
+    <stop offset="0" stop-color="#f3c0d2"/>
+    <stop offset=".5" stop-color="#a86c96"/>
+    <stop offset="1" stop-color="#3d1f4d"/>
+  </radialGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffb0c8"/>
+    <stop offset=".4" stop-color="#b8588f"/>
+    <stop offset="1" stop-color="#4a1d50"/>
+  </linearGradient>
+  <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#ffe7b8"/>
+    <stop offset=".5" stop-color="#f0a0b8"/>
+    <stop offset="1" stop-color="#8a4a86"/>
+  </linearGradient>
+  <linearGradient id="cop" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffc9a8"/>
+    <stop offset="1" stop-color="#7b3b6e"/>
+  </linearGradient>
+  <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffd0e4" stop-opacity="0"/>
+    <stop offset=".5" stop-color="#ffd0e4" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#ffd0e4" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="refl" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffb3d4" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#ffb3d4" stop-opacity="0"/>
+  </linearGradient>
+  <mask id="sunStripes">
+    <rect x="0" y="0" width="1600" height="1000" fill="#fff"/>
+    <rect x="0" y="470" width="1600" height="4" fill="#000"/>
+    <rect x="0" y="500" width="1600" height="6" fill="#000"/>
+    <rect x="0" y="532" width="1600" height="8" fill="#000"/>
+    <rect x="0" y="566" width="1600" height="11" fill="#000"/>
+    <rect x="0" y="602" width="1600" height="14" fill="#000"/>
+  </mask>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="3.5" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="softglow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="9"/>
+  </filter>
+  <filter id="rim" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="1.6" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="brush" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".012 .05" numOctaves="3" seed="7"/>
+    <feDisplacementMap in="SourceGraphic" scale="10"/>
+  </filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3" stitchTiles="stitch"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 .85  0 0 0 0 .95  0 0 0 .5 -.18"/>
+  </filter>
+  <path id="skull" d="M-4,-42 C16,-44 32,-32 34,-14 C35,-8 34,-4 36,0 L42,12 C43,15 40,17 36,17 C37,20 37,22 35,24 C36,27 34,29 33,31 C33,36 30,40 24,41 C16,42 6,38 -2,30 C-6,27 -10,25 -14,23 C-22,17 -28,4 -28,-10 C-28,-30 -18,-41 -4,-42 Z"/>
+  <path id="ear" d="M-9,-5 C-3,-9 4,-3 2,7 C1,13 -4,15 -8,11 C-10,6 -12,0 -9,-5 Z"/>
+  <path id="fist" d="M-8,-7 C-2,-11 8,-8 10,-2 C12,4 6,9 -2,8 C-8,7 -12,1 -8,-7 Z"/>
+  <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">
+    <circle cx="5" cy="5" r="1" fill="#ffd6ec" opacity=".35"/>
+  </pattern>
+</defs>
+
+<!-- ============ SKY ============ -->
+<rect width="1600" height="1000" fill="url(#sky)"/>
+<rect width="1600" height="640" fill="url(#dots)" opacity=".25"/>
+<g fill="#fff1fa">
+  <circle cx="40" cy="30" r="1.2"/><circle cx="96" cy="58" r=".8"/><circle cx="150" cy="22" r="1.5"/><circle cx="212" cy="160" r=".9"/>
+  <circle cx="260" cy="40" r="1.1"/><circle cx="330" cy="18" r=".7"/><circle cx="372" cy="170" r="1.3"/><circle cx="420" cy="46" r=".9"/>
+  <circle cx="480" cy="196" r="1"/><circle cx="530" cy="30" r="1.4"/><circle cx="586" cy="64" r=".8"/><circle cx="620" cy="160" r="1"/>
+  <circle cx="672" cy="26" r="1.1"/><circle cx="700" cy="110" r=".7"/><circle cx="760" cy="40" r="1.6"/><circle cx="812" cy="96" r=".8"/>
+  <circle cx="858" cy="18" r="1.2"/><circle cx="902" cy="176" r=".9"/><circle cx="946" cy="50" r="1"/><circle cx="1000" cy="200" r="1.3"/>
+  <circle cx="1040" cy="30" r=".8"/><circle cx="1096" cy="186" r="1"/><circle cx="1150" cy="20" r="1.5"/><circle cx="1210" cy="170" r=".8"/>
+  <circle cx="1262" cy="36" r="1.1"/><circle cx="1320" cy="190" r="1"/><circle cx="1366" cy="24" r=".7"/><circle cx="1418" cy="60" r="1.3"/>
+  <circle cx="1470" cy="200" r=".9"/><circle cx="1520" cy="34" r="1.2"/><circle cx="1574" cy="82" r=".8"/><circle cx="1590" cy="220" r="1"/>
+  <circle cx="20" cy="210" r=".9"/><circle cx="70" cy="260" r="1.1"/><circle cx="130" cy="230" r=".7"/><circle cx="1540" cy="270" r="1"/>
+  <circle cx="1480" cy="300" r=".8"/><circle cx="1580" cy="330" r=".9"/><circle cx="30" cy="320" r=".8"/><circle cx="110" cy="340" r="1"/>
+  <circle cx="560" cy="230" r=".7"/><circle cx="1060" cy="236" r=".8"/><circle cx="300" cy="250" r=".9"/><circle cx="1260" cy="260" r=".7"/>
+</g>
+<g fill="#fff" filter="url(#glow)">
+  <path d="M232,200 l2,-8 l2,8 l8,2 l-8,2 l-2,8 l-2,-8 l-8,-2 z"/>
+  <path d="M1500,140 l2,-8 l2,8 l8,2 l-8,2 l-2,8 l-2,-8 l-8,-2 z"/>
+  <path d="M640,40 l1.5,-6 l1.5,6 l6,1.5 l-6,1.5 l-1.5,6 l-1.5,-6 l-6,-1.5 z"/>
+</g>
+
+<!-- light rays from the sun -->
+<g opacity=".18" fill="#fff0f7">
+  <path d="M800,600 L140,0 L230,0 Z"/><path d="M800,600 L420,0 L480,0 Z"/><path d="M800,600 L1120,0 L1180,0 Z"/>
+  <path d="M800,600 L1380,0 L1470,0 Z"/><path d="M800,600 L0,260 L0,330 Z"/><path d="M800,600 L1600,250 L1600,320 Z"/>
+</g>
+
+<!-- ============ SUN ============ -->
+<circle cx="800" cy="600" r="460" fill="url(#halo)"/>
+<g mask="url(#sunStripes)">
+  <circle cx="800" cy="600" r="360" fill="url(#sun)"/>
+</g>
+<circle cx="800" cy="600" r="360" fill="none" stroke="#fff3f8" stroke-width="2" opacity=".6"/>
+<!-- haze band -->
+<rect x="0" y="560" width="1600" height="120" fill="url(#haze)"/>
+
+<!-- ============ MOUNTAINS (wireframe) ============ -->
+<g filter="url(#brush)">
+  <path d="M-10,642 L50,600 L110,618 L200,548 L270,596 L340,566 L420,612 L470,596 L560,642 Z" fill="url(#mtn)"/>
+  <path d="M1040,642 L1110,602 L1170,622 L1260,556 L1330,600 L1400,572 L1480,610 L1540,590 L1610,642 Z" fill="url(#mtn)"/>
+</g>
+<g fill="none" stroke="#f7b6e0" stroke-width="1.2" opacity=".7">
+  <path d="M-10,642 L50,600 L110,618 L200,548 L270,596 L340,566 L420,612 L470,596 L560,642"/>
+  <path d="M1040,642 L1110,602 L1170,622 L1260,556 L1330,600 L1400,572 L1480,610 L1540,590 L1610,642"/>
+  <path d="M200,548 L180,642 M200,548 L240,642 M340,566 L320,642 M340,566 L380,642 M50,600 L40,642 M1260,556 L1230,642 M1260,556 L1300,642 M1400,572 L1390,642 M1400,572 L1440,642" opacity=".5"/>
+</g>
+
+<!-- ============ FLOOR GRID ============ -->
+<rect x="0" y="640" width="1600" height="360" fill="url(#floor)"/>
+<path d="M560,640 L1040,640 L1240,1000 L360,1000 Z" fill="url(#refl)" opacity=".5"/>
+<g stroke="#ff8fd0" stroke-width="1.4" fill="none" filter="url(#rim)" opacity=".75">
+  <path d="M800,640 L-1600,1000 M800,640 L-1000,1000 M800,640 L-500,1000 M800,640 L-100,1000 M800,640 L220,1000 M800,640 L500,1000 M800,640 L740,1000 M800,640 L860,1000 M800,640 L1100,1000 M800,640 L1380,1000 M800,640 L1700,1000 M800,640 L2100,1000 M800,640 L2600,1000 M800,640 L3200,1000"/>
+  <path d="M0,646 H1600 M0,656 H1600 M0,670 H1600 M0,690 H1600 M0,716 H1600 M0,750 H1600 M0,794 H1600 M0,850 H1600 M0,920 H1600"/>
+</g>
+<line x1="0" y1="641" x2="1600" y2="641" stroke="#fff0f8" stroke-width="2" filter="url(#glow)"/>
+
+<!-- sun reflection streaks on the glossy floor -->
+<g fill="#ffe0ee" opacity=".35">
+  <rect x="620" y="648" width="360" height="3"/><rect x="650" y="662" width="300" height="3"/><rect x="690" y="680" width="220" height="3"/><rect x="730" y="704" width="140" height="2"/>
+</g>
+<!-- palm silhouettes -->
+<g fill="#24123a">
+  <path d="M28,644 C34,560 46,470 70,392 L78,394 C58,470 46,560 40,644 Z"/>
+  <path d="M72,392 C40,370 6,380 -10,404 C20,388 46,390 70,398 Z M72,392 C60,356 30,340 0,344 C30,356 52,372 70,396 Z M74,392 C96,356 132,350 156,366 C126,364 100,374 78,398 Z M74,394 C110,388 140,404 150,432 C126,412 102,404 76,400 Z M72,392 C78,360 98,338 116,334 C100,352 86,372 76,396 Z"/>
+  <path d="M1576,644 C1568,560 1556,476 1530,400 L1522,402 C1544,476 1556,560 1564,644 Z"/>
+  <path d="M1528,398 C1560,376 1594,386 1612,410 C1580,394 1556,396 1530,404 Z M1528,398 C1540,362 1570,346 1600,350 C1570,362 1548,378 1530,402 Z M1526,398 C1504,362 1468,356 1444,372 C1474,370 1500,380 1522,404 Z M1526,400 C1490,394 1460,410 1450,438 C1474,418 1498,410 1524,406 Z M1528,398 C1522,366 1502,344 1484,340 C1500,358 1514,378 1524,402 Z"/>
+</g>
+<g fill="none" stroke="#ff9fd0" stroke-width="1.2" opacity=".6">
+  <path d="M78,394 C58,470 46,560 40,644"/><path d="M1522,402 C1544,476 1556,560 1564,644"/>
+</g>
+
+<!-- ============ THE TAPE / SCORE (ribbon staff from the baton) ============ -->
+<g fill="none" stroke-linecap="round" filter="url(#glow)">
+  <path d="M760,245 C600,130 300,60 -20,120" stroke="#ffe3f1" stroke-width="2"/>
+  <path d="M760,253 C600,138 300,68 -20,128" stroke="#f6b4dc" stroke-width="1.6"/>
+  <path d="M760,261 C600,146 300,76 -20,136" stroke="#e7a4e6" stroke-width="1.6"/>
+  <path d="M760,269 C600,154 300,84 -20,144" stroke="#c99cf0" stroke-width="1.6"/>
+  <path d="M760,277 C600,162 300,92 -20,152" stroke="#b39cf4" stroke-width="1.6"/>
+  <path d="M760,245 C950,120 1250,50 1620,110" stroke="#ffe3f1" stroke-width="2"/>
+  <path d="M760,253 C950,128 1250,58 1620,118" stroke="#f6b4dc" stroke-width="1.6"/>
+  <path d="M760,261 C950,136 1250,66 1620,126" stroke="#e7a4e6" stroke-width="1.6"/>
+  <path d="M760,269 C950,144 1250,74 1620,134" stroke="#c99cf0" stroke-width="1.6"/>
+  <path d="M760,277 C950,152 1250,82 1620,142" stroke="#b39cf4" stroke-width="1.6"/>
+</g>
+<!-- staff ornaments: clef, barlines, small notes -->
+<g fill="#fff0f8" stroke="#fff0f8" filter="url(#rim)">
+  <path d="M40,150 C30,110 60,96 62,120 C64,140 30,150 34,128 C36,112 56,108 54,90 C52,80 44,84 46,96 L56,170 C57,180 44,182 44,172" fill="none" stroke-width="3"/>
+  <line x1="600" y1="150" x2="600" y2="186" stroke-width="1.5"/>
+  <line x1="1010" y1="132" x2="1010" y2="168" stroke-width="1.5"/>
+  <line x1="1500" y1="98" x2="1500" y2="132" stroke-width="1.5"/>
+  <ellipse cx="520" cy="140" rx="7" ry="5" transform="rotate(-20 520 140)"/><line x1="526" y1="138" x2="526" y2="108" stroke-width="2"/>
+  <ellipse cx="660" cy="190" rx="7" ry="5" transform="rotate(-20 660 190)"/><line x1="666" y1="188" x2="666" y2="158" stroke-width="2"/>
+  <ellipse cx="900" cy="170" rx="7" ry="5" transform="rotate(-20 900 170)"/><line x1="906" y1="168" x2="906" y2="138" stroke-width="2"/>
+  <ellipse cx="1240" cy="98" rx="7" ry="5" transform="rotate(-20 1240 98)"/><line x1="1246" y1="96" x2="1246" y2="66" stroke-width="2"/>
+</g>
+<!-- XYZ100: a long held whole note with a fermata -->
+<g filter="url(#glow)">
+  <ellipse cx="220" cy="114" rx="16" ry="11" fill="none" stroke="#fff6d6" stroke-width="5" transform="rotate(-12 220 114)"/>
+  <path d="M206,86 Q220,70 234,86" fill="none" stroke="#fff6d6" stroke-width="3"/>
+  <circle cx="220" cy="83" r="2.5" fill="#fff6d6"/>
+  <path d="M240,110 C300,92 380,104 430,120" fill="none" stroke="#fff6d6" stroke-width="3" stroke-dasharray="1 0"/>
+</g>
+<!-- MSTR: note with a downward stem, sitting a tick under the lower highs -->
+<g filter="url(#glow)">
+  <ellipse cx="1122" cy="118" rx="12" ry="8" fill="#9ff0ff" transform="rotate(-18 1122 118)"/>
+  <line x1="1111" y1="122" x2="1111" y2="160" stroke="#9ff0ff" stroke-width="3"/>
+  <path d="M1111,160 l-7,-10 h14 z" fill="#9ff0ff"/>
+</g>
+<!-- NET: a note burnt off the score, falling -->
+<g filter="url(#glow)">
+  <ellipse cx="1400" cy="226" rx="12" ry="8" fill="#ff6f9f" transform="rotate(30 1400 226)"/>
+  <line x1="1410" y1="222" x2="1418" y2="186" stroke="#ff6f9f" stroke-width="3"/>
+  <path d="M1385,212 L1416,242 M1416,212 L1385,242" stroke="#fff" stroke-width="2.5"/>
+  <path d="M1356,104 C1366,140 1380,180 1396,214" fill="none" stroke="#ff9fc4" stroke-width="1.5" stroke-dasharray="3 6"/>
+  <circle cx="1372" cy="150" r="2" fill="#ffd0a0"/><circle cx="1388" cy="190" r="1.5" fill="#ffd0a0"/><circle cx="1364" cy="128" r="1.5" fill="#ffd0a0"/>
+</g>
+<!-- ribbon labels -->
+<g font-family="Futura, 'Trebuchet MS', sans-serif" font-weight="bold" font-style="italic" filter="url(#glow)">
+  <text x="140" y="60" font-size="24" fill="#fff6d6" stroke="#ff7fc0" stroke-width=".6">XYZ100 · HOLD</text>
+  <text x="1060" y="62" font-size="22" fill="#c8f8ff" stroke="#5fd0ff" stroke-width=".5">MSTR ▼ 71.85</text>
+  <text x="1426" y="268" font-size="18" fill="#ffc2d8">NET</text>
+</g>
+
+<!-- ============ ORCHESTRA: LEFT SECTION ============ -->
+
+<!-- TECHNICIAN: keytar, visor, reading five lower highs -->
+<g transform="translate(150,790) scale(.62)">
+  <ellipse cx="10" cy="0" rx="70" ry="10" fill="#0e0618" opacity=".6"/>
+  <path d="M-36,-170 C-38,-110 -40,-60 -40,-6 L-16,-6 C-14,-60 -10,-110 -4,-165 Z M4,-165 C8,-110 12,-60 14,-6 L38,-6 C36,-60 34,-110 34,-170 Z" fill="url(#suit)"/>
+  <path d="M-46,-8 C-46,-16 -14,-16 -12,-8 C-10,0 -46,2 -46,-8 Z M10,-8 C12,-16 44,-16 52,-6 C54,0 12,2 10,-8 Z" fill="#9ff0ff"/>
+  <path d="M-48,-318 C-58,-270 -52,-215 -42,-160 L40,-160 C48,-215 54,-270 46,-318 C24,-334 -26,-334 -48,-318 Z" fill="url(#suitL)" stroke="#9ff0ff" stroke-width="2" filter="url(#rim)"/>
+  <path d="M-20,-300 C-24,-250 -18,-200 -14,-170 M14,-300 C20,-240 18,-200 16,-170" stroke="#140823" stroke-width="2" fill="none" opacity=".7"/>
+  <path d="M-46,-312 C-64,-270 -66,-236 -60,-224 C-50,-200 -38,-180 -30,-168" stroke="url(#suit)" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <path d="M44,-312 C62,-284 72,-262 72,-250 C86,-246 104,-240 116,-236" stroke="url(#suitL)" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <!-- keytar -->
+  <path d="M-70,-140 L-50,-176 L60,-224 L92,-212 L132,-268 L150,-256 L104,-190 L70,-160 L-36,-118 Z" fill="#26103d" stroke="#9ff0ff" stroke-width="3" filter="url(#rim)"/>
+  <path d="M-52,-160 L52,-206" stroke="#fff" stroke-width="10" stroke-dasharray="5 3" opacity=".85"/>
+  <path d="M68,-200 l8,-10 l6,6 l8,-12 l6,6 l8,-12 l6,4 l6,-8" stroke="#ffef9a" stroke-width="2.5" fill="none" filter="url(#glow)"/>
+  <use href="#fist" transform="translate(-30,-168) rotate(-20)" fill="url(#skin)"/>
+  <use href="#fist" transform="translate(118,-238) rotate(-50)" fill="url(#skin)"/>
+  <path d="M-12,-346 L12,-346 L14,-318 L-14,-318 Z" fill="#7a4a78"/>
+  <g transform="translate(2,-374)">
+    <use href="#skull" fill="url(#skin)"/>
+    <use href="#ear" fill="#b27198"/>
+    <path d="M-30,-14 C-30,-34 -18,-44 -2,-44 C18,-46 32,-34 34,-20 C24,-30 4,-34 -10,-28 C-18,-22 -24,-14 -30,-14 Z" fill="#1d0f2e"/>
+    <path d="M8,-10 L42,-9 L42,1 L10,0 Z" fill="#9ff0ff" opacity=".9" filter="url(#glow)"/>
+    <circle cx="26" cy="-5" r="2.2" fill="#fff"/>
+    <path d="M12,-14 L32,-13" stroke="#1d0f2e" stroke-width="3" stroke-linecap="round"/>
+    <path d="M28,26 L37,26" stroke="#5a1f4a" stroke-width="2" stroke-linecap="round"/>
+    <path d="M14,14 C18,22 22,26 26,30" stroke="#6e3a6c" stroke-width="1" fill="none" opacity=".6"/>
+  </g>
+</g>
+
+<!-- STRATEGIST: upright bass, the long sustained core -->
+<g transform="translate(345,830) scale(.74)">
+  <ellipse cx="40" cy="0" rx="90" ry="12" fill="#0e0618" opacity=".6"/>
+  <path d="M-36,-170 C-38,-110 -40,-60 -40,-6 L-16,-6 C-14,-60 -10,-110 -4,-165 Z M4,-165 C8,-110 12,-60 14,-6 L38,-6 C36,-60 34,-110 34,-170 Z" fill="url(#suit)"/>
+  <path d="M-46,-8 C-46,-16 -14,-16 -12,-8 C-10,0 -46,2 -46,-8 Z M10,-8 C12,-16 44,-16 52,-6 C54,0 12,2 10,-8 Z" fill="#1a0b28"/>
+  <path d="M-50,-318 C-62,-270 -58,-200 -48,-150 L46,-150 C52,-200 56,-270 46,-318 C24,-334 -26,-334 -50,-318 Z" fill="url(#suitL)" stroke="#ffc7e3" stroke-width="2" filter="url(#rim)"/>
+  <path d="M-6,-318 L4,-250 L14,-318" fill="#e8d6f0" opacity=".85"/>
+  <path d="M-34,-290 C-38,-240 -36,-200 -30,-160 M30,-290 C34,-240 32,-200 28,-160" stroke="#140823" stroke-width="2" fill="none" opacity=".6"/>
+  <!-- bow arm (behind bass) -->
+  <path d="M-46,-312 C-58,-270 -56,-232 -48,-212 C-30,-186 -6,-172 18,-162" stroke="url(#suit)" stroke-width="26" fill="none" stroke-linecap="round"/>
+  <!-- the bass -->
+  <path d="M74,-30 L74,6" stroke="#cfa6d8" stroke-width="3"/>
+  <path d="M74,-258 C42,-258 32,-226 40,-200 C22,-184 14,-152 22,-122 C8,-100 6,-60 24,-30 C40,-4 108,-4 124,-30 C142,-60 140,-100 126,-122 C134,-152 126,-184 108,-200 C116,-226 106,-258 74,-258 Z" fill="url(#wood)" stroke="#ffd6e8" stroke-width="2" filter="url(#rim)"/>
+  <path d="M50,-170 C46,-150 52,-130 50,-110 M98,-170 C102,-150 96,-130 98,-110" stroke="#2a0f30" stroke-width="3" fill="none"/>
+  <path d="M68,-400 L80,-400 L80,-150 L68,-150 Z" fill="#2a0f30"/>
+  <path d="M74,-404 C62,-404 60,-420 70,-424 C80,-428 86,-416 78,-412" fill="none" stroke="#2a0f30" stroke-width="7"/>
+  <g stroke="#fff3f8" stroke-width=".9" opacity=".8"><path d="M70,-398 L66,-60 M73,-398 L71,-60 M76,-398 L77,-60 M79,-398 L82,-60"/></g>
+  <path d="M60,-60 L92,-60 L90,-50 L62,-50 Z" fill="#2a0f30"/>
+  <!-- bow -->
+  <path d="M8,-178 L150,-130" stroke="#fff6d6" stroke-width="3" filter="url(#glow)"/>
+  <use href="#fist" transform="translate(18,-166) rotate(20)" fill="url(#skin)"/>
+  <!-- neck arm -->
+  <path d="M44,-312 C66,-292 84,-276 88,-266 C86,-284 80,-300 76,-308" stroke="url(#suitL)" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <use href="#fist" transform="translate(76,-312) rotate(-80)" fill="url(#skin)"/>
+  <path d="M-12,-346 L12,-346 L14,-318 L-14,-318 Z" fill="#7a4a78"/>
+  <g transform="translate(2,-374)">
+    <use href="#skull" fill="url(#skin)"/>
+    <use href="#ear" fill="#b27198"/>
+    <!-- grey hair, receding -->
+    <path d="M-30,-6 C-34,-30 -20,-46 0,-44 C12,-44 20,-40 22,-36 C10,-38 -4,-34 -12,-22 C-16,-12 -22,-4 -30,-6 Z" fill="#e6dcef"/>
+    <!-- beard -->
+    <path d="M-6,18 C2,30 12,36 22,30 C28,28 32,30 36,28 C36,34 32,42 24,44 C12,46 -2,40 -10,28 Z" fill="#e6dcef"/>
+    <!-- calm, half closed eyes -->
+    <path d="M15,-4 Q22,-8 29,-4" stroke="#2a0f30" stroke-width="2" fill="none"/>
+    <path d="M16,-3 Q22,0 28,-3" fill="#2a0f30" opacity=".5"/>
+    <path d="M12,-12 Q21,-16 31,-12" stroke="#e6dcef" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="23" cy="-4" r="8" fill="none" stroke="#fff6d6" stroke-width="1.6"/>
+    <path d="M15,-5 L4,-4" stroke="#fff6d6" stroke-width="1.4"/>
+    <path d="M29,24 Q33,28 37,24" stroke="#5a1f4a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+</g>
+
+<!-- ANALYST: violin, sheepish (conceded MSFT) -->
+<g transform="translate(545,770) scale(.56)">
+  <ellipse cx="20" cy="0" rx="70" ry="10" fill="#0e0618" opacity=".6"/>
+  <path d="M-36,-170 C-38,-110 -40,-60 -40,-6 L-16,-6 C-14,-60 -10,-110 -4,-165 Z M4,-165 C8,-110 12,-60 14,-6 L38,-6 C36,-60 34,-110 34,-170 Z" fill="url(#suit)"/>
+  <path d="M-46,-8 C-46,-16 -14,-16 -12,-8 C-10,0 -46,2 -46,-8 Z M10,-8 C12,-16 44,-16 52,-6 C54,0 12,2 10,-8 Z" fill="#1a0b28"/>
+  <path d="M-48,-318 C-58,-270 -64,-200 -58,-150 L54,-150 C58,-200 52,-270 46,-318 C24,-334 -26,-334 -48,-318 Z" fill="url(#suitL)" stroke="#ffc7e3" stroke-width="2" filter="url(#rim)"/>
+  <path d="M-30,-280 C-36,-230 -40,-190 -40,-160 M30,-280 C36,-230 38,-190 40,-160" stroke="#140823" stroke-width="2" fill="none" opacity=".6"/>
+  <!-- bow arm -->
+  <path d="M-46,-312 C-72,-280 -82,-262 -80,-250 C-64,-264 -46,-284 -34,-296" stroke="url(#suit)" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <!-- violin under the chin -->
+  <path d="M24,-338 C36,-350 64,-344 78,-334 C90,-330 100,-334 112,-326 C126,-316 118,-296 104,-296 C92,-296 84,-300 72,-298 C54,-296 26,-306 20,-318 C17,-326 18,-332 24,-338 Z" fill="url(#wood)" stroke="#ffd6e8" stroke-width="1.5"/>
+  <path d="M110,-318 L150,-306" stroke="#2a0f30" stroke-width="7" stroke-linecap="round"/>
+  <path d="M30,-322 L148,-308" stroke="#fff3f8" stroke-width=".8"/>
+  <path d="M-42,-300 L130,-352" stroke="#fff6d6" stroke-width="3" filter="url(#glow)"/>
+  <use href="#fist" transform="translate(-34,-298) rotate(-30)" fill="url(#skin)"/>
+  <!-- neck arm -->
+  <path d="M44,-312 C74,-290 98,-270 110,-268 C124,-276 134,-290 138,-300" stroke="url(#suitL)" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <use href="#fist" transform="translate(140,-306) rotate(-60)" fill="url(#skin)"/>
+  <path d="M-12,-346 L12,-346 L14,-318 L-14,-318 Z" fill="#7a4a78"/>
+  <g transform="translate(2,-374)">
+    <use href="#skull" fill="url(#skin)"/>
+    <use href="#ear" fill="#b27198"/>
+    <!-- dark hair with ponytail -->
+    <path d="M-30,-4 C-34,-32 -16,-48 6,-46 C22,-44 32,-34 34,-22 C24,-28 12,-32 0,-28 C-10,-20 -18,-8 -30,-4 Z" fill="#3a1a52"/>
+    <path d="M-26,-22 C-50,-20 -62,0 -60,26 C-52,8 -42,-2 -28,-8 Z" fill="#3a1a52"/>
+    <path d="M-22,-30 C-10,-38 6,-40 20,-36" stroke="#8e5ab0" stroke-width="1.4" fill="none"/>
+    <!-- sheepish eyes looking down, brows raised at the inside -->
+    <path d="M15,-3 Q21,-8 28,-4 Q22,0 15,-3 Z" fill="#f3e6f0"/>
+    <circle cx="22" cy="-3" r="2.4" fill="#2a0f30"/>
+    <path d="M14,-4 Q21,-9 29,-4" stroke="#2a0f30" stroke-width="1.8" fill="none"/>
+    <path d="M12,-12 Q20,-18 30,-14" stroke="#3a1a52" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M28,27 Q31,25 34,27 Q36,29 38,27" stroke="#5a1f4a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M20,10 Q24,14 28,12" stroke="#ff9fc4" stroke-width="3" opacity=".5" fill="none"/>
+  </g>
+</g>
+<!-- crumpled MSFT sheet at the analyst's feet -->
+<g transform="translate(612,782) rotate(-8)">
+  <path d="M-34,-14 L-10,-20 L4,-12 L30,-18 L36,6 L18,14 L-6,10 L-30,16 Z" fill="#f2e2ee" stroke="#b884b8" stroke-width="1.2"/>
+  <path d="M-20,-12 L-12,10 M6,-12 L0,10 M20,-14 L24,10" stroke="#b884b8" stroke-width=".8"/>
+  <text x="-22" y="4" font-family="'Courier New', monospace" font-size="13" font-weight="bold" fill="#7a2a6a">MSFT</text>
+  <path d="M-26,-4 L26,0" stroke="#ff4f8f" stroke-width="2"/>
+</g>
+
+<!-- ============ ORCHESTRA: RIGHT SECTION (mirrored, facing the PM) ============ -->
+
+<!-- SHORT-SELLER: saxophone, cheeks puffed, side-eye -->
+<g transform="translate(1110,830) scale(-.74,.74)">
+  <ellipse cx="30" cy="0" rx="80" ry="11" fill="#0e0618" opacity=".6"/>
+  <path d="M-36,-170 C-38,-110 -40,-60 -40,-6 L-16,-6 C-14,-60 -10,-110 -4,-165 Z M4,-165 C8,-110 12,-60 14,-6 L38,-6 C36,-60 34,-110 34,-170 Z" fill="url(#suit)"/>
+  <path d="M-46,-8 C-46,-16 -14,-16 -12,-8 C-10,0 -46,2 -46,-8 Z M10,-8 C12,-16 44,-16 52,-6 C54,0 12,2 10,-8 Z" fill="#ff8fc8"/>
+  <path d="M-50,-318 C-60,-270 -56,-215 -44,-158 L44,-158 C52,-215 56,-270 48,-318 C24,-336 -28,-336 -50,-318 Z" fill="url(#suit)" stroke="#ffc7e3" stroke-width="2" filter="url(#rim)"/>
+  <path d="M-30,-320 L-6,-250 L-20,-180 M30,-320 L8,-250 L20,-180" stroke="#ff8fc8" stroke-width="3" fill="none"/>
+  <!-- back arm -->
+  <path d="M-46,-312 C-56,-262 -46,-226 -26,-212 C0,-200 34,-204 58,-208" stroke="url(#suit)" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <!-- saxophone -->
+  <path d="M38,-346 C52,-346 62,-336 64,-320 C70,-280 72,-220 72,-186 C72,-160 88,-152 104,-162 C116,-172 116,-200 114,-226" stroke="url(#brass)" stroke-width="16" fill="none" stroke-linecap="round" filter="url(#rim)"/>
+  <path d="M104,-222 C100,-244 104,-256 112,-262 C122,-266 134,-256 132,-240 C130,-230 124,-224 114,-222 Z" fill="url(#brass)" stroke="#fff6d6" stroke-width="1.5"/>
+  <g fill="#fff6d6"><circle cx="66" cy="-300" r="3"/><circle cx="68" cy="-280" r="3"/><circle cx="70" cy="-260" r="3"/><circle cx="71" cy="-236" r="3"/><circle cx="72" cy="-216" r="3"/></g>
+  <use href="#fist" transform="translate(60,-208) rotate(10)" fill="url(#skin)"/>
+  <!-- front arm -->
+  <path d="M44,-312 C66,-292 82,-262 80,-250 C76,-262 70,-274 68,-282" stroke="url(#suitL)" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <use href="#fist" transform="translate(66,-284) rotate(-70)" fill="url(#skin)"/>
+  <path d="M-12,-346 L12,-346 L14,-318 L-14,-318 Z" fill="#7a4a78"/>
+  <g transform="translate(2,-374)">
+    <use href="#skull" fill="url(#skin)"/>
+    <use href="#ear" fill="#b27198"/>
+    <!-- puffed cheek -->
+    <path d="M14,8 C24,4 36,10 38,22 C36,32 26,34 18,30 C12,24 10,14 14,8 Z" fill="#f2b6cc" opacity=".8"/>
+    <!-- slick black pompadour -->
+    <path d="M-30,-6 C-36,-34 -20,-52 4,-54 C24,-56 40,-46 40,-30 C30,-36 18,-36 8,-30 C-6,-24 -18,-12 -30,-6 Z" fill="#120818"/>
+    <path d="M-18,-40 C0,-50 20,-50 34,-40" stroke="#8a6ab8" stroke-width="1.5" fill="none"/>
+    <!-- side-eye, one brow cocked -->
+    <path d="M15,-3 Q21,-8 28,-4 Q22,0 15,-3 Z" fill="#f3e6f0"/>
+    <circle cx="17.5" cy="-3.5" r="2.4" fill="#2a0f30"/>
+    <path d="M14,-4 Q21,-9 29,-4" stroke="#2a0f30" stroke-width="1.8" fill="none"/>
+    <path d="M12,-12 Q22,-22 32,-14" stroke="#120818" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M30,24 Q34,22 38,24" stroke="#5a1f4a" stroke-width="2" fill="none"/>
+  </g>
+</g>
+
+<!-- RISK MANAGER: timpani, stern -->
+<g transform="translate(1292,782) scale(-.6,.6)">
+  <ellipse cx="60" cy="0" rx="110" ry="12" fill="#0e0618" opacity=".6"/>
+  <path d="M-36,-170 C-38,-110 -40,-60 -40,-6 L-16,-6 C-14,-60 -10,-110 -4,-165 Z M4,-165 C8,-110 12,-60 14,-6 L38,-6 C36,-60 34,-110 34,-170 Z" fill="url(#suit)"/>
+  <path d="M-46,-8 C-46,-16 -14,-16 -12,-8 C-10,0 -46,2 -46,-8 Z M10,-8 C12,-16 44,-16 52,-6 C54,0 12,2 10,-8 Z" fill="#1a0b28"/>
+  <path d="M-48,-318 C-58,-270 -54,-215 -46,-150 L46,-150 C54,-215 56,-270 46,-318 C24,-334 -26,-334 -48,-318 Z" fill="url(#suitL)" stroke="#ffc7e3" stroke-width="2" filter="url(#rim)"/>
+  <path d="M-10,-318 L0,-260 L10,-318 Z" fill="#e8d6f0"/>
+  <!-- timpani -->
+  <path d="M70,-60 L60,0 M130,-60 L140,0" stroke="#cfa6d8" stroke-width="4"/>
+  <path d="M30,-170 L170,-170 C170,-104 140,-62 100,-58 C60,-62 30,-104 30,-170 Z" fill="url(#cop)" stroke="#ffe0c8" stroke-width="2" filter="url(#rim)"/>
+  <ellipse cx="100" cy="-170" rx="72" ry="14" fill="#f6e6f2" stroke="#ffe0c8" stroke-width="2"/>
+  <path d="M44,-150 C70,-140 130,-140 156,-150" stroke="#fff3f8" stroke-width="1" fill="none" opacity=".6"/>
+  <!-- arms with mallets -->
+  <path d="M-46,-312 C-50,-262 -34,-232 -4,-222 C20,-216 46,-214 62,-216" stroke="url(#suit)" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <use href="#fist" transform="translate(64,-216)" fill="url(#skin)"/>
+  <path d="M66,-216 L96,-188" stroke="#f6e6f2" stroke-width="4"/><circle cx="98" cy="-186" r="7" fill="#fff6d6"/>
+  <path d="M44,-312 C70,-290 96,-262 110,-238 C116,-230 122,-226 128,-224" stroke="url(#suitL)" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <use href="#fist" transform="translate(128,-224)" fill="url(#skin)"/>
+  <path d="M130,-224 L134,-262" stroke="#f6e6f2" stroke-width="4"/><circle cx="134" cy="-266" r="7" fill="#fff6d6"/>
+  <path d="M-12,-346 L12,-346 L14,-318 L-14,-318 Z" fill="#7a4a78"/>
+  <g transform="translate(2,-374)">
+    <use href="#skull" fill="url(#skin)"/>
+    <use href="#ear" fill="#b27198"/>
+    <!-- hair in a tight bun -->
+    <path d="M-30,-4 C-34,-32 -16,-46 4,-46 C22,-46 32,-36 34,-24 C22,-32 8,-32 -4,-26 C-14,-20 -22,-10 -30,-4 Z" fill="#5c2f6e"/>
+    <circle cx="-24" cy="-36" r="12" fill="#5c2f6e"/>
+    <path d="M-30,-40 C-24,-46 -18,-44 -16,-38" stroke="#b884b8" stroke-width="1.2" fill="none"/>
+    <!-- stern: brows down, rectangular glasses, frown -->
+    <path d="M15,-3 Q21,-7 28,-4 Q22,0 15,-3 Z" fill="#f3e6f0"/>
+    <circle cx="23" cy="-3" r="2.4" fill="#2a0f30"/>
+    <path d="M14,-5 Q21,-8 29,-5" stroke="#2a0f30" stroke-width="2" fill="none"/>
+    <path d="M12,-15 L30,-9" stroke="#5c2f6e" stroke-width="3" stroke-linecap="round"/>
+    <rect x="13" y="-10" width="20" height="12" rx="2" fill="none" stroke="#fff6d6" stroke-width="1.5"/>
+    <path d="M13,-5 L2,-4" stroke="#fff6d6" stroke-width="1.3"/>
+    <path d="M28,27 Q32,24 37,27" stroke="#5a1f4a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+</g>
+<text x="1206" y="704" font-family="Futura, 'Trebuchet MS', sans-serif" font-weight="bold" font-size="15" fill="#5a1f4a">≤5% CAP</text>
+
+<!-- EXECUTION TRADER: snare, headphones, counting the ticks -->
+<g transform="translate(1470,826) scale(-.68,.68)">
+  <ellipse cx="50" cy="0" rx="90" ry="11" fill="#0e0618" opacity=".6"/>
+  <path d="M-36,-170 C-38,-110 -40,-60 -40,-6 L-16,-6 C-14,-60 -10,-110 -4,-165 Z M4,-165 C8,-110 12,-60 14,-6 L38,-6 C36,-60 34,-110 34,-170 Z" fill="url(#suit)"/>
+  <path d="M-46,-8 C-46,-16 -14,-16 -12,-8 C-10,0 -46,2 -46,-8 Z M10,-8 C12,-16 44,-16 52,-6 C54,0 12,2 10,-8 Z" fill="#9ff0ff"/>
+  <path d="M-48,-318 C-58,-270 -54,-215 -42,-158 L42,-158 C50,-215 54,-270 46,-318 C24,-334 -26,-334 -48,-318 Z" fill="url(#suitL)" stroke="#9ff0ff" stroke-width="2" filter="url(#rim)"/>
+  <path d="M-40,-260 L40,-260 M-44,-220 L44,-220" stroke="#9ff0ff" stroke-width="2" opacity=".5"/>
+  <!-- snare -->
+  <path d="M70,-120 L60,0 M130,-120 L140,0 M100,-120 L100,0" stroke="#cfa6d8" stroke-width="3"/>
+  <path d="M42,-170 L158,-170 L158,-124 L42,-124 Z" fill="url(#cop)" stroke="#ffe0c8" stroke-width="2"/>
+  <path d="M42,-170 L60,-124 L80,-170 L100,-124 L120,-170 L140,-124 L158,-170" stroke="#fff3f8" stroke-width="1.2" fill="none"/>
+  <ellipse cx="100" cy="-170" rx="58" ry="10" fill="#f6e6f2"/>
+  <!-- arms with sticks -->
+  <path d="M-46,-312 C-52,-262 -36,-232 -6,-222 C18,-216 40,-214 56,-216" stroke="url(#suit)" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <use href="#fist" transform="translate(58,-216)" fill="url(#skin)"/>
+  <path d="M60,-216 L112,-176" stroke="#fff6d6" stroke-width="3.5"/>
+  <path d="M44,-312 C70,-290 92,-262 106,-242 C110,-236 114,-232 118,-230" stroke="url(#suitL)" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <use href="#fist" transform="translate(118,-230)" fill="url(#skin)"/>
+  <path d="M120,-232 L84,-186" stroke="#fff6d6" stroke-width="3.5"/>
+  <path d="M-12,-346 L12,-346 L14,-318 L-14,-318 Z" fill="#7a4a78"/>
+  <g transform="translate(2,-374)">
+    <use href="#skull" fill="url(#skin)"/>
+    <path d="M-30,-8 C-34,-30 -20,-46 0,-46 C20,-46 30,-36 32,-26 C20,-32 6,-32 -6,-26 C-16,-20 -24,-12 -30,-8 Z" fill="#2a1a3a"/>
+    <path d="M-2,8 C-12,-30 -6,-52 10,-52 C26,-52 30,-40 32,-30" stroke="#9ff0ff" stroke-width="4" fill="none"/>
+    <ellipse cx="-4" cy="4" rx="9" ry="12" fill="#26103d" stroke="#9ff0ff" stroke-width="2"/>
+    <!-- intent eyes, mouth open counting -->
+    <path d="M15,-3 Q21,-8 28,-4 Q22,0 15,-3 Z" fill="#f3e6f0"/>
+    <circle cx="25" cy="-3.5" r="2.4" fill="#2a0f30"/>
+    <path d="M14,-4 Q21,-9 29,-4" stroke="#2a0f30" stroke-width="1.8" fill="none"/>
+    <path d="M12,-13 Q21,-17 31,-12" stroke="#2a1a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M30,24 Q34,30 38,25 Q34,23 30,24 Z" fill="#5a1f4a"/>
+  </g>
+</g>
+<!-- metronome set to the stop -->
+<g transform="translate(1546,846)">
+  <path d="M-22,0 L-10,-80 L10,-80 L22,0 Z" fill="url(#wood)" stroke="#ffd6e8" stroke-width="1.5"/>
+  <path d="M0,-10 L14,-74" stroke="#fff6d6" stroke-width="2.5" filter="url(#glow)"/>
+  <rect x="6" y="-56" width="8" height="6" fill="#fff6d6" transform="rotate(12 10 -53)"/>
+  <text x="-20" y="22" font-family="'Courier New', monospace" font-weight="bold" font-size="16" fill="#9ff0ff">77.0</text>
+</g>
+
+<!-- SHORT-SELLER'S MUSIC STAND (the joke) -->
+<g>
+<g transform="translate(-62,0)">
+  <path d="M1000,712 L1000,834 M984,846 L1000,834 L1016,846" stroke="#cfa6d8" stroke-width="3" fill="none"/>
+  <path d="M958,642 L1048,636 L1050,712 L960,716 Z" fill="#fbeef6" stroke="#ff8fc8" stroke-width="2" filter="url(#rim)"/>
+  <g stroke="#c9a0d8" stroke-width=".8"><path d="M966,650 L1042,646 M966,656 L1042,652 M966,662 L1042,658"/></g>
+  <text x="972" y="682" font-family="'Courier New', monospace" font-weight="bold" font-size="18" fill="#c2185b">NET 404</text>
+  <text x="970" y="702" font-family="'Courier New', monospace" font-size="12" fill="#6a2a6a">NOT FOUND</text>
+  <!-- horseshoe magnet stuck to the stand pole -->
+  <path d="M988,760 C988,744 1012,744 1012,760 L1012,774 L1004,774 L1004,760 C1004,754 996,754 996,760 L996,774 L988,774 Z" fill="#ff5f8f"/>
+  <rect x="988" y="770" width="8" height="5" fill="#eee"/><rect x="1004" y="770" width="8" height="5" fill="#eee"/>
+  <text x="1020" y="768" font-family="sans-serif" font-size="11" font-weight="bold" fill="#ffd6ec">400</text>
+</g>
+</g>
+
+<!-- notes rising from the instruments toward the score -->
+<g fill="#fff6d6" stroke="#fff6d6" filter="url(#glow)" opacity=".9">
+  <ellipse cx="420" cy="520" rx="6" ry="4.5" transform="rotate(-20 420 520)"/><line x1="425" y1="518" x2="425" y2="494" stroke-width="1.8"/>
+  <ellipse cx="452" cy="470" rx="5" ry="4" transform="rotate(-20 452 470)"/><line x1="456" y1="468" x2="456" y2="448" stroke-width="1.6"/>
+  <ellipse cx="640" cy="500" rx="5" ry="4" transform="rotate(-20 640 500)"/><line x1="644" y1="498" x2="644" y2="478" stroke-width="1.6"/>
+  <ellipse cx="248" cy="560" rx="5" ry="4" fill="#9ff0ff" stroke="#9ff0ff" transform="rotate(-20 248 560)"/><line x1="252" y1="558" x2="252" y2="538" stroke="#9ff0ff" stroke-width="1.6"/>
+  <ellipse cx="1180" cy="520" rx="6" ry="4.5" fill="#9ff0ff" stroke="#9ff0ff" transform="rotate(-20 1180 520)"/><line x1="1185" y1="518" x2="1185" y2="494" stroke="#9ff0ff" stroke-width="1.8"/>
+  <ellipse cx="1214" cy="470" rx="5" ry="4" fill="#9ff0ff" stroke="#9ff0ff" transform="rotate(-20 1214 470)"/><line x1="1218" y1="468" x2="1218" y2="448" stroke="#9ff0ff" stroke-width="1.6"/>
+  <ellipse cx="1380" cy="540" rx="5" ry="4" transform="rotate(-20 1380 540)"/><line x1="1384" y1="538" x2="1384" y2="518" stroke-width="1.6"/>
+</g>
+
+<!-- ============ THE PM / CONDUCTOR ============ -->
+<!-- podium -->
+<g>
+  <path d="M672,906 L928,906 L960,968 L640,968 Z" fill="#1b0c2c" stroke="#ff8fd0" stroke-width="2.5" filter="url(#rim)"/>
+  <path d="M640,968 L960,968 L960,980 L640,980 Z" fill="#0e0618"/>
+  <path d="M690,920 L910,920 M700,940 L900,940" stroke="#ff8fd0" stroke-width="1" opacity=".5"/>
+  <ellipse cx="800" cy="1000" rx="240" ry="30" fill="#ff9fd0" opacity=".15" filter="url(#softglow)"/>
+</g>
+<!-- conductor glow -->
+<ellipse cx="800" cy="600" rx="160" ry="300" fill="#fff3f8" opacity=".25" filter="url(#softglow)"/>
+<g transform="translate(800,905)">
+  <!-- legs -->
+  <path d="M-34,-200 C-38,-130 -42,-70 -44,-8 L-16,-8 C-14,-70 -8,-130 -2,-192 Z M2,-192 C8,-130 16,-70 20,-8 L46,-8 C42,-70 36,-130 34,-200 Z" fill="#170a26"/>
+  <path d="M-52,-10 C-52,-20 -14,-20 -12,-10 C-10,0 -52,2 -52,-10 Z M16,-10 C18,-20 52,-20 62,-8 C64,0 18,2 16,-10 Z" fill="#0c0516" stroke="#ffc7e3" stroke-width="1.5"/>
+  <!-- tails -->
+  <path d="M-56,-330 C-74,-256 -86,-196 -78,-140 L-46,-160 C-40,-214 -34,-262 -24,-300 Z" fill="#160a26"/>
+  <path d="M56,-330 C72,-256 82,-196 76,-142 L46,-160 C40,-214 34,-262 24,-300 Z" fill="#1c0d30"/>
+  <!-- torso, tailcoat -->
+  <path d="M-62,-376 C-70,-330 -64,-262 -48,-196 C-20,-208 20,-208 48,-196 C62,-262 68,-330 60,-376 C36,-392 -38,-392 -62,-376 Z" fill="url(#suit)" stroke="#fff0f8" stroke-width="2.5" filter="url(#rim)"/>
+  <path d="M-14,-384 L0,-300 L14,-384 Z" fill="#f8eaf4"/>
+  <path d="M-14,-384 L-36,-300 L-28,-240 M14,-384 L36,-300 L28,-240" stroke="#ff8fd0" stroke-width="2" fill="none"/>
+  <path d="M-12,-378 L0,-372 L12,-378 L12,-366 L0,-370 L-12,-366 Z" fill="#ff5f9f"/>
+  <circle cx="0" cy="-340" r="2.5" fill="#24123a"/><circle cx="0" cy="-322" r="2.5" fill="#24123a"/>
+  <path d="M-40,-280 C-34,-250 -30,-230 -28,-210 M40,-280 C36,-250 32,-230 30,-210" stroke="#0c0516" stroke-width="2" fill="none" opacity=".7"/>
+  <!-- baton arm (viewer left), raised high -->
+  <path d="M-56,-368 C-82,-392 -100,-420 -104,-446 C-108,-478 -112,-500 -114,-516" stroke="url(#suitL)" stroke-width="30" fill="none" stroke-linecap="round"/>
+  <path d="M-102,-450 C-104,-470 -108,-490 -110,-504" stroke="#fff0f8" stroke-width="1.5" fill="none" opacity=".7"/>
+  <path d="M-120,-524 C-116,-534 -106,-536 -102,-528" stroke="#f8eaf4" stroke-width="6" fill="none"/>
+  <use href="#fist" transform="translate(-112,-534) rotate(-70) scale(1.3)" fill="url(#skinPM)"/>
+  <!-- baton -->
+  <path d="M-110,-540 L-40,-660" stroke="#fff6d6" stroke-width="4" stroke-linecap="round" filter="url(#glow)"/>
+  <circle cx="-40" cy="-660" r="6" fill="#fff" filter="url(#glow)"/>
+  <!-- open-palm arm (viewer right): "enough, NET, sit down" -->
+  <path d="M56,-368 C84,-356 108,-338 124,-330 C146,-338 164,-352 176,-364" stroke="url(#suitL)" stroke-width="30" fill="none" stroke-linecap="round"/>
+  <path d="M170,-356 C176,-366 186,-368 190,-360" stroke="#f8eaf4" stroke-width="6" fill="none"/>
+  <path d="M184,-358 C180,-370 180,-384 182,-398 C183,-402 188,-402 189,-398 L190,-384 L191,-404 C191,-409 197,-409 197,-404 L197,-384 L200,-400 C200,-405 206,-405 206,-400 L204,-382 L209,-392 C211,-396 216,-394 215,-389 C212,-376 208,-364 202,-354 C196,-348 188,-350 184,-358 Z" fill="url(#skinPM)" stroke="#fff0f8" stroke-width="1"/>
+  <path d="M184,-366 C178,-372 172,-378 170,-384 C170,-388 175,-389 177,-386 L184,-376" fill="url(#skinPM)"/>
+  <!-- neck -->
+  <path d="M-14,-404 L14,-404 L16,-380 L-16,-380 Z" fill="#7a4a78"/>
+  <!-- head -->
+  <g transform="translate(4,-444) scale(1.2)">
+    <path d="M-30,-6 C-40,-40 -16,-58 8,-56 C30,-54 42,-40 40,-24 C46,-30 48,-44 40,-54 C54,-44 54,-22 44,-12 C40,-22 32,-30 20,-32 C2,-34 -14,-22 -22,-8 C-26,4 -30,10 -36,8 C-44,0 -40,-10 -30,-6 Z" fill="#e8e0f4"/>
+    <use href="#skull" fill="url(#skinPM)"/>
+    <path d="M-4,-42 C-18,-41 -28,-30 -28,-10 C-28,4 -22,17 -14,23" stroke="#fff0f8" stroke-width="2.4" fill="none" filter="url(#rim)"/>
+    <use href="#ear" fill="#a0628e"/>
+    <path d="M-6,0 C-2,2 0,6 -2,10" stroke="#6a3264" stroke-width="1.2" fill="none"/>
+    <!-- silver swept mane -->
+    <path d="M-30,12 C-44,-10 -42,-42 -18,-56 C2,-64 28,-58 38,-44 C42,-36 41,-28 36,-22 C30,-29 22,-31 13,-29 C4,-27 -4,-20 -9,-12 C-12,-4 -14,4 -16,12 C-20,17 -26,17 -30,12 Z" fill="#f2ecfa"/>
+    <path d="M-26,-34 C-10,-50 14,-54 32,-42 M-32,-16 C-22,-36 0,-46 24,-38 M-22,-50 C-4,-60 18,-58 30,-50 M-28,0 C-26,-18 -14,-30 4,-34" stroke="#a996cc" stroke-width="1.3" fill="none"/>
+    <path d="M-30,12 C-36,4 -40,-6 -40,-14" stroke="#fff" stroke-width="1.5" fill="none" opacity=".8"/>
+    <!-- cheekbone and jaw shading -->
+    <path d="M6,8 C14,14 18,24 16,32 C10,28 6,20 6,8 Z" fill="#3d1f4d" opacity=".18"/>
+    <path d="M4,30 C10,36 18,40 24,41" stroke="#3d1f4d" stroke-width="2" fill="none" opacity=".5"/>
+    <!-- decisive eyes -->
+    <path d="M15,-3 Q21,-8 28,-4 Q22,0 15,-3 Z" fill="#f8eef6"/>
+    <circle cx="23.5" cy="-3.5" r="2.6" fill="#24123a"/>
+    <circle cx="24.4" cy="-4.4" r=".8" fill="#fff"/>
+    <path d="M14,-4 Q21,-9.5 29,-4.5" stroke="#24123a" stroke-width="2" fill="none"/>
+    <path d="M16,-1 Q22,1 27,-1.5" stroke="#6a3264" stroke-width=".8" fill="none"/>
+    <path d="M11,-12 Q21,-15 32,-11" stroke="#f2ecfa" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <path d="M34,14 Q37,16 40,15" stroke="#3d1f4d" stroke-width="1.2" fill="none"/>
+    <!-- slight knowing smile -->
+    <path d="M28,25 Q32,28 37,24" stroke="#4a1640" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M29,20 C30,22 32,22 34,21" stroke="#c070a0" stroke-width=".8" fill="none"/>
+  </g>
+</g>
+
+<!-- ============ CARTOUCHE (neon sign) ============ -->
+<g>
+  <rect x="28" y="890" width="472" height="88" rx="14" fill="#170a28" opacity=".85" stroke="#ff8fd0" stroke-width="3" filter="url(#rim)"/>
+  <rect x="38" y="900" width="452" height="68" rx="9" fill="none" stroke="#9ff0ff" stroke-width="1.2" opacity=".7"/>
+  <text x="264" y="932" text-anchor="middle" font-family="Futura, 'Trebuchet MS', sans-serif" font-weight="bold" font-style="italic" font-size="22" fill="#ffe3f1" filter="url(#glow)">HOLD THE CORE · SHORT MSTR 71.85</text>
+  <text x="264" y="958" text-anchor="middle" font-family="'Courier New', monospace" font-size="16" fill="#9ff0ff">2026-12-03 · 19:47 UTC</text>
+</g>
+
+<!-- film grain over everything -->
+<rect width="1600" height="1000" filter="url(#grain)" opacity=".5"/>
+</svg>
