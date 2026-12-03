@@ -23,9 +23,14 @@ is a gate that demands a reason (journaled with the trade). Everything else is t
 **the conversation** -> PM decides -> `clock stop` -> journal + transcript -> re-quote -> act -> mark, notes, push
 -> phone summary. QUICK (hourly, US hours): 6 members, floor closes ~25 min. DEEP (every ~6 h + first US session):
 8–9 members, ~35 min. Hard stop 40 min (the next hourly run starts at :40).
-`clock start` also takes a session lock in the project files (`desk-state/session.lock.json`, 55 min, released
-by `clock done` after the push): a scheduled run that finds it held stops at once, a watcher-fired run handles
-only the book. Two councils never decide at the same time, e.g. a run started by hand just before :40.
+`clock start` also takes a session lock in the project files (`desk-state/session.lock.json`, 55 min; every
+`clock lap`, the decision, the painter's brief and the filing push it forward, and `clock done` releases it at the
+very end): a scheduled run that finds it held stops at once, a watcher-fired run handles only the book. Two councils
+never decide at the same time, e.g. a run started by hand just before :40.
+The summary goes out right after trading; the painting follows as its own message. The painter has a hard 15-min
+deadline: `desk sketch --wait` files whatever drawing is on disk at that minute (the last one that parsed), with
+the title and caption from the painter's `.desk_sketch.json`, so a slow painting can never delay the summary or
+outlive the session's hour.
 
 ## The council is a meeting
 Each member is a separate Claude agent with its own persona brief, context and tools, kept alive for the whole

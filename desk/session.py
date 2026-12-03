@@ -51,6 +51,23 @@ def _read_lock() -> dict | None:
         return None
 
 
+def _touch_lock(minutes: float) -> None:
+    """Keep our lock alive while the session works: until = max(until, now + minutes). Never raises.
+
+    Called at every council lap, at the decision, at the painter's brief and when the sketch is filed, so the lock
+    covers the session's real lifetime; a released lock or another session's lock is never touched."""
+    held, mine = _read_lock(), _my_token()
+    if not (held and mine and held.get("token") == mine and held.get("until_ts", 0) > 0):
+        return
+    until = time.time() + minutes * 60
+    if until > held["until_ts"]:
+        held.update(until_ts=until, until=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(until)))
+        try:
+            _lock_path().write_text(json.dumps(held) + "\n")
+        except OSError:
+            pass
+
+
 def clock_start() -> str:
     """Start the think-time clock and take the desk's session lock, so two councils never run at once.
 
@@ -108,6 +125,7 @@ def clock_lap(depth: str = "QUICK") -> str:
         d = json.loads(CLOCK.read_text())
     except (OSError, ValueError):
         return "clock: not started (`desk clock start`)"
+    _touch_lock(20)
     m = (time.time() - d["start"]) / 60
     close = FLOOR_CLOSE_MIN.get(depth.upper(), 25)
     if m >= HARD_STOP_MIN:
@@ -130,6 +148,7 @@ def clock_stop() -> str:
     if "stop" not in d:
         d["stop"] = time.time()
         CLOCK.write_text(json.dumps(d))
+    _touch_lock(PAINTER_BUDGET_MIN + 10)  # acting, the painter, filing and posting still to come
     return f"Think time: {_hms(d['stop'] - d['start'])} (session start -> decision)"
 
 
@@ -220,6 +239,7 @@ LIGHTS = ["golden hour", "moonlight", "lightning storm", "candlelight", "neon ra
 WILDCARD = ("WILDCARD: invent a medium or art movement this series has never used (none of the recent ones "
             "below) and commit to it fully; report its name with --medium")
 WILDCARD_ODDS = 0.2
+PAINTER_BUDGET_MIN = 15  # hard: at the deadline the desk files whatever drawing is on disk (`desk sketch --wait`)
 STYLE_LOG = SKETCHES / "styles.jsonl"
 DIRECTION = Path(tempfile.gettempdir()) / "desk_art_direction.json"
 
@@ -276,8 +296,11 @@ def art_direction(seed: int | None = None) -> str:
             "light": fresh(LIGHTS, "light", 4),
             "clock": clock,
         }
-        DIRECTION.write_text(json.dumps(pick))
-    lines = [f"{k.upper()}: {v}" for k, v in pick.items() if k != "clock"]
+    if "deadline" not in pick:
+        pick["deadline"] = time.time() + PAINTER_BUDGET_MIN * 60
+    DIRECTION.write_text(json.dumps(pick))
+    _touch_lock((pick["deadline"] - time.time()) / 60 + 10)
+    lines = [f"{k.upper()}: {v}" for k, v in pick.items() if k not in ("clock", "deadline")]
     lines.append("(Treat the scene as a starting metaphor; reinterpret it freely to fit today's actual story. "
                  "The medium is not optional: commit to it.)")
     recent = [r.get("medium") for r in _style_history()[-8:] if r.get("medium")]
@@ -287,7 +310,59 @@ def art_direction(seed: int | None = None) -> str:
     if imgs:
         lines.append("RECENT PAINTINGS (Read them first: yours must look nothing like them, and be better):")
         lines += [f"  {p}" for p in imgs]
+    lines.append(f"DEADLINE: {time.strftime('%H:%M', time.gmtime(pick['deadline']))} UTC ({PAINTER_BUDGET_MIN} min). "
+                 "At that minute the desk files whatever is in .desk_sketch.svg, finished or not, with the title, "
+                 "caption and medium in .desk_sketch.json; nobody waits for the painter.")
     return "\n".join(lines)
+
+
+def sketch_time() -> str:
+    """How long the painter has left (printed by every preview too)."""
+    try:
+        deadline = json.loads(DIRECTION.read_text())["deadline"]
+    except (OSError, ValueError, KeyError):
+        return "Time: no painting in progress (`desk sketch --brief` starts one)"
+    left, at = deadline - time.time(), time.strftime("%H:%M", time.gmtime(deadline))
+    if left <= 0:
+        return (f"Time: TIME UP ({at} UTC). Stop now: the drawing on disk is what gets filed. Set \"done\": true in "
+                f".desk_sketch.json and reply.")
+    if left <= 180:
+        return f"Time: {left / 60:.0f} min left (deadline {at} UTC). Finish the fix you are on; no new pass."
+    return f"Time: {left / 60:.0f} min left (deadline {at} UTC)."
+
+
+def _label(src: str) -> dict:
+    """The painter's label file next to the drawing: {"title", "caption", "medium", "done"}."""
+    try:
+        d = json.loads(Path(src).with_suffix(".json").read_text())
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _good(src: str) -> Path:
+    """The last version of the drawing that parsed (kept by every preview): filed if the latest is broken."""
+    p = Path(src)
+    return p.with_name(p.stem + ".good.svg")
+
+
+def sketch_wait(src: str = ".desk_sketch.svg", poll: float = 10.0) -> str:
+    """Wait for the painter, then file its drawing: returns when the label file says done or at the deadline,
+    whichever comes first, so the session never waits more than PAINTER_BUDGET_MIN after `--brief`. Never raises."""
+    try:
+        deadline = float(json.loads(DIRECTION.read_text()).get("deadline") or 0)
+    except (OSError, ValueError, TypeError):
+        deadline = 0.0
+    _touch_lock(max(0.0, deadline - time.time()) / 60 + 10)
+    while time.time() < deadline and not _label(src).get("done"):
+        time.sleep(max(0.05, min(poll, deadline - time.time())))
+    done = bool(_label(src).get("done"))
+    if not Path(src).exists() and not _good(src).exists():
+        return "Sketch: none (the painter put no drawing on disk by its deadline)"
+    head = ("Painter finished in time." if done else
+            f"Painter cut off at its deadline ({time.strftime('%H:%M', time.gmtime(deadline or time.time()))} UTC): "
+            "filed its latest draft.")
+    return head + "\n" + file_sketch(src)
 
 
 _RENDER_JS = r"""
@@ -364,7 +439,15 @@ def preview(src: str) -> str:
     try:
         ET.parse(src)
     except Exception as e:  # noqa: BLE001
-        return f"Preview: SVG does not parse ({type(e).__name__}: {e}); fix it and retry"
+        return f"Preview: SVG does not parse ({type(e).__name__}: {e}); fix it and retry\n{sketch_time()}"
+    try:
+        shutil.copyfile(src, _good(src))
+    except OSError:
+        pass
+    return _preview_render(src) + "\n" + sketch_time()
+
+
+def _preview_render(src: str) -> str:
     node = shutil.which("node")
     out = Path(tempfile.gettempdir()) / "desk_sketch_preview"
     if node:
@@ -391,8 +474,14 @@ def file_sketch(src: str, title: str | None = None, caption: str | None = None, 
     SVG -> journal/sketches/ (committed with the journal). JPEG -> the shared project folder only, never git.
     The style log gets what was actually painted (medium, title, caption) so the next one avoids it."""
     try:
+        lab = _label(src)
+        title, caption, medium = title or lab.get("title"), caption or lab.get("caption"), medium or lab.get("medium")
         svg = Path(src)
-        root = ET.parse(svg).getroot()
+        try:
+            root = ET.parse(svg).getroot()
+        except (OSError, ET.ParseError):
+            svg = _good(src)  # the latest draft is broken (or gone): file the last one that parsed
+            root = ET.parse(svg).getroot()
         if not root.tag.endswith("svg"):
             return f"Sketch: rejected ({src} is not an SVG)"
         SKETCHES.mkdir(parents=True, exist_ok=True)
@@ -445,6 +534,7 @@ def file_sketch(src: str, title: str | None = None, caption: str | None = None, 
             pass
         if title or caption:
             lines.append(f"Caption: {title or ''}{' — ' if title and caption else ''}{caption or ''}")
+        _touch_lock(10)  # posting the painting and pushing its SVG still to come
         return "\n".join(lines)
     except Exception as e:  # noqa: BLE001 - non-blocking by design
         return f"Sketch: failed ({type(e).__name__}: {e}); decision stands without it"
