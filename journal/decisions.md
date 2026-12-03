@@ -1,5 +1,31 @@
 # Decision log (newest at top)
 
+## 2026-12-03 16:17 UTC QUICK — Core long XYZ100 1.5% at market; MRVL retest limit 160.4 (1%); SKHX short killed
+Think time: 5m 08s · agents: 6
+Regime: hawkish Fed (Dec 9 hike priced) + narrow AI-hardware squeeze funded by selling megacap software; long beta lightly, <=3% risk into Fri payrolls.
+Book: was flat.
+Orders: none before; new MRVL limit below.
+Taken:
+- XYZ100 long 1.5% (risk $1.40) at market 27,607, stop 26,880 (below today's 26,955 low, the 27,192x6/27,090x4 pools and the
+  27,164-27,507 HVN, + wick buffer), TP 27,980 (in front of 28,000), R:R 0.53, horizon 3d. Sponsor Strategist (core); Execution:
+  market now, resting for the perfect dip missed the last two moves. Short-seller's best objection (26,980 stop sat above
+  today's 26,955 low, the SKHX mistake) is accepted: stop moved to 26,880 and size shrunk.
+- MRVL limit long 160.4 (expires 19:17 UTC), stop 154.8 (beyond 155.78x2 + 0.3 ATR), TP 168, 1% risk, R:R 1.36. Sponsors
+  Technician/Strategist/Analyst (levels from Execution). Short-seller's objection (LITE-arb supply, same tech-beta bet) is met
+  by the small size and A+B <=2.5% combined. Cancel if a 15m bar closes <159.5. Fills -> stop to breakeven or trim before payrolls.
+Rejected:
+- MRVL at market 163.6 (chase): volume fading every bar since the open, 165.69 wick rejected in the LVN; R:R to 168 poor.
+- MRVL Technician stop 158.9: sits in the 159.48 LVN under the obvious 160 round, i.e. the pool. Analyst stop 151.2: R:R 0.6.
+- SKHX short 1049, stop 1077-1082 (Technician; Risk allowed 1%): Short-seller KILL. Korea cash opens 00:00 UTC after a +13.6%
+  SOXL day; a gap through the stop costs more than the ~0.7% funding collected before it. Revisit if Korea prints a reversal <1035.
+- MSFT sweep long 463.2, stop 459.1, TP 470.5 (Analyst): best R:R (1.9) but a 4th slot, 1.7x notional, catching the funded side
+  of the rotation into payrolls. Take only if MRVL is cancelled and the 465.2 triple low sweeps and reclaims.
+- More long semis/memory (MU, SOXL, SNDK, SKHX long): crowded, extended, funding; would double the payrolls bet.
+Floor: Strategist long index lightly, buy 27,500, MRVL on pullback, <=3% into NFP; Analyst MRVL +34% in 2 weeks, LITE-arb caps
+it, MSFT only after the sweep; Technician breakout real but volume fading, buy 161.6-162 retest, SKHX funding short.
+Committee: Short-seller A WEAKEN (stop under 26,955), B WEAKEN, C KILL (Korea gap), D WEAKEN; Risk A 1.5%, B 1%, C 1%, D no
+(4th slot), total 3.5% gross; Execution A at market now, B limit 160.4/stop 154.8, C limit 1049, D only if B cancelled.
+
 ## 2026-12-03 15:45 UTC QUICK — FLAT; MRVL trigger fired but R:R fails at 160.9, re-arm on pullback; XYZ100 dip still unfilled
 Scout: 39 scanned. Top long CRWD, PANW, NET, IBM, EWY, SKHX. Top short MSFT, MSTR, COIN, AAPL. Shocks CRWD +4.9sd,
 IBM +4.6sd, PANW +4.2sd, NET +3.6sd, MSTR -2.5sd, COIN -2.2sd. Funding SKHX +4.0, SMSN +3.0 bp/h (longs pay).

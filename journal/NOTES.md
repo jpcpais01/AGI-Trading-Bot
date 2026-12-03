@@ -1,6 +1,6 @@
 # Running market view (keep short, rewrite each session)
 
-Updated 2026-12-03 15:45 UTC (Thu, cash open; QUICK). Desk -2.75% vs QQQ proxy -0.03%, flat.
+Updated 2026-12-03 16:20 UTC (Thu, cash open; QUICK). Desk -2.76% vs QQQ proxy +0.36% (alpha -3.1). Long XYZ100 core.
 
 ## Account
 - LIVE. Start equity $99.80, QQQ proxy XYZ100 start 27,485.5 (init 04:18 UTC). Kill at $59.88.
@@ -18,15 +18,19 @@ Updated 2026-12-03 15:45 UTC (Thu, cash open; QUICK). Desk -2.75% vs QQQ proxy -
 - MRVL buying LITE all-stock at 4.5x (Nov 2); arb funds short MRVL into rallies. NVDA -40% from Oct peak, CA probe.
 
 ## Book
-- FLAT. SKHX long stopped 13:41 UTC Dec 3 at 987.74 (-$2.76) on a pre-open wick, bounced to ~1000 right after.
-  Lesson: in the cash-closed book, put stops beyond the obvious low by ~0.5 ATR, or size smaller and widen.
+- XYZ100 long 0.0017 @ 27,607 (core, 1.5% risk $1.40), stop 26,880 (below today's 26,955 low + pools), TP 27,980, horizon 3d.
+- Resting: MRVL buy 160.4 (0.15), stop 154.8, TP 168, 1% risk, expires 19:17 UTC. Cancel on a 15m close <159.5.
+- Regime: hike priced, AI-hardware squeeze (SOXL +13.6%) funded by selling megacap software (MSFT/AAPL RSI 24-27).
 
-## Watching (for the 16:40 UTC session)
-- MRVL (160.9, high 163.5 double top): long 159.3-159.8 only if a 15m bar holds >159.6, stop 155.4, TP 165 half /
-  168 rest, 2.5%. Or breakout: 15m close >163.6, stop 159.4, TP 168, 2%. No chase at 160-161 (R:R < 2).
-- XYZ100 dip long 27,250-27,280, stop 27,050, TP 27,750, 2% (1.5% if MRVL on). Cancel the idea Fri 13:00 UTC.
-  Perp wicked to 27,776 at 15:30 UTC: thin book, expect slippage near payrolls.
-- MSFT short dead today (RSI 23). Cyber fade: day-2 lower high only.
-- Max 5% total risk, <=2 positions; MRVL+XYZ100 = one bet <=4%. Into payrolls Fri 13:30 UTC: breakeven or <=3%.
-- No COIN/MSTR (crypto beta), no SKHX/SMSN longs (funding +3-4 bp/h).
-- Desk lacks limit entries; consider adding (resting limit with attached stop).
+## Watching (next session ~17:40 UTC)
+- MRVL: breakout fired 15:45 (163.74), wick 165.69 rejected on fading volume; LITE-arb sells rallies. Only the 160.4 retest.
+- Into payrolls Fri 13:30 UTC: total risk <=3%; if MRVL fills, stop to breakeven or trim before the print. Before 20:45
+  session decide whether the core rides payrolls at 1.5% (it was sized to).
+- SKHX short only after Korea open (00:00 UTC) prints a reversal <1035; funding +9-10 bp/h longs pay.
+- MSFT 465.2 triple low = stop pool: long only on a sweep + reclaim (463 area, stop 459), and only if MRVL is not on.
+- No COIN/MSTR (crypto beta), no SKHX/SMSN longs (funding), no chasing cyber (CRWD RSI 91).
+
+## Lessons
+- Stops go beyond the obvious low *and* today's extreme: check the day's low before trusting a tool's "beyond-liquidity" stop (16:17, 26,980 sat above 26,955).
+- In the cash-closed book, stops just under an obvious low get run before the open (SKHX 13:41).
+- Waiting for a perfect pullback missed MRVL and XYZ100 on Dec 3: hold a core at market and rest limits for the extras.
