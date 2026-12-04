@@ -1,16 +1,16 @@
 {
   "paper_equity": 100.0,
-  "start_equity": 97.4891,
-  "start_time": "2026-12-04T00:22:11Z",
-  "start_ms": 1796343731356,
+  "start_equity": 97.2111,
+  "start_time": "2026-12-04T02:26:02Z",
+  "start_ms": 1796351162119,
   "bench": "xyz:XYZ100",
-  "bench_start_px": 27536.5,
+  "bench_start_px": 27419.5,
   "account": "0x016bcdd4654dea82962173f0fc308c2db10c7107",
   "paper": false,
-  "units": 97.489113,
+  "units": 97.21111,
   "peak_nav": 1.0,
   "flows": [],
-  "flows_checked_ms": 1796343731356,
+  "flows_checked_ms": 1796351162119,
   "prior_periods": [
     {
       "name": "2026-12-03 hourly desk",
@@ -44,9 +44,20 @@
       ],
       "end_equity": 97.4891,
       "archive": "journal/archive/2026-12-03-portfolio-switch/"
+    },
+    {
+      "name": "2026-12-04 two-team desk (portfolio + tactical)",
+      "from": "2026-12-04T00:22:11Z",
+      "to": "2026-12-04T02:26:00Z",
+      "start_equity": 97.4891,
+      "trading_pnl_usd": -0.27,
+      "flows": [],
+      "end_equity": 97.2111,
+      "note": "BUILD bought XYZ100 0.31x and LLY 0.15x at 01:15 UTC; one tactical session, no trade; both closed at 02:24 UTC on Jo\u00e3o's redesign (02:21 UTC). Net -$0.27 after fees.",
+      "archive": "journal/archive/2026-12-04-two-teams/"
     }
   ],
-  "note": "Two-team desk start (Jo\u00e3o, 2026-12-03 23:14 UTC design), re-based after Jo\u00e3o closed his own XYZ100 long, from a flat book with no orders. Earlier periods are archived and not to be read.",
+  "note": "One-council portfolio desk (Jo\u00e3o, 2026-12-04 02:21 UTC design): re-based from a flat book with no orders on both dexes at 02:26 UTC. Earlier periods are archived and not to be read.",
   "paused": {
     "since": "2026-12-04T02:24:01Z",
     "reason": "Jo\u00e3o's redesign (2026-12-04 02:21 UTC): one daily portfolio council; closing everything"
