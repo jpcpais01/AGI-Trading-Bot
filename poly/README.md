@@ -9,8 +9,8 @@ two in log-odds and bet quarter-Kelly on the gap, as a maker whenever it can, in
 **Nothing in the cloud can place an order or holds a key.** In paper mode tickets fill on paper at a conservative
 price (a BUY at the mid for a maker, at the ask plus the fee for a taker; a maker SELL above the mid rests until a
 later mark's bid reaches its limit, and is never booked under it). In live mode (João, 2026-12-04: "Build it, live once
-it works") a ticket is an order: [`executor.py`](executor.py) on João's computer places it with a session key that
-cannot withdraw ([setup guide](EXECUTOR.md)), and `sync` books the fills from the wallet's public trades.
+it works") a ticket is an order: [`executor.py`](executor.py) on João's always-on server places it with a session key
+that cannot withdraw ([AWS guide](AWS.md), [any computer](EXECUTOR.md)), and `sync` books the fills from the wallet's public trades.
 
 A council session follows [`MANUAL.md`](MANUAL.md); the meeting itself (seats, oath, research, floor, reveal) is
 [`prompts/poly_council.md`](../prompts/poly_council.md), and the members' tool limits are in `.claude/agents/poly-*.md`
