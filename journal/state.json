@@ -57,9 +57,5 @@
       "archive": "journal/archive/2026-12-04-two-teams/"
     }
   ],
-  "note": "One-council portfolio desk (Jo\u00e3o, 2026-12-04 02:21 UTC design): re-based from a flat book with no orders on both dexes at 02:26 UTC. Earlier periods are archived and not to be read.",
-  "paused": {
-    "since": "2026-12-04T02:24:01Z",
-    "reason": "Jo\u00e3o's redesign (2026-12-04 02:21 UTC): one daily portfolio council; closing everything"
-  }
+  "note": "One-council portfolio desk (Jo\u00e3o, 2026-12-04 02:21 UTC design): re-based from a flat book with no orders on both dexes at 02:26 UTC. Earlier periods are archived and not to be read."
 }
