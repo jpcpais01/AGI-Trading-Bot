@@ -30,7 +30,8 @@ cool = Path(os.environ["WATCH_STATE" if name == "desk" else "POLY_WATCH_STATE"])
 n = (json.loads(cool.read_text())["runs"] if cool.exists() else 0) + 1
 cool.write_text(json.dumps({{"runs": n}}))
 if name == "desk":
-    files = {{"state": Path(os.environ["DESK_STATE"]).read_text(), "trades": Path(os.environ["DESK_TRADES"]).read_text()}}
+    files = {{"state": Path(os.environ["DESK_STATE"]).read_text(),
+             "trades": Path(os.environ["DESK_TRADES"]).read_text()}}
 else:
     root = Path(os.environ["POLY_JOURNAL"])
     files = {{p.relative_to(root).as_posix(): p.read_text() for p in sorted(root.rglob("*")) if p.is_file()}}
@@ -119,7 +120,8 @@ def test_runs_both_watchers_from_main_with_their_own_trigger_and_journal():
                                     "POLY_ROUTINE_TOKEN": None, "HL_ACCOUNT_ADDRESS": ""}, stubs["desk"]
     assert stubs["poly"]["env"] == {"ROUTINE_FIRE_URL": None, "ROUTINE_TOKEN": None,
                                     "POLY_ROUTINE_FIRE_URL": "https://example.invalid/poly/fire",
-                                    "POLY_ROUTINE_TOKEN": "sk-ant-oat01-poly", "HL_ACCOUNT_ADDRESS": None}, stubs["poly"]
+                                    "POLY_ROUTINE_TOKEN": "sk-ant-oat01-poly",
+                                    "HL_ACCOUNT_ADDRESS": None}, stubs["poly"]
     # The journals arrive: the desk's account comes from the journal, the council's four files are copied.
     desk_state = json.dumps({"account": ACCOUNT, "paused": None})
     commit(work, S.DESK_BRANCH, {"journal/state.json": desk_state, "journal/trades.jsonl": '{"coin": "xyz:LLY"}\n',
@@ -162,7 +164,8 @@ def test_runs_both_watchers_from_main_with_their_own_trigger_and_journal():
     # No triggers: the desk's line says so (poly_watch.py prints its own).
     env = {k: "" for k in ("POLY_ROUTINE_FIRE_URL", "POLY_ROUTINE_TOKEN", "ROUTINE_FIRE_URL", "ROUTINE_TOKEN")}
     code, out, stubs = tick(boot, state, **env)
-    assert "[desk] delivery: ROUTINE_FIRE_URL / ROUTINE_TOKEN not set" in out and stubs["desk"]["env"]["ROUTINE_TOKEN"] is None
+    assert "[desk] delivery: ROUTINE_FIRE_URL / ROUTINE_TOKEN not set" in out
+    assert stubs["desk"]["env"]["ROUTINE_TOKEN"] is None
     # A watcher that fails fails the run (systemd shows it), and the other still runs.
     code, out, stubs = tick(boot, state, STUB_EXIT_DESK="1")
     assert code == 1 and "FAILED: desk (exit 1)" in out and "poly" in stubs

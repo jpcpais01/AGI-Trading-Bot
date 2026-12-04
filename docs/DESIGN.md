@@ -17,7 +17,7 @@ and reviewed by one council once a weekday, plus an EVENT council when the watch
 | Judgement gates | rules that need a *written* reason to break | `desk/cli.py` (`_plan`): `--low-rr`, `--noise-ok`, `--same-bet` |
 | Tools | the numbers | `desk/scout.py`, `desk/brief.py`, `desk/levels.py`, `desk/odds.py`, `desk/book.py` |
 | Forecast record | every member's base/bear cases vs QQQ, scored when they mature | `desk/forecast.py` (`journal/forecasts.jsonl`) |
-| Watcher | waking the desk between councils | `watcher/watch.py` (GitHub Actions, ~10 min) |
+| Watcher | waking the desk between councils | `watcher/watch.py` (every 10 min on João's server, `watcher/server.py`) |
 
 Rule of thumb: if breaking it could blow up the account, it is a cap in code. If breaking it is sometimes right, it
 is a gate that demands a reason (journaled with the trade). Everything else is the firm's judgement.

@@ -1,8 +1,9 @@
-# The executor on AWS: an always-on server, set up once (about 30 minutes)
+# The executor on AWS: an always-on server, set up once (about 35 minutes)
 
 A small Linux server in AWS's Stockholm region runs the executor every 10 minutes, day and night, so your PC can be
 off. It holds only the **session key** (it can place and cancel orders, never withdraw). You type your keys into it
-yourself, once, over an encrypted SSH connection from your PC; Claude never sees them.
+yourself, once, over an encrypted SSH connection from your PC; Claude never sees them. The same server also runs the
+two move watchers that wake an event council (Part D).
 
 **Cost:** nothing for 6 months. AWS's Free plan gives $100 of credit and this server uses about $12 a month of it
 (the t3.micro, its public IPv4 address and an 8 GB disk). The Free plan ends 6 months after you sign up: before
@@ -78,6 +79,27 @@ address**, your wallet's **owner private key**, and a **Relayer API key** with i
 7. **Tell Claude** in the project chat: "self-test passed", with the wallet address and the cash the self-test
    printed (both are public). Claude then switches the council to LIVE ([MANUAL.md](MANUAL.md), "Going live").
 
+## Part D: the move watchers (5 minutes)
+
+Two watchers wake an event council when the market moves: the stock desk's and the Polymarket council's. GitHub's
+free scheduler started them once in their first 18 hours, so this server runs them every 10 minutes instead. They run
+as a locked-down user of their own that can't see your home folder (so not the session key) and holds no key: only
+the two links that wake the event councils.
+
+1. **Open the first trigger.** On [claude.ai/code/routines](https://claude.ai/code/routines) open **Polymarket
+   event council**, click **Edit**, then its **API** trigger in the Trigger row. Keep that page beside the SSH
+   window (connect as in step C1 if you left the server).
+2. **Install** (one paste on the server):
+   ```
+   curl -fsSL https://raw.githubusercontent.com/jpcpais01/AGI-Trading-Bot/main/watcher/server.py | python3 - install
+   ```
+   It asks for the task's **Fire URL** (copy it from the page), then its **token**: click **Regenerate** on the page
+   and copy the new token. A new token cancels the old one, which only GitHub used. The token prompt stays blank
+   while you paste: press Enter. It checks the token with Anthropic without starting anything. Then it asks the
+   same for **Claude desk: event session**: open that task the same way.
+3. It runs both watchers once and must end with **PASS**. Type `exit` to leave the server, then **tell Claude**
+   "watchers passed": Claude turns off GitHub's schedule, so the two never both fire.
+
 ## Afterwards
 
 Nothing day to day. To look at it, connect as in step C1, then `cd ~/AGI-Trading-Bot` and:
@@ -88,6 +110,12 @@ Nothing day to day. To look at it, connect as in step C1, then `cd ~/AGI-Trading
 | `.venv-poly/bin/python poly/executor.py uninstall` | stops the schedule |
 | `.venv-poly/bin/python poly/executor.py revoke` | ends the session key (asks for the owner key); Polymarket cancels its orders |
 | the install line from step C2 again | updates the code, when Claude says an executor fix was merged |
+| the Part D line with `status` in place of `install` | the watchers: their schedule, their two triggers and their last run |
+| the Part D line again | changes a token (Enter keeps the rest) |
+| the Part D line with `uninstall` in place of `install` | stops the watchers and deletes their tokens |
+
+The watchers update themselves: each run uses the latest code on GitHub, as GitHub's own runs did. The executor
+never does: it changes only when you run the install line from step C2.
 
 Stopping the server in EC2 stops the executor; starting it again resumes the schedule by itself (the address
 changes, so copy the new one). Terminate deletes the server and its key. Security patches install themselves, and the server restarts at 04:30 UTC when a
@@ -102,6 +130,8 @@ one.
 | `UNPROTECTED PRIVATE KEY FILE` | In Command Prompt, in Downloads: `icacls poly-executor.pem /inheritance:r /grant:r "%USERNAME%:R"`, then connect again. |
 | The launch fails: the account is being verified | New AWS accounts take minutes to a few hours: try again later. |
 | `Location: ... BLOCKS orders from here` | Polymarket now restricts the server's country. Tell Claude; never work around it (Polymarket's terms forbid it). |
+| `Anthropic refused that token` | Click **Regenerate** on the task's page and paste the new token (each token is shown once). |
+| `NOT DONE: no trigger yet for ...` | Run the Part D line again for the task it names; Enter keeps what is already set. |
 | Anything else | Paste the output in the project chat (none of it contains a key). |
 
 ## Why this is safe
@@ -113,3 +143,6 @@ one.
 - Only your internet address can reach the server, and only with your `.pem` key.
 - Every scheduled run is sandboxed by systemd: it can write only its own folder and the repository's `.git`, so it
   can't change its own code; new code arrives only when you run the install line again.
+- The watchers run as a throwaway user of their own: `/home` doesn't exist for them, so the session key is out of
+  their reach, and they write only their own folder. They hold the two trigger tokens, in a file only root can read;
+  a token can only start its own task, and each watcher is handed its own.

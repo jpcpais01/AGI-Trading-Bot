@@ -41,18 +41,18 @@ A council session follows [`MANUAL.md`](MANUAL.md); the meeting itself (seats, o
 `pause --reason` / `resume` is João's switch; `score --blind` is the forecast record phase 1 may read;
 `sketch` borrows the equity desk's painter with the council's own folder and branch.
 
-## The move watcher (GitHub Actions, every ~10 minutes)
+## The move watcher (every 10 minutes, on João's server)
 
 [`watcher/poly_watch.py`](../watcher/poly_watch.py) re-quotes every held bet and wakes an EVENT council
 ([`MANUAL.md`](MANUAL.md)) when one moved 10 points since the last council saw it, reached our number, or settled: at
 most 4 a day, one per market per 6 hours, never during the daily council's hours (12:40 to 15:45 Lisbon), never
-while paused. The alert names markets and sides only, so phase 1 stays blind; the numbers are in the Actions run log.
+while paused. The alert names markets and sides only, so phase 1 stays blind; the numbers are in the run log (on
+the server, the Part D line with `status`: [AWS.md](AWS.md)).
 
-Setup, once (João): at claude.ai/code/routines open **Polymarket event council** → Edit → Trigger **+** → **API** →
-Generate token. Then on GitHub (repo → Settings → Secrets and variables → Actions) add the secrets
-`POLY_ROUTINE_FIRE_URL` (the Fire URL) and `POLY_ROUTINE_TOKEN` (the token), or from a terminal
-`gh secret set POLY_ROUTINE_TOKEN -R jpcpais01/AGI-Trading-Bot`, which prompts for the value. Until then the watcher
-runs and logs what it would send, and wakes nobody.
+It runs on João's AWS server beside the stock desk's watcher ([`watcher/server.py`](../watcher/server.py)), because
+GitHub's free scheduler started the workflow once in its first 18 hours. Setup, once (João): [AWS.md](AWS.md) Part D
+asks for the **Polymarket event council** task's Fire URL and token and checks the token. Until then the watcher
+logs what it would send and wakes nobody.
 
 ## The journal (`poly_journal/`, or `$POLY_JOURNAL`)
 

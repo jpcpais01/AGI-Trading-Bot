@@ -1,8 +1,8 @@
-"""The Polymarket council's move watcher (no keys, no trading). Runs on GitHub Actions every ~10 min.
+"""The Polymarket council's move watcher (no keys, no trading). Every 10 min on João's server (server.py).
 
 João, 2026-12-04 15:53 Lisbon: "is there any triger like if a positions moves a lot, to triger a council meeting?",
-then "Build it". The watcher reads the council's ledger from its journal branch (claude/poly-journal, fetched by the
-workflow into POLY_JOURNAL), re-quotes every held market on Polymarket's public Gamma API, and wakes the council (a
+then "Build it". The watcher reads the council's ledger from its journal branch (claude/poly-journal, fetched by
+server.py into POLY_JOURNAL), re-quotes every held market on Polymarket's public Gamma API, and wakes the council (a
 fresh EVENT council session, through the "Polymarket event council" scheduled task's API trigger) when:
   * MOVE: the crowd's price moved MOVE_POINTS (10 points) or more, either way, since the last council saw it (the
     price at its reveal, recorded by `size` / `review --record`), or
@@ -32,7 +32,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from poly import book as B  # noqa: E402
-from poly import config as C  # noqa: E402  (POLY_JOURNAL is read at import: the workflow sets it)
+from poly import config as C  # noqa: E402  (POLY_JOURNAL is read at import: server.py sets it)
 from poly import ledger as L  # noqa: E402
 from poly import scan as S  # noqa: E402
 

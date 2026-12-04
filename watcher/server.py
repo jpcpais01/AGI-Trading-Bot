@@ -526,6 +526,8 @@ def status(args) -> int:
     if not systemd():
         sys.exit("This needs a Linux server run by systemd (poly/AWS.md).")
     print(schedule_line())
+    if show(f"{UNIT}.timer", "LoadState").get("LoadState") != "loaded":
+        return 1
     lines = last_run_lines()
     if not lines:
         print("No run in the log yet.")
