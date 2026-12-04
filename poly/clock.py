@@ -1,8 +1,11 @@
 """The council's clock and its own session lock (separate from the equity desk's: the two never block each other).
 
-`python -m poly clock start` first thing, `lap` before each floor turn, `stop` the moment the decisions are written
-(its "Think time" line goes in the summary), `done` after the journal push. A lock left by a crashed session lapses
-on its own after LOCK_TTL_MIN minutes from its last touch.
+`python -m poly clock start` first thing, `lap` at each stage (and before each market of phase 2), `stop` the moment
+the decisions are written (its "Think time" line goes in the summary), `done` after the journal push. A lock left by
+a crashed session lapses on its own: LOCK_TTL_MIN after its start, or 20 minutes after its last lap if later.
+
+The daily council (DAILY) is wide: the blind pass over the whole agenda ends by BLIND_CLOSE_MIN, then phase 2 works
+the shortlist one market at a time until HARD_STOP_MIN. An EVENT council is a short floor on the named markets.
 """
 from __future__ import annotations
 
@@ -14,9 +17,9 @@ from pathlib import Path
 
 CLOCK = Path(tempfile.gettempdir()) / "poly_session_clock.json"   # outside the repo: survives git checkouts
 STATE = Path("/mnt/project-files/poly-state")                     # every session of the project sees it
-LOCK_TTL_MIN = 50
-FLOOR_CLOSE_MIN = {"DAILY": 45, "EVENT": 15}
-HARD_STOP_MIN = 60
+BLIND_CLOSE_MIN = {"DAILY": 75, "EVENT": 15}   # every blind number recorded by then; the reveal follows
+HARD_STOP_MIN = {"DAILY": 180, "EVENT": 60}     # no new market after it: finish the one in hand, write the decision
+LOCK_TTL_MIN = {"DAILY": 200, "EVENT": 50}      # a crashed session's lock lapses on its own
 
 
 def _hms(sec: float) -> str:
@@ -46,19 +49,24 @@ def _touch(minutes: float) -> None:
             pass
 
 
-def start() -> str:
+def _depth(depth: str) -> str:
+    return depth.upper() if depth.upper() in HARD_STOP_MIN else "DAILY"
+
+
+def start(depth: str = "DAILY") -> str:
     now = time.time()
+    depth = _depth(depth)
     held = _read(_lock())
     if held and not held.get("released") and float(held.get("until_ts", 0)) > now:
         CLOCK.write_text(json.dumps({"start": now}))
         return (f"LOCKED: another council session is mid-run ({held.get('by')}, lock until {held.get('until')} UTC). "
                 "A scheduled session stops here: reply only `**Skipped: another council is in session**`.")
     token = secrets.token_hex(8)
-    CLOCK.write_text(json.dumps({"start": now, "token": token}))
+    CLOCK.write_text(json.dumps({"start": now, "token": token, "depth": depth}))
     msg = f"council clock started {time.strftime('%H:%M:%S', time.gmtime(now))} UTC"
     if not STATE.parent.is_dir():
         return msg + " (no project files folder: no session lock)"
-    until = now + LOCK_TTL_MIN * 60
+    until = now + LOCK_TTL_MIN[depth] * 60
     try:
         STATE.mkdir(parents=True, exist_ok=True)
         _lock().write_text(json.dumps({"token": token, "by": f"session started {time.strftime('%H:%M', time.gmtime(now))} UTC",
@@ -68,22 +76,29 @@ def start() -> str:
     return msg + f"; lock held until {time.strftime('%H:%M', time.gmtime(until))} UTC (release: `poly clock done`)"
 
 
-def lap(depth: str = "DAILY") -> str:
+def lap(depth: str | None = None) -> str:
     d = _read(CLOCK)
     if not d:
         return "clock: not started (`python -m poly clock start`)"
     _touch(20)
+    depth = _depth(depth or d.get("depth") or "DAILY")
     m = (time.time() - d["start"]) / 60
-    close = FLOOR_CLOSE_MIN.get(depth.upper(), FLOOR_CLOSE_MIN["DAILY"])
-    if m >= HARD_STOP_MIN:
-        verdict = "STOP: past the hard limit. Record the sealed finals you have, reveal, and decide now."
+    close, hard = BLIND_CLOSE_MIN[depth], HARD_STOP_MIN[depth]
+    if m >= hard:
+        verdict = ("STOP: past the hard limit. Record the sealed finals you have, reveal, and decide now."
+                   if depth == "EVENT" else
+                   "STOP: past the hard limit. No new market: finish the one in hand, then write the decision.")
     elif m >= close:
-        verdict = "CLOSE: sealed finals now, then the reveal."
+        verdict = ("CLOSE: sealed finals now, then the reveal." if depth == "EVENT" else
+                   f"PHASE 2: every blind number should be on record (`poly forecast --collect`); work the shortlist "
+                   f"one market at a time. {hard - m:.0f} min to the hard stop.")
     elif m >= close - 5:
-        verdict = f"WRAP UP: about {close - m:.0f} min left; drive each market to its sealed finals."
+        verdict = (f"WRAP UP: about {close - m:.0f} min left; drive each market to its sealed finals." if depth == "EVENT"
+                   else f"WRAP UP: about {close - m:.0f} min left in the blind pass: collect the seats' sealed numbers.")
     else:
-        verdict = f"GO: {close - m:.0f} min of floor left."
-    return f"clock: {_hms(m * 60)} elapsed ({depth.upper()}). {verdict}"
+        verdict = (f"GO: {close - m:.0f} min of floor left." if depth == "EVENT" else
+                   f"GO: {close - m:.0f} min left in the blind pass.")
+    return f"clock: {_hms(m * 60)} elapsed ({depth}). {verdict}"
 
 
 def stop() -> str:

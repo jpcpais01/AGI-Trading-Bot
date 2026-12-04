@@ -1,4 +1,4 @@
-# The Polymarket council (paper mode)
+# The Polymarket council (live since 2026-12-04)
 
 An odds-blind forecasting desk for Polymarket. Design, for approval: https://claude.ai/artifact/HTSezkDj5G186S8S3eWGiE
 
@@ -13,19 +13,22 @@ later mark's bid reaches its limit, and is never booked under it). In live mode 
 it works") a ticket is an order: [`executor.py`](executor.py) on João's always-on server places it with a session key
 that cannot withdraw ([AWS guide](AWS.md), [any computer](EXECUTOR.md)), and `sync` books the fills from the wallet's public trades.
 
-A council session follows [`MANUAL.md`](MANUAL.md); the meeting itself (seats, oath, research, floor, reveal) is
-[`prompts/poly_council.md`](../prompts/poly_council.md), and the members' tool limits are in `.claude/agents/poly-*.md`
-(seats have no web; the researcher's reply is a count; the censor writes the only cards the seats read).
+A council session follows [`MANUAL.md`](MANUAL.md); the meeting itself (scouts, research, seats, reveal, the trades
+one by one) is [`prompts/poly_council.md`](../prompts/poly_council.md), and the members' tool limits are in
+`.claude/agents/poly-*.md` (seats have no web; scouts and researchers reply with a count; the censor writes the only
+cards the seats read).
 
 ## A session
 
 | Step | Command | Prints |
 | --- | --- | --- |
-| Scan: pick 6–10 markets, seal every price, write blind sheets | `python -m poly scan` | the agenda, no prices |
+| Scout boards: every eligible market with its price, dealt into five sealed boards for the scouts | `python -m poly scout` | counts and paths |
+| Scan: the agenda of 50 (held markets due for review, the scouts' picks, the busiest, the deadline favourites, the movers), seal every price, write blind sheets and seat batches | `python -m poly scan --session S --clarify` | the agenda, no prices |
 | The Researcher writes raw notes to `ledger/raw/`; the Censor writes fact cards to `ledger/censor/<session>/cards*.jsonl`; the lint copies the clean ones to `research/<session>/cards.clean.jsonl` | (agents) | a count only |
 | Lint the cards: odds words, betting lines, prediction sites, the market's own price in any form | `python -m poly lint` | card ids and hit kinds |
-| The council debates from `markets.md` and `cards.clean.jsonl`, then records its sealed finals | `python -m poly forecast --market ID --seats "Actuary=0.31,..."` | our number |
-| **Reveal** (phase 2 starts here) | `python -m poly reveal` | the sealed prices next to our numbers |
+| Record the seats' sealed finals: every agenda market from the seats' files, or one market | `python -m poly forecast --collect` · `python -m poly forecast --market ID --seats "Actuary=0.31,..."` | counts · our number |
+| **Shortlist** (phase 2 starts here): the new markets ranked by what buying now is worth | `python -m poly shortlist --live` | prices, our numbers, the plan for each |
+| The sealed prices next to our numbers, one market or all | `python -m poly reveal [--market ID] --live` | prices and our numbers |
 | What earlier councils found on a market (into the phase 2 brief) | `python -m poly past --market ID` | their numbers, decisions, note files |
 | Size each market: blend, edge after costs, quarter-Kelly, caps | `python -m poly size --market ID [--q-informed Q] [--kind catalyst --exit ".."] --record` | TRADE or PASS, and why |
 | Held positions: hold, sell as a maker, or exit | `python -m poly review --market ID --record` | the verdict (recorded, HOLD included) |
@@ -34,6 +37,7 @@ A council session follows [`MANUAL.md`](MANUAL.md); the meeting itself (seats, o
 | Housekeeping (network, counts only) | `python -m poly sync` · `python -m poly mark` · `python -m poly resolve` | counts |
 | Live: withdraw a resting order | `python -m poly cancel --ticket ID --why ".."` | the request (the executor cancels it) |
 | Live: the switch (after the executor's self-test) | `python -m poly live --wallet 0x..` · `python -m poly paper` | the mode |
+| Live: the server's 24-hour buying limit, or João's new one | `python -m poly server [--day-usd X --why ".."]` | the limit and what is left |
 | The scorecard | `python -m poly score` | Brier, the blend test, closing-line value, P&L, the dumb baseline |
 | The stats card for João (after the painting) | `python -m poly card` | a PNG in `/mnt/project-files/poly-cards/` |
 
@@ -46,7 +50,7 @@ A council session follows [`MANUAL.md`](MANUAL.md); the meeting itself (seats, o
 
 [`watcher/poly_watch.py`](../watcher/poly_watch.py) re-quotes every held bet and wakes an EVENT council
 ([`MANUAL.md`](MANUAL.md)) when one moved 10 points since the last council saw it, reached our number, or settled: at
-most 4 a day, one per market per 6 hours, never during the daily council's hours (12:40 to 15:45 Lisbon), never
+most 4 a day, one per market per 6 hours, never during the daily council's hours (12:40 to 17:15 Lisbon), never
 while paused. The alert names markets and sides only, so phase 1 stays blind; the numbers are in the run log (on
 the server, the Part D line with `status`: [AWS.md](AWS.md)).
 
