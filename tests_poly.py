@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 TMP = Path(tempfile.mkdtemp())
@@ -320,8 +320,19 @@ def test_stats_card():
     assert abs(d["nav"] - (100 - 2.5 + 3.0)) < 1e-9 and abs(d["open_pnl"] - 0.5) < 1e-9
     assert [m["verb"] for m in d["moves"]] == ["Bought", "Passed"] and d["positions"][0]["ours"] == 0.35
     page = out["html"].read_text()
-    assert "Open positions (1)" in page and "us 35%" in page and "crowd 30%" in page and "+$0.50" in page
+    assert "Open bets" in page and "Us <b>35%</b>" in page and "+$0.50" in page, page
+    assert "Crowd <b>25%</b> at buy → <b>30%</b> now" in page, page      # the crowd when we bought, and now
     assert L.rows(K.NAV)[-1]["nav"] == round(d["nav"], 4)
+    # The NAV line: the start, then each Lisbon day's last NAV; nothing is drawn on day 1.
+    assert "NAV at the end of each day" not in page
+    noon = datetime.now(K.LOCAL).replace(hour=12, minute=0, second=0, microsecond=0)
+    for minute, v in ((0, 99.0), (1, 98.0)):                              # two cards on day 2: the later one counts
+        t = (noon + timedelta(days=1, minutes=minute)).astimezone(timezone.utc)
+        L.append(K.NAV, {"ts": t.strftime("%Y-%m-%dT%H:%M:%SZ"), "nav": v, "mode": "paper"})
+    d3 = K.build({"mode": "paper"}, (noon + timedelta(days=2)).timestamp())
+    assert [round(v, 2) for _, v in d3["navs"]] == [100.0, 100.5, 98.0, 100.5], d3["navs"]
+    assert "NAV at the end of each day since" in K.page(d3)
+    assert [K._pct(x) for x in (0.075, 0.06, 0.93, 0.9997)] == ["7.5%", "6%", "93%", ">99.9%"]
 
 
 # ---- the clock and its lock ----

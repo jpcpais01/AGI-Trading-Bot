@@ -39,8 +39,9 @@ never runs `python -m desk` trading commands.
    `python -m poly cancel --ticket <id> --why ".."`. A ticket fills only when `sync` finds the wallet's trade.
 6. **Decide:** `python -m poly clock stop` the moment the decisions are made; its "Think time" line goes into the
    decision. Write the decision block at the top of `poly_journal/ledger/decisions.md` and update
-   `poly_journal/notes/theses.md` (no prices there: held markets, and the dated facts of watched ones). Then `python -m poly sketch --brief` and launch the painter in
-   the background (`prompts/poly_council.md`, "The painter").
+   `poly_journal/notes/theses.md` (no prices there: held markets, each with its plain-words `- Card:` story for the
+   stats card, and the dated facts of watched ones). Then `python -m poly sketch --brief` and launch the painter in
+   the background (`prompts/poly_council.md`, "The painter": hand-drawn SVG, never an image-generation model).
 7. **Record:** `python -m poly status --sighted` (cash, positions, NAV), then commit and push to
    `claude/poly-journal` with the message `council <UTC time>: <n> markets, <n> bets` (commit messages never carry a
    price or a probability). If the push is rejected, `git pull --no-rebase origin claude/poly-journal`, keep both
@@ -65,8 +66,10 @@ never runs `python -m desk` trading commands.
    ```
 9. **The painting**, as its own message after the summary: `python -m poly sketch --wait` (returns when the painter
    is done or at its deadline and files the drawing: the SVG under `poly_journal/sketches/`, the JPEG into the
-   project files). Post `**Sketch: "<TITLE>"**`, the caption and the GitHub SVG link, with the JPEG attached, or
-   "No sketch this session: <reason>". Commit and push the SVG (`council <UTC time>: sketch`).
+   project files). Look at it first, faces up close (`python -m poly sketch --preview` shows every tagged face of the
+   painter's drawing at 4x): fix a misdrawn face before posting. Post `**Sketch: "<TITLE>"**`, the caption and the
+   GitHub SVG link, with the JPEG attached, or "No sketch this session: <reason>". Commit and push the SVG
+   (`council <UTC time>: sketch`).
 10. **The stats card**, as its own message right after the painting (João, 2026-12-04: "send a diagram like stats of
    our bets, pnl, open positions etc, in a clean simple way to see and understand immediately"):
    `python -m poly card` (marks the held markets, writes the PNG to `/mnt/project-files/poly-cards/` and a NAV row to
