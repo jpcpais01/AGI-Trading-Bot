@@ -344,12 +344,20 @@ def ask(prompt: str, hidden: bool = False) -> str:
         if hidden:
             import getpass
             return getpass.getpass(prompt).strip()      # reads /dev/tty, shows nothing
-        with open("/dev/tty", "r+") as t:
-            t.write(prompt)
-            t.flush()
-            return t.readline().strip()
+        fd = os.open("/dev/tty", os.O_RDWR | os.O_NOCTTY)
     except OSError:
         sys.exit("Run this in your SSH terminal: it asks for the two tokens there.")
+    try:
+        os.write(fd, prompt.encode())
+        line = b""
+        while not line.endswith(b"\n"):                 # a terminal hands over one typed line per read
+            chunk = os.read(fd, 4096)
+            if not chunk:
+                break
+            line += chunk
+        return line.decode(errors="replace").strip()
+    finally:
+        os.close(fd)
 
 
 def url_problem(url: str) -> str:
