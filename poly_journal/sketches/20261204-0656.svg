@@ -1,0 +1,467 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000" viewBox="0 0 1600 1000">
+<defs>
+  <radialGradient id="sky" cx="800" cy="430" r="820" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fffaf0"/>
+    <stop offset="0.07" stop-color="#fbefcf"/>
+    <stop offset="0.18" stop-color="#dcebd2"/>
+    <stop offset="0.36" stop-color="#8fc0a4"/>
+    <stop offset="0.58" stop-color="#3d7764"/>
+    <stop offset="0.8" stop-color="#1c3a33"/>
+    <stop offset="1" stop-color="#0c1a17"/>
+  </radialGradient>
+  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#6f9f88"/>
+    <stop offset="0.25" stop-color="#2f5e50"/>
+    <stop offset="1" stop-color="#0b1c18"/>
+  </linearGradient>
+  <linearGradient id="aur" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#c7372a" stop-opacity="0"/>
+    <stop offset="0.25" stop-color="#e0533c" stop-opacity="0.7"/>
+    <stop offset="0.55" stop-color="#8ef0b8" stop-opacity="0.95"/>
+    <stop offset="1" stop-color="#3fae7f" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="lacquer" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#5e1a12"/>
+    <stop offset="0.5" stop-color="#3d100b"/>
+    <stop offset="1" stop-color="#250906"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f3dc9a"/>
+    <stop offset="0.45" stop-color="#c9a55a"/>
+    <stop offset="1" stop-color="#7d5c22"/>
+  </linearGradient>
+  <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#e9e3cf"/>
+    <stop offset="0.08" stop-color="#b9b49f"/>
+    <stop offset="1" stop-color="#4a4a3e"/>
+  </linearGradient>
+  <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#8a5a42"/>
+    <stop offset="0.45" stop-color="#d4a684"/>
+    <stop offset="1" stop-color="#f7e2c6"/>
+  </linearGradient>
+  <linearGradient id="robeJade" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#0f2621"/><stop offset="0.6" stop-color="#2f6f5c"/><stop offset="1" stop-color="#8cc9a8"/>
+  </linearGradient>
+  <linearGradient id="robeCinn" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#3a0f0b"/><stop offset="0.6" stop-color="#a52c20"/><stop offset="1" stop-color="#ef7a5a"/>
+  </linearGradient>
+  <linearGradient id="robeIvory" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#6d6a58"/><stop offset="0.6" stop-color="#d9d2bb"/><stop offset="1" stop-color="#fffaf0"/>
+  </linearGradient>
+  <linearGradient id="robeInk" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#0b0f0e"/><stop offset="0.6" stop-color="#26332f"/><stop offset="1" stop-color="#5f7a70"/>
+  </linearGradient>
+  <linearGradient id="plume" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fffef6"/>
+    <stop offset="0.3" stop-color="#ffe7b0"/>
+    <stop offset="0.7" stop-color="#e0533c" stop-opacity="0.7"/>
+    <stop offset="1" stop-color="#c7372a" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="brass" cx="0.4" cy="0.35" r="0.7">
+    <stop offset="0" stop-color="#f6e2a4"/><stop offset="0.6" stop-color="#b48a3c"/><stop offset="1" stop-color="#5a3f14"/>
+  </radialGradient>
+
+  <filter id="paint" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="34" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="brush" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="blur18" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
+  <filter id="blur8" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="blur3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="aurora" x="-10%" y="-30%" width="120%" height="160%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.02" numOctaves="2" seed="11" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="60" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="2.5"/>
+  </filter>
+  <filter id="foam" x="0" y="0" width="1" height="1">
+    <feTurbulence type="fractalNoise" baseFrequency="0.005 0.045" numOctaves="3" seed="4" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.96  0 0 0 0 0.94  0 0 0 0 0.85  7 0 0 0 -3.9"/>
+  </filter>
+  <filter id="grain" x="0" y="0" width="1" height="1">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="2" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0 0.05  0 0 0 -1.1 0.62"/>
+  </filter>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="6" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+
+  <pattern id="orn" width="40" height="40" patternUnits="userSpaceOnUse">
+    <path d="M20,6 C24,14 26,16 34,20 C26,24 24,26 20,34 C16,26 14,24 6,20 C14,16 16,14 20,6 Z" fill="#c9a55a" opacity="0.35"/>
+    <circle cx="20" cy="20" r="2.2" fill="#2f6f5c" opacity="0.8"/>
+  </pattern>
+  <pattern id="ledgerLines" width="10" height="6" patternUnits="userSpaceOnUse">
+    <path d="M0,5 H10 M5,0 V6" stroke="#7a5a3a" stroke-width="0.6"/>
+  </pattern>
+
+  <!-- body parts (facing right, neck base at 0,0) -->
+  <path id="robe" d="M-6,-6 C-28,-4 -48,2 -57,16 C-66,36 -67,90 -64,150 L-72,290 L72,290 L63,150 C61,100 63,50 57,18 C49,3 28,-5 8,-6 Z"/>
+  <path id="folds" fill="none" stroke-width="3" stroke-linecap="round" d="M-38,30 C-34,90 -42,170 -38,290 M-16,60 C-10,140 -18,210 -12,290 M30,50 C36,120 28,200 34,290 M50,40 C54,90 50,140 52,200"/>
+  <path id="stole" d="M-12,-6 C-6,10 6,10 14,-6 L22,-2 C14,40 10,120 12,290 L-6,290 C-8,120 -12,40 -20,-2 Z"/>
+  <path id="armUp" d="M30,4 C46,-6 62,-16 72,-32 C78,-44 82,-56 84,-64 L101,-60 C99,-46 95,-28 87,-10 C79,8 65,24 49,36 C40,30 34,18 30,4 Z"/>
+  <path id="armAcross" d="M-60,20 C-68,52 -66,86 -58,104 C-40,112 -12,106 16,96 L14,72 C-8,80 -28,82 -40,78 C-44,62 -46,42 -44,24 Z"/>
+  <path id="fistUp" d="M84,-62 C81,-70 84,-80 91,-82 C98,-84 104,-78 104,-71 C104,-64 99,-60 92,-60 C88,-60 85,-60 84,-62 Z"/>
+  <path id="fistChest" d="M10,70 C16,64 26,66 28,74 C30,82 26,92 18,94 C12,95 8,90 8,84 Z"/>
+  <g id="card">
+    <rect x="69" y="-138" width="48" height="62" rx="3" fill="#fbf4e2" stroke="#a52c20" stroke-width="2.5"/>
+    <rect x="73" y="-134" width="40" height="54" rx="2" fill="none" stroke="#c9a55a" stroke-width="1"/>
+  </g>
+
+  <!-- the head: 3/4 view facing right; neck bottom at y 72 -->
+  <g id="head">
+    <path d="M-14,26 C-14,42 -16,56 -20,74 L18,74 C14,58 13,46 14,34 Z" fill="#9c6a4e"/>
+    <path d="M-6,-42 C14,-44 30,-30 31,-12 C31,-6 33,-1 35,4 L38,13 C38,15 35,16 32,17 C33,20 32,22 31,23 C32,26 30,29 29,31 C28,36 24,41 18,43 C10,46 2,44 -4,40 C-12,35 -19,28 -23,18 C-29,8 -31,-6 -29,-18 C-26,-32 -18,-41 -6,-42 Z" fill="url(#skin)"/>
+    <ellipse cx="-8" cy="10" rx="15" ry="22" fill="#6e4330" opacity="0.32" filter="url(#blur3)"/>
+    <path d="M6,8 C12,14 20,16 26,14" stroke="#8a5a42" stroke-width="1" fill="none" opacity="0.6"/>
+    <path d="M-15,-6 C-9,-9 -6,0 -8,7 C-9,12 -14,12 -16,8 C-18,3 -18,-3 -15,-6 Z" fill="#b57e5e" stroke="#6e4330" stroke-width="0.8"/>
+    <path d="M-13,-2 C-11,0 -11,4 -13,6" stroke="#6e4330" stroke-width="0.8" fill="none"/>
+    <ellipse cx="14" cy="-2" rx="4.6" ry="2.4" fill="#fbf4e2"/>
+    <circle cx="16" cy="-2" r="2" fill="#1c1410"/>
+    <circle cx="16.6" cy="-2.6" r="0.6" fill="#fff"/>
+    <path d="M8.5,-3 C11,-7 17,-7.5 20.5,-3" stroke="#2a1a12" stroke-width="1.6" fill="none"/>
+    <path d="M9.5,0.5 C12,1.8 16.5,1.8 19.5,-0.5" stroke="#8a5a42" stroke-width="0.8" fill="none"/>
+    <ellipse cx="30.2" cy="-2.4" rx="2.2" ry="1.7" fill="#fbf4e2"/>
+    <circle cx="30.8" cy="-2.4" r="1.3" fill="#1c1410"/>
+    <path d="M27.5,-3.5 C28.8,-5.5 31.5,-5.5 32.6,-3.4" stroke="#2a1a12" stroke-width="1.2" fill="none"/>
+    <path d="M30,1 C32,6 35,10 37,13 C35,15.5 32,16 29.5,15" stroke="#7a4a34" stroke-width="1.2" fill="none"/>
+    <path d="M31.5,13.5 C32.5,14.3 33.5,14.3 34.2,13.8" stroke="#4a2a1c" stroke-width="1" fill="none"/>
+    <path d="M-4,40 C6,44 14,44 20,41" stroke="#6e4330" stroke-width="1" fill="none" opacity="0.7"/>
+    <path d="M28,-14 C31,-12 33,-6 34,0" stroke="#fff6e0" stroke-width="1.4" fill="none" opacity="0.8"/>
+  </g>
+</defs>
+
+<!-- ============ THE SEASCAPE (continuous behind all three panels) ============ -->
+<rect width="1600" height="1000" fill="url(#sky)"/>
+<g filter="url(#paint)">
+  <ellipse cx="160" cy="150" rx="330" ry="170" fill="#0b1815" opacity="0.8" filter="url(#blur18)"/>
+  <ellipse cx="1440" cy="150" rx="330" ry="170" fill="#0b1815" opacity="0.8" filter="url(#blur18)"/>
+  <ellipse cx="120" cy="470" rx="260" ry="120" fill="#13281f" opacity="0.7" filter="url(#blur18)"/>
+  <ellipse cx="1480" cy="470" rx="260" ry="120" fill="#13281f" opacity="0.7" filter="url(#blur18)"/>
+  <g fill="none" stroke-linecap="round" filter="url(#blur8)">
+    <path d="M260,230 C480,70 1120,70 1330,250 C1470,400 1230,610 900,598" stroke="#fbf1d6" stroke-width="64" opacity="0.38"/>
+    <path d="M1340,230 C1120,70 480,70 270,250 C130,400 370,610 700,598" stroke="#cfe6d2" stroke-width="56" opacity="0.34"/>
+    <path d="M440,520 C520,330 1080,330 1160,520" stroke="#fffaf0" stroke-width="40" opacity="0.45"/>
+    <path d="M560,470 C620,300 980,300 1040,470" stroke="#e8f3df" stroke-width="30" opacity="0.5"/>
+    <path d="M120,300 C330,180 520,250 640,190" stroke="#2f6f5c" stroke-width="40" opacity="0.5"/>
+    <path d="M1480,300 C1270,180 1080,250 960,190" stroke="#2f6f5c" stroke-width="40" opacity="0.5"/>
+    <path d="M60,575 C380,520 620,590 800,580 C980,590 1220,520 1540,575" stroke="#c7372a" stroke-width="20" opacity="0.5"/>
+    <path d="M200,545 C420,500 640,560 800,552 C960,560 1180,500 1400,545" stroke="#f0a070" stroke-width="10" opacity="0.45"/>
+  </g>
+</g>
+<!-- aurora curtains -->
+<g filter="url(#aurora)" opacity="0.85">
+  <path d="M40,250 C260,110 520,210 760,120 C1000,40 1250,200 1560,110" stroke="url(#aur)" stroke-width="120" stroke-dasharray="3 5" fill="none"/>
+  <path d="M60,330 C300,230 560,300 800,230 C1040,300 1300,230 1540,330" stroke="url(#aur)" stroke-width="80" stroke-dasharray="2 7" fill="none" opacity="0.7"/>
+</g>
+<!-- sea -->
+<rect x="0" y="608" width="1600" height="392" fill="url(#sea)"/>
+<rect x="0" y="608" width="1600" height="392" filter="url(#foam)" opacity="0.55"/>
+<g filter="url(#blur8)">
+  <ellipse cx="800" cy="700" rx="85" ry="150" fill="#fff4d8" opacity="0.55"/>
+  <ellipse cx="800" cy="640" rx="210" ry="22" fill="#fbe6c0" opacity="0.6"/>
+  <path d="M0,612 C300,604 600,616 800,608 C1000,616 1300,604 1600,612" stroke="#f3e3c3" stroke-width="5" fill="none" opacity="0.7"/>
+</g>
+<g filter="url(#paint)" fill="none" stroke="#f6efdc" stroke-linecap="round" opacity="0.6">
+  <path d="M60,700 C140,670 220,690 300,660" stroke-width="7"/>
+  <path d="M1540,700 C1460,670 1380,690 1300,660" stroke-width="7"/>
+  <path d="M500,690 C560,672 620,680 660,668" stroke-width="5"/>
+  <path d="M1100,690 C1040,672 980,680 940,668" stroke-width="5"/>
+</g>
+
+<!-- Turner's vortex: impasto sweeps around the launch -->
+<g filter="url(#paint)" fill="none" stroke-linecap="round">
+  <path d="M640,520 C600,380 700,250 820,240 C940,232 1010,330 990,430" stroke="#fffaf0" stroke-width="14" opacity="0.55"/>
+  <path d="M960,520 C1000,380 900,250 780,240 C660,232 590,330 610,430" stroke="#f3e3c3" stroke-width="9" opacity="0.5"/>
+  <path d="M690,560 C650,450 720,340 800,330 C880,340 950,450 910,560" stroke="#ffe7b0" stroke-width="6" opacity="0.6"/>
+  <path d="M540,250 C620,170 980,170 1060,250" stroke="#cfe6d2" stroke-width="18" opacity="0.4"/>
+  <path d="M200,420 C320,360 420,400 470,380 M1400,420 C1280,360 1180,400 1130,380" stroke="#e8f3df" stroke-width="10" opacity="0.35"/>
+</g>
+<g stroke="#16302b" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.8">
+  <path d="M560,470 q7,-6 14,0 q7,-6 14,0"/>
+  <path d="M1020,470 q7,-6 14,0 q7,-6 14,0"/>
+  <path d="M250,330 q6,-5 12,0 q6,-5 12,0"/><path d="M1340,330 q6,-5 12,0 q6,-5 12,0"/>
+</g>
+<!-- THE STORM ON THE HORIZON: Starship rising out of the vortex -->
+<g>
+  <ellipse cx="800" cy="420" rx="120" ry="160" fill="#fffdf2" opacity="0.55" filter="url(#blur18)"/>
+  <path d="M786,470 C770,520 752,570 730,612 L870,612 C848,570 830,520 814,470 Z" fill="url(#plume)" filter="url(#blur8)"/>
+  <path d="M792,468 C786,500 780,530 776,560 L824,560 C820,530 814,500 808,468 Z" fill="#fffef6" filter="url(#blur3)"/>
+  <ellipse cx="800" cy="610" rx="120" ry="12" fill="#fff4d8" filter="url(#blur8)"/>
+  <g filter="url(#brush)">
+    <path d="M791,470 L791,330 C791,312 795,300 800,292 C805,300 809,312 809,330 L809,470 Z" fill="#2a3532"/>
+    <path d="M800,292 C805,300 809,312 809,330 L809,470 L803,470 L803,330 C803,315 802,302 800,292 Z" fill="#e8eee4" opacity="0.85"/>
+    <path d="M791,318 L784,330 L784,344 L791,340 Z M809,318 L816,330 L816,344 L809,340 Z" fill="#1d2624"/>
+    <path d="M791,446 L782,462 L782,474 L791,470 Z M809,446 L818,462 L818,474 L809,470 Z" fill="#1d2624"/>
+    <path d="M790,398 H810" stroke="#c9a55a" stroke-width="1.5"/>
+  </g>
+</g>
+
+<!-- rocks and spray in the wings -->
+<g filter="url(#paint)">
+  <path d="M30,860 L30,640 C80,600 120,640 170,604 C210,584 240,624 280,650 C330,676 390,660 470,700 L470,860 Z" fill="#0d1c18"/>
+  <path d="M1570,860 L1570,640 C1520,600 1480,640 1430,604 C1390,584 1360,624 1320,650 C1270,676 1210,660 1130,700 L1130,860 Z" fill="#0d1c18"/>
+  <ellipse cx="260" cy="640" rx="90" ry="40" fill="#f6efdc" opacity="0.45" filter="url(#blur18)"/>
+  <ellipse cx="1340" cy="640" rx="90" ry="40" fill="#f6efdc" opacity="0.45" filter="url(#blur18)"/>
+</g>
+
+<!-- ============ CENTER PANEL: the weather station ============ -->
+<!-- masts with anemometer and vane -->
+<g>
+  <path d="M697,722 L699,282 L703,282 L705,722 Z" fill="#2a1a10"/>
+  <path d="M897,722 L899,282 L903,282 L905,722 Z" fill="#2a1a10"/>
+  <path d="M703,282 L703,722" stroke="#f3dc9a" stroke-width="1" opacity="0.6"/>
+  <path d="M899,282 L899,722" stroke="#f3dc9a" stroke-width="1" opacity="0.6"/>
+  <g fill="#c9a55a" stroke="#5a3f14" stroke-width="1">
+    <path d="M680,280 H720 M701,270 V282" stroke="#2a1a10" stroke-width="2.5"/>
+    <path d="M672,276 a8,8 0 0 1 16,0 Z"/><path d="M712,276 a8,8 0 0 1 16,0 Z"/><path d="M693,268 a8,8 0 0 1 16,0 Z"/>
+    <path d="M874,272 L926,272 L934,266 L934,278 Z M874,272 L866,264 L866,280 Z" fill="#a52c20"/>
+    <circle cx="901" cy="272" r="4"/>
+  </g>
+</g>
+
+<!-- the four bets, flown as signal pennants -->
+<g font-family="Georgia, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#fbf4e2">
+  <path d="M700,316 C640,311 560,322 490,314 L507,333 L490,352 C560,358 640,348 700,352 Z" fill="#a52c20" stroke="#5e1a12" stroke-width="1"/>
+  <text x="602" y="338">Obama "Artificial": No @ 69¢</text>
+  <path d="M700,376 C640,371 560,382 490,374 L507,393 L490,412 C560,418 640,408 700,412 Z" fill="#a52c20" stroke="#5e1a12" stroke-width="1"/>
+  <text x="602" y="398">Israel govt by Dec 15: No @ 27¢</text>
+  <path d="M900,316 C960,311 1040,322 1110,314 L1093,333 L1110,352 C1040,358 960,348 900,352 Z" fill="#2f6f5c" stroke="#16302b" stroke-width="1"/>
+  <text x="998" y="338">THE ONE playoffs: Yes @ 63¢</text>
+  <path d="M900,376 C960,371 1040,382 1110,374 L1093,393 L1110,412 C1040,418 960,408 900,412 Z" fill="#a52c20" stroke="#5e1a12" stroke-width="1"/>
+  <text x="998" y="398">Mario #1 on Netflix: No @ 6¢</text>
+</g>
+
+<!-- the passed market, a cordon below the rocket -->
+<path d="M705,566 C760,582 840,582 897,566" stroke="#2a1a10" stroke-width="1.5" fill="none"/>
+<path d="M716,574 L884,574 L884,596 L716,596 Z" fill="#f6efdc" stroke="#7d5c22" stroke-width="1"/>
+<text x="800" y="589" font-family="Georgia, 'Times New Roman', serif" font-size="11" text-anchor="middle" fill="#3a0f0b">Starship &lt;5 in 2026: passed</text>
+
+<!-- ============ FIGURES ============ -->
+<!-- THE ACTUARY (left wing, outer) -->
+<g transform="translate(135,612) scale(0.8)">
+  <use href="#robe" fill="url(#robeInk)"/>
+  <use href="#folds" stroke="#000" opacity="0.45"/>
+  <use href="#stole" fill="#7a1d14"/>
+  <use href="#armUp" fill="url(#robeInk)"/>
+  <use href="#armAcross" fill="#1a2421"/>
+  <path d="M-8,50 L40,44 L44,104 L-4,110 Z" fill="#6b1f16" stroke="#2a0a06" stroke-width="1"/>
+  <path d="M-4,54 L36,49 L39,98 L0,103 Z" fill="url(#ledgerLines)" opacity="0.9"/>
+  <use href="#fistChest" fill="url(#skin)"/>
+  <g transform="translate(4,-65) rotate(8 0 40)">
+    <use href="#head"/>
+    <path d="M-28,-14 C-31,4 -27,18 -21,24 C-23,10 -20,-2 -15,-10 Z" fill="#cfc9b8"/>
+    <path d="M-29,-19 C-27,-38 -10,-46 6,-45 C20,-44 29,-36 31,-23 C16,-30 -12,-30 -29,-19 Z" fill="#14201d"/>
+    <circle cx="14" cy="-2" r="6.2" fill="#fff" fill-opacity="0.12" stroke="#c9a55a" stroke-width="1.3"/>
+    <circle cx="30" cy="-2" r="4.4" fill="#fff" fill-opacity="0.12" stroke="#c9a55a" stroke-width="1.2"/>
+    <path d="M20,-3 L25.8,-3 M8,-3 L-11,-5" stroke="#c9a55a" stroke-width="1.1"/>
+    <path d="M7,-11 C11,-14 17,-14 21,-11 M27,-10 C29,-12 32,-12 34,-10" stroke="#8d8778" stroke-width="2" fill="none"/>
+    <path d="M22,28 C25,27 27,27 29.5,28.5" stroke="#6a2a20" stroke-width="1.5" fill="none"/>
+  </g>
+  <use href="#card"/>
+  <text x="93" y="-89" font-family="Georgia, serif" font-size="46" font-weight="bold" fill="#a52c20" text-anchor="middle">5</text>
+  <use href="#fistUp" fill="url(#skin)"/>
+  <path d="M89,-79 C92,-75 96,-75 100,-77 M88,-72 C92,-69 96,-69 101,-71" stroke="#6e4330" stroke-width="0.9" fill="none"/>
+</g>
+
+<!-- THE RULES LAWYER (left wing, inner) -->
+<g transform="translate(305,630) scale(0.86)">
+  <use href="#robe" fill="url(#robeInk)"/>
+  <use href="#folds" stroke="#000" opacity="0.45"/>
+  <path d="M-14,-4 L-2,26 L10,-4 Z" fill="#fbf4e2"/>
+  <path d="M-4,2 L-8,30 L0,30 Z M0,2 L4,30 L-2,30 Z" fill="#fff"/>
+  <use href="#armUp" fill="url(#robeInk)"/>
+  <use href="#armAcross" fill="#151d1b"/>
+  <path d="M-30,86 L46,64 L50,76 L-26,98 Z" fill="#efe6cc" stroke="#8a6a2a" stroke-width="1"/>
+  <use href="#fistChest" fill="url(#skin)"/>
+  <path d="M22,78 L40,46" stroke="#5a3f14" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="46" cy="34" r="15" fill="#cfe6d2" fill-opacity="0.35" stroke="url(#gold)" stroke-width="3.5"/>
+  <g transform="translate(4,-65) rotate(8 0 40)">
+    <use href="#head"/>
+    <path d="M-31,-20 C-31,-40 -8,-50 10,-48 C26,-46 33,-34 32,-22 C24,-28 0,-30 -10,-26 C-20,-10 -25,10 -23,40 C-30,46 -40,42 -40,30 C-42,10 -36,-6 -31,-20 Z" fill="#ece6d3" stroke="#a9a28c" stroke-width="1"/>
+    <path d="M-38,-2 q4,-5 8,0 q4,-5 8,0 M-39,10 q4,-5 8,0 q4,-5 8,0 M-39,22 q4,-5 8,0 q4,-5 8,0 M-38,34 q4,-5 8,0 q4,-5 7,0" stroke="#a9a28c" stroke-width="1.2" fill="none"/>
+    <path d="M-20,-34 q6,-4 12,0 q6,-4 12,0 q6,-4 12,0" stroke="#a9a28c" stroke-width="1.2" fill="none"/>
+    <path d="M8.5,-2.2 C12,-4.6 17,-4.8 20.5,-2.4" stroke="#1c1410" stroke-width="2.4" fill="none"/>
+    <path d="M7,-9 C12,-10 16,-10 21,-8.5 M26,-13 C29,-16 32,-16 34.5,-12" stroke="#5a4a3a" stroke-width="2" fill="none"/>
+    <path d="M21,29.5 C24,28.4 27,28.4 30,30" stroke="#6a2a20" stroke-width="1.6" fill="none"/>
+  </g>
+  <use href="#card"/>
+  <text x="93" y="-89" font-family="Georgia, serif" font-size="46" font-weight="bold" fill="#a52c20" text-anchor="middle">5</text>
+  <use href="#fistUp" fill="url(#skin)"/>
+  <path d="M89,-79 C92,-75 96,-75 100,-77 M88,-72 C92,-69 96,-69 101,-71" stroke="#6e4330" stroke-width="0.9" fill="none"/>
+</g>
+
+<!-- THE BEAT REPORTER (right wing, inner; mirrored) -->
+<g transform="translate(1295,630) scale(-0.86,0.86)">
+  <use href="#robe" fill="url(#robeJade)"/>
+  <use href="#folds" stroke="#0b1c18" opacity="0.5"/>
+  <use href="#stole" fill="#c9a55a" opacity="0.85"/>
+  <use href="#armUp" fill="url(#robeJade)"/>
+  <use href="#armAcross" fill="#1d4a3d"/>
+  <path d="M-6,60 L30,52 L36,100 L0,108 Z" fill="#fbf4e2" stroke="#8a6a2a" stroke-width="1"/>
+  <path d="M2,68 L28,62 M3,76 L29,70 M4,84 L30,78 M5,92 L31,86" stroke="#7a5a3a" stroke-width="0.8"/>
+  <use href="#fistChest" fill="url(#skin)"/>
+  <path d="M20,90 L44,56" stroke="#e0b040" stroke-width="3" stroke-linecap="round"/>
+  <g transform="translate(4,-65) rotate(8 0 40)">
+    <use href="#head"/>
+    <path d="M-28,-18 C-30,-34 -14,-44 4,-44 C18,-44 28,-36 30,-26 C18,-30 4,-30 -6,-26 C-14,-16 -20,-6 -22,6 C-28,2 -30,-8 -28,-18 Z" fill="#4a2c1c"/>
+    <path d="M-26,-28 C-26,-48 -14,-60 6,-60 C24,-60 32,-46 30,-30 C10,-34 -10,-34 -26,-28 Z" fill="#26332f"/>
+    <path d="M-26,-32 C-6,-38 14,-38 30,-34 L30,-29 C10,-33 -8,-33 -26,-28 Z" fill="#a52c20"/>
+    <path d="M-46,-25 C-20,-36 20,-38 54,-28 C40,-21 -30,-19 -46,-25 Z" fill="#1c2724"/>
+    <path d="M-16,-10 L-4,-20" stroke="#e0b040" stroke-width="3"/>
+    <path d="M8,-13 C12,-16.5 17,-16.5 21,-13 M27,-12.5 C29,-14.5 32,-14.5 33.5,-12" stroke="#3a2416" stroke-width="2" fill="none"/>
+    <path d="M22,26 C25,25 29,25 30.5,27 C29.5,31 25.5,32 22,30 Z" fill="#5a1a14"/>
+  </g>
+  <use href="#card"/>
+  <text transform="translate(93,-89) scale(-1,1)" font-family="Georgia, serif" font-size="46" font-weight="bold" fill="#a52c20" text-anchor="middle">5</text>
+  <use href="#fistUp" fill="url(#skin)"/>
+  <path d="M89,-79 C92,-75 96,-75 100,-77 M88,-72 C92,-69 96,-69 101,-71" stroke="#6e4330" stroke-width="0.9" fill="none"/>
+</g>
+
+<!-- THE QUANT (right wing, outer; mirrored) -->
+<g transform="translate(1465,612) scale(-0.8,0.8)">
+  <use href="#robe" fill="url(#robeIvory)"/>
+  <use href="#folds" stroke="#5a5646" opacity="0.5"/>
+  <use href="#stole" fill="#2f6f5c"/>
+  <use href="#armUp" fill="url(#robeIvory)"/>
+  <use href="#armAcross" fill="#a9a28c"/>
+  <path d="M-24,104 L56,44 L62,52 L-18,112 Z" fill="#f3e9cf" stroke="#5a3f14" stroke-width="1"/>
+  <path d="M-20,107 L58,48" stroke="#5a3f14" stroke-width="3" stroke-dasharray="1 3"/>
+  <use href="#fistChest" fill="url(#skin)"/>
+  <rect x="30" y="80" width="13" height="13" rx="2" fill="#fbf4e2" stroke="#3a2416"/>
+  <circle cx="33.5" cy="83.5" r="1.4" fill="#a52c20"/><circle cx="39.5" cy="89.5" r="1.4" fill="#a52c20"/><circle cx="36.5" cy="86.5" r="1.4" fill="#a52c20"/>
+  <g transform="translate(4,-65) rotate(8 0 40)">
+    <use href="#head"/>
+    <path d="M-28,-16 C-30,2 -26,14 -22,20 C-22,6 -18,-4 -14,-10 Z" fill="#14100c"/>
+    <path d="M-30,-18 C-29,-40 -8,-50 10,-48 C26,-46 33,-34 31,-20 C14,-26 -12,-26 -30,-18 Z" fill="#2f6f5c" stroke="#16302b" stroke-width="1"/>
+    <path d="M-30,-18 C-12,-26 14,-26 31,-20" stroke="#c9a55a" stroke-width="2" fill="none"/>
+    <path d="M0,-48 C-6,-56 -14,-54 -16,-46" stroke="#a52c20" stroke-width="2.5" fill="none"/>
+    <circle cx="14" cy="-2" r="6" fill="none" stroke="#1c1410" stroke-width="1.3"/>
+    <circle cx="30" cy="-2" r="4.2" fill="none" stroke="#1c1410" stroke-width="1.2"/>
+    <path d="M20,-3 L25.8,-3 M8,-3 L-11,-5" stroke="#1c1410" stroke-width="1"/>
+    <path d="M8,-11 C12,-12.5 17,-12.5 21,-11 M27,-10.5 C29,-11.5 32,-11.5 33.5,-10.5" stroke="#14100c" stroke-width="2" fill="none"/>
+    <path d="M22,27 C25,29.5 28,29.5 30.5,26.5" stroke="#6a2a20" stroke-width="1.5" fill="none"/>
+  </g>
+  <use href="#card"/>
+  <text transform="translate(93,-89) scale(-1,1)" font-family="Georgia, serif" font-size="46" font-weight="bold" fill="#a52c20" text-anchor="middle">5</text>
+  <use href="#fistUp" fill="url(#skin)"/>
+  <path d="M89,-79 C92,-75 96,-75 100,-77 M88,-72 C92,-69 96,-69 101,-71" stroke="#6e4330" stroke-width="0.9" fill="none"/>
+</g>
+
+<!-- THE CHAIR (center, left; reads the crowd's odds) -->
+<g transform="translate(640,592) scale(0.95)">
+  <use href="#robe" fill="url(#robeIvory)"/>
+  <use href="#folds" stroke="#5a5646" opacity="0.5"/>
+  <use href="#stole" fill="url(#robeCinn)"/>
+  <path d="M-14,40 C-8,46 8,46 16,40" stroke="#c9a55a" stroke-width="2" fill="none"/>
+  <use href="#armUp" fill="url(#robeIvory)"/>
+  <use href="#armAcross" fill="#bdb6a0"/>
+  <use href="#fistChest" fill="url(#skin)"/>
+  <path d="M24,82 L44,64" stroke="#5a3f14" stroke-width="4" stroke-linecap="round"/>
+  <rect x="38" y="56" width="16" height="10" rx="2" fill="#7d5c22" transform="rotate(-42 46 61)"/>
+  <g transform="translate(4,-65) rotate(-6 0 40)">
+    <use href="#head"/>
+    <path d="M-28,-12 C-32,-30 -18,-44 0,-44 C-12,-40 -20,-30 -20,-16 C-20,-4 -24,8 -22,18 C-28,12 -30,0 -28,-12 Z" fill="#ebe5d5"/>
+    <path d="M-18,22 C-12,38 -2,52 12,56 C22,58 31,48 32,34 C30,31 27,31 25,33 C20,36 14,36 10,32 C4,30 -4,26 -18,22 Z" fill="#ebe5d5" stroke="#b8b2a2" stroke-width="0.8"/>
+    <path d="M-6,32 C0,40 6,46 12,50 M4,34 C8,42 14,48 20,50" stroke="#b8b2a2" stroke-width="0.8" fill="none"/>
+    <path d="M23,22 C27,20.5 31,21.5 34,24 C30,26.5 26,25.5 22,26.5 Z" fill="#ebe5d5" stroke="#b8b2a2" stroke-width="0.6"/>
+    <path d="M7,-12 C11,-16 17,-16.5 21,-13 M26.5,-12.5 C29,-15.5 32,-15.5 34,-12.5" stroke="#cfc9b8" stroke-width="2.2" fill="none"/>
+    <path d="M24.5,29 C26.5,27.8 29,28 30.5,30 C28.8,32 26,31.6 24.5,29 Z" fill="#4a1a14"/>
+  </g>
+  <rect x="64" y="-150" width="74" height="76" fill="#fbf4e2" stroke="#8a6a2a" stroke-width="1"/>
+  <rect x="60" y="-156" width="82" height="9" rx="4.5" fill="url(#gold)"/>
+  <rect x="60" y="-79" width="82" height="9" rx="4.5" fill="url(#gold)"/>
+  <text x="101" y="-130" font-family="Georgia, serif" font-size="11" text-anchor="middle" fill="#3a0f0b">STARSHIP<tspan x="101" dy="18">room 93%</tspan><tspan x="101" dy="18" fill="#a52c20" font-weight="bold">crowd 45%</tspan></text>
+  <use href="#fistUp" fill="url(#skin)"/>
+  <path d="M89,-79 C92,-75 96,-75 100,-77 M88,-72 C92,-69 96,-69 101,-71" stroke="#6e4330" stroke-width="0.9" fill="none"/>
+</g>
+
+<!-- THE SHORT-SELLER (center, right; mirrored; points at the rocket, hides his 5 behind his back) -->
+<g transform="translate(962,592) scale(-0.95,0.95)">
+  <g transform="rotate(-14 -80 70)">
+    <rect x="-104" y="34" width="40" height="52" rx="3" fill="#fbf4e2" stroke="#a52c20" stroke-width="2.5"/>
+    <text transform="translate(-84,74) scale(-1,1)" font-family="Georgia, serif" font-size="38" font-weight="bold" fill="#a52c20" text-anchor="middle">5</text>
+  </g>
+  <use href="#robe" fill="url(#robeCinn)"/>
+  <use href="#folds" stroke="#2a0806" opacity="0.5"/>
+  <path d="M-58,16 C-74,60 -80,140 -86,290 L-60,290 C-58,180 -56,90 -48,30 Z" fill="#5e1a12"/>
+  <use href="#stole" fill="#16302b"/>
+  <path d="M30,4 C50,-14 72,-46 92,-80 L112,-72 C96,-36 76,0 50,36 C40,30 34,18 30,4 Z" fill="url(#robeCinn)"/>
+  <path d="M60,-20 C72,-36 84,-56 94,-76" stroke="#ffd0b0" stroke-width="2" fill="none" opacity="0.6"/>
+  <g transform="translate(4,-65) rotate(-14 0 40)">
+    <use href="#head"/>
+    <path d="M-30,-14 C-34,-34 -16,-48 6,-46 C22,-45 31,-36 31,-24 C20,-34 2,-36 -10,-30 C-18,-22 -22,-8 -22,8 C-28,4 -31,-4 -30,-14 Z" fill="#15120f"/>
+    <path d="M-10,-30 C0,-38 14,-40 26,-34" stroke="#3a2a20" stroke-width="1.2" fill="none"/>
+    <path d="M20,33 C22,40 26,45 30,41 C31.5,37 30.5,33 28.5,31 Z" fill="#15120f"/>
+    <path d="M23,22.5 C26,21.5 30,22 33,24.5" stroke="#15120f" stroke-width="1.6" fill="none"/>
+    <path d="M8,-9 C12,-12 17,-13 21,-12 M26,-14.5 C29,-18 32,-18 34.5,-14" stroke="#15120f" stroke-width="2.2" fill="none"/>
+    <path d="M21,28.5 C25,29.5 28,28.5 31,25" stroke="#5a1a14" stroke-width="1.7" fill="none"/>
+  </g>
+  <path d="M94,-80 C92,-90 98,-98 106,-98 C114,-98 118,-90 116,-82 C112,-76 100,-74 94,-80 Z" fill="url(#skin)"/>
+  <path d="M107,-95 L119,-118 C121,-121.5 125.5,-120.5 124.5,-116.5 L114,-92 Z" fill="#f2d6b8" stroke="#8a5a42" stroke-width="0.6"/>
+  <path d="M99,-95 C101,-101 105,-103 109,-101" stroke="#8a5a42" stroke-width="1" fill="none"/>
+</g>
+
+<!-- ============ the station parapet, wing ledges, the barometer ============ -->
+<g filter="url(#brush)">
+  <rect x="470" y="722" width="660" height="130" fill="url(#stone)"/>
+  <rect x="470" y="718" width="660" height="10" fill="#f3ecd6"/>
+  <rect x="500" y="744" width="220" height="80" fill="#2f6f5c" opacity="0.55" stroke="#c9a55a" stroke-width="1.5"/>
+  <rect x="880" y="744" width="220" height="80" fill="#2f6f5c" opacity="0.55" stroke="#c9a55a" stroke-width="1.5"/>
+  <rect x="30" y="772" width="440" height="80" fill="url(#stone)"/>
+  <rect x="30" y="768" width="440" height="8" fill="#f3ecd6"/>
+  <rect x="1130" y="772" width="440" height="80" fill="url(#stone)"/>
+  <rect x="1130" y="768" width="440" height="8" fill="#f3ecd6"/>
+</g>
+<g transform="translate(800,766)">
+  <circle r="47" fill="url(#brass)" stroke="#3a2a10" stroke-width="1.5"/>
+  <circle r="38" fill="#fbf4e2"/>
+  <g stroke="#3a0f0b" stroke-width="1.4">
+    <path d="M0,-37 V-31" transform="rotate(-120)"/><path d="M0,-37 V-31" transform="rotate(-90)"/><path d="M0,-37 V-31" transform="rotate(-60)"/>
+    <path d="M0,-37 V-31" transform="rotate(-30)"/><path d="M0,-37 V-31"/><path d="M0,-37 V-31" transform="rotate(30)"/>
+    <path d="M0,-37 V-31" transform="rotate(60)"/><path d="M0,-37 V-31" transform="rotate(90)"/><path d="M0,-37 V-31" transform="rotate(120)"/>
+  </g>
+  <path d="M-30,10 A32,32 0 0 1 -24,-20" stroke="#a52c20" stroke-width="5" fill="none"/>
+  <path d="M0,0 L-29,-6" stroke="#1c1410" stroke-width="2.2" stroke-linecap="round"/>
+  <circle r="4" fill="url(#gold)"/>
+</g>
+<path d="M704,816 L896,816 L888,827 L896,838 L704,838 L712,827 Z" fill="#a52c20" stroke="#5e1a12"/>
+<text x="800" y="831" font-family="Georgia, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#fbf4e2">Tel Aviv 19°C? all five: 5·5·5·5·5</text>
+
+<!-- canvas grain over the painting -->
+<rect width="1600" height="1000" filter="url(#grain)" opacity="0.5"/>
+
+<!-- ============ THE ALTARPIECE FRAME ============ -->
+<path fill-rule="evenodd" fill="url(#lacquer)" d="M0,0 H1600 V1000 H0 Z M50,850 V280 A200,140 0 0 1 450,280 V850 Z M480,850 V300 A320,260 0 0 1 1120,300 V850 Z M1150,850 V280 A200,140 0 0 1 1550,280 V850 Z"/>
+<path fill-rule="evenodd" fill="url(#orn)" d="M0,0 H1600 V1000 H0 Z M50,850 V280 A200,140 0 0 1 450,280 V850 Z M480,850 V300 A320,260 0 0 1 1120,300 V850 Z M1150,850 V280 A200,140 0 0 1 1550,280 V850 Z"/>
+<g fill="none" stroke="url(#gold)">
+  <path d="M50,850 V280 A200,140 0 0 1 450,280 V850 Z M480,850 V300 A320,260 0 0 1 1120,300 V850 Z M1150,850 V280 A200,140 0 0 1 1550,280 V850 Z" stroke-width="9"/>
+  <path d="M40,860 V280 A210,150 0 0 1 460,280 V860 Z M470,860 V300 A330,270 0 0 1 1130,300 V860 Z M1140,860 V280 A210,150 0 0 1 1560,280 V860 Z" stroke-width="2" stroke="#2f6f5c"/>
+  <rect x="12" y="12" width="1576" height="976" stroke-width="6"/>
+  <path d="M20,876 H1580" stroke-width="3"/>
+</g>
+<g fill="url(#gold)">
+  <path d="M250,70 l10,22 -10,22 -10,-22 Z"/><path d="M1350,70 l10,22 -10,22 -10,-22 Z"/>
+  <circle cx="465" cy="120" r="9"/><circle cx="1135" cy="120" r="9"/>
+</g>
+
+<!-- name plates -->
+<g font-family="Georgia, 'Times New Roman', serif" font-size="11" text-anchor="middle" fill="#2a0a06" letter-spacing="1">
+  <rect x="92" y="855" width="110" height="17" fill="url(#gold)"/><text x="147" y="867">THE ACTUARY</text>
+  <rect x="270" y="855" width="150" height="17" fill="url(#gold)"/><text x="345" y="867">THE RULES LAWYER</text>
+  <rect x="580" y="855" width="96" height="17" fill="url(#gold)"/><text x="628" y="867">THE CHAIR</text>
+  <rect x="905" y="855" width="150" height="17" fill="url(#gold)"/><text x="980" y="867">THE SHORT-SELLER</text>
+  <rect x="1180" y="855" width="156" height="17" fill="url(#gold)"/><text x="1258" y="867">THE BEAT REPORTER</text>
+  <rect x="1405" y="855" width="96" height="17" fill="url(#gold)"/><text x="1453" y="867">THE QUANT</text>
+</g>
+
+<!-- predella: the wall label -->
+<rect x="520" y="886" width="560" height="100" fill="#f6efdc" stroke="url(#gold)" stroke-width="3"/>
+<text x="800" y="912" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-style="italic" text-anchor="middle" fill="#3a0f0b">Four bets taken; the Starship storm let pass</text>
+<text x="800" y="934" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" text-anchor="middle" fill="#16302b">Blind, the room said 93% on Starship; the crowd knew of a December<tspan x="800" dy="16">flight. The spread was too wide to trade; we took four other bets.</tspan></text>
+<text x="800" y="975" font-family="Georgia, 'Times New Roman', serif" font-size="11" text-anchor="middle" fill="#7a1d14" letter-spacing="1">04 Dec 2026, 06:47 UTC</text>
+</svg>
