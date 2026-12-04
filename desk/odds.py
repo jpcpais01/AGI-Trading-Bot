@@ -9,7 +9,8 @@ right null hypothesis: whatever edge a thesis has must show up as a better hit r
   breakeven     the hit rate the thesis must beat to make money after costs: (d_stop + cost) / (d_stop + d_target).
 
 sigma_H uses the larger of the hourly and the daily realised vol scaled to H: hourly bars understate multi-day risk
-when moves trend within the day (daily-bar vol on these perps runs ~1.2-1.4x sqrt(24) x hourly vol).
+when moves trend within the day (daily-bar vol on these perps runs ~1.2-1.4x sqrt(24) x hourly vol). For a week or
+more it blends the perp's 30-day daily vol with the underlying's 1-year vol where Yahoo has it (core.vol()).
 """
 from __future__ import annotations
 
@@ -44,6 +45,11 @@ def realised_vol(h1: list, d1: list) -> dict:
 
 
 def sigma(vol: dict, hours: float) -> float:
+    """1 sd of the move over `hours`. Over a week or more, when the underlying's 1-year daily vol is known (sd_1y), the
+    daily vol is a blend of the last 30 days and the year (variance-weighted half and half): vol mean-reverts over a
+    holding of weeks, and pricing a stop off a nervous month alone pushes every stop out and shrinks every size."""
+    if hours >= 7 * 24 and vol.get("sd_1y"):
+        return math.sqrt(0.5 * vol["sd_d"] ** 2 + 0.5 * vol["sd_1y"] ** 2) * math.sqrt(hours / 24)
     return max(vol["sd_h"] * math.sqrt(hours), vol["sd_d"] * math.sqrt(hours / 24))
 
 
