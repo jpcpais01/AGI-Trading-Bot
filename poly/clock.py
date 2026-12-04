@@ -76,11 +76,16 @@ def start(depth: str = "DAILY") -> str:
     return msg + f"; lock held until {time.strftime('%H:%M', time.gmtime(until))} UTC (release: `poly clock done`)"
 
 
-def lap(depth: str | None = None) -> str:
+def lap(depth: str | None = None, stage: str = "") -> str:
+    """Where the council stands against its clock. `stage` marks the start of a named stage (scouts, scan,
+    research, censors, seats, collect, held, trades): `stop` prints how long each one took."""
     d = _read(CLOCK)
     if not d:
         return "clock: not started (`python -m poly clock start`)"
     _touch(20)
+    if stage.strip() and "stop" not in d:
+        d.setdefault("stages", []).append([stage.strip(), time.time()])
+        CLOCK.write_text(json.dumps(d))
     depth = _depth(depth or d.get("depth") or "DAILY")
     m = (time.time() - d["start"]) / 60
     close, hard = BLIND_CLOSE_MIN[depth], HARD_STOP_MIN[depth]
@@ -109,7 +114,18 @@ def stop() -> str:
         d["stop"] = time.time()
         CLOCK.write_text(json.dumps(d))
     _touch(30)
-    return f"Think time: {_hms(d['stop'] - d['start'])} (session start -> decisions)"
+    return f"Think time: {_hms(d['stop'] - d['start'])} (session start -> decisions)" + stages(d)
+
+
+def stages(d: dict) -> str:
+    """Each named stage's length, from its `lap --stage` to the next one's (the last runs to `stop`): where the
+    time went, and whether 100 markets a day would fit."""
+    marks = [(name, float(t)) for name, t in d.get("stages", [])]
+    if not marks:
+        return ""
+    ends = [t for _, t in marks[1:]] + [float(d.get("stop") or time.time())]
+    parts = [f"{name} {_hms(end - t)}" for (name, t), end in zip(marks, ends)]
+    return f"\nStages: {_hms(marks[0][1] - d['start'])} before the first · " + " · ".join(parts)
 
 
 def done() -> str:

@@ -37,12 +37,13 @@ cards the seats read).
 | Housekeeping (network, counts only) | `python -m poly sync` · `python -m poly mark` · `python -m poly resolve` | counts |
 | Live: withdraw a resting order | `python -m poly cancel --ticket ID --why ".."` | the request (the executor cancels it) |
 | Live: the switch (after the executor's self-test) | `python -m poly live --wallet 0x..` · `python -m poly paper` | the mode |
+| Live: João's deposit (+) or withdrawal (-), once he says he made it (the start and the cash move together) | `python -m poly flow [--usd X --why ".."]` | the flows and the start |
 | Live: the server's limits (24-hour buys, one order, orders resting), or João's new one | `python -m poly server [--day-usd X] [--order-usd X] [--open-orders N] [--why ".."]` | the limits and what is left |
 | The scorecard | `python -m poly score` | Brier (by lane, by seat, and by way in: held, scout, busiest, deadline favourite, mover), the blend test, closing-line value, P&L, the dumb baseline |
 | The stats card for João (after the painting) | `python -m poly card` | a PNG in `/mnt/project-files/poly-cards/` |
 
 `status` is blind (cash and counts); `status --sighted` shows positions and P&L and belongs to phase 2.
-`clock start|lap|stop|done` is the council's own clock and lock (the equity desk's lock is never touched);
+`clock start|lap|stop|done` is the council's own clock and lock (the equity desk's lock is never touched; `lap --stage <name>` marks a stage, and `stop` prints each stage's length);
 `pause --reason` / `resume` is João's switch; `score --blind` is the forecast record phase 1 may read;
 `sketch` borrows the equity desk's painter with the council's own folder and branch.
 

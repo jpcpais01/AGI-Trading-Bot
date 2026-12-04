@@ -47,8 +47,11 @@ One by one   top of the list first: `past` → phase 2 research → the seats' i
 Decision → journal → summary → painter → stats card
 ```
 
-`python -m poly clock lap` at every stage and before every market of the one-by-one stage: it says how long the blind
-pass has left (75 minutes from the start) and when the hard stop comes (180 minutes).
+`python -m poly clock lap --stage <name>` as each stage starts (`scouts`, `scan`, `research`, `censors`, `seats`,
+`collect`, `held`, `trades`), and plain `clock lap` before every market of the one-by-one stage: it says how long
+the blind pass has left (75 minutes from the start) and when the hard stop comes (180 minutes). `clock stop` then
+prints each stage's length: its `Stages:` line goes into the decision, so we see where the time goes and when 100
+markets a day would fit.
 
 ## Who is in the room
 
@@ -236,7 +239,9 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
    flag, a leak, a market the room could influence, an "announced by Friday" market where insiders sit on the other
    side, an edge on the floor in a market moving fast enough that a resting bid would fill mostly on news against
    it: `--taker` instead, or pass) and records it with `size ... --record --chair-pass "<why>"` (the informed number
-   and the pass, no ticket), but never sizes up past what `size` prints. Paper mode: `--record` fills a BUY on paper
+   and the pass, no ticket), but never sizes up past what `size` prints. A seat's UNTRADEABLE flag (the rules hand
+   the outcome to the venue's discretion) is carried from its line to the shortlist and `size` as `FLAG
+   UNTRADEABLE (<seat>)`: pass with `--chair-pass` unless phase 2 found the rules clear after all, and say why. Paper mode: `--record` fills a BUY on paper
    at the mid (maker) or the ask plus the fee (taker); a maker SELL at or under the mid fills at its limit, and one
    above the mid rests until a later mark's bid reaches it (24 hours), never booked under its limit. Live mode: it
    writes an order for the executor on João's server: one bought at the ask fills within minutes of the push; a
@@ -250,6 +255,7 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
 ```
 ## <YYYY-MM-DD HH:MM> UTC DAILY|EVENT — <verdict in under 10 words>
 Think time: <from `poly clock stop`> · <n> markets scouted, <m> forecast blind, <k> sized · lanes <...> · mode LIVE
+Stages: <the `Stages:` line `poly clock stop` printed>
 | Market | Ours blind → informed | Market | Blend | Action |
 | <question, id> | 31% → 29% (spread 13) | 24% | 26% | BUY YES 7 @ 0.24 at the ask ($1.68) |
 Held: <each held market reviewed: HOLD / SELL / EXIT and why; the rest held without review>
