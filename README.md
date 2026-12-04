@@ -15,6 +15,7 @@ excluded), and the watcher that wakes it up.
 | Venue reality check | `MARKETS.md` |
 | Journal (trades, equity vs QQQ, notes) | `journal/` on branch `claude/desk-journal` |
 | Event watcher (GitHub Actions, every ~10 min) | `watcher/watch.py`, `.github/workflows/watcher.yml` |
+| The Polymarket council (separate project, paper mode) and its move watcher | `poly/README.md`, `watcher/poly_watch.py` |
 | The council (members, how they talk, the decision format) | `prompts/council.md` |
 | Session prompt (scheduled tasks) | `prompts/session.md` |
 

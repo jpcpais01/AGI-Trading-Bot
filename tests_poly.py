@@ -781,6 +781,154 @@ def test_cli_live_mode_end_to_end():
     assert "PAPER" in sh("paper")
 
 
+# ---- the move watcher (watcher/poly_watch.py) and the EVENT council's scan ----
+
+def test_move_watcher_rules_limits_and_a_blind_alert():
+    """João, Dec 4: "is there any triger like if a positions moves a lot, to triger a council meeting?" A 10-point move,
+    the crowd reaching our number on a bet held on an edge, or a settlement wakes an EVENT council, within limits, and
+    its alert carries no price, no direction and no number of ours (phase 1 stays blind)."""
+    import contextlib
+    import io
+    import re
+    from zoneinfo import ZoneInfo
+    sys.path.insert(0, str(Path(__file__).parent / "watcher"))
+    import poly_watch as W
+    W.STATE = TMP / "poly_watch_state.json"
+
+    def at(h, mi=0, day=5):
+        return datetime(2026, 12, day, h, mi, tzinfo=ZoneInfo("Europe/Lisbon")).timestamp()
+
+    ref = {"session": "s1", "p": 0.30, "q": 0.39, "blend": B.blend(0.39, 0.30)}    # held on a 4.4-point edge
+
+    def rules(side, mid, r=ref, **kw):
+        return [x for x, _ in W.due(side, r, mk(901, "q", ["Politics"], mid=mid, **kw))]
+
+    assert rules("YES", 0.385) == []                 # 8.5 points our way, short of our number: nothing
+    assert rules("YES", 0.39) == ["passed"]          # the crowd reached our number (9 points: no MOVE)
+    assert rules("YES", 0.20) == ["move"]            # 10 points against us
+    assert rules("YES", 0.45) == ["move", "passed"]
+    mirror = {"session": "s1", "p": 0.70, "q": 0.61, "blend": B.blend(0.61, 0.70)}  # the same bet on the NO side
+    assert rules("NO", 0.61, mirror) == ["passed"] and rules("NO", 0.66, mirror) == []
+    sell_zone = {"session": "s1", "p": 0.30, "q": 0.33, "blend": B.blend(0.33, 0.30)}  # a maker sell is the plan
+    assert rules("YES", 0.34, sell_zone) == []
+    assert rules("YES", 0.90, None) == []            # no council revealed it: nothing to compare with
+    assert rules("YES", 0.5, closed=True, outcomePrices='["1", "0"]') == ["settled"]
+    assert rules("YES", 0.5, closed=True, outcomePrices='["0.6", "0.4"]') == []   # closed, the resolution pending
+    fc = [{"id": "a:901", "session": "20261204-1342", "market": "901", "q_blind": 0.35, "q_informed": 0.39,
+           "p_reveal": 0.30},
+          {"id": "b:901", "session": "20261205-1341", "market": "901", "q_blind": 0.37}]   # sealed, not revealed yet
+    r = W.reference(fc, "901")
+    assert (r["session"], r["p"], r["q"]) == ("20261204-1342", 0.30, 0.39) and abs(r["blend"] - ref["blend"]) < 1e-9
+
+    # The limits.
+    found = [{"market": "901", "side": "YES", "question": "Will the bill pass the Senate?", "kind": "MOVE", "why": ""}]
+    ws: dict = {}
+    assert W.select(found, ws, at(13))[0] == [] and "daily council" in W.select(found, ws, at(13))[1]
+    assert W.select(found, ws, at(12, 39))[0] == found and W.select(found, ws, at(15, 45))[0] == found
+    W.record(found, ws, at(18))
+    assert "cooling down" in W.select(found, ws, at(23, 59))[1]            # one alert per market per 6 hours
+    assert W.select(found, ws, at(0, 1, day=6))[0] == found
+    other = [dict(found[0], market="902")]
+    assert "45 minutes" in W.select(other, ws, at(18, 30))[1] and W.select(other, ws, at(18, 45))[0] == other
+    ws["fires"] = W.MAX_FIRES_A_DAY
+    assert "4 alerts already today" in W.select(other, ws, at(19))[1]
+    assert W.select(other, ws, at(0, 5, day=6))[0] == other               # a new Lisbon day
+    settled = [dict(found[0], market="903", kind="SETTLED")]
+    W.record(settled, ws, at(0, 5, day=6))
+    assert W.select(settled, ws, at(23, day=7))[0] == []                  # a settlement is told once
+
+    # The alert: the market, our side and MOVE or SETTLED; never a price, a direction or our number.
+    text = W.alert(found + settled, at(18))
+    assert "- MOVE · market 901 · Will the bill pass the Senate? · we hold YES" in text and "SETTLED · market 903" in text
+    assert "%" not in text and not re.search(r"\b0\.\d", text) and not re.search(r"\b(up|down|rose|fell)\b", text)
+
+    # End to end on a paper book: one alert for both, nothing again an hour later, nothing used up by an alert that
+    # was not delivered, nothing while paused.
+    for path in (C.TICKETS, C.FORECASTS, C.OUTCOMES):
+        if path.exists():
+            path.unlink()
+    saved = C.STATE.read_text() if C.STATE.exists() else None
+    try:
+        C.STATE.parent.mkdir(parents=True, exist_ok=True)
+        C.STATE.write_text(json.dumps({"mode": "paper"}))
+        for n, side, q in (("901", "YES", "Will the bill pass the Senate?"), ("903", "NO", "Will the album top the chart?")):
+            L.append(C.TICKETS, {"id": f"w:{n}:1", "session": "20261204-1342", "market": n, "side": side,
+                                 "action": "BUY", "status": "filled", "shares": 10, "price": 0.30, "fill_price": 0.30,
+                                 "mode": "paper", "question": q})
+        L.append(C.FORECASTS, {"id": "20261204-1342:901", "session": "20261204-1342", "market": "901",
+                               "q_blind": 0.39, "q_informed": 0.39, "q_blend": B.blend(0.39, 0.30), "p_reveal": 0.30})
+        books = {"901": mk(901, "Will the bill pass the Senate?", ["Politics"], mid=0.4321),
+                 "903": mk(903, "Will the album top the chart?", ["Pop Culture"], mid=0.5, closed=True,
+                           outcomePrices='["0", "1"]')}
+        sent: list = []
+
+        def deliver(text):
+            sent.append(text)
+            return 200
+
+        W.STATE.unlink(missing_ok=True)
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log):
+            assert W.main(fetch=books.__getitem__, fire=lambda text: None, now=at(18)) == 0   # no secrets: not sent
+            assert W.main(fetch=books.__getitem__, fire=lambda text: 500, now=at(18)) == 1    # refused: tried again
+            assert "fires" not in json.loads(W.STATE.read_text())
+            assert W.main(fetch=books.__getitem__, fire=deliver, now=at(18)) == 0 and len(sent) == 1
+            assert W.main(fetch=books.__getitem__, fire=deliver, now=at(19)) == 0 and len(sent) == 1
+            C.STATE.write_text(json.dumps({"mode": "paper", "paused": "João's switch"}))
+            W.STATE.unlink()
+            assert W.main(fetch=books.__getitem__, fire=deliver, now=at(20)) == 0 and len(sent) == 1
+        assert "MOVE · market 901" in sent[0] and "SETTLED · market 903" in sent[0] and "we hold NO" in sent[0]
+        for number in ("43", "0.4", "39", "30"):
+            assert number not in sent[0].split("UTC", 1)[1], number
+        assert "+13.2 points" in log.getvalue() and "not delivered" in log.getvalue()   # the numbers: the run log only
+        assert "cooling down: 901, 903" in log.getvalue() and "paused" in log.getvalue()
+        assert "delivery: POLY_ROUTINE_FIRE_URL / POLY_ROUTINE_TOKEN not set" in log.getvalue()   # the setup, checkable
+    finally:
+        if saved is None:
+            C.STATE.unlink(missing_ok=True)
+        else:
+            C.STATE.write_text(saved)
+
+
+def test_event_scan_seals_only_the_named_held_markets():
+    """`scan --markets`: the EVENT council's agenda is the markets the watcher named, still open and still held, with
+    the event's other outcomes on the sheet; then the usual blind forecast, reveal and review run on it."""
+    journal = TMP / "event"
+    (journal / "ledger").mkdir(parents=True, exist_ok=True)
+    (journal / "ledger" / "tickets.jsonl").write_text("".join(
+        json.dumps({"id": f"e:{n}:1", "session": "20261204-1342", "market": n, "side": "YES", "action": "BUY",
+                    "status": "filled", "shares": 10, "price": 0.30, "fill_price": 0.30, "mode": "paper"}) + "\n"
+        for n in ("901", "903")))
+    fixture = TMP / "gamma-event.json"
+    fixture.write_text(json.dumps([
+        mk(901, "Will the bill pass the Senate?", ["Politics"], mid=0.4321, event="ev9"),
+        mk(902, "Will the bill pass the House?", ["Politics"], mid=0.6, event="ev9"),      # its sibling, not held
+        mk(903, "Will the album top the chart?", ["Pop Culture"], mid=0.5, closed=True)]))  # held, closed
+
+    def sh(*args):
+        r = subprocess.run([sys.executable, "-m", "poly", *args], capture_output=True, text=True,
+                           env={**os.environ, "POLY_JOURNAL": str(journal)}, cwd=Path(__file__).parent)
+        assert r.returncode == 0, f"poly {' '.join(args)} failed:\n{r.stdout}\n{r.stderr}"
+        return r.stdout + r.stderr
+
+    out = sh("scan", "--from", str(fixture), "--markets", "901, 902,903", "--session", "20261205-2010")
+    assert "EVENT · agenda 1 of the 3 named markets" in out, out
+    assert "dropped market 902: not held" in out and "dropped market 903: closed or not found" in out
+    snap = sealed.unseal(journal / "ledger" / "sealed" / "20261205-2010.sealed")
+    assert snap["agenda"] == ["901"] and list(snap["markets"]) == ["901"]
+    sheets = (journal / "research" / "20261205-2010" / "markets.md").read_text()
+    assert "the event's other outcomes: Will the bill pass the House?" in sheets
+    for price in ("0.4321", "43.2", "0.4221"):
+        assert price not in out and price not in sheets, price
+    sh("forecast", "--market", "901", "--seats", "Beat reporter=0.50,Rules lawyer=0.48,Short-seller=0.45")
+    out = sh("review", "--market", "901", "--record")
+    assert any(v in out for v in ("HOLD", "SELL", "EXIT")), out
+    row = [json.loads(x) for x in (journal / "ledger" / "forecasts.jsonl").read_text().splitlines()][-1]
+    assert row["id"] == "20261205-2010:901" and abs(row["p_reveal"] - 0.4321) < 1e-9
+    assert "No market left" in sh("scan", "--from", str(fixture), "--markets", "903", "--session", "20261205-2011")
+    assert not (journal / "ledger" / "sealed" / "20261205-2011.sealed").exists()
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0
