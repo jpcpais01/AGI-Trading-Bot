@@ -1,8 +1,8 @@
 # Theses (blind-safe: no price, no P&L, no entry level)
 
 ## 2423671 Lula names an STF justice by Dec 31: we hold NO
-- Status: bought at the ask on Dec 4, 22:05 UTC (João: "stop waiting for things to fill"); the bid resting from
-  21:09 UTC was withdrawn unfilled. Held once `poly sync` books the fill.
+- Status: held since Dec 4, 22:10 UTC, bought at the ask (João: "stop waiting for things to fill"); the bid resting
+  from 21:09 UTC was withdrawn unfilled.
 - Thesis: Barroso's seat has been empty 400+ days since the Senate rejected Messias (Apr 29). On Dec 2 several outlets
   (Estadão, g1, O Globo, DGABC, CartaCapital) reported, from anonymous sources, that Lula left the nomination to 2027
   after an hour with Alcolumbre, the Senate to get the name "from February 2027"; Alcolumbre says waiting was his idea.
