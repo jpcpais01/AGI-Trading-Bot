@@ -41,6 +41,29 @@ places no orders. Results page: https://claude.ai/artifact/251XekbMzKnb6JV9TmwzJ
 - Labels: Haiku and a five-line regex pick the same side on 98.8% of 2,038 markets. The probe: Haiku says it
   remembers 43% of outcomes resolved before Feb 2025 (right 77% of those times) and 0% after Aug 2025.
 
+## The rule both Polymarket studies point to (`crowd_rule.py`, 2026-12-04)
+
+Back the crowd's favourite on "will X happen by <date>" markets (and Fed-style decisions, "will X stay"): when it
+trades at 80-99c with 1 week to 3 months to the scheduled end, buy it once and hold it to resolution. Decided at
+21:00 UTC on prices known then, the first qualifying day per market, same costs as above.
+
+| | Bets | Won | Per $1 |
+|---|---|---|---|
+| The rule (80-99c, 8-90 days left) | 691, ~16 a month, held ~29 days | 94.0% | +3.3c (+1.1 to +5.2, resampling whole events) |
+| Double costs / filled a day late | | | +2.8c / +3.0c |
+| Entered after Jul 2025 | 189 | 95.2% | +4.2c (+0.6 to +7.3) |
+| By year | 2023 +3.1c, 2024 +1.7c, 2025 +6.2c, 2026 +0.0c | | |
+| The favourite was "nothing" (84%) / "something" | 578 / 113 | 93.9% / 94.7% | +2.7c / +6.0c |
+| "Nothing" against the crowd (priced 1-20c), same window | 119 | 4.2% | -78c |
+| Any favourite in the band and window, games included | 844 | 93.2% | +2.5c (games and other contests -0.4c) |
+
+- "Nothing ever happens" picks the markets, not the side: the crowd's favourite pays whichever side it is.
+- The band and window were picked after seeing all years (the price bands above and the fade-vs-ride thread's
+  split), so even "after Jul 2025" is not out of sample. The plateau is broad: every cell of 80-99c x 1 week to 3
+  months makes +2c to +5c; in the last week 95c+ favourites are priced right (+0.2c) and 50-80c ones lose (-10c).
+- 2026 is flat. Its losses are Iran and Ukraine ceasefire and peace-deal markets that came true, and ladder rungs of
+  one event lose together (holding one bet per event at a time cuts the return to +2.5c instead of helping).
+
 ## Pipeline
 
 | Step | Script | Output |
