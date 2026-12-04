@@ -106,7 +106,7 @@ Written before any holdout test ran (committed with the survivor list).
 5. **N4 signal** uses raw price sums as registered (sum of last asks < 1 - m; sum of last bids > 1 + m); costs are
    then charged on execution.
 6. **Accidental look at a holdout.** While checking the N4 trade list, its holdout aggregates were printed
-   (2026-12-04 ~19:45 UTC). The survivor rule below is mechanical and was applied unchanged; read N4's holdout
+   (2026-12-04 ~19:27 UTC). The survivor rule below is mechanical and was applied unchanged; read N4's holdout
    result with that caveat.
 
 ## Development survivors (Holm across 202, mean > 0, n >= 30) and the single variant each sends to the holdout

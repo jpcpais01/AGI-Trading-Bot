@@ -1,6 +1,6 @@
 """Collect every development variant, apply Holm and BH across the whole family, pick survivors."""
 import numpy as np, pandas as pd
-from strategy_lab.common import holm, bh
+from strategy_lab.common import holm, bh, RESULTS
 
 def collect():
     c12 = pd.read_csv("/home/user/data/c12_dev.csv")
@@ -33,6 +33,7 @@ if __name__ == "__main__":
     a["bh_q"] = bh(p)[:len(a)]
     a["dev_survivor"] = (a.holm < 0.05) & (a.mean_ret > 0) & (a.n >= 30)
     a.to_csv("/home/user/data/family_dev.csv", index=False)
+    a.to_csv(f"{RESULTS}/dev_family.csv", index=False)
     print(len(a), "variants run of", FAMILY)
     print(a.sort_values("p").head(25).round(5).to_string())
     print("\nsurvivors per strategy:")

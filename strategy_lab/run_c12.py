@@ -1,7 +1,7 @@
 """C1 (fade the favourite late) and C2 (ride it) on a period's states."""
 import sys
 import numpy as np, pandas as pd
-from strategy_lab.common import ret_per_dollar, tick_slip, bet_test, fee_rate_crypto
+from strategy_lab.common import ret_per_dollar, tick_slip, bet_test, fee_rate_crypto, RESULTS
 
 BANDS = [(0.60, 0.80), (0.80, 0.90), (0.90, 0.95), (0.95, 0.99)]
 TAUS = (5, 10, 30, 60)
@@ -43,6 +43,7 @@ if __name__ == "__main__":
         out.append(table(st, reg))
     res = pd.concat(out, ignore_index=True)
     res.to_csv("/home/user/data/c12_dev.csv", index=False)
+    res.to_csv(f"{RESULTS}/c12_dev.csv", index=False)
     res = res[(res.p < 0.01) | (res.mean_ret > 0)]
     pd.set_option("display.width", 250)
     print(res.round(4).to_string())

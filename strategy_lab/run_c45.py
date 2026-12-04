@@ -1,6 +1,6 @@
 """C4 (cross-asset lag) and C5 (late cheap maker bid) on development periods."""
 import numpy as np, pandas as pd, duckdb
-from strategy_lab.common import ret_per_dollar, tick_slip, bet_test, fee_rate_crypto, crypto_period_sql
+from strategy_lab.common import ret_per_dollar, tick_slip, bet_test, fee_rate_crypto, crypto_period_sql, RESULTS
 
 def c4(per, reg):
     st = pd.read_parquet(f"/home/user/data/states_{per}.parquet")
@@ -58,4 +58,5 @@ if __name__ == "__main__":
         rows += c4(per, reg) + c5(per, reg)
     res = pd.DataFrame(rows)
     res.to_csv("/home/user/data/c45_dev.csv", index=False)
+    res.to_csv(f"{RESULTS}/c45_dev.csv", index=False)
     print(res.round(4).to_string())

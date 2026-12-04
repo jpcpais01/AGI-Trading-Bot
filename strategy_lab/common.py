@@ -1,9 +1,12 @@
 """Shared pieces: periods, the fee schedule, returns and clustered statistics."""
 import datetime as dt
 import math
+import os
 
 import numpy as np
 import pandas as pd
+
+RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")  # result tables kept in git
 
 
 def epoch(s):

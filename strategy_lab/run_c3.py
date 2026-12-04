@@ -1,7 +1,7 @@
 """C3: trade where the fair-value model (Binance proxy) disagrees with the market by more than m."""
 import numpy as np, pandas as pd
 from strategy_lab.crypto_model import Px, p_up
-from strategy_lab.common import ret_per_dollar, tick_slip, bet_test, fee_rate_crypto
+from strategy_lab.common import ret_per_dollar, tick_slip, bet_test, fee_rate_crypto, RESULTS
 
 def run(periods=(("spot_dev", "spot"), ("twap_dev", "twap")), assets=("btc", "eth"), fit_file="/home/user/data/c3_fit.csv"):
     fit = pd.read_csv(fit_file).set_index(["regime", "asset", "tf", "tau"]).k_fit
@@ -42,4 +42,5 @@ if __name__ == "__main__":
     pd.set_option("display.width", 250)
     res = run()
     res.to_csv("/home/user/data/c3_dev.csv", index=False)
+    res.to_csv(f"{RESULTS}/c3_dev.csv", index=False)
     print(res.round(4).to_string())

@@ -47,7 +47,10 @@ def replay(path, taus=(60, 30, 20, 10, 5, 3, 1)):
         return row
 
     for line in lines[1:]:
-        d = json.loads(line)
+        try:
+            d = json.loads(line)
+        except json.JSONDecodeError:  # an empty frame from the server ('"m":}'): nothing to apply
+            continue
         r, m = d["r"], d["m"]
         while k < len(marks) and r >= marks[k]:
             out.append(snap(marks[k]))
