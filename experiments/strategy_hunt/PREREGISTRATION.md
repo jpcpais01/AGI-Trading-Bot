@@ -330,3 +330,22 @@ only those cells in the holdout.
   mean above zero with its range above zero on 30+ bets, and crowd rule + which one + map cells (10% Yes / 5% No,
   held) + cash sleeve above the combined account in the holdout ($195.4) with a worst drop no more than one point
   deeper. With 480 cells, a dozen false positives are expected on development data; only the holdout counts.
+
+Outcome of round 19 (run 23:55 UTC): fails. 5,650 observations in 350 cells; 3 cells pass on development data
+(crypto deadline 80-90c 8-30d ranks 101-300 +8.3c; politics multi-outcome 90-95c and 95-97c 31-90d ranks 101-300
++5.1c and +3.6c). Their 44 holdout bets lose 9.9c [-22.3, +1.1] (the crypto cell flips to -17.9c; the two politics
+cells hold, +7.2c and +3.2c, on 21 bets); adding them sinks the holdout account to $120 (-32%) vs $195. Data-mined
+cells do not survive; the economically motivated rules (liquid status-quo favourites, the 97c+ sleeve) do.
+
+## Round 20 (written before running it): front-loaded deadline ladders
+
+A "by <date>" market often has siblings with later dates in the same event. With a roughly constant hazard, the near
+market's Yes should be about (days left near / days left far) of the far market's. When the crowd prices the near date
+at twice that ratio or more, it is front-loading the event (impatience).
+- Near markets: panel deadline markets (top 300) with 8-30 days left, not bet by the crowd rule or "which one?"; the
+  far sibling: the same event's market with the latest scheduled end, 30+ days after the near one's (any rank; prices
+  from the daily fills: that day's VWAP before 21:00 if $100+, else the last $100+ day up to 3 days old).
+- R20-a: near Yes at 5c+ and near Yes / far Yes >= max(0.6, 2 x days-left ratio): buy No on the near market at the
+  usual fill, first qualifying day, held to the end. R20-b (the mirror, a check): near Yes / far Yes <= half the
+  days-left ratio: buy Yes on the near market.
+- Bar as round 1.
