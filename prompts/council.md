@@ -1,7 +1,8 @@
 # The firm (steps 4–6 of the session protocol)
 
 The desk is run like a small discretionary fund with **one portfolio and one council** (CLAUDE.md "The design"):
-the whole NAV, net long 1.1–1.3x of it, a core and 2–5 themes held for weeks to months (2–26 weeks). The council
+the whole NAV, net long 1.1–1.3x of it, a core and 4–5 themes (aim for 5–6 holdings) held for weeks to months
+(2–26 weeks). The council
 meets once a day; the watcher calls an EVENT council when the market moves a lot. You, the main session, are the
 **PM/CIO**: you chair the council the AGENDA line names, you decide, you own the P&L. Everyone else is a member of
 the council: a separate Claude agent (Agent tool), each with its own brief (the persona below), its own context and
@@ -139,8 +140,8 @@ Every stop and target is judged against what pure noise does over the position's
   the time unless argued (`--noise-ok "<why>"`).
 - **Weights and risk**: risk at the stop ≈ weight × (stop distance + costs). Stops sit far, where the thesis is
   dead (João, 2026-12-04), so the 5% per position is what binds: a core at 0.38x with a 12% stop risks ~4.8% of NAV;
-  three themes at 0.25x with 18% stops add ~4.7% each: a 1.13x book with ~19% of NAV at its stops, inside the 30%
-  cap. Far stops reach the band with more holdings, not bigger ones; the drawdown ladder (−15% from the NAV peak:
+  five themes at ~0.18x with ~22% stops add ~4% each: a 1.28x book with ~25% of NAV at its stops, inside the 30%
+  cap. Far stops reach the band with more holdings, not bigger ones (aim for 5–6: CLAUDE.md "Breadth"); the drawdown ladder (−15% from the NAV peak:
   halve every holding) is the book's real guard. `desk levels` prints what 0.25x/0.5x/1x lose at the stop and the
   largest weight inside the 5% cap.
 - **Breakeven hit rate** = (stop distance + costs) / (stop distance + target distance). With no edge, P(target
@@ -310,7 +311,11 @@ write down why you overrule it; where it did not, you decide, and you say whose 
   The desk closes a theme at 26 weeks; the core is flagged, never closed by the clock.
 - **Conviction sizes.** Core ~0.3–0.5x of NAV; a theme 0.15–0.3x, up to the weight the 5% cap allows for an A+ theme
   the Short-seller could not kill; the book together 1.1–1.3x of NAV. Mind the $10 minimum order: a holding under
-  ~0.2x ($20) cannot be trimmed by half.
+  ~0.2x ($20) cannot be trimmed by half (at the −15% ladder it is closed whole instead: accepted).
+- **Breadth: 5–6 holdings** (João, 2026-12-04: "Why only like 3/4 positions?"). The core + 4–5 themes, different
+  bets, inside the band. The Analysts bring enough challengers to fill every free slot; when gross would pass 1.3x,
+  the new holding is funded by trimming the largest weights. Fewer than 5 is a written decision: each candidate
+  tried and why it failed (no edge, thesis killed, liquidity, the same bet as a holding), never "no time".
 
 Then `python -m desk clock stop`, and write the decision to the top of `journal/decisions.md` (every council, EVENT
 included, uses this block):
@@ -326,6 +331,7 @@ Taken: <new holding: role, weight, entry, stop (and the structure it sits beyond
        any), why the Short-seller's best objection does not kill it>
 Rejected: <idea (sponsor) — reason>, one line each, every board item not taken
 Under the band or flat?: <only if: the argument and what ends it>
+Fewer than 5 holdings?: <only if: each candidate tried and why it failed; what ends it>
 Portfolio after: <desk book PORTFOLIO line: net x of NAV vs the 1.1-1.3x band, gross, risk at its stops % vs 30%;
        weekly vol vs XYZ100, funding $/wk, bets by cluster>
 Council: <turns> turns, ended by <consensus | no progress | time>; transcript journal/debates/<file>.md
