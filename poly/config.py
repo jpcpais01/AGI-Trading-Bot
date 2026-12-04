@@ -49,16 +49,40 @@ COST_MULTIPLE = 2.0      # ...and a gap at least twice what getting in (and out,
 WIDE_SPREAD = 0.20       # seats more than 20 points apart: the stake is halved
 CAP_MARKET = 0.08        # of NAV, at cost
 CAP_GROUP = 0.20         # one event, tournament or person
-CAP_DEPLOYED = 0.75
-CAP_POSITIONS = 15
+CAP_DEPLOYED = 1.0       # João, 2026-12-04: "go one by one until the entire wallet is used up in positions"
+CAP_POSITIONS = 40       # a ceiling, not a target ("I'm not saying it should have 50 things open")
 CAP_CATALYST = 0.25      # all catalyst trades together
+EXECUTOR_DAY_USD = 60.0  # João's server places at most this much in BUYs in any 24 hours (max_day_usd in its
+                         # ~/.poly-executor/config.json): live sizing stays inside it. Change both together.
 MIN_NOTIONAL = 1.0       # marketable buys under $1 are refused (third-party report; the first live order checks it)
 PAUSE_DRAWDOWN = 0.30    # NAV 30% under the start pauses the desk for João
 
 # Selection (section 7)
 PRICE_BAND = (0.05, 0.95)
 DAYS_BAND = (1.0, 60.0)
-MAX_SPREAD_TAKE = 0.03
-MAX_SPREAD_MAKE = 0.06
-LANES = ("culture", "mentions", "politics", "geopolitics", "esports", "tech", "weather")
+MAX_SPREAD_TAKE = 0.03   # an EXIT sells at the bid only in a book this tight; wider, it rests a tick inside
+MAX_SPREAD_MAKE = 0.06   # no entry, bought at the ask or rested, in a book wider than this (the scan skips them)
+LANES = ("culture", "mentions", "politics", "geopolitics", "esports", "tech", "weather", "finance", "crypto")
+# Finance and crypto markets that follow a professional market stay out: Fed decisions track rate futures, and price
+# targets (stocks, indices, coins, GPU rental prices, market caps) track their own market. Company events, listings,
+# approvals and data releases stay in.
+FOLLOWS_A_MARKET = ("finance", "crypto")
+FINANCE_SKIP = (r"\bfed\b|federal reserve|\bfomc\b|interest rates?|\bbps\b|rate (?:cut|hike)s?|\babove\b|\bbelow\b|"
+                r"\bprice\b|market cap|\$\d|up or down|\bhit\b|\breach(?:es)?\b|\bdip\b|all[- ]time high|\bath\b|"
+                r"\bflip(?:s|pen)?\b|\bhigher\b|\blower\b|central bank|reserve bank|national bank|bank of [a-z]+ make|"
+                r"monetary policy|policy rate|repo rate|selic|cash rate|bank rate")
+
+# The wide council (João, 2026-12-04: "it should at least investigate deeply 50 or even like 100 markets ... like if
+# a person was saying like it would scroll through the entire thing, see the odds of each market and decide")
+AGENDA_N = 50            # markets researched in depth a day; 100 once a day fits in about three hours
+SCOUTS = 5               # scouts skim every eligible market, prices in view, on the sealed side
+SCOUT_PICKS = 8          # each scout's picks for the deep, blind pass; the three queues fill the rest of the 50
+SEAT_BATCH = 10          # markets per seat instance in the blind pass, so no forecaster juggles 50 at once
+# A held market joins the daily agenda only when it is due: it moved REVIEW_MOVE since a council last priced it, no
+# council priced it for REVIEW_EVERY_DAYS, it ends within REVIEW_ENDING_DAYS, or it is a catalyst trade (its exit
+# plan). Otherwise 40 positions would fill the 50 slots; the move watcher covers big moves between councils.
+REVIEW_MOVE = 0.05
+REVIEW_EVERY_DAYS = 3.0
+REVIEW_ENDING_DAYS = 3.0
+NEAR_GAP = 0.08          # shortlist: ours this far from the market with no trade at the blind number is a near miss
 RECUSE = r"\b(?:anthropic|claude)\b"   # never trade markets about our own maker (section 2)

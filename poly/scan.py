@@ -139,6 +139,8 @@ def eligible(m: dict, now: float | None = None) -> tuple[bool, str]:
     ln = lane(m)
     if ln not in C.LANES:
         return False, f"lane {ln}"
+    if ln in C.FOLLOWS_A_MARKET and re.search(C.FINANCE_SKIP, str(m.get("question") or ""), re.I):
+        return False, f"{ln} that follows another market"
     ev = event_of(m)
     text = " ".join(str(x or "") for x in (m.get("question"), m.get("description"), m.get("slug"), ev.get("title")))
     if re.search(C.RECUSE, text, re.I):
@@ -159,6 +161,14 @@ def eligible(m: dict, now: float | None = None) -> tuple[bool, str]:
     return True, ""
 
 
+def natural(text) -> list:
+    """Sort key: '↑7k' before '↑10k', 'Team 9' before 'Team 10', case ignored."""
+    out = []
+    for part in re.split(r"(\d+(?:\.\d+)?)", str(text or "").lower()):
+        out.append((0, float(part), "") if part and part[0].isdigit() else (1, 0.0, part))
+    return out
+
+
 def sheet(m: dict, siblings: list[str] | None = None, now: float | None = None) -> dict:
     """The blind sheet: whitelisted fields, the lane, the days left and the event's other outcomes."""
     s = {k: m.get(k) for k in BLIND_FIELDS if m.get(k) not in (None, "")}
@@ -170,7 +180,7 @@ def sheet(m: dict, siblings: list[str] | None = None, now: float | None = None) 
     if end:
         s["days_left"] = round((end - (now or time.time())) / 86400, 1)
     if siblings:
-        s["other_outcomes"] = siblings
+        s["other_outcomes"] = sorted(siblings, key=natural)   # the API's order follows volume: never let it show
     s["tags"] = sorted({t.get("label") for t in (m.get("tags") or []) if isinstance(t, dict) and t.get("label")})
     return s
 
@@ -181,41 +191,123 @@ def rank_key(m: dict) -> float:
     return -(abs(q["move1d"] or 0.0) * 10 + abs(q["move1w"] or 0.0) * 3 + min((q["volume24h"] or 0.0) / 1e6, 1.0))
 
 
-def pick(markets: list[dict], n: int = 8, per_event: int = 2, now: float | None = None,
-         keep: tuple = ()) -> tuple[list[dict], dict]:
-    """The agenda: markets in `keep` (held positions due for review) first, then new candidates round-robin
-    across lanes, at most `per_event` per event. Returns (agenda, counts by reason)."""
+DEADLINE = re.compile(r"\b(?:by|before)\s+(?:the\s+)?(?:end\s+of\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|"
+                      r"nov|dec|\d{1,2}(?:st|nd|rd|th)?\b|20\d\d|q[1-4]\b|this\b|next\b)", re.I)
+
+
+def deadline_favourite(m: dict, now: float | None = None) -> bool:
+    """A "will X happen by <date>" market whose favourite sits at 80-95% with 7-30 days left: where the crowd-rule
+    backtest (experiments/nothing_ever_happens/) found the crowd's favourite underpriced. Sealed: it reads the price."""
+    q, end = quote(m), _time(m.get("endDate"))
+    if q["mid"] is None or end is None or not DEADLINE.search(str(m.get("question") or "")):
+        return False
+    days = (end - (now or time.time())) / 86400
+    return 0.80 <= max(q["mid"], 1 - q["mid"]) <= 0.95 and 7 <= days <= 30
+
+
+def ways_in(ok: list[dict], now: float | None = None) -> list[list[dict]]:
+    """The three queues the agenda draws from in turn (sealed: prices choose, the sheets never show them): the busiest
+    markets (cheap to trade), the deadline favourites, and the day's biggest movers (fresh news, often thin)."""
+    busy = sorted(ok, key=lambda m: -(quote(m)["volume24h"] or 0.0))
+    return [busy, [m for m in busy if deadline_favourite(m, now)], sorted(ok, key=rank_key)]
+
+
+def pick(markets: list[dict], n: int = C.AGENDA_N, per_event: int = 2, now: float | None = None,
+         keep: tuple = (), first: tuple = (), skip: tuple = ()) -> tuple[list[dict], dict]:
+    """The agenda: held markets due for review first (`keep`), then the scouts' picks in their order (`first`), then
+    the three ways in, taken in turn, until `n`. Markets in `skip` (held, not due) never join. At most `per_event`
+    markets of one event, and outside the scouts' picks no lane takes more than a quarter of the day. Returns
+    (agenda, counts by reason)."""
     counts: dict = {}
     ok = []
+    keep, skip = tuple(str(k) for k in keep), tuple(str(k) for k in skip)
     for m in markets:
         good, why = eligible(m, now)
-        if str(m.get("id")) in keep and m.get("active") and not m.get("closed"):
+        if str(m.get("id")) in skip:
+            good, why = False, "held, not due for review"
+        elif str(m.get("id")) in keep and m.get("active") and not m.get("closed"):
             good, why = True, "held"
         counts[why or "eligible"] = counts.get(why or "eligible", 0) + 1
         if good:
             ok.append(m)
-    ok.sort(key=rank_key)
     agenda = [m for m in ok if str(m.get("id")) in keep]
-    by_lane: dict = {}
-    for m in ok:
-        if str(m.get("id")) not in keep:
-            by_lane.setdefault(lane(m), []).append(m)
+    taken = {str(m.get("id")) for m in agenda}
     per_ev: dict = {}
+    per_lane: dict = {}
     for m in agenda:
         key = event_of(m).get("id") or m.get("id")
         per_ev[key] = per_ev.get(key, 0) + 1
-    while len(agenda) < n and any(by_lane.values()):
-        for ln in list(by_lane):
-            while by_lane[ln]:
-                m = by_lane[ln].pop(0)
-                key = event_of(m).get("id") or m.get("id")
-                if per_ev.get(key, 0) < per_event:
-                    per_ev[key] = per_ev.get(key, 0) + 1
-                    agenda.append(m)
+    lane_cap = max(3, -(-n // 4))
+
+    def add(m: dict, lanes: bool = True) -> bool:
+        i, ln = str(m.get("id")), lane(m)
+        key = event_of(m).get("id") or i
+        if i in taken or per_ev.get(key, 0) >= per_event or (lanes and per_lane.get(ln, 0) >= lane_cap):
+            return False
+        taken.add(i)
+        per_ev[key] = per_ev.get(key, 0) + 1
+        per_lane[ln] = per_lane.get(ln, 0) + 1
+        agenda.append(m)
+        return True
+
+    fresh = [m for m in ok if str(m.get("id")) not in keep]
+    by_id = {str(m.get("id")): m for m in fresh}
+    for i in first:
+        if len(agenda) >= n:
+            break
+        m = by_id.get(str(i))
+        if m is not None and add(m, lanes=False):
+            counts["scout pick"] = counts.get("scout pick", 0) + 1
+    queues = [list(q) for q in ways_in(fresh, now)]
+    while len(agenda) < n and any(queues):
+        for q in queues:
+            while q:
+                if add(q.pop(0)):
                     break
             if len(agenda) >= n:
                 break
     return agenda, counts
+
+
+def scout_batches(markets: list[dict], k: int = C.SCOUTS) -> list[list[dict]]:
+    """Deal the eligible markets into k batches of the same mix: the busiest first, dealt in turn."""
+    ms = sorted(markets, key=lambda m: -(quote(m)["volume24h"] or 0.0))
+    return [b for b in (ms[i::k] for i in range(max(1, k))) if b]
+
+
+def render_scout(batch: list[dict], k: int, of: int, session: str, picks: int = C.SCOUT_PICKS,
+                 now: float | None = None) -> str:
+    """One scout's sealed board: every market with its price, like a trader scrolling the site."""
+    now = now or time.time()
+    lines = [f"# Scout board {k} of {of} · session {session} · {len(batch)} markets", "",
+             f"Pick the {picks} markets that most deserve the council's deep, blind look, best first, as "
+             f"`PICK <id>: <one line why>` in picks-{k}.md next to this file. Brief: .claude/agents/poly-scout.md.", ""]
+    for m in batch:
+        q, end, ev = quote(m), _time(m.get("endDate")), event_of(m)
+        days = f"{(end - now) / 86400:.0f}" if end else "?"
+        rules = " ".join(str(m.get("description") or "").split())[:280]
+        yes = f"{q['mid'] * 100:.1f}%" if q["mid"] is not None else "?"
+        book = (f"bid {q['bid']:.3f} / ask {q['ask']:.3f}" if q["bid"] is not None and q["ask"] is not None
+                else "book ?")
+        lines.append(f"- {m.get('id')} [{lane(m)}] {m.get('question')} · {days} days · Yes {yes} ({book}) · 24h "
+                     f"${q['volume24h'] or 0:,.0f} · moved {(q['move1d'] or 0) * 100:+.0f} points in a day, "
+                     f"{(q['move1w'] or 0) * 100:+.0f} in a week · event: {ev.get('title') or '-'} · rules: {rules}")
+    return "\n".join(lines) + "\n"
+
+
+def scout_picks(folder) -> list[str]:
+    """The scouts' picks, interleaved across their files (each scout's best first), ids only, no repeats."""
+    from pathlib import Path
+    lists = []
+    for f in sorted(Path(folder).glob("picks-*.md")):
+        ids = re.findall(r"^\s*[-*]?\s*PICK\s+(\d+)", f.read_text(), re.M)
+        lists.append(ids)
+    out: list[str] = []
+    for row in range(max((len(x) for x in lists), default=0)):
+        for ids in lists:
+            if row < len(ids) and ids[row] not in out:
+                out.append(ids[row])
+    return out
 
 
 def snapshot(markets: list[dict], agenda: list[dict], session: str) -> dict:
@@ -247,8 +339,8 @@ def render(sheets: list[dict]) -> str:
     lines = ["# Blind market sheets", "", "Questions, rules and dates only. Prices are sealed until the reveal.", ""]
     for i, s in enumerate(sheets, 1):
         lines += [f"## {i}. {s.get('question')}", "",
-                  f"- id {s.get('id')} · lane {s.get('lane')} · resolves {str(s.get('endDate', '?'))[:10]}"
-                  f" ({s.get('days_left', '?')} days)",
+                  f"- id {s.get('id')} · lane {s.get('lane')} · created {str(s.get('createdAt') or '?')[:10]}"
+                  f" · resolves {str(s.get('endDate', '?'))[:10]} ({s.get('days_left', '?')} days)",
                   f"- event: {s.get('event') or '-'}"]
         if s.get("other_outcomes"):
             lines.append(f"- the event's other outcomes: {', '.join(map(str, s['other_outcomes'][:30]))}")
