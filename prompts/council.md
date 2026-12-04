@@ -36,7 +36,7 @@ PM/CIO decides (consensus is executed unless the PM writes why not) → clock st
 - PORTFOLIO DEEP (the week's first review) and BUILD (8–9): add a second Analyst (split: the holdings' sectors vs
   everything else, including shorts and hedges), the Quant, and the Reviewer (every holding past its review date,
   every portfolio trade closed since the last DEEP, and the tactical team's scoreboard).
-- TACTICAL (every other hourly session, 4): the Technician (the setups and their levels; leads), the Analyst (the
+- TACTICAL (every other session, off-hours and weekends included, 4): the Technician (the setups and their levels; leads), the Analyst (the
   catalysts: the story behind each shock, the prints inside the next 3 days, what is priced), the Short-seller (why
   each setup fails; brings the fades and the shorts) and the Risk manager (the team's budget, the account's net beta
   with the portfolio's book, the events inside each horizon, and execution: market or limit, the stop beyond the
@@ -297,6 +297,11 @@ each candidate; the search batch is short (the story behind each shock, each ope
 - **Rules of the room**: no setup without a stop beyond the liquidity and a TP ≥1R; no coin the portfolio team
   holds; no trade whose only argument is that the budget is free; a trade that has used most of its horizon without
   working is CUT unless it is re-argued from scratch; never more than the team's slots and budget.
+- **Off-hours** (US cash closed: nights and weekends; João, 2026-12-04: "no off hours", the team may always trade):
+  the perp's own book is the whole market. The desk budgets 40 bp of stop slippage instead of 20 (sizes come out
+  smaller, nothing is blocked). The room asks whether a move is real (news, a print, Asian names in Asian hours) or
+  a thin-book drift the next cash open will re-price, and sizes any trade held into a cash open so the gap is
+  survivable: a stop cannot stop a gap.
 - The tactical council never touches the portfolio team's holdings. If the hour says a holding is in trouble, it
   says so in the decision (the `Flags for the portfolio` line), and the next portfolio review (or the watcher's
   EVENT session) handles it.

@@ -473,7 +473,7 @@ def test_levels_stop_beyond_liquidity():
     xs2 = LV.stop_beyond("long", 27598.5, 182.6, xl + [{"edge": 27492, "touches": 2}], [], xprof, 1.0)
     assert xs2["zone_edge"] == 26955 and abs(xs2["stop"] - xs["stop"]) < 1e-6, xs2
     z = LV.size_at(100.0, 104.0, s["stop"], 3.0)
-    assert abs(z["size"] * K.per_unit_loss(104.0, s["stop"]) - 3.0) < 1e-9
+    assert abs(z["size"] * K.per_unit_loss(104.0, s["stop"], slip=K.stop_slippage_floor()) - 3.0) < 1e-9
     # ATR never shrinks below the window's average (the quiet overnight book must not tighten buffers)
     quiet = [{"h": 100 + (2 if i < 40 else 0.2), "l": 100, "c": 100} for i in range(60)]
     assert LV.atr(quiet) > 0.2 * 1.5
@@ -1014,6 +1014,34 @@ def test_mark_nav_columns():
     finally:
         K.save_state(saved)
 
+
+
+def test_off_hours_stop_slippage():
+    """Outside US cash hours (nights, weekends) every risk check budgets 40 bp of stop slippage instead of 20: sizes
+    shrink, nothing is refused for the hour alone (João, 2026-12-04: the tactical team may always trade)."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    def ny(*a):
+        return datetime(*a, tzinfo=ZoneInfo("America/New_York")).timestamp()
+    assert K.us_cash_open(ny(2026, 12, 4, 10, 0)) and K.us_cash_open(ny(2026, 12, 4, 9, 30))
+    assert not K.us_cash_open(ny(2026, 12, 4, 9, 29)) and not K.us_cash_open(ny(2026, 12, 4, 16, 0))
+    assert not K.us_cash_open(ny(2026, 12, 5, 12, 0))  # Saturday
+    assert K.stop_slippage_floor(ny(2026, 12, 4, 10, 0)) == K.STOP_SLIPPAGE
+    assert K.stop_slippage_floor(ny(2026, 12, 3, 19, 40)) == K.OFF_HOURS_STOP_SLIPPAGE == 2 * K.STOP_SLIPPAGE
+    # the same trade, sized by risk, is smaller off-hours and loses the same dollars at its stop
+    acct, st = K.Account(100.0, [], [], False), {"start_equity": 100.0}
+    real = K.us_cash_open
+    try:
+        sizes = {}
+        for hours in (True, False):
+            K.us_cash_open = lambda now=None, h=hours: h
+            p = K.plan_trade("NVDA", "long", 96.0, 110.0, 2.0, 5, None, acct, st, horizon_h=24, role="tactical")
+            sizes[hours] = p.size
+            assert p.risk_usd <= 2.0 + 1e-9 and p.liq["stop_slip"] >= K.stop_slippage_floor()
+        assert sizes[False] < sizes[True], sizes
+    finally:
+        K.us_cash_open = real
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):

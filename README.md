@@ -3,8 +3,8 @@
 Claude manages João's account itself: it researches, decides and journals. There's no bot strategy. Since
 2026-12-03 the account runs two teams, each with its own council of Claude agents: a **portfolio team** (half the
 NAV, net long 1.3–2.0x of it, a core and 2–4 themes held 1–8 weeks, reviewed once a weekday) and a **tactical
-team** (the other half, trades of 5 minutes to 3 days inside a 6% risk budget, every other hourly session in US
-hours). This repo gives it the tools: a risk-capped CLI, a trade journal, a NAV log vs QQQ (deposits and
+team** (the other half, trades of 5 minutes to 3 days inside a 6% risk budget, in every session but the daily
+review: hourly in US hours, every ~6 hours outside them, weekends included). This repo gives it the tools: a risk-capped CLI, a trade journal, a NAV log vs QQQ (deposits and
 withdrawals excluded) with each team's P&L, and an event watcher that wakes it up.
 
 | piece | where |
