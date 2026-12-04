@@ -164,7 +164,11 @@ top, then every statement in order (`**Quant** (turn 2): ...`). Run `python -m p
    log-odds (w = 0.5), measures the edge after the fee and the spread, sizes quarter-Kelly inside the caps, and prints
    TRADE or PASS with the reason. A catalyst trade (bought for a price move around a dated event, sold before
    resolution) adds `--kind catalyst --exit "<when and at what price we sell, written now>"`; the 25% catalyst cap
-   applies. `--taker` only when the edge is gone by tomorrow (a scheduled event today): the default rests a maker bid.
+   applies. It buys at the ask now when the expected profit there, after the fee, clears the 4-point bar (João,
+   2026-12-04: "stop waiting for things to fill. If the market order possible right now still has a very good
+   edge from what we think the real odd is, then just put it"); when only a bid inside the spread clears it, that
+   bid rests instead (`At the ask: ...` says why). `--taker` buys at the ask or passes; `--maker` only rests a bid.
+   No entry in a book wider than 6 points either way.
 4. **Held positions**: `python -m poly review --market <id> --q-informed <q> --live --record`: HOLD (the edge is
    still there; `size` says whether to add), SELL as a maker at our number (the market came to us), or EXIT (the edge
    flipped). A catalyst past its written exit is exited. `--record` keeps the informed number of every verdict, HOLD
@@ -175,14 +179,15 @@ top, then every statement in order (`**Quant** (turn 2): ...`). Run `python -m p
    re-run `size`/`review` without `--record` and say in the decision whether the trade still stands.
 5. **The chair's rules.** Arguments decide, not votes. The chair may PASS on a TRADE with a written reason (a rules
    flag, a leak, a market the room could influence, an "announced by Friday" market where insiders sit on the other
-   side, an edge on the floor in a market moving fast enough that an overnight maker bid fills mostly on news against
-   it) and records it with `size ... --record --chair-pass "<why>"` (the informed number and the pass, no ticket), but
+   side, an edge on the floor in a market moving fast enough that an overnight resting bid fills mostly on news against
+   it: `--taker` instead, or pass) and records it with `size ... --record --chair-pass "<why>"` (the informed number and the pass, no ticket), but
    never sizes up past what `size` prints. Paper mode: `--record` fills a BUY on paper at the mid (maker)
    or the ask plus the fee (taker); a maker SELL at or under the mid fills at its limit, and one above the mid rests
-   until a later mark's bid reaches it (24 hours), never booked under its limit. Live mode: it writes an order for the executor on João's computer, good for 8 hours; it
-   fills only if the market comes to it (`sync` finds the trade at the next session). One resting order per market;
-   `python -m poly cancel --ticket <id>` withdraws one. In the decision, a live order reads "BUY YES 7 @ 0.24 maker,
-   resting 8h", never "bought".
+   until a later mark's bid reaches it (24 hours), never booked under its limit. Live mode: it writes an order for the executor on João's server: one bought at the ask fills
+   within minutes of the push; a resting bid is good for 8 hours and fills only if the market comes to it (`sync`
+   books the trade). One order per market; `python -m poly cancel --ticket <id>` withdraws one. In the decision, a
+   live order reads "BUY YES 7 @ 0.26 at the ask" or "BUY YES 7 @ 0.24 maker, resting 8h", never "bought" until
+   `poly status --sighted` or `sync` shows it filled.
 
 ## The decision (`poly_journal/ledger/decisions.md`, newest first)
 

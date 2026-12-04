@@ -161,7 +161,8 @@ def test_no_side_spread_and_caps():
     wide = B.plan(0.45, B.Quote(0.55, 0.65), B.Book(100, 100), "m1")
     assert not wide.ok and "spread" in wide.reason
     take = B.plan(0.45, B.Quote(0.58, 0.62), B.Book(100, 100), "m1", taker=True)
-    assert not take.ok and "spread" in take.reason                              # 4 points: too wide to take
+    assert take.ok and not take.maker and abs(take.price - 0.42) < 1e-9       # a 4-point book: buy NO at the ask
+    assert "spread" in B.plan(0.45, B.Quote(0.565, 0.635), B.Book(100, 100), "m1", taker=True).reason   # 7: no
     full = B.Book(100, 100, exposure={str(i): 1.0 for i in range(15)}, positions=15)
     assert not B.plan(0.45, quote, full, "new").ok
     assert B.plan(0.45, quote, full, "3").ok                                   # adding to a held market is fine
@@ -171,6 +172,20 @@ def test_no_side_spread_and_caps():
     assert p.ok and p.notional <= 3.0 + 1e-9 and "catalyst" in p.reason        # 25% of NAV in catalysts
     assert p.cost > 0                                                           # a catalyst pays to get out
     assert not B.plan(0.45, quote, B.Book(100, 100, catalyst=24.0), "m1", kind="catalyst").ok   # $1 < 5 shares
+
+
+def test_entry_buys_at_the_ask_when_the_edge_there_clears():
+    # João, 2026-12-04: "stop waiting for things to fill": the ask first, a resting bid only as the fallback
+    lula = B.entry(B.blend(0.03, 0.1735), B.Quote(0.15, 0.197, 0.001, 5, 0.01, 1), B.Book(100, 100), "m1")
+    assert lula.ok and not lula.maker and lula.side == "NO" and abs(lula.price - 0.85) < 1e-9 and not lula.take_why
+    assert lula.net > C.MIN_EDGE and lula.notional <= 8.0 + 1e-9              # the 8%-a-market cap still binds
+    q, quote = B.blend(0.30, 0.20), B.Quote(0.19, 0.21, 0.01, 5, 0.05, 1)      # the design example: the fee eats it
+    rest = B.entry(q, quote, B.Book(100, 100), "m1")
+    assert rest.ok and rest.maker and rest.price == 0.20 and "under the 4-point minimum" in rest.take_why
+    assert not B.entry(q, quote, B.Book(100, 100), "m1", how="take").ok           # --taker: the ask or nothing
+    made = B.entry(B.blend(0.03, 0.1735), B.Quote(0.15, 0.197, 0.001, 5, 0.01, 1), B.Book(100, 100), "m1",
+                   how="make")
+    assert made.ok and made.maker and abs(made.price - 0.804) < 1e-9          # --maker: a tick over the bid
 
 
 def test_minimum_order_rounding():
@@ -451,8 +466,9 @@ def test_cli_session_end_to_end():
     assert "cash $100.00" in out and "0.24" not in out
     out = run("reveal", "--market", "2")
     assert "mid 0.247" in out and "ours 37.0%" in out
+    assert "TRADE maker YES" in run("size", "--market", "2", "--maker"), "--maker rests a bid"
     out = run("size", "--market", "2", "--record")
-    assert "TRADE maker YES" in out, out
+    assert "TRADE taker YES" in out, out                    # the edge clears at the ask: bought now
     run("forecast", "--market", "3", "--seats", "Actuary=0.9,Beat reporter=0.9,Rules lawyer=0.88,Short-seller=0.9,"
         "Quant=0.9", "--why", "chart data")
     out = run("size", "--market", "3", "--record", "--chair-pass", "a rules flag the tool cannot see")
@@ -1002,9 +1018,9 @@ def test_cli_live_mode_end_to_end():
        "Short-seller=0.33,Quant=0.37")
     assert "LIVE: wallet 0x" in sh("live", "--wallet", "0x" + "ab" * 20, "--start-cash", "100")
     out = sh("size", "--market", "5", "--record")
-    assert "Recorded LIVE order 20261205-1341:5:1" in out, out
+    assert "Recorded LIVE order 20261205-1341:5:1" in out and "bought at the ask" in out, out
     t = L.tickets()[-1]
-    assert (t["mode"], t["status"], t["post_only"], t["condition_id"], t["token"]) == ("live", "open", True, "0xc5",
+    assert (t["mode"], t["status"], t["post_only"], t["condition_id"], t["token"]) == ("live", "open", False, "0xc5",
                                                                                       "501")
     assert 7.9 < (LV.ts(t["expires"]) - time.time()) / 3600 < 8.1 and t["shares"] == round(t["shares"], 2)
     assert "Mode: LIVE" in sh("status") and "1 orders resting" in sh("status")

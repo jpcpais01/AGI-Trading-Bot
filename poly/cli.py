@@ -389,10 +389,13 @@ def cmd_size(args):
     acct = _held()
     bk = L.sizing_book(acct)
     group = args.group or m.get("event") or None
-    plan = B.plan(q, quote, bk, str(m["id"]), group=group, kind=args.kind, seat_spread=f.get("spread", 0.0),
-                  taker=args.taker)
+    how = "make" if args.maker else "take" if args.taker else "best"
+    plan = B.entry(q, quote, bk, str(m["id"]), group=group, kind=args.kind, seat_spread=f.get("spread", 0.0),
+                   how=how)
     print(f"{m.get('question')}: blind {_pct(f['q_blind'])} · informed {_pct(q_inf)} · market {_pct(quote.mid)} "
           f"· blend {_pct(q)}")
+    if plan.take_why:
+        print(f"At the ask: {plan.take_why}; a bid resting inside the spread is tried instead")
     if plan.ok:
         print(f"TRADE {plan.reason} · ${plan.notional:.2f} ({plan.notional / bk.nav:.1%} of NAV) · edge "
               f"{plan.net * 100:.1f} points after costs · full Kelly {plan.kelly:.1%}")
@@ -418,9 +421,11 @@ def cmd_size(args):
             if live:
                 t = L.append(C.TICKETS, {**base, **_order_fields(m, plan.side, plan.maker, quote, args.hours),
                                          "shares": _cents_down(plan.shares)})
+                how_long = (f"a bid resting for {args.hours:g} hours" if plan.maker else
+                            f"bought at the ask (any part the ask no longer covers rests for {args.hours:g} hours)")
                 print(f"Recorded LIVE order {t['id']}: BUY {t['shares']:g} {plan.side} @ {plan.price:.3f}"
-                      f"{' post-only' if plan.maker else ''}, good for {args.hours:g} hours. The executor on João's "
-                      f"server places it once the journal is pushed; `python -m poly sync` books what fills.")
+                      f"{' post-only' if plan.maker else ''}, {how_long}. The executor on João's server places it "
+                      f"once the journal is pushed; `python -m poly sync` books what fills.")
             else:
                 fill = max(plan.price, plan.mid) if plan.maker else plan.price
                 t = L.append(C.TICKETS, {**base, "shares": plan.shares, "mode": "paper", "status": "filled",
@@ -806,7 +811,11 @@ def main(argv=None):
         p.add_argument("--hours", type=float, default=C.ORDER_HOURS, help="live: how long the order rests")
         if name == "size":
             p.add_argument("--kind", choices=("hold", "catalyst"), default="hold")
-            p.add_argument("--taker", action="store_true", help="cross the spread (default: rest as a maker)")
+            how = p.add_mutually_exclusive_group()
+            how.add_argument("--taker", action="store_true", help="buy at the ask or pass, never rest (default: buy "
+                             "at the ask when the edge there clears the bar, else rest a bid inside the spread)")
+            how.add_argument("--maker", action="store_true", help="only rest a bid inside the spread, never buy at "
+                             "the ask (the design before 2026-12-04)")
             p.add_argument("--group", help="the linked group for the 20%% cap (default: the event)")
             p.add_argument("--exit", default="", help="a catalyst's exit plan, written before entry")
             p.add_argument("--chair-pass", metavar="WHY", help="the chair passes on this market, with the reason: "

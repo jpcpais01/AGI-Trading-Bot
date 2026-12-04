@@ -98,6 +98,7 @@ class Plan:
     net: float = 0.0         # expected profit per share after costs
     kelly: float = 0.0       # full Kelly, as a fraction of NAV
     stake: float = 0.0       # dollars: quarter-Kelly, halved on a split council, inside the caps
+    take_why: str = ""       # a resting bid: why buying at the ask did not clear the bar
 
     def as_dict(self) -> dict:
         return {k: (round(v, 4) if isinstance(v, float) else v) for k, v in asdict(self).items()}
@@ -137,10 +138,9 @@ def plan(q: float, quote: Quote, book: Book, market: str, group: str | None = No
     q_s = q if side == "YES" else 1 - q
     bid, ask = quote.of(side)
     mid = (bid + ask) / 2
-    limit = C.MAX_SPREAD_TAKE if taker else C.MAX_SPREAD_MAKE
-    if quote.spread > limit + EPS:
-        return Plan(False, f"spread {quote.spread * 100:.1f} points: over the {limit * 100:.0f}-point limit to "
-                           f"{'take' if taker else 'make'}", side=side)
+    if quote.spread > C.MAX_SPREAD_MAKE + EPS:          # a book this wide is not a price, to buy at or to rest in
+        return Plan(False, f"spread {quote.spread * 100:.1f} points: over the {C.MAX_SPREAD_MAKE * 100:.0f}-point "
+                           f"limit", side=side)
     if taker:
         price, fee = ask, taker_fee(ask, quote.fee_rate, quote.fee_exp)
     else:
@@ -185,6 +185,26 @@ def plan(q: float, quote: Quote, book: Book, market: str, group: str | None = No
     if size < stake - EPS:
         p.reason += f" (capped by {binding})"
     return p
+
+
+def entry(q: float, quote: Quote, book: Book, market: str, group: str | None = None, kind: str = "hold",
+          seat_spread: float = 0.0, how: str = "best") -> Plan:
+    """The order for a new or added position (João, 2026-12-04: "stop waiting for things to fill. If the market
+    order possible right now still has a very good edge from what we think the real odd is, then just put it").
+
+    "best" buys at the ask now when the edge there, after the fee, clears the same bar as any trade; when it does
+    not, a maker bid one tick inside the spread may still clear it (measured from the mid) and rests instead.
+    "take" buys at the ask or passes; "make" only rests a bid (the design before 2026-12-04).
+    """
+    args = dict(group=group, kind=kind, seat_spread=seat_spread)
+    if how == "make":
+        return plan(q, quote, book, market, taker=False, **args)
+    take = plan(q, quote, book, market, taker=True, **args)
+    if take.ok or how == "take":
+        return take
+    rest = plan(q, quote, book, market, taker=False, **args)
+    rest.take_why = take.reason
+    return rest
 
 
 def review(q: float, quote: Quote, side: str) -> tuple[str, float, float]:

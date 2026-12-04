@@ -9,10 +9,10 @@ never runs `python -m desk` trading commands.
 |---|---|
 | Edge we test | odds bent by emotion, fandom and trolling, in thin lanes: culture, mentions, politics, geopolitics, esports, tech, weather |
 | Blind | the council's number is recorded before anyone (the chair too) sees a price |
-| Sizing | log-odds blend with the market (w = 0.5), quarter-Kelly, maker first; caps 8% a market, 20% a group, 75% deployed, 25% catalysts, 15 positions |
+| Sizing | log-odds blend with the market (w = 0.5), quarter-Kelly; buy at the ask when the edge there clears the bar, else rest a bid inside the spread (João, 2026-12-04: "stop waiting for things to fill"); caps 8% a market, 20% a group, 75% deployed, 25% catalysts, 15 positions |
 | Pause | NAV 30% under the start pauses the council; only João lifts it |
 | Win condition | after 8 weeks and 100 resolved forecasts: P&L after fees positive and above the dumb baseline, closing-line value > 2 SE, the blend test gives our number weight (p < 0.1) |
-| Mode | LIVE since 2026-12-04 19:08 UTC, through the executor on João's AWS server (`poly/AWS.md`). João, 19:07 UTC: "lets now start with real money". A ticket is an order: the executor places it within minutes, it rests 8 hours, and `poly sync` books what filled. The paper period is archived in `poly_journal/ledger/archive/`: never read it, and nothing in it counts |
+| Mode | LIVE since 2026-12-04 19:08 UTC, through the executor on João's AWS server (`poly/AWS.md`). João, 19:07 UTC: "lets now start with real money". A ticket is an order: the executor places it within minutes (one bought at the ask fills then; a resting bid rests 8 hours), and `poly sync` books what filled. The paper period is archived in `poly_journal/ledger/archive/`: never read it, and nothing in it counts |
 
 ## Each session
 
@@ -36,7 +36,8 @@ never runs `python -m desk` trading commands.
 5. **The reveal, phase 2** (`prompts/poly_council.md` "The reveal"): `reveal --live`, `past` (what earlier councils
    found on each market, into the phase 2 briefs), what the market knows, informed numbers, `size` for new markets and
    `review` for held ones, each with `--record`; `correct` records a fixed informed number without a ticket. In LIVE mode these
-   write orders, not fills: one resting order per market at a time, good for 8 hours (`--hours`); withdraw one with
+   write orders, not fills: `size` buys at the ask when the edge there clears the bar, otherwise rests a bid inside the
+   spread for 8 hours (`--hours`); one order per market at a time; withdraw one with
    `python -m poly cancel --ticket <id> --why ".."`. A ticket fills only when `sync` finds the wallet's trade.
 6. **Decide:** `python -m poly clock stop` the moment the decisions are made; its "Think time" line goes into the
    decision. Write the decision block at the top of `poly_journal/ledger/decisions.md` and update

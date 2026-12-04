@@ -4,7 +4,8 @@ An odds-blind forecasting desk for Polymarket. Design, for approval: https://cla
 
 Five seats estimate each market's probability without ever seeing a price, a betting line or anyone's forecast
 (phase 1). Only after the council's number is written does the chair reveal the market's price (phase 2), blend the
-two in log-odds and bet quarter-Kelly on the gap, as a maker whenever it can, inside hard caps.
+two in log-odds and bet quarter-Kelly on the gap, at the ask when the edge there clears the bar (else a bid resting
+inside the spread), inside hard caps.
 
 **Nothing in the cloud can place an order or holds a key.** In paper mode tickets fill on paper at a conservative
 price (a BUY at the mid for a maker, at the ask plus the fee for a taker; a maker SELL above the mid rests until a
