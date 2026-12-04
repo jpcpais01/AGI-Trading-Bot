@@ -195,7 +195,8 @@ def main():
     write("study2_curve", s2c, ["study2_dev.csv", "study2_calibration.csv"])
 
     cb = cal[cal.by == "band"]
-    write("study2_calib", [dict(band=r.key.replace("-", "–"), trades=int(r.n), last_price=pct(r.last_price),
+    write("study2_calib", [dict(band="–".join(str(round(float(x) * 100)) for x in r.key.split("-")) + "¢",
+                                trades=int(r.n), last_price=pct(r.last_price),
                                 paid=pct(r.paid), won=pct(r.won)) for r in cb.itertuples()],
           ["study2_calibration.csv"])
 
