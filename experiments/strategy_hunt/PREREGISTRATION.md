@@ -185,3 +185,24 @@ Round 11 (three sleeves): the crowd rule first; on the idle cash, R3-4's contest
 the crowd rule, highest-priced first; one bet per market (leaders first). Bar: above the crowd rule + cash sleeve on
 the whole period, from Jan 2024 and in the holdout window ($432 / $356 / $190.5), with a worst drop no more than one
 point deeper (-19.1% / -14.4% in the holdout).
+
+Outcome of rounds 10 and 11 (run 23:30-23:35 UTC): both fail.
+- Round 10: 102,411 two-way games, 9,204 priced the evening before. S1 (favourite 70-95c) +0.20c [-1.67, +2.13] on
+  2,792 bets (development +1.52c [-3.61, +6.40] on 401); no family passes; with costs doubled -0.71c. S2 (55-70c)
+  -1.25c. S3 (underdogs 5-30c) -11.82c [-19.41, -4.13]: the longshots lose, but backing the favourite only pays the
+  costs. As a sleeve it wrecks the account (2%: $211, worst -43%): dozens of games a day tie up the cash.
+- Round 11: three sleeves $409.7 / $337.7 / $202.3 (worst -19.0% / -19.2% / -14.2%) vs the crowd rule + cash sleeve
+  $431.6 / $356.1 / $190.5. Better in the holdout, worse over the whole period and from 2024: fails.
+
+## Round 12 (written before running it): decided outcomes waiting for resolution
+
+The weather idea (forecasts vs the temperature markets) is dropped untested: the forecast archive (Open-Meteo)
+answers 429 from the cloud. Instead, markets whose outcome is already decided but not yet paid out: the cash sleeve
+broke in a market's last week before its end (the event can still happen), but after the end only the payout is left.
+- S4 sports after the game: the panel's two-way match markets (round 10's slug rule) on a decision day after the
+  slug's date, favourite at 97-99.9c, first qualifying day, the panel's usual timing and costs.
+- S5 non-sports past the scheduled end: the panel's non-sports markets on a decision day after gamma's scheduled end
+  date, favourite at 97-99.9c, first qualifying day.
+- Bar: as round 1 for each, then each at 10% a bet added to the cash sleeve's sold sleeve (crowd rule first): above
+  the crowd rule + cash sleeve on the whole period, from Jan 2024 and in the holdout ($432 / $356 / $190.5), with a
+  worst drop no more than one point deeper.

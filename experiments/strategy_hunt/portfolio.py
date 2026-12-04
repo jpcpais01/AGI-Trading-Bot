@@ -17,13 +17,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "nothing_ever_ha
 import backtest as B  # noqa: E402
 
 
-def two_sleeves(h, base: pd.DataFrame, side: pd.DataFrame, side_frac: float, t0: int | None = None,
+def two_sleeves(h, base: pd.DataFrame, side: pd.DataFrame, side_frac: float | None, t0: int | None = None,
                 t1: int = B.TODAY_DAY, base_scale: float = 1.0, sell: bool = True) -> tuple[pd.DataFrame, dict]:
     base = base.copy()
     base["frac"] = base.frac * base_scale
     base["prio"] = 0
     s = side[~side.market_id.isin(set(base.market_id))].copy()
-    s["frac"] = side_frac
+    s["frac"] = side_frac if side_frac is not None else s.frac  # None: each side bet keeps its own frac
     s["prio"] = 1
     if "fee" not in s:
         s["fee"] = 0.0
