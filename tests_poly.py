@@ -695,7 +695,7 @@ def test_executor_setup_stores_the_key_before_it_is_authorized():
 
     real = X._owner, X.not_root, sys.modules.get("polymarket")
     sys.modules["polymarket"] = types.SimpleNamespace(SessionKeyKnownScope=types.SimpleNamespace(CLOB="clob"))
-    X._owner, X.not_root = (lambda wallet: (Owner(), None)), (lambda: None)
+    X._owner, X.not_root = (lambda wallet, cfg=None: (Owner(), None)), (lambda: None)
     (X.HOME / "config.json").unlink(missing_ok=True)
     args = types.SimpleNamespace(wallet=Owner.wallet)
     try:
@@ -722,6 +722,102 @@ def test_executor_setup_stores_the_key_before_it_is_authorized():
             sys.modules["polymarket"] = real[2]
         (X.HOME / "config.json").unlink(missing_ok=True)
         (X.HOME / X.KEY_FILE).unlink(missing_ok=True)
+
+
+def test_executor_cleans_a_pasted_key():
+    key = "ab" * 32
+    for raw in ("0x" + key, key, "  0x" + key + "  ", '"0x' + key + '"', "\x1b[200~0x" + key + "\x1b[201~",
+                "\u200b0x" + key + "\r", "0x" + key.upper(), "\u201c" + key + "\u201d", "'" + key + "'\t"):
+        assert X.as_private_key(*X.clean_paste(raw)) == ("0x" + key, ""), repr(raw)
+    cases = {"\x16": "Ctrl+V typed ^V", "": "Nothing arrived.", " ".join(["abandon"] * 11 + ["about"]): "12-word",
+             "0x" + "cd" * 20: "an address", "0x" + "cd" * 31: "62 hex characters", "0x" + "zz" * 32: "never has",
+             "0x" + key[:30] + " " + key[30:] + " extra": "pieces"}
+    for raw, said in cases.items():
+        got, why = X.as_private_key(*X.clean_paste(raw))
+        assert got is None and said in why and "right-click" in why, (raw, why)
+        assert not raw.strip() or raw.strip() not in why                      # never the input itself
+    assert X.clean_paste("\x16")[1] and not X.clean_paste("0x" + key)[1]
+
+
+def test_executor_asks_for_the_owner_key_until_it_is_one():
+    from eth_account import Account
+    key = "0x" + "ab" * 32
+    me = Account.from_key(key).address
+    answers, said = [], []
+    real = X.getpass.getpass, X.owner_of, print
+    X.getpass.getpass = lambda prompt="": answers.pop(0)
+    X.owner_of = lambda signer, wallet: "DEPOSIT_WALLET" if signer == me and wallet == "0xw" else (
+        "EOA" if signer == wallet else None)
+    import builtins
+    builtins.print = lambda *a, **k: said.append(" ".join(map(str, a)))
+    try:
+        answers[:] = ["\x16", "seven words that are not a key at all", " " + key[2:] + "\r"]
+        assert X.ask_owner_key("0xw") == key
+        assert "^V" in said[0] and "2 left" in said[0] and "1 left" in said[1] and len(said) == 2
+        answers[:] = ["nope"] * 3
+        try:
+            X.ask_owner_key("0xw")
+            raise AssertionError("three bad keys must stop setup")
+        except SystemExit as e:
+            assert "nothing was changed" in str(e)
+        answers[:] = [key]
+        try:
+            X.ask_owner_key(me)                                                 # the key's own address as the wallet
+            raise AssertionError("the sign-in address is not a Polymarket wallet")
+        except SystemExit as e:
+            assert "not your Polymarket wallet" in str(e)
+        said.clear()
+        answers[:] = [key]
+        assert X.ask_owner_key("0xsomeone-else") == key and me in said[0]       # not its owner: said, not refused
+        assert key in X.SECRETS
+        line = X.plain_error(ValueError(f"signer {key} refused"))
+        assert key not in line and "<hidden>" in line and "No key is in this message" in line
+    finally:
+        X.getpass.getpass, X.owner_of, builtins.print = real
+        X.SECRETS.clear()
+
+
+def test_executor_rpc_fails_over():
+    class Refuses(Exception):
+        pass
+
+    calls = []
+
+    def transport(url, batches=True, up=True):
+        def post_json(path, *, json):
+            calls.append((url, "batch" if isinstance(json, list) else json["id"]))
+            if not up or (isinstance(json, list) and not batches):
+                raise Refuses(f"{url} refused")
+            return [{"id": e["id"], "result": url} for e in json] if isinstance(json, list) else \
+                {"id": json["id"], "result": url}
+        return type("T", (), {"post_json": staticmethod(post_json), "close": staticmethod(lambda: None)})()
+
+    kinds = {"down": dict(up=False), "nobatch": dict(batches=False), "ok": {}}
+    rpc = X.FailoverRpc(["down", "nobatch", "ok"], lambda u: transport(u, **kinds[u]))
+    batch = [{"id": 1}, {"id": 2}]
+    assert rpc.post_json("", json=batch) == [{"id": 1, "result": "nobatch"}, {"id": 2, "result": "nobatch"}]
+    assert calls == [("down", "batch"), ("down", 1), ("nobatch", "batch"), ("nobatch", 1), ("nobatch", 2)]
+    calls.clear()
+    assert rpc.post_json("", json={"id": 3})["result"] == "nobatch" and calls == [("nobatch", 3)]   # stays put
+    rpc = X.FailoverRpc(["down", "down"], lambda u: transport(u, up=False))
+    try:
+        rpc.post_json("", json={"id": 4})
+        raise AssertionError("every RPC refused: the error must reach the user")
+    except Refuses:
+        pass
+    assert X.rpcs({}) == list(X.RPCS) and X.RPCS[0].startswith("https://polygon-bor-rpc.publicnode.com")
+    assert X.rpcs({"rpc": "https://mine"}) == ["https://mine"] and X.rpcs({"rpc": ["http://plain"]}) == list(X.RPCS)
+    import importlib.util
+    if importlib.util.find_spec("polymarket") is None:     # the SDK lives only where the executor runs
+        return
+    from eth_account import Account
+    from polymarket._internal.environment import PRODUCTION_CONFIG, get_environment_config
+    from polymarket._internal.wallet import derive_beacon_deposit_wallet_address
+    assert get_environment_config(X._environment({})).rpc_url == X.RPCS[0]
+    me = Account.create().address
+    assert X.owner_of(me, derive_beacon_deposit_wallet_address(me, PRODUCTION_CONFIG.wallet_derivation)) == \
+        "DEPOSIT_WALLET"
+    assert X.owner_of(me, me) == "EOA" and X.owner_of(me, Account.create().address) is None
 
 
 def test_executor_systemd_units():
