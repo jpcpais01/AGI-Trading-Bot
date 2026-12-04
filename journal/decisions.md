@@ -1,5 +1,12 @@
 # Decision log (newest at top)
 
+## 2026-12-04 00:22 UTC REBASE — flat, no orders; NAV 1.00 = $97.49 (XYZ100 27,536.5); still paused
+João closed his own XYZ100 long at 00:20:57 UTC (27,629 -> 27,530, -$1.69 with fees) and asked if we are ready. The
+account was verified flat on both dexes with no open orders, so the two-team desk starts here: equity $97.4891 = NAV
+1.0 (units 97.489113), XYZ100 27,536.5, kill line NAV 0.60 = $58.49. The paused period since 22:13 UTC (no desk trades;
+his trade and his $8.92 transfer) is in state.json prior_periods; its equity curve is archived. The desk stays paused
+until João says go; the first run is the BUILD session.
+
 ## 2026-12-03 23:47 UTC REDESIGN — two teams in one account (PR #24); still paused until João says to run
 João (23:14 UTC): a portfolio team on half the NAV (net long 1.3-2.0x of it, always >= 90% invested, holds 1 week to
 2 months, its council once a weekday) and a tactical team on the other half (minutes to 3 days, up to 12% of NAV at
