@@ -1,0 +1,321 @@
+{
+ "gdp_pc": {
+  "sources": {
+   "wb:NY.GDP.PCAP.PP.KD": 6250,
+   "splice:NY.GDP.PCAP.KD": 3828
+  },
+  "country_years": 10078,
+  "first": 1960,
+  "last": 2025
+ },
+ "poverty": {
+  "sources": {
+   "pip:headcount": 4303
+  },
+  "country_years": 4303,
+  "first": 1981,
+  "last": 2024
+ },
+ "unemployment": {
+  "sources": {
+   "wb:SL.UEM.TOTL.ZS": 6426,
+   "imf:LUR": 671
+  },
+  "country_years": 7097,
+  "first": 1980,
+  "last": 2025
+ },
+ "inflation": {
+  "sources": {
+   "wb:FP.CPI.TOTL.ZG": 8673,
+   "imf:PCPIPCH": 773,
+   "wb:NY.GDP.DEFL.KD.ZG": 1097
+  },
+  "country_years": 10543,
+  "first": 1960,
+  "last": 2025
+ },
+ "gov_debt": {
+  "sources": {
+   "imf:GGXWDG_NGDP": 5387
+  },
+  "country_years": 5387,
+  "first": 1980,
+  "last": 2025
+ },
+ "current_account": {
+  "sources": {
+   "imf:BCA_NGDPD": 7383
+  },
+  "country_years": 7383,
+  "first": 1980,
+  "last": 2025
+ },
+ "trade": {
+  "sources": {
+   "wb:NE.TRD.GNFS.ZS": 8561
+  },
+  "country_years": 8561,
+  "first": 1960,
+  "last": 2025
+ },
+ "investment": {
+  "sources": {
+   "wb:NE.GDI.TOTL.ZS": 8407
+  },
+  "country_years": 8407,
+  "first": 1960,
+  "last": 2025
+ },
+ "life_exp": {
+  "sources": {
+   "wb:SP.DYN.LE00.IN": 12056
+  },
+  "country_years": 12056,
+  "first": 1960,
+  "last": 2024
+ },
+ "child_mort": {
+  "sources": {
+   "wb:SH.DYN.MORT": 10821
+  },
+  "country_years": 10821,
+  "first": 1960,
+  "last": 2024
+ },
+ "undernourishment": {
+  "sources": {
+   "wb:SN.ITK.DEFC.ZS": 3894,
+   "owid:prevalence-of-undernourishment": 24
+  },
+  "country_years": 3918,
+  "first": 2001,
+  "last": 2024
+ },
+ "schooling": {
+  "sources": {
+   "hdr:mys": 5696
+  },
+  "country_years": 5696,
+  "first": 1990,
+  "last": 2024
+ },
+ "internet": {
+  "sources": {
+   "wb:IT.NET.USER.ZS": 5614
+  },
+  "country_years": 5614,
+  "first": 1990,
+  "last": 2025
+ },
+ "electricity": {
+  "sources": {
+   "wb:EG.ELC.ACCS.ZS": 5761
+  },
+  "country_years": 5761,
+  "first": 1990,
+  "last": 2024
+ },
+ "science": {
+  "sources": {
+   "wbpc:IP.JRN.ARTC.SC": 5012
+  },
+  "country_years": 5012,
+  "first": 1996,
+  "last": 2023
+ },
+ "life_sat": {
+  "sources": {
+   "owid:happiness-cantril-ladder": 2103
+  },
+  "country_years": 2103,
+  "first": 2011,
+  "last": 2025
+ },
+ "homicide": {
+  "sources": {
+   "owid:homicide-rate-unodc": 3657,
+   "wb:VC.IHR.PSRC.P5": 56
+  },
+  "country_years": 3713,
+  "first": 1990,
+  "last": 2024
+ },
+ "conflict_deaths": {
+  "sources": {
+   "owid:death-rate-in-armed-conflicts": 6623
+  },
+  "country_years": 6623,
+  "first": 1989,
+  "last": 2025
+ },
+ "refugees": {
+  "sources": {
+   "owidpc:refugee-population-by-country-or-territory-of-origin": 6934
+  },
+  "country_years": 6934,
+  "first": 1960,
+  "last": 2025
+ },
+ "democracy": {
+  "sources": {
+   "owid:electoral-democracy-index": 11316
+  },
+  "country_years": 11316,
+  "first": 1960,
+  "last": 2025
+ },
+ "civil_liberties": {
+  "sources": {
+   "owid:human-rights-index-vdem": 11317
+  },
+  "country_years": 11317,
+  "first": 1960,
+  "last": 2025
+ },
+ "rule_of_law": {
+  "sources": {
+   "owid:rule-of-law-index": 11301
+  },
+  "country_years": 11301,
+  "first": 1960,
+  "last": 2025
+ },
+ "corruption": {
+  "sources": {
+   "owid:political-corruption-index": 10593
+  },
+  "country_years": 10593,
+  "first": 1960,
+  "last": 2025
+ },
+ "gender_ineq": {
+  "sources": {
+   "hdr:gii": 4786
+  },
+  "country_years": 4786,
+  "first": 1990,
+  "last": 2025
+ },
+ "female_lfp": {
+  "sources": {
+   "wb:SL.TLF.CACT.FE.ZS": 6610
+  },
+  "country_years": 6610,
+  "first": 1990,
+  "last": 2025
+ },
+ "military": {
+  "sources": {
+   "owid:military-spending-as-a-share-of-gdp-sipri": 8196,
+   "wb:MS.MIL.XPND.GD.ZS": 0
+  },
+  "country_years": 8196,
+  "first": 1960,
+  "last": 2025
+ },
+ "fertility": {
+  "sources": {
+   "wb:SP.DYN.TFRT.IN": 12058
+  },
+  "country_years": 12058,
+  "first": 1960,
+  "last": 2024
+ },
+ "pop_growth": {
+  "sources": {
+   "wb:SP.POP.GROW": 12059
+  },
+  "country_years": 12059,
+  "first": 1961,
+  "last": 2025
+ },
+ "old_age": {
+  "sources": {
+   "wb:SP.POP.65UP.TO.ZS": 12276
+  },
+  "country_years": 12276,
+  "first": 1960,
+  "last": 2025
+ },
+ "urban": {
+  "sources": {
+   "wb:SP.URB.TOTL.IN.ZS": 12276
+  },
+  "country_years": 12276,
+  "first": 1960,
+  "last": 2025
+ },
+ "co2_pc": {
+  "sources": {
+   "owid:co-emissions-per-capita": 11910
+  },
+  "country_years": 11910,
+  "first": 1960,
+  "last": 2025
+ },
+ "renewables": {
+  "sources": {
+   "wb:EG.FEC.RNEW.ZS": 5865
+  },
+  "country_years": 5865,
+  "first": 1990,
+  "last": 2022
+ },
+ "uncertainty": {
+  "sources": {
+   "wui:T2": 8620
+  },
+  "country_years": 8620,
+  "first": 1960,
+  "last": 2026
+ },
+ "geo_risk": {
+  "sources": {
+   "gpr:GPRC": 1848
+  },
+  "country_years": 1848,
+  "first": 1985,
+  "last": 2026
+ },
+ "news_attention": {
+  "sources": {
+   "news:news_attention": 8441
+  },
+  "country_years": 8441,
+  "first": 1979,
+  "last": 2026
+ },
+ "news_conflict": {
+  "sources": {
+   "news:news_conflict": 8423
+  },
+  "country_years": 8423,
+  "first": 1979,
+  "last": 2026
+ },
+ "news_protest": {
+  "sources": {
+   "news:news_protest": 8423
+  },
+  "country_years": 8423,
+  "first": 1979,
+  "last": 2026
+ },
+ "news_coop": {
+  "sources": {
+   "news:news_coop": 8423
+  },
+  "country_years": 8423,
+  "first": 1979,
+  "last": 2026
+ },
+ "news_tone": {
+  "sources": {
+   "news:news_tone": 8423
+  },
+  "country_years": 8423,
+  "first": 1979,
+  "last": 2026
+ }
+}
