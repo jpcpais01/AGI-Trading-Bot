@@ -230,3 +230,8 @@ big trades a few hours later, at the usual fill times.
 - Bar: as round 1, with the development window = signals from 2025-01-01 to 2025-07-31 (out of sample for the
   scoring) and the holdout = after; then as a sleeve next to the crowd rule. Also reported: copying the wallets the
   scoring ranks worst (the mirror check).
+
+Round 14 (a cost check, not a strategy; written before running it): the cash sleeve's gain depends on selling within
+~1c of the market. From the fill tape's taker side, measure for every cash-sleeve market and day held the gap between
+the day's VWAP on our side and the price taker sells of our side got (and taker buys paid). Re-run the account with
+the measured haircut if it is above the assumed 0.05c.

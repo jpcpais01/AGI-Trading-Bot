@@ -135,6 +135,36 @@ are few of them. Verdict: fails the pre-registered bar; the most interesting thi
 test on markets that played no part in the idea. Inconclusive: those markets almost all end within a day, so only 46
 were priced 2+ days out and 2 bets qualified (the crowd's Brier 0.140 vs the model's 0.143 on 28 of them).
 
+**Round 6** (`soccer.py`): soccer draws and unders bought the evening before the match, priced from the daily fills
+(the panel never sees a game before it is played; the games are those ever in the top 300). Inconclusive: draws
++11.7c on 234 bets but only 17 before Aug 2025 (development -23.7c), unders +1.8c on 139, all in the holdout.
+
+**Round 7** (`round7.py`): central-bank decisions (Fed, ECB, BoE... the crowd's favourite at 80-99c, 8-30 days):
++6.6c (+2.0 to +10.0) on 106 bets with 2 losses, development +5.0c (-2.2 to +9.7): just misses the bar, held out
++9.6c. Markets 14 days old or less: +0.0c (older markets +1.8c), fails. Twin markets (the same question twice) and
+crypto ladders that break their own order: none found.
+
+**Round 8** (`round8.py`): is round 7 new money? No. The central-bank bets the crowd rule already makes earn +11.9c
+(39 bets, no loss); the ones it doesn't make earn +3.5c (67 bets) and lower the account ($287 vs $310 alone, $384 vs
+$432 with the cash sleeve), though they help in the holdout ($201 vs $190).
+
+**Round 9** (`crypto_daily.py`): the volatility model on crypto level markets that end the next day, a fresh test of
+round 4. Fails: 106 bets, -2.4c; the model's Yes calls -24.0c (-44.2 to -5.2), its No calls +8.8c (n.s.). Where the
+model says an extreme move is likelier than the crowd thinks, the crowd is right, here as in round 4.
+
+**Round 10** (`sports.py`, new data: every market's metadata from the dataset, so games are not picked by their
+game-day volume): backing the favourite the evening before the game. 102,411 two-way games, 9,204 priced: favourites
+at 70-95c +0.2c (-1.7 to +2.1) on 2,792 bets, 55-70c -1.3c; underdogs at 5-30c -11.8c. Sports prices are right
+after costs; only the longshots are overpriced, and backing the favourite does not beat the costs.
+
+**Round 11** (`round11.py`): three sleeves (crowd rule, contest leaders at 5%, cash sleeve at 10%): $410 / $338 /
+$202 vs $432 / $356 / $190. Better held out, worse over the whole period and from 2024: fails.
+
+**Round 12** (`round12.py`): outcomes already decided, waiting to be paid. Sports matches are closed by the evening
+after the game (1 bet). Non-sports markets past their scheduled end at 97-99.9c: +0.55c on 523 bets (one loss) over
+11 days; development range touches zero; in the sold sleeve it lowers the account to $412 (it takes cash from the
+better cash-sleeve bets).
+
 **The map** (`scan.py`, for the record, nothing picked from it): 97-99.9c favourites are positive in every area
 8-30 days out (politics +1.4c with no loss in 454, crypto +1.6c, geopolitics +1.5c, sports +1.1c); 80-97c
 favourites swing by area and year (geopolitics and crypto near zero, politics -0.8c in development and +12c held
