@@ -1,4 +1,4 @@
-"""python -m world <fetch|panel|backtest|score|forecast|heads|page> [options]"""
+"""python -m world <fetch|panel|backtest|score|forecast|heads|markets|page> [options]"""
 from __future__ import annotations
 
 import argparse
@@ -24,6 +24,8 @@ def main(argv=None) -> None:
     fc.add_argument("--fit-only", action="store_true", help="only fit and cache the final models")
     fc.add_argument("--model", default=None, help="blend, gbm or latent (default: the backtest's best)")
     sub.add_parser("heads", help="downstream heads on the latent state (Nasdaq)")
+    mk = sub.add_parser("markets", help="invest in the countries the model rates best (no hindsight)")
+    mk.add_argument("--refresh", action="store_true", help="download the stock returns again")
     sub.add_parser("page", help="build the world view page")
     a = ap.parse_args(argv)
     t = time.time()
@@ -45,6 +47,9 @@ def main(argv=None) -> None:
     elif a.cmd == "heads":
         from . import heads
         heads.run()
+    elif a.cmd == "markets":
+        from . import markets
+        markets.run(refresh=a.refresh)
     elif a.cmd == "page":
         from . import page
         page.build()
