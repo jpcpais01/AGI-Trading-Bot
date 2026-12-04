@@ -301,7 +301,10 @@ def _parse_seats(text: str) -> dict:
 
 SEAT_FOLDERS = {"actuary": "Actuary", "beat": "Beat reporter", "rules": "Rules lawyer", "short": "Short-seller",
                 "quant": "Quant"}
-ESTIMATE = re.compile(r"^\s*[-*]?\s*ESTIMATE\s+(\d+)\s*:\s*(\d+(?:\.\d+)?)\s*(%?)\s*(?:[|\u2014\u2013:-]+\s*(.*))?$", re.I)
+# `ESTIMATE <id>: <p>% | <why>`, read on the line's core (S.line_core: no markdown), and forgiving of a missing colon,
+# "market"/"id"/"#" before the id, "~" before the number, "percent", and any separator before the reason.
+ESTIMATE = re.compile(r"^ESTIMATE\b\s*(?:market|id)?\s*#?\s*(\d+)\b(?:\s*[:=\u2014\u2013-]+\s*|\s+)[~\u2248]?\s*"
+                      r"(\d+(?:\.\d+)?)\s*(%|percent\b|pct\b)?\s*(?:[|\u2014\u2013:;,.()-]+\s*)?(.*?)\s*\)?$", re.I)
 
 
 def _record_forecast(session: str, m: dict, seats: dict, why: str) -> tuple[float, float]:
@@ -326,10 +329,11 @@ def _collect(root: Path, session: str) -> tuple[dict, list]:
         role = f.parts[-3][len("seat_"):]
         seat = SEAT_FOLDERS.get(role, role.replace("_", " ").capitalize())
         for line in f.read_text().splitlines():
-            mt = ESTIMATE.match(line)
+            core = S.line_core(line)
+            mt = ESTIMATE.match(core)
             if not mt:
-                if re.match(r"\s*[-*]?\s*ESTIMATE\b", line, re.I):
-                    problems.append(f"{f.parent.parent.name}/{f.name}: {line.strip()[:50]}")
+                if re.match(r"ESTIMATE\b", core, re.I):
+                    problems.append(f"{f.parent.parent.name}/{f.name}: {core[:50]}")
                 continue
             v = float(mt.group(2))
             v = v / 100 if mt.group(3) or v > 1 else v

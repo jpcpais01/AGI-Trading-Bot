@@ -331,12 +331,22 @@ def render_scout(batch: list[dict], k: int, of: int, session: str, picks: int = 
     return "\n".join(lines) + "\n"
 
 
+def line_core(line: str) -> str:
+    """A model's line without its markdown: bold, italics and code ticks anywhere, a list, quote or number marker
+    in front. `**PICK 123**: why` and `1. ESTIMATE 123: 40%.` read like the plain lines they mean."""
+    s = re.sub(r"[*_`]+", "", line)
+    return re.sub(r"^\s*(?:(?:[-+>\u2022]|\d+[.)])\s*)+", "", s).strip()
+
+
+PICK = re.compile(r"^PICK\b\s*:?\s*(?:market|id)?\s*#?\s*(\d+)", re.I)
+
+
 def scout_picks(folder) -> list[str]:
     """The scouts' picks, interleaved across their files (each scout's best first), ids only, no repeats."""
     from pathlib import Path
     lists = []
     for f in sorted(Path(folder).glob("picks-*.md")):
-        ids = re.findall(r"^\s*[-*]?\s*PICK\s+(\d+)", f.read_text(), re.M)
+        ids = [mt.group(1) for mt in (PICK.match(line_core(x)) for x in f.read_text().splitlines()) if mt]
         lists.append(ids)
     out: list[str] = []
     for row in range(max((len(x) for x in lists), default=0)):
