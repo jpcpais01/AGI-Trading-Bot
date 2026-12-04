@@ -276,7 +276,7 @@ def cmd_status(args):
               f"({value - p['cost']:+.2f}) · {p['kind']}")
     for t in resting:
         print(f"  resting: {t['id']} {t['action']} {L.resting(t):g} {t['side']} @ {float(t['price']):.3f} until "
-              f"{t.get('expires')}")
+              f"{t.get('expires')}{_book_check(t)}")
     if live and st.get("wallet"):
         nav = _wallet_view(st["wallet"], acct, nav)
     print(f"NAV ${nav:.2f} ({(nav / start - 1) * 100:+.1f}% since start)")
@@ -284,6 +284,35 @@ def cmd_status(args):
         st["paused"] = f"NAV ${nav:.2f} is more than {C.PAUSE_DRAWDOWN:.0%} under the start"
         _save_state(st)
         print(f"PAUSED: {st['paused']}. João decides what happens next.")
+
+
+PLACE_MINUTES = 20   # the server places a ticket on its next timer run after the journal push (1-10 min)
+
+
+def _book_check(t: dict, now: float | None = None) -> str:
+    """Whether a live order shows in the public book: a level at its price, on its side, holding at least the shares
+    it still rests. The executor never reports back, so this is how a cloud session sees that the server placed it.
+    The book merges every maker at a price, so it is evidence, not proof."""
+    if t.get("mode") != "live" or not t.get("token"):
+        return ""
+    now = time.time() if now is None else now
+    try:
+        b = S.fetch_book(str(t["token"]))
+    except Exception as e:
+        return f" · public book unreadable ({type(e).__name__})"
+    px, left = float(t["price"]), L.resting(t, now)
+    sizes = [float(x["size"]) for x in (b["bids"] if t.get("action") == "BUY" else b["asks"])
+             if abs(float(x["price"]) - px) < 1e-6]
+    if sizes and max(sizes) >= left - 1e-6:
+        return " · in the public book"
+    if sizes:
+        return (f" · the public book holds only {max(sizes):g} of its {left:g} at its price: part may have filled "
+                f"(`poly sync` books it)")
+    age = (now - (LV.ts(t.get("ts")) or now)) / 60
+    if age < PLACE_MINUTES:
+        return f" · not in the public book yet ({age:.0f} min old: the server places it after the journal push)"
+    return (" · NOT in the public book: it filled (`poly sync` books it), was taken down, or the server never placed "
+            "it (was the journal pushed? is the server's timer running?)")
 
 
 def _wallet_view(wallet: str, acct: dict, ledger_nav: float) -> float:

@@ -80,7 +80,8 @@ def _decision_names() -> dict:
     out: dict = {}
     if C.DECISIONS.exists():
         for line in C.DECISIONS.read_text().splitlines():
-            m = re.match(r"\|\s*(.+?),\s*(\d{3,})\b", line)
+            # the id closes the first cell: a name may hold commas of its own ("exchange of 1,000+ by Dec 15, 7373957")
+            m = re.match(r"\|\s*([^|]+?),\s*(\d{3,})\s*\|", line)
             if m and m.group(2) not in out:
                 out[m.group(2)] = m.group(1).strip()
     return out
@@ -163,11 +164,21 @@ def build(state: dict, now: float | None = None) -> dict:
                                mode=mode)
             moves.append({"verb": "Sold", "name": name, "side": t["side"],
                           "amount": acct["realized"] - before["realized"]})
+    for t in tix:                                   # live orders this council left resting: money set aside
+        left = L.resting(t, now)
+        if t.get("session") != session or left <= 0 or t.get("action") != "BUY":
+            continue
+        until = str(t.get("expires") or "")
+        until = f" until {until[11:16]} UTC" if len(until) >= 16 else ""
+        moves.append({"verb": "Bid", "name": names.get(str(t["market"])) or _short(t.get("question") or t["market"]),
+                      "side": t["side"], "amount": left * float(t["price"]),
+                      "why": f"{_money(left * float(t['price']))} resting{until}"})
     held_markets = {p["market"] for p in positions}
     for f in fc:
         d = str(f.get("decision") or "")
         if f.get("session") == session and d.startswith("PASS") and str(f["market"]) not in held_markets:
-            why = ("too close to the crowd" if "edge" in d or "gap" in d else "book too wide" if "spread" in d
+            why = ("the chair passed" if d.startswith("PASS (chair)") else
+                   "too close to the crowd" if "edge" in d or "gap" in d else "book too wide" if "spread" in d
                    else "cap reached" if "cap" in d else "passed")
             moves.append({"verb": "Passed", "name": names.get(str(f["market"])) or _short(f.get("question") or f["market"]),
                           "side": "",
@@ -255,7 +266,7 @@ def page(d: dict) -> str:
             f'{story}</div>')
     moves = []
     for m in d["moves"]:
-        if m["verb"] == "Passed":
+        if m["verb"] in ("Passed", "Bid"):
             right = html.escape(m["why"])
         elif m["verb"] == "Sold":
             right = _delta(m["amount"], _money(m["amount"], sign=True))

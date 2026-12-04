@@ -77,7 +77,9 @@ never runs `python -m desk` trading commands.
      of our bets, pnl, open positions etc, in a clean simple way to see and understand immediately"):
      `python -m poly card` (marks the held markets, writes the PNG to `/mnt/project-files/poly-cards/` and a NAV row
      to `ledger/nav.jsonl`). Post `**Stats card: NAV $<y>, <up|down> <x>% since the start**` and one line, with the
-     PNG attached. Look at it before posting. Commit and push the journal (`council <UTC time>: card`).
+     PNG attached. Look at it before posting. LIVE: first `python -m poly status --sighted`, which marks each resting
+     order `in the public book` or `NOT in the public book` (the executor never reports back); the one line names any
+     order the server has not placed. Commit and push the journal (`council <UTC time>: card`).
    - **Fix what broke** (João, 2026-12-04: "always improve the council, fix everything always ... slowly we will
      build a machine"): every slip the session found (a wall breach, a research miss, a tool that booked something
      wrong) becomes a fix on a `claude/` branch with a PR to main, merged once the smoke check is green, plus a lesson

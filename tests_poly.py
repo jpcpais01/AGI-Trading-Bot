@@ -367,6 +367,31 @@ def test_stats_card():
     L.append(C.FORECASTS, {"id": "s9:1", "q_informed": 0.31, "q_informed_first": 0.35})
     L.append(C.FORECASTS, {"id": "s10:1", "q_informed": 0.35})
     assert "Us <b>35%</b></span>" in K.page(K.build({"mode": "paper"}))   # back where it was sized: one number
+    # Dec 4: the first live card left out the order resting on the exchange, called the chair's pass "too close to the
+    # crowd", and lost the names that hold a comma ("1,000+"), so two passes fell back to their raw questions.
+    for path in (C.TICKETS, C.FORECASTS):
+        path.unlink()
+    C.DECISIONS.parent.mkdir(parents=True, exist_ok=True)
+    keep = C.DECISIONS.read_text() if C.DECISIONS.exists() else None
+    C.DECISIONS.write_text("| Market | Ours |\n| Exchange of 1,000+ by Dec 15, 7373957 | 25% |\n"
+                           "| Lula names a justice by Dec 31, 2423671 | 5% |\n")
+    later = (datetime.now(timezone.utc) + timedelta(hours=8)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    L.append(C.TICKETS, {"id": "s11:2423671:1", "session": "s11", "market": "2423671", "side": "NO", "action": "BUY",
+                         "status": "open", "shares": 9.96, "price": 0.803, "mode": "live", "expires": later,
+                         "question": "Will Lula announce a nominee?"})
+    L.append(C.FORECASTS, {"id": "s11:7373957", "session": "s11", "market": "7373957", "q_blind": 0.25,
+                           "question": "Russia x Ukraine major prisoner exchange?",
+                           "decision": "PASS (chair): the edge sits on the floor [the tool: TRADE maker NO]"})
+    d = K.build({"mode": "live", "start_cash": 100})
+    assert [(m["verb"], m["name"]) for m in d["moves"]] == [("Bid", "Lula names a justice by Dec 31"),
+                                                            ("Passed", "Exchange of 1,000+ by Dec 15")], d["moves"]
+    assert d["moves"][0]["why"] == f"$8.00 resting until {later[11:16]} UTC" and d["moves"][1]["why"] == "the chair passed"
+    page = K.page(d)
+    assert "$8.00 resting until" in page and "the chair passed" in page and "too close" not in page
+    if keep is None:
+        C.DECISIONS.unlink()
+    else:
+        C.DECISIONS.write_text(keep)
 
 
 # ---- the clock and its lock ----
@@ -523,6 +548,26 @@ def test_live_account_reserves_resting_orders():
     bk = L.sizing_book(acct)
     assert abs(bk.cash - (48.4 - 6.4)) < 1e-9 and abs(bk.exposure["77"] - (1.6 + 6.4)) < 1e-9
     assert L.account(tix, {}, mode="paper")["positions"][("77", "YES")]["shares"] == 10.0   # books never mix
+
+
+def test_status_finds_a_live_order_in_the_public_book():
+    from poly import cli
+    real = S.fetch_book
+    S.fetch_book = lambda token: {"bids": [{"price": "0.4", "size": "25"}, {"price": "0.39", "size": "3"}],
+                                  "asks": [{"price": "0.42", "size": "4"}]}
+    try:
+        assert cli._book_check(ticket("in", token="501"), NOW) == " · in the public book"
+        assert "holds only 4 of its 10" in cli._book_check(ticket("ask", "SELL", price=0.42, token="501"), NOW)
+        assert "not in the public book yet (" in cli._book_check(ticket("new", price=0.41, made=-0.1, token="5"), NOW)
+        assert "NOT in the public book" in cli._book_check(ticket("old", price=0.41, token="501"), NOW)
+        assert cli._book_check({**ticket("paper", token="501"), "mode": "paper"}, NOW) == ""
+
+        def down(token):
+            raise TimeoutError
+        S.fetch_book = down
+        assert "unreadable (TimeoutError)" in cli._book_check(ticket("x", token="501"), NOW)
+    finally:
+        S.fetch_book = real
 
 
 def test_executor_plan_rules():
