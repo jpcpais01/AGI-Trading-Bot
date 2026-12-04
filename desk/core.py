@@ -26,38 +26,29 @@ EQUITY_FILE = JOURNAL / "equity.csv"
 DEX = "xyz"            # trade.xyz: by far the deepest equity-perp venue on Hyperliquid
 BENCH = "xyz:XYZ100"   # Nasdaq-100 perp, used as the QQQ buy-and-hold proxy
 
+# ---- ONE PORTFOLIO, ONE COUNCIL (João, 2026-12-04 02:21 UTC) ----
+# "A portfolio of mid-long term positions (few weeks to few months), with most of the money invested at all times, on
+# a 1.1-1.3x leverage." One council builds and reviews it once a day; the watcher calls an EVENT council when the
+# market moves a lot. Hyperliquid's leverage setting is a whole number per position, so the 1.1-1.3x is the BOOK's
+# exposure (notional / NAV); each position sits on its own isolated margin at DEFAULT_LEVERAGE.
+BAND = (1.1, 1.3)              # net long exposure the book keeps, x NAV (under it: a written regime argument)
+MAX_GROSS_X = 1.3              # gross notional / NAV after any entry or add (the top of João's band, enforced)
+DEFAULT_LEVERAGE = 2           # exchange leverage per isolated position: 1x could not carry a book above 1.0x NAV
+HOLD_H = (14 * 24, 26 * 7 * 24)  # the horizon an entry may declare: 2 weeks .. 26 weeks ("few weeks to few months")
+MAX_HOLD_H = HOLD_H[1]         # `desk status` closes a theme held this long (the core index is only flagged)
+FUNDING_RISK_MAX_H = 4 * 7 * 24  # funding charged into a stop's risk: the horizon's, at most 4 weeks (holdings are
+                                 # re-underwritten, carry included, at least that often)
+ROLES = ("core", "theme")      # core = the index dial (beta); theme = a conviction in a different bet
+
 # ---- HARD RISK CAPS (code-enforced, not advisory) ----
-MAX_LEVERAGE = 5               # per position and for total notional / equity
-MAX_RISK_PCT = 5.0             # max equity lost if the stop is hit (incl. fees + slippage buffer)
-MAX_POSITIONS = 8              # the whole account: the portfolio team's 5 + the tactical team's 3 (TEAMS below)
-MAX_BOOK_RISK_PCT = 14.0       # every stop and resting entry, both teams: the portfolio's 8% + the tactical's 6%
+MAX_LEVERAGE = 5               # the highest exchange leverage setting any one position may use
+MAX_RISK_PCT = 5.0             # max equity lost if one position's stop fills (fees, slippage and funding included)
+MAX_POSITIONS = 6              # holdings + resting entries: the core and up to five themes
+MAX_BOOK_RISK_PCT = 14.0       # every stop and resting entry together, % of NAV (João's account cap, 2026-12-03)
 LADDER = ((0.25, "core"), (0.15, "half"))  # drawdown from the NAV peak: core index only / every new risk % halved
 CORE_COINS = {"XYZ100", "SP500"}  # what "core only" allows (role core)
 KILL_DRAWDOWN = 0.40           # NAV <= 60% of start (cash flows excluded) -> flatten everything, no new trades
 MIN_NOTIONAL = 10.0            # Hyperliquid minimum order value
-
-# ---- TWO TEAMS (João, 2026-12-03 23:14 UTC) ----
-# One account, two books. The PORTFOLIO team owns half the equity and keeps it invested at 1.3-2x for 1 week to 2
-# months; its council meets once a day. The TACTICAL team trades minutes to a few days with at most 6% of NAV at risk
-# at its stops at once (João first asked for 12%, then 23:52 UTC: "keep at 6% always for now"); its council meets
-# every hour of the US session. Hyperliquid nets one position per coin, so a coin belongs to one team at a time.
-#   capital       share of equity the team trades on (its margin pool)
-#   band          portfolio: net exposure as a multiple of its capital ("at least 90% invested, 1.3-2x leverage")
-#   max_x         gross notional cap as a multiple of its capital (portfolio 2x; tactical 5x = the leverage cap)
-#   risk_pct      $ lost if every stop of the team fills, as % of NAV (the team's book cap)
-#   ramp          tactical, optional: (start %, n) runs the start budget until the team's last n closed trades are
-#                 net positive, then risk_pct (off: João keeps the team at 6%; e.g. risk_pct 12.0, ramp (6.0, 20))
-#   note          why the budget is what it is (printed by `desk book`)
-#   horizon_h     the holding period an entry may declare; `desk status` closes a holding at the upper bound
-TEAMS = {
-    "portfolio": {"roles": ("core", "theme"), "capital": 0.5, "band": (1.3, 2.0), "max_x": 2.0, "max_positions": 5,
-                  "risk_pct": 8.0, "horizon_h": (7 * 24, 8 * 7 * 24)},
-    "tactical": {"roles": ("tactical",), "capital": 0.5, "max_x": 5.0, "max_positions": 3, "risk_pct": 6.0,
-                 "ramp": None, "note": "João's cap for now", "horizon_h": (5 / 60, 3 * 24)},
-}
-ROLES = ("core", "theme", "tactical")  # core = the index dial, theme = a multi-week conviction, tactical = minutes-days
-TEAM_OF = {r: t for t, d in TEAMS.items() for r in d["roles"]}
-MAX_HOLD_H = max(d["horizon_h"][1] for d in TEAMS.values())  # the account's longest hold (each team's own: TEAMS)
 # ---- LIQUIDITY: a sanity check, not a size limit ----
 # Our orders are $10-$500 (João, 2026-12-03: "our volume is so low"). Any market above $0.5M/24h fills that; the
 # desk only refuses a book that is wide or empty right now, and budgets the stop slippage the book really has.
@@ -69,8 +60,8 @@ STOP_SLIPPAGE = 0.002          # a market stop fills past its trigger (SKHX: 12.
                                # (the floor in US cash hours: a thin book gets 2 x its impact at our size, liquidity())
 ENTRY_SLIPPAGE = 0.005         # IOC limit 0.5% through the mid
 OFF_HOURS_STOP_SLIPPAGE = 0.004  # outside US cash hours (nights, weekends) the perp's own book is the whole market:
-                                 # a stop can slip further. Sizes shrink to fit; nothing is blocked (João, 2026-12-04:
-                                 # the tactical team trades every session, "no off hours")
+                                 # a stop can slip further. Sizes shrink to fit; nothing is blocked (an EVENT council
+                                 # may have to act at night)
 LIQ_SAFETY = 2.0               # liquidation must sit at least this many stop-distances away (else leverage is lowered)
 
 # Scope: equity ETFs, indices and stocks above the $0.5M/24h floor, any sector (João, 2026-12-03). NO crypto, FX or
@@ -311,7 +302,7 @@ class Plan:
     funding_cost: float = 0.0       # expected funding paid over the horizon, $ (0 when funding pays us)
     liq_px: float | None = None     # estimated isolated liquidation price
     liq: dict | None = None         # liquidity(): spread, impact, the market's size cap, stop slippage used
-    team: str = ""                  # portfolio | tactical (TEAMS)
+    role: str = ""                  # core | theme
 
 
 # ---------------------------------------------------------------- NAV: performance net of deposits and withdrawals
@@ -443,85 +434,60 @@ def position_risk_usd(acct: Account, p: dict) -> float:
     return abs(sz) * per_unit_loss(mark, stop) if (sz > 0 and stop < mark or sz < 0 and stop > mark) else 0.0
 
 
-def book_risk_usd(acct: Account, pending: list, team: str | None = None, teams: dict | None = None) -> float:
-    """$ lost if every open stop fills from the current mark, plus the risk of every resting entry; with `team`,
-    only that team's (coin -> team from the journal, `coin_teams`)."""
-    if team is not None and teams is None:
-        teams = coin_teams()
-    risk = sum(position_risk_usd(acct, p) for p in acct.positions if team is None or teams.get(p["coin"]) == team)
-    return risk + sum(float(r.get("risk_usd") or 0) for r in pending
-                      if team is None or team_of(r.get("role")) == team)
+def book_risk_usd(acct: Account, pending: list) -> float:
+    """$ lost if every open stop fills from the current mark, plus the risk of every resting entry."""
+    return (sum(position_risk_usd(acct, p) for p in acct.positions)
+            + sum(float(r.get("risk_usd") or 0) for r in pending))
 
 
-# ---------------------------------------------------------------- the two teams
-def team_of(role: str | None) -> str | None:
-    """core/theme -> portfolio, tactical -> tactical (a pre-split 'sleeve' row counts as tactical), else None."""
-    return TEAM_OF.get(role or "") or ("tactical" if role == "sleeve" else None)
-
-
-def coin_teams(rows: list | None = None) -> dict:
-    """coin -> the team that owns it: from the journal's open positions and resting entries (the latest row wins)."""
+# ---------------------------------------------------------------- the book
+def desk_coins(rows: list | None = None) -> dict:
+    """coin -> role (core/theme) for what the desk holds or has resting: the journal's open and pending rows. A
+    position with no such row is not the desk's (João opened it by hand: `[MANUAL]` in `desk status`)."""
     rows = trades() if rows is None else rows
-    return {r["coin"]: team_of(r.get("role")) for r in rows if r["status"] in ("open", "pending")}
+    return {r["coin"]: r.get("role") or "?" for r in rows if r["status"] in ("open", "pending")}
 
 
-def team_usage(acct: Account, pending: list, teams: dict | None = None) -> dict:
-    """Per team: slots used (positions + resting entries), gross and net notional $, $ at risk at the stops, and the
-    open positions' unrealized P&L."""
-    teams = coin_teams() if teams is None else teams
-    out = {t: {"n": 0, "gross": 0.0, "net": 0.0, "risk": 0.0, "upnl": 0.0} for t in TEAMS}
+def usage(acct: Account, pending: list) -> dict:
+    """The whole book: slots used (positions + resting entries), gross and net notional $, $ at risk at the stops, and
+    the open positions' unrealized P&L. Manual positions count: they use the account's room like any other."""
+    u = {"n": 0, "gross": 0.0, "net": 0.0, "risk": 0.0, "upnl": 0.0}
     for p in acct.positions:
-        u = out.get(teams.get(p["coin"]))
-        if u is None:
-            continue
         val = abs(float(p["positionValue"]))
         u.update(n=u["n"] + 1, gross=u["gross"] + val, risk=u["risk"] + position_risk_usd(acct, p),
-                 net=u["net"] + (val if float(p["szi"]) > 0 else -val),
-                 upnl=u["upnl"] + float(p.get("unrealizedPnl") or 0))
+                 net=u["net"] + (val if float(p["szi"]) > 0 else -val), upnl=u["upnl"] + float(p.get("unrealizedPnl") or 0))
     for r in pending:
-        u = out.get(team_of(r.get("role")))
-        if u is None:
-            continue
         nv = float(r.get("notional") or 0)
         u.update(n=u["n"] + 1, gross=u["gross"] + nv, risk=u["risk"] + float(r.get("risk_usd") or 0),
                  net=u["net"] + (-nv if r.get("side") == "short" else nv))
-    return out
+    return u
 
 
-def tactical_budget_pct(rows: list | None = None) -> tuple[float, str]:
-    """The tactical team's risk budget now (% of NAV at its stops) and why. With a ramp (start %, n) it runs the start
-    budget until its last n closed trades are net positive, and drops back after a losing run of n."""
-    d = TEAMS["tactical"]
-    if not d.get("ramp"):
-        return d["risk_pct"], d.get("note") or "the full budget"
-    start, n = d["ramp"]
+def record(rows: list | None = None) -> dict:
+    """The desk's closed trades: count, wins, net $ (after fees), average R (P&L over the $ risked at entry)."""
     rows = trades() if rows is None else rows
-    closed = [r for r in rows if r["status"] == "closed" and team_of(r.get("role")) == "tactical"
-              and r.get("pnl_usd") is not None]
-    last = closed[-n:]
-    net = sum(float(r["pnl_usd"]) for r in last)
-    if len(last) >= n and net > 0:
-        return d["risk_pct"], f"the full budget: the last {n} trades made ${net:+.2f}"
-    return start, (f"ramp: {len(last)}/{n} closed trades, net ${net:+.2f}; the full {d['risk_pct']:g}% unlocks when "
-                   f"the last {n} are net positive")
-
-
-def team_budget_pct(team: str, rows: list | None = None) -> float:
-    return tactical_budget_pct(rows)[0] if team == "tactical" else TEAMS[team]["risk_pct"]
-
-
-def team_record(team: str, rows: list | None = None) -> dict:
-    """The team's closed trades: count, wins, net $, average R (P&L over the $ risked at entry)."""
-    rows = trades() if rows is None else rows
-    closed = [r for r in rows if r["status"] == "closed" and team_of(r.get("role")) == team
-              and r.get("pnl_usd") is not None]
+    closed = [r for r in rows if r["status"] == "closed" and r.get("pnl_usd") is not None]
     rs = [float(r["pnl_usd"]) / float(r["risk_usd"]) for r in closed if r.get("risk_usd")]
     return {"n": len(closed), "wins": sum(1 for r in closed if float(r["pnl_usd"]) > 0),
             "net": sum(float(r["pnl_usd"]) for r in closed), "avg_r": sum(rs) / len(rs) if rs else float("nan")}
 
 
+def band_state(net_x: float) -> str:
+    """Where the book's net exposure sits against João's 1.1-1.3x band."""
+    lo, hi = BAND
+    if net_x < lo - 1e-9:
+        return f"UNDER the {lo:g}-{hi:g}x band: fill it, or write the regime argument for owning less"
+    if net_x > hi + 1e-9:
+        return f"OVER the {lo:g}-{hi:g}x band: trim back to it at this review"
+    return f"in the {lo:g}-{hi:g}x band"
+
+
 def _dur(h: float) -> str:
-    return f"{h * 60:g}m" if h < 1 else (f"{h:g}h" if h < 48 else (f"{h / 24:g}d" if h < 7 * 24 else f"{h / 168:g}w"))
+    if h < 1:
+        return f"{h * 60:g}m"
+    if h < 48:
+        return f"{h:g}h"
+    return f"{h / 168:g}w" if h >= 7 * 24 and abs(h / 168 - round(h / 168)) < 1e-9 else f"{h / 24:.3g}d"
 
 
 def kill_switch(acct: Account, st: dict) -> bool:
@@ -562,22 +528,20 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
                notional: float | None, acct: Account, st: dict, entry_px: float | None = None,
                pending: list | None = None, horizon_h: float = 24.0, weight: float | None = None,
                role: str | None = None) -> Plan:
-    """Risk-check a new entry for one team (role core/theme = the portfolio team, tactical = the tactical team).
+    """Risk-check a new holding (role core = the index dial, theme = a conviction in a different bet).
     entry_px=None: marketable entry now. entry_px=x: resting limit entry at x. pending = journal rows of resting limit
-    entries; they count toward the slots, notional and risk caps because they can fill at any time. horizon_h sizes the
-    funding cost and the noise odds, and must sit in the team's holding period.
-    Sizing: by `weight` (notional as a fraction of equity: the portfolio's way) or else by `risk_pct` at the stop.
-    Either way the loss at the stop is capped at MAX_RISK_PCT, the team at its notional cap and risk budget (TEAMS), and
-    the whole account at MAX_POSITIONS, MAX_LEVERAGE and MAX_BOOK_RISK_PCT."""
+    entries; they count toward the slots, exposure and risk caps because they can fill at any time. horizon_h sizes the
+    funding cost and the noise odds, and must sit in HOLD_H (2 weeks .. 26 weeks).
+    Sizing: by `weight` (notional as a fraction of equity: the normal way) or else by `risk_pct` at the stop. Either
+    way the loss at the stop is capped at MAX_RISK_PCT, and the book at MAX_POSITIONS, MAX_GROSS_X (gross notional /
+    NAV) and MAX_BOOK_RISK_PCT (every stop together)."""
     from . import odds
     c = coin(sym)
     check_scope(c)
     pending = pending or []
-    team = team_of(role)
-    if team is None:
-        raise RiskError(f"--role must be one of {', '.join(ROLES)} (core/theme: the portfolio team; tactical: the "
-                        f"tactical team).")
-    T = TEAMS[team]
+    if role not in ROLES:
+        raise RiskError(f"--role must be one of {', '.join(ROLES)} (core: the index dial; theme: a conviction in a "
+                        f"different bet).")
     if paused(st):
         p = paused(st)
         raise RiskError(f"PAUSED since {p.get('since', '?')} ({p.get('reason', '')}). No new risk until "
@@ -586,8 +550,8 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
         raise RiskError("KILL SWITCH active (NAV down >= 40% from start). No new trades.")
     if weight is None and (risk_pct <= 0 or risk_pct > MAX_RISK_PCT):
         raise RiskError(f"risk_pct must be in (0, {MAX_RISK_PCT}].")
-    if weight is not None and not 0 < weight <= MAX_LEVERAGE:
-        raise RiskError(f"weight must be in (0, {MAX_LEVERAGE}] (notional as a multiple of equity).")
+    if weight is not None and not 0 < weight <= MAX_GROSS_X:
+        raise RiskError(f"weight must be in (0, {MAX_GROSS_X:g}] (notional as a multiple of equity).")
     dd, step = ladder_step(acct, st)
     if step == "core" and (role != "core" or c.split(":")[1] not in CORE_COINS):
         raise RiskError(f"Drawdown ladder: NAV {dd * 100:.1f}% below peak (>= 25%): only the core index (role core) "
@@ -597,24 +561,18 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
         weight = weight / 2 if weight is not None else None
     if leverage < 1 or leverage > MAX_LEVERAGE:
         raise RiskError(f"leverage must be 1..{MAX_LEVERAGE}.")
-    lo_h, hi_h = T["horizon_h"]
+    lo_h, hi_h = HOLD_H
     if not max(lo_h, odds.MIN_HORIZON_H) - 1e-9 <= horizon_h <= min(hi_h, odds.MAX_HORIZON_H) + 1e-9:
-        raise RiskError(f"The {team} team holds {_dur(lo_h)}..{_dur(hi_h)}; this horizon is {_dur(horizon_h)}. "
-                        + ("Weeks-long ideas belong to the portfolio team (role core/theme)." if team == "tactical"
-                           else "Shorter trades belong to the tactical team (role tactical)."))
-    teams = coin_teams()
+        raise RiskError(f"The desk holds {_dur(lo_h)}..{_dur(hi_h)} (João: few weeks to few months); this horizon is "
+                        f"{_dur(horizon_h)}.")
     open_coins = {p["coin"] for p in acct.positions}
     if c in open_coins:
-        owner = teams.get(c)
-        raise RiskError(f"Already in {c}{f' (the {owner} team holds it)' if owner else ''}. Hyperliquid nets one "
-                        f"position per coin: manage it (add, trim, stop) instead of stacking.")
+        manual = "" if c in desk_coins() else " (João's own position: leave it to him)"
+        raise RiskError(f"Already in {c}{manual}. Hyperliquid nets one position per coin: manage it (add, trim, "
+                        f"stop) instead of stacking.")
     pending_coins = {r["coin"] for r in pending}
     if c in pending_coins:
         raise RiskError(f"A resting limit entry on {c} already exists. `desk cancel {c[len(DEX) + 1:]}` first.")
-    use = team_usage(acct, pending, teams)
-    if use[team]["n"] >= T["max_positions"]:
-        raise RiskError(f"The {team} team has {use[team]['n']}/{T['max_positions']} slots in use (positions + resting "
-                        f"entries).")
     if len(open_coins | pending_coins) >= MAX_POSITIONS:
         raise RiskError(f"Max {MAX_POSITIONS} concurrent positions (open positions + resting limit entries).")
 
@@ -647,9 +605,10 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
     if liq_distance(leverage, max_lev) < LIQ_SAFETY * stop_frac:
         raise RiskError(f"Stop {stop_frac * 100:.1f}% away is too close to liquidation even at 1x.")
 
-    # Funding is a cost of holding: hourly rate x horizon, counted only when we pay it (longs pay when > 0).
+    # Funding is a cost of holding: hourly rate x horizon (at most FUNDING_RISK_MAX_H: carry is re-judged at every
+    # review), counted only when we pay it (longs pay when > 0).
     fund_h = float(m.get("funding") or 0) * (1 if is_long else -1)
-    funding_frac = max(0.0, fund_h) * horizon_h
+    funding_frac = max(0.0, fund_h) * min(horizon_h, FUNDING_RISK_MAX_H)
 
     equity = acct.equity
     unit_loss = per_unit_loss(entry, stop, funding_frac)
@@ -659,13 +618,11 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
         size_by_risk = weight * equity / entry
     used_notional = sum(abs(float(p["positionValue"])) for p in acct.positions)
     used_notional += sum(float(r.get("notional") or 0) for r in pending)
-    max_notional = max(0.0, MAX_LEVERAGE * equity - used_notional)
-    max_notional = min(max_notional, leverage * equity)
-    team_room = max(0.0, T["max_x"] * T["capital"] * equity - use[team]["gross"])
-    if weight is not None and weight * equity > team_room + 1e-9:
-        raise RiskError(f"A {weight:.2f}x weight takes the {team} team past {T['max_x']:g}x of its "
-                        f"{T['capital'] * 100:g}% of equity: room {team_room / equity:.2f}x. Trim a holding first.")
-    max_notional = min(max_notional, team_room)
+    room = max(0.0, MAX_GROSS_X * equity - used_notional)
+    if weight is not None and weight * equity > room + 1e-9:
+        raise RiskError(f"A {weight:.2f}x weight takes the book to {(used_notional + weight * equity) / equity:.2f}x "
+                        f"of NAV gross > {MAX_GROSS_X:g}x: room {room / equity:.2f}x. Trim a holding first.")
+    max_notional = min(room, leverage * equity)
     if notional is not None:
         max_notional = min(max_notional, notional)
     # Liquidity, read at the largest size this trade could reach: spread and impact sanity gates, and the stop slippage a thin book really has (it feeds the size, so dollars at risk stay honest).
@@ -682,7 +639,8 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
     if weight is not None and size_by_risk * unit_loss > equity * MAX_RISK_PCT / 100 + 1e-9:
         max_w = equity * MAX_RISK_PCT / 100 / unit_loss * entry / equity
         raise RiskError(f"A {weight:.2f}x weight with the stop at {stop} loses {size_by_risk * unit_loss / equity * 100:.1f}% "
-                        f"of equity (fees, slippage and {horizon_h:g}h of funding included) > {MAX_RISK_PCT:g}%. At this "
+                        f"of equity (fees, slippage and {_dur(min(horizon_h, FUNDING_RISK_MAX_H))} of funding included) > "
+                        f"{MAX_RISK_PCT:g}%. At this "
                         f"stop the largest weight is {max_w:.2f}x: size down, or pick a calmer name. Never pull the "
                         f"stop inside the liquidity to fit the size.")
     size = min(size_by_risk, max_notional / entry)
@@ -694,12 +652,6 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
     real_risk = size * unit_loss
     if real_risk > equity * MAX_RISK_PCT / 100 + 1e-9:
         raise RiskError("Risk check failed after rounding.")
-    budget = team_budget_pct(team)
-    if use[team]["risk"] + real_risk > equity * budget / 100 + 1e-9:
-        raise RiskError(f"{team.capitalize()} team budget: ${use[team]['risk']:.2f} already at its stops + "
-                        f"${real_risk:.2f} new = {(use[team]['risk'] + real_risk) / equity * 100:.1f}% of NAV > "
-                        f"{budget:g}%. Size down (room ${max(0.0, equity * budget / 100 - use[team]['risk']):.2f}) "
-                        f"or cut risk elsewhere in the team.")
     on_book = book_risk_usd(acct, pending)
     if on_book + real_risk > equity * MAX_BOOK_RISK_PCT / 100 + 1e-9:
         raise RiskError(f"Book cap: ${on_book:.2f} already at risk across the book + ${real_risk:.2f} new = "
@@ -716,7 +668,7 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
     ld = liq_distance(leverage, max_lev)
     return Plan(c, is_long, size, entry, round_px(stop, sz_dec), round_px(tp, sz_dec) if tp else None, leverage,
                 final_notional, real_risk, real_risk / equity * 100 if equity else 0, isolated, sz_dec, o,
-                size * entry * funding_frac, entry * (1 - ld if is_long else 1 + ld), liq, team)
+                size * entry * funding_frac, entry * (1 - ld if is_long else 1 + ld), liq, role)
 
 
 # ---------------------------------------------------------------- execution
@@ -976,9 +928,8 @@ def _current_stop(orders: list, c: str, is_long: bool) -> float | None:
 def plan_add(sym: str, notional: float, acct: Account, st: dict, pending: list | None = None,
              horizon_h: float = 24.0 * 7, role: str | None = None) -> dict:
     """Risk-check adding `notional` $ to an open position, at its current exchange stop. The caps apply to the whole
-    position after the add, from the price now: the loss if the stop fills <= MAX_RISK_PCT, its team's notional cap
-    and risk budget (TEAMS; the team is the holding's role, else the journal's owner of the coin), the book at its
-    stops <= MAX_BOOK_RISK_PCT, total notional <= MAX_LEVERAGE x equity, liquidation >= LIQ_SAFETY stop-distances."""
+    position after the add, from the price now: the loss if the stop fills <= MAX_RISK_PCT, the book at its stops <=
+    MAX_BOOK_RISK_PCT, gross notional <= MAX_GROSS_X x NAV, liquidation >= LIQ_SAFETY stop-distances."""
     c = coin(sym)
     check_scope(c)
     pending = pending or []
@@ -986,8 +937,6 @@ def plan_add(sym: str, notional: float, acct: Account, st: dict, pending: list |
         raise RiskError(f"PAUSED since {paused(st).get('since', '?')}: no new risk until `desk resume`.")
     if kill_switch(acct, st):
         raise RiskError("KILL SWITCH active. No new risk.")
-    teams = coin_teams()
-    team = team_of(role) or teams.get(c)
     dd, step = ladder_step(acct, st)
     if step == "core" and (c.split(":")[1] not in CORE_COINS or role not in (None, "core")):
         raise RiskError(f"Drawdown ladder: NAV {dd * 100:.1f}% below peak (>= 25%): core index only.")
@@ -1012,22 +961,15 @@ def plan_add(sym: str, notional: float, acct: Account, st: dict, pending: list |
         raise RiskError(f"Add of ${add_sz * px:.2f} < ${MIN_NOTIONAL} minimum order.")
     equity = acct.equity
     used = sum(abs(float(p["positionValue"])) for p in acct.positions) + sum(float(r.get("notional") or 0) for r in pending)
-    if used + add_sz * px > MAX_LEVERAGE * equity + 1e-9:
-        raise RiskError(f"Total notional would be {(used + add_sz * px) / equity:.2f}x equity > {MAX_LEVERAGE}x.")
-    use = team_usage(acct, pending, teams) if team else {}
-    if team:
-        T = TEAMS[team]
-        cap = T["max_x"] * T["capital"] * equity
-        if use[team]["gross"] + add_sz * px > cap + 1e-9:
-            raise RiskError(f"The {team} team would hold ${use[team]['gross'] + add_sz * px:.2f} = "
-                            f"{(use[team]['gross'] + add_sz * px) / (T['capital'] * equity):.2f}x of its "
-                            f"{T['capital'] * 100:g}% of equity > {T['max_x']:g}x (room ${max(0.0, cap - use[team]['gross']):.2f}).")
+    if used + add_sz * px > MAX_GROSS_X * equity + 1e-9:
+        raise RiskError(f"Gross exposure would be {(used + add_sz * px) / equity:.2f}x of NAV > {MAX_GROSS_X:g}x (room "
+                        f"${max(0.0, MAX_GROSS_X * equity - used):.2f}). Trim another holding first.")
     liq = liquidity(c, add_sz * px)
     if liq["spread_bp"] > MAX_SPREAD_BPS or liq["roundtrip_bp"] > MAX_ROUNDTRIP_BPS:
         raise RiskError(f"{c} book too thin right now (spread {liq['spread_bp']:.1f} bp, round trip "
                         f"{liq['roundtrip_bp']:.1f} bp).")
     fund_h = float(m.get("funding") or 0) * (1 if is_long else -1)
-    funding_frac = max(0.0, fund_h) * horizon_h
+    funding_frac = max(0.0, fund_h) * min(horizon_h, FUNDING_RISK_MAX_H)
     new_sz = abs(szi) + add_sz
     loss = new_sz * per_unit_loss(px, stop, funding_frac, liq["stop_slip"])
     if loss > equity * MAX_RISK_PCT / 100 + 1e-9:
@@ -1035,12 +977,6 @@ def plan_add(sym: str, notional: float, acct: Account, st: dict, pending: list |
         raise RiskError(f"After the add, the stop at {stop} loses ${loss:.2f} = {loss / equity * 100:.1f}% of equity > "
                         f"{MAX_RISK_PCT:g}% (max add here ~${max(0.0, room) * px:.0f}).")
     rest = Account(equity, [p for p in acct.positions if p["coin"] != c], acct.orders, acct.paper)
-    if team:
-        mates = book_risk_usd(rest, pending, team, teams)
-        budget = team_budget_pct(team)
-        if mates + loss > equity * budget / 100 + 1e-9:
-            raise RiskError(f"{team.capitalize()} team budget: ${mates:.2f} at risk elsewhere in the team + ${loss:.2f} "
-                            f"in {c} = {(mates + loss) / equity * 100:.1f}% of NAV > {budget:g}%.")
     others = book_risk_usd(rest, pending)
     if others + loss > equity * MAX_BOOK_RISK_PCT / 100 + 1e-9:
         raise RiskError(f"Book cap: ${others:.2f} at risk elsewhere + ${loss:.2f} in {c} = "
@@ -1060,7 +996,7 @@ def plan_add(sym: str, notional: float, acct: Account, st: dict, pending: list |
     return {"coin": c, "is_long": is_long, "add_sz": add_sz, "px": px, "stop": stop, "tp": tp, "new_sz": new_sz,
             "avg": avg, "loss": loss, "loss_pct": loss / equity * 100, "book_pct": (others + loss) / equity * 100,
             "leverage": new_lev, "lev_change": new_lev < lev, "sz_dec": sz_dec, "liq": liq,
-            "weight_after": new_sz * mid / equity, "team": team}
+            "weight_after": new_sz * mid / equity, "role": role or desk_coins().get(c)}
 
 
 def execute_add(plan: dict) -> dict:

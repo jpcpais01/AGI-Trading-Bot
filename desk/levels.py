@@ -197,18 +197,19 @@ def frames(horizon_h: float) -> dict:
     if horizon_h <= 5 * 24:
         return {"prof": ("1h", 480), "swing": ("1h", 240), "atr": ("4h", 90), "label": "multi-day (1h swings)",
                 "lone_ok": False}
-    return {"prof": ("4h", 540), "swing": ("1d", 150), "atr": ("1d", 60), "label": "multi-week (daily swings)",
+    return {"prof": ("4h", 540), "swing": ("1d", 150), "atr": ("1d", 60),
+            "label": "multi-week (daily swings; the perp's own history is ~4 months: check the cash index's older lows)",
             "lone_ok": True}
 
 
 def weights_line(equity: float, entry: float, stop: float) -> str:
     """Portfolio sizing at this stop: what a weight (notional / equity) loses if the stop fills, and the largest
     weight the 5% cap allows (funding over the horizon comes on top: `desk open` adds it)."""
-    from .core import MAX_LEVERAGE, MAX_RISK_PCT, per_unit_loss, stop_slippage_floor
+    from .core import MAX_GROSS_X, MAX_RISK_PCT, per_unit_loss, stop_slippage_floor
     per_w = per_unit_loss(entry, stop, slip=stop_slippage_floor()) / entry  # equity lost per 1.0x of weight
     if per_w <= 0:
         return "weights: n/a"
-    mx = min(MAX_LEVERAGE, MAX_RISK_PCT / 100 / per_w)
+    mx = min(MAX_GROSS_X, MAX_RISK_PCT / 100 / per_w)
     return ("weights: " + "  ".join(f"{w:g}x loses {w * per_w * 100:.1f}%" for w in (0.25, 0.5, 1.0))
             + f"   largest weight inside the {MAX_RISK_PCT:g}% cap: {mx:.2f}x")
 
@@ -271,7 +272,7 @@ def report(c: str, px: float, spread_bp: float, cs_prof: list, cs_swing: list, c
         for rp in risk_pcts:
             z = size_at(equity, e, s["stop"], rp)
             sizes.append(f"{rp:g}% -> ${z['notional']:.0f} ({z['lev']:.1f}x)")
-        L.append(f"     size on ${equity:.0f}: " + "  ".join(sizes) + "   (cap 5x; min order $10)")
+        L.append(f"     size on ${equity:.0f}: " + "  ".join(sizes) + "   (the book's cap 1.3x of NAV; min order $10)")
         L.append("     " + weights_line(equity, e, s["stop"]))
         if tp:
             L.append(f"     R:R to TP {tp:g}: {abs(tp - e) / dist:.2f}")

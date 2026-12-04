@@ -30,7 +30,7 @@ def _hms(sec: float) -> str:
     return f"{m}m {s:02d}s"
 
 
-LOCK_TTL_MIN = 50  # sessions run every hour: a crashed one must not block the next (laps and filings extend it)
+LOCK_TTL_MIN = 50  # a crashed session must not block the next one, or a watcher event (laps and filings extend it)
 
 
 def _lock_path() -> Path:
@@ -116,8 +116,8 @@ def clock_done() -> str:
     return "session lock released"
 
 
-FLOOR_CLOSE_MIN = {"QUICK": 30, "DEEP": 45, "TACTICAL": 12, "EVENT": 10}  # portfolio review / weekly rebalance and
-# build / the hourly tactical council / a watcher event
+FLOOR_CLOSE_MIN = {"QUICK": 30, "DEEP": 45, "BUILD": 45, "EVENT": 15}  # the daily review / the week's first review /
+# building the book from cash / a watcher event
 HARD_STOP_MIN = 60
 
 
@@ -142,12 +142,13 @@ def clock_lap(depth: str = "QUICK") -> str:
 
 
 # ------------------------------------------------------------------ the agenda: which council this session runs
-PORTFOLIO_REVIEW_ET = (12, 30)  # the portfolio council meets once a weekday: the first session at or after 12:30 ET
+DAILY_COUNCIL_ET = (12, 40)  # the scheduled daily council (weekdays, New York time): mid-session, deep books, news known
 _HEAD = re.compile(r"^## (\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})\S*\s+(?:UTC\s+)?(.*)$")
 
 
-def portfolio_reviews(path: Path | None = None) -> list:
-    """New York dates of the portfolio council's decisions: the PORTFOLIO / BUILD headers of journal/decisions.md."""
+def council_days(path: Path | None = None) -> list:
+    """New York dates of the daily council's decisions: the PORTFOLIO / BUILD headers of journal/decisions.md (an
+    EVENT council does not count: it handles the book between two daily councils)."""
     from datetime import datetime, timezone
     from zoneinfo import ZoneInfo
     try:
@@ -163,24 +164,24 @@ def portfolio_reviews(path: Path | None = None) -> list:
     return out
 
 
-def agenda(now: float | None = None, portfolio_held: bool = True, path: Path | None = None) -> str:
+def agenda(now: float | None = None, held: bool = True, path: Path | None = None) -> str:
     """Which council this session runs (`desk status` prints it). A watcher-fired session runs EVENT whatever it says.
-    BUILD: the portfolio team holds nothing and has not met today. PORTFOLIO: weekday, past 12:30 New York time, and
-    no portfolio decision yet today (DEEP when it is the week's first). Otherwise TACTICAL."""
+    BUILD: the desk holds nothing (no position, no resting entry) and the council has not met today (New York date).
+    PORTFOLIO DEEP: the council's first meeting of the week (Monday on); PORTFOLIO QUICK: any other day. DONE: the
+    council already met today: one council a day (João, 2026-12-04)."""
     from datetime import datetime, timedelta
     from zoneinfo import ZoneInfo
     et = datetime.fromtimestamp(now or time.time(), ZoneInfo("America/New_York"))
-    done = portfolio_reviews(path)
+    done = council_days(path)
     today, monday = et.date(), et.date() - timedelta(days=et.weekday())
-    at = f"{PORTFOLIO_REVIEW_ET[0]}:{PORTFOLIO_REVIEW_ET[1]:02d}"
-    if not portfolio_held and today not in done:
-        return ("AGENDA: BUILD (DEEP) — the portfolio team holds nothing: its council builds the book from cash, then "
-                "the session ends (the tactical council meets at the next hourly session).")
-    if et.weekday() < 5 and (et.hour, et.minute) >= PORTFOLIO_REVIEW_ET and today not in done:
-        depth = "QUICK" if any(d >= monday for d in done) else "DEEP"
-        extra = "; the week's first: every holding re-underwritten" if depth == "DEEP" else ""
-        return f"AGENDA: PORTFOLIO {depth} — today's portfolio review (the first session after {at} New York time{extra})."
-    return f"AGENDA: TACTICAL — the tactical council (the portfolio council meets once a weekday, after {at} New York time)."
+    if today in done:
+        return ("AGENDA: DONE — today's council has met (one a day). A scheduled session stops here: reply only "
+                "'**Skipped: today's council has met**'. A watcher-fired session runs the EVENT council.")
+    if not held:
+        return "AGENDA: BUILD (DEEP) — the desk holds nothing: the council builds the portfolio from cash."
+    if not any(monday <= d <= today for d in done):
+        return "AGENDA: PORTFOLIO DEEP — the week's first council: every holding re-underwritten, challengers vs incumbents."
+    return "AGENDA: PORTFOLIO QUICK — the daily review: each holding's thesis vs the tape and the news, weights, reviews due."
 
 
 def clock_stop() -> str:
