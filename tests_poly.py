@@ -1292,8 +1292,8 @@ def test_scout_boards_deal_every_market_and_picks_interleave():
     folder = TMP / "scoutpicks"
     folder.mkdir(exist_ok=True)
     (folder / "picks-1.md").write_text("PICK 5: a fact\nPICK 7: the rules\nnot a pick 9\n- PICK 3: base rate\n")
-    (folder / "picks-2.md").write_text("* PICK 8: model\nPICK 5: again\n")
-    assert S.scout_picks(folder) == ["5", "8", "7", "3"]                # each scout's best first, no repeats
+    (folder / "picks-2.md").write_text("* PICK 8: model\nPICK 5: again\n3. **PICK #4** \u2014 bold and numbered\n")
+    assert S.scout_picks(folder) == ["5", "8", "7", "3", "4"]           # each scout's best first, no repeats
 
 
 def test_held_markets_join_the_agenda_only_when_due():
@@ -1364,7 +1364,12 @@ def test_wide_council_end_to_end():
             if i == "110" and role in ("rules", "short", "quant"):
                 continue                                                  # three seats have not done 110 yet
             p = 0.70 + n / 100 if i == "104" else snap["markets"][i]["mid"]
-            lines.append(f"ESTIMATE {i}: {p * 100:.1f}% | {role} reason for {i}")
+            if role == "beat":                                            # models write markdown: it still reads
+                lines.append(f"**ESTIMATE {i}: {p * 100:.1f}%** \u2014 {role} reason for {i}")
+            elif role == "rules":
+                lines.append(f"{len(lines) + 1}. ESTIMATE {i}: ~{p * 100:.1f} %. {role} reason for {i}")
+            else:
+                lines.append(f"ESTIMATE {i}: {p * 100:.1f}% | {role} reason for {i}")
         lines.append("ESTIMATE 104: lots")                                # unreadable: reported, not recorded
         (folder / "finals-1.txt").write_text("\n".join(lines) + "\n")
     out = sh("forecast", "--collect", str(seats_root))
@@ -1378,7 +1383,8 @@ def test_wide_council_end_to_end():
     rows = {r["market"]: r for r in L.latest(L.rows(journal / "ledger" / "forecasts.jsonl"))}
     assert abs(rows["104"]["q_blind"] - 0.72) < 1e-9 and rows["110"]["seats"].keys() == {"Actuary", "Beat reporter",
                                                                                             "Quant"}
-    assert "Actuary: actuary reason for 104" in rows["104"]["why"]
+    assert "Actuary: actuary reason for 104" in rows["104"]["why"] and "Beat reporter: beat reason for 104" in \
+        rows["104"]["why"] and "Rules lawyer: rules reason for 104" in rows["104"]["why"], rows["104"]["why"]
     # Phase 2: the shortlist ranks what buying now is worth; only 104 has an edge
     assert "LIVE" in sh("live", "--wallet", "0x" + "cd" * 20, "--start-cash", "100")
     out = sh("shortlist")
