@@ -1,0 +1,28 @@
+wide universe: 20,148 markets, 132,472 market-days, 11,249 markets with $100+ days
+27,479 decisions at 21:00 UTC, 5,729 with an evening fill ($100+ traded after 21:00)
+  |edge| >= 0.05, filled at evening VWAP (real trades)       796 bets  -33.8c (95% -44.4 to -21.5)  lost 548  avg price 36c
+  |edge| >= 0.05, filled at the hourly price (as E20)        798 bets   -6.4c (95% -27.0 to +15.1)  lost 548  avg price 36c
+    hourly price vs the evening's trades on these bets: median gap +0.2c, in the model's direction 49% of the time
+  |edge| >= 0.10, filled at evening VWAP (real trades)       438 bets  -32.3c (95% -48.8 to -12.0)  lost 330  avg price 29c
+      daily                                                  242 bets  -52.2c (95% -67.6 to -35.0)  lost 192  avg price 26c
+      monthly                                                 15 bets   -9.5c (95% -77.5 to +39.5)  lost 7  avg price 48c
+      weekly                                                 181 bets   -7.7c (95% -40.8 to +37.4)  lost 131  avg price 32c
+      bought NO                                               70 bets  -25.9c (95% -45.2 to -7.1)  lost 33  avg price 64c
+      bought YES                                             368 bets  -33.6c (95% -53.2 to -9.0)  lost 297  avg price 23c
+      Jan-Jun 2026                                           246 bets  -39.7c (95% -56.1 to -18.9)  lost 183  avg price 33c
+      Jul-Oct 2026                                           192 bets  -22.9c (95% -54.1 to +18.5)  lost 147  avg price 25c
+  |edge| >= 0.10, filled at the hourly price (as E20)        440 bets   +1.9c (95% -29.6 to +41.7)  lost 330  avg price 28c
+    hourly price vs the evening's trades on these bets: median gap -0.0c, in the model's direction 49% of the time
+  |edge| >= 0.15, filled at evening VWAP (real trades)       246 bets  -37.3c (95% -56.0 to -15.9)  lost 189  avg price 27c
+  |edge| >= 0.15, filled at the hourly price (as E20)        247 bets  -13.5c (95% -41.2 to +14.8)  lost 189  avg price 25c
+    hourly price vs the evening's trades on these bets: median gap -0.1c, in the model's direction 51% of the time
+  |edge| >= 0.20, filled at evening VWAP (real trades)       132 bets  -28.0c (95% -55.8 to +0.8)  lost 97  avg price 27c
+      daily                                                   79 bets  -61.4c (95% -83.4 to -29.6)  lost 65  avg price 27c
+      monthly                                                  1 bets  +53.3c (95% +nan to +nan)  lost 0  avg price 64c
+      weekly                                                  52 bets  +21.2c (95% -28.3 to +74.2)  lost 32  avg price 28c
+      bought NO                                               17 bets  -28.0c (95% -61.7 to +6.0)  lost 8  avg price 65c
+      bought YES                                             115 bets  -28.0c (95% -58.4 to +3.7)  lost 89  avg price 22c
+      Jan-Jun 2026                                            62 bets  -37.4c (95% -67.4 to -5.3)  lost 44  avg price 35c
+      Jul-Oct 2026                                            70 bets  -19.6c (95% -58.9 to +26.7)  lost 53  avg price 21c
+  |edge| >= 0.20, filled at the hourly price (as E20)        133 bets   +7.7c (95% -30.8 to +54.0)  lost 97  avg price 24c
+    hourly price vs the evening's trades on these bets: median gap -0.4c, in the model's direction 55% of the time

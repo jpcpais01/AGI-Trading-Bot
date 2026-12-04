@@ -4,3 +4,6 @@ klines/
 chart_data.json
 new_chart_built.html
 __pycache__/
+chart_data2.json
+new_chart2_built.html
+*.png

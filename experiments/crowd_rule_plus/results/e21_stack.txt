@@ -1,0 +1,10 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+sleeve candidates: 1246 bets, +1.35c per $1, lost 3
+crowd rule                                   whole $309.7 (-19%) | Jan 2024 $264.8 (-20%) | Aug 2025 $163.1 (-15%)
+crowd rule + cash sleeve                     whole $409.0 (-19%) | Jan 2024 $346.5 (-19%) | Aug 2025 $191.8 (-14%)
+rule + which-one                             whole $391.8 (-19%) | Jan 2024 $335.0 (-19%) | Aug 2025 $177.2 (-17%)
+rule + which-one + cash sleeve               whole $487.4 (-19%) | Jan 2024 $412.9 (-19%) | Aug 2025 $203.3 (-16%)
+rule + crypto + which-one                    whole $622.8 (-22%) | Jan 2024 $526.8 (-22%) | Aug 2025 $226.1 (-22%)
+rule + crypto + which-one + cash sleeve      whole $728.6 (-22%) | Jan 2024 $611.5 (-22%) | Aug 2025 $258.2 (-19%)
+rule + which-one + cash sleeve, sales 1c under the mark: $423.5 (-19%)
+rule + which-one + cash sleeve, sales 2c under the mark: $353.4 (-19%)

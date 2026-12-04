@@ -1,0 +1,91 @@
+parsed 20,148 markets in 1,496 events
+dir      touch_down  touch_up
+kind                         
+daily          6720      6718
+monthly         962      1192
+other            33        54
+weekly         2128      2147
+yearly           81       113
+wide universe: 20,148 markets, 132,472 market-days, 11,249 markets with $100+ days
+candidates 81,008 (0s)
+priced 80,330 market-days on 9,551 markets (586 also in the top-300 set)
+
+WHO FORECASTS BETTER (first priced day per market; Brier, lower is better)
+  daily    test   4837 markets  crowd 0.0295  model 0.0253
+  monthly  dev     410 markets  crowd 0.1378  model 0.1467
+  monthly  test   1209 markets  crowd 0.1144  model 0.1162
+  other    dev      64 markets  crowd 0.1518  model 0.1228
+  other    test     20 markets  crowd 0.1720  model 0.1613
+  weekly   dev      71 markets  crowd 0.1745  model 0.1575
+  weekly   test   2769 markets  crowd 0.0943  model 0.0943
+  yearly   dev      24 markets  crowd 0.1316  model 0.1210
+  yearly   test     65 markets  crowd 0.1809  model 0.1932
+
+BET THE MODEL'S SIDE WHERE IT DIFFERS FROM THE CROWD BY X (first such day per market)
+  |edge| >= 0.05                                3751 bets    -7.6c per $1  (95% -11.8 to -3.2)  lost 1220/3679  avg price 68c
+  |edge| >= 0.10                                2311 bets    -3.8c per $1  (95% -10.1 to +2.1)  lost 814/2258  avg price 64c
+  |edge| >= 0.15                                1402 bets    -5.3c per $1  (95% -11.2 to +0.8)  lost 502/1363  avg price 63c
+  |edge| >= 0.20                                 779 bets    -6.8c per $1  (95% -13.4 to -0.1)  lost 262/758  avg price 65c
+
+AT 10c: BY KIND, DIRECTION, YEAR, PERIOD
+  daily                                          580 bets   -13.6c per $1  (95% -18.2 to -7.6)  lost 130/580  avg price 77c
+  monthly                                        671 bets    -0.6c per $1  (95% -10.7 to +9.7)  lost 273/671  avg price 58c
+  other                                           61 bets   +31.9c per $1  (95% +17.7 to +53.0)  lost 15/61  avg price 60c
+  weekly                                         878 bets    -6.7c per $1  (95% -16.9 to +4.1)  lost 365/878  avg price 60c
+  yearly                                         121 bets   +28.0c per $1  (95% -0.6 to +53.8)  lost 31/68  avg price 56c
+  touch_down                                    1079 bets    -6.5c per $1  (95% -13.2 to -0.2)  lost 356/1061  avg price 68c
+  touch_up                                      1232 bets    -1.5c per $1  (95% -10.9 to +8.1)  lost 458/1197  avg price 60c
+  bought NO                                     1397 bets    +2.1c per $1  (95% -1.9 to +5.7)  lost 280/1352  avg price 77c
+  bought YES                                     914 bets   -12.9c per $1  (95% -25.4 to -0.3)  lost 534/906  avg price 43c
+  2024                                            75 bets    +4.8c per $1  (95% -33.9 to +45.3)  lost 30/75  avg price 58c
+  2025                                           895 bets    +5.2c per $1  (95% -5.3 to +15.8)  lost 336/895  avg price 59c
+  2026                                          1341 bets   -10.4c per $1  (95% -17.3 to -2.6)  lost 448/1288  avg price 67c
+  before Aug 2025                                320 bets   +13.4c per $1  (95% -2.0 to +30.1)  lost 124/320  avg price 55c
+  from Aug 2025                                 1991 bets    -6.6c per $1  (95% -12.8 to +0.4)  lost 690/1938  avg price 65c
+  markets outside the top-300 set               1965 bets    -7.4c per $1  (95% -13.2 to -1.2)  lost 682/1915  avg price 65c
+  markets in the top-300 set                     346 bets   +16.6c per $1  (95% -0.5 to +34.7)  lost 132/343  avg price 56c
+  daily 2025                                       6 bets   -17.1c per $1  (95% -64.2 to +58.8)  lost 2/6  avg price 59c
+  daily 2026                                     574 bets   -13.6c per $1  (95% -18.2 to -7.9)  lost 128/574  avg price 78c
+  monthly 2024                                    54 bets   -21.2c per $1  (95% -53.1 to +18.5)  lost 29/54  avg price 55c
+  monthly 2025                                   342 bets   +11.1c per $1  (95% -6.1 to +29.7)  lost 135/342  avg price 55c
+  monthly 2026                                   275 bets   -11.2c per $1  (95% -25.0 to +1.5)  lost 109/275  avg price 61c
+  other 2024                                      21 bets   +71.5c per $1  (95% +33.0 to +143.2)  lost 1/21  avg price 65c
+  other 2025                                      40 bets   +11.1c per $1  (95% -19.6 to +49.5)  lost 14/40  avg price 58c
+  weekly 2025                                    473 bets    -0.1c per $1  (95% -13.1 to +13.7)  lost 174/473  avg price 63c
+  weekly 2026                                    405 bets   -14.5c per $1  (95% -29.4 to +4.6)  lost 191/405  avg price 58c
+  yearly 2025                                     34 bets   +16.1c per $1  (95% +3.1 to +37.1)  lost 11/34  avg price 54c
+  yearly 2026                                     87 bets   +32.7c per $1  (95% -11.5 to +66.1)  lost 20/34  avg price 56c
+  daily touch_down                               297 bets    -8.0c per $1  (95% -13.8 to -2.5)  lost 50/297  avg price 81c
+  daily touch_up                                 283 bets   -19.5c per $1  (95% -27.4 to -10.4)  lost 80/283  avg price 74c
+  monthly touch_down                             287 bets    +9.0c per $1  (95% -8.3 to +28.6)  lost 94/287  avg price 65c
+  monthly touch_up                               384 bets    -7.9c per $1  (95% -22.8 to +6.6)  lost 179/384  avg price 52c
+  other touch_down                                21 bets    +6.1c per $1  (95% -18.9 to +31.1)  lost 7/21  avg price 64c
+  other touch_up                                  40 bets   +45.5c per $1  (95% +16.5 to +81.5)  lost 8/40  avg price 59c
+  weekly touch_down                              422 bets   -16.3c per $1  (95% -26.9 to -4.4)  lost 183/422  avg price 62c
+  weekly touch_up                                456 bets    +2.1c per $1  (95% -15.5 to +20.9)  lost 182/456  avg price 59c
+  yearly touch_down                               52 bets    -9.1c per $1  (95% -25.4 to +14.5)  lost 22/34  avg price 56c
+  yearly touch_up                                 69 bets   +56.0c per $1  (95% +0.4 to +107.5)  lost 9/34  avg price 55c
+
+CHECKS AT 10c
+  spot = 21:00-24:00 average (like the fill)    2504 bets    -0.4c per $1  (95% -5.6 to +4.9)  lost 756/2451  avg price 68c
+    daily                                        726 bets    -1.5c per $1  (95% -4.4 to +1.5)  lost 77/726  avg price 87c
+    monthly                                      690 bets    -0.2c per $1  (95% -10.8 to +9.8)  lost 275/690  avg price 58c
+    other                                         65 bets   +37.4c per $1  (95% +15.2 to +67.9)  lost 16/65  avg price 61c
+    weekly                                       903 bets    -6.2c per $1  (95% -15.7 to +5.4)  lost 358/903  avg price 63c
+    yearly                                       120 bets   +27.7c per $1  (95% -3.9 to +57.6)  lost 30/67  avg price 57c
+    2026                                        1508 bets    -3.9c per $1  (95% -9.6 to +3.0)  lost 394/1455  avg price 73c
+  90-day volatility                             2370 bets    +1.4c per $1  (95% -5.2 to +7.9)  lost 856/2321  avg price 60c
+    daily                                        594 bets   -15.8c per $1  (95% -22.1 to -9.1)  lost 170/594  avg price 71c
+    monthly                                      665 bets   +16.8c per $1  (95% +1.9 to +31.3)  lost 255/665  avg price 55c
+    other                                         55 bets   +32.8c per $1  (95% +4.4 to +66.8)  lost 15/55  avg price 60c
+    weekly                                       942 bets    -1.8c per $1  (95% -11.4 to +10.2)  lost 393/942  avg price 58c
+    yearly                                       114 bets   +13.4c per $1  (95% -7.1 to +36.2)  lost 23/65  avg price 56c
+    2026                                        1393 bets    -4.4c per $1  (95% -12.7 to +5.1)  lost 510/1344  avg price 61c
+  taker fee charged on every fill (not only from 30 Mar 2026)  2311 bets    -4.0c per $1  (95% -10.2 to +2.0)  lost 814/2258  avg price 64c
+  spread and fees doubled                       2311 bets    -4.9c per $1  (95% -10.9 to +0.9)  lost 814/2258  avg price 64c
+  without the 5 best events                     2244 bets    -8.4c per $1  (95% -12.6 to -4.1)  lost 799/2220  avg price 64c
+  without the 20 best events                    2108 bets   -13.4c per $1  (95% -17.3 to -9.4)  lost 772/2084  avg price 64c
+
+NO MODEL: the same markets, always one side
+  always YES where the model differs 10c+       2320 bets   -24.7c per $1  (95% -32.8 to -16.0)  lost 1616/2267  avg price 30c
+  always NO where the model differs 10c+        2313 bets    -1.2c per $1  (95% -4.7 to +2.3)  lost 654/2260  avg price 69c

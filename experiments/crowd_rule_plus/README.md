@@ -6,35 +6,106 @@ here touches the desk, the Polymarket council or their journals.
 
 ## The result
 
-**The new rule = the crowd rule, unchanged, plus two add-ons.**
+**Recommended: the crowd rule, unchanged, plus "which one?" favourites, plus the other hunt thread's cash sleeve
+(PR 64): $100 -> $487 (worst drop -19%) against the crowd rule's $310; entries from Aug 2025 only: $203 against
+$163.** It beats the rule in every calendar year, with the same worst drop.
+
+**Withdrawn: the crypto volatility model.** It was this thread's headline find at midnight ($100 -> $623 with it).
+The wide test below says it does not hold: on every crypto price market Polymarket listed, not just the daily top
+300, betting where the model and the crowd differ by 10c lost 3.8c per $1 (2,311 bets), and in 2026 it lost 10.4c
+(1,341 bets). Priced against the crowd's hourly prices it looks profitable only where those prices are stale; in
+markets with $1,000+ traded that day it lost (-5c to -25c per $1). It made money only in 2025's busiest markets. Do
+not trade it.
 
 1. **The crowd rule** (`nothing_ever_happens/crowd_search.py`'s best version): the crowd's 80-99c favourite on "will X
    happen by <date>" markets in the top 100, bought once 8-30 days before the deadline, held to the end; 10% of the
    account on a Yes favourite, 5% on a No one. Rebuilt with its own engine (`official_bets.py`): 567 bets, $100 -> $310.
-2. **The crypto volatility model** (the find). Bitcoin, Ethereum, Solana, XRP and Dogecoin markets of the kind "will
-   it reach / hit / dip to $K by <date> / in <month>?" in the daily top 300. At 21:00 UTC: S = Binance's 21:00 close,
-   σ = the last 30 days of hourly returns, annualised; a driftless random walk touches K before the deadline with
-   chance 2 x P(Z > |ln(K/S)| / (σ √τ)) (the reflection principle). Markets already touched are skipped. Where the
-   model and the crowd differ by 10c or more, buy the side the model favours, 2% of the account, once per market,
-   hold to the end.
-3. **"Which one?" favourites.** Multi-outcome markets in the top 100: the crowd's favourite at 90-97c, 8-30 days
-   before the end, 10% Yes / 5% No (picked from the dev-period map, `e2_map.py`).
+2. **"Which one?" favourites** (this thread). Multi-outcome markets in the top 100: the crowd's favourite at 90-97c,
+   8-30 days before the end, 10% Yes / 5% No, held to the end (picked from the dev-period map, `e2_map.py`). 125 bets
+   beyond the crowd rule's, 1 lost, +5.5c per $1 (before / after Aug 2025: +5.1c / +7.1c), held ~19 days.
+3. **The cash sleeve** (PR 64's idea, rebuilt on this engine in `sleeve.py`). Every evening, with the cash the other
+   two leave idle: in a non-sports market of the daily top 300, buy the favourite once at 97-99.9c when it ends in
+   8-30 days, 10% of the account a bet, never borrowing from the other two. When a crowd-rule or "which one?" bet
+   lacks cash, sell sleeve positions, the highest-priced first, at 0.2c under the market.
 
-One $100 account (daily marks, cash-limited, as in crowd_search); each engine keeps its own first bet per market.
+One $100 account (daily marks, cash-limited, as in crowd_search); each engine keeps its own first bet per market and
+the sleeve skips the other two's markets.
 
-| $100 account, after spread and fees | Bets | Whole period (Jan 2023 - Dec 2026) | Entries from Jan 2024 | Entries from Aug 2025 |
-|---|---|---|---|---|
-| Crowd rule | 567 | $310 (worst drop -19.4%) | $265 (-20%) | $163 (-15%) |
-| + crypto model | 824 | $533 (-22%) | $450 (-22%) | $214 (-19%) |
-| **+ crypto model + "which one?" favourites (the new rule)** | **949** | **$623 (-22.5%)** | **$527 (-22%)** | **$226 (-22%)** |
-| the new rule, crypto bets at 1% | 949 | $465 (-20%) | $396 (-20%) | $202 (-18%) |
-| the new rule, crypto bets at 3% | 949 | $880 (-25%) | $740 (-25%) | $261 (-25%) |
+| $100 account, after spread and fees | Whole period (Jan 2023 - Dec 2026) | Entries from Jan 2024 | Entries from Aug 2025 |
+|---|---|---|---|
+| Crowd rule | $310 (worst drop -19%) | $265 (-20%) | $163 (-15%) |
+| + "which one?" favourites | $392 (-19%) | $335 (-19%) | $177 (-17%) |
+| + cash sleeve | $409 (-19%) | $347 (-19%) | $192 (-14%) |
+| **+ both (recommended)** | **$487 (-19%)** | **$413 (-19%)** | **$203 (-16%)** |
+| + both + the crypto model (withdrawn) | $729 (-22%) | $612 (-22%) | $258 (-19%) |
 
-Calendar years of the account: crowd rule +12%, +26%, +102%, +9% (2023-2026); new rule +13%, +32%, +262%, +16%.
+Checks of the recommended rule (`e21_stack.py`, `e21b_stack_checks.py`, `e21c_costs.py`):
 
-Chart: `/mnt/project-files/crowd-rule/new_rule_pnl.png` (built by `chart_data.py` + `new_chart.html`).
+| | Recommended | Crowd rule |
+|---|---|---|
+| Calendar years 2023 / 2024 / 2025 / 2026 | +13% / +46% / +137% / +26% | +12% / +26% / +102% / +9% |
+| Each year's entries alone ($100 each 1 January) | $118 / $139 / $245 / $125 | $117 / $121 / $213 / $108 |
+| Luck, 120 resamples of whole events: 5% / median / 95% | $234 / $429 / $733 | $153 / $290 / $482 |
+| Sleeve sales 1c / 2c under the market | $424 / $353 | |
+| Spread, fees and sale cost all doubled: whole / from Aug 2025 | $398 / $190 | $273 / $157 |
 
-## The crypto model
+The sale price is the sleeve's weak point, as PR 64 found: sell with a limit at the bid (97c+ books usually quote
+0.1-0.3c wide), never into an empty book. The cash sleeve here is a rebuild, not PR 64's code: on this engine it
+takes the crowd rule to $409 where PR 64's own evaluator gets $432.
+
+Chart: `/mnt/project-files/crowd-rule/stacked_rule_pnl.png` (built by `chart_data2.py` + `new_chart2.html` +
+`shot.js`).
+
+## The wide test: the crypto model on every crypto price market
+
+The crypto model (below) was found and checked on the daily top 300, where crypto price markets are few after 2025
+(25 bets in 2026). So it was run again on every "What price will Bitcoin / Ethereum / Solana / XRP / Dogecoin hit
+...?" event on Polymarket's gamma API (`fetch_touch_events.py`): 1,496 events, 20,148 markets (daily "on <date>",
+weekly, monthly "in <month>", yearly and "by <date>"), each with its own window (`wide.py`). 9,551 could be priced on
+the shared price data; 586 of them were in the original top-300 set. Same engine (21:00 UTC decision on the day's
+early VWAP, fill on that evening's VWAP, costs), same model, same 10c threshold, first such day per market
+(`e17_wide.py`).
+
+| Bets where the model and the crowd differ by 10c+ | Bets | Per $1 (95% range, resampling events) |
+|---|---|---|
+| All | 2,311 | -3.8c (-10.1 to +2.1) |
+| Markets in the original top-300 set | 346 | +16.6c (-0.5 to +34.7) |
+| Markets outside it | 1,965 | -7.4c (-13.2 to -1.2) |
+| By year: 2024 / 2025 / 2026 | 75 / 895 / 1,341 | +4.8c / +5.2c / -10.4c (-17.3 to -2.6) |
+| Daily / weekly / monthly markets | 580 / 878 / 671 | -13.6c / -6.7c / -0.6c |
+| Monthly markets in 2026 | 275 | -11.2c (-25.0 to +1.5) |
+| Yearly and "by <date>" markets | 182 | +29c (only 14 events) |
+| Spot = the 21:00-24:00 average (like the fill) | 2,504 | -0.4c; 2026 -3.9c |
+| 90-day volatility | 2,370 | +1.4c; 2026 -4.4c |
+| Without the 5 best events | 2,244 | -8.4c |
+| No model: always Yes / always No on the same markets | 2,320 / 2,313 | -24.7c / -1.2c |
+
+- Where it lost: the model's Yes calls (-12.9c; on daily markets -52c). The evening VWAP is harsh on a Yes bet
+  whose strike is touched that evening (it mixes in the post-touch trades near $1), so on short markets the Yes
+  numbers overstate the loss; but the No calls, which this fill treats fairly, made only +2.1c (-1.9 to +5.7).
+- Volatility by hour of day (the evening and the night are quieter than the 30-day average hour) does not rescue
+  it (`e19_seasonal.py`): -3.6c at 10c, 2026 -9.1c.
+- With hourly crowd prices for 2026 (Polymarket's price history: `fetch_hist.py`, `e20_intraday.py`) it looks good at
+  face value: decided at 21:00 UTC, +12.4c per $1 at 10c (994 bets); at any hour, +26.9c. That is stale prices.
+  Split by how much the market traded that day (`e20c_stale.py`), the profit sits in markets with no trades or under
+  $100 traded (+26c to +28c), where the hourly "price" is a last trade from hours before that nobody could buy at.
+  Where $1,000+ traded that day, the model loses: -24.6c on 433 bets decided at 21:00, -5.4c on 1,183 decided at
+  any hour. Decided on the fresh hourly price but filled on that evening's real trades (`e20b_hybrid.py`): -32c (the
+  evening VWAP is harsh on Yes bets, but the No bets lost too, -26c).
+- What is left: on long-dated markets (yearly and "by <date>", 91+ days left) the model made +35c on 138 bets, but
+  they are 11 events, too few to trust.
+- The other hunt thread reached the same verdict on next-day crypto markets (its round 9: -2.4c; the model's Yes
+  calls -24c).
+- Verdict: the top-300 result was 2025's busiest markets (2025's sell-offs, where the crowd underpriced dips), not a
+  lasting mispricing. Withdrawn from the rule; not worth a paper run on its own.
+
+## The crypto model in the top 300 (the original find, withdrawn)
+
+Bitcoin, Ethereum, Solana, XRP and Dogecoin markets of the kind "will it reach / hit / dip to $K by <date> / in
+<month>?" in the daily top 300. At 21:00 UTC: S = Binance's 21:00 close, σ = the last 30 days of hourly returns,
+annualised; a driftless random walk touches K before the deadline with chance 2 x P(Z > |ln(K/S)| / (σ √τ)) (the
+reflection principle). Markets already touched are skipped. Where the model and the crowd differ by 10c or more, buy
+the side the model favours, 2% of the account, once per market, hold to the end.
 
 | Check (reach/dip markets, model 10c+ off, first such day per market) | Bets | Per $1 (95% range, resampling events) | Before / after Aug 2025 |
 |---|---|---|---|
@@ -52,27 +123,14 @@ Chart: `/mnt/project-files/crowd-rule/new_rule_pnl.png` (built by `chart_data.py
 | no model: buy Yes on every dip market | 247 | -29.5c | |
 | "above / below on a date" markets, same model | 185 | +1.4c | -1.4c / +41.5c (12) |
 
-- Forecasts: the model's Brier score beats the crowd's in both periods (first priced day per market: 0.1410 vs
-  0.1424 before Aug 2025, 0.0914 vs 0.0986 after).
-- Why it might work: touching a price before a date is about twice as likely as ending beyond it, and the crowd prices
-  "dip to $K" closer to the ending chance (crypto bettors lean bullish). The side alone loses: the model picks which.
-- Lumpy. 2025 carried it (164 of 257 bets, +23.3c); by quarter 2024Q3 -10.8c, 2025Q1-Q4 +19c to +37c, 2026Q2 -61c
-  (6 bets). In 2026 only 25 bets (+3.1c): crypto price markets mostly left the top 300. Biggest win: "Solana dip to
-  $140 by Feb 28 2025", Yes bought at 9c.
-- The other hunt thread ran the same test independently (N10, its own parser) and got +12.9c at 10c, dips +39.5c,
-  and called it a lead because its 5 best events hold 68% of the profit. Same lumpiness here; the checks above say
-  it is not one specification or one timing assumption. It is not a pre-registered survivor: the strategy lab's Holm
-  bar across 202 variants (p < 0.00025) is far above N10's. A lead to paper-trade, not a proven edge.
-- The 10c threshold and "reach/dip only" were chosen after seeing both periods, so Aug 2025 on is a check, not a
-  clean out-of-sample test. Every threshold from 10c up works in both periods (15c: +21.6c, 20c: +26.8c).
+- Lumpy: 2025 carried it (164 of 257 bets, +23.3c); by quarter 2024Q3 -10.8c, 2025Q1-Q4 +19c to +37c, 2026Q2 -61c
+  (6 bets). In 2026 only 25 bets (+3.1c). Biggest win: "Solana dip to $140 by Feb 28 2025", Yes bought at 9c.
+- The 10c threshold and "reach/dip only" were chosen after seeing both periods, and it was never a pre-registered
+  survivor (the strategy lab's Holm bar across 202 variants is p < 0.00025). The wide test above settles it.
 
-## "Which one?" favourites
+## Stress tests of the withdrawn rule (crowd rule + crypto model + "which one?" favourites)
 
-125 bets beyond the crowd rule's, 1 lost, +5.5c per $1 (before / after Aug 2025: +5.1c / +7.1c), held ~19 days.
-
-## Stress tests of the new rule
-
-| | New rule: whole / from Aug 2025 | Crowd rule |
+| | Whole / from Aug 2025 | Crowd rule |
 |---|---|---|
 | As is | $623 / $226 | $310 / $163 |
 | Spread and fees doubled | $514 / $212 | $273 / $157 |
@@ -84,16 +142,18 @@ Chart: `/mnt/project-files/crowd-rule/new_rule_pnl.png` (built by `chart_data.py
 | Luck, 200 resamples of whole events: 5% / median / 95% | $283 / $632 / $1,097 | $153 / $290 / $482 |
 | One bet per market instead of one per engine | $517 / $211 | |
 
-`results/e16.txt` also prints the new rule with every crypto bet filled a day late ($1,089). Ignore it: that version
+`results/e16.txt` also prints that rule with every crypto bet filled a day late ($1,089). Ignore it: that version
 silently drops the bets whose market resolved overnight (mostly losers for the side it bought), which flatters it.
-`e16b_late.py` compares the same 239 bets on time and a day late (table above).
+`e16b_late.py` compares the same 239 bets on time and a day late.
 
 ## What did not beat the rule
 
 | Idea | Result |
 |---|---|
+| The crypto volatility model on every crypto price market | -3.8c per $1 (2,311 bets), 2026 -10.4c; see the wide test |
 | The rule on the top 300 instead of the top 100 | +0.9c vs +3.2c per $1, 0.0c after Aug 2025, $68 at the same stakes |
-| More favourites on top of rule + crypto (one bet per market: $506) | other yes/no 80-97c $378 (they take crypto markets before the model can), 97c+ top 100 $494, 97c+ rank 101-300 $376 (but the drop since Aug 2025 falls to -11%), all of them $359; brand-new markets 90c+ and multi-outcome No 65-97c 31-90 days out also cost money (`e11_layers.py`). Kept: "which one?" favourites ($517). Left out: "by date" markets the rule's labels missed ($532, no gain after Aug 2025; it would change the rule itself) |
+| More favourites on top of rule + crypto (one bet per market: $506) | other yes/no 80-97c $378 (they take crypto markets before the model can), 97c+ top 100 $494, 97c+ rank 101-300 $376 (but the drop since Aug 2025 falls to -11%), all of them $359; brand-new markets 90c+ and multi-outcome No 65-97c 31-90 days out also cost money (`e11_layers.py`). Kept: "which one?" favourites. Left out: "by date" markets the rule's labels missed ($532, no gain after Aug 2025; it would change the rule itself). Bought and held, 97c+ favourites hog cash; as PR 64's sleeve (sold when the rule needs cash) they pay |
+| Favourites in crypto price markets (daily, weekly, monthly), 80-99.9c | -0.6c to +0.1c per $1 by price band; only daily markets at 97c+ make anything (+0.5c to +0.9c, 767 bets) |
 | Cells picked on the dev period from a type x side x price x days-left map | +2.3c after Aug 2025, $114 from Aug 2025 (-21%) |
 | A learned model (logistic regression on the dev period: price, side, type, area, days left, liquidity) | +0.3c to -5c per $1 after Aug 2025, worst drops -50% to -68%; games ruin it |
 | Momentum (the favourite rose or fell 5-10c+ in a week) | flips sign between periods; the underdog after a 10c+ rise loses 18c in both, but the favourite then makes only +2c |
@@ -109,20 +169,29 @@ silently drops the bets whose market resolved overnight (mostly losers for the s
 - Fills are the evening's VWAP after 21:00 UTC (the experiment's timing); a live run trades the book at one moment.
 - Prices end 4 Oct 2026; bets still open count at their last price.
 - Taker fees (rate x p x (1-p), 1% on crypto markets) are charged from 30 Mar 2026; spreads always.
+- The cash sleeve's sales are modelled at 0.2c under the day's mark; the real cost is the book at that moment.
 
 ## Rerun
 
-Data: `/mnt/project-files/poly-history/` (the crowd-rule experiment's shared data) and Binance's public hourly prices.
+Data: `/mnt/project-files/poly-history/` (the crowd-rule experiment's shared data), Binance's public hourly prices,
+and for the wide test Polymarket's gamma API (events) and CLOB price history (hourly prices).
 
 ```
 python -I get_klines.py BTCUSDT ETHUSDT SOLUSDT XRPUSDT DOGEUSDT   # klines/ (~2 min)
 python -I e1_universe.py      # cands300.parquet: every top-300 (market, day) with the 21:00 decision price and the fill
 python -I e4_crypto.py        # crypto_cands.parquet: the model on every crypto price market-day
 python -I official_bets.py $W official_bets.parquet   # the crowd rule's 567 bets; W = the crowd-rule work dir
-python -I e15_final.py; python -I e16_stress.py; python -I chart_data.py
+python -I e15_final.py; python -I e16_stress.py       # the parts and the withdrawn rule (e15_variants.pkl)
+python -I e21_stack.py; python -I e21b_stack_checks.py; python -I e21c_costs.py; python -I chart_data2.py   # the recommended rule
+python -I fetch_touch_events.py <dir>/touch_events.jsonl          # the wide test: every crypto price event (~10 min)
+python -I e17_wide.py <dir>/touch_events.jsonl; python -I e19_seasonal.py <dir>/touch_events.jsonl
+python -I fetch_hist.py <dir>/touch_events.jsonl <dir>/hist.jsonl  # hourly prices of the 2026 markets (~12 min)
+python -I e20_intraday.py <dir>/touch_events.jsonl <dir>/hist.jsonl
+python -I e20b_hybrid.py <dir>/touch_events.jsonl; python -I e20c_stale.py   # fills on real trades; the stale-price split
 ```
 
 `W` is nothing_ever_happens' work dir: `daily_market_v2.parquet`, `universe100.parquet`, `gamma/{markets,event_markets}.parquet`
 (poly-history's `markets.parquet` and `event_markets.parquet`) and `labels/` (poly-history's `neh_labels/*.jsonl`).
 Each `e*.py` prints one experiment; its output is in `results/`. `hunt.py` is the engine (same timing and costs as the
-crowd rule), `crypto_model.py` the model, `layers.py` the parts of the new rule.
+crowd rule), `crypto_model.py` the model, `layers.py` the parts of the rule, `sleeve.py` the account with a cash
+sleeve, `wide.py` the wide test's markets and windows.
