@@ -1,0 +1,37 @@
+# Strategy hunt: pre-registration (written 2026-12-04 ~23:10 UTC, before any result of the ideas below)
+
+João (2026-12-04 22:47 UTC): find Polymarket strategies better than the crowd rule, any kind ("by type of market, by
+area of market, by anything"), searching until 02:00 UTC.
+
+**Baseline** (experiments/nothing_ever_happens, rebuilt by `export_baseline.py`): by-date units in the daily top 100,
+the crowd's favourite at 80-99c, first day it qualifies 8-30 days before the scheduled end, held to the end; 10% of
+equity on Yes favourites, 5% on No. 567 bets, +3.74c per $1, $100 -> $309.7 (in-sample), $228.7 at 5% flat.
+
+**Data and timing** (panel.py): the daily top 300 by trailing 7-day volume (ranked through d-1, at least $5k), the
+baseline's timing (decide at 21:00 UTC on the pre-21:00 VWAP, fill on the evening's fills else the next day's VWAP,
+days under $100 ignored), its costs (half a tick of spread, the taker fee from 2026-03-30) and its handling of open
+bets (last mark less half the spread). One bet per market: the first day it qualifies.
+
+**Split.** Development: bets decided up to 2025-07-31. Holdout: decided after 2025-07-31 (to 2026-10-04). Ideas are
+judged on development first; only the ideas that pass go to the holdout, once. The baseline's settings were chosen on
+all years, so it is in-sample in the holdout too (the comparison favours the baseline).
+
+**Round 1 ideas** (side = the outcome bought; "favourite" = the side priced 50c+ in a binary market; non-sports =
+area not Sports or Esports; windows are days left to the scheduled end):
+- I1a Deadline markets (regex "by <date>") in the top 300: favourite 80-99c, 8-30 days.
+- I1b The same, only markets ranked 101-300 (outside the baseline's universe).
+- I2 Every non-sports market except match winners and spreads: favourite 80-99c, 8-30 days.
+- I3 Yes favourites, every non-sports market: Yes priced 80-99c, 8-30 days.
+- I4 Sell the field: multi-outcome events (negRisk, 3+ outcomes), No on every outcome priced 1-20c, 8-30 days.
+- I5 Rising favourites: I2 when the favourite rose 3c+ over the last 7 days.
+- I6 Buy the scare: a non-sports favourite that traded at 90c+ in the last 7 days, now 55-85c, 8-30 days left.
+- I7 Maker entry on the baseline's bets: a resting bid 1c under the 21:00 price for 3 days, filled only if the market
+  trades through it (1c beyond), paying the bid with no fee or spread; unfilled bids are no bet.
+- I8 Short horizon by area: non-sports favourites 80-99c with 2-7 days left, per area.
+- I9 Certainty sleeve: non-sports favourites 97-99.9c, 8-30 days (to use the baseline's idle cash).
+- I10 Each idea's breakdown by area and type is printed for the record, but no cell is picked from it in round 1.
+
+**Pass bar (development):** at least 50 bets, cents per $1 above zero with a 95% range (resampling whole events)
+above zero. **Holdout bar:** cents per $1 above zero on at least 30 bets, and, run as a second sleeve next to the
+baseline in one $100 account (5% a bet on the new sleeve), more money at the end than the baseline alone without a
+deeper worst drop than baseline at the same total stake. Every result is reported, failures included.
