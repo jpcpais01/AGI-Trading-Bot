@@ -19,6 +19,8 @@ from . import odds
 LINE = re.compile(r"^\s*(?:[-*]\s*)?\**(?P<member>[A-Za-z][\w .'-]*?)\**\s*:\s*FORECAST:\s*(?P<coin>[A-Za-z0-9:]+)\s+"
                   r"(?P<hz>\d+(?:\.\d+)?\s*[dw])\s+(?P<rest>.*)$")
 CASE = re.compile(r"\b(base|bear|bull)\s+([+-]?\d+(?:\.\d+)?)\s*%\s*,?\s*p\s*=?\s*(0?\.\d+|1(?:\.0+)?|0)\b", re.I)
+# Members often type the sign as a Unicode minus (−) or a dash glued to the number ("bear –10%"): read it as "-".
+SIGN = re.compile(r"[−‒–—﹣－](?=\d)")
 
 
 def _file():
@@ -30,6 +32,7 @@ def parse(text: str) -> list[dict]:
     probabilities do not add up to 1 (within 0.05) are skipped: a forecast must be a whole distribution."""
     out = []
     for raw in text.splitlines():
+        raw = SIGN.sub("-", raw)
         m = LINE.match(raw)
         if not m:
             continue
