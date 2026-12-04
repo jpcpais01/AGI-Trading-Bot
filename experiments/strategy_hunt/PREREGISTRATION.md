@@ -264,3 +264,15 @@ Outcome of rounds 13 and 15 (run 23:44-23:50 UTC), and a bug found on the way.
 - Round 15: fresh wallets' first $5,000+ bets on longshots (under 30c): 3,296 bets, -69.8c [-76.5, -62.4], won 4.5%
   at 5.6c paid; every year negative. Fresh money into favourites -0.5c. Fails: big new money on longshots is mostly
   gamblers, not insiders.
+
+## Round 16 (written before running it)
+
+- R16-a, a cross-check of another hunt thread's finding (PR 66, written there, not tested here before): its "which
+  one?" favourites (multi-outcome markets in the daily top 100, the crowd's favourite at 90-97c, 8-30 days, 10% Yes /
+  5% No) next to the crowd rule, with and without the cash sleeve, on this engine. PR 66 reports crowd rule + both
+  $487 vs $310 on its engine. Bar for "stacks": above the crowd rule + cash sleeve here ($432 / $356 / $190.5), worst
+  drop no more than one point deeper.
+- R16-b, fade the whale's longshot: non-sports, non-game top-300 markets, 8-60 days left; on a day when takers bought
+  $10,000+ of the side priced under 30c in $1,000+ fills before 21:00 UTC and that side's pre-21:00 VWAP is above the
+  day before's, bet the other side (the favourite) at the usual evening fill; first qualifying day per market; held
+  to the end. Bar as round 1, then at 10% in the cash sleeve's sold sleeve.
