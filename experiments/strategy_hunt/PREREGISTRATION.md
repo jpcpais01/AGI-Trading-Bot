@@ -156,3 +156,8 @@ day (1 day left at the 21:00 UTC decision: "above $X on <date>", "below", "betwe
 the same model (ranges as the difference of two end-above probabilities; touch direction from the level vs the
 spot); bet the side the model favours by 10c+ at that evening's fills only (no next-day fill: it would be near the
 settlement); the usual costs. Bar as round 1.
+
+Outcome (run 23:20 UTC): fails. 557 next-day markets priced; the model's Brier score is a little better than the
+crowd's (0.0756 vs 0.0795), but its 10c+ calls lose: 106 bets, -2.35c [-16.79, +14.87], dev -7.96c. The split by
+side repeats round 4's pattern: the model's No calls +8.81c (70 bets, n.s.), its Yes calls -24.04c [-44.20, -5.23]
+(36 bets). Where the model says an extreme move is likelier than the crowd thinks, the crowd is right.
