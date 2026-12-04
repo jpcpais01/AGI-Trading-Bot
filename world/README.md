@@ -13,6 +13,7 @@ python -m world backtest    # rolling-origin backtests, world/out/bt/*.npz   (--
 python -m world score       # world/out/scorecard.json: skill vs "nothing changes", the IMF, the ablation
 python -m world forecast    # fit on everything; world/out/forecast.json + forecast_country.csv.gz
 python -m world heads       # downstream heads (demo: the Nasdaq at 1, 3 and 6 years)
+python -m world markets     # invest in the countries it rates best, no hindsight (world/MARKETS_PLAN.md)
 python -m world page        # world/out/page/index.html + data.json (the phone page)
 ```
 
@@ -93,6 +94,13 @@ Skill is how much smaller the squared error is than "nothing changes", averaged 
   year's data); the model beats the IMF on the current account at the nowcast and at 3 years.
 * Nasdaq head: nothing beat buy-and-hold at 1, 3 or 6 years, out of sample. The world model describes the
   world; it gives no market-timing edge on its own.
+* Country markets (`markets.py`, plan written before the run in `MARKETS_PLAN.md`): each December, buy the
+  stock markets of the third of countries the backtest forecast expected to improve most over the next three
+  years, hold a year, 1997–2025 (29 years, ~80 markets, S&P country indices in US dollars, price only). The
+  picks returned 9.3% a year, the same as every country (9.3%): edge +0.0 points (95% range −2.5 to +2.5),
+  ahead in 12 of 29 years. None of the four signals passed the pre-registered bar (t above 2 and 60% of
+  years); the closest, next year's forecast growth, made +1.1 points a year (t 0.9, 62% of years). Page:
+  https://claude.ai/artifact/47K1UU3SeHdcRaj2H8rbG9
 
 ## Files
 
@@ -106,6 +114,7 @@ Skill is how much smaller the squared error is than "nothing changes", averaged 
 | `aggregate.py` | region and world roll-ups |
 | `backtest.py`, `score.py` | rolling-origin backtests and the scorecard |
 | `forecast.py`, `heads.py` | the final forecast, bands, scores and latent map; the Nasdaq head |
+| `markets.py`, `MARKETS_PLAN.md` | the country stock-market test and its plan, written before it ran |
 | `mapgen.py`, `page.py`, `page/index.html` | the world map (Equal Earth) and the page |
 
 ## Not in v1

@@ -205,6 +205,38 @@ def deadline_favourite(m: dict, now: float | None = None) -> bool:
     return 0.80 <= max(q["mid"], 1 - q["mid"]) <= 0.95 and 7 <= days <= 30
 
 
+WAYS_IN = ("busiest", "deadline favourite", "mover")   # the queues' names, in ways_in's order (scored by `score`)
+
+# Capitalized words that are not what a bet rides on: question words, the calendar, titles and generic nouns.
+NOT_NAMES = frozenset("""
+will would who what which when where how why does did do has have had is are was be been can could should may might
+the a an and or of in on at by to for from with without into over under than before after during between since until
+yes no not any all each every other this that these those there their his her its our your more most less least
+january february march april may june july august september october november december jan feb mar apr jun jul aug sep
+sept oct nov dec monday tuesday wednesday thursday friday saturday sunday today tomorrow week month year day end
+q1 q2 q3 q4 et est pt utc gmt am pm up down top first second third last next new old
+president presidential prime minister ministers government governor senator senate house congress parliament party
+election elections vote votes poll polls leader ceo chair chairman secretary state states united kingdom republic
+national international federal world global north south east west central city county
+cup league championship championships tournament open grand prix game games match matches map maps series season
+final finals semifinal semifinals quarterfinal quarterfinals premier major masters playoff playoffs stage round
+division conference team club
+award awards best film movie album song chart number official release released announce announced
+""".split())
+
+
+def names(question: str) -> set[str]:
+    """The proper names a question rides on (people, countries, teams, companies): its capitalized words of three
+    letters or more, past the question and calendar words. A hint for linked bets (one piece of news moving several
+    of them), not a parser: the chair decides `--group`."""
+    out = set()
+    for w in re.findall(r"[A-Za-z][\w&.'-]*", question or ""):
+        w = re.sub(r"(?:'s|s')$", "", w).strip(".'-")
+        if len(w) >= 3 and w[0].isupper() and w.lower() not in NOT_NAMES:
+            out.add(w)
+    return out
+
+
 def ways_in(ok: list[dict], now: float | None = None) -> list[list[dict]]:
     """The three queues the agenda draws from in turn (sealed: prices choose, the sheets never show them): the busiest
     markets (cheap to trade), the deadline favourites, and the day's biggest movers (fresh news, often thin)."""
@@ -239,7 +271,10 @@ def pick(markets: list[dict], n: int = C.AGENDA_N, per_event: int = 2, now: floa
         per_ev[key] = per_ev.get(key, 0) + 1
     lane_cap = max(3, -(-n // 4))
 
-    def add(m: dict, lanes: bool = True) -> bool:
+    for m in agenda:
+        m["_via"] = "held"
+
+    def add(m: dict, lanes: bool = True, via: str = "") -> bool:
         i, ln = str(m.get("id")), lane(m)
         key = event_of(m).get("id") or i
         if i in taken or per_ev.get(key, 0) >= per_event or (lanes and per_lane.get(ln, 0) >= lane_cap):
@@ -247,6 +282,7 @@ def pick(markets: list[dict], n: int = C.AGENDA_N, per_event: int = 2, now: floa
         taken.add(i)
         per_ev[key] = per_ev.get(key, 0) + 1
         per_lane[ln] = per_lane.get(ln, 0) + 1
+        m["_via"] = via
         agenda.append(m)
         return True
 
@@ -256,13 +292,13 @@ def pick(markets: list[dict], n: int = C.AGENDA_N, per_event: int = 2, now: floa
         if len(agenda) >= n:
             break
         m = by_id.get(str(i))
-        if m is not None and add(m, lanes=False):
+        if m is not None and add(m, lanes=False, via="scout"):
             counts["scout pick"] = counts.get("scout pick", 0) + 1
     queues = [list(q) for q in ways_in(fresh, now)]
     while len(agenda) < n and any(queues):
-        for q in queues:
+        for q, via in zip(queues, WAYS_IN):
             while q:
-                if add(q.pop(0)):
+                if add(q.pop(0), via=via):
                     break
             if len(agenda) >= n:
                 break
@@ -314,12 +350,13 @@ def snapshot(markets: list[dict], agenda: list[dict], session: str) -> dict:
     """Everything sealed: every eligible market's numbers (the baseline scores them all) and the agenda."""
     out = {"session": session, "taken": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "agenda": [str(m.get("id")) for m in agenda], "markets": {}}
+    on_agenda = set(out["agenda"])
     for m in markets:
         ev = event_of(m)
         out["markets"][str(m.get("id"))] = {
             "id": str(m.get("id")), "slug": m.get("slug"), "question": m.get("question"), "lane": lane(m),
             "event": str(ev.get("id") or ""), "end": m.get("endDate"), "tokens": tokens(m),
-            "condition_id": m.get("conditionId"),
+            "condition_id": m.get("conditionId"), "via": m.get("_via") if str(m.get("id")) in on_agenda else None,
             "neg_risk": bool(m.get("negRisk")), **quote(m)}
     return out
 

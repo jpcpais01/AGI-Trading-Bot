@@ -52,8 +52,11 @@ CAP_GROUP = 0.20         # one event, tournament or person
 CAP_DEPLOYED = 1.0       # João, 2026-12-04: "go one by one until the entire wallet is used up in positions"
 CAP_POSITIONS = 40       # a ceiling, not a target ("I'm not saying it should have 50 things open")
 CAP_CATALYST = 0.25      # all catalyst trades together
-EXECUTOR_DAY_USD = 60.0  # João's server places at most this much in BUYs in any 24 hours (max_day_usd in its
-                         # ~/.poly-executor/config.json): live sizing stays inside it. Change both together.
+# João's server refuses what its own limits forbid (~/.poly-executor/config.json; his to change): a refused ticket
+# waits there and goes stale unplaced. Live sizing stays inside them; `poly server` records his values in state.json.
+EXECUTOR_DAY_USD = 60.0      # max_day_usd: all BUYs placed in any 24 hours
+EXECUTOR_ORDER_USD = 15.0    # max_order_usd: one BUY, at its limit price
+EXECUTOR_OPEN_ORDERS = 10    # max_open_orders: orders resting on the book at once
 MIN_NOTIONAL = 1.0       # marketable buys under $1 are refused (third-party report; the first live order checks it)
 PAUSE_DRAWDOWN = 0.30    # NAV 30% under the start pauses the desk for João
 

@@ -201,8 +201,10 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
       the market anyway.
    d. **Size**: `python -m poly size --market <id> --q-informed <q> --live --record`. It blends, measures the edge
       after the fee and the spread, sizes quarter-Kelly inside the caps (8% of NAV a market, 20% a group, 100%
-      deployed, 25% in catalyst trades, 40 positions, and the server's 24-hour buying limit) and prints TRADE or PASS
-      with the reason. It buys at the ask when the expected profit there, after the fee, clears the 4-point bar (João,
+      deployed, 25% in catalyst trades, 40 positions, and the server's own limits: its 24-hour buying limit, one
+      order's dollars, the orders resting at once) and prints TRADE or PASS with the reason. It books the latest
+      fills first and spends only the wallet's own pUSD less the resting orders: when that is less than the ledger's
+      cash (a win not claimed on polymarket.com yet), it says so and sizes on the wallet. It buys at the ask when the expected profit there, after the fee, clears the 4-point bar (João,
       2026-12-04: "stop waiting for things to fill. If the market order possible right now still has a very good
       edge from what we think the real odd is, then just put it"); when only a bid inside the spread clears it, that
       bid rests instead (`At the ask: ...` says why). `--taker` buys at the ask or passes; `--maker` only rests a
@@ -210,14 +212,21 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
       sold before resolution) adds `--kind catalyst --exit "<when and at what price we sell, written now>"`.
       **Linked bets**: when the market rides on the same news as a bet already held or bought today (three Iran
       markets, two cabinet departures in one government), pass `--group <topic>` so the 20% group cap binds across
-      them (June 2026 in the backtest: one piece of news hit three Iran bets bought together).
+      them (June 2026 in the backtest: one piece of news hit three Iran bets bought together). The shortlist marks
+      each trade's `linked?` names: a name it shares with a held bet, a resting bid or another trade on the list.
+      A shared name is a question, not a verdict (two Trump markets may ride on different news): decide, and say
+      in the transcript which group you chose and why.
+      **Open-order slots**: João's server keeps at most 10 orders open (`poly server`), of every kind, and places
+      nothing while they are all taken. `size` refuses a bid that would take the last slot (it stays free for a buy
+      at the ask or a sale) and anything once all are taken: cancel the least useful resting bid, or pass. The
+      shortlist's Room line shows the slots taken.
    e. **Push now**: commit and push the journal (`council <UTC time>: order <n>`; never a price in the message). The
       server places a ticket on its first run after the push (within minutes) and never places one decided more than
       3 hours earlier, so a ticket left unpushed until the end of a long council would be lost.
    f. The next market. Re-run `python -m poly shortlist --live` after every five orders or so: prices move, and the
       room shrinks.
-4. **Stop** when `size` passes for a full cap (cash, 100% deployed, 40 positions, or the server's 24-hour limit; all
-   but the position count free up only when bets settle or the day rolls on), when the list (trades, then the near
+4. **Stop** when `size` passes for a full cap (the wallet's cash, 100% deployed, 40 positions, or the server's 24-hour
+   limit; all but the position count free up only when bets settle, João claims a win, or the day rolls on), when the list (trades, then the near
    misses) has nothing left that clears the bar, or when the clock says STOP. Then the decision.
 5. **Corrections.** A fact the room never priced that turns up after a ticket (a later researcher, `poly past`): send
    the seats the dated facts, take their new median, and record it with
