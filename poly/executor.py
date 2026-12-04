@@ -903,13 +903,28 @@ def check_cmd(args) -> int:
         return 1
     time.sleep(2)
     ok, reason = ex.cancel(r["order_id"])
-    after = ex.order(r["order_id"])
+
+    def status() -> dict:
+        try:
+            return ex.order(r["order_id"])
+        except Exception as e:
+            if "404" in str(e):                       # gone from the exchange: cancelled
+                return {"status": "GONE", "matched": 0.0}
+            raise
+
+    after = status()
+    for _ in range(20):         # an order's status trails its cancel by seconds (live, 2026-12-04: still LIVE at once)
+        if not ok or after["status"] not in OPEN:
+            break
+        time.sleep(1)
+        after = status()
     if ok and after["status"] not in OPEN:
         print(f"PASS: placed order {r['order_id'][:14]}... and cancelled it ({after['status'].lower()}, "
               f"{after['matched']:g} shares traded). The executor works.")
         return 0
-    print(f"FAIL: could not confirm the cancel ({reason or after['status']}). Cancel it on polymarket.com; it expires "
-          f"by itself within 10 minutes anyway.")
+    why = (f"Polymarket accepted the cancel but still lists the order as {after['status']} 20 seconds later" if ok
+           else f"Polymarket refused the cancel: {reason}")
+    print(f"FAIL: {why}. Cancel it on polymarket.com if it is still there; it expires by itself within 10 minutes.")
     return 1
 
 

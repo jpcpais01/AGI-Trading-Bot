@@ -12,7 +12,7 @@ never runs `python -m desk` trading commands.
 | Sizing | log-odds blend with the market (w = 0.5), quarter-Kelly, maker first; caps 8% a market, 20% a group, 75% deployed, 25% catalysts, 15 positions |
 | Pause | NAV 30% under the start pauses the council; only João lifts it |
 | Win condition | after 8 weeks and 100 resolved forecasts: P&L after fees positive and above the dumb baseline, closing-line value > 2 SE, the blend test gives our number weight (p < 0.1) |
-| Mode | PAPER until the executor on João's server (AWS, `poly/AWS.md`) passes its self-test; then LIVE (João, 2026-12-04: "Build it, live once it works"). In LIVE a ticket is an order: the executor places it within ~10 minutes, it rests 8 hours, and `poly sync` books what filled |
+| Mode | LIVE since 2026-12-04 19:08 UTC, through the executor on João's AWS server (`poly/AWS.md`). João, 19:07 UTC: "lets now start with real money". A ticket is an order: the executor places it within ~10 minutes, it rests 8 hours, and `poly sync` books what filled. The paper period is archived in `poly_journal/ledger/archive/`: never read it, and nothing in it counts |
 
 ## Each session
 
@@ -26,7 +26,8 @@ never runs `python -m desk` trading commands.
    housekeeping, which prints counts only: `python -m poly sync` (live: the fills of earlier orders, from the
    wallet's public trades), `python -m poly mark` and `python -m poly resolve`. Then
    `python -m poly score --blind` (our calibration record, for the Quant's brief) and read `poly_journal/notes/`
-   (theses of held markets, our past estimates). Never read `poly_journal/ledger/` before the reveal.
+   (theses of held markets, our past estimates). Never read `poly_journal/ledger/` before the reveal, and never its
+   `archive/` at all.
 3. **Scan:** `python -m poly scan --clarify`. It seals every price and prints the agenda (held markets first, then
    new candidates across lanes) without one number but the days left. The council's sheets are
    `poly_journal/research/<session>/markets.md`.
@@ -149,6 +150,8 @@ chair starts blind.
 
 - 2026-12-04 04:04 UTC: "Build it, live once it works": real orders at quarter-Kelly as soon as the executor and its
   session key work; paper councils until then. The legal risk of trading from Portugal is his to take.
+- 2026-12-04 19:07 UTC, the executor working on his server: "stop and clean up all history. lets now start with real
+  money". The paper period went to `poly_journal/ledger/archive/20261204-paper/` and the council went LIVE at 19:08.
 - Councils run every day, weekends included, at 13:41 Lisbon, in their own project whose default environment is the
   keyless "AGI-Trading-Bot Polymarket" (full network). Never in the equity desk's environment: it holds a live key.
 - The painter paints these councils too. The caps, the quarter-Kelly fraction and the pause change only if he asks.

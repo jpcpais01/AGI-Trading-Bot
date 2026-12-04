@@ -13,7 +13,8 @@ from datetime import datetime, timezone
 from . import config as C
 
 PUSD = "0xC011a7E12a19f7B1f670d46F03B03f3342E82DFB"   # Polymarket's collateral token on Polygon, 6 decimals
-RPCS = ("https://polygon-bor-rpc.publicnode.com", "https://polygon-rpc.com", "https://1rpc.io/matic")
+# polygon-rpc.com answers "API key disabled" since 2026; drpc takes single calls (not batches) from cloud addresses.
+RPCS = ("https://polygon-bor-rpc.publicnode.com", "https://polygon.drpc.org", "https://1rpc.io/matic")
 SLACK = 120                                           # seconds of clock skew allowed around a ticket's life
 
 
