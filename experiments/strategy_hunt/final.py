@@ -13,6 +13,7 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.dates as mdates  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
@@ -53,10 +54,6 @@ def main() -> int:
         for k, m in r.items():
             print("  " + h.fmt_money(k, m, 28) + (f" (sold {m['sold']})" if "sold" in m else ""))
     # sensitivity: let the sleeve also bet the baseline's markets (no skipping, no peeking at later baseline bets)
-    def keep_all(base_, side_, frac, t0=None):
-        s = side_.copy()
-        s["market_id_orig"] = s.market_id
-        return s
     s2 = i9.copy()
     s2["market_id"] = s2.market_id + "#s"   # a different key, so nothing is skipped
     h.px.update({m + "#s": h.px[m] for m in i9.market_id.unique() if m in h.px})
@@ -80,6 +77,8 @@ def main() -> int:
                       "holdout (after Jul 2025)": "$100 from Aug 2025 (held out)"}[wname], fontsize=11)
         ax.set_ylabel("account ($)")
         ax.grid(alpha=0.25)
+        ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=(1, 7) if wname == "whole period" else (1, 4, 7, 10)))
+        ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
         ax.legend(fontsize=9, loc="upper left", frameon=False)
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)

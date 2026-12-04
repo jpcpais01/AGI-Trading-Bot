@@ -1,0 +1,161 @@
+# Strategy hunt: can anything beat the crowd rule?
+
+João (2026-12-04 22:47 UTC): find Polymarket strategies better than the crowd rule, of any kind, searching until
+02:00 UTC. Research only: no orders, nothing in `desk/`, `poly/` or the journals is touched.
+
+## The answer
+
+**No new idea earns more per bet than the crowd rule, but one change to how the money is used beats it as an
+account:** keep the crowd rule exactly as it is, and put the cash it leaves idle (59% of the account on average) into
+favourites priced 97-99.9c that end in 8-30 days, selling them whenever the crowd rule needs the cash.
+
+| $100 account, same bets, same costs | Crowd rule alone | + cash sleeve, 5% a bet | + 10% a bet | + 20% a bet |
+|---|---|---|---|---|
+| Whole period, Dec 2022 - Dec 2026 (in-sample for the crowd rule) | $310, worst drop -19.4% | $400, -19.0% | **$432, -19.1%** | $472, -19.2% |
+| From Jan 2024 (the crowd thread's honest window) | $265, -19.5% | $336, -19.0% | **$356, -19.2%** | $378, -19.3% |
+| Held out: bets decided after 31 Jul 2025 | $163, -14.9% | $184, -14.6% | **$190, -14.4%** | $198, -14.4% |
+
+Chart: `final.py` draws it to `results/cash_sleeve.png` (kept out of git like every image here; a copy is in the
+project files, `strategy-hunt/cash_sleeve.png`).
+
+The best new lead, not proven: **crypto price-level markets priced against a volatility model** ("Will Bitcoin dip
+to $X in June?", "Ethereum above $Y on date?"). Betting where the model disagrees with the price by 10c or more made
++12.9c per $1 on 351 bets, but 68% of the profit came from 5 events and the development range reaches below zero.
+Worth a forward paper test, not money.
+
+## The cash sleeve, in plain words
+
+1. Run the crowd rule unchanged (by-date markets in the top 100, the favourite at 80-99c, bought 8-30 days before
+   the deadline, 10% of the account on Yes favourites, 5% on No, held to the end).
+2. Every evening, with the cash left over: in any non-sports market in the daily top 300 by volume (not match
+   winners or spreads), buy the favourite once if it trades at 97-99.9c with 8-30 days to its scheduled end. Stake
+   10% of the account per bet (5-20% all work; it is the dial).
+3. When the crowd rule wants to bet and the cash is short, sell sleeve positions, the highest-priced first, at the
+   market (it costs about 0.1-0.2c: half a 0.1c tick plus the fee). Otherwise hold them to the end.
+
+Why it works: 97c+ favourites are slightly underpriced almost everywhere (+1.4c per $1 over ~19 days, 3 losses in
+1,190 bets), so idle cash earns ~2%/month instead of nothing, and because the positions are near-certain and close
+to $1 they can be sold almost for free when the main rule needs the money. Bought and never sold, the same sleeve
+*lowers* the account ($296): it locks up the cash the crowd rule's better bets need.
+
+The sleeve on its own (10% a bet): $100 -> $213, worst drop -9.8% (whole period); $132, -1.5% (held out).
+
+**Robustness** (10% a sleeve bet next to the crowd rule; nothing below was picked, all were fixed before running):
+
+| Variant | Sleeve bets | Per $1 | $100 -> (worst drop) | Held out |
+|---|---|---|---|---|
+| As above | 1,190 | +1.43c (+1.08 to +1.69) | $432 (-19.1%) | $190 |
+| Costs x2 on entry and sale | 1,190 | +1.36c | $417 (-19.2%) | $188 |
+| Costs x3 | 1,190 | +1.30c | $404 (-19.2%) | $186 |
+| Orders filled a day late | 1,185 | +1.42c | $397 (-19.0%) | $188 |
+| Sports included | 1,338 | +1.39c | $445 (-19.1%) | $193 |
+| 96-99.9c | 1,323 | +1.74c | $438 (-19.9%) | $203 |
+| 8-60 days left | 1,353 | +1.30c | $436 (-18.7%) | $190 |
+| Top 100 only | 553 | +1.65c | $357 (-19.0%) | $169 |
+| Sleeve may also buy the crowd rule's own markets | 1,190 | +1.43c | $459 (-18.1%) | |
+| 2-30 days left | 1,883 | +1.02c | $338 (-28.4%) | $144 |
+| 2-7 days left only | 1,361 | +0.74c | $331 (-29.5%) | $136 |
+
+The one thing that breaks it is the last week: 97c+ favourites with under 7 days left are priced right (held out:
+-0.15c per $1), as the fade-vs-ride study found for every favourite. Keep the sleeve at 8+ days.
+
+Its losses (3 of 1,190): Solana to hit $275 by 31 Jan 2025 (No at 96.9c), xAI top AI model on 28 Feb (No at 95.5c),
+Khamenei out by 28 Feb 2026 (No at 97.0c). Each cost its whole stake: at 10% a bet, a loss is up to 10% of the
+account, which is why the stake is the dial.
+
+## Everything tried, in order (pre-registered in PREREGISTRATION.md, each round committed before it ran)
+
+Setup (`panel.py`, `hunt.py`): the daily top 300 by trailing 7-day volume (ranked on days up to d-1, at least $5k),
+the crowd rule's exact timing (decide at 21:00 UTC on the pre-21:00 VWAP, fill on the evening's fills else the next
+day's VWAP, days under $100 ignored), its costs (half a tick plus the taker fee from 2026-03-30) and its treatment of
+open bets (last mark). One bet per market, the first day it qualifies. Development = decided up to 31 Jul 2025;
+holdout = after. The evaluator reproduces the crowd rule exactly ($309.7, -19.4%; 5% flat $228.7) from
+`export_baseline.py`. Ranges are 95%, resampling whole events.
+
+**Round 1** (the bar: development above zero with its range above zero, 50+ bets):
+
+| Idea | Bets | Per $1 | Development | Holdout | Verdict |
+|---|---|---|---|---|---|
+| Crowd rule (for reference) | 567 | +3.74c (+1.6 to +5.7) | +3.39c (+0.9 to +5.8) | +4.66c | |
+| I1a Deadline markets in the top 300 | 1,140 | +0.82c | +1.26c (-1.0 to +3.4) | +0.03c | fail |
+| I1b The same, ranks 101-300 only | 940 | +0.81c | +2.00c (-0.5 to +4.2) | -1.06c | fail |
+| I2 Every non-sports favourite at 80-99c | 1,818 | +1.06c | +0.84c (-1.0 to +2.5) | +1.61c | fail |
+| I3 Yes favourites at 80-99c, non-sports | 359 | +2.95c | +3.14c (-0.5 to +6.5) | +2.34c | fail (just) |
+| I4 Sell the field (No on 1-20c outcomes) | 506 | +1.09c | +0.24c (-2.3 to +2.5) | +4.76c | fail |
+| I5 Favourites that rose 3c+ in a week | 1,103 | +1.86c | +1.48c (-1.0 to +3.8) | +2.69c | fail |
+| I6 Buy the scare (was 90c+, now 55-85c) | 233 | +4.48c | +3.18c (-7.4 to +13.4) | +6.41c | fail |
+| I8 Favourites with 2-7 days left | 1,686 | +0.73c | +0.54c (-1.1 to +2.1) | +1.41c | fail |
+| I9 Favourites at 97-99.9c, 8-30 days | 1,190 | +1.43c | +1.45c (+1.05 to +1.74) | +1.39c | **pass** |
+
+The crowd rule's +3.7c is special to its own markets (Haiku's "will X happen by date" units in the top 100): the same
+idea on the regex's deadline markets of the top 300 makes +0.8c, and adding any of these sleeves at 5% next to it,
+never sold, ended below it ($92-$295 vs $310).
+
+**Round 2** (portfolio and execution):
+- R2-1 the cash sleeve: **pass** (the table at the top).
+- R2-2 rising Yes favourites as the sleeve: $322 at 5% a bet (worse at 10-20%); its holdout had been seen in round 1's
+  breakdown, so it proves nothing.
+- R2-3 a resting bid 0.5-2c under the price for 3 days instead of buying at the market: **fails**. Bids fill when
+  the price falls, and those are the worse bets. When a fill needs the day's average price through the bid, the
+  filled bets lost 0.6-2.7c per $1; the bets that never dipped (+4.2 to +5.8c) are exactly the ones it misses. The
+  account ends at $87-187 vs $310. Buy at the market.
+
+**Round 3**:
+- R3-1 robustness of the cash sleeve: the table above.
+- R3-2 a 2-7-day cash sleeve: fails (held out -0.15c per $1).
+- R3-3 a second bet on a crowd-rule market a week after the first: fails. The second entries made +2.2c per $1 vs
+  +5.8c for the same markets' first entries; the account ends at $312 with a -32% worst drop.
+- R3-4 leaders of non-sports multi-outcome contests (elections, awards, Fed decisions; the leading outcome at 80-99c,
+  8-30 days) as the sleeve: +5.1c per $1 on 123 bets (6 lost), $325-328 vs $310 and $180-192 held out vs $163. Its
+  development range reaches below zero (+3.0c, -3.0 to +8.3): a lead for the paper test, not a pass.
+
+**Round 4** (`crypto_levels.py`, strategy_lab's N10, never run before): crypto price-level markets vs a lognormal
+model. Spot and volatility from Binance hourly closes (the close at 21:00 UTC; 30-day realised volatility); touch
+probability 2 x (1 - N(|ln(X/S)| / (s sqrt T))), end-above N((ln(S/X) - s^2T/2)/(s sqrt T)). 1,085 markets priced.
+
+| Rule | Bets | Per $1 | Development | Holdout |
+|---|---|---|---|---|
+| N10-a model beats the price by 5c+ | 530 | +8.1c (-3.9 to +23.1) | +3.0c (-7.8 to +15.0) | +25.2c |
+| N10-b by 10c+ | 351 | +12.9c (+1.6 to +24.7) | +10.8c (-1.5 to +23.8) | +19.7c (-9 to +48) |
+| N10-d 5c+, volatility x1.25 | 555 | +11.5c (-8.0 to +34.5) | +8.9c (-11.2 to +33.9) | +18.9c |
+| N10-c the crowd's 80-99c favourites the model agrees with / not | 305 / 106 | +2.4c / -2.2c | +4.8c / -2.6c | -1.0c / -1.3c |
+
+Checks on N10-b, added after seeing it: filled a day late +11.7c; double costs +11.6c; one bet per event +16.1c;
+**without its 5 best events +4.4c (-5.3 to +14.5)**: 68% of the profit is 5 events (Solana, Bitcoin and XRP
+level markets between Dec 2024 and Nov 2025). The No side alone (betting against moves the model calls too pricey) made +15.3c on 217 bets (+4.2 to
++27.2), held out +31.5c on 45, and survives a day-late fill; it was picked after the fact. Overall the crowd prices
+these markets as well as the model does (Brier 0.1180 vs 0.1187); the money is in the big disagreements, and there
+are few of them. Verdict: fails the pre-registered bar; the most interesting thing to paper-test next.
+
+**The map** (`scan.py`, for the record, nothing picked from it): 97-99.9c favourites are positive in every area
+8-30 days out (politics +1.4c with no loss in 454, crypto +1.6c, geopolitics +1.5c, sports +1.1c); 80-97c
+favourites swing by area and year (geopolitics and crypto near zero, politics -0.8c in development and +12c held
+out); in the last week, economy, mentions and sports favourites at 80-97c look positive on small samples, and economy
+and sports lost in the holdout.
+
+## What it means
+
+- The crowd rule is still the best single rule found: its +3.7c per bet comes from its specific markets, and nothing
+  broader matched it.
+- The crowd rule plus the cash sleeve is the better way to run it: same bets, same worst drop, and more money in
+  every window tested: +39% over the whole period, +34% from Jan 2024, +17% over the 14 held-out months. It needs no new judgement, only the sell-to-fund step.
+- Caveats: the 97c threshold and the 8-30-day window were suggested by the crowd thread's in-sample findings; the
+  holdout is the fairest test available (fills end on 2026-10-04). Selling at the day's mark assumes the 97c+ books
+  can absorb $5-20 orders, which top-300 markets do. A rare 97c+ loss costs a whole stake.
+- Next: paper-test the crowd rule + cash sleeve on the shared daily snapshots (`fade_vs_ride/paper.py`), with the
+  sleeve's bets tagged; paper-test the crypto model's No side the same way.
+
+## Rerun
+
+```
+W=/path/to/workdir   # daily_market_v2.parquet, top300.parquet, universe100.parquet, market_labels.parquet,
+                     # gamma/{markets,event_markets}.parquet, labels/ (all in /mnt/project-files/poly-history/,
+                     # labels in poly-history/neh_labels/)
+python -I export_baseline.py $W $W/baseline_bets.parquet   # the crowd rule's bets (~1 min)
+python -I panel.py $W                                      # the top-300 panel (~40 s)
+python -I round1.py $W $W/round1.json; python -I round2.py $W; python -I maker.py $W; python -I round3.py $W
+python -I scan.py $W
+python -I get_spot.py $W/binance/spot_1h.parquet; python -I crypto_levels.py $W   # Binance hourly, ~4 min
+python -I final.py $W results                              # the table at the top and the chart
+```
+Outputs of every run are in `results/`.

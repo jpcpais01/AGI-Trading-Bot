@@ -1,0 +1,24 @@
+baseline alone (whole period)                $100 -> $  309.7 worst  -19.4% cash idle  59% | 2023:$112 2024:$140 2025:$284 2026:$310
+baseline alone (holdout window)              $100 -> $  163.1 worst  -14.9% cash idle  67% | 2025:$149 2026:$163
+check: two_sleeves with an empty sleeve      $100 -> $  309.7 worst  -19.4% cash idle  59% | 2023:$112 2024:$140 2025:$284 2026:$310
+R2-1 I9 at 5% (sold 259)                     $100 -> $  400.5 worst  -19.0% cash idle  40% | 2023:$114 2024:$154 2025:$344 2026:$400
+   holdout window (sold 81)                  $100 -> $  184.4 worst  -14.6% cash idle  38% | 2025:$158 2026:$184
+R2-1 I9 at 10% (sold 247)                    $100 -> $  431.6 worst  -19.1% cash idle  33% | 2023:$116 2024:$160 2025:$361 2026:$432
+   holdout window (sold 82)                  $100 -> $  190.5 worst  -14.4% cash idle  30% | 2025:$159 2026:$190
+R2-1 I9 at 20% (sold 230)                    $100 -> $  471.9 worst  -19.2% cash idle  27% | 2023:$119 2024:$169 2025:$384 2026:$472
+   holdout window (sold 72)                  $100 -> $  197.6 worst  -14.4% cash idle  23% | 2025:$160 2026:$198
+R2-1 I9 at 5%, never sold                    $100 -> $  295.9 worst  -19.2% cash idle  40% | 2023:$115 2024:$150 2025:$244 2026:$296
+R2-2 rising Yes favs at 5% (sold 30)         $100 -> $  322.4 worst  -18.9% cash idle  54% | 2023:$109 2024:$138 2025:$297 2026:$322
+   holdout window (sold 8)                   $100 -> $  176.1 worst  -13.7% cash idle  61% | 2025:$162 2026:$176
+R2-2 rising Yes favs at 10% (sold 37)        $100 -> $  290.5 worst  -20.9% cash idle  51% | 2023:$107 2024:$130 2025:$271 2026:$290
+   holdout window (sold 8)                   $100 -> $  182.7 worst  -15.4% cash idle  56% | 2025:$170 2026:$183
+R2-2 rising Yes favs at 20% (sold 45)        $100 -> $  285.8 worst  -24.2% cash idle  47% | 2023:$100 2024:$140 2025:$291 2026:$286
+   holdout window (sold 15)                  $100 -> $  158.7 worst  -22.0% cash idle  52% | 2025:$160 2026:$159
+R2-2 rising Yes favs at 5%, never sold       $100 -> $  299.6 worst  -19.0% cash idle  54% | 2023:$109 2024:$138 2025:$280 2026:$300
+
+R2-4 the steady sleeve alone
+I9 alone at 5%                               $100 -> $  169.8 worst   -4.9% cash idle  49% | 2023:$104 2024:$128 2025:$156 2026:$170 | holdout  $100 -> $  121.1 worst   -4.9% cash idle  45% | 2025:$111 2026:$121
+I9 alone at 10%                              $100 -> $  212.5 worst   -9.8% cash idle  35% | 2023:$108 2024:$142 2025:$180 2026:$212 | holdout  $100 -> $  131.6 worst   -1.5% cash idle  30% | 2025:$112 2026:$132
+I9 alone at 15%                              $100 -> $  227.7 worst   -8.0% cash idle  29% | 2023:$112 2024:$151 2025:$192 2026:$228 | holdout  $100 -> $  131.4 worst   -1.6% cash idle  25% | 2025:$111 2026:$131
+I9 alone at 20%                              $100 -> $  237.2 worst  -10.8% cash idle  26% | 2023:$115 2024:$158 2025:$200 2026:$237 | holdout  $100 -> $  131.7 worst   -2.1% cash idle  23% | 2025:$111 2026:$132
+I9 alone at 30%                              $100 -> $  245.5 worst  -16.2% cash idle  21% | 2023:$118 2024:$162 2025:$202 2026:$246 | holdout  $100 -> $  132.6 worst   -2.0% cash idle  20% | 2025:$109 2026:$133

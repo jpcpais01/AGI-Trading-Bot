@@ -9,3 +9,4 @@ world/out/bt/
 world/out/logs/
 world/out/final_fit.pkl
 world/out/agg_backtest.npz
+experiments/strategy_hunt/results/*.png

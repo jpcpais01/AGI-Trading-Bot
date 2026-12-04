@@ -1,0 +1,24 @@
+
+whole period
+  crowd rule alone             $100 -> $  309.7 worst  -19.4% cash idle  59% | 2023:$112 2024:$140 2025:$284 2026:$310
+  + cash sleeve 5%             $100 -> $  400.5 worst  -19.0% cash idle  40% | 2023:$114 2024:$154 2025:$344 2026:$400 (sold 259)
+  + cash sleeve 10%            $100 -> $  431.6 worst  -19.1% cash idle  33% | 2023:$116 2024:$160 2025:$361 2026:$432 (sold 247)
+  + cash sleeve 20%            $100 -> $  471.9 worst  -19.2% cash idle  27% | 2023:$119 2024:$169 2025:$384 2026:$472 (sold 230)
+  cash sleeve alone 10%        $100 -> $  212.5 worst   -9.8% cash idle  35% | 2023:$108 2024:$142 2025:$180 2026:$212
+
+from Jan 2024
+  crowd rule alone             $100 -> $  264.9 worst  -19.5% cash idle  51% | 2024:$120 2025:$242 2026:$265
+  + cash sleeve 5%             $100 -> $  336.1 worst  -19.0% cash idle  27% | 2024:$129 2025:$289 2026:$336 (sold 255)
+  + cash sleeve 10%            $100 -> $  356.1 worst  -19.2% cash idle  21% | 2024:$132 2025:$298 2026:$356 (sold 242)
+  + cash sleeve 20%            $100 -> $  378.2 worst  -19.3% cash idle  16% | 2024:$136 2025:$308 2026:$378 (sold 225)
+  cash sleeve alone 10%        $100 -> $  195.7 worst   -9.8% cash idle  23% | 2024:$130 2025:$166 2026:$196
+
+holdout (after Jul 2025)
+  crowd rule alone             $100 -> $  163.1 worst  -14.9% cash idle  67% | 2025:$149 2026:$163
+  + cash sleeve 5%             $100 -> $  184.4 worst  -14.6% cash idle  38% | 2025:$158 2026:$184 (sold 81)
+  + cash sleeve 10%            $100 -> $  190.5 worst  -14.4% cash idle  30% | 2025:$159 2026:$190 (sold 82)
+  + cash sleeve 20%            $100 -> $  197.6 worst  -14.4% cash idle  23% | 2025:$160 2026:$198 (sold 72)
+  cash sleeve alone 10%        $100 -> $  131.6 worst   -1.5% cash idle  30% | 2025:$112 2026:$132
+
+  + cash sleeve 10%, no skip   $100 -> $  459.2 worst  -18.1% cash idle  28% | 2023:$119 2024:$169 2025:$388 2026:$459
+wrote results/cash_sleeve.png
