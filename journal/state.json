@@ -46,5 +46,9 @@
       "archive": "journal/archive/2026-12-03-portfolio-switch/"
     }
   ],
-  "note": "Two-team desk start (Jo\u00e3o, 2026-12-03 23:14 UTC design), re-based after Jo\u00e3o closed his own XYZ100 long, from a flat book with no orders. Earlier periods are archived and not to be read."
+  "note": "Two-team desk start (Jo\u00e3o, 2026-12-03 23:14 UTC design), re-based after Jo\u00e3o closed his own XYZ100 long, from a flat book with no orders. Earlier periods are archived and not to be read.",
+  "paused": {
+    "since": "2026-12-04T02:24:01Z",
+    "reason": "Jo\u00e3o's redesign (2026-12-04 02:21 UTC): one daily portfolio council; closing everything"
+  }
 }
