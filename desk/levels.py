@@ -272,7 +272,9 @@ def report(c: str, px: float, spread_bp: float, cs_prof: list, cs_swing: list, c
         for rp in risk_pcts:
             z = size_at(equity, e, s["stop"], rp)
             sizes.append(f"{rp:g}% -> ${z['notional']:.0f} ({z['lev']:.1f}x)")
-        L.append(f"     size on ${equity:.0f}: " + "  ".join(sizes) + "   (the book's cap 1.3x of NAV; min order $10)")
+        from .core import MAX_GROSS_X
+        L.append(f"     size on ${equity:.0f}: " + "  ".join(sizes) + f"   (the book's cap {MAX_GROSS_X:g}x of NAV; min "
+                 f"order $10)")
         L.append("     " + weights_line(equity, e, s["stop"]))
         if tp:
             L.append(f"     R:R to TP {tp:g}: {abs(tp - e) / dist:.2f}")
@@ -286,6 +288,65 @@ def report(c: str, px: float, spread_bp: float, cs_prof: list, cs_swing: list, c
             L.append("     " + odds.describe(odds.assess(e, s["stop"], tp, horizon_h, vol,
                                                          2 * TAKER_FEE + stop_slippage_floor())))
     return "\n".join(L)
+
+
+def weekly(bars: list) -> list:
+    """Daily bars ({t, h, l, c}, t in epoch seconds or ms) -> weekly bars (ISO weeks), oldest first."""
+    out: dict = {}
+    for b in bars:
+        t = b["t"] / (1000 if b["t"] > 1e11 else 1)
+        wk = time.strftime("%G-%V", time.gmtime(t))
+        w = out.setdefault(wk, {"t": b["t"], "h": b["h"], "l": b["l"], "c": b["c"]})
+        w.update(h=max(w["h"], b["h"]), l=min(w["l"], b["l"]), c=b["c"])
+    return [out[k] for k in sorted(out)]
+
+
+def cash_levels(name: str, px: float, bars: list, max_lev: int, equity: float, fund_frac: float = 0.0) -> list[str]:
+    """Where a thesis breaks, from the underlying's own long history (the perps have a few months): the 52-week and
+    2-year lows, the 200- and 100-day averages, the weekly swing lows below the price, and the disaster stop near
+    liquidation. For each candidate: its distance, the effective leverage it needs (the stop at most 90% of the way to
+    liquidation) and the largest weight the 5% cap allows there (fees, 20 bp slippage and funding included)."""
+    from . import core as K
+    if len(bars) < 60:
+        return [f"THESIS-BREAK LEVELS: no long history for {name} (the perp's own swings above are all there is)"]
+    note = ""
+    k = px / bars[-1]["c"] if bars[-1].get("c") else 1.0
+    if not 0.8 <= k <= 1.25:  # listed in another currency (KRW, HKD, CNY, JPY, INR...): read the levels in the perp's terms
+        bars = [dict(b, h=b["h"] * k, l=b["l"] * k, c=b["c"] * k) for b in bars]
+        note = (f"; the listing trades in another currency: its history is scaled by the perp's price over its last "
+                f"close ({k:.4g}), so each level keeps its distance from today's price")
+    cl = [b["c"] for b in bars]
+    lows = [b["l"] for b in bars if b.get("l")]
+    cands = []
+    lo52 = min(lows[-252:])
+    cands.append(("52-week low", lo52))
+    if len(lows) > 260:
+        cands.append(("2-year low", min(lows)))
+    for n in (200, 100):
+        if len(cl) >= n:
+            cands.append((f"{n}-day average", sum(cl[-n:]) / n))
+    wk = weekly(bars)
+    sw = [wk[i]["l"] for i in range(2, len(wk) - 2)
+          if wk[i]["l"] <= min(wk[j]["l"] for j in range(i - 2, i + 3))]
+    below = sorted({round(x, 6) for x in sw if x < px}, reverse=True)[:4]
+    cands += [("weekly swing low", x) for x in below]
+    dis = K.liq_stop(px, True, K.DEFAULT_LEVERAGE, max_lev)
+    core = name.split(":")[-1] in K.CORE_COINS
+    cands.append(((f"disaster stop ({K.LIQ_STOP_FRAC * 100:.0f}% of the way to liquidation at {K.DEFAULT_LEVERAGE:g}x)"
+                   if core else f"near liquidation at {K.DEFAULT_LEVERAGE:g}x (--stop liq; counts in the caps)"), dis))
+    L = [f"THESIS-BREAK LEVELS for a long ({name}'s underlying, {len(bars)} daily closes; the stop goes a little "
+         f"beyond the level that kills the thesis{note}):"]
+    for label, lv in sorted(cands, key=lambda kv: -kv[1]):
+        if not lv or lv >= px:
+            L.append(f"  {label:<44} {lv:.6g}  (above the price)")
+            continue
+        d = (px - lv) / px
+        lev = K.lev_for_stop(d, max_lev)
+        loss_w = d + 2 * K.TAKER_FEE + K.STOP_SLIPPAGE * (1 - d) + fund_frac
+        w = K.MAX_RISK_PCT / 100 / loss_w if loss_w > 0 else float("nan")
+        L.append(f"  {label:<44} {lv:.6g}  {d * 100:5.1f}% below  needs {lev:.1f}x or less  "
+                 f"5% cap -> weight <= {w:.2f}x" + ("  (too far: past liquidation even at 1x)" if lev < 1 else ""))
+    return L
 
 
 def now_ms() -> int:

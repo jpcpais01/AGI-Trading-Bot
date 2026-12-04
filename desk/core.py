@@ -26,30 +26,51 @@ EQUITY_FILE = JOURNAL / "equity.csv"
 DEX = "xyz"            # trade.xyz: by far the deepest equity-perp venue on Hyperliquid
 BENCH = "xyz:XYZ100"   # Nasdaq-100 perp, used as the QQQ buy-and-hold proxy
 
-# ---- ONE PORTFOLIO, ONE COUNCIL (João, 2026-12-04 02:21 UTC) ----
-# "A portfolio of mid-long term positions (few weeks to few months), with most of the money invested at all times, on
-# a 1.1-1.3x leverage." One council builds and reviews it once a day; the watcher calls an EVENT council when the
-# market moves a lot. Hyperliquid's leverage setting is a whole number per position, so the 1.1-1.3x is the BOOK's
-# exposure (notional / NAV); each position sits on its own isolated margin at DEFAULT_LEVERAGE.
-BAND = (1.1, 1.3)              # net long exposure the book keeps, x NAV (under it: a written regime argument)
-MAX_GROSS_X = 1.3              # gross notional / NAV after any entry or add (the top of João's band, enforced)
-DEFAULT_LEVERAGE = 2           # exchange leverage per isolated position: 1x could not carry a book above 1.0x NAV
+# ---- ONE PORTFOLIO, ONE COUNCIL (João, 2026-12-04) ----
+# 02:21 UTC: "a portfolio of mid-long term positions (few weeks to few months), with most of the money invested at all
+# times". 06:10-06:16 UTC: "Aim for 2-3 ETFs and 6-12 stocks", "let's use 1.5x-1.7x", "different leverage for
+# different position types? ETFs can be 2x xyz100 for example, but moderna maybe should be 1.3x", and index stops
+# "almost just near the liquidation" ("if the Nasdaq drops 60-70% ... the world is gone"). One council builds and
+# reviews the book once a weekday; the watcher calls an EVENT council when the market moves a lot.
+BAND = (1.5, 1.7)              # net long exposure the book keeps, x NAV (under it: a written regime argument)
+MAX_GROSS_X = 1.7              # gross notional / NAV after any entry or add (the top of João's band, enforced)
+COMPOSITION = {"etf": (2, 3), "stock": (6, 12)}  # the book's shape (João): advisory; a miss is argued in writing
 HOLD_H = (14 * 24, 26 * 7 * 24)  # the horizon an entry may declare: 2 weeks .. 26 weeks ("few weeks to few months")
 MAX_HOLD_H = HOLD_H[1]         # `desk status` closes a theme held this long (the core index is only flagged)
 FUNDING_RISK_MAX_H = 4 * 7 * 24  # funding charged into a stop's risk: the horizon's, at most 4 weeks (holdings are
                                  # re-underwritten, carry included, at least that often)
 ROLES = ("core", "theme")      # core = the index dial (beta); theme = a conviction in a different bet
 
+# ---- LEVERAGE PER HOLDING: set by its stop ----
+# With isolated margin the STOP decides what a holding can lose; its leverage decides the margin it ties up and where
+# the exchange would liquidate it. So each holding runs at the highest effective leverage (notional / its isolated
+# margin, at most DEFAULT_LEVERAGE) at which its stop sits at most LIQ_STOP_FRAC of the way to the liquidation price:
+# the index core at 2x with its disaster stop 90% of the way to liquidation (~43% down), a calm stock with a thesis
+# stop 30% away at 2x, a volatile one with a stop 55% away at ~1.5x (João: "moderna maybe should be 1.3x"). The
+# exchange's setting is a whole number: the desk sets 2x and adds margin after the fill to reach a lower effective
+# leverage. Every holding and resting entry together may tie up at most MARGIN_MAX of NAV.
+DEFAULT_LEVERAGE = 2.0         # the most effective leverage a holding runs at (João: "ETFs can be 2x")
+LIQ_STOP_FRAC = 0.9            # a stop sits at most this far along the way from entry to the liquidation price
+MARGIN_MAX = 0.95              # isolated margin of the book (positions + resting entries) <= this share of NAV
+ETFS = {"XYZ100", "SP500", "MAGS", "SMH", "DRAM", "EWY", "EWT", "EWJ", "JP225", "KR200", "XBI", "XLE", "URNM", "EWZ",
+        "NIFTY", "TLT"}        # unleveraged indices and ETFs; leveraged ETFs (TQQQ, SOXL, SOXS, KORU, MUU) count as stocks
+
 # ---- HARD RISK CAPS (code-enforced, not advisory) ----
 MAX_LEVERAGE = 5               # the highest exchange leverage setting any one position may use
-MAX_RISK_PCT = 5.0             # max equity lost if one position's stop fills (fees, slippage and funding included)
-MAX_POSITIONS = 6              # holdings + resting entries: the core and up to five themes
-MAX_BOOK_RISK_PCT = 30.0       # every stop and resting entry together, % of NAV (João, 2026-12-04 03:02 UTC: "raise
-                               # to even more, like 30%"; was 14%). Stops sit far, at the thesis break: the drawdown
+MAX_RISK_PCT = 5.0             # max equity lost if one position's THESIS stop fills (fees, slippage, funding included)
+MAX_POSITIONS = 15             # holdings + resting entries: 2-3 ETFs and 6-12 stocks (João)
+MAX_BOOK_RISK_PCT = 30.0       # every thesis stop and resting entry together, % of NAV (João, 2026-12-04 03:02 UTC:
+                               # "raise to even more, like 30%"). Stops sit far, at the thesis break: the drawdown
                                # ladder and the kill switch are the book's real guard (the watcher wakes the desk at
                                # each ladder line)
+CORE_COINS = {"XYZ100", "SP500"}  # the broad indices: the core dial, what "core only" allows, and the only names whose
+                                  # stop may be a DISASTER stop
+DISASTER_FRAC = 0.75           # a core index stop at least this far along the way to liquidation is a disaster stop: it
+                               # guards against a crash, not a thesis, and is reported instead of counted against the
+                               # 5% / 30% caps (João: index stops "near the liquidation")
+MAX_CORE_X = 1.0               # the core indices together at most 1.0x NAV: what their disaster stops can cost is
+                               # bounded by this (~43% of it) and guarded by the ladder and the kill switch
 LADDER = ((0.25, "core"), (0.15, "half"))  # drawdown from the NAV peak: core index only / every new risk % halved
-CORE_COINS = {"XYZ100", "SP500"}  # what "core only" allows (role core)
 KILL_DRAWDOWN = 0.40           # NAV <= 60% of start (cash flows excluded) -> flatten everything, no new trades
 MIN_NOTIONAL = 10.0            # Hyperliquid minimum order value
 # ---- LIQUIDITY: a sanity check, not a size limit ----
@@ -65,7 +86,6 @@ ENTRY_SLIPPAGE = 0.005         # IOC limit 0.5% through the mid
 OFF_HOURS_STOP_SLIPPAGE = 0.004  # outside US cash hours (nights, weekends) the perp's own book is the whole market:
                                  # a stop can slip further. Sizes shrink to fit; nothing is blocked (an EVENT council
                                  # may have to act at night)
-LIQ_SAFETY = 2.0               # liquidation must sit at least this many stop-distances away (else leverage is lowered)
 
 # Scope: equity ETFs, indices and stocks above the $0.5M/24h floor, any sector (João, 2026-12-03). NO crypto, FX or
 # commodities.
@@ -74,33 +94,47 @@ LIQ_SAFETY = 2.0               # liquidation must sit at least this many stop-di
 CLUSTER = {
     "index": ["XYZ100", "SP500", "MAGS", "TQQQ"],
     "semis/memory": ["NVDA", "AMD", "AVGO", "MU", "INTC", "TSM", "ASML", "MRVL", "SNDK", "QCOM", "ARM", "AMAT", "LRCX",
-                     "WDC", "STX", "SMH", "SOXL", "SOXS", "DRAM", "KIOXIA", "LITE", "MUU", "AAOI"],
-    "Korea/Asia": ["SKHX", "SKHY", "SMSN", "EWY", "KORU", "EWT", "EWJ", "JP225", "KR200", "HYUNDAI", "SOFTBANK",
-                   "BABA"],
-    "AI infra/cloud": ["ORCL", "DELL", "CRWV", "NBIS", "IREN", "IBM", "GEV", "BE"],
-    "software/cyber": ["MSFT", "CRWD", "PANW", "NET", "NOW", "SNOW", "PLTR", "ZM", "BB"],
-    "platforms/consumer": ["AAPL", "GOOGL", "AMZN", "META", "NFLX", "TSLA", "UBER", "RDDT", "TTWO", "EBAY", "GME",
-                           "RIVN", "DKNG"],
+                     "WDC", "STX", "SMH", "SOXL", "SOXS", "DRAM", "KIOXIA", "LITE", "MUU", "AAOI", "CXMT", "GIGADEV",
+                     "UMC", "GLW"],
+    "Korea/Asia": ["SKHX", "SKHY", "SMSN", "EWY", "KORU", "EWT", "EWJ", "JP225", "KR200", "HYUNDAI", "SOFTBANK"],
+    "China AI": ["BABA", "ZHIPU", "MINIMAX", "CAMBRICON"],
+    "AI compute/cloud": ["ORCL", "DELL", "CRWV", "NBIS", "IREN", "CBRS", "SMCI", "WULF"],
+    "software/cyber": ["MSFT", "CRWD", "PANW", "NET", "NOW", "SNOW", "PLTR", "ZM", "BB", "IBM"],
+    "platforms/consumer": ["AAPL", "GOOGL", "AMZN", "META", "NFLX", "UBER", "RDDT", "TTWO", "EBAY", "GME", "RIVN",
+                           "DKNG", "RBLX"],
     "crypto-beta": ["COIN", "HOOD", "MSTR", "CRCL"],
+    # The frontier (João, 2026-12-04: "why no bio/med or robotics or other interesting bets"): each its own bet.
+    "robotics/autonomy": ["TSLA", "UNITREE"],
     "space": ["RKLB", "SPCX"],
+    "quantum": ["QNT"],
+    "power/nuclear": ["GEV", "BE", "URNM"],
+    "biotech": ["MRNA", "XBI", "TWST"],
     # Outside tech (João, 2026-12-03: "it's a bit all tech stocks"). Thinner on this venue but plenty for our size;
     # their value is that they do NOT move with XYZ100. Names under the $0.5M floor today stay listed: the floor
     # decides each day what is tradable.
-    "healthcare": ["LLY", "XBI", "MRNA", "HIMS"],
+    "pharma/GLP-1": ["LLY", "HIMS"],
     "financials": ["BX", "ICE"],
-    "energy/materials": ["XLE", "CVX", "URNM", "USAR"],
+    "energy/materials": ["XLE", "CVX", "USAR"],
     "staples/retail": ["COST"],
-    "EM/other": ["EWZ", "NIFTY", "NOK"],
+    "EM/other": ["EWZ", "NIFTY", "NOK", "RELIANCE"],
     "rates": ["TLT"],
 }
 ALLOWED = {n for names in CLUSTER.values() for n in names}
 CLUSTER_OF = {n: k for k, names in CLUSTER.items() for n in names}
 # Deliberately NOT allowed although listed: GOLD/SILVER/CL/BRENTOIL/NATGAS/COPPER/PLATINUM/PALLADIUM/HO
 # (commodities) and EUR/JPY/GBP (FX) by mandate; ANT (Anthropic) because Claude trading its maker's stock is a
-# conflict of interest; pre-IPO names (ZHIPU, MINIMAX, UNITREE, CXMT, CBRS, SHEIN, JIO, ...); crypto vehicles beyond the
-# four crypto-beta stocks (BMNR, PURRDAT, STRC); and listings we could not identify as a stock or equity ETF (SNXX,
-# QNT, SHAZ, BOT, ...). Mid caps are in since João widened the universe to every equity above $0.5M/24h
-# (2026-12-03). Other HIP-3 dexes (io, para, ...) list only thinner copies of xyz names (checked 2026-12-03).
+# conflict of interest; crypto vehicles beyond the four crypto-beta stocks (BMNR, PURRDAT, STRC); companies still
+# private (a pre-IPO perp is priced by trade.xyz's own order book alone until the listing: JIO, SHEIN); and listings we
+# could not identify as a stock or an equity ETF (BOT, SNXX, SHAZ, NCLD, KSTR, LYTE, BIRD). The 2026 IPOs that
+# launched here as pre-IPO perps are listed stocks now and in the universe (checked 2026-12-04): ZHIPU and MINIMAX
+# (Hong Kong, January), CBRS (Cerebras, Nasdaq, May 14), QNT (Quantinuum, Nasdaq, June 4), SPCX (SpaceX, Nasdaq,
+# June 12), CXMT (Shanghai STAR, July 27), UNITREE (Shanghai STAR, August 19). Other HIP-3 dexes (io, para, ...) list
+# only thinner copies of xyz names (checked 2026-12-03).
+
+
+def kind(c: str) -> str:
+    """'etf' (an unleveraged index or ETF: the book holds 2-3) or 'stock' (everything else, leveraged ETFs included)."""
+    return "etf" if c.split(":")[-1] in ETFS else "stock"
 
 
 class RiskError(Exception):
@@ -306,6 +340,11 @@ class Plan:
     liq_px: float | None = None     # estimated isolated liquidation price
     liq: dict | None = None         # liquidity(): spread, impact, the market's size cap, stop slippage used
     role: str = ""                  # core | theme
+    lev_eff: float = 0.0            # effective leverage (notional / isolated margin) the holding runs at
+    margin: float = 0.0             # isolated margin it ties up, $
+    disaster: bool = False          # its stop is a disaster stop on the core index (outside the 5% / 30% caps)
+    kind: str = "stock"             # etf | stock
+    stop_kind: str = "thesis"       # thesis | liq (asked for as `--stop liq`)
 
 
 # ---------------------------------------------------------------- NAV: performance net of deposits and withdrawals
@@ -427,20 +466,113 @@ def ladder_step(acct: Account, st: dict) -> tuple[float, str | None]:
     return dd, next((step for lvl, step in LADDER if dd >= lvl), None)
 
 
-def position_risk_usd(acct: Account, p: dict) -> float:
-    """$ lost if the position's live exchange stop fills from the current mark (no live stop: the 5% worst case)."""
-    sz, val = float(p["szi"]), abs(float(p["positionValue"]))
+def _stop_of(acct: Account, p: dict) -> float | None:
     st = [float(o["triggerPx"]) for o in live_stops(acct.orders, p["coin"])]
-    if not st:
-        return acct.equity * MAX_RISK_PCT / 100
-    stop, mark = (max(st) if sz > 0 else min(st)), val / abs(sz)
-    return abs(sz) * per_unit_loss(mark, stop) if (sz > 0 and stop < mark or sz < 0 and stop > mark) else 0.0
+    return (max(st) if float(p["szi"]) > 0 else min(st)) if st else None
+
+
+def is_disaster(c: str, is_long: bool, mark: float, stop: float | None, liq_px: float | None) -> bool:
+    """A core index stop at least DISASTER_FRAC of the way from the mark to the liquidation price: it guards against a
+    crash, not a thesis (João: index stops "near the liquidation"). Reported, not counted against the 5% and 30% caps:
+    MAX_CORE_X bounds it, and the drawdown ladder and the kill switch guard the book long before it is reached."""
+    if c.split(":")[-1] not in CORE_COINS or not stop or not liq_px or not mark:
+        return False
+    span = (mark - liq_px) if is_long else (liq_px - mark)
+    if span <= 0:
+        return False
+    return ((mark - stop) if is_long else (stop - mark)) >= DISASTER_FRAC * span - 1e-12
+
+
+def position_loss_usd(acct: Account, p: dict) -> tuple[float, bool]:
+    """($ lost if the position's live exchange stop fills from the current mark, whether that stop is a disaster stop).
+    No live stop: the 5% worst case."""
+    sz, val = float(p["szi"]), abs(float(p["positionValue"]))
+    stop = _stop_of(acct, p)
+    if stop is None:
+        return acct.equity * MAX_RISK_PCT / 100, False
+    mark = val / abs(sz)
+    loss = abs(sz) * per_unit_loss(mark, stop) if (sz > 0 and stop < mark or sz < 0 and stop > mark) else 0.0
+    liq = float(p["liquidationPx"]) if p.get("liquidationPx") not in (None, "") else None
+    return loss, is_disaster(p["coin"], sz > 0, mark, stop, liq)
+
+
+def position_risk_usd(acct: Account, p: dict) -> float:
+    """$ lost if the position's live THESIS stop fills from the current mark (a disaster stop on the core index: 0,
+    see disaster_usd; no live stop: the 5% worst case)."""
+    loss, disaster = position_loss_usd(acct, p)
+    return 0.0 if disaster else loss
+
+
+def disaster_usd(acct: Account, pending: list) -> float:
+    """$ lost if the core index's disaster stops fill: an index crash of ~40%+, the world-is-gone case."""
+    return (sum(loss for loss, d in (position_loss_usd(acct, p) for p in acct.positions) if d)
+            + sum(float(r.get("risk_usd") or 0) for r in pending if r.get("disaster")))
 
 
 def book_risk_usd(acct: Account, pending: list) -> float:
-    """$ lost if every open stop fills from the current mark, plus the risk of every resting entry."""
+    """$ lost if every open thesis stop fills from the current mark, plus the risk of every resting entry (disaster
+    stops on the core index are reported apart: disaster_usd)."""
     return (sum(position_risk_usd(acct, p) for p in acct.positions)
-            + sum(float(r.get("risk_usd") or 0) for r in pending))
+            + sum(float(r.get("risk_usd") or 0) for r in pending if not r.get("disaster")))
+
+
+def margin_of(p: dict) -> float:
+    """The isolated margin a position ties up, before its unrealized P&L: rawUsd + the signed entry notional."""
+    lev = p.get("leverage") or {}
+    if lev.get("rawUsd") not in (None, "") and p.get("entryPx"):
+        return max(0.0, float(lev["rawUsd"]) + float(p["szi"]) * float(p["entryPx"]))
+    return abs(float(p["positionValue"])) / max(1.0, float(lev.get("value") or DEFAULT_LEVERAGE))
+
+
+def lev_eff_of(p: dict) -> float:
+    """A position's effective leverage: notional / isolated margin."""
+    m = margin_of(p)
+    return abs(float(p["positionValue"])) / m if m else float((p.get("leverage") or {}).get("value") or 0)
+
+
+def margin_usd(acct: Account, pending: list) -> float:
+    """Margin the book ties up: every position's isolated margin, plus what each resting entry takes when it fills."""
+    return (sum(margin_of(p) for p in acct.positions)
+            + sum(float(r.get("notional") or 0) / float(r.get("lev_eff") or r.get("leverage") or DEFAULT_LEVERAGE)
+                  for r in pending))
+
+
+def lev_for_stop(stop_frac: float, max_lev: int, cap: float = DEFAULT_LEVERAGE) -> float:
+    """The highest effective leverage (0.1 steps, at most `cap`) at which a stop `stop_frac` away sits at most
+    LIQ_STOP_FRAC of the way to the liquidation price. 0.0 when even 1x leaves the stop too close to liquidation."""
+    lev = 1 / (stop_frac / LIQ_STOP_FRAC + 1 / (2 * max_lev))
+    return min(float(cap), math.floor(lev * 10 + 1e-3) / 10) if lev >= 1 - 1e-9 else 0.0
+
+
+def liq_stop(entry: float, is_long: bool, lev: float, max_lev: int) -> float:
+    """The disaster stop: LIQ_STOP_FRAC of the way from entry to the liquidation price at `lev` (a hair inside it, so
+    rounding the price never pushes it past that line)."""
+    d = LIQ_STOP_FRAC * liq_distance(lev, max_lev) * (1 - 5e-4)
+    return entry * (1 - d if is_long else 1 + d)
+
+
+_FUND_CACHE: dict = {}
+
+
+def funding_avg(c: str, days: float = 7.0) -> float | None:
+    """The hourly funding rate averaged over the last `days` (a fraction per hour; + = longs pay). The live rate swings
+    hour to hour; what a holding pays over weeks is the average. None when the history cannot be read."""
+    hit = _FUND_CACHE.get((c, days))
+    if hit and time.time() - hit[0] < 1800:
+        return hit[1]
+    try:
+        rows = info({"type": "fundingHistory", "coin": c, "startTime": int((time.time() - days * 86400) * 1000)})
+        v = sum(float(r["fundingRate"]) for r in rows) / len(rows) if rows else None
+    except Exception:  # noqa: BLE001  carry is an estimate; never block on it
+        v = None
+    _FUND_CACHE[(c, days)] = (time.time(), v)
+    return v
+
+
+def funding_rate(c: str, m: dict) -> float:
+    """The rate a holding is charged in the risk checks: the 7-day average, or the live rate when no history."""
+    avg = funding_avg(c)
+    return avg if avg is not None else float(m.get("funding") or 0)
 
 
 # ---------------------------------------------------------------- the book
@@ -452,18 +584,38 @@ def desk_coins(rows: list | None = None) -> dict:
 
 
 def usage(acct: Account, pending: list) -> dict:
-    """The whole book: slots used (positions + resting entries), gross and net notional $, $ at risk at the stops, and
-    the open positions' unrealized P&L. Manual positions count: they use the account's room like any other."""
-    u = {"n": 0, "gross": 0.0, "net": 0.0, "risk": 0.0, "upnl": 0.0}
+    """The whole book: slots used (positions + resting entries), gross and net notional $, $ at risk at the thesis
+    stops, $ at the core's disaster stops, the margin tied up, the ETF / stock count, and the open positions'
+    unrealized P&L. Manual positions count: they use the account's room like any other."""
+    u = {"n": 0, "gross": 0.0, "net": 0.0, "risk": 0.0, "disaster": 0.0, "upnl": 0.0, "etf": 0, "stock": 0,
+         "core_x": 0.0, "margin": margin_usd(acct, pending)}
     for p in acct.positions:
         val = abs(float(p["positionValue"]))
-        u.update(n=u["n"] + 1, gross=u["gross"] + val, risk=u["risk"] + position_risk_usd(acct, p),
+        loss, dis = position_loss_usd(acct, p)
+        u.update(n=u["n"] + 1, gross=u["gross"] + val, risk=u["risk"] + (0.0 if dis else loss),
+                 disaster=u["disaster"] + (loss if dis else 0.0),
                  net=u["net"] + (val if float(p["szi"]) > 0 else -val), upnl=u["upnl"] + float(p.get("unrealizedPnl") or 0))
+        u[kind(p["coin"])] += 1
+        if p["coin"].split(":")[-1] in CORE_COINS:
+            u["core_x"] += val
     for r in pending:
         nv = float(r.get("notional") or 0)
-        u.update(n=u["n"] + 1, gross=u["gross"] + nv, risk=u["risk"] + float(r.get("risk_usd") or 0),
+        rk = float(r.get("risk_usd") or 0)
+        u.update(n=u["n"] + 1, gross=u["gross"] + nv, risk=u["risk"] + (0.0 if r.get("disaster") else rk),
+                 disaster=u["disaster"] + (rk if r.get("disaster") else 0.0),
                  net=u["net"] + (-nv if r.get("side") == "short" else nv))
+        u[kind(r["coin"])] += 1
+        if r["coin"].split(":")[-1] in CORE_COINS:
+            u["core_x"] += nv
     return u
+
+
+def composition_state(etf: int, stock: int) -> str:
+    """The book's shape against João's 2-3 ETFs and 6-12 stocks."""
+    (e_lo, e_hi), (s_lo, s_hi) = COMPOSITION["etf"], COMPOSITION["stock"]
+    ok = e_lo <= etf <= e_hi and s_lo <= stock <= s_hi
+    return (f"{etf} ETF{'s' if etf != 1 else ''} + {stock} stock{'s' if stock != 1 else ''} (aim {e_lo}-{e_hi} + "
+            f"{s_lo}-{s_hi}{'' if ok else ': argue the miss in writing'})")
 
 
 def record(rows: list | None = None) -> dict:
@@ -476,7 +628,7 @@ def record(rows: list | None = None) -> dict:
 
 
 def band_state(net_x: float) -> str:
-    """Where the book's net exposure sits against João's 1.1-1.3x band."""
+    """Where the book's net exposure sits against João's band (BAND)."""
     lo, hi = BAND
     if net_x < lo - 1e-9:
         return f"UNDER the {lo:g}-{hi:g}x band: fill it, or write the regime argument for owning less"
@@ -511,15 +663,28 @@ def paused(st: dict) -> dict | None:
     return p if p else None
 
 
-def liq_distance(leverage: int, max_leverage: int) -> float:
-    """Isolated position: liquidation when the loss eats the initial margin down to maintenance
-    (maintenance = half the initial margin at the market's max leverage)."""
+def liq_distance(leverage: float, max_leverage: int) -> float:
+    """Isolated position: liquidation when the loss eats the margin down to maintenance (maintenance = half the
+    initial margin at the market's max leverage). `leverage` is the effective one: notional / isolated margin."""
     return 1 / leverage - 1 / (2 * max_leverage)
 
 
 def vol(c: str) -> dict:
+    """Realised vol for the noise odds: the perp's hourly (10 days) and daily (30 days) bars, plus the underlying's
+    1-year daily vol where Yahoo has it (sd_1y, per calendar day). Over weeks the odds blend the 30-day and the 1-year
+    vol: vol mean-reverts, and 30 days of a nervous tape would push every stop out and shrink every size."""
     from . import odds
-    return odds.realised_vol(candles(c, "1h", 240), candles(c, "1d", 30))
+    v = odds.realised_vol(candles(c, "1h", 240), candles(c, "1d", 30))
+    try:
+        from . import brief
+        cl = [b["c"] for b in brief.daily_cached(brief.yahoo_symbol(c), "1y") if b.get("c")]
+        lr = [math.log(cl[i] / cl[i - 1]) for i in range(1, len(cl)) if cl[i - 1] > 0]
+        if len(lr) >= 120:
+            mu = sum(lr) / len(lr)
+            v["sd_1y"] = math.sqrt(sum((x - mu) ** 2 for x in lr) / len(lr)) * math.sqrt(252 / 365)
+    except Exception:  # noqa: BLE001  the blend is a refinement; the perp's own vol always stands
+        pass
+    return v
 
 
 def per_unit_loss(entry: float, stop: float, funding_frac: float = 0.0, slip: float = STOP_SLIPPAGE) -> float:
@@ -527,17 +692,28 @@ def per_unit_loss(entry: float, stop: float, funding_frac: float = 0.0, slip: fl
     return abs(entry - stop) + entry * 2 * TAKER_FEE + stop * slip + entry * funding_frac
 
 
-def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: float, leverage: int,
+def _core_x(acct: Account, pending: list) -> float:
+    """Notional the core indices (CORE_COINS) take, positions + resting entries, $."""
+    return (sum(abs(float(p["positionValue"])) for p in acct.positions if p["coin"].split(":")[-1] in CORE_COINS)
+            + sum(float(r.get("notional") or 0) for r in pending if r["coin"].split(":")[-1] in CORE_COINS))
+
+
+def plan_trade(sym: str, side: str, stop, tp: float | None, risk_pct: float, leverage: float,
                notional: float | None, acct: Account, st: dict, entry_px: float | None = None,
                pending: list | None = None, horizon_h: float = 24.0, weight: float | None = None,
                role: str | None = None) -> Plan:
     """Risk-check a new holding (role core = the index dial, theme = a conviction in a different bet).
     entry_px=None: marketable entry now. entry_px=x: resting limit entry at x. pending = journal rows of resting limit
-    entries; they count toward the slots, exposure and risk caps because they can fill at any time. horizon_h sizes the
-    funding cost and the noise odds, and must sit in HOLD_H (2 weeks .. 26 weeks).
-    Sizing: by `weight` (notional as a fraction of equity: the normal way) or else by `risk_pct` at the stop. Either
-    way the loss at the stop is capped at MAX_RISK_PCT, and the book at MAX_POSITIONS, MAX_GROSS_X (gross notional /
-    NAV) and MAX_BOOK_RISK_PCT (every stop together)."""
+    entries; they count toward the slots, exposure, margin and risk caps because they can fill at any time. horizon_h
+    sizes the funding cost and the noise odds, and must sit in HOLD_H (2 weeks .. 26 weeks).
+    stop: a price, or "liq": the disaster stop LIQ_STOP_FRAC of the way to liquidation at `leverage` (João: index stops
+    near the liquidation). leverage: the most effective leverage the holding may run at (DEFAULT_LEVERAGE). It runs at
+    the highest leverage up to that at which its stop sits at most LIQ_STOP_FRAC of the way to liquidation: a far stop
+    means a lower leverage (more margin). A market entry gets the whole-number setting above it and margin added after
+    the fill; a resting entry rests at the whole number below it (its fill comes while nobody is watching).
+    Sizing: by `weight` (notional as a fraction of equity: the normal way) or else by `risk_pct` at the stop. A thesis
+    stop's loss is capped at MAX_RISK_PCT and all of them at MAX_BOOK_RISK_PCT; a disaster stop on the core index is
+    capped by MAX_CORE_X instead. The book: MAX_POSITIONS, MAX_GROSS_X (gross notional / NAV) and MARGIN_MAX."""
     from . import odds
     c = coin(sym)
     check_scope(c)
@@ -562,7 +738,7 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
     if step in ("half", "core"):
         risk_pct = risk_pct / 2  # the ladder halves every trade's risk (and size) below -15% from peak
         weight = weight / 2 if weight is not None else None
-    if leverage < 1 or leverage > MAX_LEVERAGE:
+    if not 1 <= leverage <= MAX_LEVERAGE:
         raise RiskError(f"leverage must be 1..{MAX_LEVERAGE}.")
     lo_h, hi_h = HOLD_H
     if not max(lo_h, odds.MIN_HORIZON_H) - 1e-9 <= horizon_h <= min(hi_h, odds.MAX_HORIZON_H) + 1e-9:
@@ -586,31 +762,44 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
         raise RiskError(f"{c} 24h volume ${float(m['dayNtlVlm']):,.0f} < ${MIN_DAY_VOLUME:,} minimum.")
     bid, ask, mid, _ = book(c)
     max_lev = int(m["maxLeverage"])
-    leverage = min(leverage, max_lev)
+    sz_dec = int(m["szDecimals"])
+    cap = float(min(leverage, max_lev))
     is_long = side.lower() in ("long", "buy", "l")
     entry = ask if is_long else bid
     if entry_px is not None:
-        entry_px = round_px(entry_px, int(m["szDecimals"]))
+        entry_px = round_px(entry_px, sz_dec)
         if is_long and entry_px >= ask or (not is_long) and entry_px <= bid:
             raise RiskError(f"Limit {entry_px} is marketable (bid {bid} / ask {ask}): it would fill now. "
                             f"Use `desk open` for an immediate entry.")
         entry = entry_px
+    stop_kind = "thesis"
+    if isinstance(stop, str):
+        if stop.strip().lower() != "liq":
+            raise RiskError(f"--stop {stop!r}: a price, or 'liq' for the disaster stop near liquidation.")
+        cap = float(math.floor(cap + 1e-9)) if entry_px is not None else cap
+        stop, stop_kind = round_px(liq_stop(entry, is_long, cap, max_lev), sz_dec), "liq"
+    stop = float(stop)
     if is_long and not stop < entry or (not is_long) and not stop > entry:
         raise RiskError(f"Stop {stop} is on the wrong side of entry {entry}.")
     if tp is not None and (is_long and not tp > entry or (not is_long) and not tp < entry):
         raise RiskError(f"Take-profit {tp} is on the wrong side of entry {entry}.")
 
-    # Leverage only sets the margin, but at high leverage a wide stop can sit beyond the liquidation price, where
-    # the stop never fires. Step leverage down until liquidation is LIQ_SAFETY stop-distances away.
+    # The stop sets the leverage: liquidation must sit beyond it (the stop at most LIQ_STOP_FRAC of the way there).
     stop_frac = abs(entry - stop) / entry
-    while leverage > 1 and liq_distance(leverage, max_lev) < LIQ_SAFETY * stop_frac:
-        leverage -= 1
-    if liq_distance(leverage, max_lev) < LIQ_SAFETY * stop_frac:
-        raise RiskError(f"Stop {stop_frac * 100:.1f}% away is too close to liquidation even at 1x.")
+    lev_eff = lev_for_stop(stop_frac, max_lev, cap)
+    if entry_px is not None:  # a resting entry fills unwatched: it rests at a whole-number leverage the stop fits
+        lev_eff = float(math.floor(lev_eff + 1e-9))
+    if lev_eff < 1:
+        raise RiskError(f"Stop {stop_frac * 100:.1f}% away sits past {LIQ_STOP_FRAC * 100:.0f}% of the way to "
+                        f"liquidation even at 1x (liquidation {liq_distance(1, max_lev) * 100:.0f}% away): no stop may "
+                        f"sit that far.")
+    lev_set = int(math.ceil(lev_eff - 1e-9))  # the exchange's whole-number setting; margin is added to reach lev_eff
+    liq_px = entry * (1 - liq_distance(lev_eff, max_lev) if is_long else 1 + liq_distance(lev_eff, max_lev))
+    disaster = is_disaster(c, is_long, entry, stop, liq_px)
 
-    # Funding is a cost of holding: hourly rate x horizon (at most FUNDING_RISK_MAX_H: carry is re-judged at every
-    # review), counted only when we pay it (longs pay when > 0).
-    fund_h = float(m.get("funding") or 0) * (1 if is_long else -1)
+    # Funding is a cost of holding: the 7-day average hourly rate x horizon (at most FUNDING_RISK_MAX_H: carry is
+    # re-judged at every review), counted only when we pay it (longs pay when > 0).
+    fund_h = funding_rate(c, m) * (1 if is_long else -1)
     funding_frac = max(0.0, fund_h) * min(horizon_h, FUNDING_RISK_MAX_H)
 
     equity = acct.equity
@@ -625,7 +814,14 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
     if weight is not None and weight * equity > room + 1e-9:
         raise RiskError(f"A {weight:.2f}x weight takes the book to {(used_notional + weight * equity) / equity:.2f}x "
                         f"of NAV gross > {MAX_GROSS_X:g}x: room {room / equity:.2f}x. Trim a holding first.")
-    max_notional = min(room, leverage * equity)
+    max_notional = room
+    if c.split(":")[1] in CORE_COINS:
+        core_room = max(0.0, MAX_CORE_X * equity - _core_x(acct, pending))
+        if weight is not None and weight * equity > core_room + 1e-9:
+            raise RiskError(f"The core indices would hold {(_core_x(acct, pending) + weight * equity) / equity:.2f}x of "
+                            f"NAV > {MAX_CORE_X:g}x (room {core_room / equity:.2f}x): the rest of the band is the "
+                            f"themes' job.")
+        max_notional = min(max_notional, core_room)
     if notional is not None:
         max_notional = min(max_notional, notional)
     # Liquidity, read at the largest size this trade could reach: spread and impact sanity gates, and the stop slippage a thin book really has (it feeds the size, so dollars at risk stay honest).
@@ -639,7 +835,7 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
         unit_loss = per_unit_loss(entry, stop, funding_frac, liq["stop_slip"])
         if weight is None:
             size_by_risk = risk_usd / unit_loss
-    if weight is not None and size_by_risk * unit_loss > equity * MAX_RISK_PCT / 100 + 1e-9:
+    if not disaster and weight is not None and size_by_risk * unit_loss > equity * MAX_RISK_PCT / 100 + 1e-9:
         max_w = equity * MAX_RISK_PCT / 100 / unit_loss * entry / equity
         raise RiskError(f"A {weight:.2f}x weight with the stop at {stop} loses {size_by_risk * unit_loss / equity * 100:.1f}% "
                         f"of equity (fees, slippage and {_dur(min(horizon_h, FUNDING_RISK_MAX_H))} of funding included) > "
@@ -647,20 +843,25 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
                         f"stop the largest weight is {max_w:.2f}x: size down, or pick a calmer name. Never pull the "
                         f"stop inside the liquidity to fit the size.")
     size = min(size_by_risk, max_notional / entry)
-    sz_dec = int(m["szDecimals"])
     size = floor_sz(size, sz_dec)
     final_notional = size * entry
     if final_notional < MIN_NOTIONAL:
         raise RiskError(f"Order value ${final_notional:.2f} < ${MIN_NOTIONAL} minimum (stop too wide or caps hit).")
     real_risk = size * unit_loss
-    if real_risk > equity * MAX_RISK_PCT / 100 + 1e-9:
+    if not disaster and real_risk > equity * MAX_RISK_PCT / 100 + 1e-9:
         raise RiskError("Risk check failed after rounding.")
     on_book = book_risk_usd(acct, pending)
-    if on_book + real_risk > equity * MAX_BOOK_RISK_PCT / 100 + 1e-9:
+    if not disaster and on_book + real_risk > equity * MAX_BOOK_RISK_PCT / 100 + 1e-9:
         raise RiskError(f"Book cap: ${on_book:.2f} already at risk across the book + ${real_risk:.2f} new = "
                         f"{(on_book + real_risk) / equity * 100:.1f}% of equity > {MAX_BOOK_RISK_PCT:g}%. "
                         f"Size down (room ${max(0.0, equity * MAX_BOOK_RISK_PCT / 100 - on_book):.2f}) or cut risk "
                         f"elsewhere.")
+    margin = final_notional / lev_eff
+    used_margin = margin_usd(acct, pending)
+    if used_margin + margin > equity * MARGIN_MAX + 1e-9:
+        raise RiskError(f"Margin: the book ties up ${used_margin:.2f} + ${margin:.2f} for this one (at {lev_eff:g}x) = "
+                        f"{(used_margin + margin) / equity * 100:.0f}% of NAV > {MARGIN_MAX * 100:.0f}%. Size down, give "
+                        f"it a nearer stop (a higher leverage), or trim a low-leverage holding.")
     isolated = True  # always isolated: a blown position can never eat the rest of the account
     cost = 2 * TAKER_FEE + liq["stop_slip"] * stop / entry + funding_frac
     try:
@@ -668,10 +869,9 @@ def plan_trade(sym: str, side: str, stop: float, tp: float | None, risk_pct: flo
         o = odds.assess(entry, stop, tp, horizon_h, v, cost) if odds.sigma(v, horizon_h) > 0 else None
     except Exception:  # noqa: BLE001  odds are advisory; never block a plan on a candle read
         o = None
-    ld = liq_distance(leverage, max_lev)
-    return Plan(c, is_long, size, entry, round_px(stop, sz_dec), round_px(tp, sz_dec) if tp else None, leverage,
+    return Plan(c, is_long, size, entry, round_px(stop, sz_dec), round_px(tp, sz_dec) if tp else None, lev_set,
                 final_notional, real_risk, real_risk / equity * 100 if equity else 0, isolated, sz_dec, o,
-                size * entry * funding_frac, entry * (1 - ld if is_long else 1 + ld), liq, role)
+                size * entry * funding_frac, liq_px, liq, role, lev_eff, margin, disaster, kind(c), stop_kind)
 
 
 # ---------------------------------------------------------------- execution
@@ -681,7 +881,13 @@ def exchange():
     from eth_account import Account as EthAccount
     from hyperliquid.exchange import Exchange
     wallet = EthAccount.from_key(os.environ["HL_AGENT_KEY"].strip().strip("<>").strip())
-    return Exchange(wallet, API, account_address=address(), perp_dexs=["", DEX])
+    for attempt in range(6):  # the SDK reads perpDexs / meta / spotMeta first: a 429 there has sent no order yet
+        try:
+            return Exchange(wallet, API, account_address=address(), perp_dexs=["", DEX])
+        except Exception as e:  # noqa: BLE001
+            if attempt == 5 or not (getattr(e, "status_code", None) == 429 or "429" in str(e)[:40]):
+                raise
+            time.sleep(min(30, 5 * 2 ** attempt))
 
 
 def _ok(resp) -> list:
@@ -707,6 +913,22 @@ def place_tpsl(ex, c: str, is_long: bool, size: float, stop: float | None, tp: f
     return _ok(ex.bulk_orders(reqs, grouping="positionTpsl"))
 
 
+def top_up_margin(ex, c: str, lev_eff: float) -> float:
+    """Add isolated margin until the open position in c runs at `lev_eff` (entry notional / margin). Returns $ added.
+    Hyperliquid's leverage setting is a whole number: this is how a holding runs at 1.5x on a 2x setting."""
+    pos = position(c)
+    if not pos or lev_eff <= 0:
+        return 0.0
+    need = abs(float(pos["szi"])) * float(pos["entryPx"]) / lev_eff - margin_of(pos)
+    if need <= 0.01:
+        return 0.0
+    amt = math.ceil(need * 100) / 100
+    r = _retry(lambda: ex.update_isolated_margin(amt, c))
+    if not isinstance(r, dict) or r.get("status") != "ok":
+        raise RuntimeError(f"margin top-up error: {r}")
+    return amt
+
+
 def execute(plan: Plan) -> dict:
     ex = exchange()
     _ok_lev = ex.update_leverage(plan.leverage, plan.coin, is_cross=not plan.isolated)
@@ -723,7 +945,14 @@ def execute(plan: Plan) -> dict:
     except Exception as e:  # never hold a naked position
         ex.market_close(plan.coin)
         raise RuntimeError(f"stop placement failed, position flattened: {e}")
-    return {"size": fsz, "avg_px": fpx}
+    added = 0.0
+    if plan.lev_eff and plan.lev_eff < plan.leverage - 1e-9:  # the stop needs liquidation further away than the setting
+        try:
+            added = top_up_margin(ex, plan.coin, plan.lev_eff)
+        except Exception as e:  # noqa: BLE001  never hold a position whose stop sits past its liquidation room
+            close(plan.coin)
+            raise RuntimeError(f"margin top-up to {plan.lev_eff:g}x failed, position flattened: {e}")
+    return {"size": fsz, "avg_px": fpx, "margin_added": added}
 
 
 # ---------------------------------------------------------------- resting limit entries
@@ -873,10 +1102,11 @@ def close(c: str) -> dict | None:
     raise RuntimeError(f"{c} close left a residual position; its stop orders were kept. Retry `desk close`.")
 
 
-def move_stop(c: str, new_stop: float | None, new_tp: float | None, acct: Account, keep_tp: float | None,
+def move_stop(c: str, new_stop, new_tp: float | None, acct: Account, keep_tp: float | None,
               keep_stop: float | None):
     """Re-place the stop and/or TP of an open position. New orders go in BEFORE the old ones are cancelled, so the
-    position is never without a stop, and a failed placement leaves the old protection in place."""
+    position is never without a stop, and a failed placement leaves the old protection in place. new_stop "liq": the
+    disaster stop, LIQ_STOP_FRAC of the way from the mark to the position's liquidation price."""
     pos = next((p for p in acct.positions if p["coin"] == c), None)
     if not pos:
         raise RiskError(f"No open position in {c}.")
@@ -885,12 +1115,20 @@ def move_stop(c: str, new_stop: float | None, new_tp: float | None, acct: Accoun
     szi = float(pos["szi"])
     is_long = szi > 0
     mid = book(c)[2]
+    liq_px = float(pos["liquidationPx"]) if pos.get("liquidationPx") not in (None, "") else None
+    if isinstance(new_stop, str):
+        if new_stop.strip().lower() != "liq" or not liq_px:
+            raise RiskError(f"--stop {new_stop!r}: a price, or 'liq' (needs the position's liquidation price).")
+        new_stop = round_px(mid - LIQ_STOP_FRAC * (1 - 5e-4) * (mid - liq_px), sz_dec)
     stop = new_stop if new_stop is not None else keep_stop
     tp = new_tp if new_tp is not None else keep_tp
     if stop is None:
         raise RiskError("Every position must keep a stop.")
     if is_long and stop >= mid or (not is_long) and stop <= mid:
         raise RiskError("New stop would trigger immediately.")
+    if new_stop is not None and liq_px and abs(mid - stop) > LIQ_STOP_FRAC * abs(mid - liq_px) + 1e-9:
+        raise RiskError(f"Stop {stop} sits past {LIQ_STOP_FRAC * 100:.0f}% of the way to the liquidation price "
+                        f"{liq_px:.6g}: the exchange would liquidate first. Keep it nearer, or trim and re-enter wider.")
     if tp is not None and (is_long and tp <= mid or (not is_long) and tp >= mid):
         if new_tp is not None:
             raise RiskError("New TP would trigger immediately.")
@@ -901,7 +1139,8 @@ def move_stop(c: str, new_stop: float | None, new_tp: float | None, acct: Accoun
     except Exception:  # noqa: BLE001  a book read must never stop us protecting a position
         slip = stop_slippage_floor()
     loss = abs(szi) * per_unit_loss(entry, stop, 0.0, slip) if (is_long and stop < entry or not is_long and stop > entry) else 0
-    if new_stop is not None and loss > acct.equity * MAX_RISK_PCT / 100:
+    if (new_stop is not None and loss > acct.equity * MAX_RISK_PCT / 100
+            and not is_disaster(c, is_long, mid, stop, liq_px)):
         raise RiskError(f"Stop {stop} would lose ${loss:.2f} > {MAX_RISK_PCT}% of equity from entry {entry}: the "
                         f"risk cap also applies to moved stops. Trim the position first.")
     ex = exchange()
@@ -931,8 +1170,10 @@ def _current_stop(orders: list, c: str, is_long: bool) -> float | None:
 def plan_add(sym: str, notional: float, acct: Account, st: dict, pending: list | None = None,
              horizon_h: float = 24.0 * 7, role: str | None = None) -> dict:
     """Risk-check adding `notional` $ to an open position, at its current exchange stop. The caps apply to the whole
-    position after the add, from the price now: the loss if the stop fills <= MAX_RISK_PCT, the book at its stops <=
-    MAX_BOOK_RISK_PCT, gross notional <= MAX_GROSS_X x NAV, liquidation >= LIQ_SAFETY stop-distances."""
+    position after the add, from the price now: the loss if a thesis stop fills <= MAX_RISK_PCT, the book at its thesis
+    stops <= MAX_BOOK_RISK_PCT (a disaster stop on the core index: the core <= MAX_CORE_X instead), gross notional <=
+    MAX_GROSS_X x NAV, margin <= MARGIN_MAX, and the stop at most LIQ_STOP_FRAC of the way to liquidation from the new
+    average entry (margin is added after the fill when that needs a lower effective leverage)."""
     c = coin(sym)
     check_scope(c)
     pending = pending or []
@@ -967,50 +1208,57 @@ def plan_add(sym: str, notional: float, acct: Account, st: dict, pending: list |
     if used + add_sz * px > MAX_GROSS_X * equity + 1e-9:
         raise RiskError(f"Gross exposure would be {(used + add_sz * px) / equity:.2f}x of NAV > {MAX_GROSS_X:g}x (room "
                         f"${max(0.0, MAX_GROSS_X * equity - used):.2f}). Trim another holding first.")
+    if c.split(":")[1] in CORE_COINS and _core_x(acct, pending) + add_sz * px > MAX_CORE_X * equity + 1e-9:
+        raise RiskError(f"The core indices would hold {(_core_x(acct, pending) + add_sz * px) / equity:.2f}x of NAV > "
+                        f"{MAX_CORE_X:g}x: the rest of the band is the themes' job.")
     liq = liquidity(c, add_sz * px)
     if liq["spread_bp"] > MAX_SPREAD_BPS or liq["roundtrip_bp"] > MAX_ROUNDTRIP_BPS:
         raise RiskError(f"{c} book too thin right now (spread {liq['spread_bp']:.1f} bp, round trip "
                         f"{liq['roundtrip_bp']:.1f} bp).")
-    fund_h = float(m.get("funding") or 0) * (1 if is_long else -1)
+    fund_h = funding_rate(c, m) * (1 if is_long else -1)
     funding_frac = max(0.0, fund_h) * min(horizon_h, FUNDING_RISK_MAX_H)
     new_sz = abs(szi) + add_sz
+    entry = float(pos.get("entryPx") or px)
+    avg = (abs(szi) * entry + add_sz * px) / new_sz
+    stop_frac = abs(avg - stop) / avg
+    cur_lev = lev_eff_of(pos) or DEFAULT_LEVERAGE
+    lev_eff = min(cur_lev, lev_for_stop(stop_frac, max_lev, max(cur_lev, 1.0)))
+    if lev_eff < 1:
+        raise RiskError(f"The stop {stop_frac * 100:.1f}% from the new average entry sits past "
+                        f"{LIQ_STOP_FRAC * 100:.0f}% of the way to liquidation even at 1x.")
+    liq_px = avg * (1 - liq_distance(lev_eff, max_lev) if is_long else 1 + liq_distance(lev_eff, max_lev))
+    disaster = is_disaster(c, is_long, mid, stop, liq_px)
     loss = new_sz * per_unit_loss(px, stop, funding_frac, liq["stop_slip"])
-    if loss > equity * MAX_RISK_PCT / 100 + 1e-9:
+    if not disaster and loss > equity * MAX_RISK_PCT / 100 + 1e-9:
         room = equity * MAX_RISK_PCT / 100 / per_unit_loss(px, stop, funding_frac, liq["stop_slip"]) - abs(szi)
         raise RiskError(f"After the add, the stop at {stop} loses ${loss:.2f} = {loss / equity * 100:.1f}% of equity > "
                         f"{MAX_RISK_PCT:g}% (max add here ~${max(0.0, room) * px:.0f}).")
     rest = Account(equity, [p for p in acct.positions if p["coin"] != c], acct.orders, acct.paper)
     others = book_risk_usd(rest, pending)
-    if others + loss > equity * MAX_BOOK_RISK_PCT / 100 + 1e-9:
+    if not disaster and others + loss > equity * MAX_BOOK_RISK_PCT / 100 + 1e-9:
         raise RiskError(f"Book cap: ${others:.2f} at risk elsewhere + ${loss:.2f} in {c} = "
                         f"{(others + loss) / equity * 100:.1f}% of equity > {MAX_BOOK_RISK_PCT:g}%.")
-    entry = float(pos.get("entryPx") or px)
-    avg = (abs(szi) * entry + add_sz * px) / new_sz
-    lev = int((pos.get("leverage") or {}).get("value") or MAX_LEVERAGE)
-    stop_frac = abs(avg - stop) / avg
-    new_lev = min(lev, max_lev)
-    while new_lev > 1 and liq_distance(new_lev, max_lev) < LIQ_SAFETY * stop_frac:
-        new_lev -= 1
-    if liq_distance(new_lev, max_lev) < LIQ_SAFETY * stop_frac:
-        raise RiskError(f"The stop {stop_frac * 100:.1f}% from the new average entry is too close to liquidation even at 1x.")
+    margin_after = new_sz * avg / lev_eff
+    margin_rest = margin_usd(rest, pending)
+    if margin_rest + margin_after > equity * MARGIN_MAX + 1e-9:
+        raise RiskError(f"Margin: ${margin_rest:.2f} elsewhere + ${margin_after:.2f} for {c} after the add = "
+                        f"{(margin_rest + margin_after) / equity * 100:.0f}% of NAV > {MARGIN_MAX * 100:.0f}%.")
     tps = [float(o["triggerPx"]) for o in acct.orders if o["coin"] == c and o.get("isTrigger")
            and "take profit" in str(o.get("orderType", "")).lower()]
     tp = (min(tps) if is_long else max(tps)) if tps else None
     return {"coin": c, "is_long": is_long, "add_sz": add_sz, "px": px, "stop": stop, "tp": tp, "new_sz": new_sz,
-            "avg": avg, "loss": loss, "loss_pct": loss / equity * 100, "book_pct": (others + loss) / equity * 100,
-            "leverage": new_lev, "lev_change": new_lev < lev, "sz_dec": sz_dec, "liq": liq,
-            "weight_after": new_sz * mid / equity, "role": role or desk_coins().get(c)}
+            "avg": avg, "loss": loss, "loss_pct": loss / equity * 100, "book_pct": (others + (0.0 if disaster else loss))
+            / equity * 100, "leverage": int((pos.get("leverage") or {}).get("value") or DEFAULT_LEVERAGE),
+            "lev_eff": lev_eff, "lev_change": lev_eff < cur_lev - 0.05, "sz_dec": sz_dec, "liq": liq,
+            "disaster": disaster, "weight_after": new_sz * mid / equity, "role": role or desk_coins().get(c)}
 
 
 def execute_add(plan: dict) -> dict:
     """IOC add, then a stop (+TP) for the WHOLE position placed before the old ones are cancelled, so the position is
-    never under-protected. If the new stop cannot be placed, the added part is sold back at once."""
+    never under-protected, then margin added when the stop needs a lower effective leverage. If the new stop cannot be
+    placed, the added part is sold back at once."""
     ex = exchange()
     c, is_long, sz_dec = plan["coin"], plan["is_long"], plan["sz_dec"]
-    if plan["lev_change"]:
-        r = ex.update_leverage(plan["leverage"], c, is_cross=False)
-        if r.get("status") != "ok":
-            raise RuntimeError(f"leverage error: {r}")
     limit = round_px(plan["px"] * (1 + ENTRY_SLIPPAGE if is_long else 1 - ENTRY_SLIPPAGE), sz_dec)
     st = _ok(ex.order(c, is_long, plan["add_sz"], limit, {"limit": {"tif": "Ioc"}}))
     filled = st[0].get("filled") if st else None
@@ -1031,7 +1279,15 @@ def execute_add(plan: dict) -> dict:
         raise RuntimeError(f"stop for the enlarged position failed, the add was sold back: {e}")
     for oid in old:
         ex.cancel(c, oid)
-    return {"size": fsz, "avg_px": fpx, "position": full}
+    added = 0.0
+    if plan.get("lev_eff"):
+        try:
+            added = top_up_margin(ex, c, plan["lev_eff"])
+        except Exception as e:  # noqa: BLE001  the stop may sit past the liquidation room: take the add back out
+            back = round_px(plan["px"] * (0.97 if is_long else 1.03), sz_dec)
+            ex.order(c, not is_long, fsz, back, {"limit": {"tif": "Ioc"}}, reduce_only=True)
+            raise RuntimeError(f"margin top-up to {plan['lev_eff']:g}x failed, the add was sold back: {e}")
+    return {"size": fsz, "avg_px": fpx, "position": full, "margin_added": added}
 
 
 def trim(c: str, cut_sz: float) -> dict:

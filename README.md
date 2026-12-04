@@ -1,10 +1,10 @@
 # AGI Trading Bot: Claude's portfolio desk on Hyperliquid equity perps
 
 Claude manages João's account itself: it researches, decides and journals. There's no bot strategy. Since
-2026-12-04 the account is **one portfolio run by one council** of Claude agents: the whole NAV, net long 1.1–1.3x of
-it, a core index holding and 2–5 themes held for weeks to months (2–26 weeks). The council meets once a weekday at
-12:40 New York time; the event watcher calls an EVENT council when the market moves a lot or a holding nears its
-stop. This repo gives it the tools: a risk-capped CLI, a trade journal, a NAV log vs QQQ (deposits and withdrawals
+2026-12-04 the account is **one portfolio run by one council** of Claude agents: the whole NAV, net long 1.5–1.7x of
+it, 2–3 ETFs (the core index among them) and 6–12 stocks held for weeks to months (2–26 weeks), each on a leverage
+its stop allows. The council meets once a weekday at 12:40 New York time; the event watcher calls an EVENT council
+when the market moves a lot or a holding nears its stop. This repo gives it the tools: a risk-capped CLI, a trade journal, a NAV log vs QQQ (deposits and withdrawals
 excluded), and the watcher that wakes it up.
 
 | piece | where |
@@ -45,12 +45,15 @@ excluded), and the watcher that wakes it up.
 Until step 3 is done, everything runs in **dry-run**: orders are computed and risk-checked but never sent.
 
 ## Risk caps (in code: `desk/core.py`)
-Gross exposure ≤1.3x of NAV after any entry or add (the band is net long 1.1–1.3x) · isolated margin, 2x by default,
-≤5x on any position · ≤5% equity lost at a position's stop (fees, slippage and up to 4 weeks of funding included;
-also on adds and moved stops) · ≤6 positions, resting entries included · ≤30% of equity at risk across all stops (far stops, no take-profits) ·
-holdings of 2 to 26 weeks (a theme is closed at 26; the core index is flagged instead) · one position per coin ·
-exchange-side stop on every position, and on every resting limit entry as an attached child order (if the stop
-can't be placed, the position is closed immediately) · drawdown ladder on NAV (−15%: half size, −25%: core only) ·
-kill switch at NAV −40%, which flattens everything and locks the desk · `desk pause` / `desk resume` (João's switch)
-· allowlist: equity ETFs, indices and stocks on `xyz` (any sector), no crypto · $0.5M minimum 24h volume, ≤15 bp
-spread, ≤30 bp round trip at our size.
+Gross exposure ≤1.7x of NAV after any entry or add (the band is net long 1.5–1.7x) · isolated margin; each position's
+leverage follows its stop (the highest up to 2x at which the stop sits ≤90% of the way to liquidation; ≤5x ever) ·
+margin ≤95% of NAV · ≤5% of NAV lost at any thesis stop (fees, slippage and up to 4 weeks of the 7-day average
+funding included; also on adds and moved stops) · ≤30% of NAV at risk across all thesis stops · the core index
+(XYZ100/SP500, ≤1.0x of NAV) may carry a disaster stop near liquidation instead, outside those two caps · ≤15
+positions, resting entries included · one bet ≤8% at its stops unless argued · holdings of 2 to 26 weeks (a theme is
+closed at 26; the core index is flagged instead) · one position per coin · exchange-side stop on every position, and
+on every resting limit entry as an attached child order (if the stop can't be placed, the position is closed
+immediately) · drawdown ladder on NAV (−15%: half size, −25%: core only) · kill switch at NAV −40%, which flattens
+everything and locks the desk · `desk pause` / `desk resume` (João's switch) · allowlist: equity ETFs, indices and
+stocks on `xyz` (any sector; no still-private company), no crypto · $0.5M minimum 24h volume, ≤15 bp spread, ≤30 bp
+round trip at our size.

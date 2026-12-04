@@ -246,22 +246,16 @@ def nav_line(acct: K.Account, st: dict) -> str:
 
 
 def book_risk(acct: K.Account) -> str:
-    """The whole account at its stops: what we lose from here if every stop fills, the exposure, the band."""
-    rows = {t["coin"]: t for t in K.trades() if t["status"] == "open"}
-    at_risk, gross = 0.0, 0.0
-    for p in acct.positions:
-        sz, val = float(p["szi"]), abs(float(p["positionValue"]))
-        gross += val
-        live = [float(o["triggerPx"]) for o in K.live_stops(acct.orders, p["coin"])]  # the stop that really rests
-        st = (max(live) if sz > 0 else min(live)) if live else rows.get(p["coin"], {}).get("stop")
-        if st:
-            mark = val / abs(sz)
-            at_risk += abs(sz) * K.per_unit_loss(mark, st) if (sz > 0 and st < mark or sz < 0 and st > mark) else 0
+    """The whole account at its stops: what we lose from here if every thesis stop fills, the core's disaster stops,
+    the exposure, the band, the margin and the mix."""
+    u = K.usage(acct, [])
     eq = acct.equity or 1
-    _, net = exposure(acct)
-    return "\n".join([f"book: net {net:+.2f}x of NAV, gross ${_fmt(gross)} ({gross / eq:.2f}x); loss if every stop "
-                      f"fills from here ${_fmt(at_risk)} ({at_risk / eq * 100:.1f}% of NAV, cap "
-                      f"{K.MAX_BOOK_RISK_PCT:g}%)", portfolio_line(acct)])
+    gross, net = exposure(acct)
+    dis = (f"; the core's disaster stops ${_fmt(u['disaster'])} ({u['disaster'] / eq * 100:.0f}% of NAV, an index crash "
+           f"of ~40%+)" if u["disaster"] else "")
+    return "\n".join([f"book: net {net:+.2f}x of NAV, gross ${_fmt(gross * eq)} ({gross:.2f}x); loss if every thesis "
+                      f"stop fills from here ${_fmt(u['risk'])} ({u['risk'] / eq * 100:.1f}% of NAV, cap "
+                      f"{K.MAX_BOOK_RISK_PCT:g}%){dis}", portfolio_line(acct)])
 
 
 # ------------------------------------------------------------------ commands
@@ -308,8 +302,9 @@ def cmd_status(a):
     for p in acct.positions:
         w = (1 if float(p["szi"]) > 0 else -1) * abs(float(p["positionValue"])) / (acct.equity or 1)
         print(f"  {p['coin']:<12} sz {p['szi']:>10}  entry {p['entryPx']:>10}  value ${_fmt(float(p['positionValue']))}"
-              f" ({w:+.2f}x)  uPnL ${float(p['unrealizedPnl']):+.2f}  lev {p['leverage']['value']}x "
-              f"{p['leverage']['type']}  liq {p.get('liquidationPx')}  [{owned.get(p['coin']) or 'MANUAL'}]")
+              f" ({w:+.2f}x)  uPnL ${float(p['unrealizedPnl']):+.2f}  lev {K.lev_eff_of(p):.2f}x effective "
+              f"({p['leverage']['value']}x {p['leverage']['type']} setting)  liq {p.get('liquidationPx')}  "
+              f"[{owned.get(p['coin']) or 'MANUAL'}/{K.kind(p['coin'])}]")
         if not owned.get(p["coin"]):
             print(f"!! {p['coin']} is not the desk's (no open journal row: opened by hand or outside the desk). It "
                   f"counts against the account caps and blocks the coin, but the desk does not own or manage it. "
@@ -425,7 +420,14 @@ def _plan(a, acct, st, entry_px=None):
         print(f"FUNDING: we pay ~${p.funding_cost:.2f} over {K._dur(min(hz, K.FUNDING_RISK_MAX_H))} at today's rate "
               f"(included in the risk; the check charges at most {K._dur(K.FUNDING_RISK_MAX_H)}: carry is re-judged at "
               f"every review)")
-    print(f"LIQUIDATION ~{p.liq_px:.6g} at {p.leverage}x isolated (stop {p.stop})")
+    top = (f"; {p.leverage}x setting + margin added after the fill" if p.lev_eff < p.leverage - 1e-9 else "")
+    print(f"LEVERAGE {p.lev_eff:g}x effective{top}: margin ${p.margin:.2f}, liquidation ~{p.liq_px:.6g}; the stop "
+          f"{p.stop} sits {abs(p.entry - p.stop) / abs(p.entry - p.liq_px) * 100:.0f}% of the way there (at most "
+          f"{K.LIQ_STOP_FRAC * 100:.0f}%)")
+    if p.disaster:
+        print(f"DISASTER STOP on the core index: ${p.risk_usd:.2f} ({p.risk_pct:.1f}% of NAV) if it fills, outside the "
+              f"{K.MAX_RISK_PCT:g}% and {K.MAX_BOOK_RISK_PCT:g}% caps; the core indices stay <= {K.MAX_CORE_X:g}x of NAV, "
+              f"and the drawdown ladder (-15% / -25%) and the kill switch (-40%) act long before it")
     if p.liq:
         q = p.liq
         print(f"LIQUIDITY: spread {q['spread_bp']:.1f}bp, in+out at this size {q['roundtrip_bp']:.1f}bp, "
@@ -433,15 +435,16 @@ def _plan(a, acct, st, entry_px=None):
     from . import book as B
     try:
         v = B.view(acct, _pending(), {"coin": p.coin, "sign": 1 if p.is_long else -1, "notional": p.notional,
-                                      "risk": p.risk_usd, "role": getattr(a, "role", None)})
+                                      "risk": p.risk_usd, "role": getattr(a, "role", None), "disaster": p.disaster,
+                                      "lev": p.lev_eff, "margin": p.margin})
     except Exception as e:  # noqa: BLE001  the book view is advisory except for the same-bet gate below
         print(f"BOOK AFTER: unavailable ({type(e).__name__})")
         return p, rr
     print("BOOK AFTER this order:\n" + "\n".join(v["lines"]))
     same = B.same_bet_risk(v, p.coin)
     if same > acct.equity * B.CLUSTER_MAX_PCT / 100 + 1e-9 and not a.same_bet:
-        sys.exit(f"REJECTED: this is the same bet as risk the book already has on (cluster or |corr| >= "
-                 f"{B.SAME_BET_CORR}): "
+        sys.exit(f"REJECTED: this is the same bet as risk the book already has on (same cluster and direction, or "
+                 f"correlation beyond the index >= {B.SAME_BET_CORR}): "
                  f"${same:.2f} = {same / acct.equity * 100:.1f}% of equity > {B.CLUSTER_MAX_PCT:g}% for one bet. "
                  f"Size it down, trade a different bet, hedge it, or argue it: --same-bet \"<why>\".")
     return p, rr
@@ -454,7 +457,9 @@ def _audit(a, p) -> dict:
             "breakeven_winrate": round(o["breakeven"], 3) if o.get("breakeven") is not None else None,
             "low_rr_reason": a.low_rr or None, "noise_ok_reason": a.noise_ok or None,
             "same_bet_reason": getattr(a, "same_bet", "") or None,
-            "stop_slip_bp": round(p.liq["stop_slip"] * 1e4, 1) if p.liq else None}
+            "stop_slip_bp": round(p.liq["stop_slip"] * 1e4, 1) if p.liq else None,
+            "lev_eff": p.lev_eff, "margin": round(p.margin, 4), "disaster": p.disaster, "kind": p.kind,
+            "stop_kind": p.stop_kind}
 
 
 def when_ms(s: str) -> int:
@@ -498,14 +503,15 @@ def cmd_open(a):
         print(m)
     p, rr = _plan(a, acct, st)
     print(f"PLAN {p.role.upper()} {p.coin} {'LONG' if p.is_long else 'SHORT'} size {p.size} @ ~{p.entry}  notional "
-          f"${_fmt(p.notional)} ({p.notional / acct.equity:.2f}x equity) lev {p.leverage}x isolated")
-    print(f"     stop {p.stop}  tp {p.tp}  risk ${p.risk_usd:.2f} = {p.risk_pct:.2f}% equity"
-          f"{f'  R:R {rr:.2f}' if rr else ''}")
+          f"${_fmt(p.notional)} ({p.notional / acct.equity:.2f}x equity) lev {p.lev_eff:g}x isolated [{p.kind}]")
+    print(f"     stop {p.stop} ({p.stop_kind})  tp {p.tp}  risk ${p.risk_usd:.2f} = {p.risk_pct:.2f}% equity"
+          f"{' (disaster stop)' if p.disaster else ''}{f'  R:R {rr:.2f}' if rr else ''}")
     mode = "live" if K.is_live() else "dry"
     fill = None
     if mode == "live":
         fill = K.execute(p)
-        print(f"FILLED {fill['size']} @ {fill['avg_px']}; exchange-side stop{' + TP' if p.tp else ''} placed.")
+        print(f"FILLED {fill['size']} @ {fill['avg_px']}; exchange-side stop{' + TP' if p.tp else ''} placed"
+              + (f"; margin +${fill['margin_added']:.2f} to run at {p.lev_eff:g}x." if fill.get("margin_added") else "."))
     else:
         print("DRY-RUN: nothing sent. (live needs DESK_LIVE=1 + HL_AGENT_KEY + HL_ACCOUNT_ADDRESS)")
         if not a.journal_dry:
@@ -543,7 +549,8 @@ def cmd_limit(a):
     mid = K.book(p.coin)[2]
     exp_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(exp / 1000))
     print(f"PLAN LIMIT {p.role.upper()} {p.coin} {'BUY' if p.is_long else 'SELL'} {p.size} @ {p.entry} ({(p.entry / mid - 1) * 100:+.2f}% "
-          f"vs mid {mid:.6g})  notional ${_fmt(p.notional)} ({p.notional / acct.equity:.2f}x equity) lev {p.leverage}x isolated")
+          f"vs mid {mid:.6g})  notional ${_fmt(p.notional)} ({p.notional / acct.equity:.2f}x equity) lev {p.lev_eff:g}x "
+          f"isolated [{p.kind}]")
     print(f"     stop {p.stop}  tp {p.tp}  risk ${p.risk_usd:.2f} = {p.risk_pct:.2f}% equity"
           f"{f'  R:R {rr:.2f}' if rr else ''}  expires {exp_iso}")
     mode = "live" if K.is_live() else "dry"
@@ -716,9 +723,11 @@ def cmd_add(a):
     print(f"PLAN ADD {(plan['role'] or '?').upper()} {c} {'LONG' if plan['is_long'] else 'SHORT'} +{plan['add_sz']} @ ~{plan['px']} "
           f"(${plan['add_sz'] * plan['px']:.2f}) -> {plan['new_sz']} = {plan['weight_after']:.2f}x equity, "
           f"avg entry ~{plan['avg']:.6g}")
-    lev = f"; leverage lowered to {plan['leverage']}x for liquidation room" if plan["lev_change"] else ""
+    lev = (f"; margin added after the fill to run at {plan['lev_eff']:g}x (the stop needs liquidation further away)"
+           if plan["lev_change"] else "")
     print(f"     at the live stop {plan['stop']}: whole position loses ${plan['loss']:.2f} = {plan['loss_pct']:.2f}% "
-          f"of equity; book at its stops {plan['book_pct']:.1f}% (cap {K.MAX_BOOK_RISK_PCT:g}%){lev}")
+          f"of equity{' (a disaster stop: outside the caps)' if plan.get('disaster') else ''}; book at its thesis stops "
+          f"{plan['book_pct']:.1f}% (cap {K.MAX_BOOK_RISK_PCT:g}%){lev}")
     if not K.is_live():
         print("DRY-RUN: nothing sent.")
         return
@@ -814,7 +823,10 @@ def cmd_stop(a):
     if not K.is_live():
         print(f"DRY-RUN: would move {c} stop->{a.stop} tp->{a.tp}")
         return
-    stop, tp = K.move_stop(c, a.stop, a.tp, acct, r.get("tp") if r else None, r.get("stop") if r else None)
+    try:
+        stop, tp = K.move_stop(c, a.stop, a.tp, acct, r.get("tp") if r else None, r.get("stop") if r else None)
+    except K.RiskError as e:
+        sys.exit(f"REJECTED: {e}")
     if r:
         r.setdefault("adjustments", []).append({"t": K.now_iso(), "stop": stop, "tp": tp, "why": a.why})
         r["stop"], r["tp"] = stop, tp
@@ -1019,6 +1031,34 @@ def cmd_levels(a):
     print(LV.report(c, mid, spr, cs_prof, cs_swing, cs_atr, a.side, a.entry, a.tp, equity, vol=K.vol(c), horizon_h=hz,
                     atr_label=fr["atr"][0], frame=f"{fr['label']} for a {a.horizon} horizon",
                     lone_ok=fr["lone_ok"] and swing_iv == "1d"))
+    if a.side != "short":
+        from . import brief
+        try:
+            m = K.markets().get(c, {})
+            fr_ = max(0.0, K.funding_rate(c, m)) * min(hz, K.FUNDING_RISK_MAX_H)
+            bars = brief.daily_cached(brief.yahoo_symbol(c), "2y")
+            print("\n".join(LV.cash_levels(c[4:], mid, bars, int(m.get("maxLeverage") or 10), equity, fr_)))
+        except Exception as e:  # noqa: BLE001  advisory
+            print(f"THESIS-BREAK LEVELS: unavailable ({type(e).__name__})")
+
+
+def cmd_forecast(a):
+    """Log the council's FORECAST lines (base / bear cases vs QQQ) or score them against what happened."""
+    from . import forecast as F
+    if a.action == "add":
+        text = "\n".join(a.line or [])
+        if a.file:
+            text += "\n" + open(a.file).read()
+        new = F.add(text, session=a.session or "")
+        print(f"logged {len(new)} forecast(s) to {F._file()}")
+        for r in new:
+            print(f"  {r['member']}: {r['coin'][4:]} {r['horizon']} E {r['exp']:+.1f}% vs QQQ (px {r['px0']:g}, "
+                  f"XYZ100 {r['bench0']:g})")
+        skipped = [x for x in text.splitlines() if "FORECAST:" in x and not F.parse(x)]
+        for x in skipped:
+            print(f"  !! not logged (needs base and bear, p's adding to 1): {x.strip()[:120]}")
+    else:
+        print(F.report(F.score()))
 
 
 def cmd_journal(a):
@@ -1054,6 +1094,16 @@ def cmd_sketch(a):
         print(session.preview(a.svg))
     else:
         print(session.file_sketch(a.svg, title=a.title, caption=a.caption, medium=a.medium))
+
+
+def _stop_arg(v: str):
+    """--stop takes a price or 'liq' (the disaster stop near liquidation)."""
+    if v.strip().lower() == "liq":
+        return "liq"
+    try:
+        return float(v)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{v!r}: a price, or 'liq'")
 
 
 def _portfolio_args(p):
@@ -1110,17 +1160,20 @@ def main(argv=None):
     p = sp.add_parser("open", help="risk-checked entry with exchange-side stop (+TP)")
     p.add_argument("coin")
     p.add_argument("side", choices=["long", "short"])
-    p.add_argument("--stop", type=float, required=True)
+    p.add_argument("--stop", type=_stop_arg, required=True,
+                   help="the stop price, or 'liq': the disaster stop 90%% of the way to liquidation (the core index)")
     p.add_argument("--tp", type=float)
     p.add_argument("--risk-pct", type=float, default=3.0, help=f"equity at risk if stopped (max {K.MAX_RISK_PCT})")
-    p.add_argument("--lev", type=int, default=K.DEFAULT_LEVERAGE,
-                   help=f"exchange leverage on the isolated margin (default {K.DEFAULT_LEVERAGE}; the book's exposure "
-                        f"cap is {K.MAX_GROSS_X:g}x of NAV whatever this says)")
+    p.add_argument("--lev", type=float, default=K.DEFAULT_LEVERAGE,
+                   help=f"the most effective leverage this holding may run at (default {K.DEFAULT_LEVERAGE:g}x). The "
+                        f"stop sets the real one: liquidation must sit beyond it (the stop at most "
+                        f"{K.LIQ_STOP_FRAC * 100:.0f}%% of the way there), so a far stop runs lower; the book's exposure "
+                        f"cap is {K.MAX_GROSS_X:g}x of NAV whatever this says")
     p.add_argument("--notional", type=float, help="optional cap on position value in $")
     p.add_argument("--thesis", required=True)
     p.add_argument("--low-rr", dest="low_rr", default="", help="reason for a TP closer than the stop (R:R < 1)")
     p.add_argument("--noise-ok", dest="noise_ok", default="", help="reason for a stop the horizon's noise likely takes")
-    p.add_argument("--same-bet", dest="same_bet", default="", help="reason to put >5%% equity at risk in one bet")
+    p.add_argument("--same-bet", dest="same_bet", default="", help="reason to put >8%% of NAV at risk in one bet")
     p.add_argument("--invalidation", default="")
     p.add_argument("--horizon", required=True, help="holding horizon: 2w..26w (e.g. 6w, 12w)")
     p.add_argument("--trigger", default="scheduled", help="scheduled | watcher | manual")
@@ -1131,18 +1184,21 @@ def main(argv=None):
     p.add_argument("coin")
     p.add_argument("side", choices=["long", "short"])
     p.add_argument("--px", type=float, required=True, help="limit price (must rest: below ask for longs, above bid for shorts)")
-    p.add_argument("--stop", type=float, required=True)
+    p.add_argument("--stop", type=_stop_arg, required=True,
+                   help="the stop price, or 'liq': the disaster stop 90%% of the way to liquidation (the core index)")
     p.add_argument("--tp", type=float)
     p.add_argument("--expires", default="8h", help="90m | 6h | 2d | ISO UTC time; desk cancels it after (max 7d)")
     p.add_argument("--risk-pct", type=float, default=3.0, help=f"equity at risk if stopped (max {K.MAX_RISK_PCT})")
-    p.add_argument("--lev", type=int, default=K.DEFAULT_LEVERAGE,
-                   help=f"exchange leverage on the isolated margin (default {K.DEFAULT_LEVERAGE}; the book's exposure "
-                        f"cap is {K.MAX_GROSS_X:g}x of NAV whatever this says)")
+    p.add_argument("--lev", type=float, default=K.DEFAULT_LEVERAGE,
+                   help=f"the most effective leverage this holding may run at (default {K.DEFAULT_LEVERAGE:g}x). The "
+                        f"stop sets the real one: liquidation must sit beyond it (the stop at most "
+                        f"{K.LIQ_STOP_FRAC * 100:.0f}%% of the way there), so a far stop runs lower; the book's exposure "
+                        f"cap is {K.MAX_GROSS_X:g}x of NAV whatever this says")
     p.add_argument("--notional", type=float, help="optional cap on position value in $")
     p.add_argument("--thesis", required=True)
     p.add_argument("--low-rr", dest="low_rr", default="", help="reason for a TP closer than the stop (R:R < 1)")
     p.add_argument("--noise-ok", dest="noise_ok", default="", help="reason for a stop the horizon's noise likely takes")
-    p.add_argument("--same-bet", dest="same_bet", default="", help="reason to put >5%% equity at risk in one bet")
+    p.add_argument("--same-bet", dest="same_bet", default="", help="reason to put >8%% of NAV at risk in one bet")
     p.add_argument("--invalidation", default="")
     p.add_argument("--horizon", required=True, help="holding horizon: 2w..26w (e.g. 6w, 12w)")
     p.add_argument("--trigger", default="scheduled", help="scheduled | watcher | manual")
@@ -1192,9 +1248,15 @@ def main(argv=None):
     p.add_argument("--reason", required=True)
     p.set_defaults(f=cmd_pause)
     sp.add_parser("resume", help="lift the pause (João's call)").set_defaults(f=cmd_resume)
+    p = sp.add_parser("forecast", help="log the council's FORECAST lines, or score them vs QQQ")
+    p.add_argument("action", choices=["add", "score"])
+    p.add_argument("--file", help="a file of '<Member>: FORECAST: ...' lines (the closing round's)")
+    p.add_argument("--line", action="append", help="one '<Member>: FORECAST: ...' line (repeatable)")
+    p.add_argument("--session", help="the council's transcript name, e.g. 20261204-0935")
+    p.set_defaults(f=cmd_forecast)
     p = sp.add_parser("stop", help="move stop and/or TP on an open position")
     p.add_argument("coin")
-    p.add_argument("--stop", type=float)
+    p.add_argument("--stop", type=_stop_arg, help="a price, or 'liq' (90%% of the way to the liquidation price)")
     p.add_argument("--tp", type=float)
     p.add_argument("--why", default="")
     p.set_defaults(f=cmd_stop)
