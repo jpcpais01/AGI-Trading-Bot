@@ -180,6 +180,9 @@ def main(fetch=None, fire=deliver, now: float | None = None) -> int:
         state = json.loads(C.STATE.read_text())
     except (OSError, ValueError):
         state = {}                # no state.json yet: paper mode, not paused
+    ready = bool(os.environ.get("POLY_ROUTINE_FIRE_URL") and os.environ.get("POLY_ROUTINE_TOKEN"))
+    print("delivery: the event council's trigger is set" if ready else
+          "delivery: POLY_ROUTINE_FIRE_URL / POLY_ROUTINE_TOKEN not set (alerts are logged, not sent)")
     if state.get("paused"):
         print(f"the council is paused ({state['paused']}): nothing fires")
         return 0
