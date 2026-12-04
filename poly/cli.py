@@ -369,11 +369,18 @@ def cmd_size(args):
               f"{plan.net * 100:.1f} points after costs · full Kelly {plan.kelly:.1%}")
     else:
         print(f"PASS: {plan.reason}")
+    if args.chair_pass and not args.chair_pass.strip():
+        sys.exit("--chair-pass needs the reason, in words")
+    chair = args.chair_pass.strip() if args.chair_pass else ""
+    if chair:
+        print(f"PASS (chair): {chair}" + ("" if plan.ok else " (the tool passed too)"))
     if args.record:
+        decision = (f"PASS (chair): {chair}" + (f" [the tool: TRADE {plan.reason}]" if plan.ok else
+                                                 f" [the tool: PASS: {plan.reason}]") if chair
+                    else plan.reason if plan.ok else f"PASS: {plan.reason}")
         L.append(C.FORECASTS, {"id": f["id"], "q_informed": q_inf, "q_blend": q, "p_reveal": quote.mid,
-                               "decision": plan.reason if plan.ok else f"PASS: {plan.reason}",
-                               "kind": args.kind})
-        if plan.ok:
+                               "decision": decision, "kind": args.kind})
+        if plan.ok and not chair:
             n = sum(1 for t in L.tickets() if str(t.get("market")) == str(m["id"])) + 1
             base = {"id": f"{session}:{m['id']}:{n}", "session": session, "market": str(m["id"]),
                     "question": m.get("question"), "group": group, "lane": m.get("lane"), "side": plan.side,
@@ -384,14 +391,14 @@ def cmd_size(args):
                                          "shares": _cents_down(plan.shares)})
                 print(f"Recorded LIVE order {t['id']}: BUY {t['shares']:g} {plan.side} @ {plan.price:.3f}"
                       f"{' post-only' if plan.maker else ''}, good for {args.hours:g} hours. The executor on João's "
-                      f"computer places it; `python -m poly sync` books what fills.")
+                      f"server places it once the journal is pushed; `python -m poly sync` books what fills.")
             else:
                 fill = max(plan.price, plan.mid) if plan.maker else plan.price
                 t = L.append(C.TICKETS, {**base, "shares": plan.shares, "mode": "paper", "status": "filled",
                                          "fill_price": fill})
                 print(f"Recorded paper ticket {t['id']}: filled at {fill:.3f} (paper fills at the mid for a maker)")
         else:
-            print("Recorded the informed estimate and the pass.")
+            print("Recorded the informed estimate and the pass." + (" No ticket written." if chair else ""))
 
 
 def cmd_review(args):
@@ -773,6 +780,8 @@ def main(argv=None):
             p.add_argument("--taker", action="store_true", help="cross the spread (default: rest as a maker)")
             p.add_argument("--group", help="the linked group for the 20%% cap (default: the event)")
             p.add_argument("--exit", default="", help="a catalyst's exit plan, written before entry")
+            p.add_argument("--chair-pass", metavar="WHY", help="the chair passes on this market, with the reason: "
+                           "records the informed number and the pass, never a ticket, whatever the tool prints")
         p.set_defaults(fn=fn)
 
     p = sub.add_parser("correct", help="PHASE 2: correct a recorded informed number (no ticket)")

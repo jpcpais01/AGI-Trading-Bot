@@ -175,7 +175,9 @@ top, then every statement in order (`**Quant** (turn 2): ...`). Run `python -m p
    re-run `size`/`review` without `--record` and say in the decision whether the trade still stands.
 5. **The chair's rules.** Arguments decide, not votes. The chair may PASS on a TRADE with a written reason (a rules
    flag, a leak, a market the room could influence, an "announced by Friday" market where insiders sit on the other
-   side) but never sizes up past what `size` prints. Paper mode: `--record` fills a BUY on paper at the mid (maker)
+   side, an edge on the floor in a market moving fast enough that an overnight maker bid fills mostly on news against
+   it) and records it with `size ... --record --chair-pass "<why>"` (the informed number and the pass, no ticket), but
+   never sizes up past what `size` prints. Paper mode: `--record` fills a BUY on paper at the mid (maker)
    or the ask plus the fee (taker); a maker SELL at or under the mid fills at its limit, and one above the mid rests
    until a later mark's bid reaches it (24 hours), never booked under its limit. Live mode: it writes an order for the executor on João's computer, good for 8 hours; it
    fills only if the market comes to it (`sync` finds the trade at the next session). One resting order per market;

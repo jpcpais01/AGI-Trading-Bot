@@ -428,6 +428,15 @@ def test_cli_session_end_to_end():
     assert "mid 0.247" in out and "ours 37.0%" in out
     out = run("size", "--market", "2", "--record")
     assert "TRADE maker YES" in out, out
+    run("forecast", "--market", "3", "--seats", "Actuary=0.9,Beat reporter=0.9,Rules lawyer=0.88,Short-seller=0.9,"
+        "Quant=0.9", "--why", "chart data")
+    out = run("size", "--market", "3", "--record", "--chair-pass", "a rules flag the tool cannot see")
+    assert "TRADE" in out and "PASS (chair): a rules flag the tool cannot see" in out, out   # the chair overrides
+    assert "No ticket written" in out, out
+    assert '"market": "3"' not in (TMP / "cli" / "ledger" / "tickets.jsonl").read_text()
+    rows = [json.loads(x) for x in (TMP / "cli" / "ledger" / "forecasts.jsonl").read_text().splitlines()]
+    assert any(str(r.get("decision", "")).startswith("PASS (chair): a rules flag") for r in rows)
+    assert "needs the reason" in run("size", "--market", "3", "--chair-pass", " ", ok=False)
     out = run("status", "--sighted")
     assert "2 YES" in out
     out = run("review", "--market", "2", "--q-informed", "0.24")
@@ -440,10 +449,10 @@ def test_cli_session_end_to_end():
     assert "No earlier council saw market 2" in out, out
     out = run("size", "--market", "1", ok=False)
     assert "phase 1 comes first" in out
-    out = run("score")
-    assert "Forecasts: 1" in out and "dumb baseline" in out
+    out = run("score")                                      # markets 2 and 3 (the chair's pass is still scored)
+    assert "Forecasts: 2" in out and "dumb baseline" in out, out
     out = run("score", "--blind")
-    assert "Forecasts: 1" in out and "Money" not in out and "baseline" not in out
+    assert "Forecasts: 2" in out and "Money" not in out and "baseline" not in out
     run("pause", "--reason", "test")
     assert "PAUSED: test" in run("status") and "PAUSED" in run("size", "--market", "2", ok=False)
     run("resume")
