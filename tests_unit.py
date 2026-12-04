@@ -28,6 +28,13 @@ class FakeEx:
 
     def update_leverage(self, lev, c, is_cross):
         self.calls.append(("lev", lev, c, is_cross))
+        W.setdefault("lev", {})[c] = lev
+        return {"status": "ok"}
+
+    def update_isolated_margin(self, amount, c):
+        self.calls.append(("margin", amount, c))
+        pos = next(p for p in W["positions"] if p["coin"] == c)
+        pos["leverage"]["rawUsd"] = str(float(pos["leverage"].get("rawUsd") or 0) + amount)
         return {"status": "ok"}
 
     def bulk_orders(self, reqs, grouping="na"):
@@ -52,8 +59,10 @@ class FakeEx:
             new = round(float(pos["szi"]) + delta, 8)
             pos.update(szi=str(new), positionValue=str(abs(new) * px))
         elif not reduce_only:
+            lv = W.get("lev", {}).get(c, 5)
             W["positions"].append({"coin": c, "szi": str(delta), "entryPx": str(px), "positionValue": str(sz * px),
-                                   "unrealizedPnl": "0", "leverage": {"value": 5, "type": "isolated"}})
+                                   "unrealizedPnl": "0", "leverage": {"value": lv, "type": "isolated",
+                                                                      "rawUsd": str(-sz * px + sz * px / lv)}})
         return {"status": "ok", "response": {"type": "order", "data": {"statuses": [
             {"filled": {"totalSz": str(sz), "avgPx": str(px), "oid": 4242}}]}}}
 
@@ -88,6 +97,8 @@ def fake_info(body):
         return [x for x in W["ledger"] if x["time"] >= body["startTime"]]
     if t == "portfolio" and "pf" in W:
         return [["day", {"accountValueHistory": W["pf"]}]]
+    if t == "fundingHistory":
+        return W.get("funding_hist", [])
     raise AssertionError(f"unexpected info call {body}")
 
 
@@ -100,6 +111,8 @@ K.book = lambda c: (W["bid"], W["ask"], (W["bid"] + W["ask"]) / 2, 2.0)
 K.candles = lambda c, i, n: W["candles"]
 K.fills_since = lambda ms, c=None: W["fills"]
 K.account = lambda: K.Account(100.0, W["positions"], W["open_orders"], False)
+from desk import brief as _brief  # noqa: E402
+_brief.daily_cached = lambda *a, **k: []  # never reach Yahoo from the tests
 
 
 class A:  # argparse stand-in
@@ -542,10 +555,21 @@ def test_noise_gate_leverage_funding():
     assert rejected(cli.cmd_open, A(stop=98.0, tp=104.0, horizon="soon", noise_ok="x"))   # unparseable
     W["candles"] = []
     acct = K.Account(100.0, [], [], False)
-    wide = K.plan_trade("NVDA", "long", 85.0, 130.0, 3.0, 5, None, acct, {}, horizon_h=504, role="theme")  # 15% stop
-    assert wide.leverage < 5 and K.liq_distance(wide.leverage, 10) >= 2 * 0.15 - 1e-9, wide.leverage
+    big = K.Account(1000.0, [], [], False)
+    # the stop sets the leverage: the stop sits at most 90% of the way to liquidation (maxLev 10: maintenance 5%)
+    wide = K.plan_trade("NVDA", "long", 50.0, None, 3.0, 2, None, big, {}, horizon_h=504, weight=0.08, role="theme")
+    assert wide.lev_eff == 1.6 and wide.leverage == 2, (wide.lev_eff, wide.leverage)  # 2x setting + margin added
+    assert K.LIQ_STOP_FRAC * K.liq_distance(wide.lev_eff, 10) >= (wide.entry - wide.stop) / wide.entry - 1e-9
+    assert abs(wide.margin - wide.notional / 1.6) < 1e-9
+    calm = K.plan_trade("NVDA", "long", 70.0, None, 3.0, 2, None, big, {}, horizon_h=504, weight=0.1, role="theme")
+    assert calm.lev_eff == 2.0 and calm.leverage == 2  # a 30% stop fits 2x
+    try:  # a stop past 90% of the way to liquidation even at 1x: no stop may sit there
+        K.plan_trade("NVDA", "long", 8.0, None, 3.0, 2, None, big, {}, horizon_h=504, weight=0.01, role="theme")
+        raise AssertionError("a stop beyond liquidation accepted")
+    except K.RiskError as e:
+        assert "even at 1x" in str(e), e
     tight = K.plan_trade("NVDA", "long", 98.0, 104.0, 3.0, 5, None, acct, {}, horizon_h=504, role="theme")
-    assert tight.leverage == 5
+    assert tight.leverage == 5 and tight.lev_eff == 5
     real = K.markets
     K.markets = lambda: {"xyz:NVDA": {"dayNtlVlm": "5e7", "maxLeverage": 10, "szDecimals": 3, "funding": "0.00002"}}
     try:  # longs pay 0.2 bp/h (0.34%/week): 3 weeks of it is counted as risk -> a smaller size
@@ -715,18 +739,20 @@ def test_one_book_manual_positions_and_agenda():
     assert use["n"] == 2 and abs(use["gross"] - 70) < 1e-9 and abs(use["net"] - 70) < 1e-9 and use["upnl"] == 1.5
     assert 5.0 < use["risk"] < 5.4, use
     line = B.portfolio_line(use, 100.0, [])
-    assert "net +0.70x of NAV (UNDER the 1.1-1.3x band" in line and "2/6 slots" in line and "cap 30%" in line, line
-    assert K.band_state(1.2).startswith("in the") and K.band_state(1.35).startswith("OVER")
-    try:  # the gross cap: 1.3x of NAV after any add
-        K.plan_add("MU", 70.0, acct, st, [], 21 * 24, role="core")
-        raise AssertionError("add past 1.3x gross")
+    assert "net +0.70x of NAV (UNDER the 1.5-1.7x band" in line and "2/15 slots" in line and "cap 30%" in line, line
+    assert "0 ETFs + 2 stocks (aim 2-3 + 6-12" in line and "margin 35% of NAV" in line, line
+    assert K.band_state(1.6).startswith("in the") and K.band_state(1.75).startswith("OVER")
+    assert K.band_state(1.3).startswith("UNDER")
+    try:  # the gross cap: 1.7x of NAV after any add
+        K.plan_add("MU", 110.0, acct, st, [], 21 * 24, role="core")
+        raise AssertionError("add past 1.7x gross")
     except K.RiskError as e:
-        assert "Gross exposure would be 1.40x" in str(e), e
+        assert "Gross exposure would be 1.80x" in str(e), e
     try:  # ... and after any entry
-        K.plan_trade("AMD", "long", 90.0, None, 1.0, 2, None, acct, st, horizon_h=504, weight=0.65, role="theme")
-        raise AssertionError("entry past 1.3x gross")
+        K.plan_trade("AMD", "long", 90.0, None, 1.0, 2, None, acct, st, horizon_h=504, weight=1.05, role="theme")
+        raise AssertionError("entry past 1.7x gross")
     except K.RiskError as e:
-        assert "room 0.60x" in str(e), e
+        assert "room 1.00x" in str(e), e
     K.write_trades([])
     # the agenda: one council a day; BUILD from flat; the week's first is DEEP; DONE once it has met today
     from datetime import datetime
@@ -755,20 +781,141 @@ def test_breadth_book_and_same_bet():
     b2 = {i: 2 * v for i, v in a.items()}
     beta, corr = S.beta_corr(b2, a)
     assert abs(beta - 2) < 1e-9 and abs(corr - 1) < 1e-9
-    # book: one open NVDA long with 4% at its live stop; a new MU long (same cluster) at 3% -> 7% in one bet
+    # the index factor m and a story factor e that has nothing to do with it (zero sample covariance)
+    m = {i: 0.01 * (1 if i % 2 else -1) for i in range(120)}
+    e = {i: 0.01 * (1 if i % 4 < 2 else -1) for i in range(120)}
+    nvda = {i: m[i] + e[i] for i in m}          # beta 1 + the story
+    mu = {i: 2 * m[i] + e[i] for i in m}        # beta 2 + the same story
+    tsla = {i: m[i] - e[i] for i in m}          # beta 1 + the story, inverted
+    amd = {i: 1.5 * m[i] for i in m}            # pure index beta: no story of its own
+    rets = {"xyz:NVDA": nvda, "xyz:MU": mu, "xyz:TSLA": tsla, "xyz:AMD": amd, K.BENCH: m}
+    raw, res = B.pair_corr({"cash": {}, "perp": rets}, "xyz:NVDA", "xyz:MU")
+    assert 0.6 < raw < 1 and abs(res - 1) < 1e-9, (raw, res)
+    # book: one open NVDA long with 4% at its live stop; a new MU long (same cluster, same story) at 3% -> 7%
     acct = K.Account(100.0, [{"coin": "xyz:NVDA", "szi": "1", "positionValue": "100"}],
                      [{"coin": "xyz:NVDA", "oid": 1, "orderType": "Stop Market", "isTrigger": True, "reduceOnly": True,
                        "sz": "1", "triggerPx": "96.2"}], False)
-    rets = {"xyz:NVDA": a, "xyz:MU": b2, "xyz:TSLA": {i: -v for i, v in a.items()}, K.BENCH: a}
     v = B.view(acct, [], {"coin": "xyz:MU", "sign": 1, "notional": 50, "risk": 3.0}, rets)
     assert 3.9 < v["by_cluster"]["semis/memory"] - 3.0 < 4.1, v["by_cluster"]
     assert B.same_bet_risk(v, "xyz:MU") > 5.0
-    # short MU against long NVDA (they move together): a pair, i.e. a hedge, not more of the same bet
+    # short MU against long NVDA (the same story): a pair, i.e. a hedge, not more of the same bet
     v = B.view(acct, [], {"coin": "xyz:MU", "sign": -1, "notional": 50, "risk": 3.0}, rets)
     assert B.same_bet_risk(v, "xyz:MU") == 3.0 and abs(v["beta_x"] - (1.0 - 1.0)) < 1e-9, v["beta_x"]
-    # short TSLA, which moves AGAINST the NVDA long: economically the same long bet twice
+    # short TSLA, whose own story runs AGAINST NVDA's (another cluster): economically the same long bet twice
     v = B.view(acct, [], {"coin": "xyz:TSLA", "sign": -1, "notional": 50, "risk": 3.0}, rets)
-    assert B.same_bet_risk(v, "xyz:TSLA") > 5.0 and abs(v["beta_x"] - 1.5) < 1e-9
+    assert B.same_bet_risk(v, "xyz:TSLA") > 5.0 and abs(v["beta_x"] - 0.5) < 1e-9, v["beta_x"]
+    # a long that only moves with the index is not NVDA's bet: raw correlation would have said so (corr ~0.7)
+    v = B.view(acct, [], {"coin": "xyz:AMD", "sign": 1, "notional": 50, "risk": 3.0}, rets)
+    _, res = B.pair_corr({"cash": {}, "perp": rets}, "xyz:NVDA", "xyz:AMD")
+    assert res != res  # no story of its own: nothing to correlate beyond the index
+    assert 7.0 < B.same_bet_risk(v, "xyz:AMD") < 7.1  # ... but AMD and NVDA share a cluster: same direction = one bet
+    # the core index is the beta dial, never a bet: a core long beside NVDA is not refused as "the same"
+    core = K.Account(100.0, [{"coin": K.BENCH, "szi": "0.004", "positionValue": "100"}],
+                     [{"coin": K.BENCH, "oid": 2, "orderType": "Stop Market", "isTrigger": True, "reduceOnly": True,
+                       "sz": "0.004", "triggerPx": "24000"}], False)
+    v = B.view(core, [], {"coin": "xyz:NVDA", "sign": 1, "notional": 50, "risk": 3.0}, rets)
+    assert B.same_bet_risk(v, "xyz:NVDA") == 3.0
+    v = B.view(acct, [], {"coin": K.BENCH, "sign": 1, "notional": 60, "risk": 0.0, "disaster": True}, rets)
+    assert B.same_bet_risk(v, K.BENCH) == 0.0
+
+
+def test_stop_sets_leverage_disaster_stops_and_margin():
+    os.environ.pop("DESK_LIVE", None)
+    W.update(positions=[], open_orders=[], status={}, bid=99.9, ask=100.1, candles=[])
+    st = {"start_equity": 100.0}
+    acct = K.Account(100.0, [], [], False)
+    assert K.lev_for_stop(0.30, 10) == 2.0 and K.lev_for_stop(0.55, 10) == 1.5 and K.lev_for_stop(0.85, 10) == 1.0
+    assert K.lev_for_stop(0.90, 10) == 0.0 and K.lev_for_stop(0.04, 10, 5) == 5.0
+    mk = K.markets
+    K.markets = lambda: {**mk(), "xyz:XYZ100": {"dayNtlVlm": "1e9", "maxLeverage": 30, "szDecimals": 4},
+                         "xyz:SMH": {"dayNtlVlm": "5e6", "maxLeverage": 20, "szDecimals": 2}}
+    try:
+        # the core index with its disaster stop: 90% of the way to liquidation at 2x, outside the 5% / 30% caps
+        core = K.plan_trade("XYZ100", "long", "liq", None, 3.0, 2, None, acct, st, horizon_h=12 * 168, weight=0.8,
+                            role="core")
+        d = (core.entry - core.stop) / core.entry
+        assert core.disaster and core.stop_kind == "liq" and core.lev_eff == 2.0 and core.kind == "etf"
+        assert 0.42 < d < K.LIQ_STOP_FRAC * K.liq_distance(2, 30) and core.risk_pct > 30, (d, core.risk_pct)
+        try:  # the core indices together at most 1.0x of NAV
+            K.plan_trade("XYZ100", "long", "liq", None, 3.0, 2, None, acct, st, horizon_h=12 * 168, weight=1.05,
+                         role="core")
+            raise AssertionError("core past 1.0x accepted")
+        except K.RiskError as e:
+            assert "core indices would hold 1.05x" in str(e), e
+        # a sector ETF or a stock with the same 'liq' stop is a thesis stop: the 5% cap applies
+        try:
+            K.plan_trade("SMH", "long", "liq", None, 3.0, 2, None, acct, st, horizon_h=12 * 168, weight=0.3,
+                         role="theme")
+            raise AssertionError("a sector ETF's far stop escaped the 5% cap")
+        except K.RiskError as e:
+            assert "largest weight" in str(e), e
+        smh = K.plan_trade("SMH", "long", "liq", None, 3.0, 2, None, acct, st, horizon_h=12 * 168, weight=0.11,
+                           role="theme")
+        assert not smh.disaster and smh.kind == "etf" and smh.risk_pct <= 5
+        # disaster stops are reported, not counted: a live XYZ100 position with its stop near liquidation
+        pos = [{"coin": K.BENCH, "szi": "0.003", "entryPx": "26000", "positionValue": "78", "unrealizedPnl": "0",
+                "liquidationPx": "13500", "leverage": {"value": 2, "type": "isolated", "rawUsd": "-39"}}]
+        stp = [{"coin": K.BENCH, "oid": 9, "orderType": "Stop Market", "isTrigger": True, "reduceOnly": True,
+                "sz": "0.003", "triggerPx": "14800"}]
+        u = K.usage(K.Account(100.0, pos, stp, False), [])
+        assert u["risk"] == 0 and 30 < u["disaster"] < 35 and u["etf"] == 1 and abs(u["margin"] - 39) < 1e-9, u
+        assert abs(K.lev_eff_of(pos[0]) - 2.0) < 1e-9
+        # a thesis stop on the core (24,000) counts like any other
+        stp[0]["triggerPx"] = "24000"
+        u = K.usage(K.Account(100.0, pos, stp, False), [])
+        assert 5 < u["risk"] < 7 and u["disaster"] == 0, u
+    finally:
+        K.markets = mk
+    # margin: the book's isolated margin <= 95% of NAV (a resting entry at 1x ties up its whole notional)
+    pend = [{"coin": "xyz:MU", "notional": 90, "lev_eff": 1.0, "risk_usd": 1.0, "side": "long"}]
+    try:
+        K.plan_trade("NVDA", "long", 90.0, None, 3.0, 2, None, acct, st, pending=pend, horizon_h=504, weight=0.2,
+                     role="theme")
+        raise AssertionError("margin cap not enforced")
+    except K.RiskError as e:
+        assert "Margin" in str(e) and "> 95%" in str(e), e
+    # a resting entry fills unwatched: it rests at the whole-number leverage its stop already fits (no top-up later)
+    lim = K.plan_trade("NVDA", "long", 50.0, None, 3.0, 2, None, K.Account(1000.0, [], [], False), st, entry_px=99.0,
+                       horizon_h=504, weight=0.08, role="theme")
+    assert lim.lev_eff == 1.0 and lim.leverage == 1, (lim.lev_eff, lim.leverage)
+    # a market entry with a far stop: 2x setting, then margin added to run at the stop's leverage
+    os.environ["DESK_LIVE"] = "1"
+    try:
+        W["positions"], W["open_orders"] = [], []
+        p = K.plan_trade("NVDA", "long", 50.0, None, 3.0, 2, None, K.Account(1000.0, [], [], False), st,
+                         horizon_h=504, weight=0.08, role="theme")
+        EX.calls.clear()
+        res = K.execute(p)
+        top = [c for c in EX.calls if c[0] == "margin"]
+        assert ("lev", 2, "xyz:NVDA", False) in EX.calls and len(top) == 1, EX.calls
+        pos = W["positions"][0]
+        assert abs(K.lev_eff_of(pos) - 1.6) < 0.01 and res["margin_added"] == top[0][1], (K.lev_eff_of(pos), res)
+    finally:
+        os.environ.pop("DESK_LIVE", None)
+        W["positions"] = []
+
+
+def test_forecasts_log_and_score():
+    from desk import forecast as F
+    text = """**Strategist**: FORECAST: XYZ100 8w base +0% p0.6 bear -3% p0.25 bull +2% p0.15 — the core is QQQ
+Analyst-2: FORECAST: RKLB 12w base +12% p0.5 bear -25% p0.35 bull +40% p0.15 — the first Neutron launch
+Quant: FORECAST: NVDA 8w base 5% p0.5 bear -10% p0.4 — p's add up to 0.9: not logged"""
+    got = F.parse(text)
+    assert [g["member"] for g in got] == ["Strategist", "Analyst-2"] and abs(got[1]["exp"] - 3.25) < 1e-9, got
+    mk = K.markets
+    K.markets = lambda: {"xyz:XYZ100": {"markPx": "27000"}, "xyz:RKLB": {"markPx": "50"}}
+    try:
+        F._file().unlink(missing_ok=True)
+        assert len(F.add(text, session="t")) == 2
+        later = int(time.time() * 1000) + 13 * 168 * 3_600_000  # past both horizons
+        res = F.score(later, {"xyz:XYZ100": 27000 * 1.05, "xyz:RKLB": 50 * 1.20})
+        rk = next(r for r in res["rows"] if r["coin"] == "xyz:RKLB")
+        assert rk["matured"] and abs(rk["realised"] - 15.0) < 1e-6 and abs(rk["err"] - 11.75) < 1e-6, rk
+        assert res["members"]["Analyst-2"]["n"] == 1 and res["members"]["Analyst-2"]["hit"] == 1.0
+        assert "Analyst-2" in F.report(res)
+    finally:
+        K.markets = mk
+        F._file().unlink(missing_ok=True)
 
 
 def test_clock_lap():
@@ -792,13 +939,14 @@ def test_book_cap_and_ladder():
     acct = K.Account(100.0, [], [], False)
     full = K.plan_trade("NVDA", "long", 90.0, 120.0, 5.0, 2, None, acct, st, horizon_h=504, role="theme")
     assert full.risk_pct > 4.9 and full.role == "theme"
-    # six slots, positions and resting entries together
-    six = [{"coin": f"xyz:X{i}", "notional": 10, "risk_usd": 0.1, "role": "theme", "side": "long"} for i in range(6)]
+    # fifteen slots (2-3 ETFs + 6-12 stocks), positions and resting entries together
+    full15 = [{"coin": f"xyz:X{i}", "notional": 10, "risk_usd": 0.1, "role": "theme", "side": "long"}
+              for i in range(K.MAX_POSITIONS)]
     try:
-        K.plan_trade("NVDA", "long", 90.0, 120.0, 0.5, 2, None, acct, st, pending=six, horizon_h=504, role="theme")
+        K.plan_trade("NVDA", "long", 90.0, 120.0, 0.5, 2, None, acct, st, pending=full15, horizon_h=504, role="theme")
         raise AssertionError("slots not enforced")
     except K.RiskError as e:
-        assert "Max 6" in str(e), e
+        assert "Max 15" in str(e), e
     # the book cap (30%: João, 2026-12-04): five holdings at 5.8% each (open gains carried them past 5%, their stops
     # stayed far) = 29%, + a 3% entry = 32% > 30%
     assert K.MAX_BOOK_RISK_PCT == 30.0
@@ -867,7 +1015,8 @@ def test_liquidity_sanity_and_sectors():
             raise AssertionError("thin book not refused")
         except K.RiskError as e:
             assert "too thin" in str(e) or "minimum" in str(e), e
-        assert K.CLUSTER_OF["MRNA"] == "healthcare" and K.CLUSTER_OF["BX"] == "financials"
+        assert K.CLUSTER_OF["MRNA"] == "biotech" and K.CLUSTER_OF["BX"] == "financials"
+        assert K.CLUSTER_OF["QNT"] == "quantum" and K.CLUSTER_OF["SPCX"] == "space" and "JIO" not in K.ALLOWED
         assert "ANT" not in K.ALLOWED and "GOLD" not in K.ALLOWED
     finally:
         K.markets = mk
@@ -956,16 +1105,16 @@ def test_pause_weight_sizing_and_fields():
         assert "largest weight" in str(e), e
     held = K.Account(100.0, [{"coin": "xyz:MU", "szi": "0.5", "entryPx": "100", "positionValue": "50",
                               "unrealizedPnl": "0"}], [], False)
-    try:  # the book runs at most 1.3x of NAV gross (João: 1.1-1.3x)
-        K.plan_trade("NVDA", "long", 96.0, None, 3.0, 5, None, held, st, horizon_h=21 * 24, weight=0.9, role="core")
-        raise AssertionError("the book went past 1.3x")
+    try:  # the book runs at most 1.7x of NAV gross (João: 1.5-1.7x)
+        K.plan_trade("NVDA", "long", 96.0, None, 3.0, 5, None, held, st, horizon_h=21 * 24, weight=1.3, role="core")
+        raise AssertionError("the book went past 1.7x")
     except K.RiskError as e:
-        assert "room 0.80x" in str(e), e
+        assert "room 1.20x" in str(e), e
     try:
-        K.plan_trade("NVDA", "long", 96.0, None, 3.0, 5, None, acct, st, horizon_h=21 * 24, weight=1.4, role="core")
-        raise AssertionError("a weight past 1.3x accepted")
+        K.plan_trade("NVDA", "long", 96.0, None, 3.0, 5, None, acct, st, horizon_h=21 * 24, weight=1.8, role="core")
+        raise AssertionError("a weight past 1.7x accepted")
     except K.RiskError as e:
-        assert "weight must be in (0, 1.3]" in str(e), e
+        assert "weight must be in (0, 1.7]" in str(e), e
     # the CLI pause switch and the fields every portfolio row carries
     saved = K.load_state()
     try:

@@ -30,14 +30,16 @@ from . import core as K
 UA = {"User-Agent": "Mozilla/5.0 (desk brief)"}
 STATE = K.JOURNAL / "brief_state.json"   # last brief's open interest, for the change column
 
-# xyz name -> Yahoo symbol of the underlying, where it differs
+# xyz name -> Yahoo symbol of the underlying, where it differs (None: no clean underlying series)
 YH = {"XYZ100": "^NDX", "SP500": "^GSPC", "SKHX": "000660.KS", "SMSN": "005930.KS", "JP225": "^N225",
-      "HYUNDAI": "005380.KS", "SOFTBANK": "9984.T", "KIOXIA": "285A.T", "NIFTY": "^NSEI", "KR200": None}
+      "HYUNDAI": "005380.KS", "SOFTBANK": "9984.T", "KIOXIA": "285A.T", "NIFTY": "^NSEI", "KR200": None,
+      "SKHY": None, "ZHIPU": "2513.HK", "MINIMAX": "0100.HK", "UNITREE": "688836.SS", "CAMBRICON": "688256.SS",
+      "GIGADEV": "603986.SS", "CXMT": None, "RELIANCE": "RELIANCE.NS"}
 
 INDICES = [("S&P 500", "^GSPC"), ("Nasdaq-100", "^NDX"), ("Russell 2000", "^RUT"), ("Dow", "^DJI"),
            ("Equal-wt S&P", "RSP"), ("Nikkei", "^N225"), ("KOSPI", "^KS11"), ("Euro Stoxx 50", "^STOXX50E")]
 VOL = [("VIX 9d", "^VIX9D"), ("VIX", "^VIX"), ("VIX 3m", "^VIX3M"), ("VVIX", "^VVIX"), ("MOVE (bond vol)", "^MOVE")]
-RATES = [("13w bill", "^IRX"), ("5y", "^FVX"), ("10y", "^TNX"), ("30y", "^TYX")]
+RATES = [("13w bill", "^IRX"), ("2y (futures yield)", "2YY=F"), ("5y", "^FVX"), ("10y", "^TNX"), ("30y", "^TYX")]
 CROSS = [("Dollar (DXY)", "DX-Y.NYB"), ("USD/JPY", "JPY=X"), ("Gold", "GC=F"), ("Oil WTI", "CL=F"),
          ("Copper", "HG=F"), ("Bitcoin", "BTC-USD"), ("Long bonds TLT", "TLT"), ("High yield HYG", "HYG"),
          ("IG credit LQD", "LQD")]
@@ -46,10 +48,12 @@ SECTORS = [("Tech", "XLK"), ("Semis", "SMH"), ("Software", "IGV"), ("Comm svcs",
            ("Industrials", "XLI"), ("Energy", "XLE"), ("Materials", "XLB"), ("Staples", "XLP"),
            ("Utilities", "XLU"), ("Real estate", "XLRE")]
 # one headline query per cluster (desk/core.py CLUSTER), so every corner of the universe gets its news read
-CLUSTER_NEWS = {"index": "SPY", "semis/memory": "SMH", "Korea/Asia": "EWY", "AI infra/cloud": "CRWV",
-                "software/cyber": "IGV", "platforms/consumer": "XLY", "crypto-beta": "COIN", "space": "RKLB",
-                "healthcare": "XLV", "financials": "XLF", "energy/materials": "XLE", "staples/retail": "XLP",
-                "EM/other": "EEM", "rates": "TLT"}
+CLUSTER_NEWS = {"index": "SPY", "semis/memory": "SMH", "Korea/Asia": "EWY", "China AI": "BABA",
+                "AI compute/cloud": "CRWV", "software/cyber": "IGV", "platforms/consumer": "XLY", "crypto-beta": "COIN",
+                "robotics/autonomy": "humanoid robots", "space": "RKLB", "quantum": "quantum computing stocks",
+                "power/nuclear": "nuclear power stocks", "biotech": "XBI", "pharma/GLP-1": "LLY",
+                "financials": "XLF", "energy/materials": "XLE", "staples/retail": "XLP", "EM/other": "EEM",
+                "rates": "TLT"}
 
 
 # ---------------------------------------------------------------- sources
@@ -79,6 +83,24 @@ def daily(sym: str, rng: str = "1y") -> list[dict]:
                 for t, c, h, l, v in zip(res["timestamp"], q["close"], q["high"], q["low"], q["volume"]) if c]
     except Exception:  # noqa: BLE001
         return []
+
+
+_DAILY: dict = {}
+
+
+def daily_cached(sym: str | None, rng: str = "1y") -> list[dict]:
+    """daily(), memoised for the process (the book view and the odds read the same series several times)."""
+    if not sym:
+        return []
+    if (sym, rng) not in _DAILY:
+        _DAILY[(sym, rng)] = daily(sym, rng)
+    return _DAILY[(sym, rng)]
+
+
+def yahoo_symbol(name: str) -> str | None:
+    """The Yahoo symbol of an xyz market's underlying ('xyz:NVDA' or 'NVDA' -> 'NVDA', 'XYZ100' -> '^NDX')."""
+    n = name.split(":")[-1]
+    return YH.get(n, n)
 
 
 def headlines(query: str, n: int = 5) -> list[dict]:
