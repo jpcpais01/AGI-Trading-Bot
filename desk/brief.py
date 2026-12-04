@@ -423,7 +423,7 @@ def build(focus_extra: list[str] | None = None, workers: int = 8) -> str:
     port = [r for r in rows if r.get("score_port") == r.get("score_port") and "score_port" in r]
     focus += [r["coin"][4:] for r in sorted(port, key=lambda r: -r["score_port"])[:5]]  # multi-week challengers
     focus += [r["coin"][4:] for r in sorted(port, key=lambda r: r["score_port"])[:2]]   # weakest: shorts / hedges
-    focus += [r["coin"][4:] for r in sorted(rows, key=lambda r: -r["score_long"])[:2]]  # tactical
+    focus += [r["coin"][4:] for r in sorted(rows, key=lambda r: -r["score_long"])[:2]]  # the hourly tape's leaders
     focus += [r["coin"][4:] for r in sorted(rows, key=lambda r: -abs(r["z24"])) if abs(r["z24"]) >= 2][:3]
     focus += [f.upper() for f in (focus_extra or [])]
     focus = list(dict.fromkeys(f for f in focus if f in syms))[:14]
@@ -437,7 +437,7 @@ def build(focus_extra: list[str] | None = None, workers: int = 8) -> str:
     L += regime(data) + [""] + fear_greed(data, hist_rows) + [""]
     L += positioning(ms, [r["coin"] for r in rows]) + [""]
     L += calendar(set(names), days=14) + [""]
-    L += ["COMPANIES IN FOCUS (book, multi-week leaders and laggards, tactical leaders, shocks): Nasdaq consensus data"] + \
+    L += ["COMPANIES IN FOCUS (book, multi-week leaders and laggards, the hourly tape's leaders, shocks): Nasdaq consensus data"] + \
          ([x for c in comp for x in c] or ["  unavailable"]) + [""]
     L += news(focus, sorted({r["cluster"] for r in rows})) + [""]
     L += hist_lines

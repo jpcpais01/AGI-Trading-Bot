@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q requests
-      - name: desk state (pause / kill lock) and the teams' trades from the journal branch
+      - name: desk state (pause / kill lock) and the desk's trades from the journal branch
         run: |
           git fetch -q --depth 1 origin claude/desk-journal || true
           git show FETCH_HEAD:journal/state.json > desk_state.json 2>/dev/null || echo '{}' > desk_state.json

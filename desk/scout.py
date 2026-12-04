@@ -1,8 +1,9 @@
 """Scout: systematic breadth scan of every liquid in-mandate xyz market.
 
-One metaAndAssetCtxs call + two candle calls per liquid market: 21 days of hourly bars (the tactical view) and up to
-300 daily bars (the portfolio view). The perps trade 24/7, so a daily bar is a calendar day: 1m = 30 bars.
-Tactical, per market: trend, momentum (vol-normalised), realised vol, 24h shock z-score, RSI, 21d range position,
+One metaAndAssetCtxs call + two candle calls per liquid market: 21 days of hourly bars (the short-term view: timing,
+shocks, funding) and up to 300 daily bars (the portfolio view). The perps trade 24/7, so a daily bar is a calendar
+day: 1m = 30 bars.
+Short-term, per market: trend, momentum (vol-normalised), realised vol, 24h shock z-score, RSI, 21d range position,
 relative strength vs XYZ100, funding, liquidity.
 Portfolio (multi-week), per market: 1/3/6-month returns, distance from the high, trend vs the 50/100-day averages,
 weekly vol, daily beta and correlation to XYZ100 (90 days), funding as % per week, and a multi-week score:
@@ -283,38 +284,19 @@ def report(res: dict, top: int = 6) -> str:
     out = [f"SCOUT {res['time']}  scanned {res['n_scanned']} in-mandate markets in {res['secs']}s (skipped "
            f"{len(res['skipped_illiquid'])} below ${K.MIN_DAY_VOLUME / 1e6:g}M/24h today)", ""]
     out += portfolio_report(rows, max(top, 8))
-    out += ["", "TACTICAL VIEW (minutes to days: the tactical team, and entries and exits for the portfolio)",
+    out += ["", "SHORT-TERM VIEW (the hourly tape: when to enter or exit a holding, what shocked, who pays funding)",
             "legend: r=returns %, rs5d=5d return minus XYZ100, vol/d=daily realised vol %, z24=24h move in daily sds,",
             "        trd=-2..+2 trend structure, rng=position in 21d range, fund=bp/h (+ = longs pay), mom=vol-adj momentum,",
             "        beta/corr = to XYZ100 (hourly, 10d), res5d = 5d return beyond beta x XYZ100 (the non-index part)", ""]
     bench = next((r for r in rows if r["coin"] == K.BENCH), None)
     if bench:
         out += ["BENCHMARK", HEADER, _line(bench), ""]
-    out += [f"TOP {top} LONG candidates (momentum + carry)", HEADER]
-    out += [_line(r) for r in sorted(rows, key=lambda r: -r["score_long"])[:top]]
-    out += ["", f"TOP {top} SHORT candidates", HEADER]
-    out += [_line(r) for r in sorted(rows, key=lambda r: -r["score_short"])[:top]]
-    out += ["", "BREADTH: best long and best short in every cluster (same cluster = same bet; |corr| < 0.5 = a"
-            " different bet from the index). res-z = residual 5d move in sds: the non-index edge", HEADER]
-    by_cl: dict = {}
-    for r in rows:
-        by_cl.setdefault(r["cluster"], []).append(r)
-    for cl in sorted(by_cl):
-        grp = by_cl[cl]
-        lo, sh = max(grp, key=lambda r: r["score_long"]), max(grp, key=lambda r: r["score_short"])
-        out.append(f"[{cl}] long {lo['coin'][4:]} (score {lo['score_long']:+.2f}, res-z {lo['resid_z']:+.1f})  "
-                   f"short {sh['coin'][4:]} (score {sh['score_short']:+.2f}, res-z {sh['resid_z']:+.1f})")
-    low = sorted((r for r in rows if r["corr"] == r["corr"] and abs(r["corr"]) < 0.5), key=lambda r: -abs(r["mom"]))
-    out += ["", "LOW-CORRELATION movers (|corr to XYZ100| < 0.5, strongest momentum either way)", HEADER]
-    out += [_line(r) for r in low[:top]] or ["  none"]
     movers = [r for r in rows if abs(r["z24"]) >= 1.5]
-    out += ["", "SHOCKS (|z24| >= 1.5: event / gap candidates, fade or follow)", HEADER]
+    out += ["SHOCKS (|z24| >= 1.5: news to read, an entry or a thesis to re-check)", HEADER]
     out += [_line(r) for r in sorted(movers, key=lambda r: -abs(r["z24"]))] or ["  none"]
     carry = [r for r in rows if abs(r["funding_bph"]) >= 0.3]
-    out += ["", "FUNDING (|fund| >= 0.3 bp/h)", HEADER]
+    out += ["", "FUNDING (|fund| >= 0.3 bp/h: a long held for weeks pays it every hour)", HEADER]
     out += [_line(r) for r in sorted(carry, key=lambda r: -abs(r["funding_bph"]))] or ["  none"]
-    out += ["", "FULL UNIVERSE, tactical (by 24h volume)", HEADER]
-    out += [_line(r) for r in sorted(rows, key=lambda r: -r["vol24_m"])]
     out += ["", "FULL UNIVERSE, multi-week (by score)", PHEADER]
     out += [_pline(r) for r in sorted(rows, key=lambda r: -(r["score_port"] if r.get("score_port") == r.get(
         "score_port") and "score_port" in r else -99))]

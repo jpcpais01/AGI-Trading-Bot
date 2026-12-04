@@ -1,16 +1,17 @@
 """Cheap event watcher (no keys, no trading). Runs on GitHub Actions every ~10 min.
 
-Two teams share the book: the portfolio team (weeks, reviewed once a day) and the tactical team (minutes to days,
-whose council meets every hour of the US session). The watcher only wakes the desk when the book needs a decision
-before the next session. It fires a Claude session (Claude Code routine API trigger) when:
+One portfolio, one council a day (João, 2026-12-04): holdings of weeks to months, reviewed by the daily council at
+12:40 New York time on weekdays. "Unless the market moves a lot": the watcher wakes the desk (an EVENT council) when
+the book needs a decision before the next daily council. It fires a Claude session (Claude Code routine API trigger)
+when:
   * an open position is not fully covered by a LIVE exchange stop (e.g. a partially filled limit entry: its attached
     stop is not live until the parent fills completely), or
   * a resting limit entry has filled (so the session can journal and review the new position), or
-  * a PORTFOLIO holding reaches -0.6R (most of the way to its stop, measured against the stop actually resting on the
-    exchange): hold, cut or re-underwrite before the stop decides. Tactical trades are left to their stops and the
-    hourly council (journal/trades.jsonl, fetched into DESK_TRADES, says which team holds what), or
+  * a holding of the desk reaches -0.6R (most of the way to its stop, measured against the stop actually resting on
+    the exchange): hold, cut or re-underwrite before the stop decides (journal/trades.jsonl, fetched into DESK_TRADES,
+    says which positions are the desk's: João's own are his), or
   * a holding or the index (XYZ100, SP500) moves > Z_MOVE x its normal 15-min volatility: news or a regime break
-    (deferred during the US session's hourly councils: the next one is at most an hour away).
+    (deferred while the daily council sits: it is looking at the tape already).
 While the desk is PAUSED or LOCKED (journal/state.json on the journal branch, fetched by the workflow into
 DESK_STATE), only the book events fire: market moves wake nobody when nothing may be traded.
 Cooldown per event key avoids repeat fires for the same event.
@@ -102,21 +103,21 @@ def book_events(positions: dict, orders: list, state: dict) -> list:
     return out
 
 
-def tactical_coins() -> set:
-    """Coins the tactical team holds now (open rows of journal/trades.jsonl on the journal branch)."""
+def desk_coins() -> set | None:
+    """Coins the desk holds now (open rows of journal/trades.jsonl on the journal branch); None if unreadable."""
     try:
         rows = [json.loads(ln) for ln in DESK_TRADES.read_text().splitlines() if ln.strip()]
     except (OSError, ValueError):
-        return set()
-    return {r.get("coin") for r in rows if r.get("status") == "open" and r.get("role") in ("tactical", "sleeve")}
+        return None
+    return {r.get("coin") for r in rows if r.get("status") == "open"}
 
 
-def r_events(positions: dict, orders: list, mids: dict, skip: set = frozenset()) -> list:
-    """P&L in R against the stop that is actually resting on the exchange (positions in `skip` are left out)."""
+def r_events(positions: dict, orders: list, mids: dict, only: set | None = None) -> list:
+    """P&L in R against the stop that is actually resting on the exchange (with `only`, just those coins)."""
     out = []
     for c, p in positions.items():
         stops = live_stops(orders, c)
-        if not stops or c not in mids or c in skip:
+        if not stops or c not in mids or (only is not None and c not in only):
             continue
         long, entry, mid = float(p["szi"]) > 0, float(p["entryPx"]), float(mids[c])
         stop = max(float(o["triggerPx"]) for o in stops) if long else min(float(o["triggerPx"]) for o in stops)
@@ -130,14 +131,17 @@ def r_events(positions: dict, orders: list, mids: dict, skip: set = frozenset())
     return out
 
 
-def in_session_window(t: float | None = None) -> bool:
-    """True while the hourly councils run: weekdays 9:40-16:40 New York time (the scheduled task fires at :40 from
-    9:40 to 15:40; the last one ends within the hour). Keep in sync with the scheduled task."""
+COUNCIL_ET = (12, 40)  # the daily council's scheduled start (weekdays, New York time): keep in sync with the task
+COUNCIL_MIN = 70       # it sits up to an hour; market-move alerts wait for it to finish
+
+
+def in_council_window(t: float | None = None) -> bool:
+    """True while the scheduled daily council sits: weekdays 12:40-13:50 New York time."""
     from datetime import datetime
     from zoneinfo import ZoneInfo
     d = datetime.fromtimestamp(t or time.time(), ZoneInfo("America/New_York"))
-    m = d.hour * 60 + d.minute
-    return d.weekday() < 5 and 9 * 60 + 40 <= m < 16 * 60 + 40
+    m, start = d.hour * 60 + d.minute, COUNCIL_ET[0] * 60 + COUNCIL_ET[1]
+    return d.weekday() < 5 and start <= m < start + COUNCIL_MIN
 
 
 def desk_hold() -> str | None:
@@ -174,11 +178,11 @@ def main():
         if now - state.get(e["key"], 0) > COOLDOWN_MIN * 60:
             events.append({"coin": e["coin"], "mid": mids.get(e["coin"]), "reasons": [e["reason"]]})
             state[e["key"]] = now
-    for e in r_events(positions, orders, mids, tactical_coins()):
+    for e in r_events(positions, orders, mids, desk_coins()):
         if now - state.get(e["key"], 0) > R_COOLDOWN_MIN * 60:
             events.append({"coin": e["coin"], "mid": mids.get(e["coin"]), "reasons": [e["reason"]]})
             state[e["key"]] = now
-    busy = in_session_window(now)
+    busy = in_council_window(now)
     for c in coins:
         if c not in mids:
             continue
@@ -194,7 +198,7 @@ def main():
         if not hit:
             continue
         if busy:
-            print("   deferred: a scheduled session is running")
+            print("   deferred: the daily council is sitting")
             continue
         if now - state.get(c, 0) > COOLDOWN_MIN * 60:
             events.append({**a, "reasons": [f"{a['move_pct']:+.2f}% in 15m = {a['z']:+.1f} sigma"

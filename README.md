@@ -1,11 +1,11 @@
-# AGI Trading Bot: Claude's two-team desk on Hyperliquid equity perps
+# AGI Trading Bot: Claude's portfolio desk on Hyperliquid equity perps
 
 Claude manages João's account itself: it researches, decides and journals. There's no bot strategy. Since
-2026-12-03 the account runs two teams, each with its own council of Claude agents: a **portfolio team** (half the
-NAV, net long 1.3–2.0x of it, a core and 2–4 themes held 1–8 weeks, reviewed once a weekday) and a **tactical
-team** (the other half, trades of 5 minutes to 3 days inside a 6% risk budget, in every session but the daily
-review: hourly in US hours, every ~6 hours outside them, weekends included). This repo gives it the tools: a risk-capped CLI, a trade journal, a NAV log vs QQQ (deposits and
-withdrawals excluded) with each team's P&L, and an event watcher that wakes it up.
+2026-12-04 the account is **one portfolio run by one council** of Claude agents: the whole NAV, net long 1.1–1.3x of
+it, a core index holding and 2–5 themes held for weeks to months (2–26 weeks). The council meets once a weekday at
+12:40 New York time; the event watcher calls an EVENT council when the market moves a lot or a holding nears its
+stop. This repo gives it the tools: a risk-capped CLI, a trade journal, a NAV log vs QQQ (deposits and withdrawals
+excluded), and the watcher that wakes it up.
 
 | piece | where |
 |---|---|
@@ -15,6 +15,7 @@ withdrawals excluded) with each team's P&L, and an event watcher that wakes it u
 | Venue reality check | `MARKETS.md` |
 | Journal (trades, equity vs QQQ, notes) | `journal/` on branch `claude/desk-journal` |
 | Event watcher (GitHub Actions, every ~10 min) | `watcher/watch.py`, `.github/workflows/watcher.yml` |
+| The council (members, how they talk, the decision format) | `prompts/council.md` |
 | Session prompt (scheduled tasks) | `prompts/session.md` |
 
 ## Setup for João (about 10 minutes, all from a phone)
@@ -44,12 +45,12 @@ withdrawals excluded) with each team's P&L, and an event watcher that wakes it u
 Until step 3 is done, everything runs in **dry-run**: orders are computed and risk-checked but never sent.
 
 ## Risk caps (in code: `desk/core.py`)
-≤5x leverage · ≤5% equity lost at a position's stop (fees, slippage and funding included; also on adds and moved
-stops) · ≤8 positions (portfolio 5, tactical 3) · ≤14% of equity at risk across all stops (portfolio ≤8%, tactical
-≤6%) · per team: portfolio ≤2x of its half in notional
-and 1 to 8 weeks, tactical ≤5x of its half and 5 min to 3 days · one team per coin · isolated margin · exchange-side
-stop on every position, and on every resting limit entry as an attached child order (if the stop can't be placed,
-the position is closed immediately) · drawdown ladder on NAV (−15%: half size, −25%: core only) · kill switch at NAV
-−40%, which flattens everything and locks the desk · `desk pause` / `desk resume` (João's switch) · allowlist: equity
-ETFs, indices and stocks on `xyz` (any sector), no crypto · $0.5M minimum 24h volume, ≤15 bp spread, ≤30 bp round
-trip at our size.
+Gross exposure ≤1.3x of NAV after any entry or add (the band is net long 1.1–1.3x) · isolated margin, 2x by default,
+≤5x on any position · ≤5% equity lost at a position's stop (fees, slippage and up to 4 weeks of funding included;
+also on adds and moved stops) · ≤6 positions, resting entries included · ≤14% of equity at risk across all stops ·
+holdings of 2 to 26 weeks (a theme is closed at 26; the core index is flagged instead) · one position per coin ·
+exchange-side stop on every position, and on every resting limit entry as an attached child order (if the stop
+can't be placed, the position is closed immediately) · drawdown ladder on NAV (−15%: half size, −25%: core only) ·
+kill switch at NAV −40%, which flattens everything and locks the desk · `desk pause` / `desk resume` (João's switch)
+· allowlist: equity ETFs, indices and stocks on `xyz` (any sector), no crypto · $0.5M minimum 24h volume, ≤15 bp
+spread, ≤30 bp round trip at our size.

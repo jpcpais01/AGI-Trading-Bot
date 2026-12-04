@@ -1,122 +1,121 @@
 # Desk design: what it does and why
 
-A ~$90 discretionary desk on Hyperliquid equity perps (trade.xyz `xyz:` dex) with **two teams in one account**.
-Claude is the PM; the code is the risk desk and the tools. Win condition, fixed upfront: beat buy-and-hold QQQ
-(proxy `xyz:XYZ100`) after fees, with a smaller max drawdown. Since 2026-12-03 23:14 UTC (João) the **portfolio
-team** holds a core and 2–4 different bets for 1–8 weeks on half the NAV (net long 1.3–2.0x of it) and is reviewed
-once a weekday, and the **tactical team** trades minutes to 3 days on the other half inside its own risk budget.
+A ~$97 discretionary desk on Hyperliquid equity perps (trade.xyz `xyz:` dex) running **one portfolio with one
+council**. Claude is the PM; the code is the risk desk and the tools. Win condition, fixed upfront: beat buy-and-hold
+QQQ (proxy `xyz:XYZ100`) after fees, with a smaller max drawdown. Since 2026-12-04 02:21 UTC (João) the whole NAV is
+one book of mid-to-long-term holdings (a core and 2–5 themes, held 2 to 26 weeks), net long 1.1–1.3x of NAV, built
+and reviewed by one council once a weekday, plus an EVENT council when the watcher sees the market move a lot.
 
 ## The split: judgement in prompts, safety in code
 | Layer | Owns | Where |
 |---|---|---|
-| The councils (Claude agents, one per role; one council per team) | views, theses, a real debate | `prompts/council.md` |
+| The council (Claude agents, one per role) | views, theses, a real debate | `prompts/council.md` |
 | PM/CIO (the session) | the decision, the journal | `CLAUDE.md` |
-| Risk engine | caps nobody can argue past, per team and for the account | `desk/core.py` (`TEAMS`, `plan_trade`, `plan_add`, `move_stop`, `kill_switch`) |
+| Risk engine | caps nobody can argue past | `desk/core.py` (constants at the top, `plan_trade`, `plan_add`, `move_stop`, `usage`, `kill_switch`) |
 | NAV accounting | performance net of deposits and withdrawals | `desk/core.py` (`sync_flows`, `nav`, `peak_nav`) |
 | Judgement gates | rules that need a *written* reason to break | `desk/cli.py` (`_plan`): `--low-rr`, `--noise-ok`, `--same-bet` |
 | Tools | the numbers | `desk/scout.py`, `desk/brief.py`, `desk/levels.py`, `desk/odds.py`, `desk/book.py` |
-| Watcher | waking the desk between reviews | `watcher/watch.py` (GitHub Actions, ~10 min) |
+| Watcher | waking the desk between councils | `watcher/watch.py` (GitHub Actions, ~10 min) |
 
 Rule of thumb: if breaking it could blow up the account, it is a cap in code. If breaking it is sometimes right, it
 is a gate that demands a reason (journaled with the trade). Everything else is the firm's judgement.
 
-## Session cadence and pipeline
-One scheduled session an hour on weekdays, 9:40–15:40 ET, and three off-hours sessions a day (20:40, 02:40 and 08:40
-ET, weekends included: João, 2026-12-04, "no off hours" for the tactical team); `desk status` prints the AGENDA line that says which
-council it runs (`desk/session.py` `agenda`), from the decision headers in `journal/decisions.md`:
+## Cadence: one council a day, an EVENT council when it matters
+One scheduled session a weekday at 12:40 New York time (the morning's open has settled, the afternoon is left to
+act). `desk status` prints the AGENDA line that says which council it runs (`desk/session.py` `agenda`), from the
+decision headers in `journal/decisions.md`:
 
-| Session | When | Depth |
+| AGENDA | When | Depth |
 |---|---|---|
-| Portfolio review | the first session at or after 12:30 ET with no PORTFOLIO/BUILD decision yet that New York day | PORTFOLIO QUICK: 6 members, floor ~30 min |
-| Weekly rebalance | the week's first portfolio review | PORTFOLIO DEEP: 8–9 members, floor ~45 min |
-| Build | the portfolio team holds nothing and hasn't met today | BUILD (DEEP) |
-| Tactical | every other session, off-hours and weekends included | TACTICAL: 4 members (Technician, Analyst, Short-seller, Risk), floor ~12 min |
-| Event | the watcher fires it | EVENT: 3 members (Risk, Technician, the position's sponsor), floor ~10 min; the book only |
+| BUILD | the desk holds nothing of its own (no holding, no resting entry) | 8–9 members, floor ~45 min |
+| PORTFOLIO DEEP | the week's first council | 8–9 members, floor ~45 min: every holding re-underwritten as if new |
+| PORTFOLIO QUICK | the other weekdays | 6 members, floor ~30 min |
+| DONE | a PORTFOLIO/BUILD header already carries today's New York date | a scheduled session skips |
+| EVENT | the watcher fires it, any hour | 3 members (Risk, Technician, the holding's sponsor), floor ~15 min; the book only |
 
-`clock start` -> `status` (reconcile orders, sync closed trades and cash flows, kill switch, protect naked
-positions, time stops per team, review dates, the AGENDA; stop here if PAUSED) -> scout + brief + book + levels +
-one batch of catalyst searches -> opening statements (all members, parallel) -> **the conversation** (positions
-first) -> PM decides -> `clock stop` -> journal + transcript -> re-quote -> act -> mark, notes, push, `clock done`
--> phone summary -> painting. Hard stop 60 min. `clock start` also takes a session lock in the project files
-(`desk-state/session.lock.json`, 50 min; every `clock lap` and the decision push it forward, and `clock done`
-releases it right after the journal push, so the next hourly session can start while the painter works): a
-scheduled run that finds it held stops at once, a watcher-fired run handles only the book. Two councils never
-decide at the same time.
+`clock start` (takes the session lock) -> `status` (reconcile orders, sync closed trades and cash flows, kill switch,
+protect naked positions, time stops, review dates, the AGENDA; stop here if PAUSED or DONE) -> scout + brief + book +
+levels + one batch of catalyst searches -> opening statements (all members, parallel) -> **the conversation**
+(holdings first) -> PM decides -> `clock stop` -> journal + transcript -> re-quote -> act -> mark, notes, push,
+`clock done` -> phone summary -> painting. Hard stop 60 min. The lock lives in the project files
+(`desk-state/session.lock.json`, 50 min; every `clock lap` and the decision push it forward, and `clock done` releases
+it right after the journal push): a scheduled run that finds it held stops at once, a watcher-fired run handles only
+the book. Two councils never decide at the same time.
 The summary goes out right after trading; the painting follows as its own message. The painter has a hard 15-min
 deadline: `desk sketch --wait` files whatever drawing is on disk at that minute, with the title and caption from the
 painter's `.desk_sketch.json`, so a slow painting can never delay the summary.
 
-Why two teams: the hourly desk (20:07–22:09 UTC on 2026-12-03) spent its sessions re-deciding the same book, sat
-~0.3x net long while trying to fill slots with "different bets", and paid fees to stand still. A portfolio held for
-weeks earns the trend and the diversification, and a daily review is enough for it. João also wants short trades
-(23:14 UTC: "minutes to hours to maximum a few days"). Mixing both in one book is what failed: so the short-term
-work gets its own half, its own council, its own budget and its own scoreboard, and it can't touch the portfolio's
-holdings or stop it from being invested. If the tactical team can't beat its costs, its record shows it, and its
-budget shrinks on its own.
+Why one council: the hourly desk (2026-12-03) re-decided the same book every hour and sat ~0.3x net long while
+paying fees to stand still; the two-team split that followed (a portfolio half plus a tactical half trading minutes
+to days) still spent most of its sessions on short trades with no proven edge. A book held for weeks earns the trend
+and the diversification, one council a day is enough to keep it the best book we can defend, and the watcher covers
+the moments that cannot wait for tomorrow. João, 2026-12-04: "only one council from now on, only once per day,
+unless the market moves a lot ... the objective of the council is to have the best possible portfolio to beat the
+market."
 
 ## The council is a meeting
 Each member is a separate Claude agent with its own persona brief, context and tools, kept alive for the whole
 meeting (SendMessage by name; fallback: re-launch with the transcript). The PM chairs one shared transcript
-(`journal/debates/`) with an agenda board: every position, order, challenger and setup is an item that moves
-LIVE -> AGREED | KILLED. Positions come first; a holding defaults to HOLD and a challenger must name the incumbent it
-beats; a tactical setup defaults to PASS unless someone argues its edge.
-Each turn, every member sees what was said since its last turn and answers by name: replies, challenges, questions
-(ASK), new or modified ideas (PROPOSE, with role and weight), and a STANCE per item (HOLD / ADD / TRIM / EXIT / TAKE
-/ MODIFY / PASS / BLOCK; a BLOCK must cite evidence). The meeting ends at consensus, after two turns that change
-nothing, or when `desk clock lap` says close. The PM executes the consensus unless he writes why not.
+(`journal/debates/`) with an agenda board: every holding, order, challenger and the dial is an item that moves
+LIVE -> AGREED | KILLED. Holdings come first; a holding defaults to HOLD and a challenger must name the incumbent it
+beats (a clearly higher multi-week score AND a thesis that survives the Short-seller). Each turn, every member sees
+what was said since its last turn and answers by name: replies, challenges, questions (ASK), new or modified ideas
+(PROPOSE, with role and weight), and a STANCE per item (HOLD / ADD / TRIM / EXIT / TAKE / MODIFY / PASS / BLOCK; a
+BLOCK must cite evidence). The meeting ends at consensus, after two turns that change nothing, or when `desk clock
+lap` says close. The PM executes the consensus unless he writes why not.
 
-## The two teams (`core.TEAMS`, João 2026-12-03 23:14 UTC)
-| | portfolio | tactical |
-|---|---|---|
-| roles | `core`, `theme` | `tactical` (old `sleeve` rows count as tactical) |
-| capital | 50% of NAV | 50% of NAV |
-| notional cap | 2x of its half (1x of NAV); band: net long 1.3–2.0x of its half | 5x of its half (2.5x of NAV) |
-| slots | 5 | 3 |
-| risk at its stops | 8% of NAV | 6% of NAV (João, 23:52 UTC: "keep at 6% always for now"; a ramp to 12% exists in code, off) |
-| horizons | 1 week to 8 weeks (closed at 8 weeks) | 5 minutes to 3 days (closed at 3 days) |
+## The book (`desk/core.py`, João 2026-12-04 02:21 UTC)
+| | |
+|---|---|
+| capital | the whole NAV |
+| roles | `core` (the index dial, XYZ100 by default), `theme` (a conviction in a different bet) |
+| exposure | net long 1.1–1.3x of NAV (`BAND`, advisory: under it needs a written regime argument); gross ≤1.3x after any entry or add (`MAX_GROSS_X`, enforced) |
+| leverage | each position on its own isolated margin at 2x by default (`DEFAULT_LEVERAGE`), ≤5x (`MAX_LEVERAGE`) |
+| slots | 6, resting entries included (`MAX_POSITIONS`): the core + up to five themes |
+| risk at its stops | ≤5% of NAV at any one stop (`MAX_RISK_PCT`), ≤14% at all of them together (`MAX_BOOK_RISK_PCT`) |
+| horizons | 2 to 26 weeks (`HOLD_H`); a theme is closed at 26 weeks, the core is only flagged for re-underwriting |
+| funding in the risk | the horizon's funding at today's rate, at most 4 weeks of it (`FUNDING_RISK_MAX_H`) |
 
-The account caps sit on top: 8 positions, 5x total notional, 5% of NAV at any one stop, 14% at all stops, the ladder
-and the kill switch. A coin belongs to one team at a time (Hyperliquid nets one position per coin), so the journal
-row that opened it says whose it is (`core.coin_teams`). A position with no open journal row is João's
-(`[MANUAL]`): it uses account room but no team's. Every check names the team that binds ("The tactical team has 3/3
-slots in use", "takes the portfolio team past 2x of its half: room 0.35x", "Tactical team budget: ...").
-`desk book` and `desk status` print one line per team (exposure vs its capital, risk at stops vs its budget, slots,
-open P&L, record), and `desk mark` logs each team's P&L since the start (`equity.csv`), so each team is judged on
-its own.
+João's "1.1–1.3x leverage" is read as the **book's** exposure. Hyperliquid's leverage setting is a whole number per
+position, and 1x could not carry a book above 1.0x of NAV, so the exchange setting only sets each position's margin
+(2x leaves cash for the others) and the band is measured across the book: `desk book` and `desk status` print one
+PORTFOLIO line (net exposure vs the band, gross vs its cap, risk at the stops vs 14%, slots, open P&L, the record),
+and `desk mark` logs NAV vs the QQQ proxy, exposure and P&L (`equity.csv`).
+A position with no open journal row is João's (`[MANUAL]`): the desk doesn't manage it, but it uses the account's
+slots, exposure and risk room and blocks its coin (Hyperliquid nets one position per coin).
 
-## The portfolio's shape (`core.TEAMS`, `desk/book.py`)
-- **core** = the beta dial (XYZ100 by default), **theme** = a multi-week conviction in a different bet. Every entry
-  carries its role, sponsor and review date in the journal.
-- **Net exposure 1.3–2.0x of its half** (0.65–1.0x of NAV; `desk book` and `desk status` say UNDER / in / OVER the
-  band). Under the band needs a written argument: a portfolio that owns less than the benchmark cannot beat it in a
-  rising market.
-- **Sizing by weight** (`--weight`, notional/NAV) for core and themes: the weight sets the size, the stop sets the
-  risk, and the desk refuses a weight that would lose more than 5% at its stop or take the team past its notional
-  cap, printing the largest weight that fits. The tactical team sizes by risk %.
+## The portfolio's shape (`desk/book.py`)
+- **core** = the beta dial (XYZ100 by default; SP500 or a smaller weight when the regime says so), **theme** = a
+  multi-week conviction in a different bet. Every entry carries its role, sponsor, thesis, invalidation and review
+  date in the journal.
+- **Most of the money invested at all times**: net long 1.1–1.3x of NAV. Under the band needs a written argument (a
+  book that owns less than the benchmark cannot beat it in a rising market); flat needs the argument and the
+  condition that ends it. Over the band is trimmed at the next council.
+- **Sizing by weight** (`--weight`, notional/NAV): the weight sets the size, the stop sets the risk, and the desk
+  refuses a weight that would lose more than 5% at its stop or take gross past 1.3x, printing the largest weight that
+  fits.
 - **Different bets**: a cluster map (`core.CLUSTER`), beta and correlation to XYZ100 on daily returns (90 days, the
-  horizon the portfolio holds for), signed co-movement between legs (long A + short B that move together = a hedge).
-  One bet carries at most 5% at its stops inside a team, however many tickers express it (gate: `--same-bet`).
+  horizon the book holds for), signed co-movement between legs (long A + short B that move together = a hedge). One
+  bet carries at most 5% at its stops, however many tickers express it (gate: `--same-bet`).
 - `desk book` also prints the book's ex-ante weekly volatility next to XYZ100's (the drawdown half of the win
   condition) and the funding it pays or earns per week.
 
 ## Finding holdings (`desk/scout.py`)
-Two calls per liquid market: 21 days of hourly bars (the tactical view) and up to 300 daily bars (the portfolio
-view; on 24/7 perps a daily bar is a calendar day). Portfolio factors: 1/3/6-month returns, the multi-week score =
+Two calls per liquid market: up to 300 daily bars (the PORTFOLIO VIEW; on 24/7 perps a daily bar is a calendar day)
+and 21 days of hourly bars (the SHORT-TERM VIEW). Portfolio factors: 1/3/6-month returns, the multi-week score =
 vol-normalised momentum (1m 20%, 3m 40%, 6m skipping the last week 40%) + trend (price vs 50-day, 50- vs 100-day) / 4
 + carry (funding a long earns per week, in weekly sds), distance from the high, weekly vol, daily beta and
 correlation to XYZ100, funding % per week. Tables: top longs, shorts/hedges, best long per cluster, DIVERSIFIERS
-(|corr| < 0.4 with a positive score). The score ranks; the council decides. Then the tactical view as before and a
-BOOK review of each holding (weight, P&L, R, the stop's noise odds over the time left, review date, carry, today's
-score: the incumbent's hurdle).
+(|corr| < 0.4 with a positive score). The score ranks; the council decides. The SHORT-TERM VIEW keeps the hourly
+tape in sight (the benchmark, shocks, funding), and the BOOK review prints each holding's weight, P&L, R, the stop's
+noise odds over the time left, review date, carry and today's score (the incumbent's hurdle).
 
 ## Stops for weeks (`desk/levels.py`)
-The structure a stop must survive grows with the horizon (`levels.frames`): up to 1 day: 15-minute swings, hourly
-ATR; up to 5 days: hourly swings, 4-hour ATR; beyond: daily swings, a 90-day 4-hour volume profile and daily ATR,
-where a single daily swing low counts as structure (intraday only equal lows do). Then: past the pool, past the
-volume node that defends it, past any second pool behind it, plus a buffer; never just in front of a further pool.
-The report prints what 0.25x/0.5x/1x weights lose at that stop and the largest weight inside the 5% cap.
-Worked, 2026-12-03 22:40 UTC: XYZ100 long for 3 weeks -> stop 26,039 (−5.7%, below the 26,254 swing low and the
-26.6k–27.7k node); 1x loses ~6%, largest weight 0.84x; noise touches it ~58% in 3 weeks (a volatile regime).
+The structure a stop must survive grows with the horizon (`levels.frames`); for 2 weeks and beyond: daily swings, a
+90-day 4-hour volume profile and daily ATR, where a single daily swing low counts as structure. Then: past the pool,
+past the volume node that defends it, past any second pool behind it, plus a buffer; never just in front of a further
+pool. The perps have only ~4 months of history, so the cash index's or the stock's older lows are checked too. The
+report prints what 0.25x/0.5x/1x weights lose at that stop and the largest weight inside the 5% cap.
 
 ## The market brief (`desk/brief.py`)
 One page per session, so the firm argues about the same facts: regime (8 indices, VIX 9d/1m/3m + VVIX + MOVE, the
@@ -129,33 +128,34 @@ Yahoo Finance charts/headlines, Nasdaq; all public and keyless. A failed source 
 blocks a session.
 
 ## One holding's life
-1. **Plan** (`plan_trade`): pause and kill switch, mandate scope, the role and its team, the team's horizon range,
-   one team per coin, the team's slots and the account's 8 (resting entries included), liquidity/spread floors,
-   stop/TP on the right side, the drawdown ladder (halves weight and risk; at −25% only the core index).
-2. **Size**: loss per unit = stop distance + 2 × fee + stop slippage + funding we would pay over the horizon. By
-   weight: size = weight × equity / price, refused if that loses > 5%. By risk: size = risk % × equity / loss per
-   unit. Either way capped by the team's notional cap, 5x total notional, the team's risk budget and the account's
-   14% book cap.
-3. **Leverage**: only sets isolated margin, but a wide stop can sit past liquidation. Leverage steps down until
-   liquidation is ≥2 stop-distances away.
+1. **Plan** (`plan_trade`): pause and kill switch, mandate scope, the role (core or theme), a horizon of 2–26 weeks,
+   one position per coin (João's own positions included), 6 slots (resting entries included), liquidity/spread
+   floors, stop/TP on the right side, the drawdown ladder (halves weight and risk; at −25% only the core index).
+2. **Size**: loss per unit = stop distance + 2 × fee + stop slippage (20 bp in US cash hours, 40 bp outside) + the
+   funding we would pay over the horizon (at most 4 weeks). By weight: size = weight × NAV / price, refused if that
+   loses > 5%. Capped by gross 1.3x of NAV and the 14% at all stops.
+3. **Leverage**: 2x isolated by default; it only sets margin, but a wide stop can sit past liquidation, so leverage
+   steps down until liquidation is ≥2 stop-distances away.
 4. **Gates**: R:R < 1 refused without `--low-rr`; a stop that noise touches ≥70% of the time inside the horizon
    refused without `--noise-ok`; > 5% in one bet refused without `--same-bet`. The ODDS line prints the numbers.
 5. **Execute**: IOC entry, then exchange-side stop (+TP). If the stop can't be placed, flatten. Limit entries rest
    GTC with the stop/TP attached as children (`normalTpsl`).
-6. **Rebalance**: `desk add` checks the whole position after the add at its live stop (5% cap, book cap, 5x,
-   liquidation distance; leverage steps down if needed), buys IOC, places the stop for the whole new size, then
+6. **Rebalance**: `desk add` checks the whole position after the add at its live stop (5% cap, the book's 14%, gross
+   1.3x, liquidation distance; leverage steps down if needed), buys IOC, places the stop for the whole new size, then
    cancels the old one; if the new stop fails, the added part is sold back. `desk trim` sells reduce-only and
    re-places the stop at the smaller size (the old reduce-only stop still covers it if that fails).
-7. **Manage**: `desk stop` places the new stop *before* cancelling the old (never naked), and the 5% cap applies to
+7. **Review**: at its review date (default 1 week) `desk status` prints REVIEW DUE; past its horizon, HORIZON. The
+   council re-underwrites it as if new (would we buy it here, today, at this weight?) and records it with `desk
+   review COIN --next 1w [--horizon 8w] --why ".."`. At 26 weeks a theme is closed; the core is flagged instead.
+8. **Manage**: `desk stop` places the new stop *before* cancelling the old (never naked), and the 5% cap applies to
    moved stops too. `desk close` cancels the stop only after the position is confirmed flat.
-8. **Safety net** (`status`/`orders`): any position not fully covered by a *live* stop gets one. A partly filled
-   entry's remainder is cancelled first. At its review date (default: the horizon, at most a week): REVIEW DUE.
-   Past its horizon: flagged. At its team's cap: closed (portfolio 8 weeks, tactical 3 days).
-9. **Watcher**: NAKED (stop coverage < position), LIMIT FILLED, −0.6R on a portfolio holding (decide before the
-   stop does; tactical trades are skipped: their stops are close by design and the hourly council reviews them),
-   and 4-sigma 15-minute moves in a position or the index (deferred during the scheduled sessions' window, weekdays
-   9:40–16:40 ET). While the desk is paused or locked (it reads `journal/state.json` and `journal/trades.jsonl` from
-   the journal branch), market moves wake nobody; book events still do.
+9. **Safety net** (`status`/`orders`): any position not fully covered by a *live* stop gets one. A partly filled
+   entry's remainder is cancelled first.
+10. **Watcher** (every ~10 min): NAKED (stop coverage < position), LIMIT FILLED, −0.6R on a desk holding (decide
+   before the stop does), and 4-sigma 15-minute moves in a holding or the index (deferred while the daily council
+   sits, weekdays 12:40–13:50 ET). Each fires an EVENT council. While the desk is paused or locked (it reads
+   `journal/state.json` and `journal/trades.jsonl` from the journal branch), market moves wake nobody; book events
+   still do.
 
 ## NAV: deposits and withdrawals are not performance (`core.sync_flows`)
 The fund keeps units. At the start units = equity (NAV 1.0). `desk status`/`mark` read Hyperliquid's non-funding
@@ -163,31 +163,38 @@ ledger since the last check; each deposit, withdrawal (with its fee) or transfer
 the NAV of that moment (equity from the portfolio history just before it). Performance, the NAV peak, the drawdown
 ladder and the kill switch all run on NAV, so João's withdrawal can never read as a loss (or a deposit as a gain),
 and the kill line in dollars moves with the units. A failed ledger read changes nothing and never blocks a session.
-`equity.csv` logs equity, units, NAV, flows, the benchmark, alpha, drawdowns and net/gross exposure.
+`equity.csv` logs equity, units, NAV, flows, the benchmark, alpha, drawdowns, net/gross exposure and P&L.
+The desk was re-based flat at 2026-12-04 02:26 UTC (NAV 1.0 = $97.21, XYZ100 27,419.5); earlier periods are kept in
+`state.json` `prior_periods`.
 
 ## The odds model (`desk/odds.py`)
 Null hypothesis: a driftless random walk with the name's own realised vol (max of hourly-scaled and daily-bar vol).
 - P(stop touched within H) = 2(1 − Φ(d / σ√H)). Noise-only stops are how small accounts get farmed.
 - P(TP before stop | no edge) = d_stop / (d_stop + d_tp); breakeven hit rate adds costs.
-Over weeks σ√H is large: the trade-off between a wide stop with a small weight and a tighter stop with a real
-touch probability is the firm's to argue, with numbers. Worked: SKHX on Dec 3 (stop 989 from 1018, 2d, daily sd
-~7%) -> noise touch ~77%. It was stopped and reversed.
+Over weeks σ√H is large: the trade-off between a wide stop with a small weight and a tighter stop with a real touch
+probability is the firm's to argue, with numbers. Worked, 2026-12-04: XYZ100's 30-day daily sd 2.26% -> ~17% over 8
+weeks, so a stop 7% away is touched by noise alone ~68% of the time inside 8 weeks. Holding for months in this regime
+means wide stops and the weight that fits them.
 
-## The portfolio switch (2026-12-03 22:07 UTC)
+## How the design got here
+| When | Design | Why it changed |
+|---|---|---|
+| 2026-12-03 | an hourly desk: trades of minutes to 7 days | re-decided the same book every hour, ~0.3x net long, fees to stand still |
+| 2026-12-03 22:07 UTC | the portfolio switch: holdings of 1–8 weeks, one daily review, NAV units, `add`/`trim`, multi-week scout and stops | João then also wanted short trades |
+| 2026-12-03 23:14 UTC | two teams: a portfolio half (1.3–2.0x of it) + a tactical half (5 minutes to 3 days, 6% at its stops), hourly + off-hours sessions | João, 2026-12-04 02:21 UTC: one portfolio, one council |
+| 2026-12-04 02:21 UTC | **one portfolio, one council**: the whole NAV at net 1.1–1.3x, core + 2–5 themes held 2–26 weeks, one council a weekday + EVENT councils | (current) |
+
+The one-council redesign (2026-12-04):
 | Was | Now |
 |---|---|
-| Hourly sessions in US hours + every ~6 h outside | one daily review on weekdays (Monday DEEP), the watcher in between |
-| Holding period 5m..7d, closed at 7 days | 5m..8w (João: "1 week to a few months"), closed at 8 weeks; review dates |
-| Size by risk % only | size by weight for core/themes (refused if > 5% at the stop), risk % for the sleeve |
-| No way to rebalance a holding | `desk add` / `desk trim`, stop always covering the whole position |
-| Peak, ladder and kill switch on raw equity: a withdrawal read as a loss | NAV units: cash flows excluded |
-| Stops from 15-minute swings and hourly ATR whatever the horizon | timeframes scale with the horizon (daily swings for weeks) |
-| Scout ranked 1h-bar momentum over 21 days | + a multi-week portfolio view on daily bars (momentum, trend, carry, correlation) |
-| `desk book`: risk and beta from 10 days of hourly returns | net exposure vs the band, weekly vol vs XYZ100, funding $/week, daily correlations |
-| The watcher's workflow file was invalid YAML: it never ran once (0 scheduled runs) | fixed; watches the index and the holdings only; respects the pause |
-| A dry-run `desk close` closed the live journal row; `sync()` in paper mode closed live rows | dry runs only touch paper rows |
-| No pause short of the kill switch | `desk pause` / `desk resume` (João's switch) |
-| The smoke test ran against the real journal (a paused desk would fail CI) | it runs on a throwaway journal (`DESK_JOURNAL`) |
+| Two teams (`core.TEAMS`), each with its own capital, notional cap, slots and risk budget | one book: `BAND`, `MAX_GROSS_X`, 6 slots, 5% per stop, 14% at all stops |
+| Roles `core`, `theme`, `tactical` | `core`, `theme`; `--horizon` 2–26 weeks (João: "few weeks to few months") |
+| Portfolio net long 1.3–2.0x of its half; 5x total notional | net long 1.1–1.3x of the whole NAV; gross ≤1.3x enforced; 2x isolated per position |
+| Hourly sessions in US hours + three off-hours sessions | one council a weekday at 12:40 ET; EVENT councils from the watcher |
+| Holdings closed at 8 weeks | themes closed at 26 weeks; the core only flagged; `desk review` records each re-underwriting |
+| Funding charged over the whole horizon | at most 4 weeks of it (holdings are re-underwritten, carry included, more often than that) |
+| Scout TACTICAL VIEW (the hourly universe) | SHORT-TERM VIEW: the benchmark, shocks, funding |
+| Watcher deferred market moves during the hourly window (9:40–16:40 ET) | during the daily council (12:40–13:50 ET) only |
 
 ## Fixed in the 2026-12-03 review (hourly desk)
 | Was wrong | Now |
@@ -197,33 +204,37 @@ touch probability is the firm's to argue, with numbers. Worked: SKHX on Dec 3 (s
 | `desk stop` cancelled the old stop, then placed the new one (naked gap; a glitch flattened the position) | new first, old cancelled after; a failure keeps the old stop |
 | Moving a stop could breach the 5% loss cap | cap enforced on moved stops |
 | A wide stop at 5x could sit beyond liquidation | leverage steps down (liquidation ≥ 2 stop-distances away) |
-| Funding ignored in risk (SKHX longs paid ~10 bp/h ≈ 2.4%/day) | funding × horizon counted in the loss at the stop |
+| Funding ignored in risk (SKHX longs paid ~10 bp/h ≈ 2.4%/day) | funding counted in the loss at the stop |
 | Fee model 9 bp/side vs 0.9 bp measured | 2 bp/side + 20 bp stop slippage, from our own fills |
 | `desk levels` ATR shrank overnight (last 14 h only), tightening stops when the book is thinnest | ATR floored at the window's average |
 | No test of whether a stop survives normal noise (the real SKHX failure) | ODDS line + noise gate; `levels --horizon` |
 | Holding period not enforced; horizon free text | `--horizon` required and parsed; time stops |
 | Two sessions could trade at once and collide on push | session lock; push-conflict and event-session rules |
 | Firm acts on 20-minute-old prices | re-quote and re-level before each order |
+| A dry-run `desk close` closed the live journal row; the smoke test ran against the real journal | dry runs only touch paper rows; the smoke test runs on a throwaway journal (`DESK_JOURNAL`) |
 
-## Caps João approved (2026-12-03)
-- **Two teams** (23:14 UTC): the portfolio team on 50% of the NAV at 1.3–2x, held 1 week to 2 months, ≥90% invested;
-  the tactical team trading minutes to days. In code: the portfolio's 2x of its half, 5 slots and 8% at its stops;
-  the tactical team's 5x of its half, 3 slots and 6% at its stops (João asked for 12%, then at 23:52 UTC: "keep at
-  6% always for now").
-- **8 positions and a 14% book cap** for the account (was 5 and 8%): the two teams' slots and budgets added up. A
-  full stop-out of both books at once (~14%) stays above the −15% ladder line.
-- **Drawdown ladder** (from the NAV peak): at −15% every risk % and weight is halved; at −25% only core index
-  trades (XYZ100, SP500). The −40% kill switch stays as the last line.
-- **Holding periods**: portfolio up to 8 weeks (João, 22:05 UTC: "1 week to a few months"), tactical up to 3 days.
-- Unchanged: 5x, 5% per position, isolated margin.
+## Caps and where they come from
+- **João, 2026-12-04 02:21 UTC**: one portfolio of mid-to-long-term holdings ("few weeks to few months": 2–26 weeks
+  in code), most of the money invested at all times at 1.1–1.3x (net long 1.1–1.3x of NAV, gross ≤1.3x enforced),
+  one council a day plus event councils.
+- **João, 2026-12-03**: 14% of NAV at all stops (the account cap), 5% at any one stop, 5x, isolated margin, the
+  drawdown ladder (from the NAV peak: at −15% every new risk % and weight is halved; at −25% only core index trades,
+  XYZ100 or SP500) and the −40% kill switch.
+- **The desk's reading of the design** (flagged to João on 2026-12-04): 6 slots (the core + up to five themes), 2x
+  isolated per position, funding charged for at most 4 weeks. The 14% at all stops binds before the band does when
+  stops sit ~10% away (1.3x × ~11% with costs ≈ 14%): a wider budget (e.g. 20%) is João's call.
 
 ## Known limits (honest)
 - The watcher can't cancel (no key in CI) and GitHub cron can lag 10+ min: exchange-side stops are the real guard.
 - A stop cannot stop a gap: weekend and earnings gaps on stock perps can fill a stop far through it. Size holdings
   that report inside their horizon for the gap, not the stop.
 - Odds assume no drift and no gaps; the multi-week score is a ranking, not a forecast.
-- Funding changes every hour; the risk check uses today's rate over the horizon.
-- Conditional invalidations ("exit on a daily close below X") are only checked at the next review.
-- The watcher's session window mirrors the scheduled task by hand; keep them in sync.
-- One coin, one team: the tactical team can't trade a coin the portfolio holds, even in the other direction.
-- The tactical team's edge is unproven: it is a hypothesis with a budget, judged on its own record.
+- Funding changes every hour; the risk check charges today's rate for at most 4 weeks, and the council re-judges the
+  carry at every review.
+- Conditional invalidations ("exit on a daily close below X") are only checked at the next council.
+- No scheduled council on weekends: the perps trade 24/7, so a weekend shock reaches the book only through the stops
+  and the watcher's EVENT council.
+- The watcher's council window mirrors the scheduled task by hand (`COUNCIL_ET` in `watcher/watch.py`); keep them in
+  sync.
+- The perps have only ~4 months of history: daily-bar stats (6-month momentum, 90-day correlations) are short, and
+  stops need the cash index's or the stock's older lows.
