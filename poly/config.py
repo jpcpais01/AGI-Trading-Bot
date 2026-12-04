@@ -1,0 +1,54 @@
+"""The Polymarket desk's paths and numbers.
+
+Every number is a choice from the design doc (https://claude.ai/artifact/HTSezkDj5G186S8S3eWGiE); the section
+it comes from is named beside it. Change a number here, not in the code that uses it.
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+JOURNAL = Path(os.environ.get("POLY_JOURNAL", ROOT / "poly_journal"))
+
+# Blind-safe: phase 1 (the council before the reveal) may read these.
+NOTES = JOURNAL / "notes"          # theses and our own past estimates, never a market price
+RESEARCH = JOURNAL / "research"    # per session: the blind market sheets and the clean fact cards
+
+# Sighted: phase 2 only. Nothing in here is read, printed or grepped before the reveal.
+LEDGER = JOURNAL / "ledger"
+SEALED = LEDGER / "sealed"         # price snapshots, compressed so a stray cat or grep shows no numbers
+RAW = LEDGER / "raw"               # the Researcher's raw notes: they may quote odds
+QUARANTINE = LEDGER / "quarantine" # fact cards the lint stopped
+FORECASTS = LEDGER / "forecasts.jsonl"
+TICKETS = LEDGER / "tickets.jsonl"
+MARKS = LEDGER / "marks.jsonl"     # daily prices of every forecast market, for closing-line value
+OUTCOMES = LEDGER / "outcomes.jsonl"
+
+GAMMA = "https://gamma-api.polymarket.com"
+CLOB = "https://clob.polymarket.com"
+TIMEOUT = 20
+
+START_CASH = 100.0       # the paper account; live mode reads the wallet instead
+
+# Sizing (section 8)
+BLEND_W = 0.5            # weight on the council's informed estimate, in log-odds; refit after 50 resolved forecasts
+KELLY_FRACTION = 0.25    # quarter-Kelly during the trial; half-Kelly only after the win condition (section 10)
+MIN_EDGE = 0.04          # expected profit of at least 4 cents a share after costs...
+COST_MULTIPLE = 2.0      # ...and a gap at least twice what getting in (and out, for catalysts) costs
+WIDE_SPREAD = 0.20       # seats more than 20 points apart: the stake is halved
+CAP_MARKET = 0.08        # of NAV, at cost
+CAP_GROUP = 0.20         # one event, tournament or person
+CAP_DEPLOYED = 0.75
+CAP_POSITIONS = 15
+CAP_CATALYST = 0.25      # all catalyst trades together
+MIN_NOTIONAL = 1.0       # marketable buys under $1 are refused (third-party report; the first live order checks it)
+PAUSE_DRAWDOWN = 0.30    # NAV 30% under the start pauses the desk for João
+
+# Selection (section 7)
+PRICE_BAND = (0.05, 0.95)
+DAYS_BAND = (1.0, 60.0)
+MAX_SPREAD_TAKE = 0.03
+MAX_SPREAD_MAKE = 0.06
+LANES = ("culture", "mentions", "politics", "geopolitics", "esports", "tech", "weather")
+RECUSE = r"\b(?:anthropic|claude)\b"   # never trade markets about our own maker (section 2)
