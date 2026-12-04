@@ -35,3 +35,20 @@ area not Sports or Esports; windows are days left to the scheduled end):
 above zero. **Holdout bar:** cents per $1 above zero on at least 30 bets, and, run as a second sleeve next to the
 baseline in one $100 account (5% a bet on the new sleeve), more money at the end than the baseline alone without a
 deeper worst drop than baseline at the same total stake. Every result is reported, failures included.
+
+## Round 1 outcome (2026-12-04 ~23:30 UTC) and round 2 (written before running it)
+
+Round 1: only I9 (non-sports favourites at 97-99.9c, 8-30 days, top 300) passed the development bar (+1.45c, 95%
+range +1.05 to +1.74, 822 bets); its holdout was +1.39c (368 bets). Every other idea failed it (I1a +1.26c, I1b
++2.00c, I2 +0.84c, I3 +3.14c, I4 +0.24c, I5 +1.48c, I6 +3.18c, I8 +0.54c on development, all with ranges reaching
+below zero). Added next to the baseline, every sleeve lowered the account, I9 included ($295 vs $310): the sleeves took
+the cash the baseline's better bets needed. The baseline leaves 59% of the account in cash on average.
+
+Round 2 (portfolio construction; the holdout window is 2025-08-01 on, as before):
+- R2-1 Cash sleeve: the baseline first; idle cash buys I9 bets (5% or 10% of equity a bet), and an I9 position is sold
+  (at the day's mark less half the spread and the taker fee, highest-priced first) whenever a baseline bet needs the
+  cash. Judged on the whole period and the holdout window against the baseline alone, at its worst drop.
+- R2-2 The same with I9 replaced by the rising Yes favourites (I5 bets on the Yes side). Picked from round 1's
+  printed breakdown, which showed its holdout, so its holdout is not clean; reported for the record only.
+- R2-3 I7, the maker entry, on the baseline (pre-registered in round 1).
+- R2-4 I9 alone at 10%, 15% and 20% a bet (the steady option, bigger).
