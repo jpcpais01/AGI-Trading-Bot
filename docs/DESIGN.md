@@ -3,7 +3,7 @@
 A ~$97 discretionary desk on Hyperliquid equity perps (trade.xyz `xyz:` dex) running **one portfolio with one
 council**. Claude is the PM; the code is the risk desk and the tools. Win condition, fixed upfront: beat buy-and-hold
 QQQ (proxy `xyz:XYZ100`) after fees, with a smaller max drawdown. Since 2026-12-04 02:21 UTC (João) the whole NAV is
-one book of mid-to-long-term holdings (a core and 2–5 themes, held 2 to 26 weeks), net long 1.1–1.3x of NAV, built
+one book of mid-to-long-term holdings (a core and 4–5 themes, held 2 to 26 weeks), net long 1.1–1.3x of NAV, built
 and reviewed by one council once a weekday, plus an EVENT council when the watcher sees the market move a lot.
 
 ## The split: judgement in prompts, safety in code

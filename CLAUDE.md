@@ -20,7 +20,7 @@ best possible portfolio to beat the market."
 | Capital | the whole NAV |
 | Exposure | net long 1.1–1.3x of NAV (the band); gross at most 1.3x after any entry or add (enforced) |
 | Holds | 2 to 26 weeks (the core index has no time stop) |
-| Positions | the core + 2–5 themes, at most 6 (resting entries included) |
+| Positions | aim for 5–6: the core + 4–5 themes (fewer is argued in writing); at most 6 (resting entries included) |
 | Risk at its stops | at most 5% of NAV at any one stop, at most 30% at all of them together (stops sit far, at the thesis break; no take-profits) |
 | Council | once a weekday at 12:40 New York time (BUILD / PORTFOLIO DEEP / PORTFOLIO QUICK), plus an EVENT council when the watcher fires |
 | Judged on | NAV vs QQQ, and the drawdown vs QQQ's |
@@ -75,15 +75,25 @@ below are the exception: change them only if João asks.
     weight; stop beyond the weekly structure; no TP (trailed by hand at reviews). The core has no time stop.
   - **theme**: a conviction in a DIFFERENT bet (another cluster, low correlation to the index or to the other
     themes), held for weeks to months. Written thesis, the catalyst path inside the horizon, invalidation = where the
-    thesis is dead (beyond the weekly structure), a review date, a sponsor (the member who owns it). 2–5 themes.
+    thesis is dead (beyond the weekly structure), a review date, a sponsor (the member who owns it). 4–5 themes.
 - **Exposure band: net long 1.1–1.3x of NAV** (`desk book`, the PORTFOLIO line): most of the money invested at all
   times (João). Below the band needs a written regime argument (why owning less than the benchmark wins from here);
   flat needs the argument and the condition that ends it. The desk refuses anything that takes gross past 1.3x; a
   book that drifts above it (`OVER the band`) is trimmed back at the next council.
-- **Size by weight** (notional/NAV): the core ~0.3–0.5, themes ~0.15–0.3 (e.g. core 0.45 + three themes at 0.25 =
-  1.2x). The stop then sets the risk, and the desk refuses a weight that would lose >5% at its stop (it prints the
+- **Breadth: 5–6 holdings** (João, 2026-12-04, after the first BUILD held three plus a resting bid: "Why only like
+  3/4 positions?"). Every council aims for the core + 4–5 themes inside the band, e.g. core 0.33 + five themes at
+  ~0.19 = 1.28x. Far stops make each holding small (the 5% cap binds), so the band is reached with more holdings, not
+  bigger ones, and more different bets cut the drawdown. Fewer than 5 needs a written argument in the decision
+  (`Fewer than 5 holdings?`): each candidate that was tried and why it failed (no edge, thesis killed, liquidity, the
+  same bet as a holding), never "no time". When a new holding would take gross past 1.3x, fund it by trimming the
+  largest weights. Small is fine (João, 2026-12-04 05:17 UTC: "don't worry about 'too small positions' because
+  when we scale to 1000$ account or even more, that won't be a problem anymore"): the only floor is the exchange's
+  $10 minimum order, and a holding too small to halve at the −15% ladder is closed whole there. A QUICK council
+  moves toward 5–6 with its one change of holding; BUILD and DEEP fill the slots.
+- **Size by weight** (notional/NAV): the core ~0.3–0.5, themes ~0.15–0.3 (e.g. core 0.33 + five themes at ~0.19 =
+  1.28x). The stop then sets the risk, and the desk refuses a weight that would lose >5% at its stop (it prints the
   largest weight that fits: never pull the stop inside the liquidity to fit the size). Mind the $10 minimum order: a
-  holding under ~0.2x cannot be trimmed by half.
+  holding under ~0.2x cannot be trimmed by half (at the ladder it is closed whole instead).
 - **Far stops, no take-profits** (João, 2026-12-04: "should we even have stop losses / take profits? maybe only very
   far"): each holding keeps one exchange-side disaster stop where its thesis is dead, and no TP; winners are trailed
   at reviews. The stop sits well inside liquidation (the desk lowers the leverage until liquidation is ≥2

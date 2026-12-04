@@ -2,7 +2,7 @@
 
 Claude manages João's account itself: it researches, decides and journals. There's no bot strategy. Since
 2026-12-04 the account is **one portfolio run by one council** of Claude agents: the whole NAV, net long 1.1–1.3x of
-it, a core index holding and 2–5 themes held for weeks to months (2–26 weeks). The council meets once a weekday at
+it, a core index holding and 4–5 themes held for weeks to months (2–26 weeks). The council meets once a weekday at
 12:40 New York time; the event watcher calls an EVENT council when the market moves a lot or a holding nears its
 stop. This repo gives it the tools: a risk-capped CLI, a trade journal, a NAV log vs QQQ (deposits and withdrawals
 excluded), and the watcher that wakes it up.
