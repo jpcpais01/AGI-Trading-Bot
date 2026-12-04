@@ -296,6 +296,23 @@ WILDCARD_ODDS = 0.2
 PAINTER_BUDGET_MIN = 15  # hard: at the deadline the desk files whatever drawing is on disk (`desk sketch --wait`)
 STYLE_LOG = SKETCHES / "styles.jsonl"
 DIRECTION = Path(tempfile.gettempdir()) / "desk_art_direction.json"
+SKETCH_SRC = ".desk_sketch.svg"  # the painter's drawing at the repo root; its label file sits next to it (.json)
+_MEDIUM_STOP = {"print", "painting", "style", "with", "and", "the", "like", "flat", "colour", "color", "poster",
+                "drawing", "art", "of", "in", "as", "a"}
+
+
+def _painting_files(src: str) -> list[Path]:
+    """The painter's working files: the drawing, its label file, and the last good draft kept by the preview."""
+    p = Path(src)
+    return [p, p.with_suffix(".json"), _good(src)]
+
+
+def _same_medium(a: str, b: str) -> bool:
+    """Two media of one family ("Japanese ukiyo-e woodblock print" vs "Ukiyo-e musha-e woodblock print ..."):
+    they share two distinctive words. The painter reports its own wording, so exact matches miss repeats."""
+    words = lambda s: {w.strip("(),.;:'\"").lower() for w in (s or "").split()} - _MEDIUM_STOP
+    wa, wb = {w for w in words(a) if len(w) >= 5}, {w for w in words(b) if len(w) >= 5}
+    return a == b or len(wa & wb) >= 2
 
 
 def _style_history() -> list[dict]:
@@ -321,8 +338,10 @@ def _recent_images(n: int = 3) -> list[Path]:
     return sorted(imgs, key=lambda p: p.name, reverse=True)[:n]
 
 
-def art_direction(seed: int | None = None) -> str:
-    """A fresh art direction that avoids the recent ones. Idempotent within a session (same pick until filed)."""
+def art_direction(seed: int | None = None, src: str | None = None) -> str:
+    """A fresh art direction that avoids the recent ones. Idempotent within a session (same pick until filed).
+    A new painting starts from a clean slate: an earlier session's drawing and label file (which may say done) are
+    removed, so `--wait` can never file an old painting as today's."""
     try:
         clock = json.loads(CLOCK.read_text()).get("start")
     except (OSError, ValueError):
@@ -336,11 +355,18 @@ def art_direction(seed: int | None = None) -> str:
         except (OSError, ValueError):
             pass
     if pick is None:
+        for f in _painting_files(src or SKETCH_SRC):
+            try:
+                f.unlink()
+            except OSError:
+                pass
         rng = random.Random(seed if seed is not None else time.time_ns())
         hist = _style_history()
 
         def fresh(pool, key, n):
-            used = {r.get(key) for r in hist[-n:]}
+            used = [v for r in hist[-n:] for v in (r.get(key), r.get("direction_" + key)) if v]
+            if key == "medium":
+                return rng.choice([x for x in pool if not any(_same_medium(x, u) for u in used)] or pool)
             return rng.choice([x for x in pool if x not in used] or pool)
         pick = {
             "medium": WILDCARD if rng.random() < WILDCARD_ODDS else fresh(MEDIA, "medium", 20),
@@ -400,18 +426,33 @@ def _good(src: str) -> Path:
     return p.with_name(p.stem + ".good.svg")
 
 
-def sketch_wait(src: str = ".desk_sketch.svg", poll: float = 10.0) -> str:
+def sketch_wait(src: str | None = None, poll: float = 10.0) -> str:
     """Wait for the painter, then file its drawing: returns when the label file says done or at the deadline,
-    whichever comes first, so the session never waits more than PAINTER_BUDGET_MIN after `--brief`. Never raises."""
+    whichever comes first, so the session never waits more than PAINTER_BUDGET_MIN after `--brief`. Only files
+    written since this painting's brief count: a drawing or a done flag left by an earlier session is ignored.
+    Never raises."""
+    src = src or SKETCH_SRC
     try:
         deadline = float(json.loads(DIRECTION.read_text()).get("deadline") or 0)
     except (OSError, ValueError, TypeError):
         deadline = 0.0
+    if not deadline:
+        return "Sketch: none (no painting in progress: `desk sketch --brief` starts one)"
+    start = deadline - PAINTER_BUDGET_MIN * 60 - 1
+
+    def fresh(p: Path) -> bool:
+        try:
+            return p.stat().st_mtime >= start
+        except OSError:
+            return False
+
+    def finished() -> bool:
+        return fresh(Path(src).with_suffix(".json")) and bool(_label(src).get("done"))
     _touch_lock(max(0.0, deadline - time.time()) / 60 + 10)
-    while time.time() < deadline and not _label(src).get("done"):
+    while time.time() < deadline and not finished():
         time.sleep(max(0.05, min(poll, deadline - time.time())))
-    done = bool(_label(src).get("done"))
-    if not Path(src).exists() and not _good(src).exists():
+    done = finished()
+    if not fresh(Path(src)) and not fresh(_good(src)):
         return "Sketch: none (the painter put no drawing on disk by its deadline)"
     head = ("Painter finished in time." if done else
             f"Painter cut off at its deadline ({time.strftime('%H:%M', time.gmtime(deadline or time.time()))} UTC): "
@@ -571,6 +612,8 @@ def file_sketch(src: str, title: str | None = None, caption: str | None = None, 
         except (OSError, ValueError):
             pass
         if medium:
+            if entry.get("medium") and entry["medium"] != medium:
+                entry["direction_medium"] = entry["medium"]  # the pool's pick, so the next brief skips its family
             entry["medium"] = medium
         if title:
             entry["title"] = title
