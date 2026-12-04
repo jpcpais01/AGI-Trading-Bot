@@ -70,10 +70,11 @@ The sleeve on its own (10% a bet): $100 -> $213, worst drop -9.8% (whole period)
 | 2-30 days left | 1,883 | +1.02c | $338 (-28.4%) | $144 |
 | 2-7 days left only | 1,361 | +0.74c | $331 (-29.5%) | $136 |
 
-**The sale price matters most.** About 240 sales happen over the period; at 1c under the market the sleeve still
-wins ($360 vs $310), at 2c the gain is gone ($297). On 97c+ books the spread is usually 0.1-0.3c, so sell with a
-limit order at the bid, never into an empty book. The other thing that breaks it is the last week: 97c+ favourites with under 7 days left are priced right (held out:
--0.15c per $1), as the fade-vs-ride study found for every favourite. Keep the sleeve at 8+ days.
+**The sale price matters most.** About 240 sales happen over the period; at 1c under the market the sleeve still wins
+($360 vs $310), at 2c the gain is gone ($297). On 97c+ books the spread is usually 0.1-0.3c, so sell with a limit
+order at the bid, never into an empty book. The other thing that breaks it is the last week: 97c+ favourites with
+under 7 days left are priced right (held out: -0.15c per $1), as the fade-vs-ride study found for every favourite.
+Keep the sleeve at 8+ days.
 
 Its losses (3 of 1,190): Solana to hit $275 by 31 Jan 2025 (No at 96.9c), xAI top AI model on 28 Feb (No at 95.5c),
 Khamenei out by 28 Feb 2026 (No at 97.0c). Each cost its whole stake: at 10% a bet, a loss is up to 10% of the
@@ -176,9 +177,9 @@ re-run after round 15's bug fix, which added 25,000 games: see below.)
 $202 vs $432 / $356 / $190. Better held out, worse over the whole period and from 2024: fails.
 
 **Round 12** (`round12.py`): outcomes already decided, waiting to be paid. Sports matches are closed by the evening
-after the game (2 bets after the fix below). Non-sports markets past their scheduled end at 97-99.9c: +0.55c on 523 bets (one loss) over
-11 days; development range touches zero; in the sold sleeve it lowers the account to $412 (it takes cash from the
-better cash-sleeve bets).
+after the game (2 bets after the fix below). Non-sports markets past their scheduled end at 97-99.9c: +0.55c on 523
+bets (one loss) over 11 days; development range touches zero; in the sold sleeve it lowers the account to $412 (it
+takes cash from the better cash-sleeve bets).
 
 **Round 13** (`get_big_fills.py`, `wallets.py`; new data: every $1,000+ fill on the tape with both wallets, 5.8M
 fills, $24B): follow the smart wallets. Wallets scored on markets that ended before 2025 (each fill marked to the

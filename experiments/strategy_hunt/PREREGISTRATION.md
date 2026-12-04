@@ -207,11 +207,11 @@ broke in a market's last week before its end (the event can still happen), but a
   the crowd rule + cash sleeve on the whole period, from Jan 2024 and in the holdout ($432 / $356 / $190.5), with a
   worst drop no more than one point deeper.
 
-Outcome of round 12 (run 23:28 UTC): fails. S4 (sports after the game) found 1 bet: by the evening after a game
-the match market is closed. S5 (non-sports past the scheduled end, 97-99.9c): 523 bets, +0.55c [+0.09, +0.82],
-development +0.53c [-0.17, +0.92] (fails the bar), holdout +0.60c; one loss in 523 (Indian election, BJP majority:
-decided at 97c+, filled at 93.8c); the payout takes 11 days on average. In the sold sleeve it lowers the account ($412 vs $432): it
-takes cash from the better cash-sleeve bets.
+Outcome of round 12 (run 23:28 UTC): fails. S4 (sports after the game) found 1 bet: by the evening after a game the
+match market is closed. S5 (non-sports past the scheduled end, 97-99.9c): 523 bets, +0.55c [+0.09, +0.82], development
++0.53c [-0.17, +0.92] (fails the bar), holdout +0.60c; one loss in 523 (Indian election, BJP majority: decided at
+97c+, filled at 93.8c); the payout takes 11 days on average. In the sold sleeve it lowers the account ($412 vs $432):
+it takes cash from the better cash-sleeve bets.
 
 ## Round 13 (written before running it): follow the smart wallets
 
@@ -252,10 +252,11 @@ three times the measured cost $362.7 / $302.3 / $178.6.
 
 Outcome of rounds 13 and 15 (run 23:44-23:50 UTC), and a bug found on the way.
 - Bug: the dataset's markets.parquet often stores a closed market's final book prices (['0.0005', '0.9995']) rather
-  than 1/0. The first run read those markets as unresolved and valued them at the last day's whole-day VWAP, which
-  for a live game can be far from where it ended: round 15's first run showed +262c per $1 from 0.1c bets on games
-  already lost (results/round15_fresh_first_run_bug.txt). Fixed (wallets.payout_yes: a closed market at 98c+/2c- paid
-  that side; open bets at the last evening VWAP), then rounds 10, 12, 13 and 15 were re-run with nothing else changed (round 12: S4 2 bets, S5 unchanged).
+  than 1/0. The first run read those markets as unresolved and valued them at the last day's whole-day VWAP, which for
+  a live game can be far from where it ended: round 15's first run showed +262c per $1 from 0.1c bets on games already
+  lost (results/round15_fresh_first_run_bug.txt). Fixed (wallets.payout_yes: a closed market at 98c+/2c- paid that
+  side; open bets at the last evening VWAP), then rounds 10, 12, 13 and 15 were re-run with nothing else changed
+  (round 12: S4 2 bets, S5 unchanged).
 - Round 10 re-run (127,472 games now, 11,952 priced): S1 +0.04c [-1.58, +1.65] on 3,583 bets; S2 -1.41c; S3 -12.41c
   [-18.68, -6.30]: the verdict is unchanged (fails).
 - Round 13: only 4 wallets meet the smart bar (20+ markets before 2025, +5% per $ or better, t >= 3). Copying them
