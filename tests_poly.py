@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 TMP = Path(tempfile.mkdtemp())
@@ -273,6 +273,75 @@ def test_paper_account():
     assert L.latest([{"id": 1, "a": 1}, {"id": 2}, {"id": 1, "b": 2}]) == [{"id": 1, "a": 1, "b": 2}, {"id": 2}]
 
 
+def test_paper_sell_above_the_mid_rests_then_fills_at_its_limit():
+    """Dec 4: a paper maker SELL at 0.09 was booked at the mid 0.08. Now it rests and fills only at its limit."""
+    from poly import cli
+    for path in (C.TICKETS, C.MARKS):
+        if path.exists():
+            path.unlink()
+    L.append(C.TICKETS, {"id": "s1", "market": "9", "side": "NO", "action": "BUY", "status": "filled", "shares": 10,
+                         "fill_price": 0.06, "mode": "paper"})
+    t0 = time.time()
+    L.append(C.TICKETS, {"id": "s2", "market": "9", "side": "NO", "action": "SELL", "status": "open", "shares": 10,
+                         "price": 0.09, "mode": "paper", "maker": True,
+                         "expires": datetime.fromtimestamp(t0 + 3600, timezone.utc).isoformat().replace("+00:00", "Z")})
+    assert L.resting(L.tickets()[-1]) == 10 and "9" in {m for m, _ in L.account(L.tickets(), {})["positions"]}
+    time.sleep(1.1)
+    L.append(C.MARKS, {"market": "9", "mid": 0.915, "bid": 0.90, "ask": 0.93})     # NO bid 0.07: not yet
+    assert cli._paper_fills() == "" and L.tickets()[-1]["status"] == "open"
+    L.append(C.MARKS, {"market": "9", "mid": 0.905, "bid": 0.90, "ask": 0.91})     # NO bid 0.09: filled
+    assert "1 filled" in cli._paper_fills()
+    t = L.tickets()[-1]
+    assert t["status"] == "filled" and t["fill_price"] == 0.09
+    acct = L.account(L.tickets(), {})
+    assert not acct["positions"] and abs(acct["realized"] - 10 * (0.09 - 0.06)) < 1e-9
+    L.append(C.TICKETS, {"id": "s3", "market": "8", "side": "YES", "action": "SELL", "status": "open", "shares": 5,
+                         "price": 0.5, "mode": "paper",
+                         "expires": datetime.fromtimestamp(t0 - 60, timezone.utc).isoformat().replace("+00:00", "Z")})
+    assert "1 expired" in cli._paper_fills() and L.tickets()[-1]["status"] == "expired"
+
+
+def test_stats_card():
+    from poly import card as K
+    for path in (C.TICKETS, C.MARKS, C.FORECASTS, K.NAV):
+        if path.exists():
+            path.unlink()
+    L.append(C.FORECASTS, {"id": "s9:1", "session": "s9", "market": "1", "question": "Will the bill pass the Senate?",
+                           "q_blind": 0.30, "q_informed": 0.35, "end": iso(10)})
+    L.append(C.FORECASTS, {"id": "s9:2", "session": "s9", "market": "2", "question": "Will Vitality win?",
+                           "q_blind": 0.50, "decision": "PASS: edge 2.0 points after costs"})
+    L.append(C.TICKETS, {"id": "s9:1:1", "session": "s9", "market": "1", "side": "YES", "action": "BUY",
+                         "status": "filled", "shares": 10, "price": 0.24, "fill_price": 0.25, "mode": "paper",
+                         "question": "Will the bill pass the Senate?"})
+    time.sleep(1.1)
+    L.append(C.MARKS, {"market": "1", "mid": 0.30, "bid": 0.29, "ask": 0.31})
+    out = K.make({"mode": "paper"}, TMP / "cards", record=True)
+    d = out["data"]
+    assert abs(d["nav"] - (100 - 2.5 + 3.0)) < 1e-9 and abs(d["open_pnl"] - 0.5) < 1e-9
+    assert [m["verb"] for m in d["moves"]] == ["Bought", "Passed"] and d["positions"][0]["ours"] == 0.35
+    page = out["html"].read_text()
+    assert "Open bets" in page and "Us <b>35%</b>" in page and "+$0.50" in page, page
+    assert "Crowd <b>25%</b> at buy → <b>30%</b> now" in page, page      # the crowd when we bought, and now
+    assert L.rows(K.NAV)[-1]["nav"] == round(d["nav"], 4)
+    # The NAV line: the start, then each Lisbon day's last NAV; nothing is drawn on day 1.
+    assert "NAV at the end of each day" not in page
+    noon = datetime.now(K.LOCAL).replace(hour=12, minute=0, second=0, microsecond=0)
+    for minute, v in ((0, 99.0), (1, 98.0)):                              # two cards on day 2: the later one counts
+        t = (noon + timedelta(days=1, minutes=minute)).astimezone(timezone.utc)
+        L.append(K.NAV, {"ts": t.strftime("%Y-%m-%dT%H:%M:%SZ"), "nav": v, "mode": "paper"})
+    d3 = K.build({"mode": "paper"}, (noon + timedelta(days=2)).timestamp())
+    assert [round(v, 2) for _, v in d3["navs"]] == [100.0, 100.5, 98.0, 100.5], d3["navs"]
+    assert "NAV at the end of each day since" in K.page(d3)
+    assert [K._pct(x) for x in (0.075, 0.06, 0.93, 0.9997)] == ["7.5%", "6%", "93%", ">99.9%"]
+    # A later council revises our number: the card shows the one the bet was sized on, then the new one.
+    L.append(C.FORECASTS, {"id": "s10:1", "session": "s10", "market": "1", "q_blind": 0.38, "q_informed": 0.40})
+    assert "Us <b>35%</b> → <b>40%</b>" in K.page(K.build({"mode": "paper"}))
+    # A correction inside the buying council counts too: the bet was sized on the first number.
+    L.append(C.FORECASTS, {"id": "s9:1", "q_informed": 0.31, "q_informed_first": 0.35})
+    L.append(C.FORECASTS, {"id": "s10:1", "q_informed": 0.35})
+    assert "Us <b>35%</b></span>" in K.page(K.build({"mode": "paper"}))   # back where it was sized: one number
+
+
 # ---- the clock and its lock ----
 
 def test_clock_and_lock():
@@ -334,6 +403,12 @@ def test_cli_session_end_to_end():
     assert "2 YES" in out
     out = run("review", "--market", "2", "--q-informed", "0.24")
     assert "SELL" in out or "EXIT" in out, out
+    out = run("review", "--market", "2", "--q-informed", "0.60", "--record")
+    assert "HOLD" in out, out
+    out = run("correct", "--market", "2", "--q-informed", "0.40", "--why", "a fact the research missed")
+    assert "informed 60.0% -> 40.0%" in out and "No ticket written" in out, out
+    out = run("past", "--market", "2")
+    assert "No earlier council saw market 2" in out, out
     out = run("size", "--market", "1", ok=False)
     assert "phase 1 comes first" in out
     out = run("score")
@@ -546,8 +621,9 @@ def test_executor_reads_the_journal_with_git_only():
     g("push", "-q", "origin", "claude/poly-journal", cwd=work)
     X.save("config.json", {"repo": str(clone), "wallet": "0xW", "session_address": "0x" + "cd" * 20})
     fake = FakeExchange()
-    real = X.session_client, X.Exchange
+    real = X.session_client, X.Exchange, X.geoblock
     X.session_client, X.Exchange = (lambda cfg: None), (lambda client: fake)
+    X.geoblock = lambda: {"blocked": False, "where": "SE (AB)"}                 # no network in tests
     try:
         X.main(["run"])
         assert fake.placed == [] and "t2" not in X.load("orders.json", {})
@@ -555,8 +631,206 @@ def test_executor_reads_the_journal_with_git_only():
         assert len(fake.placed) == 1 and X.load("orders.json", {})["t2"]["open"]
         X.main(["run", "--live"])
         assert X.load("orders.json", {})["t2"]["status"] == "MATCHED" and len(fake.placed) == 1
+        with open(ledger / "tickets.jsonl", "a") as f:                           # Polymarket refuses this location:
+            f.write(json.dumps(ticket("t3")) + "\n")                             # nothing placed, the run fails loudly
+        g("commit", "-qam", "t3", cwd=work)
+        g("push", "-q", "origin", "claude/poly-journal", cwd=work)
+        X.geoblock = lambda: {"blocked": True, "where": "US (IA)"}
+        assert X.main(["run", "--live"]) == 1 and len(fake.placed) == 1 and "t3" not in X.load("orders.json", {})
+        assert "BLOCKED" in (X.HOME / "executor.log").read_text()
+        X.geoblock = lambda: None                                                # no answer: the exchange decides
+        assert X.main(["run", "--live"]) == 0 and len(fake.placed) == 2 and X.load("orders.json", {})["t3"]["open"]
     finally:
-        X.session_client, X.Exchange = real
+        X.session_client, X.Exchange, X.geoblock = real
+
+
+def test_executor_keeps_a_linux_key_in_a_private_file():
+    from eth_account import Account
+    assert X.key_store({}) == ("file" if sys.platform.startswith("linux") else "keychain")
+    assert X.key_store({"key_store": "keychain"}) == "keychain"
+    acct, other = Account.create(), Account.create()
+    secret = "0x" + acct.key.hex().removeprefix("0x")
+    X.store_key("file", acct.address, secret)
+    path = X.HOME / X.KEY_FILE
+    assert oct(path.stat().st_mode & 0o777) == "0o600" and oct(X.HOME.stat().st_mode & 0o777) == "0o700"
+    assert X.read_key("file", acct.address) == secret and X.read_key("file", acct.address.lower()) == secret
+
+    def refused(address):
+        try:
+            X.read_key("file", address)
+        except SystemExit as e:
+            return str(e)
+        raise AssertionError("read_key must refuse")
+    assert "does not hold" in refused(other.address)                            # a swapped file is never used
+    os.chmod(path, 0o644)
+    assert "open to other users" in refused(acct.address)                       # like ssh: a readable key is refused
+    os.chmod(path, 0o600)
+    X.drop_key("file", acct.address)
+    assert not path.exists() and "missing" in refused(acct.address)
+
+
+def test_executor_setup_stores_the_key_before_it_is_authorized():
+    import types
+    from eth_account import Account
+    seen = {}
+
+    class Owner:
+        wallet, wallet_type, fail = "0x" + "ab" * 20, "DEPOSIT_WALLET", True
+
+        def get_trading_approvals_state(self):
+            return types.SimpleNamespace(is_fully_approved=True)
+
+        def authorize_session_key(self, address, scopes):
+            path = X.HOME / X.KEY_FILE
+            seen["stored"] = path.exists() and Account.from_key(path.read_text().strip()).address == address
+            if Owner.fail:
+                raise ConnectionError("the relayer dropped the request")
+            return types.SimpleNamespace(session_key=types.SimpleNamespace(valid_until="2027-06-02T00:00:00Z"))
+
+        def revoke_session_key(self, address):
+            seen["revoked"] = address
+
+        def close(self):
+            pass
+
+    real = X._owner, X.not_root, sys.modules.get("polymarket")
+    sys.modules["polymarket"] = types.SimpleNamespace(SessionKeyKnownScope=types.SimpleNamespace(CLOB="clob"))
+    X._owner, X.not_root = (lambda wallet, cfg=None: (Owner(), None)), (lambda: None)
+    (X.HOME / "config.json").unlink(missing_ok=True)
+    args = types.SimpleNamespace(wallet=Owner.wallet)
+    try:
+        try:
+            X.setup(args)
+            raise AssertionError("the failed authorization must reach the user")
+        except ConnectionError:
+            pass
+        assert seen["stored"] and not (X.HOME / X.KEY_FILE).exists()             # stored first, dropped on failure
+        assert "session_address" not in X.load("config.json", {})
+        Owner.fail = False
+        X.setup(args)
+        cfg = X.config()
+        assert seen["stored"] and cfg["key_store"] == X.key_store({}) and cfg["wallet"] == Owner.wallet
+        if cfg["key_store"] == "file":
+            assert Account.from_key(X.read_key("file", cfg["session_address"])).address == cfg["session_address"]
+        X.setup(args)                                                             # a new key replaces the old one
+        assert seen["revoked"] == cfg["session_address"] and X.config()["session_address"] != cfg["session_address"]
+    finally:
+        X._owner, X.not_root = real[0], real[1]
+        if real[2] is None:
+            sys.modules.pop("polymarket", None)
+        else:
+            sys.modules["polymarket"] = real[2]
+        (X.HOME / "config.json").unlink(missing_ok=True)
+        (X.HOME / X.KEY_FILE).unlink(missing_ok=True)
+
+
+def test_executor_cleans_a_pasted_key():
+    key = "ab" * 32
+    for raw in ("0x" + key, key, "  0x" + key + "  ", '"0x' + key + '"', "\x1b[200~0x" + key + "\x1b[201~",
+                "\u200b0x" + key + "\r", "0x" + key.upper(), "\u201c" + key + "\u201d", "'" + key + "'\t"):
+        assert X.as_private_key(*X.clean_paste(raw)) == ("0x" + key, ""), repr(raw)
+    cases = {"\x16": "Ctrl+V typed ^V", "": "Nothing arrived.", " ".join(["abandon"] * 11 + ["about"]): "12-word",
+             "0x" + "cd" * 20: "an address", "0x" + "cd" * 31: "62 hex characters", "0x" + "zz" * 32: "never has",
+             "0x" + key[:30] + " " + key[30:] + " extra": "pieces"}
+    for raw, said in cases.items():
+        got, why = X.as_private_key(*X.clean_paste(raw))
+        assert got is None and said in why and "right-click" in why, (raw, why)
+        assert not raw.strip() or raw.strip() not in why                      # never the input itself
+    assert X.clean_paste("\x16")[1] and not X.clean_paste("0x" + key)[1]
+
+
+def test_executor_asks_for_the_owner_key_until_it_is_one():
+    from eth_account import Account
+    key = "0x" + "ab" * 32
+    me = Account.from_key(key).address
+    answers, said = [], []
+    real = X.getpass.getpass, X.owner_of, print
+    X.getpass.getpass = lambda prompt="": answers.pop(0)
+    X.owner_of = lambda signer, wallet: "DEPOSIT_WALLET" if signer == me and wallet == "0xw" else (
+        "EOA" if signer == wallet else None)
+    import builtins
+    builtins.print = lambda *a, **k: said.append(" ".join(map(str, a)))
+    try:
+        answers[:] = ["\x16", "seven words that are not a key at all", " " + key[2:] + "\r"]
+        assert X.ask_owner_key("0xw") == key
+        assert "^V" in said[0] and "2 left" in said[0] and "1 left" in said[1] and len(said) == 2
+        answers[:] = ["nope"] * 3
+        try:
+            X.ask_owner_key("0xw")
+            raise AssertionError("three bad keys must stop setup")
+        except SystemExit as e:
+            assert "nothing was changed" in str(e)
+        answers[:] = [key]
+        try:
+            X.ask_owner_key(me)                                                 # the key's own address as the wallet
+            raise AssertionError("the sign-in address is not a Polymarket wallet")
+        except SystemExit as e:
+            assert "not your Polymarket wallet" in str(e)
+        said.clear()
+        answers[:] = [key]
+        assert X.ask_owner_key("0xsomeone-else") == key and me in said[0]       # not its owner: said, not refused
+        assert key in X.SECRETS
+        line = X.plain_error(ValueError(f"signer {key} refused"))
+        assert key not in line and "<hidden>" in line and "No key is in this message" in line
+    finally:
+        X.getpass.getpass, X.owner_of, builtins.print = real
+        X.SECRETS.clear()
+
+
+def test_executor_rpc_fails_over():
+    class Refuses(Exception):
+        pass
+
+    calls = []
+
+    def transport(url, batches=True, up=True):
+        def post_json(path, *, json):
+            calls.append((url, "batch" if isinstance(json, list) else json["id"]))
+            if not up or (isinstance(json, list) and not batches):
+                raise Refuses(f"{url} refused")
+            return [{"id": e["id"], "result": url} for e in json] if isinstance(json, list) else \
+                {"id": json["id"], "result": url}
+        return type("T", (), {"post_json": staticmethod(post_json), "close": staticmethod(lambda: None)})()
+
+    kinds = {"down": dict(up=False), "nobatch": dict(batches=False), "ok": {}}
+    rpc = X.FailoverRpc(["down", "nobatch", "ok"], lambda u: transport(u, **kinds[u]))
+    batch = [{"id": 1}, {"id": 2}]
+    assert rpc.post_json("", json=batch) == [{"id": 1, "result": "nobatch"}, {"id": 2, "result": "nobatch"}]
+    assert calls == [("down", "batch"), ("down", 1), ("nobatch", "batch"), ("nobatch", 1), ("nobatch", 2)]
+    calls.clear()
+    assert rpc.post_json("", json={"id": 3})["result"] == "nobatch" and calls == [("nobatch", 3)]   # stays put
+    rpc = X.FailoverRpc(["down", "down"], lambda u: transport(u, up=False))
+    try:
+        rpc.post_json("", json={"id": 4})
+        raise AssertionError("every RPC refused: the error must reach the user")
+    except Refuses:
+        pass
+    assert X.rpcs({}) == list(X.RPCS) and X.RPCS[0].startswith("https://polygon-bor-rpc.publicnode.com")
+    assert X.rpcs({"rpc": "https://mine"}) == ["https://mine"] and X.rpcs({"rpc": ["http://plain"]}) == list(X.RPCS)
+    import importlib.util
+    if importlib.util.find_spec("polymarket") is None:     # the SDK lives only where the executor runs
+        return
+    from eth_account import Account
+    from polymarket._internal.environment import PRODUCTION_CONFIG, get_environment_config
+    from polymarket._internal.wallet import derive_beacon_deposit_wallet_address
+    assert get_environment_config(X._environment({})).rpc_url == X.RPCS[0]
+    me = Account.create().address
+    assert X.owner_of(me, derive_beacon_deposit_wallet_address(me, PRODUCTION_CONFIG.wallet_derivation)) == \
+        "DEPOSIT_WALLET"
+    assert X.owner_of(me, me) == "EOA" and X.owner_of(me, Account.create().address) is None
+
+
+def test_executor_systemd_units():
+    if os.name == "nt":
+        return
+    service, timer = X.units(10).values()
+    for line in ("Type=oneshot", "ProtectSystem=strict", "ProtectHome=read-only", "NoNewPrivileges=yes",
+                 "TimeoutStartSec=9min", f'ReadWritePaths="{X.HOME}" "{Path(X.config()["repo"]) / ".git"}"',
+                 f'ExecStart="{sys.executable}" "{Path(X.__file__).resolve()}" run --live'):
+        assert line in service.splitlines(), line
+    import pwd
+    assert f"\nUser={pwd.getpwuid(os.geteuid()).pw_name}\n" in service             # whoever ran install, never sudo
+    assert "OnCalendar=*:0/10" in timer and "WantedBy=timers.target" in timer
 
 
 def test_cli_live_mode_end_to_end():
@@ -601,6 +875,163 @@ def test_cli_live_mode_end_to_end():
         cli.main(["status", "--sighted"])
     assert "Wallet: cash $98.50" in buf.getvalue() and "5 YES 3 sh" in buf.getvalue(), buf.getvalue()
     assert "PAPER" in sh("paper")
+
+
+# ---- the move watcher (watcher/poly_watch.py) and the EVENT council's scan ----
+
+def test_move_watcher_rules_limits_and_a_blind_alert():
+    """João, Dec 4: "is there any triger like if a positions moves a lot, to triger a council meeting?" A 10-point move,
+    the crowd reaching our number on a bet held on an edge, or a settlement wakes an EVENT council, within limits, and
+    its alert carries no price, no direction and no number of ours (phase 1 stays blind)."""
+    import contextlib
+    import io
+    import re
+    from zoneinfo import ZoneInfo
+    sys.path.insert(0, str(Path(__file__).parent / "watcher"))
+    import poly_watch as W
+    W.STATE = TMP / "poly_watch_state.json"
+
+    def at(h, mi=0, day=5):
+        return datetime(2026, 12, day, h, mi, tzinfo=ZoneInfo("Europe/Lisbon")).timestamp()
+
+    ref = {"session": "s1", "p": 0.30, "q": 0.39, "blend": B.blend(0.39, 0.30)}    # held on a 4.4-point edge
+
+    def rules(side, mid, r=ref, **kw):
+        return [x for x, _ in W.due(side, r, mk(901, "q", ["Politics"], mid=mid, **kw))]
+
+    assert rules("YES", 0.385) == []                 # 8.5 points our way, short of our number: nothing
+    assert rules("YES", 0.39) == ["passed"]          # the crowd reached our number (9 points: no MOVE)
+    assert rules("YES", 0.20) == ["move"]            # 10 points against us
+    assert rules("YES", 0.45) == ["move", "passed"]
+    mirror = {"session": "s1", "p": 0.70, "q": 0.61, "blend": B.blend(0.61, 0.70)}  # the same bet on the NO side
+    assert rules("NO", 0.61, mirror) == ["passed"] and rules("NO", 0.66, mirror) == []
+    sell_zone = {"session": "s1", "p": 0.30, "q": 0.33, "blend": B.blend(0.33, 0.30)}  # a maker sell is the plan
+    assert rules("YES", 0.34, sell_zone) == []
+    assert rules("YES", 0.90, None) == []            # no council revealed it: nothing to compare with
+    assert rules("YES", 0.486, spread=0.60) == []    # a hollow book (Dec 4: THE ONE mid-match, 19-79c) is not a price
+    assert rules("YES", 0.5, closed=True, outcomePrices='["1", "0"]') == ["settled"]
+    assert rules("YES", 0.5, closed=True, outcomePrices='["0.6", "0.4"]') == []   # closed, the resolution pending
+    fc = [{"id": "a:901", "session": "20261204-1342", "market": "901", "q_blind": 0.35, "q_informed": 0.39,
+           "p_reveal": 0.30},
+          {"id": "b:901", "session": "20261205-1341", "market": "901", "q_blind": 0.37}]   # sealed, not revealed yet
+    r = W.reference(fc, "901")
+    assert (r["session"], r["p"], r["q"]) == ("20261204-1342", 0.30, 0.39) and abs(r["blend"] - ref["blend"]) < 1e-9
+
+    # The limits.
+    found = [{"market": "901", "side": "YES", "question": "Will the bill pass the Senate?", "kind": "MOVE", "why": ""}]
+    ws: dict = {}
+    assert W.select(found, ws, at(13))[0] == [] and "daily council" in W.select(found, ws, at(13))[1]
+    assert W.select(found, ws, at(12, 39))[0] == found and W.select(found, ws, at(15, 45))[0] == found
+    W.record(found, ws, at(18))
+    assert "cooling down" in W.select(found, ws, at(23, 59))[1]            # one alert per market per 6 hours
+    assert W.select(found, ws, at(0, 1, day=6))[0] == found
+    other = [dict(found[0], market="902")]
+    assert "45 minutes" in W.select(other, ws, at(18, 30))[1] and W.select(other, ws, at(18, 45))[0] == other
+    ws["fires"] = W.MAX_FIRES_A_DAY
+    assert "4 alerts already today" in W.select(other, ws, at(19))[1]
+    assert W.select(other, ws, at(0, 5, day=6))[0] == other               # a new Lisbon day
+    settled = [dict(found[0], market="903", kind="SETTLED")]
+    W.record(settled, ws, at(0, 5, day=6))
+    assert W.select(settled, ws, at(23, day=7))[0] == []                  # a settlement is told once
+
+    # The alert: the market, our side and MOVE or SETTLED; never a price, a direction or our number.
+    text = W.alert(found + settled, at(18))
+    assert "- MOVE · market 901 · Will the bill pass the Senate? · we hold YES" in text and "SETTLED · market 903" in text
+    assert "%" not in text and not re.search(r"\b0\.\d", text) and not re.search(r"\b(up|down|rose|fell)\b", text)
+
+    # End to end on a paper book: one alert for both, nothing again an hour later, nothing used up by an alert that
+    # was not delivered, nothing while paused.
+    for path in (C.TICKETS, C.FORECASTS, C.OUTCOMES):
+        if path.exists():
+            path.unlink()
+    saved = C.STATE.read_text() if C.STATE.exists() else None
+    try:
+        C.STATE.parent.mkdir(parents=True, exist_ok=True)
+        C.STATE.write_text(json.dumps({"mode": "paper"}))
+        for n, side, q in (("901", "YES", "Will the bill pass the Senate?"), ("903", "NO", "Will the album top the chart?")):
+            L.append(C.TICKETS, {"id": f"w:{n}:1", "session": "20261204-1342", "market": n, "side": side,
+                                 "action": "BUY", "status": "filled", "shares": 10, "price": 0.30, "fill_price": 0.30,
+                                 "mode": "paper", "question": q})
+        L.append(C.FORECASTS, {"id": "20261204-1342:901", "session": "20261204-1342", "market": "901",
+                               "q_blind": 0.39, "q_informed": 0.39, "q_blend": B.blend(0.39, 0.30), "p_reveal": 0.30})
+        books = {"901": mk(901, "Will the bill pass the Senate?", ["Politics"], mid=0.4321),
+                 "903": mk(903, "Will the album top the chart?", ["Pop Culture"], mid=0.5, closed=True,
+                           outcomePrices='["0", "1"]')}
+        sent: list = []
+
+        def deliver(text):
+            sent.append(text)
+            return 200
+
+        W.STATE.unlink(missing_ok=True)
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log):
+            assert W.main(fetch=books.__getitem__, fire=lambda text: None, now=at(18)) == 0   # no secrets: not sent
+            assert W.main(fetch=books.__getitem__, fire=lambda text: 500, now=at(18)) == 1    # refused: tried again
+            assert "fires" not in json.loads(W.STATE.read_text())
+            assert W.main(fetch=books.__getitem__, fire=deliver, now=at(18)) == 0 and len(sent) == 1
+            assert W.main(fetch=books.__getitem__, fire=deliver, now=at(19)) == 0 and len(sent) == 1
+            C.STATE.write_text(json.dumps({"mode": "paper", "paused": "João's switch"}))
+            W.STATE.unlink()
+            assert W.main(fetch=books.__getitem__, fire=deliver, now=at(20)) == 0 and len(sent) == 1
+        assert "MOVE · market 901" in sent[0] and "SETTLED · market 903" in sent[0] and "we hold NO" in sent[0]
+        for number in ("43", "0.4", "39", "30"):
+            assert number not in sent[0].split("UTC", 1)[1], number
+        assert "+13.2 points" in log.getvalue() and "not delivered" in log.getvalue()   # the numbers: the run log only
+        assert "cooling down: 901, 903" in log.getvalue() and "paused" in log.getvalue()
+        assert "delivery: POLY_ROUTINE_FIRE_URL / POLY_ROUTINE_TOKEN not set" in log.getvalue()   # the setup, checkable
+    finally:
+        if saved is None:
+            C.STATE.unlink(missing_ok=True)
+        else:
+            C.STATE.write_text(saved)
+
+
+def test_event_scan_seals_only_the_named_held_markets():
+    """`scan --markets`: the EVENT council's agenda is the markets the watcher named, still open and still held, with
+    the event's other outcomes on the sheet; then the usual blind forecast, reveal and review run on it."""
+    journal = TMP / "event"
+    (journal / "ledger").mkdir(parents=True, exist_ok=True)
+    (journal / "ledger" / "tickets.jsonl").write_text("".join(
+        json.dumps({"id": f"e:{n}:1", "session": "20261204-1342", "market": n, "side": "YES", "action": "BUY",
+                    "status": "filled", "shares": 10, "price": 0.30, "fill_price": 0.30, "mode": "paper"}) + "\n"
+        for n in ("901", "903", "904")))
+    fixture = TMP / "gamma-event.json"
+    fixture.write_text(json.dumps([
+        mk(901, "Will the bill pass the Senate?", ["Politics"], mid=0.4321, event="ev9"),
+        mk(902, "Will the bill pass the House?", ["Politics"], mid=0.6, event="ev9"),      # its sibling, not held
+        mk(903, "Will the album top the chart?", ["Pop Culture"], mid=0.5, closed=True),   # held, closed
+        mk(904, "Will THE ONE reach the playoffs?", ["Esports"], mid=0.486, spread=0.60)]))  # held, a hollow book
+
+    def sh(*args):
+        r = subprocess.run([sys.executable, "-m", "poly", *args], capture_output=True, text=True,
+                           env={**os.environ, "POLY_JOURNAL": str(journal)}, cwd=Path(__file__).parent)
+        assert r.returncode == 0, f"poly {' '.join(args)} failed:\n{r.stdout}\n{r.stderr}"
+        return r.stdout + r.stderr
+
+    out = sh("scan", "--from", str(fixture), "--markets", "901, 902,903", "--session", "20261205-2010")
+    assert "EVENT · agenda 1 of the 3 named markets" in out, out
+    assert "dropped market 902: not held" in out and "dropped market 903: closed or not found" in out
+    snap = sealed.unseal(journal / "ledger" / "sealed" / "20261205-2010.sealed")
+    assert snap["agenda"] == ["901"] and list(snap["markets"]) == ["901"]
+    sheets = (journal / "research" / "20261205-2010" / "markets.md").read_text()
+    assert "the event's other outcomes: Will the bill pass the House?" in sheets
+    for price in ("0.4321", "43.2", "0.4221"):
+        assert price not in out and price not in sheets, price
+    sh("forecast", "--market", "901", "--seats", "Beat reporter=0.50,Rules lawyer=0.48,Short-seller=0.45")
+    out = sh("review", "--market", "901", "--record")
+    assert any(v in out for v in ("HOLD", "SELL", "EXIT")), out
+    row = [json.loads(x) for x in (journal / "ledger" / "forecasts.jsonl").read_text().splitlines()][-1]
+    assert row["id"] == "20261205-2010:901" and abs(row["p_reveal"] - 0.4321) < 1e-9
+    assert "No market left" in sh("scan", "--from", str(fixture), "--markets", "903", "--session", "20261205-2011")
+    # An EXIT into a hollow book: the executor would never sell 29 points under the mid, so paper does not book it.
+    sh("scan", "--from", str(fixture), "--markets", "904", "--session", "20261205-2012")
+    sh("forecast", "--market", "904", "--seats", "Beat reporter=0.10,Rules lawyer=0.12,Short-seller=0.08")
+    out = sh("review", "--market", "904", "--record")
+    assert "EXIT" in out and "Not booked" in out, out
+    tix = [json.loads(x) for x in (journal / "ledger" / "tickets.jsonl").read_text().splitlines()]
+    assert not [t for t in tix if t["market"] == "904" and t.get("action") == "SELL"]
+    assert not (journal / "ledger" / "sealed" / "20261205-2011.sealed").exists()
 
 
 if __name__ == "__main__":

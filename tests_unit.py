@@ -902,6 +902,11 @@ Analyst-2: FORECAST: RKLB 12w base +12% p0.5 bear -25% p0.35 bull +40% p0.15 —
 Quant: FORECAST: NVDA 8w base 5% p0.5 bear -10% p0.4 — p's add up to 0.9: not logged"""
     got = F.parse(text)
     assert [g["member"] for g in got] == ["Strategist", "Analyst-2"] and abs(got[1]["exp"] - 3.25) < 1e-9, got
+    # A Unicode minus (2026-12-04: six Execution trader lines were silently skipped) reads as "-".
+    uni = F.parse("Execution trader: FORECAST: TLT 8w base −3.7% p0.50 bear −10.7% p0.25 bull +9.3% p0.25"
+                  " — the price-only perp")
+    assert len(uni) == 1 and uni[0]["cases"]["bear"] == [-10.7, 0.25] and abs(uni[0]["exp"] + 2.2) < 1e-9, uni
+    assert uni[0]["why"] == "the price-only perp", uni
     mk = K.markets
     K.markets = lambda: {"xyz:XYZ100": {"markPx": "27000"}, "xyz:RKLB": {"markPx": "50"}}
     try:
@@ -1260,6 +1265,25 @@ def test_off_hours_stop_slippage():
         assert sizes[False] < sizes[True], sizes
     finally:
         K.us_cash_open = real
+
+
+def test_preview_shows_tagged_faces_up_close():
+    import tempfile
+    from pathlib import Path
+    from desk import session as S
+    svg = Path(tempfile.mkdtemp()) / "f.svg"
+    sheet = Path(tempfile.gettempdir()) / "desk_sketch_preview-faces.png"
+    svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">'
+                   '<rect width="1600" height="1000" fill="#333"/><g class="face" data-face="the Chair">'
+                   '<circle cx="400" cy="300" r="40" fill="#dba679"/></g></svg>')
+    out = S._preview_render(str(svg))
+    if "no headless browser" in out:
+        return  # CI has no browser: the render path cannot run there
+    assert "faces (1 at 4x)" in out and sheet.exists(), out
+    svg.write_text(svg.read_text().replace(' class="face" data-face="the Chair"', ""))
+    out = S._preview_render(str(svg))
+    assert "none tagged" in out and not sheet.exists(), out  # never an earlier draft's faces
+
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):

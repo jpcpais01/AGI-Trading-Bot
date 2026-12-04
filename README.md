@@ -14,7 +14,8 @@ excluded), and the watcher that wakes it up.
 | How the desk works and why (start here for a review) | `docs/DESIGN.md` |
 | Venue reality check | `MARKETS.md` |
 | Journal (trades, equity vs QQQ, notes) | `journal/` on branch `claude/desk-journal` |
-| Event watcher (GitHub Actions, every ~10 min) | `watcher/watch.py`, `.github/workflows/watcher.yml` |
+| Event watchers (every 10 min on João's server; GitHub Actions by hand) | `watcher/watch.py`, `watcher/poly_watch.py`, `watcher/server.py` (setup: `poly/AWS.md` Part D), `.github/workflows/watcher.yml` |
+| The Polymarket council (separate project, paper mode) and its move watcher | `poly/README.md`, `watcher/poly_watch.py` |
 | The council (members, how they talk, the decision format) | `prompts/council.md` |
 | Session prompt (scheduled tasks) | `prompts/session.md` |
 
@@ -32,13 +33,9 @@ excluded), and the watcher that wakes it up.
    DESK_LIVE=1
    ```
    Then select **AGI-Trading-Bot** as the project's cloud environment.
-4. **Watcher → Claude.** At claude.ai/code/routines, open "Claude desk: event session" → Edit → Trigger **+** → **API** →
-   Generate token. Then on GitHub (repo → Settings → Secrets and variables → Actions):
-   - Secret `ROUTINE_FIRE_URL` = the Fire URL
-   - Secret `ROUTINE_TOKEN` = the token
-   - Variable `HL_ACCOUNT_ADDRESS` = your new wallet address
-
-   Or, one line from a terminal: `gh secret set ROUTINE_TOKEN -R jpcpais01/AGI-Trading-Bot`. It prompts for the value, so the token never lands in your shell history.
+4. **Watcher → Claude.** The watchers run on the always-on server: [poly/AWS.md](poly/AWS.md) Part D asks for the
+   Fire URL and token of "Claude desk: event session" (claude.ai/code/routines → Edit → its API trigger →
+   Regenerate) and checks the token. The wallet address comes from the journal (`desk init` records it).
 5. Say "funded" in the thread. Claude runs `python -m desk init`, which records the start equity and the QQQ
    baseline and switches the account to unified margin. Then it starts trading live.
 

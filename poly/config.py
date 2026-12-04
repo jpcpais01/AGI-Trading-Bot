@@ -36,6 +36,10 @@ TIMEOUT = 20
 
 START_CASH = 100.0       # the paper account; live mode starts from the wallet's cash at go-live (state.json)
 ORDER_HOURS = 8.0        # a live order rests this long (GTD), then the next council re-decides (section 8)
+PAPER_SELL_THROUGH_MID = 0.15  # the executor never places a sell more than 15 points under the mid (a hollow book),
+                               # so paper never books one either: the next council re-decides once the book refills
+PAPER_REST_HOURS = 24.0  # a paper maker SELL above the mid rests until the next council's mark (it fills at its limit
+                         # only if the market's bid reaches it: paper never books a sale under its limit)
 
 # Sizing (section 8)
 BLEND_W = 0.5            # weight on the council's informed estimate, in log-odds; refit after 50 resolved forecasts

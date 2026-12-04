@@ -1,4 +1,4 @@
-"""Cheap event watcher (no keys, no trading). Runs on GitHub Actions every ~10 min.
+"""Cheap event watcher (no keys, no trading). Runs every 10 min on João's server (watcher/server.py).
 
 One portfolio, one council a day (João, 2026-12-04): holdings of weeks to months, reviewed by the daily council at
 12:40 New York time on weekdays. "Unless the market moves a lot": the watcher wakes the desk (an EVENT council) when
@@ -15,7 +15,7 @@ when:
   * NAV (equity / the journal's units) crosses a line of the drawdown ladder: -15% from its peak (halve every
     holding), -25% (core index only), NAV 0.60 (the kill line). Stops sit far, at the thesis break (João,
     2026-12-04), so the ladder is the book's real guard and must not wait for the next daily council.
-While the desk is PAUSED or LOCKED (journal/state.json on the journal branch, fetched by the workflow into
+While the desk is PAUSED or LOCKED (journal/state.json on the journal branch, fetched by server.py into
 DESK_STATE), only the book events fire: market moves wake nobody when nothing may be traded (and of the ladder, only
 the kill line, which `desk status` enforces even on a paused desk).
 Cooldown per event key avoids repeat fires for the same event.
