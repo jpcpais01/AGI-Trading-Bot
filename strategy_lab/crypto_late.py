@@ -13,6 +13,7 @@ import pandas as pd
 from strategy_lab.common import crypto_period_sql
 
 LATE = "/home/user/data/late_fills.parquet"
+MID = "/home/user/data/mid_fills.parquet"  # study 2: fills 85-275 s before the end, 60 s average era
 MKTS = "/home/user/data/crypto_markets.parquet"
 
 
@@ -22,7 +23,7 @@ def connect():
     return con
 
 
-def states(period, taus=(5, 10, 30, 60, 120), assets=("btc", "eth", "sol", "xrp"), con=None):
+def states(period, taus=(5, 10, 30, 60, 120), assets=("btc", "eth", "sol", "xrp"), con=None, fills=LATE, ttl=(0, 150)):
     con = con or connect()
     al = ",".join(f"'{a}'" for a in assets)
     where = crypto_period_sql(period)
@@ -38,8 +39,8 @@ def states(period, taus=(5, 10, 30, 60, 120), assets=("btc", "eth", "sol", "xrp"
         sum(case when f.taker_buys_up then f.usd else 0 end) usd_tb,
         sum(case when not f.taker_buys_up then f.up_px*f.usd end)/nullif(sum(case when not f.taker_buys_up then f.usd end),0) vw_ts,
         sum(case when not f.taker_buys_up then f.usd else 0 end) usd_ts
-      from '{LATE}' f join m on f.mid = m.mid
-      where f.ttl between 0 and 150
+      from '{fills}' f join m on f.mid = m.mid
+      where f.ttl between {ttl[0]} and {ttl[1]}
       group by 1,2""")
     q = " union all ".join(f"select mid, asset, tf, t0, t_end, up_won, {t} tau, t_end-{t} q from m" for t in taus)
     con.execute(f"create or replace temp table qq as {q}")

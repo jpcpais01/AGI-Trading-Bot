@@ -150,4 +150,24 @@ From each surviving strategy only its best development variant (highest z) goes 
 **Confirmed**: holdout one-sided p < 0.05 after Holm across the holdout tests, and mean return > 0 after costs.
 
 ## Study 2 deviations log
-(none yet)
+None.
+
+## Study 2 result (development run, 2026-12-04 ~20:15 UTC)
+
+**No development survivor, so the holdout (`twap_holdA`) was not loaded and stays untouched for a later idea.**
+
+| | D1 fade | D2 ride | D3 fair value |
+|---|---|---|---|
+| Trades across its variants | 82,823 | 90,154 | 38,866 |
+| Mean per $1, trade-weighted | −16.2% | −1.8% | −2.1% |
+| Variants with z below −1.96 / above +1.96 | 22 / 0 of 32 | 13 / 0 of 32 | 2 / 0 of 16 |
+| Best variant | 15m τ=180 s fav 0.75-0.90: +0.4%, n 1,204, z 0.06 | 15m τ=240 s fav 0.50-0.60: +5.6%, n 632, z 1.58 | 5m τ=90 s m=0.06: +9.0%, n 2,361, z 1.47 |
+
+Holm's first bar for 80 tests is z 3.23; the best of the 80 reached 1.58.
+
+Why (a descriptive table computed after the run, `results/study2_calibration.csv`): with 90-240 s left the
+favourite's last traded price matches how often it wins (the four bands together 77.5¢ vs 78.0% won; 0.60-0.75
+band 67.4¢ vs 67.7%). Fading buys the underdog above its chance (−22% per $1 at 90 s, −11% at
+240 s); riding pays one tick and the fee on a fair price (−0.7% to −2.9% by band); the Binance-proxy model
+(fitted k 1.25-2.15) finds nothing the market missed. Tables: `results/study2_dev.csv`, `study2_k_fit.csv`,
+`study2_survivors.csv` (empty).
