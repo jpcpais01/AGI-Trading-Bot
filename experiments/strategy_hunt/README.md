@@ -5,7 +5,7 @@ João (2026-12-04 22:47 UTC): find Polymarket strategies better than the crowd r
 
 ## The answer
 
-**After 17 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
+**After 18 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
 is used beats it as an account, and it stacks with the other hunt thread's "which one?" favourites:** keep the crowd
 rule exactly as it is, and put the cash it leaves idle (59% of the account on average) into favourites priced
 97-99.9c that end in 8-30 days, selling them whenever the crowd rule needs the cash.
@@ -194,6 +194,19 @@ gamblers. A bug surfaced on the way and was fixed before the verdict: the datase
 market's final book prices (0.9995 / 0.0005) instead of 1 / 0, and the first run valued those games at a stale
 price (+262c, kept in `results/round15_fresh_first_run_bug.txt`); rounds 10, 13 and 15 were re-run after the fix.
 
+**Round 16** (`round16.py`): a cross-check of the other hunt thread's "which one?" favourites (PR 66) on this
+engine: +5.0c per $1 on 129 bets, 1 loss; with the cash sleeve $472 / $389 / $195. It stacks. Fading the whale
+(betting the favourite after takers pushed a longshot up with $10k+) fails: +3.7c, development range below zero.
+
+**Round 17** (`round17.py`): the same liquid-favourite rule on binary markets finds only 22 bets outside the crowd
+rule's own (fails); on ranks 101-300 the "which one?" rule makes +1.9c (vs +5.0c in the top 100).
+
+**Round 18** (`round18.py`, stress tests): the combined account with the added parts filled a day late is $425 /
+$350 / $194, with their costs doubled $448 / $370 / $192, with both $404 / $333 / $190.5, all above the crowd rule
+alone. A walk-forward check of the sleeve: picked on the development window alone among 12 settings (95-98c floors,
+8-30 / 8-60 / 15-45 days), the best is 97c and 8-60 days, which makes $190.5 in the holdout vs $163.1 for the crowd
+rule alone; all 12 settings beat it in the holdout ($178-203).
+
 **The map** (`scan.py`, for the record, nothing picked from it): 97-99.9c favourites are positive in every area
 8-30 days out (politics +1.4c with no loss in 454, crypto +1.6c, geopolitics +1.5c, sports +1.1c); 80-97c
 favourites swing by area and year (geopolitics and crypto near zero, politics -0.8c in development and +12c held
@@ -234,7 +247,7 @@ python -I sports.py $W --fetch                             # every dated market'
 python -I round11.py $W; python -I round12.py $W
 python -I get_big_fills.py $W/wallets/big_fills.parquet    # $1,000+ fills with wallets + outcomes (~5 min; 3 GB cap)
 python -I wallets.py $W; python -I spread.py $W; python -I round14_account.py $W; python -I fresh.py $W
-python -I round16.py $W; python -I round17.py $W
+python -I round16.py $W; python -I round17.py $W; python -I round18.py $W
 python -I final.py $W results                              # the table at the top and the chart
 ```
 Outputs of every run are in `results/`.

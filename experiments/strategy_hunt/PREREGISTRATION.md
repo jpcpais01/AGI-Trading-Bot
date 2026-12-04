@@ -306,3 +306,11 @@ rule on ranks 101-300 makes +1.89c [-0.87, +4.10] vs +4.96c in the top 100: the 
   2025-07-31), pick the best of 12 sleeves (97c is one of 95, 96, 97, 98c floors; 8-30 days one of 8-30, 8-60,
   15-45) by the development account next to the crowd rule; then report every setting's holdout account. Passes if
   the setting picked on development data also beats the crowd rule alone in the holdout.
+
+Outcome of round 18 (run 23:53 UTC): both pass.
+- R18-a: the combined account stays above the crowd rule alone ($310 / $265 / $163) under every stress: day-late
+  fills $425.0 / $350.1 / $194.2, doubled costs $447.7 / $369.7 / $191.8, both $403.6 / $333.1 / $190.5, worst drops
+  -18.6% to -19.0% (holdout -14.1% to -14.5%).
+- R18-b: picked on the development window alone, the best sleeve is 97c / 8-60 days (development $228.6 vs $189.2
+  for the crowd rule alone); its holdout account is $190.5 vs $163.1. All 12 settings beat the crowd rule alone in
+  the holdout ($178.0 to $202.6): the sleeve does not hang on its exact settings.
