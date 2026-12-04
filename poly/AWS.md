@@ -33,22 +33,32 @@ address**, your wallet's **owner private key**, and a **Relayer API key** with i
 
 1. Check the region: if the console shows a region menu at the top right, it must say **Europe (Stockholm)**; pick
    it if not. A new account may show no menu at all: it then works in Stockholm already.
-2. In the search bar type **EC2**, open it, and click **Launch instance**. Fill in only this:
+2. **Find your PC's internet address:** the server will let in only this one. Turn off any VPN first, Cloudflare
+   WARP (the 1.1.1.1 app) included, and keep it off whenever you connect: a VPN lends you an address that changes,
+   and `ssh` then times out. Open **Command Prompt** and type:
+   ```
+   curl -4 https://checkip.amazonaws.com
+   ```
+   It prints four numbers with dots, like `203.0.113.25`.
+3. In the search bar type **EC2**, open it, and click **Launch instance**. Fill in only this:
    - **Name:** `poly-executor`
    - **Application and OS Images:** **Ubuntu**, then **Ubuntu Server 24.04 LTS** (marked Free tier eligible)
    - **Instance type:** **t3.micro** (Free tier eligible)
    - **Key pair:** **Create new key pair**, name `poly-executor`, type **ED25519**, format **.pem**, then
      **Create key pair**. Your browser saves `poly-executor.pem` in Downloads. It is the server's only door key:
      keep it, never put it in the repository or a chat.
-   - **Network settings:** keep "Create security group", tick **Allow SSH traffic from** and pick **My IP**.
-     Leave HTTP and HTTPS unticked.
+   - **Network settings:** keep "Create security group" and tick **Allow SSH traffic from**. Choose **Custom**
+     and type your address from step 2 with `/32` after it, like `203.0.113.25/32` (if a list opens under the box,
+     click that entry). Not **My IP**: it reads your browser's address, which can be an IPv6 one (`2a09:...`) that
+     `ssh` never uses. Leave HTTP and HTTPS unticked.
    - **Configure storage:** leave the 8 GiB gp3 as it is.
-3. Click **Launch instance**, then **View all instances**. When the server says **Running**, click it and copy its
+4. Click **Launch instance**, then **View all instances**. When the server says **Running**, click it and copy its
    **Public IPv4 address**.
 
 ## Part C: on the server (15 minutes)
 
-1. **Connect.** On your PC open **Command Prompt** and type, with your address in place of `<address>`:
+1. **Connect.** With any VPN off (step B2), open **Command Prompt** on your PC and type, with the server's address
+   in place of `<address>`:
    ```
    cd Downloads
    ssh -i poly-executor.pem ubuntu@<address>
@@ -117,16 +127,16 @@ Nothing day to day. To look at it, connect as in step C1, then `cd ~/AGI-Trading
 The watchers update themselves: each run uses the latest code on GitHub, as GitHub's own runs did. The executor
 never does: it changes only when you run the install line from step C2.
 
-Stopping the server in EC2 stops the executor; starting it again resumes the schedule by itself (the address
-changes, so copy the new one). Terminate deletes the server and its key. Security patches install themselves, and the server restarts at 04:30 UTC when a
-patch needs it. The session key lasts 180 days: the log and `status` warn two weeks before, and `setup` makes a new
-one.
+Stopping the server in EC2 stops the executor; starting it again resumes the schedule by itself (its address changes,
+so copy the new one). Terminate deletes the server and its key. Security patches install themselves, and the server
+restarts at 04:30 UTC when a patch needs it. The session key lasts 180 days: the log and `status` warn two weeks
+before, and `setup` makes a new one.
 
 ## If something goes wrong
 
 | What you see | What to do |
 | --- | --- |
-| `ssh` waits, then `Connection timed out` | Your home's internet address changed. EC2, Instances, `poly-executor`, Security tab, click the security group, **Edit inbound rules**, Source **My IP**, **Save rules**. |
+| `ssh` waits, then `Connection timed out` | The server lets in only the address in its rule, and you come from another: yours changed, a VPN is on, or the rule holds an IPv6 address (`2a09:...`). Turn any VPN off and find your address again (step B2). Then EC2, Instances, `poly-executor`, **Security** tab, click the security group, **Edit inbound rules**: **Delete** the SSH rule, **Add rule**, Type **SSH**, Source **Custom**, your address with `/32` after it (click it in the list if one opens), **Save rules**. Never **My IP**. |
 | `UNPROTECTED PRIVATE KEY FILE` | In Command Prompt, in Downloads: `icacls poly-executor.pem /inheritance:r /grant:r "%USERNAME%:R"`, then connect again. |
 | The launch fails: the account is being verified | New AWS accounts take minutes to a few hours: try again later. |
 | `Location: ... BLOCKS orders from here` | Polymarket now restricts the server's country. Tell Claude; never work around it (Polymarket's terms forbid it). |
