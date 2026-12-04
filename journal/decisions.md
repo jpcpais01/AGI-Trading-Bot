@@ -1,5 +1,42 @@
 # Decision log (newest at top)
 
+## 2026-12-04 15:56 UTC PORTFOLIO QUICK — Held all eight; cancelled the SPCX bid, cut the Nasdaq core to 0.50x, bought TLT 0.14x as the drawdown leg
+Think time: 26m 09s · agents: 8 (7 members + the Researcher) · called by João (an extra council: the 08:01 BUILD had met today)
+Regime: Strategist: "the Fed is tightening into a growth scare, and in that regime bonds protect stocks": payrolls -6K vs +92K (unemployment down to 4.0%, wages +0.2%), the 10y -7bp to 5.00%, a Dec 9 hike still ~70% (his estimate; no post-print FedWatch found), the AI basket's second leg (NVDA -9%, AVGO -8%, semis -6.4%) while staples and health care rallied; VIX 21.3, fear/greed 36.
+Dial: book D: net 1.57x on fills (band 1.5-1.7; gross 1.57x), net index beta ~0.91 (from 1.03 filled / 1.17 with the SPCX bid). Why: the Quant's bootstrap of the 8-week odds of touching the -15% ladder (blended vol / all history / today's regime): today's book with the SPCX bid filled 52/14/29%, book B (cancel SPCX + TLT, XYZ100 0.61) 41/9/24%, book D (B + XYZ100 trimmed 4 lots) 34/7/21%; D costs ~0.43% of NAV per 8 weeks on the hiking-cycle drift (NDX median +3.9%/8w in this regime, up 67%). The win condition has two halves, and at $97 the ladder is a trapdoor (it closes every sub-0.2x stock whole). Next turns: a daily close > 28,162 (the 200-day) buys the 4 lots back; a daily close < 24,648 (Technician; Strategist: 24,910) takes the next notch off the core.
+Holdings:
+- XYZ100 core: TRIM 0.61x -> 0.50x (sold 0.0004 @ 26,967; 0.0018 left, disaster stop re-placed) — the dial above; room E[xs] -0.9% (funding and basis).
+- SP500 core 0.22x: HOLD — the breadth leg (S&P -1.2% vs Nasdaq -2.5% today); E[xs] +0.65%.
+- LLY 0.15x: HOLD — led the rotation (+2.7% on the day); no new fact; E[xs] +2.2%/10w (the book's best).
+- COST 0.12x: HOLD through the Dec 10 print (re-confirmed: a -8% gap costs 1.0% of NAV; stop 944 out of a gap's reach); E[xs] +0.6%/8w.
+- CRWD 0.11x: HOLD — 31/0 revisions; software held (-0.5%) on a -6.4% semis day; E[xs] +0.6%/8w.
+- TSLA 0.11x: HOLD, STOP 330 -> 326.4 (330 sat on the round number, the first pool under the 335.43 perp low; +$0.09 of risk; TSLA flat at ~412, so placement, not loss-avoidance). Exit at the next council if Tesla is named as SpaceX's buyer and TSLA closes < 389 (Technician). E[xs] 0.0%/8w: the room's weakest, the first to fund a zero-beta challenger at Monday's DEEP.
+- AAPL 0.11x: HOLD — +0.8% on a -2.5% Nasdaq day; E[xs] +0.75%/8w.
+- TTWO 0.12x: HOLD, re-underwritten under the Short-seller's challenge: the day-one record ($3.79B, 32.5M copies, public Nov 20-21) is priced; the Feb print (holiday sales, GTA Online, the FY28 guide) is not. First swap if mid-December Circana leaves revisions at 0. E[xs] +1.0%/10w (the Analyst cut his base from +6% to +3%).
+Orders: SPCX limit long 0.08 @ 127.3: CANCELLED — 0.55 ATR under ~131, it would fill on noise before the Dec 8 unlock; a beta-1.44 bid fills on the way down, adding 0.15 of beta where the ladder is, and doubles the Musk exposure with TSLA. Room E[xs] from ~131: -2.1%/12w. Re-bid ~118.8-119.2 (under the 119.4x2 pool) at Monday's DEEP, before Tuesday's unlock, if gross allows.
+Taken:
+- TLT long theme 0.14x (0.17 @ 80.676), stop 75.8 (under the 76.43 two-year low and weekly swing low, the 76.39 perp low and 76), 2x, horizon 8w, review 2026-12-11, sponsor Strategist. The drawdown leg: it pays on the path that takes the book to the ladder (an AI/growth scare with long yields falling: today TLT +1.0% vs NDX -2.5%). Corr to XYZ100 -0.24 (scout, 90d); since 2002 -0.36 on days NDX and the 10y fell together, but only -0.04 inside hiking cycles (+0.12 in 2022-23) (Quant). The perp is price-only: no distribution (~0.38% per monthly ex-date) plus ~0.06%/wk funding = ~-1.1%/8w of carry. Room E[xs] +0.33%/8w (7 forecasts, -2.2..+0.65); its job is the drawdown, not the excess. Noise touch ~16%; 0.9% of NAV at its stop. Trail: under each new weekly higher low; re-judged at the Dec 9-10 FOMC/CPI cluster. The 3rd ETF; fills a free slot with the SPCX bid's gross (no trim needed for it). The Short-seller's best objection ("three things kill TLT inside 8 weeks: a Dec 9 hike (~70%), a BOJ hike with the yen at 160, and the early-Feb refunding") does not kill it: he lifted it himself ("No BLOCK: TAKE the minimum"), and at 0.14x the whole term-premium path costs ~0.9% of NAV at the stop.
+Rejected:
+- Book B (Strategist): XYZ100 stays 0.61x at beta ~1.0 — 6 of 7 signed D on the Quant's ladder table; the core's sponsor (Quant), Risk and Execution agree.
+- SPCX re-priced (Short-seller 118.8, Technician 119.2, Strategist 119, Analyst 120, Execution 120.6) — cancelled today; Monday's DEEP re-decides it before the unlock.
+- TSLA -> SP500 +2 lots (Short-seller) — conceded: "Tesla buys SpaceX" was his inference, not a fact card.
+- TLT at 0.11x (Quant, Short-seller) — 0.14x: +0.03x costs ~0.04% of NAV per 8 weeks, takes ~1 more point off the ladder odds and keeps fills at 1.57x, off the band's 1.5x floor.
+- UNITREE (Analyst) — longs paid ~1.9%/wk on the 7-day average, but one 8-week sd is 41%: only as TSLA's replacement, and TSLA holds.
+- RKLB (Analyst, killed by its own numbers) — Neutron slipped to 2027, under its 100/200-day, 58% noise touch.
+- IBM bid ~265 (Technician) — watch; the same cyber/software cluster as CRWD.
+- ORCL short (Short-seller) — not at its 52-week low with Burry on TV into the Dec 14 print; the 116-119 watch stands.
+- MINIMAX carry (Quant) — the 7-day funding is paid BY longs (+0.72%/wk); the -14.9bp/h was one hour's spot.
+- JP225 (Analyst) — its perp fell -2.5% with XYZ100 today: no diversification on this venue.
+- A fourth defensive (Short-seller's red team) — LLY/COST/AAPL are already one quality-defensive factor: no add, no weight change.
+Dissent:
+- Strategist (#1/#10, book B): "D buys 3 points of ladder odds (24→21%) and gives up ~0.43% of NAV per 8 weeks of the hiking-cycle drift. If a ladder hit costs ~4% of NAV (my estimate), those 3 points are worth ~0.12%."
+- Quant (TLT 0.11x, stop 75.4): "the price-only perp loses ~1.2%/8w in missed distribution and funding; no block on 0.14"
+- Short-seller (TLT 0.11x): "price-only perp = duration insurance at minimum size"
+- Technician (TLT stop 75.9): "past the 76.43 two-year low, the 76.885 pool and 76"
+Portfolio after: net +1.57x of NAV (band 1.5-1.7) · net index beta +0.91 · gross 1.57x (cap 1.7x) · at thesis stops $15.67 = 16.0% of NAV (cap 30%) · disaster stops (core index) $30.94 = 32% of NAV · margin 78% (cap 95%) · 3 ETFs + 6 stocks · 9/15 slots, no resting entries · weekly vol 4.7% of NAV vs XYZ100 5.0% · funding -$0.10/week (we pay)
+Council: openings + the reveal + 1 duel turn + closing round (4 duels: TLT, SPCX, TSLA, the dial; 2 red-team items: TTWO, the defensives), ended by consensus on every item but the dial (6-1, the Strategist dissenting); transcript journal/debates/20261204-1530.md; facts journal/debates/20261204-1530-facts.md
+Turning points: (1) the Quant's ladder table (the SPCX bid filled 52/14/29% vs cancelled + TLT 41/9/24%) turned SPCX from a re-price into a cancel: the Execution trader conceded ("'It also doubles the Musk exposure' is the argument that did it"), then the Technician and the Strategist; (2) the Strategist asked how many of the Quant's 13 negative-payroll analogs came with a hiking Fed: none. The Quant conceded the core trim ("D is the first book whose drawdown odds sit under QQQ's own"), the Technician and Analyst followed, and the Strategist held B alone; (3) the Short-seller conceded TSLA ("'Tesla buys SpaceX' was my inference; the fact cards show no structure") and the Analyst conceded TTWO's day one is priced (base +6% -> +3%), keeping the Feb print as the catalyst.
+
 ## 2026-12-04 08:01 UTC BUILD — Built the bolder book: 1.55x filled, two index cores and six stocks, SPCX bid
 Think time: 36m 18s · agents: 10 (9 members + the Researcher)
 Regime: Strategist: "the Fed is hiking into cracks": a Dec 9 hike ~90% priced, 10y 5.08%, 30y 5.42%, DXY at its 52w high, HYG at 0.04 of its range, the AI basket breaking again on the OpenAI miss; a rotation, not a capitulation (VIX 18.5 in contango, equal-weight S&P at 0.88 of its range). Payrolls today 13:30 UTC (not in the brief's calendar); CPI and COST Dec 10; ORCL Dec 14; MU Dec 17.
