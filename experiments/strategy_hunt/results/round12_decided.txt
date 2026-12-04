@@ -1,0 +1,11 @@
+sports main match markets in the panel: 8634
+S4 sports after the game           1 bets     1 ev lost    0 paid 99.9c +0.06c [ +nan, +nan] held   2d +0.9%/mo | dev +0.06c [ +nan, +nan] n=1 | hold  +nanc [ +nan, +nan] n=0 | 25: +0.1(1)
+   held 2.0 days on average; 0 still open; losses: 
+S5 non-sports past the end       523 bets   332 ev lost    1 paid 99.2c +0.55c [+0.09,+0.82] held  11d +1.6%/mo | dev +0.53c [-0.17,+0.92] n=332 | hold +0.60c [+0.44,+0.75] n=191 | 23: +0.7(10) 24: +0.5(192) 25: +0.6(186) 26: +0.6(135)
+   held 10.7 days on average; 0 still open; losses: Indian Election: Will BJP win a majority of seats? (93.8c)
+
+accounts (crowd rule first; the sold sleeve as listed)
+   crowd rule + cash sleeve | whole $431.6 (-19.1%, sold 247) | from Jan 2024 $356.1 (-19.2%, sold 242) | holdout $190.5 (-14.4%, sold 82)
+   + S4 at 10% | whole $431.6 (-19.1%, sold 247) | from Jan 2024 $356.1 (-19.2%, sold 242) | holdout $190.5 (-14.4%, sold 82)
+   + S5 at 10% | whole $412.3 (-18.9%, sold 264) | from Jan 2024 $337.7 (-18.9%, sold 259) | holdout $191.3 (-14.6%, sold 85)
+   + S4 + S5 at 10% | whole $412.3 (-18.9%, sold 265) | from Jan 2024 $337.7 (-18.9%, sold 260) | holdout $191.3 (-14.6%, sold 85)

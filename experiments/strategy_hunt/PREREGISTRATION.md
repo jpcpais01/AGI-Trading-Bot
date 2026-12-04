@@ -206,3 +206,27 @@ broke in a market's last week before its end (the event can still happen), but a
 - Bar: as round 1 for each, then each at 10% a bet added to the cash sleeve's sold sleeve (crowd rule first): above
   the crowd rule + cash sleeve on the whole period, from Jan 2024 and in the holdout ($432 / $356 / $190.5), with a
   worst drop no more than one point deeper.
+
+Outcome of round 12 (run 23:28 UTC): fails. S4 (sports after the game) found 1 bet: by the evening after a game
+the match market is closed. S5 (non-sports past the scheduled end, 97-99.9c): 523 bets, +0.55c [+0.09, +0.82],
+development +0.53c [-0.17, +0.92] (fails the bar), holdout +0.60c; one loss in 523 (Indian election, BJP majority:
+decided at 97c+, filled at 93.8c); the payout takes 11 days on average. In the sold sleeve it lowers the account ($412 vs $432): it
+takes cash from the better cash-sleeve bets.
+
+## Round 13 (written before running it): follow the smart wallets
+
+The fill tape (quant.parquet) names both wallets of every fill. Idea: some wallets are consistently right; copy their
+big trades a few hours later, at the usual fill times.
+- Data: every fill of $1,000+ (5.78M fills, $24.2B), YES perspective; `side` is the taker's direction (BUY = the
+  taker gains YES shares, the maker loses them). Outcomes from the dataset's markets.parquet (resolved 1/0 only).
+- Scoring (training): fills in markets whose scheduled end is before 2025-01-01. Each fill moves a wallet's YES shares
+  by +/-s; its mark-to-resolution P&L is s x (payout - price). Per wallet: P&L summed by market, the $ it traded.
+  Smart wallet: 20+ markets, P&L per $ traded of +5% or more, and t >= 3 across its markets (mean / sd x sqrt n).
+- Copying (test, from 2025-01-01): a smart wallet's fill of $1,000+ that adds YES shares is a signal to buy YES (adds
+  NO, i.e. sheds YES: buy NO). Fills before 21:00 UTC are acted on that evening (the fills from 21:00, $100+), else
+  the next day's VWAP ($100+); fills after 21:00 wait for the next day's 21:00. One bet per market (the first
+  signal). Costs: half a tick of spread (0.5c; 0.05c beyond 4-96c) and the taker fee from 2026-03-30 at the market's
+  rate where gamma has it, else 5% (the highest). Open bets at their last price less half the spread.
+- Bar: as round 1, with the development window = signals from 2025-01-01 to 2025-07-31 (out of sample for the
+  scoring) and the holdout = after; then as a sleeve next to the crowd rule. Also reported: copying the wallets the
+  scoring ranks worst (the mirror check).
