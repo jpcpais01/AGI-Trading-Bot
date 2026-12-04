@@ -190,17 +190,30 @@ def read_cards(path: Path) -> list[dict]:
     return cards
 
 
+def censor_files(session: str, research: Path | None = None, ledger: Path | None = None) -> list[Path]:
+    """The Censor's unlinted cards: every cards*.jsonl in ledger/censor/<session>/, one file per Censor batch, so
+    Censors working in parallel never overwrite each other. They sit on the sealed side, where no seat reads (Dec 4:
+    a seat found the unlinted cards lying beside the clean file in the blind folder). An older session's
+    research/<session>/cards.jsonl is read only when that folder holds none."""
+    batches = sorted((Path(ledger or C.LEDGER) / "censor" / session).glob("cards*.jsonl"))
+    old = Path(research or C.RESEARCH) / session / "cards.jsonl"
+    return batches or ([old] if old.exists() else [])
+
+
 def lint_session(session: str, research: Path | None = None, ledger: Path | None = None) -> dict:
-    """research/<session>/cards.jsonl (the Censor's output) -> cards.clean.jsonl + the ledger's quarantine.
+    """The Censor's batches (censor_files) -> research/<session>/cards.clean.jsonl + the ledger's quarantine.
     Returns counts and, per held card, its id and hit kinds only."""
+    files = censor_files(session, research, ledger)
     research = Path(research or C.RESEARCH) / session
     quarantine = Path(ledger or C.LEDGER) / "quarantine"
     snap_path = sealed.path_for(session, Path(ledger or C.LEDGER) / "sealed")
     snapshot = sealed.unseal(snap_path) if snap_path.exists() else {"markets": {}}
-    cards = read_cards(research / "cards.jsonl")
+    cards = [card for f in files for card in read_cards(f)]
     clean, held = lint_cards(cards, snapshot)
+    research.mkdir(parents=True, exist_ok=True)
     (research / "cards.clean.jsonl").write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in clean))
     quarantine.mkdir(parents=True, exist_ok=True)
     (quarantine / f"{session}.jsonl").write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in held))
     return {"cards": len(cards), "clean": len(clean), "held": [(c["id"], c["hits"]) for c in held],
-            "sealed": snap_path.exists()}
+            "sealed": snap_path.exists(), "files": len(files),
+            "blind_folder": any(f.parent == research for f in files)}
