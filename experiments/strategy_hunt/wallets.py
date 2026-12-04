@@ -25,16 +25,35 @@ TRAIN_END = 20089   # 2025-01-01: markets scheduled to end before it score the w
 JAN24 = 19723
 
 
+def payout_yes(outcome_prices: pd.Series, closed: pd.Series) -> np.ndarray:
+    """1 / 0 when the market paid out. The dataset's markets.parquet often keeps a closed market's final book prices
+    (['0.0005', '0.9995']) instead of 1 / 0: a closed market whose prices sit at 98c+ / 2c- paid that side."""
+    op = outcome_prices.fillna("").str.findall(r"[0-9.]+")
+    y = op.map(lambda v: float(v[0]) if len(v) == 2 else np.nan).to_numpy()
+    n = op.map(lambda v: float(v[1]) if len(v) == 2 else np.nan).to_numpy()
+    c = closed.fillna(0).to_numpy() == 1
+    exact_y, exact_n = (y == 1) & (n == 0), (y == 0) & (n == 1)
+    near_y, near_n = c & (y >= 0.98) & (n <= 0.02), c & (y <= 0.02) & (n >= 0.98)
+    return np.where(exact_y | near_y, 1.0, np.where(exact_n | near_n, 0.0, np.nan))
+
+
 def outcomes(w: Path) -> pd.DataFrame:
     m = pd.read_parquet(w / "wallets/hf_markets.parquet")
-    op = m.outcome_prices.fillna("").str.findall(r"[0-9.]+")
-    y = op.map(lambda v: float(v[0]) if len(v) == 2 else np.nan)
-    n = op.map(lambda v: float(v[1]) if len(v) == 2 else np.nan)
-    m["payout_yes"] = np.where((y == 1) & (n == 0), 1.0, np.where((y == 0) & (n == 1), 0.0, np.nan))
+    m["payout_yes"] = payout_yes(m.outcome_prices, m.closed)
     e = pd.to_datetime(m.end_date, utc=True)
     m["end_day"] = np.floor((e - pd.Timestamp("1970-01-01", tz="UTC")).dt.total_seconds() / 86400)
     m["market_id"] = m.market_id.astype(str)
     return m[["market_id", "question", "event_id", "payout_yes", "end_day"]].drop_duplicates("market_id")
+
+
+def load_fills(w: Path, meta: pd.DataFrame) -> pd.DataFrame:
+    """The $1,000+ fills with the market's outcome; wallets as integer codes (the addresses take too much memory)."""
+    f = pd.read_parquet(w / "wallets/big_fills.parquet")
+    f["market_id"] = f.market_id.astype(str)
+    codes, _ = pd.factorize(pd.concat([f.maker, f.taker], ignore_index=True))
+    n = len(f)
+    f["maker"], f["taker"] = codes[:n], codes[n:]
+    return f.merge(meta[["market_id", "payout_yes", "end_day"]], on="market_id", how="left")
 
 
 def wallet_rows(f: pd.DataFrame) -> pd.DataFrame:
@@ -84,7 +103,10 @@ def copy_bets(sig: pd.DataFrame, dm: pd.DataFrame, fees: dict, meta: pd.DataFram
     b["p"] = np.where(b.side == "YES", b.fill, 1 - b.fill)
     b = b[(b.p > 0.001) & (b.p < 0.999)].copy()
     b = b.merge(meta[["market_id", "payout_yes", "question"]], on="market_id", how="left")
-    last = dm[dm.usd >= 100].sort_values("day").groupby("market_id").agg(last_day=("day", "last"), last_yes=("vwap", "last"))
+    # the latest price: the last $100+ day's evening VWAP if it had $100+ from 21:00, else that day's VWAP
+    lastd = dm[dm.usd >= 100].sort_values("day").groupby("market_id").tail(1).set_index("market_id")
+    late_ok = lastd.usd_late.fillna(0) >= B.MIN_LATE_USD
+    last = pd.DataFrame({"last_day": lastd.day, "last_yes": np.where(late_ok, lastd.vwap_late, lastd.vwap)})
     b = b.merge(last, left_on="market_id", right_index=True, how="left")
     b["fee"] = b.market_id.map(fees).fillna(0.05)
     b["half_spread"] = np.where((b.p >= 0.04) & (b.p <= 0.96), 0.005, 0.0005)
@@ -102,9 +124,7 @@ def copy_bets(sig: pd.DataFrame, dm: pd.DataFrame, fees: dict, meta: pd.DataFram
 def main() -> int:
     w = Path(sys.argv[1])
     meta = outcomes(w)
-    f = pd.read_parquet(w / "wallets/big_fills.parquet")
-    f["market_id"] = f.market_id.astype(str)
-    f = f.merge(meta[["market_id", "payout_yes", "end_day", "event_id"]], on="market_id", how="left")
+    f = load_fills(w, meta)
     print(f"big fills {len(f):,} (${f.usd_amount.sum() / 1e9:.1f}B) in {f.market_id.nunique():,} markets")
     # check of the side's meaning: within a market and hour, taker buys should print above taker sells
     f["hour"] = f.timestamp // 3600

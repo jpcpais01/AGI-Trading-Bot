@@ -249,3 +249,18 @@ Outcome of round 14 (run 23:38 UTC): the sleeve holds at the measured costs. Ove
 buys paid 0.14c over it; the account assumed 0.05c. At 0.13c each way: $414.4 / $342.7 / $187.7 (worst -19.2% /
 -19.3% / -14.5%) vs $431.6 / $356.1 / $190.5 as assumed and $309.7 / $264.9 / $163.1 for the crowd rule alone; at
 three times the measured cost $362.7 / $302.3 / $178.6.
+
+Outcome of rounds 13 and 15 (run 23:44-23:50 UTC), and a bug found on the way.
+- Bug: the dataset's markets.parquet often stores a closed market's final book prices (['0.0005', '0.9995']) rather
+  than 1/0. The first run read those markets as unresolved and valued them at the last day's whole-day VWAP, which
+  for a live game can be far from where it ended: round 15's first run showed +262c per $1 from 0.1c bets on games
+  already lost (results/round15_fresh_first_run_bug.txt). Fixed (wallets.payout_yes: a closed market at 98c+/2c- paid
+  that side; open bets at the last evening VWAP), then rounds 10, 12, 13 and 15 were re-run with nothing else changed (round 12: S4 2 bets, S5 unchanged).
+- Round 10 re-run (127,472 games now, 11,952 priced): S1 +0.04c [-1.58, +1.65] on 3,583 bets; S2 -1.41c; S3 -12.41c
+  [-18.68, -6.30]: the verdict is unchanged (fails).
+- Round 13: only 4 wallets meet the smart bar (20+ markets before 2025, +5% per $ or better, t >= 3). Copying them
+  from 2025: 106 bets, -31.1c [-48.7, -11.6] per $1 (their longshot buys -85c); copying the 5 worst wallets -29.1c.
+  Fails: a few hours later, at our fill times, past winners' trades carry no edge we can take.
+- Round 15: fresh wallets' first $5,000+ bets on longshots (under 30c): 3,296 bets, -69.8c [-76.5, -62.4], won 4.5%
+  at 5.6c paid; every year negative. Fresh money into favourites -0.5c. Fails: big new money on longshots is mostly
+  gamblers, not insiders.

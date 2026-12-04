@@ -158,17 +158,34 @@ round 4. Fails: 106 bets, -2.4c; the model's Yes calls -24.0c (-44.2 to -5.2), i
 model says an extreme move is likelier than the crowd thinks, the crowd is right, here as in round 4.
 
 **Round 10** (`sports.py`, new data: every market's metadata from the dataset, so games are not picked by their
-game-day volume): backing the favourite the evening before the game. 102,411 two-way games, 9,204 priced: favourites
-at 70-95c +0.2c (-1.7 to +2.1) on 2,792 bets, 55-70c -1.3c; underdogs at 5-30c -11.8c. Sports prices are right
-after costs; only the longshots are overpriced, and backing the favourite does not beat the costs.
+game-day volume): backing the favourite the evening before the game. 127,472 two-way games, 11,952 priced: favourites
+at 70-95c +0.0c (-1.6 to +1.7) on 3,583 bets, 55-70c -1.4c; underdogs at 5-30c -12.4c. Sports prices are right
+after costs; only the longshots are overpriced, and backing the favourite does not beat the costs. (Numbers from the
+re-run after round 15's bug fix, which added 25,000 games: see below.)
 
 **Round 11** (`round11.py`): three sleeves (crowd rule, contest leaders at 5%, cash sleeve at 10%): $410 / $338 /
 $202 vs $432 / $356 / $190. Better held out, worse over the whole period and from 2024: fails.
 
 **Round 12** (`round12.py`): outcomes already decided, waiting to be paid. Sports matches are closed by the evening
-after the game (1 bet). Non-sports markets past their scheduled end at 97-99.9c: +0.55c on 523 bets (one loss) over
+after the game (2 bets after the fix below). Non-sports markets past their scheduled end at 97-99.9c: +0.55c on 523 bets (one loss) over
 11 days; development range touches zero; in the sold sleeve it lowers the account to $412 (it takes cash from the
 better cash-sleeve bets).
+
+**Round 13** (`get_big_fills.py`, `wallets.py`; new data: every $1,000+ fill on the tape with both wallets, 5.8M
+fills, $24B): follow the smart wallets. Wallets scored on markets that ended before 2025 (each fill marked to the
+outcome); only 4 pass the bar (20+ markets, +5% per $ or better, t >= 3). Copying their $1,000+ trades from 2025 at
+our fill times: 106 bets, -31c per $1 (-49 to -12), mostly their longshot buys. Copying the worst wallets: -29c.
+Fails.
+
+**Round 14** (`spread.py`, `round14_account.py`): the real cost of selling a cash-sleeve position, from the tape's
+taker side. 0.12c under the day's VWAP on average at 97c+ (median 0.06c); buying paid 0.14c over it. The account at
+those costs: $414 / $343 / $188 (vs $432 / $356 / $190 as assumed, $310 / $265 / $163 for the crowd rule alone).
+
+**Round 15** (`fresh.py`): the insider pattern, a new wallet's first big bet ($5,000+) on an outcome under 30c.
+3,296 bets, -70c per $1 (-77 to -62), every year negative; won 4.5% at 5.6c paid. New money on longshots is mostly
+gamblers. A bug surfaced on the way and was fixed before the verdict: the dataset's metadata often keeps a closed
+market's final book prices (0.9995 / 0.0005) instead of 1 / 0, and the first run valued those games at a stale
+price (+262c, kept in `results/round15_fresh_first_run_bug.txt`); rounds 10, 13 and 15 were re-run after the fix.
 
 **The map** (`scan.py`, for the record, nothing picked from it): 97-99.9c favourites are positive in every area
 8-30 days out (politics +1.4c with no loss in 454, crypto +1.6c, geopolitics +1.5c, sports +1.1c); 80-97c

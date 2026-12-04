@@ -16,15 +16,13 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hunt import Hunt, HOLD  # noqa: E402
 from portfolio import two_sleeves  # noqa: E402
-from wallets import JAN24, copy_bets, daily_for, outcomes, wallet_rows  # noqa: E402
+from wallets import JAN24, copy_bets, daily_for, load_fills, outcomes, wallet_rows  # noqa: E402
 
 
 def main() -> int:
     w = Path(sys.argv[1])
     meta = outcomes(w)
-    f = pd.read_parquet(w / "wallets/big_fills.parquet")
-    f["market_id"] = f.market_id.astype(str)
-    f = f.merge(meta[["market_id", "payout_yes", "end_day"]], on="market_id", how="left")
+    f = load_fills(w, meta)
     wr = wallet_rows(f).sort_values("timestamp", kind="stable")
     first = wr.groupby("wallet", sort=False).head(1)
     first = first[first.usd_amount >= 5000].copy()

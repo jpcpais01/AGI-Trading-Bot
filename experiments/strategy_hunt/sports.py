@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest as B  # noqa: E402
 from hunt import Hunt, HOLD  # noqa: E402
 from portfolio import two_sleeves  # noqa: E402
+from wallets import payout_yes  # noqa: E402
 
 REV = "73bc1adc43b05709d2cde3bf41ef4111eda3f4fc"
 HF = f"https://huggingface.co/datasets/SII-WANGZJ/Polymarket_data/resolve/{REV}/markets.parquet"
@@ -51,10 +52,7 @@ def games(w: Path) -> pd.DataFrame:
     m["league"], m["date"] = g[0], g[3]
     bad = {"Yes", "No", "Up", "Down", "Over", "Under"}
     m = m[m.answer1.notna() & m.answer2.notna() & ~m.answer1.isin(bad) & ~m.answer2.isin(bad)]
-    op = m.outcome_prices.fillna("").str.findall(r"[0-9.]+")
-    y = op.map(lambda v: float(v[0]) if len(v) == 2 else np.nan)
-    n = op.map(lambda v: float(v[1]) if len(v) == 2 else np.nan)
-    m["payout_yes"] = np.where((y == 1) & (n == 0), 1.0, np.where((y == 0) & (n == 1), 0.0, np.nan))
+    m["payout_yes"] = payout_yes(m.outcome_prices, m.closed)
     m = m[m.payout_yes.notna()].copy()
     m["slug_day"] = (pd.to_datetime(m.date, format="%Y-%m-%d") - pd.Timestamp("1970-01-01")).dt.days
     e = pd.to_datetime(m.end_date, utc=True)
