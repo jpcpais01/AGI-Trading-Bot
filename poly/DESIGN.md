@@ -38,6 +38,12 @@ Stage 3, TRADE ONE BY ONE (phase 2)    poly shortlist --live: ranked by what buy
 EVENT council (any hour)               the move watcher wakes 3 seats on one held market: HOLD, SELL or EXIT.
 ```
 
+**Depth goes where the money goes.** The scroll is wide and shallow (every market, a glance and at most 15 searches
+per scout); the blind pass is broad and even (50 markets, about 4 searches each, the five standard questions, five
+seats); phase 2 is deep and narrow (only the markets whose blind number clears the bar against the live price get a
+free, sighted researcher, the seats again, and the chair's full attention). A market earns more depth by surviving
+the cheaper stage before it.
+
 Orders are tickets in the journal (`claude/poly-journal`). Nothing in the cloud holds a key: the executor on João's
 AWS server (Stockholm) places each pushed ticket within a minute with a session key that cannot withdraw, under its
 own limits, and refuses tickets older than 3 hours. `poly sync` books fills from the wallet's public trades.
