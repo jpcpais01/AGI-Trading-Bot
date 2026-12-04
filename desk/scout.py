@@ -6,7 +6,8 @@ day: 1m = 30 bars.
 Short-term, per market: trend, momentum (vol-normalised), realised vol, 24h shock z-score, RSI, 21d range position,
 relative strength vs XYZ100, funding, liquidity.
 Portfolio (multi-week), per market: 1/3/6-month returns, distance from the high, trend vs the 50/100-day averages,
-weekly vol, daily beta and correlation to XYZ100 (90 days), funding as % per week, and a multi-week score:
+weekly vol, daily beta and correlation to XYZ100 (90 days), funding as % per week (the 7-day average: the live
+hourly rate swings), and a multi-week score:
 vol-normalised momentum (6m skips the last week: the short-term reversal) + trend + carry.
 Pure arithmetic: no opinions, no news. The council does the thinking.
 """
@@ -203,19 +204,23 @@ def scan(min_vol: float = K.MIN_DAY_VOLUME, workers: int = 4) -> dict:
                 out.append(K.candles(n, iv, bars))
             except Exception:  # noqa: BLE001  one market's bad read never kills the scan
                 out.append([])
+        out.append(K.funding_avg(n))  # the 7-day average: what a holding pays over weeks (the live rate swings)
         return n, out
 
     with ThreadPoolExecutor(workers) as ex:
         got = dict(ex.map(fetch, list(liquid)))
     cs = {n: v[0] for n, v in got.items()}
     dcs = {n: v[1] for n, v in got.items()}
+    favg = {n: v[2] for n, v in got.items()}
     bench_cs = cs.get(K.BENCH) or K.candles(K.BENCH, "1h", DAYS * BARS_PER_DAY)
     bench_cl = [x["c"] for x in bench_cs]
     bench_rets = hourly_returns(bench_cs)
     bench_d = daily_returns(dcs.get(K.BENCH) or K.candles(K.BENCH, "1d", DAILY_BARS))
     rows = [r for n, m in liquid.items() if (r := analyse(n, m, cs.get(n, []), bench_cl, bench_rets))]
     for r in rows:
-        r.update(portfolio_factors(dcs.get(r["coin"], []), r["px"], r["funding_bph"], bench_d))
+        fa = favg.get(r["coin"])
+        r["funding_avg_bph"] = fa * 1e4 if fa is not None else r["funding_bph"]
+        r.update(portfolio_factors(dcs.get(r["coin"], []), r["px"], r["funding_avg_bph"], bench_d))
         r["flags"] = flags(r)
     return {"time": K.now_iso(), "secs": round(time.time() - t0, 1), "n_scanned": len(rows),
             "skipped_illiquid": skipped, "rows": rows}
@@ -253,7 +258,7 @@ def portfolio_report(rows: list, top: int = 8) -> list[str]:
     out = ["PORTFOLIO VIEW (multi-week; daily bars = calendar days, the perps trade 24/7)",
            "legend: 1m/3m/6m = returns %, fromHi = % below the high of the last year (or the history we have), vs50 = %",
            "        vs the 50-day average, vol/w = weekly realised vol %, trd = -2..+2 (price vs 50d, 50d vs 100d),",
-           "        beta/corr = to XYZ100 on daily returns (90d), fnd%wk = funding % per week (+ = longs pay),",
+           "        beta/corr = to XYZ100 on daily returns (90d), fnd%wk = funding % per week, 7-day average (+ = longs pay),",
            "        pmom = vol-normalised 1m/3m/6m momentum (6m skips the last week), score = pmom + trend/4 + carry",
            "        (carry = funding a long earns per week in weekly sds). A challenger must beat an incumbent's score",
            "        by a clear margin AND bring a thesis: the score ranks, the council decides.", ""]
