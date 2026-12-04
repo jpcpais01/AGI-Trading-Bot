@@ -44,7 +44,10 @@ ROLES = ("core", "theme")      # core = the index dial (beta); theme = a convict
 MAX_LEVERAGE = 5               # the highest exchange leverage setting any one position may use
 MAX_RISK_PCT = 5.0             # max equity lost if one position's stop fills (fees, slippage and funding included)
 MAX_POSITIONS = 6              # holdings + resting entries: the core and up to five themes
-MAX_BOOK_RISK_PCT = 14.0       # every stop and resting entry together, % of NAV (João's account cap, 2026-12-03)
+MAX_BOOK_RISK_PCT = 30.0       # every stop and resting entry together, % of NAV (João, 2026-12-04 03:02 UTC: "raise
+                               # to even more, like 30%"; was 14%). Stops sit far, at the thesis break: the drawdown
+                               # ladder and the kill switch are the book's real guard (the watcher wakes the desk at
+                               # each ladder line)
 LADDER = ((0.25, "core"), (0.15, "half"))  # drawdown from the NAV peak: core index only / every new risk % halved
 CORE_COINS = {"XYZ100", "SP500"}  # what "core only" allows (role core)
 KILL_DRAWDOWN = 0.40           # NAV <= 60% of start (cash flows excluded) -> flatten everything, no new trades

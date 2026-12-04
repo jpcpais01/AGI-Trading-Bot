@@ -11,9 +11,13 @@ when:
     the exchange): hold, cut or re-underwrite before the stop decides (journal/trades.jsonl, fetched into DESK_TRADES,
     says which positions are the desk's: João's own are his), or
   * a holding or the index (XYZ100, SP500) moves > Z_MOVE x its normal 15-min volatility: news or a regime break
-    (deferred while the daily council sits: it is looking at the tape already).
+    (deferred while the daily council sits: it is looking at the tape already), or
+  * NAV (equity / the journal's units) crosses a line of the drawdown ladder: -15% from its peak (halve every
+    holding), -25% (core index only), NAV 0.60 (the kill line). Stops sit far, at the thesis break (João,
+    2026-12-04), so the ladder is the book's real guard and must not wait for the next daily council.
 While the desk is PAUSED or LOCKED (journal/state.json on the journal branch, fetched by the workflow into
-DESK_STATE), only the book events fire: market moves wake nobody when nothing may be traded.
+DESK_STATE), only the book events fire: market moves wake nobody when nothing may be traded (and of the ladder, only
+the kill line, which `desk status` enforces even on a paused desk).
 Cooldown per event key avoids repeat fires for the same event.
 """
 import json
@@ -144,16 +148,71 @@ def in_council_window(t: float | None = None) -> bool:
     return d.weekday() < 5 and start <= m < start + COUNCIL_MIN
 
 
-def desk_hold() -> str | None:
-    """Why the desk takes no new risk now (paused by João, or locked by the kill switch), else None."""
+def desk_state() -> dict:
+    """journal/state.json from the journal branch ({} if missing or unreadable: never silence the watcher)."""
     try:
         st = json.loads(DESK_STATE.read_text())
     except (OSError, ValueError):
-        return None
+        return {}
+    return st if isinstance(st, dict) else {}
+
+
+def desk_hold() -> str | None:
+    """Why the desk takes no new risk now (paused by João, or locked by the kill switch), else None."""
+    st = desk_state()
     if st.get("killed"):
         return f"LOCKED since {st['killed']}"
     p = st.get("paused")
     return f"PAUSED since {p.get('since', '?')}: {p.get('reason', '')}" if p else None
+
+
+# The NAV drawdown ladder: keep in sync with desk/core.py LADDER and KILL_DRAWDOWN (a unit test checks it).
+LADDER = ((0.25, "core"), (0.15, "half"))
+KILL_DRAWDOWN = 0.40
+LADDER_REARM = 0.03  # a line re-arms once NAV is 3 points of its peak back inside it (no flapping at the line)
+LADDER_STEP = {1: "halve every holding (the ladder's first line, -15% from the NAV peak)",
+               2: "only the core index may be held (-25% from the NAV peak): trim the rest",
+               3: "the kill line (NAV 0.60): `desk status` flattens and locks the desk"}
+
+
+def ladder_level(nav: float, peak: float) -> int:
+    """0 = normal, 1 = half (-15% from the NAV peak), 2 = core only (-25%), 3 = the kill line (NAV <= 0.60)."""
+    if nav <= 1 - KILL_DRAWDOWN:
+        return 3
+    dd = 1 - nav / peak if peak > 0 else 0.0
+    return next((len(LADDER) - i for i, (line, _) in enumerate(LADDER) if dd >= line), 0)
+
+
+def ladder_event(equity: float | None, desk: dict, state: dict) -> dict | None:
+    """Wake the desk when NAV crosses a ladder line it has not crossed yet. NAV = equity / units (journal/state.json),
+    the peak = the journal's peak NAV (or NAV now, if higher). Fires once per line; a line re-arms after a recovery of
+    LADDER_REARM. While paused only the kill line fires (a paused session stops at `desk status`, which is where the
+    kill switch is enforced), and the deeper lines wait for the resume. A locked desk is already flat."""
+    units = float(desk.get("units") or desk.get("start_equity") or 0)
+    if not equity or units <= 0 or desk.get("killed"):
+        return None
+    nav = equity / units
+    peak = max(float(desk.get("peak_nav") or 0), 1.0, nav)
+    lvl, prev = ladder_level(nav, peak), int(state.get("ladder_lvl", 0))
+    if lvl < prev:
+        state["ladder_lvl"] = max(lvl, ladder_level(nav - LADDER_REARM * peak, peak))
+        return None
+    if lvl == prev or (desk.get("paused") and lvl < 3):
+        return None
+    state["ladder_lvl"] = lvl
+    return {"key": f"ladder:{lvl}", "coin": "NAV", "mid": f"${equity:.2f}",
+            "reason": f"NAV {nav:.3f} is {(1 - nav / peak) * 100:.1f}% below its peak {peak:.3f}: {LADDER_STEP[lvl]}. "
+                      f"A deposit or withdrawal since the last `desk status` can fake this: status books it first."}
+
+
+def equity_now(acct: str) -> float | None:
+    """Account value now (the same source as the desk's `account()`); None if unavailable."""
+    try:
+        day = dict(post({"type": "portfolio", "user": acct}))["day"]["accountValueHistory"]
+        return float(day[-1][1]) if day else None
+    except Exception as e:  # noqa: BLE001  a failed read must never kill the run
+        print("equity unavailable:", e)
+        return None
 
 
 def main():
@@ -182,6 +241,10 @@ def main():
         if now - state.get(e["key"], 0) > R_COOLDOWN_MIN * 60:
             events.append({"coin": e["coin"], "mid": mids.get(e["coin"]), "reasons": [e["reason"]]})
             state[e["key"]] = now
+    if acct:
+        e = ladder_event(equity_now(acct), desk_state(), state)
+        if e:
+            events.append({"coin": e["coin"], "mid": e["mid"], "reasons": [e["reason"]]})
     busy = in_council_window(now)
     for c in coins:
         if c not in mids:
