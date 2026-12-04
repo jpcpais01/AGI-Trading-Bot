@@ -24,4 +24,10 @@
   Dec 10 hearing on frontier AI and encryption) is forecast like any other and never traded.
 - 2026-12-04, the chair's pass at the floor: when `size` prints TRADE with the edge exactly on the 4-point floor in a
   market that moved 20 points in a day, a maker bid resting overnight is mostly filled by news against it; pass, or
-  rest it for fewer hours.
+  rest it for fewer hours. PR 56 made the pass a recorded command (`size --chair-pass "<why>"`); this
+  council had to write its row by hand.
+- 2026-12-04, the first live order was invisible: the executor never reports back, so the chair read the order's
+  public book by hand to confirm the server had placed it (it was there about 8 minutes after the push), and the
+  stats card left it out (the card drew only fills), called the chair's pass "too close to the crowd" and lost two
+  names holding commas. Fixed in PR 57: `poly status --sighted` marks each resting live order in the public book or
+  not, and the card draws this council's resting bids.
