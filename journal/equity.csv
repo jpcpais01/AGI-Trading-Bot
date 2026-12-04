@@ -1,2 +1,2 @@
-time,equity,units,nav,flows_usd,bench_px,ret_pct,bench_ret_pct,alpha_pts,dd_pct,bench_dd_pct,net_x,gross_x,pnl_portfolio_usd,pnl_tactical_usd
+time,equity,units,nav,flows_usd,bench_px,ret_pct,bench_ret_pct,alpha_pts,dd_pct,bench_dd_pct,net_x,gross_x,pnl_closed_usd,pnl_open_usd
 2026-12-04T02:26:04Z,97.2111,97.21111,1.0,0,27419.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
