@@ -621,8 +621,9 @@ def test_executor_reads_the_journal_with_git_only():
     g("push", "-q", "origin", "claude/poly-journal", cwd=work)
     X.save("config.json", {"repo": str(clone), "wallet": "0xW", "session_address": "0x" + "cd" * 20})
     fake = FakeExchange()
-    real = X.session_client, X.Exchange
+    real = X.session_client, X.Exchange, X.geoblock
     X.session_client, X.Exchange = (lambda cfg: None), (lambda client: fake)
+    X.geoblock = lambda: {"blocked": False, "where": "SE (AB)"}                 # no network in tests
     try:
         X.main(["run"])
         assert fake.placed == [] and "t2" not in X.load("orders.json", {})
@@ -630,8 +631,110 @@ def test_executor_reads_the_journal_with_git_only():
         assert len(fake.placed) == 1 and X.load("orders.json", {})["t2"]["open"]
         X.main(["run", "--live"])
         assert X.load("orders.json", {})["t2"]["status"] == "MATCHED" and len(fake.placed) == 1
+        with open(ledger / "tickets.jsonl", "a") as f:                           # Polymarket refuses this location:
+            f.write(json.dumps(ticket("t3")) + "\n")                             # nothing placed, the run fails loudly
+        g("commit", "-qam", "t3", cwd=work)
+        g("push", "-q", "origin", "claude/poly-journal", cwd=work)
+        X.geoblock = lambda: {"blocked": True, "where": "US (IA)"}
+        assert X.main(["run", "--live"]) == 1 and len(fake.placed) == 1 and "t3" not in X.load("orders.json", {})
+        assert "BLOCKED" in (X.HOME / "executor.log").read_text()
+        X.geoblock = lambda: None                                                # no answer: the exchange decides
+        assert X.main(["run", "--live"]) == 0 and len(fake.placed) == 2 and X.load("orders.json", {})["t3"]["open"]
     finally:
-        X.session_client, X.Exchange = real
+        X.session_client, X.Exchange, X.geoblock = real
+
+
+def test_executor_keeps_a_linux_key_in_a_private_file():
+    from eth_account import Account
+    assert X.key_store({}) == ("file" if sys.platform.startswith("linux") else "keychain")
+    assert X.key_store({"key_store": "keychain"}) == "keychain"
+    acct, other = Account.create(), Account.create()
+    secret = "0x" + acct.key.hex().removeprefix("0x")
+    X.store_key("file", acct.address, secret)
+    path = X.HOME / X.KEY_FILE
+    assert oct(path.stat().st_mode & 0o777) == "0o600" and oct(X.HOME.stat().st_mode & 0o777) == "0o700"
+    assert X.read_key("file", acct.address) == secret and X.read_key("file", acct.address.lower()) == secret
+
+    def refused(address):
+        try:
+            X.read_key("file", address)
+        except SystemExit as e:
+            return str(e)
+        raise AssertionError("read_key must refuse")
+    assert "does not hold" in refused(other.address)                            # a swapped file is never used
+    os.chmod(path, 0o644)
+    assert "open to other users" in refused(acct.address)                       # like ssh: a readable key is refused
+    os.chmod(path, 0o600)
+    X.drop_key("file", acct.address)
+    assert not path.exists() and "missing" in refused(acct.address)
+
+
+def test_executor_setup_stores_the_key_before_it_is_authorized():
+    import types
+    from eth_account import Account
+    seen = {}
+
+    class Owner:
+        wallet, wallet_type, fail = "0x" + "ab" * 20, "DEPOSIT_WALLET", True
+
+        def get_trading_approvals_state(self):
+            return types.SimpleNamespace(is_fully_approved=True)
+
+        def authorize_session_key(self, address, scopes):
+            path = X.HOME / X.KEY_FILE
+            seen["stored"] = path.exists() and Account.from_key(path.read_text().strip()).address == address
+            if Owner.fail:
+                raise ConnectionError("the relayer dropped the request")
+            return types.SimpleNamespace(session_key=types.SimpleNamespace(valid_until="2027-06-02T00:00:00Z"))
+
+        def revoke_session_key(self, address):
+            seen["revoked"] = address
+
+        def close(self):
+            pass
+
+    real = X._owner, X.not_root, sys.modules.get("polymarket")
+    sys.modules["polymarket"] = types.SimpleNamespace(SessionKeyKnownScope=types.SimpleNamespace(CLOB="clob"))
+    X._owner, X.not_root = (lambda wallet: (Owner(), None)), (lambda: None)
+    (X.HOME / "config.json").unlink(missing_ok=True)
+    args = types.SimpleNamespace(wallet=Owner.wallet)
+    try:
+        try:
+            X.setup(args)
+            raise AssertionError("the failed authorization must reach the user")
+        except ConnectionError:
+            pass
+        assert seen["stored"] and not (X.HOME / X.KEY_FILE).exists()             # stored first, dropped on failure
+        assert "session_address" not in X.load("config.json", {})
+        Owner.fail = False
+        X.setup(args)
+        cfg = X.config()
+        assert seen["stored"] and cfg["key_store"] == X.key_store({}) and cfg["wallet"] == Owner.wallet
+        if cfg["key_store"] == "file":
+            assert Account.from_key(X.read_key("file", cfg["session_address"])).address == cfg["session_address"]
+        X.setup(args)                                                             # a new key replaces the old one
+        assert seen["revoked"] == cfg["session_address"] and X.config()["session_address"] != cfg["session_address"]
+    finally:
+        X._owner, X.not_root = real[0], real[1]
+        if real[2] is None:
+            sys.modules.pop("polymarket", None)
+        else:
+            sys.modules["polymarket"] = real[2]
+        (X.HOME / "config.json").unlink(missing_ok=True)
+        (X.HOME / X.KEY_FILE).unlink(missing_ok=True)
+
+
+def test_executor_systemd_units():
+    if os.name == "nt":
+        return
+    service, timer = X.units(10).values()
+    for line in ("Type=oneshot", "ProtectSystem=strict", "ProtectHome=read-only", "NoNewPrivileges=yes",
+                 "TimeoutStartSec=9min", f'ReadWritePaths="{X.HOME}" "{Path(X.config()["repo"]) / ".git"}"',
+                 f'ExecStart="{sys.executable}" "{Path(X.__file__).resolve()}" run --live'):
+        assert line in service.splitlines(), line
+    import pwd
+    assert f"\nUser={pwd.getpwuid(os.geteuid()).pw_name}\n" in service             # whoever ran install, never sudo
+    assert "OnCalendar=*:0/10" in timer and "WantedBy=timers.target" in timer
 
 
 def test_cli_live_mode_end_to_end():

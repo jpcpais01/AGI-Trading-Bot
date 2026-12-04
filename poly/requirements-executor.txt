@@ -1,3 +1,4 @@
-# The executor's own dependencies (João's computer only; the cloud never installs these).
+# The executor's own dependencies (the server or computer that runs it; the cloud council never installs these).
 polymarket-client>=0.21,<0.22
-keyring>=24
+# The OS keychain holds the session key on Windows and macOS. Linux keeps it in a file only you can read.
+keyring>=24; sys_platform == "win32" or sys_platform == "darwin"

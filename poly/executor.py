@@ -1,25 +1,33 @@
 #!/usr/bin/env python3
-"""The Polymarket council's executor: the only code that holds a key. It runs on João's computer, never in the cloud.
+"""The Polymarket council's executor: the only code that holds a key. It runs on João's own server or computer, never
+in the cloud where the council meets.
 
-    python poly/executor.py setup           once: a new session key, authorized by your wallet, kept in your keychain
-    python poly/executor.py check           the wallet, the session key and the cash (places nothing)
+    python poly/executor.py setup           once: a new session key, authorized by your wallet
+    python poly/executor.py check           the wallet, the key, the cash, and whether Polymarket takes orders from
+                                            this computer's location (places nothing)
     python poly/executor.py check --order   also rests one $1 bid far below a market and cancels it (the self-test)
     python poly/executor.py run             DRY RUN: what it would do with the council's open tickets
     python poly/executor.py run --live      places and cancels the council's orders for real
-    python poly/executor.py install         Windows: `run --live` every 10 minutes (Task Scheduler); `uninstall`
-    python poly/executor.py status          what it did lately (local only)
+    python poly/executor.py install         `run --live` every 10 minutes: a systemd timer (Linux) or Task Scheduler
+                                            (Windows); `uninstall` stops it
+    python poly/executor.py status          its key, schedule, limits, open orders and recent log (local only)
     python poly/executor.py revoke          ends the session key (asks for the owner key again)
 
 Why it is safe to leave running:
 - The session key can place and cancel orders for your Deposit Wallet but cannot withdraw (Polymarket's rule). Its
-  private key lives in your OS keychain. The owner key is typed once at setup and revoke, and never stored.
+  private key lives in your OS keychain (Windows, macOS) or, on Linux, in ~/.poly-executor/session.key, a file only
+  your user can read (like an SSH key: a server's scheduled runs have no keychain to unlock). The owner key is typed
+  once at setup and revoke, and never stored.
 - It reads the council's tickets from the journal branch with `git fetch` and `git show`. It never pulls code,
-  commits or pushes, so the code that holds the key is only ever what you last pulled yourself.
+  commits or pushes, so the code that holds the key is only ever what you last pulled yourself. On Linux each
+  scheduled run is sandboxed by systemd: it can write only ~/.poly-executor and the repository's .git.
 - Its limits live in ~/.poly-executor/config.json on this computer: the council cannot change them.
 - It acts only while the council's state says LIVE. A pause stops buys; sells and cancels still go through.
+- It places nothing while Polymarket says this computer's location may not trade (polymarket.com/api/geoblock).
 - It never calls the order heartbeat (that would arm a cancel-all on the account) and never moves funds.
 
-Needs Python 3.11+, git, and `pip install polymarket-client keyring`. Guide: poly/EXECUTOR.md.
+Needs Python 3.11+, git, and `pip install -r poly/requirements-executor.txt`. Guides: poly/EXECUTOR.md (any
+computer) and poly/AWS.md (an always-on server on AWS).
 """
 from __future__ import annotations
 
@@ -28,6 +36,7 @@ import getpass
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -39,10 +48,14 @@ from pathlib import Path
 HOME = Path(os.environ.get("POLY_EXECUTOR_HOME") or Path.home() / ".poly-executor")
 REPO = Path(__file__).resolve().parent.parent
 SERVICE = "poly-council-executor"            # the keychain entry; its user name is the session key's address
+KEY_FILE = "session.key"                     # Linux: the session key, in a file only its owner can read
 TASK = "Polymarket council executor"         # the Windows scheduled task
+UNIT = "poly-executor"                       # Linux: the systemd service (one run) and its timer
+UNIT_DIR = Path("/etc/systemd/system")
 TICKETS = "poly_journal/ledger/tickets.jsonl"
 STATE = "poly_journal/state.json"
 GAMMA = "https://gamma-api.polymarket.com"
+GEOBLOCK = "https://polymarket.com/api/geoblock"   # Polymarket's answer to "may this IP address place orders?"
 RECUSE = re.compile(r"\b(?:anthropic|claude)\b", re.I)    # never trade markets about our own maker
 OPEN = {"LIVE", "DELAYED"}                    # an order in any other state is done
 CENT = Decimal("0.01")
@@ -276,14 +289,113 @@ class Exchange:
         return {"status": str(o.status).upper(), "matched": float(o.size_matched), "size": float(o.original_size)}
 
 
+def geoblock() -> dict | None:
+    """Polymarket's own answer for this computer's IP address: may it place orders? None if it doesn't answer (the
+    exchange still enforces it). Only the country and region are kept, never the address."""
+    try:
+        req = urllib.request.Request(GEOBLOCK, headers={"User-Agent": "poly-executor/0.1"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            g = json.loads(r.read().decode())
+        where = str(g.get("country") or "?") + (f" ({g['region']})" if g.get("region") else "")
+        return {"blocked": bool(g.get("blocked")), "where": where}
+    except Exception:
+        return None
+
+
+# ---- the session key: the OS keychain, or a file only you can read ----
+
+def key_store(cfg: dict) -> str:
+    """'keychain' on Windows and macOS. 'file' on Linux: a server's scheduled runs (and cron on a desktop) have no
+    keychain they can unlock, so the key is a file only its owner can read, in a folder only its owner can open."""
+    return cfg.get("key_store") or ("file" if sys.platform.startswith("linux") else "keychain")
+
+
+def private_home() -> None:
+    HOME.mkdir(parents=True, exist_ok=True)
+    if os.name != "nt":
+        os.chmod(HOME, 0o700)
+
+
+def ready_store(store: str) -> str:
+    """Where the key will go, checked before the owner key is asked for (never an authorized key with no home)."""
+    if store == "file":
+        private_home()
+        return f"{HOME / KEY_FILE} (only your user can read it)"
+    try:
+        import keyring
+        from keyring.backends import fail
+    except ImportError:
+        sys.exit("The keychain library is missing: `pip install keyring`, or set \"key_store\": \"file\" in "
+                 f"{HOME / 'config.json'}.")
+    if isinstance(keyring.get_keyring(), fail.Keyring):
+        sys.exit(f"This computer has no keychain the executor can use: set \"key_store\": \"file\" in "
+                 f"{HOME / 'config.json'} to keep the key in a file only you can read.")
+    return "your OS keychain"
+
+
+def store_key(store: str, address: str, secret: str) -> None:
+    if store == "keychain":
+        import keyring
+        keyring.set_password(SERVICE, address, secret)
+        if keyring.get_password(SERVICE, address) != secret:
+            raise RuntimeError("the keychain did not keep the session key")
+        return
+    private_home()
+    path, tmp = HOME / KEY_FILE, HOME / (KEY_FILE + ".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        if os.name != "nt":
+            os.fchmod(fd, 0o600)
+        os.write(fd, (secret + "\n").encode())
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    os.replace(tmp, path)
+
+
+def read_key(store: str, address: str) -> str:
+    """The session key's private key, or exit saying what to do."""
+    if store == "keychain":
+        import keyring
+        secret = keyring.get_password(SERVICE, address)
+        if not secret:
+            sys.exit("The session key is missing from your keychain: run `setup` again.")
+        return secret
+    path = HOME / KEY_FILE
+    try:
+        st = path.stat()
+        secret = path.read_text(encoding="utf-8").strip()
+    except OSError:
+        sys.exit(f"The session key file {path} is missing: run `setup` again.")
+    if os.name != "nt" and (st.st_mode & 0o077 or st.st_uid != os.getuid()):
+        sys.exit(f"{path} is open to other users of this computer, so it is not used: `chmod 600 {path}`, or run "
+                 f"`setup` again for a new key.")
+    from eth_account import Account
+    try:
+        mine = Account.from_key(secret).address
+    except Exception:
+        mine = ""
+    if mine.lower() != address.lower():
+        sys.exit(f"{path} does not hold the session key that setup authorized: run `setup` again.")
+    return secret
+
+
+def drop_key(store: str, address: str) -> None:
+    try:
+        if store == "keychain":
+            import keyring
+            keyring.delete_password(SERVICE, address)
+        else:
+            (HOME / KEY_FILE).unlink(missing_ok=True)
+    except Exception:
+        pass
+
+
 def session_client(cfg: dict):
     if not cfg.get("session_address") or not cfg.get("wallet"):
         sys.exit("No session key yet: run `python poly/executor.py setup` first.")
-    import keyring
     from polymarket import SecureClient
-    secret = keyring.get_password(SERVICE, cfg["session_address"])
-    if not secret:
-        sys.exit("The session key is missing from your keychain: run `setup` again.")
+    secret = read_key(key_store(cfg), cfg["session_address"])
     return SecureClient.create(private_key=secret, wallet=cfg["wallet"])
 
 
@@ -420,15 +532,25 @@ def run(args) -> int:
             elif kind == "wait":
                 log(f"WAIT {t['id']}: {why}", quiet=True)
         work = [a for a in acts if a[0] in ("place", "check", "cancel")]
+        blocked = None
+        if live and any(a[0] == "place" for a in work):
+            g = geoblock()
+            if g and g["blocked"]:                      # never an order from a place Polymarket refuses
+                blocked = g["where"]
+                log(f"BLOCKED: Polymarket says this computer's location, {blocked}, may not place orders, so none "
+                    f"is placed (checks and cancels go on). Move the executor to a country it allows "
+                    f"(poly/AWS.md).")
+                work = [a for a in work if a[0] != "place"]
         if not work:
             print(f"{utc(now)} nothing to do ({state.get('mode', 'paper')} mode"
                   f"{', paused' if state.get('paused') else ''})")
             save("orders.json", orders)
-            return 0
+            return 1 if blocked else 0
         try:
             ex = Exchange(session_client(cfg))
             closed_only = ex.closed_only()
-        except SystemExit:
+        except SystemExit as e:
+            log(f"ERROR {e}")                           # into the log too: `status` shows why runs stopped
             raise
         except Exception as e:
             log(f"ERROR could not reach Polymarket: {type(e).__name__}: {e}")
@@ -452,7 +574,7 @@ def run(args) -> int:
         left = valid_days(cfg)
         if left is not None and left < 14:
             log(f"The session key expires in {left:.0f} days: run `setup` again to renew it.")
-        return 0
+        return 1 if blocked else 0
     finally:
         lock.unlink(missing_ok=True)
 
@@ -479,11 +601,20 @@ def _owner(wallet: str):
     return SecureClient.create(private_key=owner_key, wallet=wallet, api_key=builder), builder
 
 
+def not_root() -> None:
+    """The key, the log and the timer belong to your normal user (on AWS: ubuntu), never to root."""
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        sys.exit("Run this as your normal user (on AWS: ubuntu), without sudo: the session key and the schedule belong "
+                 "to that user. `install` asks for sudo itself where it needs it.")
+
+
 def setup(args) -> int:
-    import keyring
     from eth_account import Account
     from polymarket import SessionKeyKnownScope
+    not_root()
     cfg = config()
+    store = key_store(cfg)
+    where = ready_store(store)                      # before the owner key is typed, not after
     wallet = (args.wallet or input("Your Polymarket wallet address (profile menu, 0x...): ")).strip()
     if not re.fullmatch(r"0x[0-9a-fA-F]{40}", wallet):
         sys.exit("That is not a wallet address (0x and 40 hex characters).")
@@ -499,22 +630,23 @@ def setup(args) -> int:
                 print(f"Revoked the old session key {old}.")
             except Exception as e:
                 print(f"Could not revoke the old session key {old}: {e}")
-            try:
-                keyring.delete_password(SERVICE, old)
-            except Exception:
-                pass
+            drop_key(key_store(cfg), old)
         if not owner.get_trading_approvals_state().is_fully_approved:
             print("Setting up the wallet's trading approvals (a gasless transaction)...")
             owner.setup_trading_approvals()
         account = Account.create()
         secret = "0x" + account.key.hex().removeprefix("0x")
-        result = owner.authorize_session_key(address=account.address, scopes=(SessionKeyKnownScope.CLOB,))
-        keyring.set_password(SERVICE, account.address, secret)
+        store_key(store, account.address, secret)      # kept first: a key is never authorized and then lost
+        try:
+            result = owner.authorize_session_key(address=account.address, scopes=(SessionKeyKnownScope.CLOB,))
+        except BaseException:
+            drop_key(store, account.address)
+            raise
         until = result.session_key.valid_until
-        save("config.json", {**cfg, "wallet": owner.wallet, "session_address": account.address,
+        save("config.json", {**cfg, "wallet": owner.wallet, "session_address": account.address, "key_store": store,
                              "valid_until": until.isoformat() if hasattr(until, "isoformat") else str(until)})
         print(f"Session key {account.address} authorized for trading (CLOB only, no withdrawals) until {until}.")
-        print("It is in your OS keychain. Next: `python poly/executor.py check --order` (the self-test).")
+        print(f"It is in {where}. Next: `python poly/executor.py check --order` (the self-test).")
     finally:
         if builder is not None:
             try:
@@ -526,7 +658,6 @@ def setup(args) -> int:
 
 
 def revoke(args) -> int:
-    import keyring
     cfg = config()
     if not cfg.get("session_address"):
         sys.exit("No session key to revoke.")
@@ -540,10 +671,7 @@ def revoke(args) -> int:
             except Exception:
                 pass
         owner.close()
-    try:
-        keyring.delete_password(SERVICE, cfg["session_address"])
-    except Exception:
-        pass
+    drop_key(key_store(cfg), cfg["session_address"])
     print(f"Revoked {cfg['session_address']}: its open orders are being cancelled by Polymarket.")
     save("config.json", {k: v for k, v in load("config.json", {}).items()
                          if k not in ("session_address", "valid_until")})
@@ -574,9 +702,19 @@ def check_cmd(args) -> int:
     left = valid_days(cfg)
     print(f"Session key valid for {left:.0f} more days" if left is not None else "Session key validity unknown")
     print(f"Close-only mode: {'YES (buys are refused)' if ex.closed_only() else 'no'} · cash ${ex.cash():.2f}")
+    g = geoblock()
+    if g is None:
+        print("Location: polymarket.com/api/geoblock did not answer.")
+    else:
+        print(f"Location: {g['where']} · Polymarket "
+              f"{'BLOCKS orders from here' if g['blocked'] else 'takes orders from here'}")
     if not args.order:
         print("No order placed (add --order for the self-test).")
         return 0
+    if g and g["blocked"]:
+        print(f"FAIL: Polymarket refuses orders from {g['where']}, so the self-test places none. Run the executor "
+              f"in a country it allows (poly/AWS.md picks one).")
+        return 1
     m = ex.market(args.market or _liquid_market())
     b = ex.book(m["yes"])
     if b["bid"] is None:
@@ -607,7 +745,11 @@ def status_cmd(args) -> int:
     print(f"Wallet {cfg.get('wallet', '-')} · session key {cfg.get('session_address', '-')}")
     left = valid_days(cfg)
     if left is not None:
-        print(f"Session key valid for {left:.0f} more days")
+        where = "your OS keychain" if key_store(cfg) == "keychain" else str(HOME / KEY_FILE)
+        print(f"Session key valid for {left:.0f} more days · kept in {where}")
+    line = schedule_line()
+    if line:
+        print(line)
     print("Limits: " + ", ".join(f"{k} {cfg[k]}" for k in ("max_order_usd", "max_day_usd", "max_open_orders",
                                                           "max_ticket_age_hours", "price_min", "price_max")))
     last = load("last_run.json", {})
@@ -628,9 +770,131 @@ def status_cmd(args) -> int:
     return 0
 
 
+def systemd() -> bool:
+    """A Linux computer run by systemd: every current server image (Ubuntu, Debian, Amazon Linux)."""
+    return sys.platform.startswith("linux") and Path("/run/systemd/system").is_dir() and bool(shutil.which("systemctl"))
+
+
+def sudo(*cmd: str, input: str | None = None, timeout: float = 120) -> subprocess.CompletedProcess:
+    """A command as root, for install and uninstall only (sudo asks for your password if it needs one)."""
+    return subprocess.run(["sudo", *cmd], input=input, capture_output=True, text=True, timeout=timeout)
+
+
+def _word(text) -> str:
+    """One quoted word of a unit file, with systemd's % specifiers escaped."""
+    return '"' + str(text).replace("%", "%%") + '"'
+
+
+def units(every: int) -> dict[str, str]:
+    """The systemd service (one sandboxed run, as you, not root) and the timer that starts it."""
+    import pwd
+    head = "# Written by `python poly/executor.py install`; `uninstall` removes it.\n"
+    service = head + "\n".join([
+        "[Unit]",
+        "Description=Polymarket council executor: one run (places, checks and cancels the council's orders)",
+        "Wants=network-online.target",
+        "After=network-online.target",
+        "",
+        "[Service]",
+        "Type=oneshot",
+        f"User={pwd.getpwuid(os.geteuid()).pw_name}",
+        f"Environment={_word(f'POLY_EXECUTOR_HOME={HOME}')}",
+        f"ExecStart={_word(sys.executable)} {_word(Path(__file__).resolve())} run --live",
+        "TimeoutStartSec=9min",
+        "# The sandbox: a run may write only its own folder and the repository's .git (git fetch), never the code.",
+        "ProtectSystem=strict",
+        "ProtectHome=read-only",
+        f"ReadWritePaths={_word(HOME)} {_word(Path(config()['repo']) / '.git')}",
+        "PrivateTmp=yes",
+        "PrivateDevices=yes",
+        "NoNewPrivileges=yes",
+        "CapabilityBoundingSet=",
+        "ProtectClock=yes",
+        "ProtectHostname=yes",
+        "ProtectKernelLogs=yes",
+        "ProtectKernelTunables=yes",
+        "ProtectKernelModules=yes",
+        "ProtectControlGroups=yes",
+        "RestrictNamespaces=yes",
+        "RestrictRealtime=yes",
+        "RestrictSUIDSGID=yes",
+        "LockPersonality=yes",
+        "SystemCallArchitectures=native",
+        "UMask=0077",
+        ""])
+    timer = head + "\n".join([
+        "[Unit]",
+        f"Description=Run the Polymarket council executor every {every} minutes",
+        "",
+        "[Timer]",
+        f"OnCalendar=*:0/{every}",
+        "AccuracySec=15s",
+        "",
+        "[Install]",
+        "WantedBy=timers.target",
+        ""])
+    return {f"{UNIT}.service": service, f"{UNIT}.timer": timer}
+
+
+def schedule_line() -> str:
+    """The schedule in one line (Linux: the systemd timer and its last run); '' where there is none to read."""
+    if not systemd():
+        return ""
+
+    def show(unit: str, props: str) -> dict:
+        r = subprocess.run(["systemctl", "show", unit, f"--property={props}"], capture_output=True, text=True)
+        return dict(line.split("=", 1) for line in r.stdout.splitlines() if "=" in line)
+
+    t = show(f"{UNIT}.timer", "LoadState,ActiveState,NextElapseUSecRealtime")
+    if t.get("LoadState") != "loaded":
+        return "Schedule: not installed (`install` turns it on)"
+    s = show(f"{UNIT}.service", "Result,ExecMainExitTimestamp")
+    last = s.get("ExecMainExitTimestamp") or "not yet"
+    how = f" ({s.get('Result') or '?'})" if s.get("ExecMainExitTimestamp") else ""
+    return (f"Schedule: systemd timer {t.get('ActiveState') or '?'}, next run {t.get('NextElapseUSecRealtime') or '-'}"
+            f" · last run {last}{how}")
+
+
+def install_systemd(every: int) -> int:
+    not_root()
+    cfg = config()
+    if not cfg.get("session_address"):
+        sys.exit("No session key yet: run `setup` and the self-test (`check --order`) first.")
+    if not (Path(cfg["repo"]) / ".git").is_dir():
+        sys.exit(f"{cfg['repo']} is not a git clone, so the executor could not read the council's journal: clone the "
+                 f"repository with git (poly/AWS.md).")
+    if not 1 <= every <= 60:
+        sys.exit("--every takes 1 to 60 minutes.")
+    private_home()
+    for name, text in units(every).items():
+        r = sudo("tee", str(UNIT_DIR / name), input=text)
+        if r.returncode:
+            sys.exit(f"Could not write {UNIT_DIR / name}: {(r.stderr or r.stdout).strip()}")
+    for cmd in (("systemctl", "daemon-reload"), ("systemctl", "enable", "--now", f"{UNIT}.timer")):
+        r = sudo(*cmd)
+        if r.returncode:
+            sys.exit(f"`sudo {' '.join(cmd)}` failed: {(r.stderr or r.stdout).strip()}")
+    print(f"Installed the {UNIT} timer: `run --live` every {every} minutes, sandboxed, as you. One run now, through "
+          f"systemd, to prove it works...")
+    since = int(time.time()) - 1
+    r = sudo("systemctl", "start", f"{UNIT}.service", timeout=600)
+    out = sudo("journalctl", "-u", f"{UNIT}.service", "--since", f"@{since}", "-o", "cat", "--no-pager").stdout
+    lines = [ln for ln in out.splitlines()
+             if ln.strip() and not ln.startswith(("Starting ", "Finished ", "Started ", f"{UNIT}.service: "))]
+    print("\n".join(f"  | {ln}" for ln in lines[-12:]) or "  | (no output)")
+    print(schedule_line())
+    if r.returncode or any(("ERROR" in ln or "fetch failed" in ln or "BLOCKED" in ln) for ln in lines):
+        print("FAIL: that run did not go through cleanly (above). Fix what it says, then run `install` again.")
+        return 1
+    print("PASS: the schedule is on. `python poly/executor.py status` shows it any time.")
+    return 0
+
+
 def install(args) -> int:
     me = Path(__file__).resolve()
     if os.name != "nt":
+        if systemd():
+            return install_systemd(args.every)
         print(f"Add this line with `crontab -e`:\n*/{args.every} * * * * {sys.executable} {me} run --live "
               f">/dev/null 2>&1")
         return 0
@@ -648,7 +912,13 @@ def install(args) -> int:
 
 def uninstall(args) -> int:
     if os.name != "nt":
-        print("Remove the line from `crontab -e`.")
+        if not systemd():
+            print("Remove the line from `crontab -e`.")
+            return 0
+        sudo("systemctl", "disable", "--now", f"{UNIT}.timer")
+        sudo("rm", "-f", str(UNIT_DIR / f"{UNIT}.timer"), str(UNIT_DIR / f"{UNIT}.service"))
+        sudo("systemctl", "daemon-reload")
+        print(f"Stopped: the {UNIT} timer is gone. The session key stays where it is (`revoke` ends it).")
         return 0
     r = subprocess.run(["schtasks", "/Delete", "/TN", TASK, "/F"], capture_output=True, text=True)
     print((r.stdout or r.stderr).strip())
@@ -659,10 +929,13 @@ def main(argv=None) -> int:
     for stream in (sys.stdout, sys.stderr):           # a market's name never crashes a Windows console
         if stream is not None and hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
+    if os.name != "nt":
+        os.umask(0o077)                                 # everything it writes (limits, orders, log) is yours alone
     ap = argparse.ArgumentParser(prog="python poly/executor.py", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("setup", help="once: a session key authorized by your wallet, kept in your keychain")
+    p = sub.add_parser("setup", help="once: a session key authorized by your wallet (keychain, or a 0600 file on "
+                                     "Linux)")
     p.add_argument("--wallet", help="your Polymarket wallet address")
     p.set_defaults(fn=setup)
     p = sub.add_parser("check", help="wallet, key, cash; --order adds the self-test")
@@ -675,7 +948,8 @@ def main(argv=None) -> int:
     p = sub.add_parser("status", help="limits, the last run, open orders and the log (local only)")
     p.add_argument("--lines", type=int, default=20)
     p.set_defaults(fn=status_cmd)
-    p = sub.add_parser("install", help="run `run --live` on a schedule")
+    p = sub.add_parser("install", help="`run --live` on a schedule (Linux: a sandboxed systemd timer; Windows: Task "
+                                       "Scheduler)")
     p.add_argument("--every", type=int, default=10, help="minutes between runs")
     p.set_defaults(fn=install)
     p = sub.add_parser("uninstall", help="stop the schedule")
