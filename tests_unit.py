@@ -902,6 +902,11 @@ Analyst-2: FORECAST: RKLB 12w base +12% p0.5 bear -25% p0.35 bull +40% p0.15 —
 Quant: FORECAST: NVDA 8w base 5% p0.5 bear -10% p0.4 — p's add up to 0.9: not logged"""
     got = F.parse(text)
     assert [g["member"] for g in got] == ["Strategist", "Analyst-2"] and abs(got[1]["exp"] - 3.25) < 1e-9, got
+    # A Unicode minus (2026-12-04: six Execution trader lines were silently skipped) reads as "-".
+    uni = F.parse("Execution trader: FORECAST: TLT 8w base −3.7% p0.50 bear −10.7% p0.25 bull +9.3% p0.25"
+                  " — the price-only perp")
+    assert len(uni) == 1 and uni[0]["cases"]["bear"] == [-10.7, 0.25] and abs(uni[0]["exp"] + 2.2) < 1e-9, uni
+    assert uni[0]["why"] == "the price-only perp", uni
     mk = K.markets
     K.markets = lambda: {"xyz:XYZ100": {"markPx": "27000"}, "xyz:RKLB": {"markPx": "50"}}
     try:
