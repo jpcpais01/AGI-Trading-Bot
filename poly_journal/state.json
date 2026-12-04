@@ -1,6 +1,8 @@
 {
  "live_since": "2026-12-04T19:08:54Z",
  "mode": "live",
+ "server_day_usd": 150.0,
+ "server_day_usd_why": "Jo\u00e3o raised max_day_usd on his server to 150 from his phone, 2026-12-04 22:57 UTC (it printed: max_day_usd now 150)",
  "start_cash": 100.0,
  "wallet": "0xaCA1a85c3208c77207da358B7A8B3365C11c1913"
 }
