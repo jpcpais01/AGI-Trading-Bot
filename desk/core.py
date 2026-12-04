@@ -66,8 +66,11 @@ MAX_SPREAD_BPS = 15.0          # top-of-book spread now
 MAX_ROUNDTRIP_BPS = 30.0       # spread + walking the book in and out at our size
 TAKER_FEE = 0.0002             # per side. Measured on our fills: 0.86-0.90 bp (HIP-3 growth mode); 2 bp keeps headroom
 STOP_SLIPPAGE = 0.002          # a market stop fills past its trigger (SKHX: 12.7 bp); budgeted into every risk check
-                               # (the floor: a thin book gets 2 x its impact at our size, liquidity())
+                               # (the floor in US cash hours: a thin book gets 2 x its impact at our size, liquidity())
 ENTRY_SLIPPAGE = 0.005         # IOC limit 0.5% through the mid
+OFF_HOURS_STOP_SLIPPAGE = 0.004  # outside US cash hours (nights, weekends) the perp's own book is the whole market:
+                                 # a stop can slip further. Sizes shrink to fit; nothing is blocked (João, 2026-12-04:
+                                 # the tactical team trades every session, "no off hours")
 LIQ_SAFETY = 2.0               # liquidation must sit at least this many stop-distances away (else leverage is lowered)
 
 # Scope: equity ETFs, indices and stocks above the $0.5M/24h floor, any sector (João, 2026-12-03). NO crypto, FX or
@@ -159,6 +162,19 @@ def book(c: str):
     return bid, ask, mid, (ask - bid) / mid * 1e4
 
 
+def us_cash_open(now: float | None = None) -> bool:
+    """The US cash session: 9:30-16:00 New York time, Monday to Friday (exchange holidays are not modelled)."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    et = datetime.fromtimestamp(now or time.time(), ZoneInfo("America/New_York"))
+    return et.weekday() < 5 and (9, 30) <= (et.hour, et.minute) < (16, 0)
+
+
+def stop_slippage_floor(now: float | None = None) -> float:
+    """The least stop slippage every risk check budgets: 20 bp in US cash hours, 40 bp outside them."""
+    return STOP_SLIPPAGE if us_cash_open(now) else OFF_HOURS_STOP_SLIPPAGE
+
+
 def liquidity(c: str, notional: float) -> dict:
     """What our size costs in this market right now, from the live book (one l2Book read).
     impact_bp = average fill vs mid for `notional` on that side (includes the half spread)."""
@@ -182,7 +198,7 @@ def liquidity(c: str, notional: float) -> dict:
     spread = (ask - bid) / mid * 1e4
     imp_buy, imp_sell = impact(asks), impact(bids)
     roundtrip = imp_buy + imp_sell  # each impact already includes the half spread
-    slip = max(STOP_SLIPPAGE, 2 * max(imp_buy, imp_sell) / 1e4)
+    slip = max(stop_slippage_floor(), 2 * max(imp_buy, imp_sell) / 1e4)
     return {"bid": bid, "ask": ask, "mid": mid, "spread_bp": spread, "impact_buy_bp": imp_buy,
             "impact_sell_bp": imp_sell, "roundtrip_bp": roundtrip, "stop_slip": slip}
 
@@ -928,7 +944,7 @@ def move_stop(c: str, new_stop: float | None, new_tp: float | None, acct: Accoun
     try:
         slip = liquidity(c, abs(szi) * mid)["stop_slip"]
     except Exception:  # noqa: BLE001  a book read must never stop us protecting a position
-        slip = STOP_SLIPPAGE
+        slip = stop_slippage_floor()
     loss = abs(szi) * per_unit_loss(entry, stop, 0.0, slip) if (is_long and stop < entry or not is_long and stop > entry) else 0
     if new_stop is not None and loss > acct.equity * MAX_RISK_PCT / 100:
         raise RiskError(f"Stop {stop} would lose ${loss:.2f} > {MAX_RISK_PCT}% of equity from entry {entry}: the "

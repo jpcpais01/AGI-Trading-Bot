@@ -16,7 +16,7 @@ account runs two teams, each with its own book, budget, council and scoreboard (
 | Holds | 1 to 8 weeks | 5 minutes to 3 days |
 | Positions | the core + 2–4 themes, at most 5 | at most 3 |
 | Risk at its stops | ≤8% of NAV | ≤6% of NAV (João, 23:52 UTC: "keep at 6% always for now") |
-| Council | once a weekday (PORTFOLIO QUICK / DEEP, BUILD) | every other hourly session in US hours (TACTICAL) |
+| Council | once a weekday (PORTFOLIO QUICK / DEEP, BUILD) | every other session (TACTICAL): hourly in US hours, every ~6h outside them, weekends too |
 | Judged on | NAV vs QQQ and the drawdown | its own record: hit rate, average R, net $ after fees |
 
 João first asked for 12% for the tactical team, then set 6% for now. A ramp that would let the team earn 12% from its
@@ -121,7 +121,7 @@ below are the exception: change them only if João asks.
 | Portfolio review | weekdays: the first session at or after 12:30 ET (the 12:40 one) | PORTFOLIO QUICK: 6 members, floor closes ~30 min | each holding's thesis vs the tape and the news, reviews due, weights vs targets, at most one change of holding |
 | Weekly rebalance | the week's first portfolio review | PORTFOLIO DEEP: 8–9 members, floor closes ~45 min | every holding re-underwritten, challengers vs incumbents, the dial, the week's events |
 | Build | the portfolio team holds nothing and hasn't met today | BUILD (DEEP) | construct the portfolio from cash |
-| Tactical | every other hourly session, weekdays 9:40–15:40 ET | TACTICAL: 4 members, floor closes ~12 min | the tactical team's open trades and resting orders, then new setups |
+| Tactical | every other session: hourly on weekdays 9:40–15:40 ET, and the off-hours sessions (20:40, 02:40, 08:40 ET, every day). João, 2026-12-04: "no off hours", the team may always trade | TACTICAL: 4 members, floor closes ~12 min | the tactical team's open trades and resting orders, then new setups |
 | Event | fired by the watcher | EVENT: 3 members, floor closes ~10 min | the book only: NAKED / FILL / −0.6R on a holding / a 4-sigma move in a holding or the index |
 
 `desk status` prints the session's **AGENDA** line: which council meets. One council per session; follow it.
@@ -261,7 +261,8 @@ Sessions run at max effort (João, 2026-12-03): `CLAUDE_CODE_EFFORT_LEVEL=max` i
   the open). Funding is hourly: over weeks it is a real cost (2026-12-03: XYZ100 longs pay ~0.10%/week, LLY ~0.7%,
   KIOXIA ~6.8%; `desk scout` prints `fnd%wk` for every name). Top-of-book spreads on liquid names are 0.1–0.7 bp.
 - Fees: measured on our fills 0.86–0.90 bp taker (HIP-3 growth mode). The risk engine assumes 2 bp/side, plus
-  20 bp stop slippage (SKHX's stop filled 12.7 bp through) and the funding we would pay over the horizon.
+  20 bp stop slippage (SKHX's stop filled 12.7 bp through; 40 bp outside US cash hours, when the perp's thin book is
+  the whole market, so off-hours sizes come out smaller) and the funding we would pay over the horizon.
 - Min order $10 (also the smallest add, trim or remainder). Many names are isolated-only; the desk always uses
   isolated margin.
 - `xyz:XYZ100` (Nasdaq-100) is the QQQ benchmark proxy. Daily bars on these perps are calendar days.

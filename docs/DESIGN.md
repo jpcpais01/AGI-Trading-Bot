@@ -21,7 +21,8 @@ Rule of thumb: if breaking it could blow up the account, it is a cap in code. If
 is a gate that demands a reason (journaled with the trade). Everything else is the firm's judgement.
 
 ## Session cadence and pipeline
-One scheduled session an hour on weekdays, 9:40–15:40 ET; `desk status` prints the AGENDA line that says which
+One scheduled session an hour on weekdays, 9:40–15:40 ET, and three off-hours sessions a day (20:40, 02:40 and 08:40
+ET, weekends included: João, 2026-12-04, "no off hours" for the tactical team); `desk status` prints the AGENDA line that says which
 council it runs (`desk/session.py` `agenda`), from the decision headers in `journal/decisions.md`:
 
 | Session | When | Depth |
@@ -29,7 +30,7 @@ council it runs (`desk/session.py` `agenda`), from the decision headers in `jour
 | Portfolio review | the first session at or after 12:30 ET with no PORTFOLIO/BUILD decision yet that New York day | PORTFOLIO QUICK: 6 members, floor ~30 min |
 | Weekly rebalance | the week's first portfolio review | PORTFOLIO DEEP: 8–9 members, floor ~45 min |
 | Build | the portfolio team holds nothing and hasn't met today | BUILD (DEEP) |
-| Tactical | every other hourly session | TACTICAL: 4 members (Technician, Analyst, Short-seller, Risk), floor ~12 min |
+| Tactical | every other session, off-hours and weekends included | TACTICAL: 4 members (Technician, Analyst, Short-seller, Risk), floor ~12 min |
 | Event | the watcher fires it | EVENT: 3 members (Risk, Technician, the position's sponsor), floor ~10 min; the book only |
 
 `clock start` -> `status` (reconcile orders, sync closed trades and cash flows, kill switch, protect naked

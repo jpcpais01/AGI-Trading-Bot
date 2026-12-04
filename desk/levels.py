@@ -204,8 +204,8 @@ def frames(horizon_h: float) -> dict:
 def weights_line(equity: float, entry: float, stop: float) -> str:
     """Portfolio sizing at this stop: what a weight (notional / equity) loses if the stop fills, and the largest
     weight the 5% cap allows (funding over the horizon comes on top: `desk open` adds it)."""
-    from .core import MAX_LEVERAGE, MAX_RISK_PCT, per_unit_loss
-    per_w = per_unit_loss(entry, stop) / entry  # equity fraction lost per 1.0x of weight
+    from .core import MAX_LEVERAGE, MAX_RISK_PCT, per_unit_loss, stop_slippage_floor
+    per_w = per_unit_loss(entry, stop, slip=stop_slippage_floor()) / entry  # equity lost per 1.0x of weight
     if per_w <= 0:
         return "weights: n/a"
     mx = min(MAX_LEVERAGE, MAX_RISK_PCT / 100 / per_w)
@@ -215,8 +215,8 @@ def weights_line(equity: float, entry: float, stop: float) -> str:
 
 def size_at(equity: float, entry: float, stop: float, risk_pct: float) -> dict:
     """Same per-unit loss model as core.plan_trade (fees both sides + stop slippage; funding is added there)."""
-    from .core import per_unit_loss
-    per_unit = per_unit_loss(entry, stop)
+    from .core import per_unit_loss, stop_slippage_floor
+    per_unit = per_unit_loss(entry, stop, slip=stop_slippage_floor())
     size = equity * risk_pct / 100 / per_unit if per_unit else 0
     notional = size * entry
     return {"size": size, "notional": notional, "lev": notional / equity if equity else 0}
@@ -281,8 +281,9 @@ def report(c: str, px: float, spread_bp: float, cs_prof: list, cs_swing: list, c
                 ob = odds.assess(e, s["obvious"], None, horizon_h, vol)
                 L.append(f"     obvious stop: noise touches it {ob['p_stop'] * 100:.0f}% within {horizon_h:g}h "
                          f"({ob['stop_sd']:.2f} sd)")
-            from .core import STOP_SLIPPAGE, TAKER_FEE
-            L.append("     " + odds.describe(odds.assess(e, s["stop"], tp, horizon_h, vol, 2 * TAKER_FEE + STOP_SLIPPAGE)))
+            from .core import TAKER_FEE, stop_slippage_floor
+            L.append("     " + odds.describe(odds.assess(e, s["stop"], tp, horizon_h, vol,
+                                                         2 * TAKER_FEE + stop_slippage_floor())))
     return "\n".join(L)
 
 
