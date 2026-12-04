@@ -68,9 +68,10 @@ address**, your wallet's **owner private key**, and a **Relayer API key** with i
    ```
    curl -fsSL https://raw.githubusercontent.com/jpcpais01/AGI-Trading-Bot/main/poly/server-setup.sh | bash
    ```
-3. **Make the session key.** It asks for the wallet address, then the owner key and the Relayer key, then that
-   key's signer address (Enter skips the Relayer key). Paste with Ctrl+V or a right-click. The key prompts stay
-   blank while you paste: press Enter. Never paste a key at the `$` prompt.
+3. **Make the session key.** It asks for the wallet address, then the owner key and the Relayer key, then that key's
+   signer address (Enter skips the Relayer key). Paste with a right-click (in Command Prompt Ctrl+V can type ^V
+   instead). The key prompts stay blank while you paste: press Enter. If what arrived is not a key, setup says what
+   was wrong and asks again. Never paste a key at the `$` prompt.
    ```
    cd ~/AGI-Trading-Bot && .venv-poly/bin/python poly/executor.py setup
    ```

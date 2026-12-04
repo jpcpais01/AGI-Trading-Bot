@@ -56,6 +56,11 @@ TICKETS = "poly_journal/ledger/tickets.jsonl"
 STATE = "poly_journal/state.json"
 GAMMA = "https://gamma-api.polymarket.com"
 GEOBLOCK = "https://polymarket.com/api/geoblock"   # Polymarket's answer to "may this IP address place orders?"
+# Polygon's public RPCs, first to last: the SDK reads the wallet's approvals and balances through one. Its own
+# default (polygon.drpc.org) refused those batched reads from AWS and other cloud addresses on 2026-12-04 ("blocked
+# by Cloudflare with status 400"); PublicNode answered every one. A call moves on when one refuses. A list of URLs
+# under "rpc" in config.json replaces this one.
+RPCS = ("https://polygon-bor-rpc.publicnode.com", "https://polygon.drpc.org", "https://1rpc.io/matic")
 RECUSE = re.compile(r"\b(?:anthropic|claude)\b", re.I)    # never trade markets about our own maker
 OPEN = {"LIVE", "DELAYED"}                    # an order in any other state is done
 CENT = Decimal("0.01")
@@ -391,12 +396,86 @@ def drop_key(store: str, address: str) -> None:
         pass
 
 
+def rpcs(cfg: dict) -> list[str]:
+    mine = cfg.get("rpc")
+    urls = [mine] if isinstance(mine, str) else list(mine or ())
+    return [u for u in urls if isinstance(u, str) and u.startswith("https://")] or list(RPCS)
+
+
+class FailoverRpc:
+    """The SDK's Polygon RPC transport, over several public RPCs. A call goes to the one that last answered and moves
+    on when it refuses (an error status, a rate limit, a dropped connection). A batch it refuses goes again as single
+    calls first: some free RPCs take no batches."""
+
+    def __init__(self, urls, make):
+        self.urls, self.make, self.open, self.good = list(urls), make, {}, 0
+
+    def _transport(self, i: int):
+        if i not in self.open:
+            self.open[i] = self.make(self.urls[i])
+        return self.open[i]
+
+    def post_json(self, path, *, json, **kw):
+        first = None
+        for k in range(len(self.urls)):
+            i = (self.good + k) % len(self.urls)
+            try:
+                out = self._send(self._transport(i), path, json, kw)
+            except Exception as e:                  # noqa: BLE001 - the next RPC; the first one's error if none answers
+                first = e if first is None else first
+                continue
+            self.good = i
+            return out
+        raise first
+
+    @staticmethod
+    def _send(t, path, payload, kw):
+        try:
+            return t.post_json(path, json=payload, **kw)
+        except Exception:
+            if not isinstance(payload, list) or len(payload) < 2:
+                raise
+            return [t.post_json(path, json=one, **kw) for one in payload]
+
+    def close(self) -> None:
+        for t in self.open.values():
+            try:
+                t.close()
+            except Exception:
+                pass
+
+
+def polymarket_client(private_key: str, wallet: str, cfg: dict, **kw):
+    """SecureClient.create, reading Polygon through our RPCs (RPCS) instead of the SDK's single default."""
+    from polymarket import SecureClient
+    env = _environment(cfg)
+    client = SecureClient.create(private_key=private_key, wallet=wallet, **({"environment": env} if env else {}), **kw)
+    try:
+        from polymarket.clients._transport import SyncTransport
+        rpc = client._ctx.rpc
+        old, rpc._transport = rpc._transport, FailoverRpc(rpcs(cfg), lambda url: SyncTransport(base_url=url))
+        old.close()
+    except (ImportError, AttributeError):
+        pass                                        # another SDK version: the first RPC alone (the environment's)
+    return client
+
+
+def _environment(cfg: dict):
+    """Polymarket's production settings with the first of our RPCs; None (the SDK's own) if this SDK can't."""
+    try:
+        import dataclasses
+        from polymarket._internal.environment import PRODUCTION_CONFIG, with_environment_config
+        from polymarket.environments import PRODUCTION
+        return with_environment_config(PRODUCTION, config=dataclasses.replace(PRODUCTION_CONFIG, rpc_url=rpcs(cfg)[0]))
+    except (ImportError, AttributeError, TypeError):
+        return None
+
+
 def session_client(cfg: dict):
     if not cfg.get("session_address") or not cfg.get("wallet"):
         sys.exit("No session key yet: run `python poly/executor.py setup` first.")
-    from polymarket import SecureClient
     secret = read_key(key_store(cfg), cfg["session_address"])
-    return SecureClient.create(private_key=secret, wallet=cfg["wallet"])
+    return polymarket_client(secret, cfg["wallet"], cfg)
 
 
 # ---- doing it ----
@@ -586,19 +665,112 @@ def valid_days(cfg: dict) -> float | None:
 
 # ---- one-time setup, the self-test, the schedule ----
 
-def _owner(wallet: str):
+SECRETS: set[str] = set()      # what was typed into a hidden prompt: main() blanks it out of any error it prints
+QUOTES = "'\"`\u2018\u2019\u201c\u201d"
+PASTE = " Paste with a right-click (in Command Prompt Ctrl+V can type ^V instead), then press Enter."
+
+
+def clean_paste(raw: str) -> tuple[str, bool]:
+    """A pasted value without what terminals and copying add around it: the bracketed-paste markers, control and
+    invisible characters, spaces and quotes. Also whether a ^V arrived: in Command Prompt Ctrl+V can type ^V instead
+    of pasting, and a hidden prompt shows nothing either way."""
+    for mark in ("\x1b[200~", "\x1b[201~"):
+        raw = raw.replace(mark, "")
+    ctrl_v = "\x16" in raw
+    text = "".join(ch if ch.isprintable() else " " for ch in raw)
+    while (tidy := text.strip().strip(QUOTES).strip()) != text:
+        text = tidy
+    return text, ctrl_v
+
+
+def as_private_key(text: str, ctrl_v: bool = False) -> tuple[str | None, str]:
+    """The key as 0x and 64 hex characters, or None and what is wrong in plain words (never the input itself)."""
+    compact = re.sub(r"\s+", "", text)
+    m = re.fullmatch(r"(?:0[xX])?([0-9a-fA-F]{64})", compact)
+    if m:
+        return "0x" + m.group(1).lower(), ""
+    words, hexish = text.split(), re.fullmatch(r"(?:0[xX])?([0-9a-fA-F]+)", compact)
+    if not compact:
+        return None, ("Nothing arrived: Ctrl+V typed ^V instead of pasting." if ctrl_v else "Nothing arrived.") + PASTE
+    if len(words) >= 12 and all(w.isalpha() for w in words):
+        why = (f"That is a {len(words)}-word recovery phrase, not the private key: setup never needs the phrase. "
+               f"Export the private key (signed up with email or Google: reveal.magic.link/polymarket).")
+    elif len(words) > 1:
+        why = f"That is {len(words)} separate pieces, not one private key."
+    elif hexish and len(hexish.group(1)) == 40:
+        why = "That is an address (40 characters), not a private key."
+    elif hexish:
+        why = f"That has {len(hexish.group(1))} hex characters; a private key has exactly 64."
+    else:
+        why = "That has characters a private key never has."
+    return None, why + " A private key is 64 characters of 0-9 and a-f, with or without 0x in front." + PASTE
+
+
+def owner_of(signer: str, wallet: str) -> str | None:
+    """What this signer is to this wallet by Polymarket's address rules: "EOA" (the very same address), the wallet's
+    type when the signer owns it, None when it doesn't, or "unknown" when this SDK can't tell."""
+    try:
+        from polymarket._internal.environment import PRODUCTION_CONFIG
+        from polymarket._internal.wallet import try_classify_wallet_type
+    except ImportError:
+        return "unknown"
+    return try_classify_wallet_type(signer=signer, wallet=wallet, config=PRODUCTION_CONFIG.wallet_derivation)
+
+
+def ask_owner_key(wallet: str) -> str:
+    """The wallet owner's private key, typed now and kept only in memory: cleaned of what pasting adds and checked
+    before anything is sent. Three tries, each saying what was wrong."""
+    from eth_account import Account
+    for left in (2, 1, 0):
+        raw = getpass.getpass("Owner private key (hidden; used now, never stored): ")
+        SECRETS.add(raw)
+        key, why = as_private_key(*clean_paste(raw))
+        if key:
+            SECRETS.add(key)
+            try:
+                signer = Account.from_key(key).address
+            except Exception:                       # noqa: BLE001 - 64 hex characters, yet not a key
+                why = "Those 64 characters are not a valid private key." + PASTE
+            else:
+                kind = owner_of(signer, wallet)
+                if kind == "EOA":
+                    sys.exit(f"{wallet} is the address of that key itself, not your Polymarket wallet. Run setup "
+                             f"again with the wallet address from polymarket.com's profile menu.")
+                if kind is None:
+                    print(f"Note: that key's address is {signer}, and by Polymarket's address rules it doesn't own "
+                          f"{wallet}. If a step below fails, the key or the wallet address is the wrong one.")
+                return key
+        print(why + (f" Try again ({left} left)." if left else ""))
+    sys.exit("No key accepted, so nothing was changed.")
+
+
+def ask_address(prompt: str) -> str:
+    for left in (2, 1, 0):
+        text, _ = clean_paste(input(prompt))
+        if re.fullmatch(r"0x[0-9a-fA-F]{40}", text):
+            return text
+        print("That is not an address (0x and 40 hex characters)." + (f" Try again ({left} left)." if left else ""))
+    sys.exit("No address accepted, so nothing was changed.")
+
+
+def _owner(wallet: str, cfg: dict | None = None):
     """The Deposit Wallet owner's client, from keys typed now and kept only in memory."""
-    from polymarket import RelayerApiKey, SecureClient
-    owner_key = getpass.getpass("Owner private key (hidden; used now, never stored): ").strip()
-    relayer = getpass.getpass("Relayer API key (polymarket.com Settings > API Keys; hidden; Enter to skip): ").strip()
+    from polymarket import RelayerApiKey
+    cfg = config() if cfg is None else cfg
+    owner_key = ask_owner_key(wallet)
+    raw = getpass.getpass("Relayer API key (polymarket.com Settings > API Keys; hidden; Enter to skip): ")
+    SECRETS.add(raw)
+    relayer, ctrl_v = clean_paste(raw)
+    if ctrl_v and not relayer:
+        print("Ctrl+V typed ^V there, so no Relayer key: skipped (setup makes its own builder key instead).")
     if relayer:
-        address = input("That key's signer address: ").strip()
-        return SecureClient.create(private_key=owner_key, wallet=wallet,
-                                   api_key=RelayerApiKey(key=relayer, address=address)), None
-    plain = SecureClient.create(private_key=owner_key, wallet=wallet)
+        SECRETS.add(relayer)
+        address = ask_address("That key's signer address: ")
+        return polymarket_client(owner_key, wallet, cfg, api_key=RelayerApiKey(key=relayer, address=address)), None
+    plain = polymarket_client(owner_key, wallet, cfg)
     builder = plain.create_builder_api_key()       # no relayer key: a builder key works too (revoked at the end)
     plain.close()
-    return SecureClient.create(private_key=owner_key, wallet=wallet, api_key=builder), builder
+    return polymarket_client(owner_key, wallet, cfg, api_key=builder), builder
 
 
 def not_root() -> None:
@@ -615,13 +787,14 @@ def setup(args) -> int:
     cfg = config()
     store = key_store(cfg)
     where = ready_store(store)                      # before the owner key is typed, not after
-    wallet = (args.wallet or input("Your Polymarket wallet address (profile menu, 0x...): ")).strip()
+    wallet = clean_paste(args.wallet)[0] if args.wallet else ask_address(
+        "Your Polymarket wallet address (profile menu, 0x...): ")
     if not re.fullmatch(r"0x[0-9a-fA-F]{40}", wallet):
         sys.exit("That is not a wallet address (0x and 40 hex characters).")
-    owner, builder = _owner(wallet)
+    owner, builder = _owner(wallet, cfg)
     try:
         if owner.wallet_type != "DEPOSIT_WALLET":
-            sys.exit(f"This account is a {owner.wallet_type} wallet. Session keys need a Deposit Wallet, so nothing "
+            sys.exit(f"{owner.wallet} is a {owner.wallet_type} wallet. Session keys need a Deposit Wallet, so nothing "
                      f"was changed: tell Claude.")
         old = cfg.get("session_address")
         if old:
@@ -661,7 +834,7 @@ def revoke(args) -> int:
     cfg = config()
     if not cfg.get("session_address"):
         sys.exit("No session key to revoke.")
-    owner, builder = _owner(cfg["wallet"])
+    owner, builder = _owner(cfg["wallet"], cfg)
     try:
         owner.revoke_session_key(address=cfg["session_address"])
     finally:
@@ -957,7 +1130,29 @@ def main(argv=None) -> int:
     p = sub.add_parser("revoke", help="end the session key")
     p.set_defaults(fn=revoke)
     args = ap.parse_args(argv)
-    return args.fn(args)
+    if args.cmd == "run" or os.environ.get("POLY_DEBUG"):
+        return args.fn(args)                          # the schedule's journal keeps the whole trace
+    try:
+        return args.fn(args)
+    except KeyboardInterrupt:
+        print("\nStopped.")
+        return 130
+    except Exception as e:                            # noqa: BLE001 - one plain line, never a trace near a key
+        print(f"\nStopped: {plain_error(e)}", file=sys.stderr)
+        return 1
+
+
+def plain_error(e: BaseException) -> str:
+    """One readable line for an error, with anything typed into a hidden prompt blanked out of it."""
+    text = f"{type(e).__name__}: {e}"
+    for secret in sorted(SECRETS, key=len, reverse=True):
+        if len(secret) >= 8:
+            text = text.replace(secret, "<hidden>")
+    retry = (" A network call failed: run the same command again in a minute." if isinstance(e, OSError) or
+             type(e).__name__ in ("RequestRejectedError", "RateLimitError", "TransportError", "TimeoutException",
+                                  "ConnectError", "ReadTimeout") else "")
+    return (text + retry + " No key is in this message: paste it in the project chat if it isn't clear "
+            "(POLY_DEBUG=1 shows the full trace).")
 
 
 if __name__ == "__main__":
