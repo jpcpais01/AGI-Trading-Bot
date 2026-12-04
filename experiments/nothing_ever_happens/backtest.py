@@ -7,7 +7,9 @@ then: the labels (wording only), and for the favorite lines the latest price (th
 fills after 21:00 that day; if less than $100 traded then, at the next day's VWAP (up to 3 days on). Days with
 under $100 traded are ignored, so a stray tiny fill cannot set a price. Every bet is $1, bought at
 that price plus half a tick of spread plus Polymarket's taker fee where one applied (from 2026-03-30), and held
-to resolution. The lag1 lines fill a full day later (the next day's VWAP) as a robustness check.
+to resolution. The lag1 lines fill a full day later (the next day's VWAP) as a robustness check. A bet whose
+market is still open when the data ends counts at the market's last mark less half the spread (win rates use
+resolved bets only): dropping open bets would keep only the long-dated markets where something already happened.
 
 Strategies (which side to buy):
   haiku      the "nothing happens" outcome Claude Haiku 4.5 picked from the wording (deadline, persistence and
@@ -196,6 +198,11 @@ class Data:
             return float(vwap[j]), int(days[j])
         return None
 
+    def last_mark(self, mid: str) -> float:
+        """The market's last mark in the fill data (YES price): the value of a bet still open when the data ends."""
+        s = self.px.get(mid)
+        return float(s[1][-1]) if s is not None and len(s[0]) else float("nan")
+
     def series(self, mid: str, d0: int, d1: int) -> np.ndarray:
         """YES price for each day d0..d1, carried forward (nan before the first fill)."""
         out = np.full(d1 - d0 + 1, np.nan)
@@ -308,7 +315,8 @@ def make_bets(strategy: str, rule: str, d: Data, lag: int = 0) -> pd.DataFrame:
                 if not (0.001 < p < 0.999):
                     continue
                 rows.append({"unit": u.unit, "market_id": mid, "side": side, "day": xday, "p": p,
-                             "end_day": m["end_day"], "fee_rate": m["fee"] if xday >= FEE_START_DAY else 0.0,
+                             "end_day": m["end_day"], "last_yes": d.last_mark(mid),
+                             "fee_rate": m["fee"] if xday >= FEE_START_DAY else 0.0,
                              "kind": u.kind if isinstance(u.kind, str) else (u.kind_pre or ""),
                              "question": m.get("question") or u.question, "unit_q": u.question})
                 taken = True
@@ -333,9 +341,14 @@ def settle(b: pd.DataFrame, cost_mult: float = 1.0) -> pd.DataFrame:
     b["pe"] = b.p + cost_mult * (b.half_spread + b.fee)
     b["shares"] = 1.0 / b.pe
     b["resolved"] = b.payout.notna() & b.close_day.notna()
-    b["pnl"] = np.where(b.resolved, b.shares * b.payout.fillna(0) - 1.0, np.nan)
+    # A bet still open when the data ends is valued at its market's last mark, less half the spread to sell.
+    # Dropping open bets instead is not neutral: a long-dated "by <date>" market is only resolved early if
+    # something happened, so the resolved ones are the losers for the "nothing" side.
+    last = pd.to_numeric(b.last_yes, errors="coerce")
+    sell = (np.where(b.side == "YES", last, 1.0 - last) - b.half_spread).clip(lower=0.0)
+    b["pnl"] = np.where(b.resolved, b.shares * b.payout.fillna(0) - 1.0, b.shares * sell - 1.0)
     b["win"] = np.where(b.resolved, (b.payout.fillna(0) >= 0.999).astype(float), np.nan)
-    b["hold_days"] = np.where(b.resolved, (b.close_day - b.day).clip(lower=1), np.nan)
+    b["hold_days"] = np.where(b.resolved, (b.close_day - b.day).clip(lower=1), (TODAY_DAY - b.day).clip(lower=1))
     return b
 
 
@@ -406,24 +419,25 @@ def account_curve(b: pd.DataFrame, d: Data, start: float = 100.0, frac: float = 
 
 
 def summarize(b: pd.DataFrame, nav: pd.DataFrame | None) -> dict:
-    res = b[b.resolved]
-    out = {"bets": int(len(b)), "resolved": int(len(res)), "open": int((~b.resolved).sum())}
-    if len(res) == 0:
+    """Win rate and price on the resolved bets; returns on every bet with a value (open ones at their last mark)."""
+    res, val = b[b.resolved], b[b.pnl.notna()]
+    out = {"bets": int(len(b)), "resolved": int(len(res)), "open": int((~b.resolved).sum()), "valued": int(len(val))}
+    if len(val) == 0:
         return out
-    cap_days = float((res.hold_days).sum())
+    cap_days = float((val.hold_days).sum())
     out.update({
-        "win_rate": float(res.win.mean()),
-        "avg_price": float(res.p.mean()),
-        "avg_cost_cents": float(100 * (res.pe - res.p).mean()),
-        "roi": float(res.pnl.sum() / len(res)),
-        "pnl": float(res.pnl.sum()),
-        "avg_hold_days": float(res.hold_days.mean()),
-        "ann_return_on_capital": float(res.pnl.sum() / cap_days * 365) if cap_days > 0 else None,
-        "worst": float(res.pnl.min()),
-        "losers": int((res.pnl < -0.5).sum()),
+        "win_rate": float(res.win.mean()) if len(res) else None,
+        "avg_price": float(res.p.mean()) if len(res) else None,
+        "avg_cost_cents": float(100 * (val.pe - val.p).mean()),
+        "roi": float(val.pnl.sum() / len(val)),
+        "pnl": float(val.pnl.sum()),
+        "avg_hold_days": float(val.hold_days.mean()),
+        "ann_return_on_capital": float(val.pnl.sum() / cap_days * 365) if cap_days > 0 else None,
+        "worst": float(val.pnl.min()),
+        "losers": int((val.pnl < -0.5).sum()),
     })
     # unit-clustered bootstrap of the ROI
-    g = res.groupby("unit").agg(p=("pnl", "sum"), n=("pnl", "size"))
+    g = val.groupby("unit").agg(p=("pnl", "sum"), n=("pnl", "size"))
     rng = np.random.default_rng(1)
     pv, nv = g.p.to_numpy(), g.n.to_numpy()
     boots = []
@@ -522,8 +536,8 @@ def main() -> int:
                                          for t in days if t in tu and abs(fc[t]) >= 1.0}}
             results[f"{s}/{rule}"] = res
             sm = res["summary"]
-            print(f"{s:14s} {rule:6s} bets {sm['bets']:6d} res {sm.get('resolved', 0):6d} win {sm.get('win_rate', 0):.3f} "
-                  f"avg p {sm.get('avg_price', 0):.3f} roi {sm.get('roi', 0):+.4f} "
+            print(f"{s:14s} {rule:6s} bets {sm['bets']:6d} res {sm.get('resolved', 0):6d} win {sm.get('win_rate') or 0:.3f} "
+                  f"avg p {sm.get('avg_price') or 0:.3f} roi {sm.get('roi', 0):+.4f} "
                   f"[{sm.get('roi_ci', [0, 0])[0]:+.3f},{sm.get('roi_ci', [0, 0])[1]:+.3f}] "
                   f"ann {sm.get('ann_return_on_capital') or 0:+.3f} $100->{sm.get('acct_end', 0):.1f} "
                   f"maxDD {sm.get('max_dd', 0):+.3f} flat {sm.get('flat_pnl', 0):+.1f}", flush=True)
@@ -536,7 +550,7 @@ def main() -> int:
             b = settle(b)
             results[f"{s}/{rule}/lag1"] = {"summary": summarize(b, None)}
             sm = results[f"{s}/{rule}/lag1"]["summary"]
-            print(f"{s:14s} {rule:6s} lag1 bets {sm['bets']:6d} win {sm.get('win_rate', 0):.3f} avg p {sm.get('avg_price', 0):.3f} "
+            print(f"{s:14s} {rule:6s} lag1 bets {sm['bets']:6d} win {sm.get('win_rate') or 0:.3f} avg p {sm.get('avg_price') or 0:.3f} "
                   f"roi {sm.get('roi', 0):+.4f} [{sm.get('roi_ci', [0, 0])[0]:+.3f},{sm.get('roi_ci', [0, 0])[1]:+.3f}]", flush=True)
     # save the bets for the page and for audits
     allb = pd.concat([b.assign(strategy=s, rule=r) for (s, r), b in bets_all.items()], ignore_index=True)

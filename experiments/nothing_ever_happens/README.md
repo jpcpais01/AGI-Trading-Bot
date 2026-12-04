@@ -11,25 +11,33 @@ places no orders. Results page: https://claude.ai/artifact/251XekbMzKnb6JV9TmwzJ
 
 | Bet, entered the day a market joins the top 100 | Bets | Won | Paid | Per $1 | $100 at 1% a bet |
 |---|---|---|---|---|---|
-| "Nothing happens", blind (Haiku's label) | 1,494 | 70.8% | 69.5c | -7.0c (-14.9 to +4.5) | $31 |
-| "Nothing happens", only when it is priced 50c or more | 1,102 | 90.4% | 87.9c | +3.1c (+0.9 to +5.4) | |
-| "Nothing happens" when it is the underdog (under 50c) | 392 | 15.8% | 18.0c | -35.5c | |
-| Back the crowd's favourite on the same markets | 1,489 | 87.5% | 85.1c | +2.6c (+0.1 to +5.0) | $146 |
-| Any favourite, every market (games included) | 2,339 | 81.4% | 80.4c | 0.0c | $89 |
-| NO on everything (the literal meme) | 2,293 | 67.2% | 65.5c | -4.0c | $35 |
-| "Something happens" (the opposite of Haiku) | 1,512 | 27.8% | 29.4c | -36.9c | $1 |
+| "Nothing happens", blind (Haiku's label) | 1,516 | 70.8% | 69.5c | -6.6c (-14.5 to +5.3) | $31 |
+| "Nothing happens", only when it is priced 50c or more | 1,123 | 90.4% | 87.8c | +3.3c (+1.0 to +5.5) | |
+| "Nothing happens" when it is the underdog (under 50c) | 393 | 15.8% | 18.0c | -35.1c | |
+| Back the crowd's favourite on the same markets | 1,511 | 87.5% | 85.1c | +2.6c (+0.3 to +5.0) | $146 |
+| Any favourite, every market (games included) | 2,368 | 81.4% | 80.4c | 0.0c | $89 |
+| NO on everything (the literal meme) | 2,322 | 67.2% | 65.5c | -3.8c | $35 |
+| "Something happens" (the opposite of Haiku) | 1,534 | 27.8% | 29.4c | -37.3c | $1 |
+
+"Won" and "Paid" are over the resolved bets. "Per $1" counts every bet: the ones still open when the data ends
+(22 of the blind bets, mostly "by end of 2026" questions) at their market's last traded price.
 
 - Blind, the meme loses; all of the loss comes from "nothing" tickets under 20c (the market already gave
   something 80%+, and was right 97% of the time). From 80c up, "nothing" earns what any favourite earns at that
   price: the favourite-longshot effect, not a nothing effect.
 - Backing the crowd on "will X happen by date" markets is positive in every year (2023 +1.1c, 2024 +1.5c,
-  2025 +4.2c, 2026 +2.4c), in both halves around Haiku's cutoff, with a next-day fill (+2.7c) and at double costs
+  2025 +4.2c, 2026 +2.5c), in both halves around Haiku's cutoff, with a next-day fill (+2.7c) and at double costs
   (+2.1c). Small and only just clear of zero.
 - The bold version (bet nothing even when the crowd is scared, nothing at 10-50c) was the best band on markets
-  resolved before Aug 2025 (+53c per $1, in-sample) and lost 44c per $1 after Jul 2025 (428 bets, 75 markets). The
+  due to end before Aug 2025 (+56c per $1, in-sample) and lost 43c per $1 after Jul 2025 (431 bets, 77 markets). The
   regex shows the same flip, so it is not Haiku's memory.
 - Timing: the last week before a deadline is the worst time to bet on nothing (-9c before Aug 2025, -13c after).
-  Entering months early looked great before Aug 2025 and lost after.
+  Entering 3+ months early made +42c before Aug 2025 (95% range -7c to +106c) and -7c after (-24c to +8c).
+- Correction (2026-12-04): the first version of the page dropped the bets whose markets were still open and said
+  months-early bets "lost after" Jul 2025 (-21c). A long-dated "by <date>" market only closes early when something
+  happens, so dropping the open ones kept the losers. Counted at their last price, it is -7c, within noise of zero.
+  The headline lines moved by half a cent or less, and the other before/after splits by up to 5c, none enough to
+  change what they say.
 - Labels: Haiku and a five-line regex pick the same side on 98.8% of 2,038 markets. The probe: Haiku says it
   remembers 43% of outcomes resolved before Feb 2025 (right 77% of those times) and 0% after Aug 2025.
 
@@ -94,15 +102,20 @@ The shared copies of the data (daily rollup, ranking, gamma metadata) are in the
   scheduled end, if it is in the top 100 then), `daily` ($1 every day it is in the top 100).
 - **Leakage.** Labels come from the wording, but a model that remembers outcomes could still lean. Two checks: the
   probe (does Haiku say it remembers, and does it guess old results better than new ones?), and every number split
-  by when the market resolved: before Feb 2025, Feb to Jul 2025, after Jul 2025 (Haiku cannot know those).
+  around Haiku's cutoff: markets due to end before Aug 2025 against bets entered after Jul 2025 (Haiku cannot know
+  those outcomes).
 - **Metrics.** ROI per $1 bet with 95% intervals resampled by unit (bets on one market move together); the edge
   (win rate minus price) by entry price; a $100 account that stakes 1% of equity per signal, marked daily; the
   biggest losses.
+- **Open markets.** A bet whose market is still open when the data ends counts at that market's last traded price
+  less half the spread (win rates use resolved bets only). "Before the cutoff" means scheduled to end before it, not
+  closed before it. Both choices avoid the same trap: a long-dated market that closes early is usually one where
+  something happened, so selecting on the close, or dropping the still-open ones, keeps the losers of "nothing".
 
 ## Caveats
 
 - No fills after 2026-10-04, so nothing is entered after that; outcomes of markets that resolved later come from
-  gamma.
+  gamma (pulled 2026-12-04). Markets still open then are valued at their last traded price.
 - End dates are gamma's final ones; a market whose end date was moved is anchored to the moved date.
 - Prices are traded prices (VWAPs), not quotes. Our $1 bets would not move these markets; a large account would.
 - Not modelled: liquidity rewards, holding rewards, interest on idle cash, UMA disputes beyond their final result.

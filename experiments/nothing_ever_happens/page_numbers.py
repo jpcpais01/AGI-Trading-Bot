@@ -21,18 +21,21 @@ def day_str(d) -> str:
 
 
 def roi_ci(x: pd.DataFrame, seed: int = 3, n: int = 2000) -> dict:
-    x = x[x.resolved]
-    if len(x) == 0:
+    """Return per $1 on every bet with a value (still-open ones at their last mark), 95% CI resampled by unit;
+    win rate and price on the resolved bets."""
+    v, r = x[x.pnl.notna()], x[x.resolved]
+    if len(v) == 0:
         return {"n": 0}
-    g = x.groupby("unit").agg(pl=("pnl", "sum"), k=("pnl", "size"))
+    g = v.groupby("unit").agg(pl=("pnl", "sum"), k=("pnl", "size"))
     pl, k = g.pl.to_numpy(), g.k.to_numpy()
     rng = np.random.default_rng(seed)
     bs = []
     for _ in range(n):
         i = rng.integers(0, len(g), len(g))
         bs.append(pl[i].sum() / k[i].sum())
-    return {"n": int(len(x)), "units": int(len(g)), "win": round(float(x.win.mean()), 4), "price": round(float(x.p.mean()), 4),
-            "roi": round(float(x.pnl.mean()), 4), "lo": round(float(np.percentile(bs, 2.5)), 4),
+    return {"n": int(len(v)), "open": int(len(v) - len(r)), "units": int(len(g)),
+            "win": round(float(r.win.mean()), 4) if len(r) else None, "price": round(float(r.p.mean()), 4) if len(r) else None,
+            "roi": round(float(v.pnl.mean()), 4), "lo": round(float(np.percentile(bs, 2.5)), 4),
             "hi": round(float(np.percentile(bs, 97.5)), 4)}
 
 
@@ -85,14 +88,15 @@ def main() -> int:
         f = b[(b.strategy == "favorite") & (b.rule == "join") & (b.p >= lo) & (b.p < hi)]
         o["bands"].append({"band": lab, "nothing": roi_ci(x), "favorite": roi_ci(f)})
 
-    # the scared-crowd trade before and after Haiku's training data ends
+    # before and after Haiku's training data ends: "before" = markets scheduled to end before the cutoff (not the
+    # ones that closed before it, which over-picks long-dated markets where something happened early)
     wf = pd_["walk_forward"]["haiku/daily"]
     o["walk"] = {"band": wf["band"], "train_roi": round(wf["train_roi"], 4), "train_n": wf["train_n"],
                  "test": {k: wf["test_band"][k] for k in ("n", "units", "win", "price", "roi", "roi_ci")}}
     j = b[(b.strategy == "haiku") & (b.rule == "join") & (b.p < 0.5)]
-    o["dog_join"] = {"old": roi_ci(j[j.close_day < CUTOFF_TRAIN_DAY]), "new": roi_ci(j[j.day > CUTOFF_TRAIN_DAY])}
+    o["dog_join"] = {"old": roi_ci(j[j.end_day < CUTOFF_TRAIN_DAY]), "new": roi_ci(j[j.day > CUTOFF_TRAIN_DAY])}
     j = b[(b.strategy == "fav_sq") & (b.rule == "join")]
-    o["crowd_join"] = {"old": roi_ci(j[j.close_day < CUTOFF_TRAIN_DAY]), "new": roi_ci(j[j.day > CUTOFF_TRAIN_DAY])}
+    o["crowd_join"] = {"old": roi_ci(j[j.end_day < CUTOFF_TRAIN_DAY]), "new": roi_ci(j[j.day > CUTOFF_TRAIN_DAY])}
     o["crowd_years"] = [{"year": int(y), **roi_ci(g)} for y, g in
                         j.assign(year=pd.to_datetime(j.day * 86400, unit="s").dt.year).groupby("year") if len(g) > 20]
 
@@ -102,7 +106,7 @@ def main() -> int:
     o["to_end"] = []
     for lo, hi, lab in [(0, 8, "last week"), (8, 31, "1-4 weeks"), (31, 91, "1-3 months"), (91, 10 ** 6, "3+ months")]:
         y = x[(x.te >= lo) & (x.te < hi)]
-        o["to_end"].append({"bucket": lab, "old": roi_ci(y[y.close_day < CUTOFF_TRAIN_DAY]), "new": roi_ci(y[y.day > CUTOFF_TRAIN_DAY])})
+        o["to_end"].append({"bucket": lab, "old": roi_ci(y[y.end_day < CUTOFF_TRAIN_DAY]), "new": roi_ci(y[y.day > CUTOFF_TRAIN_DAY])})
 
     # labels: haiku vs the regex, and the decision (Fed-style) markets
     u = pd.read_json(w / "labels/units.jsonl", lines=True)

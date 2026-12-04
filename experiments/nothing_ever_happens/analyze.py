@@ -29,22 +29,29 @@ def day_str(d) -> str:
 
 
 def clustered(x: pd.DataFrame, seed: int = 3, n: int = 400) -> dict:
-    """ROI, win rate, avg price and the edge (win - price), with 95% CIs resampled by unit."""
-    x = x[x.resolved]
-    if len(x) == 0:
+    """ROI with its 95% CI resampled by unit, on every bet with a value (still-open ones at their last mark);
+    win rate, avg price and the edge (win - price) on the resolved ones."""
+    v, r = x[x.pnl.notna()], x[x.resolved]
+    if len(v) == 0:
         return {"n": 0}
-    g = x.groupby("unit").agg(pl=("pnl", "sum"), w=("win", "sum"), p=("p", "sum"), k=("pnl", "size"))
-    pl, w, p, k = (g[c].to_numpy() for c in ("pl", "w", "p", "k"))
+    g = v.groupby("unit").agg(pl=("pnl", "sum"), k=("pnl", "size"))
+    gr = r.groupby("unit").agg(w=("win", "sum"), p=("p", "sum"), kr=("win", "size")).reindex(g.index, fill_value=0)
+    pl, k = g.pl.to_numpy(), g.k.to_numpy()
+    w, p, kr = gr.w.to_numpy(), gr.p.to_numpy(), gr.kr.to_numpy()
     rng = np.random.default_rng(seed)
     roi_b, edge_b = [], []
     for _ in range(n):
         i = rng.integers(0, len(g), len(g))
         roi_b.append(pl[i].sum() / k[i].sum())
-        edge_b.append((w[i].sum() - p[i].sum()) / k[i].sum())
-    return {"n": int(len(x)), "units": int(len(g)), "win": float(x.win.mean()), "price": float(x.p.mean()),
-            "edge": float(x.win.mean() - x.p.mean()), "edge_ci": [float(np.percentile(edge_b, 2.5)), float(np.percentile(edge_b, 97.5))],
-            "roi": float(x.pnl.mean()), "roi_ci": [float(np.percentile(roi_b, 2.5)), float(np.percentile(roi_b, 97.5))],
-            "pnl": float(x.pnl.sum())}
+        if kr[i].sum():
+            edge_b.append((w[i].sum() - p[i].sum()) / kr[i].sum())
+    out = {"n": int(len(v)), "resolved": int(len(r)), "units": int(len(g)),
+           "roi": float(v.pnl.mean()), "roi_ci": [float(np.percentile(roi_b, 2.5)), float(np.percentile(roi_b, 97.5))],
+           "pnl": float(v.pnl.sum())}
+    if len(r):
+        out.update({"win": float(r.win.mean()), "price": float(r.p.mean()), "edge": float(r.win.mean() - r.p.mean()),
+                    "edge_ci": [float(np.percentile(edge_b, 2.5)), float(np.percentile(edge_b, 97.5))] if edge_b else None})
+    return out
 
 
 def by_bucket(b: pd.DataFrame, col: str, edges: list[float], labels: list[str]) -> list[dict]:
@@ -143,11 +150,11 @@ def main() -> int:
             page["years"][f"{s}/{rule}"] = [{"year": int(y), **clustered(g)} for y, g in b.groupby("year")]
             if s in ("haiku", "fav_sq"):
                 page["kinds"][f"{s}/{rule}"] = [{"kind": k, **clustered(g)} for k, g in b.groupby("kind")]
-            cd = b.close_day
+            cd = b.close_day.fillna(np.inf)            # still open: it resolves after the cutoff
             per = np.select([cd < CUTOFF_RELIABLE_DAY, cd <= CUTOFF_TRAIN_DAY, cd > CUTOFF_TRAIN_DAY],
-                            ["resolved before Feb 2025", "resolved Feb-Jul 2025", "resolved after Jul 2025"], "open")
+                            ["resolved before Feb 2025", "resolved Feb-Jul 2025", "resolved after Jul 2025 or open"], "")
             page["periods"][f"{s}/{rule}"] = [{"period": p, **clustered(b[per == p])} for p in
-                                              ("resolved before Feb 2025", "resolved Feb-Jul 2025", "resolved after Jul 2025")]
+                                              ("resolved before Feb 2025", "resolved Feb-Jul 2025", "resolved after Jul 2025 or open")]
 
     # ------------------------------------------------------------------ the underdog test: nothing priced under 50c
     page["underdog"] = {}
@@ -172,13 +179,15 @@ def main() -> int:
                     "units_entered_at_90c_plus": int((top.p >= 0.9).sum())}
 
     # ------------------------------------------------------------------ walk forward: pick a price band on the old
-    # bets, test it on the bets entered after Haiku's training data ends (no tuning on the test years)
+    # bets, test it on the bets entered after Haiku's training data ends (no tuning on the test years). The old bets
+    # are the markets scheduled to end before the cutoff: selecting on the actual close would keep the long-dated
+    # markets that closed early, and those are the ones where something happened.
     page["walk_forward"] = {}
     los, his = (0.0, 0.05, 0.1, 0.2, 0.3), (0.5, 0.7, 0.8, 0.9, 0.95, 0.99, 1.0001)
     for s in ("haiku", "rule_sq"):
         for rule in ("join", "daily", "t7"):
-            b = bets[(bets.strategy == s) & (bets.rule == rule) & bets.resolved]
-            train, test = b[b.close_day < CUTOFF_TRAIN_DAY], b[b.day > CUTOFF_TRAIN_DAY]
+            b = bets[(bets.strategy == s) & (bets.rule == rule) & bets.pnl.notna()]
+            train, test = b[b.end_day < CUTOFF_TRAIN_DAY], b[b.day > CUTOFF_TRAIN_DAY]
             grid = []
             for lo in los:
                 for hi in his:
