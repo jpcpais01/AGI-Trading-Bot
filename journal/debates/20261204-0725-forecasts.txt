@@ -1,0 +1,82 @@
+Quant: FORECAST: LLY 8w base +3% p0.50 bear -11% p0.30 bull +14% p0.20 — its excess is QQQ's move mirrored: wins if the hike or AI-capex doubts hit tech, lags a junk rally
+Quant: FORECAST: XYZ100 26w base -2.6% p0.85 bear -5% p0.15 — its only excess vs QQQ is funding (~0.10%/wk base, more if longs crowd in)
+Quant: FORECAST: PANW 8w base +2% p0.45 bear -16% p0.35 bull +18% p0.20 — same bet, more stretched, no carry on the 7-day average
+Quant: FORECAST: NVDA 8w base -2% p0.50 bear -14% p0.30 bull +14% p0.20 — a news-driven -27% month keeps sliding with semis; AVGO Dec 9 and MU Dec 17 can gap either way
+Quant: FORECAST: NBIS 8w base -3% p0.45 bear -30% p0.30 bull +35% p0.25 — a 3.3-beta Nasdaq bet plus a lottery ticket: no edge, 3x the drawdown
+Technician: FORECAST: XYZ100 8w base 0% p1.00 — the benchmark itself; absolute path: 25,000-28,150 range p0.45, break of 24,910 to ~23,850 p0.30, reclaim of 28,151 toward 29,500 p0.25
+Technician: FORECAST: LLY 8w base +5% p0.50 bear -9% p0.25 bull +12% p0.25 — closes over 1,424 and tags 1,475-1,507 while QQQ chops / a drug-pricing headline or tech snap-back sends it to the 50-day ~1,330 / QQQ retests 24,910 while LLY prints highs
+Technician: FORECAST: IBM 8w base +7% p0.50 bear -11% p0.30 bull +16% p0.20 — (from 264) holds the gap, grinds to 285-295 / the gap fails back to the 243-249 shelf / measured 302-312
+Technician: FORECAST: PANW 8w (from a 405 fill) base +4% p0.45 bear -12% p0.30 bull +14% p0.25 — holds the Nov 30-Dec 2 shelf / the rumor premium unwinds to the 50d ~370 / back to 474-486
+Technician: FORECAST: NET 8w base -3% p0.45 bear -12% p0.30 bull +10% p0.25 — failed breakout chops 330-370 / back to the 300-316 shelf / reclaims 370 and runs
+Technician: FORECAST: TSLA 8w base +3% p0.45 bear -12% p0.30 bull +15% p0.25 — holds 414 and grinds / fails into the 381-387 average cluster with the index / measured 490
+Risk manager: FORECAST: XYZ100 12w base 0% p0.90 bear -1% p0.10 — it is QQQ; the only drag is funding and the perp's basis
+Risk manager: FORECAST: SP500 12w base +1% p0.45 bear -4% p0.30 bull +5% p0.25 — rotation into breadth vs a tech-led rebound
+Risk manager: FORECAST: LLY 12w base +2% p0.40 bear -10% p0.30 bull +12% p0.30 — holds up in risk-off, lags a tech squeeze
+Risk manager: FORECAST: COST 8w base +2% p0.45 bear -7% p0.30 bull +8% p0.25 — unchanged; XYZ100 unchanged (0 vs QQQ)
+Risk manager: FORECAST: QNT 8w base -8% p0.45 bear -35% p0.30 bull +30% p0.25 — a parabolic chase on news tends to mean-revert
+Risk manager: FORECAST: ORCL 2w base -2% p0.45 bear -15% p0.30 bull +12% p0.25 — into Dec 14 earnings under the OpenAI overhang
+Strategist: FORECAST: SP500 8w base +1.0% p0.50 bear -2.5% p0.30 bull +4.0% p0.20 — the hike + AI prints keep the rotation; a dovish hike lets NDX lead; a 2018-style leg costs NDX ~1.3x the S&P
+Strategist: FORECAST: TLT 8w base +2% p0.45 bear -9% p0.30 bull +19% p0.25 — 30y eases to ~5.25% after the hike; hot data/hawkish dots: 30y 5.75% while stocks rally; something breaks: 30y ~4.9%, QQQ -10%
+Strategist: FORECAST: LLY 10w base +5% p0.50 bear -8% p0.30 bull +14% p0.20 — revisions + rotation; a drug-pricing headline or an AI relief rally leaves it behind; a strong 2027 guide while QQQ chops
+Reviewer: FORECAST: LLY 8w base +4% p0.50 bear -9% p0.30 bull +12% p0.20 — revisions and oral GLP-1 scripts walk it toward 1,500 while QQQ chops through payrolls and the hike; bear = a year-end tech rally leaves a near-zero-beta name behind, or a drug-pricing headline; bull = the hike restarts the AI-capex unwind and money hides in revision leaders (E[xs] +1.7%, ~+0.7% after the carry above the core's)
+Reviewer: FORECAST: QNT 8w base -12% p0.45 bear -30% p0.25 bull +25% p0.30 — bought at market after +54% in 5 days, half of the encryption-panic spike retraces; bear = the full round trip; bull = the quantum bid keeps running on post-quantum news (E[xs] -5.4%: rest the bid at the retest instead)
+Execution trader: FORECAST: XYZ100 8w base -0.8% p0.90 bear -2% p0.10 — the benchmark less ~0.1%/wk funding
+Execution trader: FORECAST: SP500 8w base +0.5% p0.50 bear -3.5% p0.25 bull +3.5% p0.25 — breadth leads while AI capex digests the OpenAI miss; lags a tech squeeze
+Execution trader: FORECAST: LLY 8w base +2% p0.50 bear -9% p0.25 bull +10% p0.25 — revisions keep it at highs; bear = a drug-pricing headline
+Execution trader: FORECAST: COST 8w base +2% p0.50 bear -6% p0.25 bull +7% p0.25 — comps carry it through Dec 10; bear = its 48x de-rates in a tech rally
+Execution trader: FORECAST: TSLA 8w base +2% p0.40 bear -12% p0.35 bull +16% p0.25 — merger and robotaxi headlines cut both ways
+Execution trader: FORECAST: CRWD 8w base +3% p0.45 bear -10% p0.30 bull +13% p0.25 — security spend leads tech; bear = it gives back the +20% week
+Execution trader: FORECAST: AAPL 8w base +1.5% p0.50 bear -5% p0.25 bull +6% p0.25 — low-beta quality beats NDX while AI capex de-rates
+Execution trader: FORECAST: SPCX 8w base +4% p0.40 bear -12% p0.35 bull +18% p0.25 — from a 127.3 fill: unlock supply absorbed; merger/orbital-compute headlines
+Execution trader: FORECAST: IBM 8w base -2% p0.50 bear -9% p0.25 bull +6% p0.25 — net of ~4.9% carry: the post-quantum pop is already paid for
+Short-seller: FORECAST: SP500 8w base +0.5% p0.45 bear -2.5% p0.30 bull +3.0% p0.25 — less AI beta: lags a QQQ squeeze, beats an AI unwind
+Short-seller: FORECAST: ORCL 4w base -8% p0.45 bear -18% p0.25 bull +15% p0.30 — loses the 99.34 two-year low into the print; the bull case is an RPO beat squeezing it to the 118-126 shelf
+Short-seller: FORECAST: CRWD 8w base -1% p0.45 bear -12% p0.30 bull +10% p0.25 — from 263 it gives back the quantum week; worth owning only ~6% lower
+Short-seller: FORECAST: PANW 8w base -3% p0.45 bear -15% p0.30 bull +8% p0.25 — the short covering ends; a high multiple into a hike
+Short-seller: FORECAST: NET 8w base -4% p0.45 bear -18% p0.30 bull +10% p0.25 — the most extended of the three
+Short-seller: FORECAST: MRNA 8w base -8% p0.50 bear -45% p0.20 bull +35% p0.30 — drifts lower on the sell calls until the kidney readout decides it
+Short-seller: FORECAST: QNT 8w base -15% p0.45 bear -40% p0.30 bull +30% p0.25 — the panic fades to the 46.5 shelf, then the 36.8 POC
+Short-seller: FORECAST: COST 8w base -1% p0.45 bear -7% p0.30 bull +5% p0.25 — lags a QQQ bounce; holds up if payrolls and the Fed's projections bite
+Short-seller: FORECAST: LLY 8w base +1% p0.45 bear -8% p0.30 bull +6% p0.25 — a fair diversifier with drug-pricing headline risk
+Short-seller: FORECAST: NVDA 8w base -5% p0.45 bear -20% p0.30 bull +15% p0.25 — the overhangs cap the bounce; the bull case is a government stake
+Short-seller: FORECAST: MU 8w base -5% p0.40 bear -25% p0.35 bull +20% p0.25 — peak-cycle EPS into the Dec 17 print
+Analyst: FORECAST: LLY 10w base +5% p0.50 bear -9% p0.25 bull +14% p0.25 — the consolidation breaks up into the Q4 print/2027 guide while a hiking Fed keeps the AI basket heavy; bear = a dovish surprise squeezes tech + a GLP-1 pricing headline
+Analyst: FORECAST: TTWO 10w base +7% p0.45 bear -12% p0.35 bull +20% p0.20 — the Feb print raises FY27 on GTA VI; bear = front-loaded sales, no Online date, back to the 200-206 base
+Analyst: FORECAST: PANW 10w base +3% p0.45 bear -14% p0.35 bull +16% p0.20 — at 450 the rumor premium fades toward the ~370 breakout first (E ≈ 0 at market, positive from ~405)
+Analyst: FORECAST: MU 10w base -4% p0.45 bear -20% p0.30 bull +22% p0.25 — the Dec 17 print is a coin flip at beta 2.8
+Analyst-frontier: FORECAST: MRNA 12w base +8% p0.45 bear -28% p0.30 bull +35% p0.25 — trend and revisions carry it into JPM; the RCC interim is the binary (E +4.0%)
+Analyst-frontier: FORECAST: SPCX 12w base +6% p0.40 bear -20% p0.35 bull +28% p0.25 — from 127.3: the unlock is absorbed and it catches the space bid; merger dilution or index-selling fear is the bear (E +2.4%)
+Analyst-frontier: FORECAST: QNT 8w base -3% p0.40 bear -38% p0.40 bull +45% p0.20 — at 52.6 the encryption panic fades into a hawkish Fed, back to the 32-40 base (E -7.4%)
+Analyst-frontier: FORECAST: NBIS 8w base -3% p0.45 bear -30% p0.35 bull +30% p0.20 — sells the Nasdaq-100 news after Dec 21; neocloud financing at a 5% 10-year (E -5.9%)
+Analyst-frontier: FORECAST: TSLA 8w base +2% p0.45 bear -13% p0.30 bull +18% p0.25 — holds the 414 retest; a merger premium printed inside 8w (p~0.35) is the bull (E +1.5%)
+Analyst-frontier: FORECAST: BE 8w base -4% p0.45 bear -30% p0.35 bull +30% p0.20 — AI-capex beta capped under the 224 100/200-day after the OpenAI miss (E -6.3%)
+Analyst-frontier: FORECAST: UNITREE 12w base +4% p0.45 bear -28% p0.35 bull +35% p0.20 — nothing dated before the Feb 5 Gala; a 40% stop eats the edge (E -1.0%)
+Analyst: FORECAST: CRWD 8w base +3% p0.45 bear -11% p0.30 bull +14% p0.25 — security spend + PQC keep cyber the one tech cluster at highs; bear = the +20% week gives back to the 233-248 shelf
+Analyst: FORECAST: COST 8w base +2% p0.50 bear -6% p0.25 bull +6% p0.25 — comps carry it through Dec 10; bear = a tech squeeze leaves beta -0.2 behind
+Analyst: FORECAST: AAPL 8w base +2% p0.50 bear -5% p0.25 bull +6% p0.25 — low-beta quality beats NDX while AI capex de-rates; bear = a memory-cost margin hit at the late-Jan print
+Analyst: FORECAST: TSLA 8w base 0% p0.40 bear -12% p0.35 bull +15% p0.25 — merger/robotaxi headlines cut both ways; no dated catalyst
+Execution trader: FORECAST: MRNA 8w base -3% p0.45 bear -35% p0.30 bull +30% p0.25 — an undated binary priced against a -35% consensus target; E -4.4%
+Execution trader: FORECAST: TTWO 8w base +4% p0.45 bear -10% p0.30 bull +14% p0.25 — the record GTA VI launch re-rates it into the Feb print; bear = front-loading fears win; E +2.3%
+Reviewer: FORECAST: AAPL 8w base 0% p0.50 bear -7% p0.30 bull +6% p0.20 — a beta-0.2 name holds its range while QQQ picks a direction; bear = the AI bid returns and AAPL lags; bull = AI breaks again
+Reviewer: FORECAST: CRWD 8w base +4% p0.45 bear -12% p0.30 bull +15% p0.25 — from a 248 fill: the cyber trend resumes after the post-earnings retest; bear = the post-quantum excitement fades with the bounce
+Reviewer: FORECAST: SPCX 8w base -4% p0.45 bear -18% p0.35 bull +15% p0.20 — lock-up selling and a stock in a downtrend; bull = the Tesla merger terms re-rate it
+Reviewer: FORECAST: MRNA 8w base -5% p0.40 bear -40% p0.25 bull +25% p0.35 — after a +865% year with the kidney cancer readout undated, the gap risk outweighs the drift
+Technician: FORECAST: CRWD 8w base -1% p0.45 bear -11% p0.30 bull +9% p0.25 — chops under 272/287 / gives the week back to the 233-248 shelf / clears 287
+Technician: FORECAST: MRNA 8w base +2% p0.40 bear -20% p0.35 bull +25% p0.25 — chops in the base / the binary or a sweep of the 182/176 pools / a close over 260 runs to 280-300
+Technician: FORECAST: AAPL 8w base +1% p0.50 bear -4% p0.25 bull +5% p0.25 — 336-361 range while QQQ chops / an AI-capex relief rally leaves it behind / breaks 361x2
+Technician: FORECAST: COST 8w base +2% p0.50 bear -6% p0.25 bull +7% p0.25 — the flag holds through Dec 10 / an earnings gap or a tech squeeze / breaks 1,124 toward 1,180
+Technician: FORECAST: SPCX 8w (from 127.3) base +3% p0.40 bear -15% p0.35 bull +20% p0.25 — the lock-up sweep fills us and the shelf rebuilds / breaks to the 119/114 pools / back to the 154 shelf top
+Technician: FORECAST: TLT 8w base -1% p0.45 bear -6% p0.30 bull +5% p0.25 — drifts with yields into the hike / hot payrolls break 76.43 / a dovish hike rallies duration
+Technician: FORECAST: ORCL 8w base -3% p0.45 bear +10% p0.30 bull -12% p0.25 — (the name's excess; the short wants it negative) grinds lower on OpenAI exposure / squeezes on the Dec 14 print / the capex unwind breaks 99
+Quant: FORECAST: CRWD 8w base +3% p0.50 bear -14% p0.30 bull +16% p0.20 — momentum near the high; bear = the encryption spike fades to the 50d
+Quant: FORECAST: MRNA 8w base -3% p0.45 bear -35% p0.30 bull +40% p0.25 — an undated binary after a +734% year: the variance is the problem
+Quant: FORECAST: ORCL 8w base -2% p0.50 bear +18% p0.25 bull -15% p0.25 — losers keep losing into Dec 14; "bear" = a relief gap (bad for a short)
+Quant: FORECAST: TSLA 8w base 0% p0.50 bear -14% p0.30 bull +16% p0.20 — 1.5x the index plus an undated merger option
+Quant: FORECAST: UNITREE 8w base -3% p0.45 bear -30% p0.30 bull +30% p0.25 — price only; the coupon is worth ~0.12 sd a week, and a falling tape takes it back
+Strategist: FORECAST: SPCX 8w base +6% p0.40 bear -12% p0.35 bull +22% p0.25 — from a 119 fill: the unlock and the hike are absorbed by Dec 10; bear = SpaceX as the acquirer, with index funds selling the stock
+Short-seller: FORECAST: TLT 8w base -2% p0.45 bear -6% p0.30 bull +10% p0.25 — falls with QQQ on hot data, loses the payout; pays only if something breaks
+Short-seller: FORECAST: TSLA 8w base 0% p0.45 bear -15% p0.30 bull +15% p0.25 — the undated merger is the whole case
+Short-seller: FORECAST: AAPL 8w base +1.5% p0.45 bear -5% p0.30 bull +6% p0.25 — low beta; beats QQQ if AI spending unwinds
+Short-seller: FORECAST: TTWO 10w base +5% p0.45 bear -12% p0.35 bull +15% p0.20 — from 221: the Feb print re-rates it; the bear case is front-loaded sales
+Short-seller: FORECAST: SPCX 12w base +3% p0.40 bear -20% p0.35 bull +25% p0.25 — from 127.3: the unlock is absorbed; merger dilution is the bear case
+Short-seller: FORECAST: IBM 8w base -2% p0.45 bear -10% p0.30 bull +6% p0.25 — gives back the post-quantum day

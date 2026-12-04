@@ -1,2 +1,3 @@
 time,equity,units,nav,flows_usd,bench_px,ret_pct,bench_ret_pct,alpha_pts,dd_pct,bench_dd_pct,net_x,gross_x,pnl_closed_usd,pnl_open_usd
 2026-12-04T07:24:47Z,97.3742,97.374248,1.0,0,26962.5,0.0,0.007,-0.007,0.0,0.0,0.0,0.0,0,0.0
+2026-12-04T08:08:26Z,97.349,97.374248,0.999741,0,26928.5,-0.026,-0.119,0.093,-0.026,-0.126,1.544,1.544,0,-0.0122
