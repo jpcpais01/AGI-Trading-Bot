@@ -56,4 +56,5 @@ python -m desk levels SKHX --side long --horizon 6w | tail -3
 python -m desk orders
 python tests_unit.py
 python watcher/watch.py
+POLY_JOURNAL="$(mktemp -d)" POLY_WATCH_STATE="$(mktemp -u)" python watcher/poly_watch.py   # the Polymarket move watcher, on an empty book
 python tests_poly.py

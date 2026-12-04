@@ -194,11 +194,15 @@ under `## Watched (not held)` one entry per market we passed on or sold that a l
 dated facts phase 2 found (no price, no move, no odds, nothing about the crowd), so the next blind room starts from
 them. Drop a watched entry once its market has resolved.
 
-## The EVENT council (fired by the watcher, the book only)
+## The EVENT council (woken by the move watcher, the book only)
 
-Three seats (the Beat reporter, the Rules lawyer, the Short-seller) on the one market that moved: blind re-estimate
-first (questions → Researcher → Censor → lint → sealed numbers → `poly forecast`), then the reveal and
-`poly review`. No new markets. About 15 minutes (`poly clock lap --depth EVENT`).
+The watcher (`watcher/poly_watch.py`) names the held markets that moved 10 points since the last council saw them or
+reached our number (the chair's steps: `poly/MANUAL.md`, "The EVENT council"). Three seats (the Beat reporter, the
+Rules lawyer, the Short-seller) re-estimate each one from its `poly scan --markets` sheet: blind first (questions →
+Researcher → Censor → lint → sealed numbers → `poly forecast`), then the reveal and `poly review --record`: HOLD,
+SELL or EXIT. No new markets and no adds. About 15 minutes (`poly clock lap --depth EVENT`). The seats know only that
+the market is up for review again, never which way it moved: their job is the same number from the facts, and the
+Beat reporter's first question is what happened since the last council's date.
 
 ## The painter (after the decision is written)
 

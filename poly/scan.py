@@ -262,7 +262,7 @@ def render(sheets: list[dict]) -> str:
 
 # ---- network (read-only, public endpoints) ----
 
-def _get(url: str, params: dict | None = None):
+def _get(url: str, params: dict | list | None = None):
     import requests
     r = requests.get(url, params=params, timeout=C.TIMEOUT, headers={"User-Agent": "poly-council/0.1"})
     r.raise_for_status()
@@ -291,7 +291,26 @@ def fetch_markets(pages: int = 30, now: float | None = None) -> list[dict]:
 
 
 def fetch_market(market_id: str) -> dict:
+    """One market, open or closed, without its tags or event (the single-market endpoint carries neither)."""
     return _get(f"{C.GAMMA}/markets/{market_id}")
+
+
+def fetch_markets_by_id(ids: list[str]) -> list[dict]:
+    """The named markets that are still open, with their tags and event (an EVENT council's agenda). Gamma's list
+    endpoint leaves closed markets out unless asked: a closed market has nothing left to decide."""
+    if not ids:
+        return []
+    return _get(f"{C.GAMMA}/markets", [("id", str(i)) for i in ids] + [("include_tag", "true")]) or []
+
+
+def fetch_event_outcomes(event_id: str) -> list[str]:
+    """The open outcomes of one event (for a negRisk event: the field), as the daily scan's siblings_of lists them."""
+    try:
+        ev = _get(f"{C.GAMMA}/events/{event_id}")
+    except Exception:
+        return []
+    return [m.get("groupItemTitle") or m.get("question") for m in ev.get("markets") or []
+            if m.get("active") and not m.get("closed")]
 
 
 def fetch_clarifications(market_id: str) -> list[str]:

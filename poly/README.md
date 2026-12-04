@@ -29,6 +29,7 @@ A council session follows [`MANUAL.md`](MANUAL.md); the meeting itself (seats, o
 | Size each market: blend, edge after costs, quarter-Kelly, caps | `python -m poly size --market ID [--q-informed Q] [--kind catalyst --exit ".."] --record` | TRADE or PASS, and why |
 | Held positions: hold, sell as a maker, or exit | `python -m poly review --market ID --record` | the verdict (recorded, HOLD included) |
 | Correct an informed number after the fact (no ticket) | `python -m poly correct --market ID --q-informed Q --why ".."` | the old and new number and blend |
+| EVENT council: just the held markets the watcher named | `python -m poly scan --markets ID,ID --clarify` | the agenda, no prices |
 | Housekeeping (network, counts only) | `python -m poly sync` · `python -m poly mark` · `python -m poly resolve` | counts |
 | Live: withdraw a resting order | `python -m poly cancel --ticket ID --why ".."` | the request (the executor cancels it) |
 | Live: the switch (after the executor's self-test) | `python -m poly live --wallet 0x..` · `python -m poly paper` | the mode |
@@ -39,6 +40,19 @@ A council session follows [`MANUAL.md`](MANUAL.md); the meeting itself (seats, o
 `clock start|lap|stop|done` is the council's own clock and lock (the equity desk's lock is never touched);
 `pause --reason` / `resume` is João's switch; `score --blind` is the forecast record phase 1 may read;
 `sketch` borrows the equity desk's painter with the council's own folder and branch.
+
+## The move watcher (GitHub Actions, every ~10 minutes)
+
+[`watcher/poly_watch.py`](../watcher/poly_watch.py) re-quotes every held bet and wakes an EVENT council
+([`MANUAL.md`](MANUAL.md)) when one moved 10 points since the last council saw it, reached our number, or settled: at
+most 4 a day, one per market per 6 hours, never during the daily council's hours (12:40 to 15:45 Lisbon), never
+while paused. The alert names markets and sides only, so phase 1 stays blind; the numbers are in the Actions run log.
+
+Setup, once (João): at claude.ai/code/routines open **Polymarket event council** → Edit → Trigger **+** → **API** →
+Generate token. Then on GitHub (repo → Settings → Secrets and variables → Actions) add the secrets
+`POLY_ROUTINE_FIRE_URL` (the Fire URL) and `POLY_ROUTINE_TOKEN` (the token), or from a terminal
+`gh secret set POLY_ROUTINE_TOKEN -R jpcpais01/AGI-Trading-Bot`, which prompts for the value. Until then the watcher
+runs and logs what it would send, and wakes nobody.
 
 ## The journal (`poly_journal/`, or `$POLY_JOURNAL`)
 
