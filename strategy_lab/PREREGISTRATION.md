@@ -121,7 +121,7 @@ Holdout rule: one-sided p < 0.05 after Holm across these 3 tests, and mean retur
 
 # Study 2: earlier entries, while the 60-second average can still move
 
-Written 2026-12-04 ~20:15 UTC, **before any Study 2 result was computed**, and committed before the first run.
+Written 2026-12-04 ~20:09 UTC, **before any Study 2 result was computed**, and committed before the first run.
 João (20:07 UTC): "what if instead of in the last minutes, we try like in a moment where that final average still
 moves". Study 1 found the last 5-60 s priced about right (late favourites slightly underpriced, nothing tradable
 after costs). Study 2 enters earlier, when most or all of the 60-second average is still unknown.
