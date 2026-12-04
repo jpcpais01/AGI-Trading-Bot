@@ -1435,6 +1435,24 @@ def test_live_sizing_uses_the_wallet_and_the_servers_limits():
         LV.cash = saved[0]
         os.environ["POLY_OFFLINE"] = saved[1]
     assert cli._live_book(acct, {"mode": "paper"}, []).order_max is None          # paper: the ledger only
+    # The drawdown pause is checked before sizing, and a wallet hiccup never trips it
+    saved = LV.cash, LV.positions, cli._save_state, os.environ.pop("POLY_OFFLINE")
+    held = {("m1", "YES"): {"shares": 50.0, "cost": 20.0}, ("m2", "NO"): {"shares": 50.0, "cost": 20.0}}
+    acct2 = {**acct, "cash": 40.0, "positions": held}
+    try:
+        cli._save_state = lambda s: None
+        LV.cash, LV.positions = (lambda w: 40.0), (lambda w: [])             # the data API lost the positions
+        live = {"mode": "live", "wallet": "0x" + "ef" * 20, "start_cash": 100.0}
+        assert cli._nav_now(acct2, live)[1] == "the ledger's marks" and not cli._drawdown_pause(acct2, dict(live))
+        LV.positions = lambda w: [{"value": 5.0}, {"value": 10.0}]          # both held, worth $15: NAV $55
+        st2 = dict(live)
+        assert "NAV $55.00 (the wallet) is more than 30% under the start" in cli._drawdown_pause(acct2, st2)
+        assert st2["paused"]
+        LV.positions = lambda w: [{"value": 25.0}, {"value": 20.0}]         # NAV $85: no pause
+        assert cli._drawdown_pause(acct2, dict(live)) == ""
+    finally:
+        LV.cash, LV.positions, cli._save_state = saved[0], saved[1], saved[2]
+        os.environ["POLY_OFFLINE"] = saved[3]
     big = B.plan(0.30, B.Quote(0.59, 0.61), B.Book(1000, 1000, order_max=15.0), "m1")
     assert big.ok and big.notional <= 15.0 + 1e-9 and "server's order limit" in big.reason, big.reason
 

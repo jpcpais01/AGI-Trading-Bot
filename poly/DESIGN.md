@@ -139,7 +139,7 @@ a market to a lane that already holds a quarter of the agenda (scout picks count
 | 4-point bar, 2x costs | Model error is at least a few points; a smaller edge is noise | A prior |
 | 8% a market, 20% a group, 25% catalysts | No single resolution or piece of news can sink the account | Backtest (crowd-rule study, June 2026): one piece of news hit three Iran bets bought together |
 | 100% deployed, 40 positions | João (22:28 UTC): "until the entire wallet is used up in positions", and "I'm not saying it should have 50 things open". At quarter-Kelly a bet is ~2-8% of NAV, so 15 positions would leave a third idle; 40 is a ceiling | Derived |
-| Pause at NAV −30% | The experiment stops for João's judgement before it can lose most of the money | His switch; only he lifts it |
+| Pause at NAV −30% | The experiment stops for João's judgement before it can lose most of the money | His switch; only he lifts it. Checked at the reveal and before every `size` (until 2026-12-05 only by the end-of-council status, after the trades), on the wallet's NAV; a wallet read showing under half the ledger's positions is treated as a data hiccup and the ledger's marks are used |
 
 ### 3.7 Orders, the server and the wallet
 

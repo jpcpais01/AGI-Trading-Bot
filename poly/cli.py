@@ -458,9 +458,9 @@ def cmd_status(args):
         nav = _wallet_view(st["wallet"], acct, nav)
     print(f"NAV ${nav:.2f} ({(nav / start - 1) * 100:+.1f}% since start)")
     if nav < start * (1 - C.PAUSE_DRAWDOWN) and not st.get("paused"):
-        st["paused"] = f"NAV ${nav:.2f} is more than {C.PAUSE_DRAWDOWN:.0%} under the start"
-        _save_state(st)
-        print(f"PAUSED: {st['paused']}. João decides what happens next.")
+        why = _drawdown_pause(acct, st)          # a second read, with the guard against a wallet data hiccup
+        print(f"PAUSED: {why}. João decides what happens next." if why else
+              "NAV reads under the pause line here, but not on a second read (a wallet data hiccup?): not paused")
 
 
 PLACE_MINUTES = 20   # the server places a ticket on its next timer run after the journal push (1-10 min)
@@ -609,6 +609,40 @@ def _live_book(acct: dict, st: dict, notes: list) -> B.Book:
     return bk
 
 
+def _nav_now(acct: dict, st: dict) -> tuple[float, str]:
+    """Marked NAV, quietly, and where it came from: the wallet's cash and positions when live and readable, else
+    the ledger at its marks. A wallet read that shows under half the ledger's open positions is a data hiccup, not
+    a loss: the ledger's marks are used then, so a glitch never pauses the council."""
+    if st.get("mode") == "live" and st.get("wallet") and not _offline():
+        try:
+            cash, held = LV.cash(st["wallet"]), LV.positions(st["wallet"])
+            mine = len(acct["positions"])
+            if cash is not None and not (mine >= 2 and len(held) < mine / 2):
+                return cash + sum(float(w.get("value") or 0.0) for w in held), "the wallet"
+        except Exception:   # noqa: BLE001  (no node or no data API: the ledger's marks)
+            pass
+    mk = L.marks()
+    nav = acct["cash"]
+    for (market, side), p in acct["positions"].items():
+        mid = mk.get(market, [(None, None)])[-1][1]
+        nav += p["shares"] * (mid if side == "YES" else 1 - mid) if mid is not None else p["cost"]
+    return nav, "the ledger's marks"
+
+
+def _drawdown_pause(acct: dict, st: dict) -> str:
+    """The pause line, checked before anything new is sized (not only at the end-of-council status): NAV more than
+    PAUSE_DRAWDOWN under the start pauses the council for João. Returns the pause reason, or '' if not paused."""
+    if st.get("paused"):
+        return st["paused"]
+    start = float(st.get("start_cash") or C.START_CASH) if st.get("mode") == "live" else C.START_CASH
+    nav, source = _nav_now(acct, st)
+    if nav < start * (1 - C.PAUSE_DRAWDOWN):
+        st["paused"] = f"NAV ${nav:.2f} ({source}) is more than {C.PAUSE_DRAWDOWN:.0%} under the start"
+        _save_state(st)
+        return st["paused"]
+    return ""
+
+
 def _fresh_account(st: dict, notes: list) -> dict:
     """Live: book the latest fills first, so a filled order no longer counts as resting."""
     if st.get("mode") == "live" and not _offline():
@@ -670,6 +704,9 @@ def cmd_shortlist(args):
     st = _state()
     notes: list = []
     acct = _fresh_account(st, notes) if args.live else _held()
+    paused = _drawdown_pause(acct, st)
+    if paused:
+        notes.insert(0, f"PAUSED ({paused}): nothing new is sized until João lifts it; review the held markets only")
     bk = _live_book(acct, st, notes)
     held = {m for m, _ in acct["positions"]}
     decided = {str(f["market"]) for f in L.forecasts() if f.get("session") == session and f.get("decision")}
@@ -807,6 +844,8 @@ def cmd_size(args):
         sys.exit("this market's snapshot has no condition id or tokens, so its fills could not be found: rescan")
     notes: list = []
     acct = _fresh_account(st, notes) if args.record or args.live else _held()
+    if (args.record or args.live) and _drawdown_pause(acct, st):
+        sys.exit(f"PAUSED ({st['paused']}): nothing new is sized until João lifts it")
     bk = _live_book(acct, st, notes)
     for line in notes:
         print(line)
