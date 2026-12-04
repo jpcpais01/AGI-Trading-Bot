@@ -812,6 +812,7 @@ def test_move_watcher_rules_limits_and_a_blind_alert():
     sell_zone = {"session": "s1", "p": 0.30, "q": 0.33, "blend": B.blend(0.33, 0.30)}  # a maker sell is the plan
     assert rules("YES", 0.34, sell_zone) == []
     assert rules("YES", 0.90, None) == []            # no council revealed it: nothing to compare with
+    assert rules("YES", 0.486, spread=0.60) == []    # a hollow book (Dec 4: THE ONE mid-match, 19-79c) is not a price
     assert rules("YES", 0.5, closed=True, outcomePrices='["1", "0"]') == ["settled"]
     assert rules("YES", 0.5, closed=True, outcomePrices='["0.6", "0.4"]') == []   # closed, the resolution pending
     fc = [{"id": "a:901", "session": "20261204-1342", "market": "901", "q_blind": 0.35, "q_informed": 0.39,
@@ -898,12 +899,13 @@ def test_event_scan_seals_only_the_named_held_markets():
     (journal / "ledger" / "tickets.jsonl").write_text("".join(
         json.dumps({"id": f"e:{n}:1", "session": "20261204-1342", "market": n, "side": "YES", "action": "BUY",
                     "status": "filled", "shares": 10, "price": 0.30, "fill_price": 0.30, "mode": "paper"}) + "\n"
-        for n in ("901", "903")))
+        for n in ("901", "903", "904")))
     fixture = TMP / "gamma-event.json"
     fixture.write_text(json.dumps([
         mk(901, "Will the bill pass the Senate?", ["Politics"], mid=0.4321, event="ev9"),
         mk(902, "Will the bill pass the House?", ["Politics"], mid=0.6, event="ev9"),      # its sibling, not held
-        mk(903, "Will the album top the chart?", ["Pop Culture"], mid=0.5, closed=True)]))  # held, closed
+        mk(903, "Will the album top the chart?", ["Pop Culture"], mid=0.5, closed=True),   # held, closed
+        mk(904, "Will THE ONE reach the playoffs?", ["Esports"], mid=0.486, spread=0.60)]))  # held, a hollow book
 
     def sh(*args):
         r = subprocess.run([sys.executable, "-m", "poly", *args], capture_output=True, text=True,
@@ -926,6 +928,13 @@ def test_event_scan_seals_only_the_named_held_markets():
     row = [json.loads(x) for x in (journal / "ledger" / "forecasts.jsonl").read_text().splitlines()][-1]
     assert row["id"] == "20261205-2010:901" and abs(row["p_reveal"] - 0.4321) < 1e-9
     assert "No market left" in sh("scan", "--from", str(fixture), "--markets", "903", "--session", "20261205-2011")
+    # An EXIT into a hollow book: the executor would never sell 29 points under the mid, so paper does not book it.
+    sh("scan", "--from", str(fixture), "--markets", "904", "--session", "20261205-2012")
+    sh("forecast", "--market", "904", "--seats", "Beat reporter=0.10,Rules lawyer=0.12,Short-seller=0.08")
+    out = sh("review", "--market", "904", "--record")
+    assert "EXIT" in out and "Not booked" in out, out
+    tix = [json.loads(x) for x in (journal / "ledger" / "tickets.jsonl").read_text().splitlines()]
+    assert not [t for t in tix if t["market"] == "904" and t.get("action") == "SELL"]
     assert not (journal / "ledger" / "sealed" / "20261205-2011.sealed").exists()
 
 
