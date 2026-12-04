@@ -7,7 +7,8 @@ Five seats estimate each market's probability without ever seeing a price, a bet
 two in log-odds and bet quarter-Kelly on the gap, as a maker whenever it can, inside hard caps.
 
 **Nothing in the cloud can place an order or holds a key.** In paper mode tickets fill on paper at a conservative
-price (the mid for a maker, the ask plus the fee for a taker). In live mode (João, 2026-12-04: "Build it, live once
+price (a BUY at the mid for a maker, at the ask plus the fee for a taker; a maker SELL above the mid rests until a
+later mark's bid reaches its limit, and is never booked under it). In live mode (João, 2026-12-04: "Build it, live once
 it works") a ticket is an order: [`executor.py`](executor.py) on João's computer places it with a session key that
 cannot withdraw ([setup guide](EXECUTOR.md)), and `sync` books the fills from the wallet's public trades.
 
@@ -24,12 +25,15 @@ A council session follows [`MANUAL.md`](MANUAL.md); the meeting itself (seats, o
 | Lint the cards: odds words, betting lines, prediction sites, the market's own price in any form | `python -m poly lint` | card ids and hit kinds |
 | The council debates from `markets.md` and `cards.clean.jsonl`, then records its sealed finals | `python -m poly forecast --market ID --seats "Actuary=0.31,..."` | our number |
 | **Reveal** (phase 2 starts here) | `python -m poly reveal` | the sealed prices next to our numbers |
+| What earlier councils found on a market (into the phase 2 brief) | `python -m poly past --market ID` | their numbers, decisions, note files |
 | Size each market: blend, edge after costs, quarter-Kelly, caps | `python -m poly size --market ID [--q-informed Q] [--kind catalyst --exit ".."] --record` | TRADE or PASS, and why |
-| Held positions: hold, sell as a maker, or exit | `python -m poly review --market ID --record` | the verdict |
+| Held positions: hold, sell as a maker, or exit | `python -m poly review --market ID --record` | the verdict (recorded, HOLD included) |
+| Correct an informed number after the fact (no ticket) | `python -m poly correct --market ID --q-informed Q --why ".."` | the old and new number and blend |
 | Housekeeping (network, counts only) | `python -m poly sync` · `python -m poly mark` · `python -m poly resolve` | counts |
 | Live: withdraw a resting order | `python -m poly cancel --ticket ID --why ".."` | the request (the executor cancels it) |
 | Live: the switch (after the executor's self-test) | `python -m poly live --wallet 0x..` · `python -m poly paper` | the mode |
 | The scorecard | `python -m poly score` | Brier, the blend test, closing-line value, P&L, the dumb baseline |
+| The stats card for João (after the painting) | `python -m poly card` | a PNG in `/mnt/project-files/poly-cards/` |
 
 `status` is blind (cash and counts); `status --sighted` shows positions and P&L and belongs to phase 2.
 `clock start|lap|stop|done` is the council's own clock and lock (the equity desk's lock is never touched);

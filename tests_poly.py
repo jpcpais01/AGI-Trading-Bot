@@ -273,6 +273,57 @@ def test_paper_account():
     assert L.latest([{"id": 1, "a": 1}, {"id": 2}, {"id": 1, "b": 2}]) == [{"id": 1, "a": 1, "b": 2}, {"id": 2}]
 
 
+def test_paper_sell_above_the_mid_rests_then_fills_at_its_limit():
+    """Dec 4: a paper maker SELL at 0.09 was booked at the mid 0.08. Now it rests and fills only at its limit."""
+    from poly import cli
+    for path in (C.TICKETS, C.MARKS):
+        if path.exists():
+            path.unlink()
+    L.append(C.TICKETS, {"id": "s1", "market": "9", "side": "NO", "action": "BUY", "status": "filled", "shares": 10,
+                         "fill_price": 0.06, "mode": "paper"})
+    t0 = time.time()
+    L.append(C.TICKETS, {"id": "s2", "market": "9", "side": "NO", "action": "SELL", "status": "open", "shares": 10,
+                         "price": 0.09, "mode": "paper", "maker": True,
+                         "expires": datetime.fromtimestamp(t0 + 3600, timezone.utc).isoformat().replace("+00:00", "Z")})
+    assert L.resting(L.tickets()[-1]) == 10 and "9" in {m for m, _ in L.account(L.tickets(), {})["positions"]}
+    time.sleep(1.1)
+    L.append(C.MARKS, {"market": "9", "mid": 0.915, "bid": 0.90, "ask": 0.93})     # NO bid 0.07: not yet
+    assert cli._paper_fills() == "" and L.tickets()[-1]["status"] == "open"
+    L.append(C.MARKS, {"market": "9", "mid": 0.905, "bid": 0.90, "ask": 0.91})     # NO bid 0.09: filled
+    assert "1 filled" in cli._paper_fills()
+    t = L.tickets()[-1]
+    assert t["status"] == "filled" and t["fill_price"] == 0.09
+    acct = L.account(L.tickets(), {})
+    assert not acct["positions"] and abs(acct["realized"] - 10 * (0.09 - 0.06)) < 1e-9
+    L.append(C.TICKETS, {"id": "s3", "market": "8", "side": "YES", "action": "SELL", "status": "open", "shares": 5,
+                         "price": 0.5, "mode": "paper",
+                         "expires": datetime.fromtimestamp(t0 - 60, timezone.utc).isoformat().replace("+00:00", "Z")})
+    assert "1 expired" in cli._paper_fills() and L.tickets()[-1]["status"] == "expired"
+
+
+def test_stats_card():
+    from poly import card as K
+    for path in (C.TICKETS, C.MARKS, C.FORECASTS, K.NAV):
+        if path.exists():
+            path.unlink()
+    L.append(C.FORECASTS, {"id": "s9:1", "session": "s9", "market": "1", "question": "Will the bill pass the Senate?",
+                           "q_blind": 0.30, "q_informed": 0.35, "end": iso(10)})
+    L.append(C.FORECASTS, {"id": "s9:2", "session": "s9", "market": "2", "question": "Will Vitality win?",
+                           "q_blind": 0.50, "decision": "PASS: edge 2.0 points after costs"})
+    L.append(C.TICKETS, {"id": "s9:1:1", "session": "s9", "market": "1", "side": "YES", "action": "BUY",
+                         "status": "filled", "shares": 10, "price": 0.24, "fill_price": 0.25, "mode": "paper",
+                         "question": "Will the bill pass the Senate?"})
+    time.sleep(1.1)
+    L.append(C.MARKS, {"market": "1", "mid": 0.30, "bid": 0.29, "ask": 0.31})
+    out = K.make({"mode": "paper"}, TMP / "cards", record=True)
+    d = out["data"]
+    assert abs(d["nav"] - (100 - 2.5 + 3.0)) < 1e-9 and abs(d["open_pnl"] - 0.5) < 1e-9
+    assert [m["verb"] for m in d["moves"]] == ["Bought", "Passed"] and d["positions"][0]["ours"] == 0.35
+    page = out["html"].read_text()
+    assert "Open positions (1)" in page and "us 35%" in page and "crowd 30%" in page and "+$0.50" in page
+    assert L.rows(K.NAV)[-1]["nav"] == round(d["nav"], 4)
+
+
 # ---- the clock and its lock ----
 
 def test_clock_and_lock():
@@ -334,6 +385,12 @@ def test_cli_session_end_to_end():
     assert "2 YES" in out
     out = run("review", "--market", "2", "--q-informed", "0.24")
     assert "SELL" in out or "EXIT" in out, out
+    out = run("review", "--market", "2", "--q-informed", "0.60", "--record")
+    assert "HOLD" in out, out
+    out = run("correct", "--market", "2", "--q-informed", "0.40", "--why", "a fact the research missed")
+    assert "informed 60.0% -> 40.0%" in out and "No ticket written" in out, out
+    out = run("past", "--market", "2")
+    assert "No earlier council saw market 2" in out, out
     out = run("size", "--market", "1", ok=False)
     assert "phase 1 comes first" in out
     out = run("score")

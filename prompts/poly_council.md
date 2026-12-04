@@ -11,6 +11,13 @@ never read a raw note, never run `reveal`, `size`, `review`, `status --sighted` 
 yourself. If a price reaches you anyway, say so in the transcript, record your number before reading further, and
 flag the market `LEAKED` in the decision.
 
+**Private folders (Dec 4: the seats shared the session scratchpad, one read another's draft, and the chair's sealed
+tallies sat there for a minute).** Each seat drafts only in its own `/tmp/seat_<role>/` (`/tmp/seat_actuary/`,
+`/tmp/seat_beat/`, `/tmp/seat_rules/`, `/tmp/seat_short/`, `/tmp/seat_quant/`), named in every brief; never in the
+session scratchpad, the repo or another seat's folder. The chair keeps the agent IDs, the tallies and every seat's
+raw reply in `/root/.chair_private/`, which no brief names. A seat's PRIOR or round-1 number never goes into
+`questions.md`, the debate or any file another seat reads before the sealed estimates are all in.
+
 ```
 Agenda (the scan's blind sheets)                                          scripted, ~2 min
   │
@@ -91,8 +98,9 @@ Every seat writes three lines; the chair reads them back into the transcript:
 
 ## Research (phase 1)
 
-1. **Questions.** Send the seats the sheets (`research/<session>/markets.md`), our past estimates for held markets
-   (`notes/estimates.jsonl`, `notes/theses.md`) and the oath. Each seat returns up to 3 questions per market
+1. **Questions.** Send the seats the sheets (`research/<session>/markets.md`), our past estimates and theses
+   (`notes/estimates.jsonl`; `notes/theses.md`, held AND watched markets: the dated facts earlier councils found)
+   and the oath. Each seat returns up to 3 questions per market
    (`Q <id>: ...`) and nothing else yet. Merge duplicates. Add the questions the rules raise (the Rules lawyer's) and
    the ones nobody asked.
 2. **Researchers.** One `poly-researcher` per 2–4 markets, in parallel. Brief: the session id, its markets' ids and
@@ -130,15 +138,21 @@ top, then every statement in order (`**Quant** (turn 2): ...`). Run `python -m p
    The council's blind number is the median; the spread is recorded and a spread over 20 points halves the stake.
    A seat that flagged the market UNTRADEABLE (the Rules lawyer) still gives a number; the chair notes the flag.
 4. The floor closes at consensus, when two turns add nothing, or when the clock says CLOSE (about 8 minutes a
-   market, the whole phase inside ~45 minutes). No market is revealed until every agenda market has its forecast.
+   market, the whole phase inside ~45 minutes). At CLOSE with markets still open, run ONE compressed round: the board
+   and the chair's questions on the widest markets go to every seat, and each answers in one turn and writes its
+   sealed finals in the same private reply. No market is revealed until every agenda market has its forecast.
 
 ## The reveal (phase 2)
 
 1. `python -m poly reveal --live`: each market's price, spread, fee, depth rules and moves, next to our number.
    Write the phase 2 transcript to `poly_journal/ledger/debates/<session>.md` (it holds prices: never in research/).
-2. **What does the market know that we don't?** For every market where the gap is 5 points or more, send the
-   Researcher a phase 2 brief ("phase 2: search freely, odds included, for why the market sits at X% and we sit at
-   Y%; write `ledger/raw/<session>/phase2-<id>.md` and summarize it for the room in five lines"). Share the summary
+2. **What does the market know that we don't?** For every market where the gap is 5 points or more, first run
+   `python -m poly past --market <id>`: if an earlier council saw it, read its notes and debate and put their dated
+   findings in the brief ("confirm or update each one, then what changed since"). Dec 4: the afternoon's researcher
+   missed an FAA slide and a Coast Guard notice the morning's ledger already had, and the room's number went 9 points
+   too high. Then send the Researcher a phase 2 brief ("phase 2: search freely, odds included, for why the market
+   sits at X% and we sit at Y%; write `ledger/raw/<session>/phase2-<id>.md` and summarize it for the room in five
+   lines"). Share the summary
    with the seats. Each seat may give an informed number (`INFORMED <id>: <p>% — <the new fact>`); the informed
    estimate is their median. No new fact, no change: the informed number equals the blind one.
 3. **Size.** New markets: `python -m poly size --market <id> --q-informed <q> --live --record`. It blends in
@@ -148,11 +162,17 @@ top, then every statement in order (`**Quant** (turn 2): ...`). Run `python -m p
    applies. `--taker` only when the edge is gone by tomorrow (a scheduled event today): the default rests a maker bid.
 4. **Held positions**: `python -m poly review --market <id> --q-informed <q> --live --record`: HOLD (the edge is
    still there; `size` says whether to add), SELL as a maker at our number (the market came to us), or EXIT (the edge
-   flipped). A catalyst past its written exit is exited.
+   flipped). A catalyst past its written exit is exited. `--record` keeps the informed number of every verdict, HOLD
+   included, so the scorecard and the stats card see it. A chair who holds against the tool's SELL writes why.
+   **Corrections.** A fact the room never priced that turns up after a ticket (a later researcher, `poly past`):
+   send the seats the dated facts, take their new median, and record it with
+   `python -m poly correct --market <id> --q-informed <q> --why "<what was missed, dated>"`. It writes no ticket;
+   re-run `size`/`review` without `--record` and say in the decision whether the trade still stands.
 5. **The chair's rules.** Arguments decide, not votes. The chair may PASS on a TRADE with a written reason (a rules
    flag, a leak, a market the room could influence, an "announced by Friday" market where insiders sit on the other
-   side) but never sizes up past what `size` prints. Paper mode: `--record` fills on paper at the mid (maker) or the
-   ask plus the fee (taker). Live mode: it writes an order for the executor on João's computer, good for 8 hours; it
+   side) but never sizes up past what `size` prints. Paper mode: `--record` fills a BUY on paper at the mid (maker)
+   or the ask plus the fee (taker); a maker SELL at or under the mid fills at its limit, and one above the mid rests
+   until a later mark's bid reaches it (24 hours), never booked under its limit. Live mode: it writes an order for the executor on João's computer, good for 8 hours; it
    fills only if the market comes to it (`sync` finds the trade at the next session). One resting order per market;
    `python -m poly cancel --ticket <id>` withdraws one. In the decision, a live order reads "BUY YES 7 @ 0.24 maker,
    resting 8h", never "bought".
@@ -169,7 +189,10 @@ Passed: <each market not traded, and the reason (no edge, rules, spread, leak)>
 The sharpest thing said: "<quote>" (<seat>)
 ```
 Then update the blind-safe notes: `notes/theses.md`, one entry per held market (our side, the thesis, what would
-make us exit, our latest blind number, the next date that matters), with **no price, no P&L, no entry level**.
+make us exit, our latest blind number, the next date that matters), with **no price, no P&L, no entry level**, and
+under `## Watched (not held)` one entry per market we passed on or sold that a later council may see again: the
+dated facts phase 2 found (no price, no move, no odds, nothing about the crowd), so the next blind room starts from
+them. Drop a watched entry once its market has resolved.
 
 ## The EVENT council (fired by the watcher, the book only)
 
@@ -187,3 +210,12 @@ on), with the bets visible in the scene ('THE ONE to the playoffs: bought Yes at
 title, one plain sentence and the UTC time." Then follow the craft and construction rules of the equity desk's
 painter (`prompts/council.md`, "The Sketch artist", from STORY on), writing `.desk_sketch.svg` and
 `.desk_sketch.json` at the repo root. Nothing waits for it until the summary is posted.
+
+## The stats card (after the painting)
+
+`python -m poly card` marks the held markets and draws one image João reads in ten seconds: NAV and its change since
+the start, open and realized P&L, cash and money in bets against the 75% cap, every open position (our number next to
+the crowd's on one 0-100% line, its P&L), today's moves and the track record (resolved forecasts toward 100, the
+trial day toward 56, closing-line value, Brier). It writes the PNG to `/mnt/project-files/poly-cards/` and a NAV row
+to `ledger/nav.jsonl` (later cards draw the NAV line from it). Post it as its own message right after the painting,
+under a one-line headline (NAV and its change), with the PNG attached.

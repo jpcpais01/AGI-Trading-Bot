@@ -1,7 +1,7 @@
 """python -m poly <command>: the Polymarket council's tools (design: https://claude.ai/artifact/HTSezkDj5G186S8S3eWGiE).
 
 Phase 1 (blind) commands print no market prices: clock, scan, lint, forecast, status, score --blind.
-Phase 2 (after the council's number is written): reveal, size, review, status --sighted, score.
+Phase 2 (after the council's number is written): reveal, past, size, review, correct, status --sighted, score, card.
 Housekeeping (network, any time; they print counts only): sync, mark, resolve.
 Paper mode: tickets fill on paper at a conservative price. Live mode (`live --wallet`): tickets are orders that the
 executor on João's computer places (poly/executor.py); `sync` books their fills from the wallet's public trades.
@@ -365,6 +365,10 @@ def cmd_review(args):
           f"edge {edge * 100:+.1f} points on our side · {verdict}" + (f" at {price:.3f}" if price else ""))
     if pos.get("kind") == "catalyst" and pos.get("exit"):
         print(f"  catalyst exit plan: {pos['exit']}")
+    if args.record:               # every verdict keeps the council's informed number for the scorecard
+        L.append(C.FORECASTS, {"id": f["id"], "q_informed": q_inf, "q_blend": q, "p_reveal": quote.mid,
+                               "decision": f"{verdict} {side}" + (f" at {price:.3f}" if price else "") +
+                                           f" (edge {edge * 100:+.1f} points)"})
     if args.record and verdict in ("SELL", "EXIT"):
         bid, ask = quote.of(side)
         mid = (bid + ask) / 2
@@ -381,11 +385,65 @@ def cmd_review(args):
                                      "shares": _cents_down(pos["shares"])})
             print(f"Recorded LIVE {verdict} order {t['id']}: SELL {t['shares']:g} {side} @ {price:.3f}, good for "
                   f"{args.hours:g} hours. The executor places it; `python -m poly sync` books what fills.")
+        elif not taker and price > mid + 1e-9:
+            # A maker offer above the mid cannot fill now. On paper it rests until a later mark shows a bid at its
+            # limit (`mark` fills it there) or it expires: never booked under its limit (the Dec 4 Mario sale was).
+            if _busy(m["id"]):
+                sys.exit(f"order {_busy(m['id'])[0]['id']} is still resting on this market: cancel it first")
+            t = L.append(C.TICKETS, {**base, "shares": pos["shares"], "mode": "paper", "status": "open",
+                                     "expires": LV.iso(time.time() + C.PAPER_REST_HOURS * 3600)})
+            print(f"Recorded a paper {verdict} of {pos['shares']:g} shares at {price:.3f}, resting above the mid "
+                  f"({mid:.3f}) until {t['expires']}: it fills at {price:.3f} only if a later mark's bid reaches it.")
         else:
             fill = price if taker else min(price, mid)
             L.append(C.TICKETS, {**base, "shares": pos["shares"], "mode": "paper", "status": "filled",
                                  "fill_price": fill})
             print(f"Recorded a paper {verdict} of {pos['shares']:g} shares at {fill:.3f}.")
+
+
+def cmd_correct(args):
+    """PHASE 2: correct a recorded informed number (a fact the research missed) without a new ticket. The first
+    number is kept as `q_informed_first`; the decision and any ticket stand, and the chair says so in the decision."""
+    session = _session(args)
+    f = _forecast_row(session, args.market)
+    p = args.p_reveal if args.p_reveal is not None else f.get("p_reveal")
+    if p is None:
+        p = _quote(_market(_snapshot(session), args.market)).mid
+    q = B.blend(args.q_informed, p)
+    row = {"id": f["id"], "q_informed": args.q_informed, "q_blend": q, "p_reveal": p, "correction": args.why}
+    if f.get("q_informed") is not None and f.get("q_informed_first") is None:
+        row["q_informed_first"] = f["q_informed"]
+    L.append(C.FORECASTS, row)
+    was = f.get("q_informed", f.get("q_blind"))
+    print(f"{f.get('question')}: informed {_pct(was)} -> {_pct(args.q_informed)} · blend {_pct(f.get('q_blend'))} -> "
+          f"{_pct(q)} at the reveal's {_pct(p)}. No ticket written: re-run `size`/`review` without --record to see "
+          f"whether the trade still stands, and say so in the decision.")
+
+
+def cmd_past(args):
+    """PHASE 2: what earlier councils found on this market (their numbers, decisions and phase 2 notes), so a phase 2
+    researcher starts from them instead of re-discovering or missing them (Dec 4: the FAA slide the morning had)."""
+    session = _session(args)
+    market = str(args.market)
+    rows = [f for f in L.forecasts() if str(f.get("market")) == market and f.get("session") != session]
+    if not rows:
+        print(f"No earlier council saw market {market}.")
+        return
+    for f in rows:
+        line = (f"- {f.get('session')}: blind {_pct(f.get('q_blind'))} · informed {_pct(f.get('q_informed'))} · "
+                f"market at the reveal {_pct(f.get('p_reveal', f.get('p_mid')))}")
+        print(line + (f" · {f['decision']}" if f.get("decision") else ""))
+        if f.get("correction"):
+            print(f"    correction: {f['correction']}")
+        for path in (C.RAW / str(f.get("session")) / f"phase2-{market}.md", C.RAW / str(f.get("session")) / f"{market}.md"):
+            if path.exists():
+                print(f"    notes: {path.relative_to(C.JOURNAL)}")
+        deb = C.DEBATES / f"{f.get('session')}.md"
+        if deb.exists():
+            hits = [ln.strip() for ln in deb.read_text().splitlines() if market in ln]
+            if hits:
+                print(f"    debate ({deb.relative_to(C.JOURNAL)}): {len(hits)} lines name it; read the market's section")
+    print("Brief the phase 2 researcher with these dated findings: confirm or update each one, then what changed since.")
 
 
 def _order_fields(m: dict, side: str, maker: bool, quote: B.Quote, hours: float) -> dict:
@@ -399,10 +457,15 @@ def _order_fields(m: dict, side: str, maker: bool, quote: B.Quote, hours: float)
 
 def cmd_cancel(args):
     t = next((t for t in L.tickets() if t.get("id") == args.ticket), None)
-    if not t or t.get("mode") != "live":
-        sys.exit(f"no live ticket {args.ticket}")
+    if not t:
+        sys.exit(f"no ticket {args.ticket}")
     if L.resting(t) <= 0:
         sys.exit(f"ticket {args.ticket} is not resting (status {t.get('status')})")
+    if t.get("mode") != "live":
+        L.append(C.TICKETS, {"id": t["id"], "status": "cancelled", "cancelled_at": LV.iso(time.time()),
+                             "why": args.why})
+        print(f"Cancelled paper order {t['id']}.")
+        return
     L.append(C.TICKETS, {"id": t["id"], "status": "cancel", "cancelled_at": LV.iso(time.time()), "why": args.why})
     print(f"Cancel requested for {t['id']}: the executor withdraws it on its next run (within about 10 minutes). "
           f"Whatever fills before that still counts.")
@@ -519,7 +582,39 @@ def cmd_mark(args):
         if q["mid"] is not None:
             L.append(C.MARKS, {"market": mid_id, "mid": q["mid"], "bid": q["bid"], "ask": q["ask"]})
             n += 1
-    print(f"Marked {n} markets")
+    print(f"Marked {n} markets" + _paper_fills())
+
+
+def _paper_fills(now: float | None = None) -> str:
+    """Paper maker SELLs resting above the mid: filled at their limit once a later mark's bid on their side reaches
+    it, expired at their deadline, cancelled when the market resolved. Returns a count line (no prices)."""
+    now = time.time() if now is None else now
+    outs = L.outcomes()
+    last = {}
+    for r in L.rows(C.MARKS):
+        if r.get("bid") is not None and r.get("ask") is not None:
+            last.setdefault(str(r["market"]), []).append((r["ts"], float(r["bid"]), float(r["ask"])))
+    counts: dict = {}
+    for t in L.tickets():
+        if t.get("mode") == "live" or L.resting(t, now) <= 0:
+            if (t.get("mode") != "live" and t.get("status") == "open" and not t.get("cancelled_at")
+                    and L.resting(t, now) <= 0):
+                L.append(C.TICKETS, {"id": t["id"], "status": "expired"})
+                counts["expired"] = counts.get("expired", 0) + 1
+            continue
+        market = str(t["market"])
+        if market in outs:
+            L.append(C.TICKETS, {"id": t["id"], "status": "cancelled", "why": "the market resolved"})
+            counts["cancelled"] = counts.get("cancelled", 0) + 1
+            continue
+        price = float(t["price"])
+        for ts, bid, ask in last.get(market, []):
+            side_bid = bid if t["side"] == "YES" else 1 - ask
+            if ts >= t["ts"] and side_bid >= price - 1e-9:
+                L.append(C.TICKETS, {"id": t["id"], "status": "filled", "fill_price": price, "filled_at": ts})
+                counts["filled"] = counts.get("filled", 0) + 1
+                break
+    return ("; paper orders: " + ", ".join(f"{v} {k}" for k, v in sorted(counts.items()))) if counts else ""
 
 
 def cmd_resolve(args):
@@ -542,6 +637,28 @@ def cmd_resolve(args):
             L.append(C.OUTCOMES, {"market": mid_id, "outcome": y})
             found += 1
     print(f"Checked {len(todo)} markets, {found} newly resolved")
+
+
+def cmd_card(args):
+    """PHASE 2: the stats card (NAV, P&L, open positions ours vs the crowd, today's moves, the record) as a PNG."""
+    from . import card as K
+    if not args.no_mark:
+        acct = _held()
+        n = 0
+        for mid_id in sorted({m for m, _ in acct["positions"]} - set(L.outcomes())):
+            try:
+                q = S.quote(S.fetch_market(mid_id))
+            except Exception:
+                continue
+            if q["mid"] is not None:
+                L.append(C.MARKS, {"market": mid_id, "mid": q["mid"], "bid": q["bid"], "ask": q["ask"]})
+                n += 1
+        print(f"Marked {n} held markets" + _paper_fills())
+    out = K.make(_state(), Path(args.out) if args.out else None, record=not args.dry)
+    d = out["data"]
+    print(f"Card: NAV ${d['nav']:.2f} ({(d['nav'] / d['start'] - 1) * 100:+.1f}% since the start) · "
+          f"{len(d['positions'])} positions · {len(d['moves'])} moves today")
+    print(f"Card image: {out['png']}" if out["png"] else f"Card: no browser to render it; HTML at {out['html']}")
 
 
 def sketch(rest: list[str]) -> int:
@@ -602,6 +719,18 @@ def main(argv=None):
             p.add_argument("--exit", default="", help="a catalyst's exit plan, written before entry")
         p.set_defaults(fn=fn)
 
+    p = sub.add_parser("correct", help="PHASE 2: correct a recorded informed number (no ticket)")
+    p.add_argument("--session")
+    p.add_argument("--market", required=True)
+    p.add_argument("--q-informed", type=float, required=True)
+    p.add_argument("--why", required=True, help="what the research missed, dated")
+    p.add_argument("--p-reveal", type=float, help="the price the decision used (default: the recorded one)")
+    p.set_defaults(fn=cmd_correct)
+    p = sub.add_parser("past", help="PHASE 2: earlier councils' numbers, decisions and notes on a market")
+    p.add_argument("--session")
+    p.add_argument("--market", required=True)
+    p.set_defaults(fn=cmd_past)
+
     p = sub.add_parser("clock", help="the council's clock and lock: start | lap | stop | done")
     p.add_argument("action", choices=("start", "lap", "stop", "done"))
     p.add_argument("--depth", default="DAILY", choices=("DAILY", "EVENT"))
@@ -628,6 +757,11 @@ def main(argv=None):
     p = sub.add_parser("score", help="the scorecard: forecasts, money, closing-line value, the dumb baseline")
     p.add_argument("--blind", action="store_true", help="the forecast record only (phase 1 may read it)")
     p.set_defaults(fn=cmd_score)
+    p = sub.add_parser("card", help="PHASE 2: the stats card for João (PNG): NAV, P&L, positions, moves, record")
+    p.add_argument("--no-mark", action="store_true", help="skip re-marking the held markets (no network)")
+    p.add_argument("--out", help="the folder for the PNG (default: /mnt/project-files/poly-cards)")
+    p.add_argument("--dry", action="store_true", help="do not append the NAV row to ledger/nav.jsonl")
+    p.set_defaults(fn=cmd_card)
     sub.add_parser("sketch", help="the painter: --brief | --wait | --preview | FILE (as `desk sketch`)")
     p = sub.add_parser("mark", help="network: record today's mid of every forecast market")
     p.set_defaults(fn=cmd_mark)

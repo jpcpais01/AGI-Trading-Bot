@@ -32,13 +32,14 @@ never runs `python -m desk` trading commands.
    `poly_journal/research/<session>/markets.md`.
 4. **The council, phase 1** (`prompts/poly_council.md`): the oath, questions, researchers, the censor, the lint,
    sealed estimates, the open floor, sealed finals, and `python -m poly forecast` for every agenda market.
-5. **The reveal, phase 2** (`prompts/poly_council.md` "The reveal"): `reveal --live`, what the market knows,
-   informed numbers, `size` for new markets and `review` for held ones, each with `--record`. In LIVE mode these
+5. **The reveal, phase 2** (`prompts/poly_council.md` "The reveal"): `reveal --live`, `past` (what earlier councils
+   found on each market, into the phase 2 briefs), what the market knows, informed numbers, `size` for new markets and
+   `review` for held ones, each with `--record`; `correct` records a fixed informed number without a ticket. In LIVE mode these
    write orders, not fills: one resting order per market at a time, good for 8 hours (`--hours`); withdraw one with
    `python -m poly cancel --ticket <id> --why ".."`. A ticket fills only when `sync` finds the wallet's trade.
 6. **Decide:** `python -m poly clock stop` the moment the decisions are made; its "Think time" line goes into the
    decision. Write the decision block at the top of `poly_journal/ledger/decisions.md` and update
-   `poly_journal/notes/theses.md` (no prices there). Then `python -m poly sketch --brief` and launch the painter in
+   `poly_journal/notes/theses.md` (no prices there: held markets, and the dated facts of watched ones). Then `python -m poly sketch --brief` and launch the painter in
    the background (`prompts/poly_council.md`, "The painter").
 7. **Record:** `python -m poly status --sighted` (cash, positions, NAV), then commit and push to
    `claude/poly-journal` with the message `council <UTC time>: <n> markets, <n> bets` (commit messages never carry a
@@ -66,6 +67,15 @@ never runs `python -m desk` trading commands.
    is done or at its deadline and files the drawing: the SVG under `poly_journal/sketches/`, the JPEG into the
    project files). Post `**Sketch: "<TITLE>"**`, the caption and the GitHub SVG link, with the JPEG attached, or
    "No sketch this session: <reason>". Commit and push the SVG (`council <UTC time>: sketch`).
+10. **The stats card**, as its own message right after the painting (João, 2026-12-04: "send a diagram like stats of
+   our bets, pnl, open positions etc, in a clean simple way to see and understand immediately"):
+   `python -m poly card` (marks the held markets, writes the PNG to `/mnt/project-files/poly-cards/` and a NAV row to
+   `ledger/nav.jsonl`). Post `**Stats card: NAV $<y>, <up|down> <x>% since the start**` and one line, with the PNG
+   attached. Look at it before posting. Commit and push the journal (`council <UTC time>: card`).
+11. **Fix what broke** (João, 2026-12-04: "always improve the council, fix everything always ... slowly we will build
+   a machine"): every slip the session found (a wall breach, a research miss, a tool that booked something wrong)
+   becomes a fix on a `claude/` branch with a PR to main, merged once the smoke check is green, plus a lesson in
+   `notes/lessons.md`. Name the fixes in one line in the thread.
 
 ## Rules that never bend
 
