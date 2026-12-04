@@ -39,7 +39,7 @@ On Linux the same steps work with `python3 -m venv .venv-poly` and `.venv-poly/b
 4. **Tell Claude** in the Polymarket project's chat: "self-test passed", with the wallet address and the cash it
    printed (both are public; never paste a key anywhere). Claude then switches the council to LIVE
    ([MANUAL.md](MANUAL.md), "Going live").
-5. **Turn it on**: `.venv-poly\Scripts\python poly\executor.py install`. Every 10 minutes while you're logged in,
+5. **Turn it on**: `.venv-poly\Scripts\python poly\executor.py install`. Every minute while you're logged in,
    it fetches the council's journal and places, checks or cancels orders. On a laptop, untick "Start the task only
    if the computer is on AC power" in Task Scheduler (the install prints where).
 

@@ -8,8 +8,8 @@ in the cloud where the council meets.
     python poly/executor.py check --order   also rests one $1 bid far below a market and cancels it (the self-test)
     python poly/executor.py run             DRY RUN: what it would do with the council's open tickets
     python poly/executor.py run --live      places and cancels the council's orders for real
-    python poly/executor.py install         `run --live` every 10 minutes: a systemd timer (Linux) or Task Scheduler
-                                            (Windows); `uninstall` stops it
+    python poly/executor.py install         `run --live` every minute (`--every 5`: every 5 minutes): a systemd
+                                            timer (Linux) or Task Scheduler (Windows); `uninstall` stops it
     python poly/executor.py status          its key, schedule, limits, open orders and recent log (local only)
     python poly/executor.py revoke          ends the session key (asks for the owner key again)
 
@@ -973,6 +973,10 @@ def _word(text) -> str:
     return '"' + str(text).replace("%", "%%") + '"'
 
 
+def every_text(every: int) -> str:
+    return "every minute" if every == 1 else f"every {every} minutes"
+
+
 def units(every: int) -> dict[str, str]:
     """The systemd service (one sandboxed run, as you, not root) and the timer that starts it."""
     import pwd
@@ -988,6 +992,7 @@ def units(every: int) -> dict[str, str]:
         f"User={pwd.getpwuid(os.geteuid()).pw_name}",
         f"Environment={_word(f'POLY_EXECUTOR_HOME={HOME}')}",
         f"ExecStart={_word(sys.executable)} {_word(Path(__file__).resolve())} run --live",
+        "# Runs never overlap: the timer starts none while one is going, and stops a stuck one after 9 minutes.",
         "TimeoutStartSec=9min",
         "# The sandbox: a run may write only its own folder and the repository's .git (git fetch), never the code.",
         "ProtectSystem=strict",
@@ -1012,7 +1017,7 @@ def units(every: int) -> dict[str, str]:
         ""])
     timer = head + "\n".join([
         "[Unit]",
-        f"Description=Run the Polymarket council executor every {every} minutes",
+        f"Description=Run the Polymarket council executor {every_text(every)}",
         "",
         "[Timer]",
         f"OnCalendar=*:0/{every}",
@@ -1062,7 +1067,7 @@ def install_systemd(every: int) -> int:
         r = sudo(*cmd)
         if r.returncode:
             sys.exit(f"`sudo {' '.join(cmd)}` failed: {(r.stderr or r.stdout).strip()}")
-    print(f"Installed the {UNIT} timer: `run --live` every {every} minutes, sandboxed, as you. One run now, through "
+    print(f"Installed the {UNIT} timer: `run --live` {every_text(every)}, sandboxed, as you. One run now, through "
           f"systemd, to prove it works...")
     since = int(time.time()) - 1
     r = sudo("systemctl", "start", f"{UNIT}.service", timeout=600)
@@ -1093,7 +1098,7 @@ def install(args) -> int:
                         "/F"], capture_output=True, text=True)
     print((r.stdout or r.stderr).strip())
     if r.returncode == 0:
-        print(f"Every {args.every} minutes while you are logged in. On a laptop, open Task Scheduler > '{TASK}' > "
+        print(f"{every_text(args.every).capitalize()} while you are logged in. On a laptop, open Task Scheduler > '{TASK}' > "
               f"Conditions and untick 'Start the task only if the computer is on AC power'.")
     return r.returncode
 
@@ -1138,7 +1143,8 @@ def main(argv=None) -> int:
     p.set_defaults(fn=status_cmd)
     p = sub.add_parser("install", help="`run --live` on a schedule (Linux: a sandboxed systemd timer; Windows: Task "
                                        "Scheduler)")
-    p.add_argument("--every", type=int, default=10, help="minutes between runs")
+    p.add_argument("--every", type=int, default=1,
+                   help="minutes between runs (default 1: a run with nothing to do only reads the journal)")
     p.set_defaults(fn=install)
     p = sub.add_parser("uninstall", help="stop the schedule")
     p.set_defaults(fn=uninstall)

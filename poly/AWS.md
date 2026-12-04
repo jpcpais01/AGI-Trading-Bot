@@ -1,6 +1,6 @@
 # The executor on AWS: an always-on server, set up once (about 35 minutes)
 
-A small Linux server in AWS's Stockholm region runs the executor every 10 minutes, day and night, so your PC can be
+A small Linux server in AWS's Stockholm region runs the executor every minute, day and night, so your PC can be
 off. It holds only the **session key** (it can place and cancel orders, never withdraw). You type your keys into it
 yourself, once, over an encrypted SSH connection from your PC; Claude never sees them. The same server also runs the
 two move watchers that wake an event council (Part D).
@@ -118,6 +118,7 @@ Nothing day to day. To look at it, connect as in step C1, then `cd ~/AGI-Trading
 | Command | What it does |
 | --- | --- |
 | `.venv-poly/bin/python poly/executor.py status` | the key, the schedule (next and last run), its limits, open orders, the recent log |
+| `.venv-poly/bin/python poly/executor.py install --every 1` | a run every minute (an install before 2026-12-04 20:00 UTC set every 10 minutes) |
 | `.venv-poly/bin/python poly/executor.py uninstall` | stops the schedule |
 | `.venv-poly/bin/python poly/executor.py revoke` | ends the session key (asks for the owner key); Polymarket cancels its orders |
 | the install line from step C2 again | updates the code, when Claude says an executor fix was merged |
