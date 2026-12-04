@@ -367,6 +367,31 @@ def test_stats_card():
     L.append(C.FORECASTS, {"id": "s9:1", "q_informed": 0.31, "q_informed_first": 0.35})
     L.append(C.FORECASTS, {"id": "s10:1", "q_informed": 0.35})
     assert "Us <b>35%</b></span>" in K.page(K.build({"mode": "paper"}))   # back where it was sized: one number
+    # Dec 4: the first live card left out the order resting on the exchange, called the chair's pass "too close to the
+    # crowd", and lost the names that hold a comma ("1,000+"), so two passes fell back to their raw questions.
+    for path in (C.TICKETS, C.FORECASTS):
+        path.unlink()
+    C.DECISIONS.parent.mkdir(parents=True, exist_ok=True)
+    keep = C.DECISIONS.read_text() if C.DECISIONS.exists() else None
+    C.DECISIONS.write_text("| Market | Ours |\n| Exchange of 1,000+ by Dec 15, 7373957 | 25% |\n"
+                           "| Lula names a justice by Dec 31, 2423671 | 5% |\n")
+    later = (datetime.now(timezone.utc) + timedelta(hours=8)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    L.append(C.TICKETS, {"id": "s11:2423671:1", "session": "s11", "market": "2423671", "side": "NO", "action": "BUY",
+                         "status": "open", "shares": 9.96, "price": 0.803, "mode": "live", "expires": later,
+                         "question": "Will Lula announce a nominee?"})
+    L.append(C.FORECASTS, {"id": "s11:7373957", "session": "s11", "market": "7373957", "q_blind": 0.25,
+                           "question": "Russia x Ukraine major prisoner exchange?",
+                           "decision": "PASS (chair): the edge sits on the floor [the tool: TRADE maker NO]"})
+    d = K.build({"mode": "live", "start_cash": 100})
+    assert [(m["verb"], m["name"]) for m in d["moves"]] == [("Bid", "Lula names a justice by Dec 31"),
+                                                            ("Passed", "Exchange of 1,000+ by Dec 15")], d["moves"]
+    assert d["moves"][0]["why"] == f"$8.00 resting until {later[11:16]} UTC" and d["moves"][1]["why"] == "the chair passed"
+    page = K.page(d)
+    assert "$8.00 resting until" in page and "the chair passed" in page and "too close" not in page
+    if keep is None:
+        C.DECISIONS.unlink()
+    else:
+        C.DECISIONS.write_text(keep)
 
 
 # ---- the clock and its lock ----
