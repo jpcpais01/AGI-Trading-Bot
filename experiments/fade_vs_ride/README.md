@@ -88,10 +88,38 @@ Return per $1 bet after today's spread and fees (first day at or above the line,
 - Areas come from Gamma's tags (first match wins) with the question's words as a fallback; types from the question
   and the event's shape. Both are heuristics.
 
+## Forward paper test (from 2026-12-04)
+
+The ride window was found by slicing past data, so `paper.py` tests it on markets the backtest never saw. It reads
+public prices only and places no orders. Once a day it saves the 100 busiest open markets (Gamma, by 1-week volume,
+traded in the last day) with each favourite's last price, best bid and ask, the size on offer and the days left to
+the scheduled end, then takes one paper bet per rule and market on the first day the market qualifies, at the live
+best ask plus the market's own taker fee, held to resolution:
+
+| Rule | Bet | Backtest to beat (per $1, after costs) |
+|---|---|---|
+| `ride90w` | favourite at 90–99c with 7 to 90 days left | +1.45c [+0.54, +2.24], 2,049 bets, ~47 a month; 2026 alone +0.6c |
+| `ride95w` | the same from 95c | +1.60c [+0.94, +2.20], 1,616 bets, ~37 a month |
+
+The rules were fixed before the first snapshot and are never edited (a new idea gets a new key). Bets from the first
+snapshot are flagged `seed`: those markets may have crossed the line before the test began, so they are not the
+backtest's first-day entries, and the headline counts only the fresh ones. Each snapshot keeps the whole top 100, so
+another rule (the crowd rule's deadline markets, say) can be scored later on the same days.
+
+How long until a verdict: the backtest's ranges imply a spread of about 20c per $1 bet at 90c and 13c at 95c. For
+the backtest's edge to sit two standard errors clear of zero takes about 260 fresh bets at 95c (~7 months at the
+backtest's pace) and about 730 at 90c (~15 months). If the edge is now as small as in 2026 (+0.6c), no paper test
+confirms it within a year; it can still show the edge turning negative.
+
+Data: `/mnt/project-files/fade-vs-ride-paper/` (`snapshots/<UTC time>.jsonl`, `bets.jsonl`, `outcomes.jsonl`,
+`marks.json`, `report.md`). Run: `python -m experiments.fade_vs_ride.paper run` (about 3 seconds; `--dir` or
+`PAPER_DIR` to write elsewhere; stdlib only).
+
 ## Files
 
 | File | What |
 |---|---|
+| `paper.py` | the forward paper test: daily snapshot, paper bets at the live ask, scoring, report |
 | `fetch_events.py` | every closed Gamma event (keyset pages, gzip JSONL, resumable) |
 | `categorize.py` | area, market type and today's fee rate for a market |
 | `build_meta.py` | one labelled row per market (shared table + our events pull) |
