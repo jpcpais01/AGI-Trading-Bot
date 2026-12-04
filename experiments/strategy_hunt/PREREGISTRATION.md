@@ -276,3 +276,20 @@ Outcome of rounds 13 and 15 (run 23:44-23:50 UTC), and a bug found on the way.
   $10,000+ of the side priced under 30c in $1,000+ fills before 21:00 UTC and that side's pre-21:00 VWAP is above the
   day before's, bet the other side (the favourite) at the usual evening fill; first qualifying day per market; held
   to the end. Bar as round 1, then at 10% in the cash sleeve's sold sleeve.
+
+Outcome of round 16 (run 23:49 UTC).
+- R16-a stacks: 129 "which one?" bets, +4.96c [+3.11, +6.17], development +4.72c [+2.61, +6.15], holdout +6.19c
+  [+5.21, +7.22] on 21 bets (under the 30 the holdout bar asks for), 1 loss. Crowd rule + which one + cash sleeve:
+  $471.7 / $388.8 / $195.4 (worst -18.7% / -18.8% / -14.1%) vs crowd rule + cash sleeve $431.6 / $356.1 / $190.5.
+  PR 66 found the rule; this engine confirms it.
+- R16-b fails: 1,025 fades, +3.65c [-0.95, +10.62], development range below zero; its 97c+ part is just the cash
+  sleeve (+1.34c); in the sold sleeve it wrecks the account ($81): 10% stakes on 54-90c favourites, sold at a loss.
+
+## Round 17 (written before running it): the same liquid-favourite rule on binary markets
+
+R16-a suggests the edge lives in liquid favourites at 90-97c with 8-30 days left, not in multi-outcome markets as
+such. R17-a: binary markets (not multi-outcome, not games), non-sports, daily top 100 (vol7 >= $10k), not already
+crowd-rule markets, the crowd's favourite at 90-97c, 8-30 days, 10% Yes / 5% No, held next to the crowd rule. Bar:
+round 1's per bet, and crowd rule + which one + R17-a + cash sleeve above crowd rule + which one + cash sleeve
+($471.7 / $388.8 / $195.4) in all three windows, worst drop no more than one point deeper. R17-b (a check of the
+liquidity reading, not a candidate): R16-a's rule on ranks 101-300.
