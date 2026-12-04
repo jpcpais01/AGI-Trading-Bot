@@ -116,3 +116,58 @@ Written before any holdout test ran (committed with the survivor list).
 | C3 fair-value model | spot settlement, 15m, tau = 10 s, m = 0.08 | 4,557 | +48.6% | 3.49 | spot holdout A |
 | N4 multi-outcome sums | sum of YES bids > 1.05: buy every NO | 479 | +2.70% | 8.33 | signals from 2026-07-01, resolved by 2026-10-04 |
 Holdout rule: one-sided p < 0.05 after Holm across these 3 tests, and mean return > 0 after costs.
+
+---
+
+# Study 2: earlier entries, while the 60-second average can still move
+
+Written 2026-12-04 ~20:09 UTC, **before any Study 2 result was computed**, and committed before the first run.
+João (20:07 UTC): "what if instead of in the last minutes, we try like in a moment where that final average still
+moves". Study 1 found the last 5-60 s priced about right (late favourites slightly underpriced, nothing tradable
+after costs). Study 2 enters earlier, when most or all of the 60-second average is still unknown.
+
+## Scope and periods (locked)
+- Crypto up/down, 60-second-average settlement only: BTC, ETH, SOL, XRP; 5m and 15m.
+- Development: Study 1's `twap_dev` (markets ending 2026-08-07 → 2026-09-04; 5m markets starting from
+  2026-08-14). Holdout: `twap_holdA` (markets ending 2026-09-05 → 2026-10-04), which Study 1 never loaded (its
+  holdout ran only spot-era and non-crypto variants). Holdout data are not loaded until the survivors below are fixed.
+- Earlier rows of Study 1 at T-5 s to T-60 s were seen; they motivated the question and are not re-tested here.
+
+## Strategies
+State at T-τ exactly as in Study 1: the favourite is the side whose last traded price (within 20 s before T-τ) is
+above 0.5; entry is the last price a taker paid for that token within 10 s before T-τ, plus one tick; today's taker
+fee; held to settlement; one trade per market per variant; equal $1 stakes.
+
+| ID | Rule | Variants |
+|---|---|---|
+| D1 | **Fade**: at T-τ buy the underdog | τ ∈ {90, 120, 180, 240} s × favourite band ∈ {0.50-0.60, 0.60-0.75, 0.75-0.90, 0.90-0.99} × {5m, 15m} = 32 |
+| D2 | **Ride**: at T-τ buy the favourite | same 32 |
+| D3 | **Fair value**: P(Up) from the Binance proxy (Study 1's 60-second-average formula, vol = last 5 min realized, vol multiplier k fitted on development per asset, timeframe and τ), buy the side whose taker price is below fair by more than m (BTC and ETH) | τ ∈ {90, 120, 180, 240} × m ∈ {0.03, 0.06} × {5m, 15m} = 16 |
+
+Family size: 80. Statistics exactly as Study 1 (`bet_test`: clustered by end time, never below the break-even
+binomial variance). **Development survivor**: Holm-adjusted p < 0.05 across the 80, mean return > 0, n ≥ 30.
+From each surviving strategy only its best development variant (highest z) goes to the holdout, once.
+**Confirmed**: holdout one-sided p < 0.05 after Holm across the holdout tests, and mean return > 0 after costs.
+
+## Study 2 deviations log
+None.
+
+## Study 2 result (development run, 2026-12-04 ~20:15 UTC)
+
+**No development survivor, so the holdout (`twap_holdA`) was not loaded and stays untouched for a later idea.**
+
+| | D1 fade | D2 ride | D3 fair value |
+|---|---|---|---|
+| Trades across its variants | 82,823 | 90,154 | 38,866 |
+| Mean per $1, trade-weighted | −16.2% | −1.8% | −2.1% |
+| Variants with z below −1.96 / above +1.96 | 22 / 0 of 32 | 13 / 0 of 32 | 2 / 0 of 16 |
+| Best variant | 15m τ=180 s fav 0.75-0.90: +0.4%, n 1,204, z 0.06 | 15m τ=240 s fav 0.50-0.60: +5.6%, n 632, z 1.58 | 5m τ=90 s m=0.06: +9.0%, n 2,361, z 1.47 |
+
+Holm's first bar for 80 tests is z 3.23; the best of the 80 reached 1.58.
+
+Why (a descriptive table computed after the run, `results/study2_calibration.csv`): with 90-240 s left the
+favourite's last traded price matches how often it wins (the four bands together 77.5¢ vs 78.0% won; 0.60-0.75
+band 67.4¢ vs 67.7%). Fading buys the underdog above its chance (−22% per $1 at 90 s, −11% at
+240 s); riding pays one tick and the fee on a fair price (−0.7% to −2.9% by band); the Binance-proxy model
+(fitted k 1.25-2.15) finds nothing the market missed. Tables: `results/study2_dev.csv`, `study2_k_fit.csv`,
+`study2_survivors.csv` (empty).

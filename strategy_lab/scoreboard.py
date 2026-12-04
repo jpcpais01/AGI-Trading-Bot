@@ -174,6 +174,52 @@ def main():
              for r in v.itertuples()]
     write("variants", vrows, ["dev_family.csv"])
 
+    # Study 2: entries 90-240 s before the end, under the 60 s average (its own family of 80)
+    s2 = pd.read_csv(f"{RES}/study2_dev.csv")
+    cal = pd.read_csv(f"{RES}/study2_calibration.csv")
+    names = {"D1": "fade", "D2": "ride", "D3": "model"}
+
+    def wmean(g, col):
+        return (g.n * g[col]).sum() / g.n.sum()
+
+    ctau = cal[cal.by == "tau"].assign(tau=lambda d: d.key.astype(int)).set_index("tau")
+    s2c = []
+    for tau, g in s2.groupby("tau"):
+        row = dict(seconds_left=int(tau), fav_price=pct(ctau.loc[tau, "last_price"]), fav_paid=pct(ctau.loc[tau, "paid"]),
+                   fav_won=pct(ctau.loc[tau, "won"]))
+        for sid, nm in names.items():
+            h = g[g.strategy == sid]
+            row[f"{nm}_trades"], row[f"{nm}_ret"] = int(h.n.sum()), pct(wmean(h, "mean_ret"))
+        s2c.append(row)
+    s2c.sort(key=lambda r: -r["seconds_left"])
+    write("study2_curve", s2c, ["study2_dev.csv", "study2_calibration.csv"])
+
+    cb = cal[cal.by == "band"]
+    write("study2_calib", [dict(band="–".join(str(round(float(x) * 100)) for x in r.key.split("-")) + "¢",
+                                trades=int(r.n), last_price=pct(r.last_price),
+                                paid=pct(r.paid), won=pct(r.won)) for r in cb.itertuples()],
+          ["study2_calibration.csv"])
+
+    best = s2.sort_values("z", ascending=False).iloc[0]
+    allc = cal[cal.by == "band"]
+    s2s = dict(variants=len(s2), survivors=int(s2.dev_survivor.sum()), best_z=round(float(best.z), 2),
+               best_variant=f"{best.strategy} {best.variant}", best_ret=pct(best.mean_ret),
+               holm_first_z=round(float(norm.isf(0.05 / len(s2))), 2),
+               fav_price=pct((allc.n * allc.last_price).sum() / allc.n.sum()),
+               fav_won=pct((allc.n * allc.won).sum() / allc.n.sum()))
+    for sid, nm in names.items():
+        g = s2[s2.strategy == sid]
+        s2s.update({f"{nm}_variants": len(g), f"{nm}_losing": int((g.z < -1.96).sum()),
+                    f"{nm}_winning": int((g.z > 1.96).sum()), f"{nm}_ret": pct(wmean(g, "mean_ret")),
+                    f"{nm}_trades": int(g.n.sum())})
+    write("study2_summary", [s2s], ["study2_dev.csv", "study2_calibration.csv"])
+
+    s2v = s2.assign(key=s2.strategy + " · " + s2.variant)
+    write("study2_variants", [dict(key=r.key, id=r.strategy, variant=r.variant, n=int(r.n), ret=pct(r.mean_ret),
+                                   z=round(float(r.z), 2), holm_p=round(float(r.holm), 4),
+                                   survived="Yes" if r.dev_survivor else "No") for r in s2v.itertuples()],
+          ["study2_dev.csv"])
+
 
 if __name__ == "__main__":
     main()
