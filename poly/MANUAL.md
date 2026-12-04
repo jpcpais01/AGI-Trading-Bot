@@ -64,21 +64,23 @@ never runs `python -m desk` trading commands.
 
    > <the sharpest thing said in the room today, and who said it>
    ```
-9. **The painting**, as its own message after the summary: `python -m poly sketch --wait` (returns when the painter
-   is done or at its deadline and files the drawing: the SVG under `poly_journal/sketches/`, the JPEG into the
-   project files). Look at it first, faces up close (`python -m poly sketch --preview` shows every tagged face of the
-   painter's drawing at 4x): fix a misdrawn face before posting. Post `**Sketch: "<TITLE>"**`, the caption and the
-   GitHub SVG link, with the JPEG attached, or "No sketch this session: <reason>". Commit and push the SVG
-   (`council <UTC time>: sketch`).
-10. **The stats card**, as its own message right after the painting (João, 2026-12-04: "send a diagram like stats of
-   our bets, pnl, open positions etc, in a clean simple way to see and understand immediately"):
-   `python -m poly card` (marks the held markets, writes the PNG to `/mnt/project-files/poly-cards/` and a NAV row to
-   `ledger/nav.jsonl`). Post `**Stats card: NAV $<y>, <up|down> <x>% since the start**` and one line, with the PNG
-   attached. Look at it before posting. Commit and push the journal (`council <UTC time>: card`).
-11. **Fix what broke** (João, 2026-12-04: "always improve the council, fix everything always ... slowly we will build
-   a machine"): every slip the session found (a wall breach, a research miss, a tool that booked something wrong)
-   becomes a fix on a `claude/` branch with a PR to main, merged once the smoke check is green, plus a lesson in
-   `notes/lessons.md`. Name the fixes in one line in the thread.
+9. **The painting, the stats card and the fixes**, in this order (the daily task runs steps 0 to 9, so all three
+   belong to this step):
+   - **The painting**, as its own message after the summary: `python -m poly sketch --wait` (returns when the
+     painter is done or at its deadline and files the drawing: the SVG under `poly_journal/sketches/`, the JPEG into
+     the project files). Look at it first, faces up close (`python -m poly sketch --preview` shows every tagged face
+     of the painter's drawing at 4x): fix a misdrawn face before posting. Post `**Sketch: "<TITLE>"**`, the caption
+     and the GitHub SVG link, with the JPEG attached, or "No sketch this session: <reason>". Commit and push the SVG
+     (`council <UTC time>: sketch`).
+   - **The stats card**, as its own message right after the painting (João, 2026-12-04: "send a diagram like stats
+     of our bets, pnl, open positions etc, in a clean simple way to see and understand immediately"):
+     `python -m poly card` (marks the held markets, writes the PNG to `/mnt/project-files/poly-cards/` and a NAV row
+     to `ledger/nav.jsonl`). Post `**Stats card: NAV $<y>, <up|down> <x>% since the start**` and one line, with the
+     PNG attached. Look at it before posting. Commit and push the journal (`council <UTC time>: card`).
+   - **Fix what broke** (João, 2026-12-04: "always improve the council, fix everything always ... slowly we will
+     build a machine"): every slip the session found (a wall breach, a research miss, a tool that booked something
+     wrong) becomes a fix on a `claude/` branch with a PR to main, merged once the smoke check is green, plus a lesson
+     in `notes/lessons.md`. Name the fixes in one line in the thread.
 
 ## The EVENT council (woken by the watcher)
 
@@ -109,8 +111,8 @@ side and MOVE or SETTLED, never a price, a direction or our number, so the chair
    included.
 6. **Record:** `python -m poly status --sighted`, then commit and push to `claude/poly-journal`
    (`event <UTC time>: <n> markets`; never a price or a probability), then `python -m poly clock done`.
-7. **Post** one short message, then the stats card as in step 10 (no painting: the daily council paints). Fix what
-   broke as in step 11.
+7. **Post** one short message, then the stats card as in step 9 (no painting: the daily council paints), and fix
+   what broke as in step 9.
    ```
    **<Verdict in under 10 words, e.g. "THE ONE ran to our number: selling at it">**
 
