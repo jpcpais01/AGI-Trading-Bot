@@ -12,7 +12,7 @@ never runs `python -m desk` trading commands.
 | Sizing | log-odds blend with the market (w = 0.5), quarter-Kelly, maker first; caps 8% a market, 20% a group, 75% deployed, 25% catalysts, 15 positions |
 | Pause | NAV 30% under the start pauses the council; only João lifts it |
 | Win condition | after 8 weeks and 100 resolved forecasts: P&L after fees positive and above the dumb baseline, closing-line value > 2 SE, the blend test gives our number weight (p < 0.1) |
-| Mode | PAPER until the executor on João's computer passes its self-test; then LIVE (João, 2026-12-04: "Build it, live once it works"). In LIVE a ticket is an order: the executor places it within ~10 minutes, it rests 8 hours, and `poly sync` books what filled |
+| Mode | PAPER until the executor on João's server (AWS, `poly/AWS.md`) passes its self-test; then LIVE (João, 2026-12-04: "Build it, live once it works"). In LIVE a ticket is an order: the executor places it within ~10 minutes, it rests 8 hours, and `poly sync` books what filled |
 
 ## Each session
 
@@ -128,14 +128,15 @@ side and MOVE or SETTLED, never a price, a direction or our number, so the chair
 ## Rules that never bend
 
 - Phase 1 never sees a price: not the chair, not a seat. A leak is reported in the decision, never hidden.
-- Nothing here places an order. In live mode `size --record` writes a ticket; the executor on João's computer places
+- Nothing here places an order. In live mode `size --record` writes a ticket; the executor on João's server places
   it with a session key that cannot withdraw. Never ask for, print or store a key.
 - Markets about Anthropic or Claude are never traded (the scan drops them).
 - The caps, the quarter-Kelly fraction and the pause change only if João asks.
 
 ## Going live (once)
 
-1. João sets up the executor on his computer and runs its self-test (`poly/EXECUTOR.md`). It must print PASS.
+1. João sets up the executor on his AWS server (`poly/AWS.md`; another computer: `poly/EXECUTOR.md`). Its self-test
+   (`check --order`) and its `install` must both print PASS.
 2. When he reports it, run on the journal branch: `python -m poly live --wallet <his wallet address>` (it reads the
    wallet's cash from a public Polygon node; `--start-cash <x>` if none answers), then commit and push. Only João's
    word starts this; a council never switches the mode by itself. `python -m poly paper` switches back.
