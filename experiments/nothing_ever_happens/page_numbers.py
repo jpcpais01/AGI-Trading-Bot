@@ -1,6 +1,7 @@
 """The compact set of numbers the results page embeds (every figure on the page comes from here).
 
-Reads WORKDIR/page_data.json, results.json and bets.parquet and writes OUT.json (a few tens of kB).
+Reads WORKDIR/page_data.json, results.json and bets.parquet (and crowd_search.json, when crowd_search.py has run)
+and writes OUT.json (a few tens of kB).
 
 Usage: python -I page_numbers.py WORKDIR OUT.json
 """
@@ -129,6 +130,29 @@ def main() -> int:
     o["quakes"] = [{"q": r.question, "side": r.side, "p": round(float(r.p), 3), "in": day_str(r.day),
                     "out": day_str(r.close_day)} for r in lost.itertuples()]
     o["quake_base"] = {"units": int(len(top)), "at90": int((top.p >= 0.9).sum()), "lost90": int(len(lost))}
+
+    # the rule it led to and its best version (crowd_search.py), when that has been run
+    cs = w / "crowd_search.json"
+    if cs.exists():
+        s = json.loads(cs.read_text())
+        r4 = lambda x: None if x is None else round(float(x), 4)
+        wf = s["walk_forward"]
+        run = lambda m: {"end": round(m["end"], 2), "dd": r4(m["max_dd"]), "cagr": r4(m["cagr"])}
+        o["search"] = {
+            "steps": [{"label": x["label"], "n": x["n"], "lost": x["lost"], "roi": r4(x["roi"]), "lo": r4(x["lo"]),
+                       "hi": r4(x["hi"]), "years": {y: v[0] for y, v in x["years"].items()}} for x in s["map"]["steps_fav_sq"]],
+            "walk": {k: {"picks": r4(wf["every setting"][k]["picks"]["roi"]), "rule": r4(wf["every setting"][k]["rule"]["roi"])}
+                     for k in ("money", "per_trade", "per_day")},
+            "menu": {"picks": r4(wf["small menu"]["money"]["picks"]["roi"]), "rule": r4(wf["small menu"]["money"]["rule"]["roi"])},
+            "runs": {"picks": run(wf["every setting"]["money_runs"]["picks"]), "rule": run(wf["every setting"]["money_runs"]["rule"]),
+                     "menu": run(wf["small menu"]["money_runs"]["picks"])},
+            "hindsight": [f["oracle"]["pick"] for f in wf["every setting"]["money"]["folds"]],
+            "versions": {k: {"n": x["n"], "roi": r4(x["roi"]), "late": r4(x["late"]), "x2": r4(x["cost_x2"]), "lost": x["lost"],
+                             "hold": round(x["hold"], 1), "per_month": r4(x["bets_month"]),
+                             "years": {y: v[0] for y, v in x["years"].items()},
+                             "money": {st: run(m) for st, m in x["money"].items()}}
+                         for k, x in s["finalists"].items()},
+        }
     out.write_text(json.dumps(o, separators=(",", ":")))
     print(f"wrote {out} ({out.stat().st_size / 1e3:.0f} kB)")
     return 0
