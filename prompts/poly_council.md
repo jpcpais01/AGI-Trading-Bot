@@ -239,7 +239,9 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
    flag, a leak, a market the room could influence, an "announced by Friday" market where insiders sit on the other
    side, an edge on the floor in a market moving fast enough that a resting bid would fill mostly on news against
    it: `--taker` instead, or pass) and records it with `size ... --record --chair-pass "<why>"` (the informed number
-   and the pass, no ticket), but never sizes up past what `size` prints. Paper mode: `--record` fills a BUY on paper
+   and the pass, no ticket), but never sizes up past what `size` prints. A seat's UNTRADEABLE flag (the rules hand
+   the outcome to the venue's discretion) is carried from its line to the shortlist and `size` as `FLAG
+   UNTRADEABLE (<seat>)`: pass with `--chair-pass` unless phase 2 found the rules clear after all, and say why. Paper mode: `--record` fills a BUY on paper
    at the mid (maker) or the ask plus the fee (taker); a maker SELL at or under the mid fills at its limit, and one
    above the mid rests until a later mark's bid reaches it (24 hours), never booked under its limit. Live mode: it
    writes an order for the executor on João's server: one bought at the ask fills within minutes of the push; a

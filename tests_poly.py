@@ -1376,7 +1376,8 @@ def test_wide_council_end_to_end():
             if role == "beat":                                            # models write markdown: it still reads
                 lines.append(f"**ESTIMATE {i}: {p * 100:.1f}%** \u2014 {role} reason for {i}")
             elif role == "rules":
-                lines.append(f"{len(lines) + 1}. ESTIMATE {i}: ~{p * 100:.1f} %. {role} reason for {i}")
+                flag = " UNTRADEABLE: the venue decides what counts" if i == "104" else ""
+                lines.append(f"{len(lines) + 1}. ESTIMATE {i}: ~{p * 100:.1f} %. {role} reason for {i}.{flag}")
             else:
                 lines.append(f"ESTIMATE {i}: {p * 100:.1f}% | {role} reason for {i}")
         lines.append("ESTIMATE 104: lots")                                # unreadable: reported, not recorded
@@ -1398,6 +1399,7 @@ def test_wide_council_end_to_end():
     assert "LIVE" in sh("live", "--wallet", "0x" + "cd" * 20, "--start-cash", "100")
     out = sh("shortlist")
     assert "1 trade at our blind number" in out and "  1. Will thing 4 happen" in out and "worth $+" in out, out
+    assert "FLAG UNTRADEABLE (Rules lawyer): rules reason for 104. UNTRADEABLE: the venue decides" in out, out
     assert (journal / "ledger" / "debates" / f"{session}-shortlist.txt").exists()
     assert "the server's 24-hour limit leaves $60.00" in out, out
     assert "buys at most $60" in sh("server") and "One order at most $15" in sh("server")
@@ -1405,6 +1407,7 @@ def test_wide_council_end_to_end():
     sh("server", "--day-usd", "5", "--why", "a test")
     out = sh("size", "--market", "104", "--record")
     assert "capped by the server's 24-hour buying limit" in out and "Recorded LIVE order" in out, out
+    assert "FLAG UNTRADEABLE (Rules lawyer)" in out, out
     assert "buys at most $5 in any 24 hours (a test); $0.0" in sh("server"), sh("server")
     out = sh("shortlist")
     assert "1 already decided" in out and "0 trade at our blind number" in out, out

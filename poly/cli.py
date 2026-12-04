@@ -307,13 +307,14 @@ ESTIMATE = re.compile(r"^ESTIMATE\b\s*(?:market|id)?\s*#?\s*(\d+)\b(?:\s*[:=\u20
                       r"(\d+(?:\.\d+)?)\s*(%|percent\b|pct\b)?\s*(?:[|\u2014\u2013:;,.()-]+\s*)?(.*?)\s*\)?$", re.I)
 
 
-def _record_forecast(session: str, m: dict, seats: dict, why: str) -> tuple[float, float]:
+def _record_forecast(session: str, m: dict, seats: dict, why: str, flags: list | None = None) -> tuple[float, float]:
     q_blind = statistics.median(seats.values())
     spread = max(seats.values()) - min(seats.values())
     fid = f"{session}:{m['id']}"
     L.append(C.FORECASTS, {"id": fid, "session": session, "market": m["id"], "question": m.get("question"),
                            "lane": m.get("lane"), "end": m.get("end"), "seats": seats, "q_blind": q_blind,
-                           "spread": spread, "p_mid": m.get("mid"), "why": why, "via": m.get("via")})
+                           "spread": spread, "p_mid": m.get("mid"), "why": why, "via": m.get("via"),
+                           **({"flags": flags} if flags else {})})
     L.append(C.NOTES / "estimates.jsonl", {"id": fid, "session": session, "market": m["id"],
                                            "question": m.get("question"), "seats": seats, "q_blind": q_blind,
                                            "spread": spread, "why": why})
@@ -358,7 +359,8 @@ def _forecast_collect(args, session: str, snap: dict) -> None:
             short.append((mid_id, sorted(got)))
             continue
         why = "; ".join(f"{k}: {w[:110]}" for k, (_, w) in sorted(got.items()) if w)
-        _record_forecast(session, snap["markets"][mid_id], {k: v for k, (v, _) in got.items()}, why)
+        flags = [f"UNTRADEABLE ({k}): {w[:160]}" for k, (_, w) in sorted(got.items()) if re.search(r"\buntradeable\b", w, re.I)]
+        _record_forecast(session, snap["markets"][mid_id], {k: v for k, (v, _) in got.items()}, why, flags)
         recorded.append(mid_id)
     print(f"Collected the seats' sealed finals ({args.collect}/seat_*/{session}/finals*.txt): {len(recorded)} markets "
           f"recorded now, {len(done & set(agenda))} already on record, {len(agenda)} on the agenda")
@@ -755,7 +757,8 @@ def cmd_shortlist(args):
                 f"     ours {_pct(f['q_blind'])} (seats {f.get('spread', 0) * 100:.0f} points apart) · market "
                 f"{_pct(quote.mid)} (bid {quote.bid:.3f} / ask {quote.ask:.3f}) · blend {_pct(q)}"
                 + (f" · {plan.reason} · ${plan.notional:.2f}" if plan.ok else "") + worth
-                + (linked(i, m) if plan.ok else ""))
+                + (linked(i, m) if plan.ok else "")
+                + "".join(f"\n     FLAG {x}: the chair passes unless the rules are clear after all" for x in f.get("flags") or []))
 
     lines += [show(i, r) for i, r in enumerate(trades, 1)]
     if near:
@@ -815,6 +818,8 @@ def cmd_size(args):
         plan = B.Plan(False, _no_slot(plan.maker), side=plan.side, take_why=plan.take_why)
     print(f"{m.get('question')}: blind {_pct(f['q_blind'])} · informed {_pct(q_inf)} · market {_pct(quote.mid)} "
           f"· blend {_pct(q)}")
+    for x in f.get("flags") or []:
+        print(f"FLAG {x}: pass with --chair-pass unless phase 2 found the rules clear after all")
     if plan.take_why:
         print(f"At the ask: {plan.take_why}; a bid resting inside the spread is tried instead")
     if plan.ok:
