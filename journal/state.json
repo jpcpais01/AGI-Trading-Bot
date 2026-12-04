@@ -1,61 +1,72 @@
 {
-  "paper_equity": 100.0,
-  "start_equity": 97.2111,
-  "start_time": "2026-12-04T02:26:02Z",
-  "start_ms": 1796351162119,
-  "bench": "xyz:XYZ100",
-  "bench_start_px": 27419.5,
-  "account": "0x016bcdd4654dea82962173f0fc308c2db10c7107",
-  "paper": false,
-  "units": 97.21111,
-  "peak_nav": 1.000716,
-  "flows": [],
-  "flows_checked_ms": 1796351162119,
-  "prior_periods": [
+ "paper_equity": 100.0,
+ "start_equity": 97.3742,
+ "start_time": "2026-12-04T07:24:45Z",
+ "start_ms": 1796369085645,
+ "bench": "xyz:XYZ100",
+ "bench_start_px": 26960.5,
+ "account": "0x016bcdd4654dea82962173f0fc308c2db10c7107",
+ "paper": false,
+ "units": 97.374248,
+ "flows": [],
+ "flows_checked_ms": 1796369085645,
+ "prior_periods": [
+  {
+   "name": "2026-12-03 hourly desk",
+   "from": "2026-12-03T20:07:42Z",
+   "to": "2026-12-03T22:09:00Z",
+   "start_equity": 96.9353,
+   "trading_pnl_usd": 0.33,
+   "flows": [
     {
-      "name": "2026-12-03 hourly desk",
-      "from": "2026-12-03T20:07:42Z",
-      "to": "2026-12-03T22:09:00Z",
-      "start_equity": 96.9353,
-      "trading_pnl_usd": 0.33,
-      "flows": [
-        {
-          "time": "2026-12-03T21:46:25Z",
-          "usd": -7.0,
-          "what": "Jo\u00e3o withdrew $6.00 USDC; Hyperliquid withdrawal fee $1.00"
-        }
-      ],
-      "archive": "journal/archive/2026-12-03-hourly-desk/"
-    },
-    {
-      "name": "2026-12-03 conviction-portfolio switch, paused (no desk trades)",
-      "from": "2026-12-03T22:13:38Z",
-      "to": "2026-12-04T00:22:09Z",
-      "start_equity": 90.263,
-      "trading_pnl_usd": 0.0,
-      "manual_pnl_usd": -1.69,
-      "manual": "Jo\u00e3o's own XYZ100 long, opened 22:56 and closed 00:20:57 UTC by hand: 0.0163 @ 27,629 -> 27,530, P&L -1.61, fees 0.08 (not the desk's)",
-      "flows": [
-        {
-          "time": "2026-12-03T23:15:50Z",
-          "usd": 8.92,
-          "what": "Jo\u00e3o sent $8.92 USDC in"
-        }
-      ],
-      "end_equity": 97.4891,
-      "archive": "journal/archive/2026-12-03-portfolio-switch/"
-    },
-    {
-      "name": "2026-12-04 two-team desk (portfolio + tactical)",
-      "from": "2026-12-04T00:22:11Z",
-      "to": "2026-12-04T02:26:00Z",
-      "start_equity": 97.4891,
-      "trading_pnl_usd": -0.27,
-      "flows": [],
-      "end_equity": 97.2111,
-      "note": "BUILD bought XYZ100 0.31x and LLY 0.15x at 01:15 UTC; one tactical session, no trade; both closed at 02:24 UTC on Jo\u00e3o's redesign (02:21 UTC). Net -$0.27 after fees.",
-      "archive": "journal/archive/2026-12-04-two-teams/"
+     "time": "2026-12-03T21:46:25Z",
+     "usd": -7.0,
+     "what": "Jo\u00e3o withdrew $6.00 USDC; Hyperliquid withdrawal fee $1.00"
     }
-  ],
-  "note": "One-council portfolio desk (Jo\u00e3o, 2026-12-04 02:21 UTC design): re-based from a flat book with no orders on both dexes at 02:26 UTC. Earlier periods are archived and not to be read."
+   ],
+   "archive": "journal/archive/2026-12-03-hourly-desk/"
+  },
+  {
+   "name": "2026-12-03 conviction-portfolio switch, paused (no desk trades)",
+   "from": "2026-12-03T22:13:38Z",
+   "to": "2026-12-04T00:22:09Z",
+   "start_equity": 90.263,
+   "trading_pnl_usd": 0.0,
+   "manual_pnl_usd": -1.69,
+   "manual": "Jo\u00e3o's own XYZ100 long, opened 22:56 and closed 00:20:57 UTC by hand: 0.0163 @ 27,629 -> 27,530, P&L -1.61, fees 0.08 (not the desk's)",
+   "flows": [
+    {
+     "time": "2026-12-03T23:15:50Z",
+     "usd": 8.92,
+     "what": "Jo\u00e3o sent $8.92 USDC in"
+    }
+   ],
+   "end_equity": 97.4891,
+   "archive": "journal/archive/2026-12-03-portfolio-switch/"
+  },
+  {
+   "name": "2026-12-04 two-team desk (portfolio + tactical)",
+   "from": "2026-12-04T00:22:11Z",
+   "to": "2026-12-04T02:26:00Z",
+   "start_equity": 97.4891,
+   "trading_pnl_usd": -0.27,
+   "flows": [],
+   "end_equity": 97.2111,
+   "note": "BUILD bought XYZ100 0.31x and LLY 0.15x at 01:15 UTC; one tactical session, no trade; both closed at 02:24 UTC on Jo\u00e3o's redesign (02:21 UTC). Net -$0.27 after fees.",
+   "archive": "journal/archive/2026-12-04-two-teams/"
+  },
+  {
+   "name": "2026-12-04 one council, net 1.1-1.3x",
+   "from": "2026-12-04T02:26:02Z",
+   "to": "2026-12-04T07:24:39Z",
+   "start_equity": 97.2111,
+   "trading_pnl_usd": 0.1743,
+   "flows": [],
+   "end_equity": 97.37,
+   "note": "BUILD 03:35 UTC (XYZ100 0.33x, LLY, COST) and PORTFOLIO QUICK 05:18 UTC (LLY trimmed; bids CRWD, IBM, TTWO); the bids cancelled and the holdings closed 07:19-07:25 UTC on Jo\u00e3o's reset to the bolder book (06:16 UTC: net 1.5-1.7x, 2-3 ETFs + 6-12 stocks, start from scratch).",
+   "archive": "journal/archive/2026-12-04-one-council/"
+  }
+ ],
+ "peak_nav": 1.0,
+ "note": "The bolder book (Jo\u00e3o, 2026-12-04 06:10-06:16 UTC: net 1.5-1.7x, 2-3 ETFs + 6-12 stocks, leverage by stop): re-based from a flat book with no orders. Earlier periods are archived and not to be read."
 }
