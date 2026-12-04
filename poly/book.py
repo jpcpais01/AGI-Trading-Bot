@@ -1,0 +1,207 @@
+"""Phase 2 arithmetic: the blend, the fee, quarter-Kelly and the caps (design section 8). No I/O.
+
+Prices are per share of the token we buy, in dollars (a share pays $1 if its side wins). Every decision is made
+on the side the council favours: YES when the blend sits above the YES mid, NO otherwise, with the NO book read
+as the mirror of the YES book (NO bid = 1 - YES ask).
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import asdict, dataclass, field
+
+from . import config as C
+
+EPS = 1e-9
+
+
+def clamp(p: float, lo: float = 0.001, hi: float = 0.999) -> float:
+    return min(hi, max(lo, p))
+
+
+def logit(p: float) -> float:
+    p = clamp(p)
+    return math.log(p / (1 - p))
+
+
+def sigmoid(x: float) -> float:
+    return 1 / (1 + math.exp(-x))
+
+
+def blend(q_informed: float, p_market: float, w: float = C.BLEND_W) -> float:
+    """logit(q) = w * logit(q_informed) + (1 - w) * logit(p): our number, shrunk toward the market's."""
+    return sigmoid(w * logit(q_informed) + (1 - w) * logit(p_market))
+
+
+def taker_fee(price: float, rate: float, exponent: float = 1.0) -> float:
+    """Polymarket's taker fee per share: rate * (p * (1 - p)) ** exponent. Makers pay nothing."""
+    if rate <= 0:
+        return 0.0
+    return rate * (price * (1 - price)) ** exponent
+
+
+def on_tick(price: float, tick: float) -> float:
+    return round(round(price / tick) * tick, 6)
+
+
+@dataclass
+class Quote:
+    """The YES token's book at the reveal, and the market's order rules."""
+    bid: float
+    ask: float
+    tick: float = 0.01
+    min_size: float = 5.0      # shares (the CLOB book's min_order_size; the first live order confirms the unit)
+    fee_rate: float = 0.0
+    fee_exp: float = 1.0
+
+    @property
+    def mid(self) -> float:
+        return (self.bid + self.ask) / 2
+
+    @property
+    def spread(self) -> float:
+        return self.ask - self.bid
+
+    def of(self, side: str) -> tuple[float, float]:
+        """(bid, ask) of the side's token."""
+        return (self.bid, self.ask) if side == "YES" else (1 - self.ask, 1 - self.bid)
+
+
+@dataclass
+class Book:
+    """What the account holds, at cost."""
+    nav: float
+    cash: float
+    exposure: dict = field(default_factory=dict)   # market id -> dollars at cost
+    groups: dict = field(default_factory=dict)     # event, tournament or person -> dollars at cost
+    catalyst: float = 0.0                          # all catalyst trades together
+    positions: int = 0
+
+    @property
+    def deployed(self) -> float:
+        return sum(self.exposure.values())
+
+
+@dataclass
+class Plan:
+    ok: bool
+    reason: str
+    side: str = ""
+    price: float = 0.0       # the order's limit price
+    shares: float = 0.0
+    notional: float = 0.0    # dollars at cost, fee included
+    maker: bool = True
+    fee: float = 0.0         # per share
+    q: float = 0.0           # our probability that this side wins (the blend)
+    mid: float = 0.0         # this side's mid at the reveal
+    gap: float = 0.0         # q - mid
+    cost: float = 0.0        # per share: getting in, plus getting out for a catalyst
+    net: float = 0.0         # expected profit per share after costs
+    kelly: float = 0.0       # full Kelly, as a fraction of NAV
+    stake: float = 0.0       # dollars: quarter-Kelly, halved on a split council, inside the caps
+
+    def as_dict(self) -> dict:
+        return {k: (round(v, 4) if isinstance(v, float) else v) for k, v in asdict(self).items()}
+
+
+def room(book: Book, market: str, group: str | None, catalyst: bool) -> tuple[float, str]:
+    """Dollars the caps still allow in this market, and the cap that binds."""
+    nav = book.nav
+    rooms = [
+        (C.CAP_MARKET * nav - book.exposure.get(market, 0.0), f"{C.CAP_MARKET:.0%} in one market"),
+        (C.CAP_DEPLOYED * nav - book.deployed, f"{C.CAP_DEPLOYED:.0%} deployed"),
+        (book.cash, "cash"),
+    ]
+    if group:
+        rooms.append((C.CAP_GROUP * nav - book.groups.get(group, 0.0), f"{C.CAP_GROUP:.0%} in one group"))
+    if catalyst:
+        rooms.append((C.CAP_CATALYST * nav - book.catalyst, f"{C.CAP_CATALYST:.0%} in catalyst trades"))
+    dollars, why = min(rooms, key=lambda r: r[0])
+    return max(0.0, dollars), why
+
+
+def plan(q: float, quote: Quote, book: Book, market: str, group: str | None = None, kind: str = "hold",
+         seat_spread: float = 0.0, taker: bool = False) -> Plan:
+    """Size one entry. `q` is the blended probability of YES (for a catalyst: the expected exit price of YES).
+
+    A maker rests one tick inside the spread (or joins the bid when the spread is one tick); a taker lifts the ask.
+    The edge is measured from the mid for a maker (no credit for the spread it earns: fills come when the price
+    moves against us) and from the ask plus the fee for a taker. A catalyst also pays to get out: half the spread
+    and the taker fee. We trade only if the expected profit is at least MIN_EDGE a share and the gap to the mid is
+    at least COST_MULTIPLE times the cost.
+    """
+    if not (0 < quote.bid < quote.ask < 1):
+        return Plan(False, "no two-sided book")
+    if abs(q - quote.mid) < EPS:
+        return Plan(False, "no gap: the blend sits on the mid")
+    side = "YES" if q > quote.mid else "NO"
+    q_s = q if side == "YES" else 1 - q
+    bid, ask = quote.of(side)
+    mid = (bid + ask) / 2
+    limit = C.MAX_SPREAD_TAKE if taker else C.MAX_SPREAD_MAKE
+    if quote.spread > limit + EPS:
+        return Plan(False, f"spread {quote.spread * 100:.1f} points: over the {limit * 100:.0f}-point limit to "
+                           f"{'take' if taker else 'make'}", side=side)
+    if taker:
+        price, fee = ask, taker_fee(ask, quote.fee_rate, quote.fee_exp)
+    else:
+        price = bid + quote.tick if ask - bid > quote.tick + EPS else bid
+        fee = 0.0
+    price = on_tick(price, quote.tick)
+    basis = max(price, mid) + fee
+    exit_cost = (quote.spread / 2 + taker_fee(mid, quote.fee_rate, quote.fee_exp)) if kind == "catalyst" else 0.0
+    gap, cost = q_s - mid, (basis - mid) + exit_cost
+    net = q_s - basis - exit_cost
+    p = Plan(False, "", side=side, price=price, maker=not taker, fee=fee, q=q_s, mid=mid, gap=gap, cost=cost, net=net)
+    if net < C.MIN_EDGE - EPS:
+        p.reason = f"edge {net * 100:.1f} points after costs: under the {C.MIN_EDGE * 100:.0f}-point minimum"
+        return p
+    if gap < C.COST_MULTIPLE * cost - EPS:
+        p.reason = f"gap {gap * 100:.1f} points is under {C.COST_MULTIPLE:g}x the {cost * 100:.1f}-point cost"
+        return p
+    p.kelly = net / (1 - basis)
+    stake = C.KELLY_FRACTION * p.kelly * book.nav
+    if seat_spread > C.WIDE_SPREAD + EPS:
+        stake /= 2
+    if market not in book.exposure and book.positions >= C.CAP_POSITIONS:
+        p.reason = f"{C.CAP_POSITIONS} positions already open"
+        return p
+    free, binding = room(book, market, group, kind == "catalyst")
+    unit = price + fee
+    minimum = max(quote.min_size * unit, C.MIN_NOTIONAL if taker else 0.0)
+    size = min(stake, free)
+    if size < minimum - EPS:
+        if minimum <= 2 * stake + EPS and minimum <= free + EPS:
+            size = minimum            # rounding up to the minimum: still at most half-Kelly
+        else:
+            why = f"the caps ({binding}) leave ${free:.2f}" if free < stake else f"quarter-Kelly is ${stake:.2f}"
+            p.reason = f"{why}, under the ${minimum:.2f} minimum order"
+            p.stake = stake
+            return p
+    shares = math.floor(size / unit * 100 + 1e-6) / 100
+    shares = max(shares, quote.min_size) if size >= minimum - EPS else shares
+    p.ok, p.shares, p.stake = True, shares, size
+    p.notional = shares * unit
+    p.reason = f"{'maker' if not taker else 'taker'} {side} {shares:g} @ {price:.4g}"
+    if size < stake - EPS:
+        p.reason += f" (capped by {binding})"
+    return p
+
+
+def review(q: float, quote: Quote, side: str) -> tuple[str, float, float]:
+    """A held position after the council's blind re-estimate (design section 8): (verdict, limit price, edge).
+
+    Edge still there: HOLD (and `plan` says whether to add). The market reached our number: SELL as a maker at
+    our number or better, and recycle the cash. The edge flipped: EXIT.
+    """
+    q_s = q if side == "YES" else 1 - q
+    bid, ask = quote.of(side)
+    mid = (bid + ask) / 2
+    edge = q_s - mid
+    if edge >= C.MIN_EDGE - EPS:
+        return "HOLD", 0.0, edge
+    if edge > -C.MIN_EDGE:
+        price = max(on_tick(math.ceil(q_s / quote.tick - 1e-9) * quote.tick, quote.tick), on_tick(bid + quote.tick, quote.tick))
+        return "SELL", min(price, 1 - quote.tick), edge
+    if quote.spread <= C.MAX_SPREAD_TAKE + EPS:
+        return "EXIT", bid, edge
+    return "EXIT", on_tick(bid + quote.tick, quote.tick), edge

@@ -46,3 +46,4 @@ python -m desk levels SKHX --side long --horizon 6w | tail -3
 python -m desk orders
 python tests_unit.py
 python watcher/watch.py
+python tests_poly.py

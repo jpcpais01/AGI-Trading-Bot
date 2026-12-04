@@ -1045,7 +1045,7 @@ def cmd_clock(a):
 def cmd_sketch(a):
     from . import session
     if a.brief:
-        print(session.art_direction())
+        print(session.art_direction(src=a.svg))
     elif a.time:
         print(session.sketch_time())
     elif a.wait:
