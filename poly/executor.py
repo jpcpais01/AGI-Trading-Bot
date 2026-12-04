@@ -868,7 +868,7 @@ def install_systemd(every: int) -> int:
     private_home()
     for name, text in units(every).items():
         r = sudo("tee", str(UNIT_DIR / name), input=text)
-        if r.returncode:
+        if r.returncode or sudo("chmod", "644", str(UNIT_DIR / name)).returncode:
             sys.exit(f"Could not write {UNIT_DIR / name}: {(r.stderr or r.stdout).strip()}")
     for cmd in (("systemctl", "daemon-reload"), ("systemctl", "enable", "--now", f"{UNIT}.timer")):
         r = sudo(*cmd)
