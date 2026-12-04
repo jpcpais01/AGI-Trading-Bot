@@ -297,3 +297,12 @@ liquidity reading, not a candidate): R16-a's rule on ranks 101-300.
 Outcome of round 17 (run 23:51 UTC): fails. R17-a found only 22 binary liquid favourites outside the crowd rule's
 markets (+2.28c, range below zero; adding them lowers the whole-period account to $447). R17-b: the "which one?"
 rule on ranks 101-300 makes +1.89c [-0.87, +4.10] vs +4.96c in the top 100: the edge is in the most liquid markets.
+
+## Round 18 (written before running it): stress tests, not new strategies
+
+- R18-a, the combined account (crowd rule + "which one?" favourites + cash sleeve): (i) the two added parts filled a
+  day late; (ii) their costs doubled (entry and sale); (iii) both. The crowd rule's own bets stay as exported.
+- R18-b, a walk-forward check of the cash sleeve's settings: on the development window only (bets decided up to
+  2025-07-31), pick the best of 12 sleeves (97c is one of 95, 96, 97, 98c floors; 8-30 days one of 8-30, 8-60,
+  15-45) by the development account next to the crowd rule; then report every setting's holdout account. Passes if
+  the setting picked on development data also beats the crowd rule alone in the holdout.
