@@ -74,7 +74,7 @@ def _held() -> dict:
     """The current mode's book: paper from START_CASH, live from the wallet's cash at go-live."""
     st = _state()
     mode = st.get("mode", "paper")
-    return L.account(L.tickets(), L.outcomes(), start=st.get("start_cash") if mode == "live" else None, mode=mode)
+    return L.account(L.tickets(), L.outcomes(), start=L.live_start(st) if mode == "live" else None, mode=mode)
 
 
 def _cents_down(shares: float) -> float:
@@ -307,13 +307,14 @@ ESTIMATE = re.compile(r"^ESTIMATE\b\s*(?:market|id)?\s*#?\s*(\d+)\b(?:\s*[:=\u20
                       r"(\d+(?:\.\d+)?)\s*(%|percent\b|pct\b)?\s*(?:[|\u2014\u2013:;,.()-]+\s*)?(.*?)\s*\)?$", re.I)
 
 
-def _record_forecast(session: str, m: dict, seats: dict, why: str) -> tuple[float, float]:
+def _record_forecast(session: str, m: dict, seats: dict, why: str, flags: list | None = None) -> tuple[float, float]:
     q_blind = statistics.median(seats.values())
     spread = max(seats.values()) - min(seats.values())
     fid = f"{session}:{m['id']}"
     L.append(C.FORECASTS, {"id": fid, "session": session, "market": m["id"], "question": m.get("question"),
                            "lane": m.get("lane"), "end": m.get("end"), "seats": seats, "q_blind": q_blind,
-                           "spread": spread, "p_mid": m.get("mid"), "why": why, "via": m.get("via")})
+                           "spread": spread, "p_mid": m.get("mid"), "why": why, "via": m.get("via"),
+                           **({"flags": flags} if flags else {})})
     L.append(C.NOTES / "estimates.jsonl", {"id": fid, "session": session, "market": m["id"],
                                            "question": m.get("question"), "seats": seats, "q_blind": q_blind,
                                            "spread": spread, "why": why})
@@ -358,7 +359,8 @@ def _forecast_collect(args, session: str, snap: dict) -> None:
             short.append((mid_id, sorted(got)))
             continue
         why = "; ".join(f"{k}: {w[:110]}" for k, (_, w) in sorted(got.items()) if w)
-        _record_forecast(session, snap["markets"][mid_id], {k: v for k, (v, _) in got.items()}, why)
+        flags = [f"UNTRADEABLE ({k}): {w[:160]}" for k, (_, w) in sorted(got.items()) if re.search(r"\buntradeable\b", w, re.I)]
+        _record_forecast(session, snap["markets"][mid_id], {k: v for k, (v, _) in got.items()}, why, flags)
         recorded.append(mid_id)
     print(f"Collected the seats' sealed finals ({args.collect}/seat_*/{session}/finals*.txt): {len(recorded)} markets "
           f"recorded now, {len(done & set(agenda))} already on record, {len(agenda)} on the agenda")
@@ -417,7 +419,7 @@ def cmd_resume(args):
 
 def cmd_clock(args):
     print({"start": lambda: clock.start(args.depth or "DAILY"), "stop": clock.stop, "done": clock.done,
-           "lap": lambda: clock.lap(args.depth)}[args.action]())
+           "lap": lambda: clock.lap(args.depth, args.stage or "")}[args.action]())
 
 
 def cmd_status(args):
@@ -440,7 +442,7 @@ def cmd_status(args):
         return
     mk = L.marks()
     nav = acct["cash"]
-    start = float(st.get("start_cash") or C.START_CASH) if live else C.START_CASH
+    start = L.live_start(st) if live else C.START_CASH
     print(f"{'Live' if live else 'Paper'} account (sighted): cash ${acct['cash']:.2f} · realized P&L "
           f"${acct['realized']:+.2f} · ${acct['reserved']:.2f} reserved by {len(resting)} resting orders")
     for (market, side), p in acct["positions"].items():
@@ -456,9 +458,9 @@ def cmd_status(args):
         nav = _wallet_view(st["wallet"], acct, nav)
     print(f"NAV ${nav:.2f} ({(nav / start - 1) * 100:+.1f}% since start)")
     if nav < start * (1 - C.PAUSE_DRAWDOWN) and not st.get("paused"):
-        st["paused"] = f"NAV ${nav:.2f} is more than {C.PAUSE_DRAWDOWN:.0%} under the start"
-        _save_state(st)
-        print(f"PAUSED: {st['paused']}. João decides what happens next.")
+        why = _drawdown_pause(acct, st)          # a second read, with the guard against a wallet data hiccup
+        print(f"PAUSED: {why}. João decides what happens next." if why else
+              "NAV reads under the pause line here, but not on a second read (a wallet data hiccup?): not paused")
 
 
 PLACE_MINUTES = 20   # the server places a ticket on its next timer run after the journal push (1-10 min)
@@ -607,6 +609,40 @@ def _live_book(acct: dict, st: dict, notes: list) -> B.Book:
     return bk
 
 
+def _nav_now(acct: dict, st: dict) -> tuple[float, str]:
+    """Marked NAV, quietly, and where it came from: the wallet's cash and positions when live and readable, else
+    the ledger at its marks. A wallet read that shows under half the ledger's open positions is a data hiccup, not
+    a loss: the ledger's marks are used then, so a glitch never pauses the council."""
+    if st.get("mode") == "live" and st.get("wallet") and not _offline():
+        try:
+            cash, held = LV.cash(st["wallet"]), LV.positions(st["wallet"])
+            mine = len(acct["positions"])
+            if cash is not None and not (mine >= 2 and len(held) < mine / 2):
+                return cash + sum(float(w.get("value") or 0.0) for w in held), "the wallet"
+        except Exception:   # noqa: BLE001  (no node or no data API: the ledger's marks)
+            pass
+    mk = L.marks()
+    nav = acct["cash"]
+    for (market, side), p in acct["positions"].items():
+        mid = mk.get(market, [(None, None)])[-1][1]
+        nav += p["shares"] * (mid if side == "YES" else 1 - mid) if mid is not None else p["cost"]
+    return nav, "the ledger's marks"
+
+
+def _drawdown_pause(acct: dict, st: dict) -> str:
+    """The pause line, checked before anything new is sized (not only at the end-of-council status): NAV more than
+    PAUSE_DRAWDOWN under the start pauses the council for João. Returns the pause reason, or '' if not paused."""
+    if st.get("paused"):
+        return st["paused"]
+    start = L.live_start(st) if st.get("mode") == "live" else C.START_CASH
+    nav, source = _nav_now(acct, st)
+    if nav < start * (1 - C.PAUSE_DRAWDOWN):
+        st["paused"] = f"NAV ${nav:.2f} ({source}) is more than {C.PAUSE_DRAWDOWN:.0%} under the start"
+        _save_state(st)
+        return st["paused"]
+    return ""
+
+
 def _fresh_account(st: dict, notes: list) -> dict:
     """Live: book the latest fills first, so a filled order no longer counts as resting."""
     if st.get("mode") == "live" and not _offline():
@@ -668,6 +704,9 @@ def cmd_shortlist(args):
     st = _state()
     notes: list = []
     acct = _fresh_account(st, notes) if args.live else _held()
+    paused = _drawdown_pause(acct, st)
+    if paused:
+        notes.insert(0, f"PAUSED ({paused}): nothing new is sized until João lifts it; review the held markets only")
     bk = _live_book(acct, st, notes)
     held = {m for m, _ in acct["positions"]}
     decided = {str(f["market"]) for f in L.forecasts() if f.get("session") == session and f.get("decision")}
@@ -755,7 +794,8 @@ def cmd_shortlist(args):
                 f"     ours {_pct(f['q_blind'])} (seats {f.get('spread', 0) * 100:.0f} points apart) · market "
                 f"{_pct(quote.mid)} (bid {quote.bid:.3f} / ask {quote.ask:.3f}) · blend {_pct(q)}"
                 + (f" · {plan.reason} · ${plan.notional:.2f}" if plan.ok else "") + worth
-                + (linked(i, m) if plan.ok else ""))
+                + (linked(i, m) if plan.ok else "")
+                + "".join(f"\n     FLAG {x}: the chair passes unless the rules are clear after all" for x in f.get("flags") or []))
 
     lines += [show(i, r) for i, r in enumerate(trades, 1)]
     if near:
@@ -804,6 +844,8 @@ def cmd_size(args):
         sys.exit("this market's snapshot has no condition id or tokens, so its fills could not be found: rescan")
     notes: list = []
     acct = _fresh_account(st, notes) if args.record or args.live else _held()
+    if (args.record or args.live) and _drawdown_pause(acct, st):
+        sys.exit(f"PAUSED ({st['paused']}): nothing new is sized until João lifts it")
     bk = _live_book(acct, st, notes)
     for line in notes:
         print(line)
@@ -815,6 +857,8 @@ def cmd_size(args):
         plan = B.Plan(False, _no_slot(plan.maker), side=plan.side, take_why=plan.take_why)
     print(f"{m.get('question')}: blind {_pct(f['q_blind'])} · informed {_pct(q_inf)} · market {_pct(quote.mid)} "
           f"· blend {_pct(q)}")
+    for x in f.get("flags") or []:
+        print(f"FLAG {x}: pass with --chair-pass unless phase 2 found the rules clear after all")
     if plan.take_why:
         print(f"At the ask: {plan.take_why}; a bid resting inside the spread is tried instead")
     if plan.ok:
@@ -1004,6 +1048,24 @@ def cmd_live(args):
     note = f" · {len(held)} positions already there stay João's ([MANUAL])" if held else ""
     print(f"LIVE: wallet {args.wallet} · starting cash ${cash:.2f}{note}. From now on `size --record` writes orders "
           f"that the executor on João's computer places.")
+
+
+def cmd_flow(args):
+    """Record João's deposit (+) or withdrawal (-) once he says he made it: the start and the cash move together,
+    so NAV since the start, the pause line and the P&L stay true (only his word sets it)."""
+    st = _state()
+    if args.usd is not None:
+        if not args.why.strip():
+            sys.exit("--why: what João said, and when")
+        if st.get("mode") != "live":
+            sys.exit("flows are for the live wallet (paper starts from a fixed $100)")
+        st.setdefault("flows", []).append({"ts": LV.iso(time.time()), "usd": round(float(args.usd), 6),
+                                           "why": args.why.strip()})
+        _save_state(st)
+    for f in st.get("flows") or []:
+        print(f"  {f['ts']}: {'+' if f['usd'] >= 0 else '-'}${abs(f['usd']):.2f} ({f['why']})")
+    print(f"Start: ${float(st.get('start_cash') or C.START_CASH):.2f} at go-live, ${L.live_start(st):.2f} with "
+          f"{len(st.get('flows') or [])} deposits and withdrawals")
 
 
 def cmd_paper(args):
@@ -1283,6 +1345,8 @@ def main(argv=None):
     p.add_argument("action", choices=("start", "lap", "stop", "done"))
     p.add_argument("--depth", choices=("DAILY", "EVENT"), help="start: the council's kind (default DAILY); lap: "
                    "defaults to the one start was given")
+    p.add_argument("--stage", help="lap: the stage starting now (scouts, scan, research, censors, seats, collect, "
+                   "held, trades); `stop` prints each stage's length")
     p.set_defaults(fn=cmd_clock)
     p = sub.add_parser("pause", help="João's switch: nothing new is sized")
     p.add_argument("--reason", required=True)
@@ -1294,6 +1358,10 @@ def main(argv=None):
     p.add_argument("--ticket", required=True)
     p.add_argument("--why", default="")
     p.set_defaults(fn=cmd_cancel)
+    p = sub.add_parser("flow", help="João's deposit (+) or withdrawal (-) to the live wallet: show them, or record one")
+    p.add_argument("--usd", type=float, help="dollars in (+) or out (-), once João says he moved them")
+    p.add_argument("--why", default="", help="what João said, and when")
+    p.set_defaults(fn=cmd_flow)
     p = sub.add_parser("server", help="the server's 24-hour buying limit: show it, or record João's new one")
     p.add_argument("--day-usd", type=float, help="the max_day_usd João set on his server")
     p.add_argument("--order-usd", type=float, help="the max_order_usd João set on his server")

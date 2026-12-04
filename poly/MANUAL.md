@@ -11,7 +11,7 @@ never runs `python -m desk` trading commands.
 | Breadth | every eligible market is scouted with its price; 50 a day are researched and forecast blind; phase 2 trades them one at a time, best first, until the money or the edge runs out (João, 2026-12-04 22:28-22:32 UTC). 100 a day once a council finishes the blind pass inside an hour |
 | Blind | the council's number is recorded before anyone (the chair too) sees a price; the scouts see prices but reply with a count |
 | Sizing | log-odds blend with the market (w = 0.5), quarter-Kelly; buy at the ask when the edge there clears the bar, else rest a bid inside the spread (João, 2026-12-04: "stop waiting for things to fill"); caps 8% a market, 20% a group, 100% deployed ("until the entire wallet is used up"), 25% catalysts, 40 positions (a ceiling, not a target), and the server's own limits: its 24-hour buying limit, $15 an order, 10 orders resting (`python -m poly server`). Live, `size` and `shortlist` book the latest fills first and spend only the wallet's own pUSD: a win counts once João claims it on polymarket.com |
-| Pause | NAV 30% under the start pauses the council; only João lifts it |
+| Pause | NAV 30% under the start pauses the council; only João lifts it. Checked at the reveal (`shortlist`) and before every `size`, not only at the end, on the wallet's NAV (the ledger's marks when the wallet read looks like a data hiccup) |
 | Win condition | after 8 weeks and 100 resolved forecasts: P&L after fees positive and above the dumb baseline, closing-line value > 2 SE, the blend test gives our number weight (p < 0.1) |
 | Mode | LIVE since 2026-12-04 19:08 UTC, through the executor on João's AWS server (`poly/AWS.md`). João, 19:07 UTC: "lets now start with real money". A ticket is an order: the executor places it within minutes (one bought at the ask fills then; a resting bid rests 8 hours), and `poly sync` books what filled. The paper period is archived in `poly_journal/ledger/archive/`: never read it, and nothing in it counts |
 
@@ -181,3 +181,6 @@ chair starts blind.
   orders resting at once. `python -m poly server --day-usd <x> | --order-usd <x> | --open-orders <n> --why "<his
   words, date>"` records a new one once he says he set it; `size` never writes a ticket past one (the server would
   refuse it, and a refused ticket waits there and goes stale unplaced).
+- Money João moves in or out of the wallet is neither profit nor loss: once he says he deposited or withdrew,
+  `python -m poly flow --usd <+x or -x> --why "<his words, date>"` moves the start and the cash together, so NAV
+  since the start, the pause line and the P&L stay true.

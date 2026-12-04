@@ -106,6 +106,13 @@ def resting(t: dict, now: float | None = None) -> float:
     return max(0.0, float(t["shares"]) - filled(t))
 
 
+def live_start(state: dict) -> float:
+    """The live book's starting cash: the wallet's cash at go-live plus every deposit, less every withdrawal João
+    reported (`poly flow`). Money in or out is neither profit nor loss: it moves the start and the cash together."""
+    return (float(state.get("start_cash") or C.START_CASH)
+            + sum(float(f.get("usd") or 0.0) for f in state.get("flows") or []))
+
+
 def account(tix: list[dict], outs: dict, start: float | None = None, mode: str = "paper",
             now: float | None = None) -> dict:
     """Cash, open positions at cost, realized P&L and cash reserved by resting orders, from one mode's tickets

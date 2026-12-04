@@ -453,7 +453,16 @@ def test_clock_and_lock():
     clock.CLOCK.write_text(json.dumps({"start": time.time()}))         # another session: no token
     assert clock.start().startswith("LOCKED")
     clock.CLOCK.write_text(other)
+    d0 = json.loads(clock.CLOCK.read_text())
+    clock.CLOCK.write_text(json.dumps({**d0, "start": time.time() - 600}))
+    clock.lap(stage="scouts")
+    d1 = json.loads(clock.CLOCK.read_text())
+    d1["stages"][0][1] -= 300                                          # the scouts started 5 minutes ago
+    clock.CLOCK.write_text(json.dumps(d1))
+    clock.lap(stage="scan")
     assert clock.stop().startswith("Think time:") and clock.stop() == clock.stop()
+    out = clock.stop()
+    assert "Stages: 5m 00s before the first · scouts 5m 00s · scan 0m 00s" in out, out
     assert clock.done() == "council lock released"
     assert "lock held until" in clock.start()                           # a released lock is free again
     assert held["token"] != json.loads((clock.STATE / "session.lock.json").read_text())["token"]
@@ -1367,7 +1376,8 @@ def test_wide_council_end_to_end():
             if role == "beat":                                            # models write markdown: it still reads
                 lines.append(f"**ESTIMATE {i}: {p * 100:.1f}%** \u2014 {role} reason for {i}")
             elif role == "rules":
-                lines.append(f"{len(lines) + 1}. ESTIMATE {i}: ~{p * 100:.1f} %. {role} reason for {i}")
+                flag = " UNTRADEABLE: the venue decides what counts" if i == "104" else ""
+                lines.append(f"{len(lines) + 1}. ESTIMATE {i}: ~{p * 100:.1f} %. {role} reason for {i}.{flag}")
             else:
                 lines.append(f"ESTIMATE {i}: {p * 100:.1f}% | {role} reason for {i}")
         lines.append("ESTIMATE 104: lots")                                # unreadable: reported, not recorded
@@ -1389,13 +1399,25 @@ def test_wide_council_end_to_end():
     assert "LIVE" in sh("live", "--wallet", "0x" + "cd" * 20, "--start-cash", "100")
     out = sh("shortlist")
     assert "1 trade at our blind number" in out and "  1. Will thing 4 happen" in out and "worth $+" in out, out
+    assert "FLAG UNTRADEABLE (Rules lawyer): rules reason for 104. UNTRADEABLE: the venue decides" in out, out
     assert (journal / "ledger" / "debates" / f"{session}-shortlist.txt").exists()
     assert "the server's 24-hour limit leaves $60.00" in out, out
     assert "buys at most $60" in sh("server") and "One order at most $15" in sh("server")
     assert "--why" in sh("server", "--day-usd", "5", ok=False)
+    # João's deposits and withdrawals move the start and the cash together: neither is profit
+    cash_before = sh("status")
+    assert "--why" in sh("flow", "--usd", "25", ok=False)
+    out = sh("flow", "--usd", "25", "--why", "a test deposit")
+    assert "+$25.00 (a test deposit)" in out and "$100.00 at go-live, $125.00 with 1 deposits" in out, out
+    assert L.live_start({"start_cash": 100, "flows": [{"usd": 25}, {"usd": -40}]}) == 85
+    before = float(cash_before.split("cash $")[1].split()[0])
+    after = float(sh("status").split("cash $")[1].split()[0])
+    assert abs(after - before - 25) < 1e-6, (before, after)
+    sh("flow", "--usd", "-25", "--why", "the test deposit taken back")
     sh("server", "--day-usd", "5", "--why", "a test")
     out = sh("size", "--market", "104", "--record")
     assert "capped by the server's 24-hour buying limit" in out and "Recorded LIVE order" in out, out
+    assert "FLAG UNTRADEABLE (Rules lawyer)" in out, out
     assert "buys at most $5 in any 24 hours (a test); $0.0" in sh("server"), sh("server")
     out = sh("shortlist")
     assert "1 already decided" in out and "0 trade at our blind number" in out, out
@@ -1423,6 +1445,24 @@ def test_live_sizing_uses_the_wallet_and_the_servers_limits():
         LV.cash = saved[0]
         os.environ["POLY_OFFLINE"] = saved[1]
     assert cli._live_book(acct, {"mode": "paper"}, []).order_max is None          # paper: the ledger only
+    # The drawdown pause is checked before sizing, and a wallet hiccup never trips it
+    saved = LV.cash, LV.positions, cli._save_state, os.environ.pop("POLY_OFFLINE")
+    held = {("m1", "YES"): {"shares": 50.0, "cost": 20.0}, ("m2", "NO"): {"shares": 50.0, "cost": 20.0}}
+    acct2 = {**acct, "cash": 40.0, "positions": held}
+    try:
+        cli._save_state = lambda s: None
+        LV.cash, LV.positions = (lambda w: 40.0), (lambda w: [])             # the data API lost the positions
+        live = {"mode": "live", "wallet": "0x" + "ef" * 20, "start_cash": 100.0}
+        assert cli._nav_now(acct2, live)[1] == "the ledger's marks" and not cli._drawdown_pause(acct2, dict(live))
+        LV.positions = lambda w: [{"value": 5.0}, {"value": 10.0}]          # both held, worth $15: NAV $55
+        st2 = dict(live)
+        assert "NAV $55.00 (the wallet) is more than 30% under the start" in cli._drawdown_pause(acct2, st2)
+        assert st2["paused"]
+        LV.positions = lambda w: [{"value": 25.0}, {"value": 20.0}]         # NAV $85: no pause
+        assert cli._drawdown_pause(acct2, dict(live)) == ""
+    finally:
+        LV.cash, LV.positions, cli._save_state = saved[0], saved[1], saved[2]
+        os.environ["POLY_OFFLINE"] = saved[3]
     big = B.plan(0.30, B.Quote(0.59, 0.61), B.Book(1000, 1000, order_max=15.0), "m1")
     assert big.ok and big.notional <= 15.0 + 1e-9 and "server's order limit" in big.reason, big.reason
 

@@ -96,7 +96,7 @@ def scan_book(state: dict, fetch=None) -> list[dict]:
     """Every held market of the current mode that trips a rule: [{market, side, question, kind, why}]."""
     fetch = fetch or S.fetch_market
     mode = state.get("mode", "paper")
-    acct = L.account(L.tickets(), L.outcomes(), start=state.get("start_cash") if mode == "live" else None, mode=mode)
+    acct = L.account(L.tickets(), L.outcomes(), start=L.live_start(state) if mode == "live" else None, mode=mode)
     fc = L.forecasts()
     found = []
     for (market, side), p in sorted(acct["positions"].items()):
