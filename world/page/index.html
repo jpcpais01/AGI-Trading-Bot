@@ -87,6 +87,7 @@ table.sc th:first-child,table.sc td:first-child{text-align:left;white-space:norm
 table.sc th{font-weight:600;color:var(--ink2);font-size:13px}
 table.sc td.v{font-variant-numeric:tabular-nums;font-weight:700}
 table.sc tr.win td:first-child{font-weight:700}
+table.sc td.best{background:color-mix(in srgb,var(--teal) 16%,transparent);font-weight:800;border-radius:6px}
 .chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:var(--teal);color:#08112c;margin-left:6px}
 .verdict{border-left:4px solid var(--teal);background:var(--panel);padding:14px 16px;border-radius:0 10px 10px 0;margin:14px 0;max-width:80ch}
 .verdict.warn{border-color:var(--yel)}
@@ -97,6 +98,7 @@ table.sc tr.win td:first-child{font-weight:700}
 .axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:10px;margin-top:10px}
 .foot{font-size:14px;color:var(--ink3)}
 #status{color:var(--ink2);font-size:14px}
+.cols3 table.sc{font-size:13px}.cols3 table.sc th,.cols3 table.sc td{padding:6px 5px}
 @media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}.cols3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.mult{grid-template-columns:repeat(2,minmax(0,1fr))}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}table.sc{font-size:13px}table.sc th,table.sc td{padding:6px 4px}.heat{font-size:12px}.heat td div{padding:7px 2px}.sl{grid-template-columns:6.5em 1fr 2em}.rank .row{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3em 3.2em}}
 @media(prefers-reduced-motion:reduce){.mapbox path{transition:none}}
@@ -175,7 +177,7 @@ table.sc tr.win td:first-child{font-weight:700}
     <div class="scroll"><table class="sc" id="sctab"></table></div>
     <div class="verdict" id="verdict"></div>
     <div class="cols3" style="margin-top:22px">
-      <div><h3>Against the IMF</h3><p class="small">Skill vs "nothing changes", on the same countries and years, against the forecasts the IMF published in October of the same year.</p><div class="scroll" id="imf"></div></div>
+      <div><h3>Against the IMF</h3><p class="small">Skill vs "nothing changes", on the same countries and years, against the forecasts the IMF published in October of the same year. The IMF's "now" column already holds three quarters of that year's data; the model only sees the news and mood.</p><div class="scroll" id="imf"></div></div>
       <div><h3>Does the news help?</h3><p class="small">The same boosted trees with and without the mood (uncertainty, geopolitical risk, market fear) and news (GDELT) inputs, for countries, scored on the same years.</p><div class="scroll" id="abl"></div></div>
       <div><h3>Countries or regions?</h3><p class="small">Trained on 187 countries and rolled up, vs trained on the 17 regions directly. Scored on the same regional truth.</p><div class="scroll" id="cvr"></div></div>
     </div>
@@ -234,12 +236,18 @@ function tot(dims, w){let a=0,b=0;D.dims.forEach((d,i)=>{const x=dims[i];if(x!=n
 function quant(arr,q){const a=arr.filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y);if(!a.length)return null;const p=(a.length-1)*q,i=Math.floor(p),j=Math.min(i+1,a.length-1);return a[i]+(a[j]-a[i])*(p-i);}
 const QS=[.1,.25,.5,.75,.9];
 function hist(code, di){ // [[year, value]] for the total (di<0) or one dimension
-  return D.regions[code].score_hist.map(r => [r[0], di<0 ? tot(r.slice(2), S.w) : r[2+di]]).filter(p => p[1]!=null);
+  const from = di<0 ? -1e9 : ((D.regions[code].dim_from||[])[di] ?? -1e9);
+  return D.regions[code].score_hist.filter(r => r[0] >= from).map(r => [r[0], di<0 ? tot(r.slice(2), S.w) : r[2+di]]).filter(p => p[1]!=null);
+}
+function centre(code, hi, di){ const c = (D.regions[code].dim_center||[])[hi]; return c ? (di<0 ? tot(c, S.w) : c[di]) : null; }
+function draws(code, hi, di){ // the joint scenarios, re-centred on the central forecast
+  const v = D.regions[code].dim_samples[hi].map(s => di<0 ? tot(s, S.w) : s[di]).filter(x => x!=null && isFinite(x));
+  const c = centre(code, hi, di), m = quant(v, .5); return (c==null || m==null) ? v : v.map(x => x - m + c);
 }
 function fcq(code, di){ // per horizon: the five quantiles
-  return D.regions[code].dim_samples.map(per => { const v = per.map(s => di<0 ? tot(s, S.w) : s[di]); return QS.map(q => quant(v,q)); });
+  return D.regions[code].dim_samples.map((_, hi) => { const v = draws(code, hi, di); return QS.map(q => quant(v,q)); });
 }
-function pBetter(code, hi){ const h = hist(code,-1), last = h[h.length-1][1]; const v = D.regions[code].dim_samples[hi].map(s => tot(s,S.w)).filter(x=>x!=null); return v.filter(x => x>last).length / v.length; }
+function pBetter(code, hi){ const h = hist(code,-1), last = h[h.length-1][1]; const v = draws(code, hi, -1); return v.length ? v.filter(x => x>last).length / v.length : 0; }
 const fmt1 = x => x==null ? '–' : (Math.abs(x)<10 ? x.toFixed(1) : x.toFixed(0));
 const sgn = x => x==null ? '–' : (x>0?'+':x<0?'−':'±') + Math.abs(x).toFixed(1);
 function fmtInd(key, v){ if(v==null||!isFinite(v)) return '–'; const f = D.fmt[key]||'{:.1f}'; const m = f.match(/\{:(,)?\.(\d)f\}/); const nd = m?+m[2]:1; let s = v.toFixed(nd); if(m&&m[1]) s = Number(v.toFixed(nd)).toLocaleString('en-US',{minimumFractionDigits:nd,maximumFractionDigits:nd}); return s; }
@@ -386,7 +394,7 @@ function renderDetail(){
   const scored = keys.filter(k => D.indicators[k].dim), other = keys.filter(k => !D.indicators[k].dim);
   const card = k => { const I = D.indicators[k], x = r.ind[k]; if(!x) return ''; const e = x.fc[S.h];
     return `<div class="mcell"><div class="mh"><span>${esc(I.label)}</span><span>${fmtInd(k,x.base)} → ${fmtInd(k,e)}</span></div><div class="small" style="font-size:12px;margin:-2px 0 2px">${esc(I.unit)}${I.dim?' · '+esc(I.dim):''}</div><div class="fig sm" data-k="${esc(k)}"></div></div>`; };
-  $('#rdetail').innerHTML = `<h2 style="margin-bottom:.2em">${esc(r.name)}</h2><p class="muted">Score ${fmt1(h[h.length-1][1])} in ${h[h.length-1][0]}, ${fmt1(f[S.h][2])} by ${D.years[S.h]} (80%: ${fmt1(f[S.h][0])} to ${fmt1(f[S.h][4])}). Population ${(r.pop/1e6).toFixed(0)} million.</p>
+  $('#rdetail').innerHTML = `<h2 style="margin-bottom:.2em">${esc(r.name)}</h2><p class="muted">Score ${fmt1(h[h.length-1][1])} in ${h[h.length-1][0]}, ${fmt1(f[S.h][2])} by ${D.years[S.h]} (80%: ${fmt1(f[S.h][0])} to ${fmt1(f[S.h][4])}). Population ${r.pop>=1e9?(r.pop/1e9).toFixed(1)+' billion':(r.pop/1e6).toFixed(0)+' million'}.</p>
     <div class="g2"><div class="fig" id="rfan" style="min-height:280px"></div><div><h3>What moves the score</h3><div class="rank" id="rdims"></div></div></div>
     <h3 style="margin-top:20px">Every indicator, ${D.now} to 2032</h3><div class="inds">${scored.map(card).join('')}</div>
     <details style="margin-top:12px"><summary class="muted" style="cursor:pointer">Also forecast, not in the score (debt, trade, investment, science, women at work, demography)</summary><div class="inds">${other.map(card).join('')}</div></details>`;
@@ -464,12 +472,13 @@ function drawLatent(){
 const ORDER = ['persist','trend','ridge','gbm','latent','blend','reg_ridge','reg_gbm'];
 const pct = x => x==null ? '–' : (x>=0?'+':'−') + Math.abs(x*100).toFixed(0) + '%';
 const skillCol = x => x==null ? 'inherit' : x > 0.005 ? `color-mix(in srgb, var(--teal) ${Math.min(100, 35 + x*250)}%, var(--ink))` : x < -0.005 ? 'var(--red)' : 'var(--ink2)';
+const hzl = C => C.horizons.map(h => /nowcast/i.test(h) ? 'Nowcast' : h);
 function renderCard(){
   const C = D.card; if(!C) return;
   const ms = ORDER.filter(m => C.models[m] && C.models[m][S.lvl]);
   const best = C.horizons.map((_,i) => Math.max(...ms.map(m => C.models[m][S.lvl][i] ?? -9)));
-  $('#sctab').innerHTML = `<tr><th>Model</th>${C.horizons.map(h => `<th>${esc(h)}</th>`).join('')}</tr>` + ms.map(m => { const v = C.models[m][S.lvl];
-    return `<tr><td>${esc(C.models[m].name)}</td>${v.map((x,i) => `<td class="v" style="color:${skillCol(x)}">${pct(x)}${x===best[i]&&m!=='persist'?'<span class="chip">best</span>':''}</td>`).join('')}</tr>`; }).join('');
+  $('#sctab').innerHTML = `<tr><th>Model</th>${hzl(C).map(h => `<th>${esc(h)}</th>`).join('')}</tr>` + ms.map(m => { const v = C.models[m][S.lvl];
+    return `<tr><td>${esc(C.models[m].name)}</td>${v.map((x,i) => `<td class="v${x===best[i]&&m!=='persist'?' best':''}" style="color:${skillCol(x)}">${pct(x)}</td>`).join('')}</tr>`; }).join('');
 }
 function renderStatic(){
   const C = D.card; if(!C) return;
@@ -485,19 +494,26 @@ function renderStatic(){
     (g('trend').length ? (Math.max(...g('trend')) < 0 ? ` Extending each country's own trend loses to "nothing changes" at every horizon (${pct(g('trend')[0])} at one year): most of the world does not move in straight lines.` : ` Extending each country's own trend scores ${pct(g('trend')[0])} at one year and ${pct(g('trend')[3])} at six.`) : '');
   // IMF
   const I = C.imf || {}; const lbl = {gdp_pc:'Income per person', inflation:'Inflation', current_account:'Current account'};
-  $('#imf').innerHTML = Object.entries(I).map(([k,res]) => `<table class="sc" style="margin-bottom:10px"><tr><th>${esc(lbl[k]||k)}</th>${Object.keys(res).map(h => `<th>${esc(C.horizons[[1,2,4,7].indexOf(+h)]||h)}</th>`).join('')}</tr>` +
+  $('#imf').innerHTML = Object.entries(I).map(([k,res]) => `<table class="sc" style="margin-bottom:10px"><tr><th>${esc(lbl[k]||k)}</th>${Object.keys(res).map(h => `<th>${esc(hzl(C)[[1,2,4,7].indexOf(+h)]||h)}</th>`).join('')}</tr>` +
     [['imf','IMF'],['gbm','Trees'],['latent','Neural'],['blend','Average']].filter(([mm]) => Object.values(res)[0].skill[mm]!=null).map(([mm,nm]) => `<tr><td>${nm}</td>${Object.values(res).map(r => `<td class="v" style="color:${skillCol(r.skill[mm])}">${pct(r.skill[mm])}</td>`).join('')}</tr>`).join('') + `</table>`).join('') || '<p class="small">Not available.</p>';
   // ablation
   const ab = [['gbm','All inputs'],['gbm-nonews','No news'],['gbm-nomood','No mood, no news']].filter(([k]) => m[k]);
   const abo = C.ablation;
-  if (abo) { $('#abl').innerHTML = `<table class="sc"><tr><th>Trees</th>${C.horizons.map(h => `<th>${esc(h)}</th>`).join('')}</tr>` + abo.rows.map(r => `<tr><td>${esc(r.name)}</td>${r.skill.map(x => `<td class="v" style="color:${skillCol(x)}">${pct(x)}</td>`).join('')}</tr>`).join('') + `</table><p class="small" style="margin-top:8px">${esc(abo.note||'')}</p>`; }
+  if (abo) { $('#abl').innerHTML = `<table class="sc"><tr><th>Trees</th>${hzl(C).map(h => `<th>${esc(h)}</th>`).join('')}</tr>` + abo.rows.map(r => `<tr><td>${esc(r.name)}</td>${r.skill.map(x => `<td class="v" style="color:${skillCol(x)}">${pct(x)}</td>`).join('')}</tr>`).join('') + `</table><p class="small" style="margin-top:8px">${esc(abo.note||'')}</p>`; }
   else $('#abl').innerHTML = '<p class="small">Not run.</p>';
   // countries vs regions
   const cr = [['blend','Countries, rolled up'],['gbm','Countries, trees, rolled up'],['reg_gbm','Regions only, trees'],['reg_ridge','Regions only, linear']].filter(([k]) => m[k] && m[k].region);
-  $('#cvr').innerHTML = `<table class="sc"><tr><th>Trained on</th>${C.horizons.map(h => `<th>${esc(h)}</th>`).join('')}</tr>` + cr.map(([k,n]) => `<tr><td>${esc(n)}</td>${m[k].region.map(x => `<td class="v" style="color:${skillCol(x)}">${pct(x)}</td>`).join('')}</tr>`).join('') + `</table>`;
+  $('#cvr').innerHTML = `<table class="sc"><tr><th>Trained on</th>${hzl(C).map(h => `<th>${esc(h)}</th>`).join('')}</tr>` + cr.map(([k,n]) => `<tr><td>${esc(n)}</td>${m[k].region.map(x => `<td class="v" style="color:${skillCol(x)}">${pct(x)}</td>`).join('')}</tr>`).join('') + `</table>`;
   // Nasdaq
   const NQ = D.head; if (NQ) { const hz = Object.keys(NQ.backtest); const heads = Object.keys(NQ.backtest[hz[0]]||{});
-    $('#nqtab').innerHTML = `<table class="sc"><tr><th>Head</th>${hz.map(h => `<th>${h} yr: R²</th>`).join('')}${hz.map(h => `<th>${h} yr from now</th>`).join('')}</tr>` + heads.map(n => `<tr><td>${esc(n)}</td>${hz.map(h => { const v = (NQ.backtest[h][n]||{}).oos_r2; return `<td class="v" style="color:${skillCol(v)}">${v==null?'–':(v>=0?'+':'−')+Math.abs(v).toFixed(2)}</td>`; }).join('')}${hz.map(h => { const v = (NQ.now[h]||{})[n]; return `<td class="v">${v?((v.pct_annual>=0?'+':'−')+Math.abs(v.pct_annual).toFixed(1)+'%/yr'):'–'}</td>`; }).join('')}</tr>`).join('') + `</table>`;
+    const r2 = (h, n) => (NQ.backtest[h][n]||{}).oos_r2, lost = (h, n) => n.indexOf('Buy and hold') !== 0 && !(r2(h, n) > 0);
+    const yrs = (NQ.backtest[hz[0]][heads[0]]||{}).years || '';
+    $('#nqtab').innerHTML = `<h3>The test: out-of-sample R², yearly from ${esc(String(yrs).split('-')[0])}</h3><table class="sc"><tr><th>Head</th>${hz.map(h => `<th>${h} yr</th>`).join('')}</tr>` +
+      heads.map(n => `<tr><td>${esc(n)}</td>${hz.map(h => { const v = r2(h, n); return `<td class="v" style="color:${skillCol(v)}">${v==null?'–':(v>=0?'+':'−')+Math.abs(v).toFixed(2)}</td>`; }).join('')}</tr>`).join('') + `</table>` +
+      `<h3 style="margin-top:18px">What each says from December ${D.now+1}, % a year</h3><table class="sc"><tr><th>Head</th>${hz.map(h => `<th>${h} yr</th>`).join('')}</tr>` +
+      heads.map(n => `<tr><td>${esc(n)}</td>${hz.map(h => { const v = (NQ.now[h]||{})[n]; const l = lost(h, n);
+        return `<td class="v"${l?' style="color:var(--ink3)"':''}>${v?((v.pct_annual>=0?'+':'−')+Math.abs(v.pct_annual).toFixed(1)+(l?'*':'')):'–'}</td>`; }).join('')}</tr>`).join('') +
+      `</table><p class="small" style="margin-top:8px">* Lost to buy-and-hold in the test, so it is shown but not used.</p>`;
     $('#nqverdict').innerHTML = esc(NQ.verdict || ''); }
   $('#made').textContent = `Made ${D.made}. Data through ${D.now} (fast series) and earlier for slow ones; the forecast for ${D.years[0]} is a nowcast of a year whose data are not out yet.`;
 }

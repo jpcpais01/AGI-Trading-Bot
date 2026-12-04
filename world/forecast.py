@@ -30,18 +30,33 @@ def _sub(R, m):
     return F.Rows(R.X[m], R.names, R.ent[m], R.T[m], R.base[m], R.age[m], R.d5[m], R.Y[m], R.region[m])
 
 
-def fit_final(D, R, model_names=("gbm", "latent")):
+FIT = OUT / "final_fit.pkl"
+
+
+def fit_final(D, R, model_names=("gbm", "latent"), refit: bool = False):
+    """Fit on everything published by late 2026; cached in world/out/final_fit.pkl (refit=True to redo)."""
+    import os
+    import pickle
     tr = R.T < NOW
     te = R.T == NOW
+    Rte = _sub(R, te)
+    if FIT.exists() and not refit:
+        with open(FIT, "rb") as f:
+            fitted, preds = pickle.load(f)
+        print("  reusing the final fit in", FIT.name, flush=True)
+        return fitted, preds, Rte
     M = F.label_mask(R, D, NOW)
-    Rtr, Rte = _sub(R, tr), _sub(R, te)
+    Rtr = _sub(R, tr)
     fitted, preds = {}, {}
+    threads = int(os.environ.get("WORLD_THREADS", "4"))
     for m in model_names:
-        mdl = GBM(threads=4) if m == "gbm" else Latent(seeds=6)
+        mdl = GBM(threads=threads) if m == "gbm" else Latent(seeds=6)
         mdl.fit(Rtr, M[tr], D)
         fitted[m] = mdl
         preds[m] = mdl.predict(Rte, D)
         print(f"  fitted {m}", flush=True)
+    with open(FIT, "wb") as f:
+        pickle.dump((fitted, preds), f)
     return fitted, preds, Rte
 
 
@@ -72,11 +87,13 @@ def pick_model() -> str:
         return "blend"
 
 
-def run(model: str | None = None):
+def run(model: str | None = None, refit: bool = False, fit_only: bool = False):
+    D, R = prepare()
+    fitted, preds, Rte = fit_final(D, R, refit=refit)
+    if fit_only:
+        return None
     model = model or pick_model()
     print(f"  forecasting with: {model}", flush=True)
-    D, R = prepare()
-    fitted, preds, Rte = fit_final(D, R)
     P = 0.5 * (preds["gbm"] + preds["latent"]) if model == "blend" else preds[model]
     tg = D.targets
     years_f = [NOW + h for h in F.H]
@@ -106,9 +123,11 @@ def run(model: str | None = None):
     bt = np.load(OUT / "agg_backtest.npz")
     bt_truth = bt["truth"]                                                  # (O, 18, H, K)
     bt_fc = bt[f"fc_{model}"] if f"fc_{model}" in bt.files else bt["fc_gbm"]
-    resid = bt_fc - bt_truth
+    resid = bt_truth - bt_fc                                                # what happened minus what we said
     scale = np.sqrt(np.nanmean(bt_truth ** 2, axis=0))                      # (18, H, K) typical move
     z = resid / np.where(scale > 0, scale, np.nan)[None]
+    with np.errstate(all="ignore"):                                         # spread, not past bias: the bands
+        z = z - np.nanmedian(z, axis=(0, 1), keepdims=True)                 # centre on today's forecast
     rng = np.random.default_rng(0)
     # joint scenarios: each draw replays one past (origin, region) error vector across every indicator (and
     # the same draw for every region), so a bad year hits income, jobs and poverty together, as it does
@@ -174,7 +193,11 @@ def run(model: str | None = None):
             dims = dimension_scores(lv)
             sh.append([int(yrs[t]), round(total_score(dims), 2)] + [round(dims[d], 2) for d in catalog.DIMS])
         reg["score_hist"] = sh
-        dim_samples = []
+        first = {D.keys[k]: (int(yrs[np.where(np.isfinite(hist[r][:, k]))[0][0]])
+                             if np.isfinite(hist[r][:, k]).any() else None) for k in tg}
+        reg["dim_from"] = [min((first[k] for k in catalog.SCORED if catalog.BY_KEY[k].dim == d
+                                and first.get(k) is not None), default=None) for d in catalog.DIMS]
+        dim_samples, dim_center = [], []
         for hi in range(len(F.H)):
             per = []
             for n in range(N_SAMPLES):
@@ -185,19 +208,31 @@ def run(model: str | None = None):
                         lv[key] = x
                     else:   # no forecast for this indicator: hold its last level
                         lv[key] = reg["ind"][key]["base"]
-                per.append([round(v, 2) for v in dimension_scores(lv).values()])
-            dim_samples.append(per)
+                per.append(list(dimension_scores(lv).values()))
+            # re-centre each dimension on the score of the central forecast: the draws carry the spread, but
+            # a nonlinear score (inflation: distance from 2%) must not drag the middle down just because
+            # the future is uncertain
+            per = np.array(per, dtype=float)
+            lv_c = {key: (reg["ind"][key]["fc"][hi] if reg["ind"][key]["fc"][hi] is not None
+                          else reg["ind"][key]["base"]) for key in samples}
+            centre = np.array(list(dimension_scores(lv_c).values()), dtype=float)
+            dim_center.append([None if not np.isfinite(v) else round(float(v), 2) for v in centre])
+            with np.errstate(all="ignore"):
+                per = np.clip(per - np.nanmedian(per, 0) + centre, 0, 100)
+            dim_samples.append([[None if not np.isfinite(v) else round(float(v), 2) for v in row] for row in per])
         reg["dim_samples"] = dim_samples                                     # (H, N, dims)
-        tot = np.array([[total_score(dict(zip(catalog.DIMS, s))) for s in per] for per in dim_samples])
-        reg["score_fc"] = [[round(float(np.nanquantile(tot[hi], q)), 2) for q in QS] for hi in range(len(F.H))]
+        reg["dim_center"] = dim_center                                       # (H, dims): the central forecast
+        nn = lambda row: {d: (np.nan if v is None else v) for d, v in zip(catalog.DIMS, row)}
+        tot = np.array([[total_score(nn(s)) for s in per] for per in dim_samples])
+        cen = np.array([total_score(nn(c)) for c in dim_center])
+        # the middle is the central forecast's score; the spread comes from the joint draws
+        reg["score_fc"] = [[round(float(np.nanquantile(tot[hi], q) - np.nanmedian(tot[hi]) + cen[hi]), 2)
+                            for q in QS] for hi in range(len(F.H))]
         out["regions"][REGION_CODE[r]] = reg
         print(f"  {r:28s} score {sh[-1][1] if sh else '-'} -> " +
               " ".join(f"{years_f[hi]}: {reg['score_fc'][hi][2]}" for hi in range(len(F.H))), flush=True)
     out["latent"] = latent_map(D, R, fitted["latent"])
     (OUT / "forecast.json").write_text(json.dumps(_clean(out), separators=(",", ":"), allow_nan=False))
-    import pickle
-    with open(OUT / "final_models.pkl", "wb") as f:
-        pickle.dump({"latent_state_dicts": [n.state_dict() for n in fitted["latent"].nets]}, f)
     return out
 
 

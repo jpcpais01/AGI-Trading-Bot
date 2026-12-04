@@ -42,12 +42,33 @@ def world_model_features(D, R, P, T):
     return out
 
 
+def _with_today(P: np.ndarray, R, model: str) -> np.ndarray:
+    """Today's origin is not in the backtest: take the final fit's forecast for it (if `forecast` has run)."""
+    import pickle
+    from .forecast import FIT, NOW
+    if not FIT.exists():
+        return P
+    with open(FIT, "rb") as f:
+        _, fp = pickle.load(f)
+    if model == "blend":
+        now = 0.5 * (fp["gbm"] + fp["latent"]) if {"gbm", "latent"} <= set(fp) else None
+    else:
+        now = fp.get(model)
+    if now is None or len(now) != int((R.T == NOW).sum()):
+        return P
+    P = P.copy()
+    P[R.T == NOW] = now
+    return P
+
+
 def build_table(model: str = "blend") -> pd.DataFrame:
     D, R = prepare()
     preds = load_preds(R)
     if model not in preds or not np.isfinite(preds[model][np.isin(R.T, range(1995, 2025))]).all((1, 2)).any():
         model = "gbm"
     P = preds.get(model)
+    if P is not None:
+        P = _with_today(P, R, model)
     ws = panel.load()[3]
     rows = []
     for T in range(1971, panel.LAST_DATA_YEAR + 1):
@@ -125,6 +146,15 @@ def backtest(tab: pd.DataFrame, first_eval: int = 2000) -> dict:
     return res
 
 
+def _lc(name: str) -> str:
+    return name[:1].lower() + name[1:]
+
+
+def _sg(x: float, fmt: str = "+.2f") -> str:
+    """A signed number with a real minus sign."""
+    return format(x, fmt).replace("-", "\u2212")
+
+
 def verdict(bt: dict, now: dict) -> str:
     """One honest paragraph from the numbers: did any head beat buy-and-hold, and what do they say now."""
     wins, best_all = [], None
@@ -138,16 +168,22 @@ def verdict(bt: dict, now: dict) -> str:
         if best_all is None or v["oos_r2"] > best_all[2]:
             best_all = (h, best, v["oos_r2"], v["n"], v["years"])
         if v["oos_r2"] > 0.05 and v["n"] / h >= 6:          # overlapping returns: fewer independent years
-            wins.append(f"{best.lower()} at {h} year{'s' if h > 1 else ''} (R\u00b2 {v['oos_r2']:+.2f}, "
+            wins.append(f"{_lc(best)} at {h} year{'s' if h > 1 else ''} (R\u00b2 {_sg(v['oos_r2'])}, "
                         f"{v['n']} test years)")
     if best_all is None:
         return "Not enough history to test the heads."
-    yrs = best_all[4]
+    yrs = best_all[4].replace("-", "\u2013")
     if not wins:
+        bh = (now.get(1) or {}).get("Buy and hold (average past return)")
+        avg = ""
+        if bh:
+            lo, hi = np.expm1(bh["log_return"] - np.log1p(bh["spread_pct"] / 100)), np.expm1(bh["log_return"] + np.log1p(bh["spread_pct"] / 100))
+            avg = (f", about {_sg(bh['pct'], '+.0f')}% a year, with a wide spread (two years in three between "
+                   f"{_sg(lo * 100, '+.0f')}% and {_sg(hi * 100, '+.0f')}%)")
         return (f"Tested year by year ({yrs}) on what each head could have known, nothing beat buy-and-hold "
-                f"at 1, 3 or 6 years; the closest was {best_all[1].lower()} at {best_all[0]} year"
-                f"{'s' if best_all[0] > 1 else ''} (R\u00b2 {best_all[2]:+.2f}). So the honest Nasdaq forecast is the "
-                "long-run average with a wide spread: the world model describes the world, but it gives no "
+                f"at 1, 3 or 6 years; the closest was {_lc(best_all[1])} at {best_all[0]} year"
+                f"{'s' if best_all[0] > 1 else ''} (R\u00b2 {_sg(best_all[2])}). So the honest Nasdaq forecast is the "
+                f"long-run average{avg}: the world model describes the world, but it gives no "
                 "market-timing edge on its own.")
     return (f"Tested year by year ({yrs}) on what each head could have known: " + "; ".join(wins) +
             " beat buy-and-hold. Few independent years, so treat it as a hint, not an edge.")

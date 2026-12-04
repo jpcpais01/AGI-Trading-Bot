@@ -19,7 +19,10 @@ def main(argv=None) -> None:
     b.add_argument("--every", type=int, default=1, help="use every n-th origin (ablations)")
     b.add_argument("--part", action="store_true", help="save as <model>@<first>-<last>.npz (split a run over processes)")
     sub.add_parser("score", help="score the saved backtests: world/out/scorecard.json")
-    sub.add_parser("forecast", help="fit on all data and forecast")
+    fc = sub.add_parser("forecast", help="fit on all data and forecast")
+    fc.add_argument("--refit", action="store_true", help="refit the final models (else reuse final_fit.pkl)")
+    fc.add_argument("--fit-only", action="store_true", help="only fit and cache the final models")
+    fc.add_argument("--model", default=None, help="blend, gbm or latent (default: the backtest's best)")
     sub.add_parser("heads", help="downstream heads on the latent state (Nasdaq)")
     sub.add_parser("page", help="build the world view page")
     a = ap.parse_args(argv)
@@ -38,7 +41,7 @@ def main(argv=None) -> None:
         score.run()
     elif a.cmd == "forecast":
         from . import forecast
-        forecast.run()
+        forecast.run(model=a.model, refit=a.refit, fit_only=a.fit_only)
     elif a.cmd == "heads":
         from . import heads
         heads.run()

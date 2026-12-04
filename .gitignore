@@ -7,4 +7,5 @@ __pycache__/
 world/data/raw/
 world/out/bt/
 world/out/logs/
-world/out/final_models.pkl
+world/out/final_fit.pkl
+world/out/agg_backtest.npz

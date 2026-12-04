@@ -68,6 +68,32 @@ counts every value by source.
 * **Heads** answer downstream questions from the world model's forecasts. The demo head forecasts the
   Nasdaq Composite from December of the forecast year, tested year by year against buy-and-hold.
 
+## What the backtest says (origins 1995–2024)
+
+Skill is how much smaller the squared error is than "nothing changes", averaged over 32 indicators
+(each floored at −100%). Columns: the nowcast, then 1, 3 and 6 years beyond it.
+
+| | nowcast | +1 yr | +3 yrs | +6 yrs |
+|---|---|---|---|---|
+| Countries: trees + neural (the forecast) | +20% | +21% | +23% | +23% |
+| Countries: boosted trees | +18% | +18% | +19% | +17% |
+| Countries: neural latent state | +12% | +14% | +16% | +16% |
+| Countries: linear panel | +15% | +13% | +4% | −13% |
+| Countries: own trend | −11% | −22% | −41% | −48% |
+| Regions: trees + neural, rolled up | +28% | +27% | +26% | +17% |
+| Regions: trained on the 17 regions directly (trees) | +19% | +17% | +13% | −1% |
+| World: trees + neural | +28% | +25% | +18% | +9% |
+
+* Averaging the trees and the neural model beats both, at every level and horizon; the neural model alone
+  roughly ties the trees at six years.
+* Countries add information: the country model rolled up beats models trained on the regions themselves.
+* The news and mood inputs help the nowcast (+18% vs +17%) and conflict deaths most (+9 points), and are a
+  wash at longer horizons.
+* The IMF's October forecasts beat it on income and inflation (they already hold three quarters of the
+  year's data); the model beats the IMF on the current account at the nowcast and at 3 years.
+* Nasdaq head: nothing beat buy-and-hold at 1, 3 or 6 years, out of sample. The world model describes the
+  world; it gives no market-timing edge on its own.
+
 ## Files
 
 | | |

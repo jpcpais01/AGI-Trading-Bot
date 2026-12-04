@@ -59,33 +59,54 @@ def country_skill(R, D, preds, origins):
     return res
 
 
+def _gchange(D, B, d):
+    """Change on the aggregate scale, per row and (horizon, indicator): g(inv(base + d)) - g(inv(base))."""
+    out = np.full(d.shape, np.nan)
+    for k in D.targets:
+        key = D.keys[k]
+        g0 = aggregate.g_scale(key, catalog.inv(key, B[:, k]))
+        out[:, :, k] = aggregate.g_scale(key, catalog.inv(key, B[:, None, k] + d[:, :, k])) - g0[:, None]
+    return out
+
+
 def region_rollups(R, D, preds, origins, regions=None):
-    """{model: array (n_origins, n_regions, H, K) of forecast changes}, plus the truth, on common sets."""
+    """{model: array (n_origins, n_regions, H, K) of forecast changes}, plus the truth, on common sets.
+
+    A region's change is the population-weighted mean of its countries' changes on the aggregate scale,
+    over the countries with a base and a known outcome (they must hold 30% of its people); a model is
+    scored there only if it forecast every one of them."""
     regions = regions or REGION_NAMES + ["World"]
     mem = {r: aggregate.members(D, r) for r in regions}
-    tg = D.targets
     shape = (len(origins), len(regions), len(F.H), len(D.keys))
     truth = np.full(shape, np.nan)
     fc = {m: np.full(shape, np.nan) for m in preds}
-    for oi, T in enumerate(origins):
-        rows = np.where(R.T == T)[0]
-        ent = R.ent[rows]
-        w = D.pop[ent, D.t(min(T, D.years[-1]))]
-        for ri, r in enumerate(regions):
-            inr = np.isin(ent, mem[r])
-            for hi in range(len(F.H)):
-                for k in tg:
-                    key = D.keys[k]
-                    b = R.base[rows, k]
-                    y = R.Y[rows, hi, k]
-                    s = inr & np.isfinite(b) & np.isfinite(y)
-                    if s.sum() == 0 or w[s].sum() < 0.3 * w[inr].sum():
-                        continue
-                    truth[oi, ri, hi, k] = aggregate.rollup_change(key, b[s], y[s], w[s])
-                    for m, P in preds.items():
-                        p = P[rows, hi, k]
-                        if np.isfinite(p[s]).all():
-                            fc[m][oi, ri, hi, k] = aggregate.rollup_change(key, b[s], p[s], w[s])
+    with np.errstate(all="ignore"):
+        for oi, T in enumerate(origins):
+            rows = np.where(R.T == T)[0]
+            ent = R.ent[rows]
+            w = D.pop[ent, D.t(min(T, D.years[-1]))]
+            B, Y = R.base[rows], R.Y[rows]
+            gT = _gchange(D, B, Y)
+            gM = {m: _gchange(D, B, P[rows].astype(float)) for m, P in preds.items()}
+            known = np.isfinite(B)[:, None, :] & np.isfinite(gT) & (w > 0)[:, None, None]
+            for ri, r in enumerate(regions):
+                inr = np.isin(ent, mem[r])
+                if not inr.any():
+                    continue
+                s = known & inr[:, None, None]
+                ws = np.where(s, w[:, None, None], 0.0)
+                tot = ws.sum(0)
+                ok = (s.sum(0) > 0) & (tot >= 0.3 * w[inr].sum())
+                truth[oi, ri] = np.where(ok, (ws * np.nan_to_num(gT)).sum(0) / np.maximum(tot, 1e-12), np.nan)
+                for m, g in gM.items():
+                    full = ~(s & ~np.isfinite(g)).any(0)
+                    fc[m][oi, ri] = np.where(ok & full, (ws * np.nan_to_num(g)).sum(0) / np.maximum(tot, 1e-12),
+                                             np.nan)
+    tg = np.zeros(len(D.keys), dtype=bool)
+    tg[D.targets] = True
+    truth[..., ~tg] = np.nan
+    for m in fc:
+        fc[m][..., ~tg] = np.nan
     return truth, fc
 
 
