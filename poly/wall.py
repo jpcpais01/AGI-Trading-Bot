@@ -1,0 +1,206 @@
+"""The odds-blind wall's last gate: a lint over the Censor's fact cards (design section 5).
+
+A fact card is one JSON line: {"id", "market", "claim", "source", "date", "quote"}. Besides odds words, betting
+lines and prediction-site names, the lint knows the sealed prices, so it looks for the market's own price in any
+form (37%, 37¢, 0.37). A card with any hit goes to the quarantine in the ledger; the council reads only the clean
+file. The lint reports the KIND of each hit, never the text it matched, so running it in phase 1 leaks nothing.
+
+It is a backstop, not the wall itself: the Censor is told never to write these words, so a hit means a leak got
+through or a quote needs rewriting. False positives cost one card; a false negative costs the council's blindness,
+so the patterns lean strict.
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+import unicodedata
+from pathlib import Path
+from urllib.parse import urlparse
+
+from . import config as C
+from . import sealed
+
+# Prediction sites, bookmakers and forecasters: their output is somebody else's probability (design section 5).
+VENUE = re.compile(r"""\b(?:
+    poly\s?markets?|kalshi|predictit|manifold\s?markets|manifold\.markets|metaculus|smarkets|betfair|
+    bet365|draftkings|fanduel|bovada|betmgm|betway|betonline|betrivers|1xbet|ggbet|gg\.bet|thunderpick|
+    rivalry\.com|stake\.com|unibet|ladbrokes|paddy\s?power|william\s?hill|sky\s?bet|caesars\s+sportsbook|
+    oddschecker|oddsportal|oddspedia|oddsshark|vegasinsider|action\s+network|covers\.com|
+    sportsbooks?|sports\s+books?|bookmakers?|bookies|oddsmakers?|linemakers?|
+    good\s+judgment|superforecast\w*|hypermind|fivethirtyeight|silver\s+bulletin|race\s+to\s+the\s+wh|fedwatch|
+    prediction\s+markets?|prediction-markets?|betting\s+(?:markets?|exchanges?|odds|lines?|sites?|favou?rites?)
+)\b""", re.I | re.X)
+PINNACLE = re.compile(r"\bPinnacle(?:\s+Sports)?\b")   # case-sensitive: "the pinnacle of her career" is fine
+
+# Crowd framing and odds vocabulary.
+IDIOMS = re.compile(r"\bat\s+odds\s+(?:with|over)\b|\bagainst\s+(?:all\s+)?(?:the\s+)?odds\b|\bodds\s+and\s+ends\b", re.I)
+ODDS = re.compile(r"""\b(?:
+    odds(?:-on)?|implied\s+(?:probability|chance|odds)|win\s+probabilit(?:y|ies)|
+    probability\s+(?:of|that|to)|likelihood\s+(?:of|that)|
+    long[\s-]?shots?|underdogs?|dark\s+horses?|
+    (?:the|a|heavy|heavily|clear|strong|overwhelming|big|firm|early|pre-?tournament|tournament|odds-on|hot|slight|
+       narrow|consensus|overall|outright|title|race)\s+favou?rites?|
+    favou?rites?\s+(?:to|for)|favou?red\s+(?:to|by|over|against)|
+    priced\s+in|pricing\s+in|punters?|bettors?|gamblers?|wager(?:s|ed|ing)?|
+    money\s?lines?|point\s+spreads?|over/under|handicap|
+    traders?\s+(?:expect|see|bet|give|put|think|now\s+see|are\s+betting|are\s+pricing)|
+    markets?\s+(?:expects?|expected|gives?|puts?|impl(?:y|ies|ied)|(?:are|is|were|was)\s+pricing)|
+    tipped\s+to|widely\s+(?:expected|seen|tipped|viewed)|expected\s+to\s+win|
+    \d+(?:\.\d+)?\s*(?:-|\s)to(?:-|\s)\d+\s+(?:shot|odds|on|against|favou?rite|underdog)
+)\b""", re.I | re.X)
+CHANCE = re.compile(r"""\bchances?\s+(?:of|that)\b|\bchances?\s+(?:to|at)\s+(?:win\w*|take|claim|lift|reach|
+    advance|qualify|beat|become|pass|survive|retain|clinch|secure|the\s+title)\b""", re.I | re.X)
+
+# American odds (+150, -110); not years, scores or ranges.
+LINE = re.compile(r"(?<![\w.$€£])[+-]\d{3,4}(?![\w.%])")
+# A percentage next to a chance word: "a 30% chance", "probability of 0.3 (30%)".
+PCT = re.compile(r"\d+(?:\.\d+)?\s*(?:%|percent\b|per\s?cent\b|pct\b)", re.I)
+CHANCE_WORD = re.compile(r"\b(?:chances?|probabilit\w*|likelihood|odds|implied|to\s+win)\b", re.I)
+# Words that make a bare number read as a price: "trading at 37", "a 37% chance", "priced at .37".
+MARKET_WORD = re.compile(r"""\b(?:trad(?:e|es|ed|ing|ers?)|pric(?:e|es|ed|ing)|markets?|bets?|betting|odds|chances?|
+    probabilit\w*|implied|implies|expect\w*|shares?|contracts?|wager\w*|quoted?|bid|ask|valued?)\b""", re.I | re.X)
+WINDOW = 40  # characters either side of a number in which a market word makes it read as a price
+
+# Official meteorological services publish probabilities as data (a 40% chance of rain): allowed as evidence
+# (design section 6, the weather lane). Their cards skip the chance checks, never the venue or sealed-price ones.
+OFFICIAL_FORECASTS = (
+    "weather.gov", "noaa.gov", "metoffice.gov.uk", "ecmwf.int", "open-meteo.com", "ipma.pt", "dwd.de",
+    "meteofrance.com", "meteofrance.fr", "aemet.es", "knmi.nl", "meteoswiss.admin.ch", "met.no", "smhi.se",
+    "bom.gov.au", "weather.gc.ca", "jma.go.jp", "kma.go.kr", "hko.gov.hk", "weather.gov.sg", "imd.gov.in",
+)
+
+KINDS = ("venue", "odds-word", "chance-word", "betting-line", "percent-chance", "sealed-price", "no-source")
+
+
+def normalize(text: str) -> str:
+    text = unicodedata.normalize("NFKC", text or "")
+    return re.sub(r"[−‒–—―]", "-", text)
+
+
+def official(source: str) -> bool:
+    host = urlparse(source if "//" in (source or "") else f"//{source}").hostname or ""
+    return any(host == d or host.endswith("." + d) for d in OFFICIAL_FORECASTS)
+
+
+def price_forms(prices) -> tuple[set[str], set[str]]:
+    """The integer and one-decimal spellings of each price and its complement, in cents."""
+    whole, tenths = set(), set()
+    for p in prices:
+        if p is None or not 0 < p < 1:
+            continue
+        for v in (p, 1 - p):
+            c = round(v * 100, 6)
+            whole.update({str(math.floor(c)), str(math.ceil(c))})
+            if abs(c - round(c)) > 1e-6:
+                tenths.add(f"{round(c, 1):.1f}")
+    whole.discard("0")
+    whole.discard("100")
+    return whole, tenths
+
+
+def _near_market_word(text: str, start: int, end: int) -> bool:
+    window = text[max(0, start - WINDOW):end + WINDOW]
+    return bool(MARKET_WORD.search(window) or VENUE.search(window))
+
+
+def _sealed_price_hit(text: str, prices) -> bool:
+    whole, tenths = price_forms(prices)
+    for v in sorted(whole | tenths, key=len, reverse=True):
+        num = re.escape(v)
+        # 37¢, 37c, 37 cents: a price on its own (case-sensitive c, so 22C stays a temperature)
+        if re.search(rf"(?<![\d.]){num}\s?(?:¢|c\b|cents?\b)", text):
+            return True
+        # 37%, 37 percent, and .37 / 0.37: a price only next to a market word
+        dec = v.replace(".", "") if "." in v else v.zfill(2)
+        forms = [rf"(?<![\d.]){num}\s*(?:%|percent\b|per\s?cent\b|pct\b)", rf"(?<![\d.])0?\.{dec}(?!\d)"]
+        if dec.endswith("0") and len(dec) == 2:
+            forms.append(rf"(?<![\d.])0?\.{dec[0]}(?!\d)")       # 0.2 for 20
+        for form in forms:
+            for m in re.finditer(form, text, re.I):
+                if _near_market_word(text, m.start(), m.end()):
+                    return True
+    return False
+
+
+def check(text: str, prices=(), source: str = "") -> list[str]:
+    """The kinds of odds leak in `text`; never the text itself. `prices` are the sealed prices to look for."""
+    text = normalize(text)
+    hits = set()
+    if VENUE.search(text) or PINNACLE.search(text):
+        hits.add("venue")
+    plain = IDIOMS.sub(" ", text)
+    if ODDS.search(plain):
+        hits.add("odds-word")
+    if LINE.search(text):
+        hits.add("betting-line")
+    if not official(source):
+        if CHANCE.search(plain):
+            hits.add("chance-word")
+        for m in PCT.finditer(plain):
+            if CHANCE_WORD.search(plain[max(0, m.start() - WINDOW):m.end() + WINDOW]):
+                hits.add("percent-chance")
+                break
+    if prices and _sealed_price_hit(text, prices):
+        hits.add("sealed-price")
+    return sorted(hits)
+
+
+def card_text(card: dict) -> str:
+    """Every value the council would read: all fields but the id, the market and the date."""
+    return "\n".join(str(v) for k, v in card.items() if k not in ("id", "market", "date", "hits"))
+
+
+def snapshot_prices(snapshot: dict, market: str | None) -> list[float]:
+    """The prices to look for in a card: its market's YES mid, bid, ask and last trade (the NO side is implied).
+    A card naming no known market is checked against every market in the snapshot."""
+    markets = snapshot.get("markets", {})
+    entry = markets.get(str(market)) if market is not None else None
+    if entry is None and market is not None:
+        entry = next((m for m in markets.values() if m.get("slug") == market), None)
+    chosen = [entry] if entry else list(markets.values())
+    return [m.get(k) for m in chosen for k in ("mid", "bid", "ask", "last") if m.get(k) is not None]
+
+
+def lint_cards(cards: list[dict], snapshot: dict) -> tuple[list[dict], list[dict]]:
+    clean, held = [], []
+    for card in cards:
+        hits = check(card_text(card), snapshot_prices(snapshot, card.get("market")), str(card.get("source", "")))
+        if not str(card.get("source", "")).strip():
+            hits.append("no-source")
+        if hits:
+            held.append({**card, "hits": hits})
+        else:
+            clean.append(card)
+    return clean, held
+
+
+def read_cards(path: Path) -> list[dict]:
+    cards = []
+    for n, line in enumerate(Path(path).read_text().splitlines(), 1):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            card = json.loads(line)
+        except json.JSONDecodeError:
+            card = {"id": f"line{n}", "claim": line, "source": ""}   # unparseable lines are linted as text
+        card.setdefault("id", f"line{n}")
+        cards.append(card)
+    return cards
+
+
+def lint_session(session: str, research: Path | None = None, ledger: Path | None = None) -> dict:
+    """research/<session>/cards.jsonl (the Censor's output) -> cards.clean.jsonl + the ledger's quarantine.
+    Returns counts and, per held card, its id and hit kinds only."""
+    research = Path(research or C.RESEARCH) / session
+    quarantine = Path(ledger or C.LEDGER) / "quarantine"
+    snap_path = sealed.path_for(session, Path(ledger or C.LEDGER) / "sealed")
+    snapshot = sealed.unseal(snap_path) if snap_path.exists() else {"markets": {}}
+    cards = read_cards(research / "cards.jsonl")
+    clean, held = lint_cards(cards, snapshot)
+    (research / "cards.clean.jsonl").write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in clean))
+    quarantine.mkdir(parents=True, exist_ok=True)
+    (quarantine / f"{session}.jsonl").write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in held))
+    return {"cards": len(cards), "clean": len(clean), "held": [(c["id"], c["hits"]) for c in held],
+            "sealed": snap_path.exists()}

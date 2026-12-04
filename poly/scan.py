@@ -1,0 +1,324 @@
+"""The scan: pick the council's markets with prices in hand, seal the prices, hand the council blind sheets.
+
+Design section 7. The scanner reads Gamma's market list (prices included), keeps the markets that pass the
+selection rules, ranks them by how far they moved without telling anyone why, seals every price, and writes the
+blind sheets: question, rules, resolution source, dates and the event's other outcomes. A blind sheet is built
+from a whitelist of fields, so a new price field in the API cannot leak by default.
+"""
+from __future__ import annotations
+
+import json
+import re
+import time
+from datetime import datetime, timezone
+
+from . import config as C
+
+# Gamma fields a blind sheet may carry. Everything else (prices, volume, liquidity, spreads, price changes,
+# rewards, "competitive", resolution status) stays sealed.
+BLIND_FIELDS = ("id", "slug", "question", "description", "resolutionSource", "startDate", "endDate", "createdAt",
+                "negRisk", "fallbackResolutionType")
+
+# The lane comes from Polymarket's own fee category (feeType), which also sets the fee; esports sit inside the
+# sports category and are found by their tags. Fee-free markets (geopolitics has no fee category, nor do a few
+# zero-fee data markets) are read from their tags, first match wins.
+ESPORTS = (r"esport|counter-strike|\bcs2\b|\bcsgo\b|cs-go|league-of-legends|\blol\b|dota|valorant|\blck\b|"
+           r"\blec\b|\blpl\b|\bhltv\b|\bblast\b|\biem\b|\bpgl\b")
+FEE_LANES = (("crypto", "crypto"), ("sports", "sports"), ("weather", "weather"), ("mentions", "mentions"),
+             ("economics", "finance"), ("finance", "finance"), ("culture", "culture"), ("tech", "tech"),
+             ("politics", "politics"), ("general", "other"))
+TAG_LANES = (
+    ("geopolitics", r"geopolitic|ukraine|russia|israel|gaza|\biran\b|china|taiwan|middle-east|\bwar\b|ceasefire|"
+                    r"\bnato\b|venezuela|north-korea|syria|military"),
+    ("crypto", r"crypto|bitcoin|ethereum|\bbtc\b|\beth\b|solana|\bxrp\b|memecoin|airdrop"),
+    ("sports", r"sport|\bnba\b|\bnfl\b|\bnhl\b|\bmlb\b|soccer|football|tennis|\bufc\b|golf|\bf1\b|formula-1|"
+               r"cricket|boxing|olympic|world-cup|fifa|uefa|premier-league|champions-league|super-bowl|\bmma\b"),
+    ("finance", r"econom|\bfed\b|inflation|\bcpi\b|interest-rate|stocks?|finance|business|earnings|\bipo\b|"
+                r"\bgdp\b|recession|tariff"),
+    ("politics", r"politic|election|congress|senate|trump|president|parliament|government|supreme-court|\bus-"),
+    ("weather", r"weather|temperature|hurricane|\bsnow\b|\brain\b|rainfall|precipitation"),
+    ("mentions", r"mention"),
+    ("tech", r"\btech|\bai\b|artificial-intelligence|openai|science|\bspace\b|spacex|apple|google|nvidia|\bmeta\b"),
+    ("culture", r"culture|music|movie|film|oscar|grammy|award|\btv\b|television|celebrit|box-office|spotify|youtube|"
+                r"tiktok|billboard|entertainment"),
+)
+
+
+def _json_list(value) -> list:
+    if isinstance(value, list):
+        return value
+    if isinstance(value, str) and value.strip().startswith("["):
+        try:
+            return json.loads(value)
+        except json.JSONDecodeError:
+            return []
+    return []
+
+
+def _num(value):
+    try:
+        return None if value is None or value == "" else float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _time(value: str | None) -> float | None:
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def tags(m: dict) -> list[str]:
+    out = []
+    for t in m.get("tags") or []:
+        if isinstance(t, dict):
+            out += [str(t.get("slug") or ""), str(t.get("label") or "")]
+    for e in m.get("events") or []:
+        for t in e.get("tags") or []:
+            if isinstance(t, dict):
+                out += [str(t.get("slug") or ""), str(t.get("label") or "")]
+        if e.get("seriesSlug"):
+            out.append(str(e["seriesSlug"]))
+    return [t.lower().replace(" ", "-") for t in out if t]
+
+
+def lane(m: dict) -> str:
+    text = " ".join(tags(m))
+    if re.search(ESPORTS, text):
+        return "esports"
+    fee_type = str(m.get("feeType") or "").lower()
+    for prefix, name in FEE_LANES:
+        if fee_type.startswith(prefix):
+            return name
+    for name, pattern in TAG_LANES:
+        if re.search(pattern, text):
+            return name
+    return "other"
+
+
+def event_of(m: dict) -> dict:
+    ev = m.get("events") or []
+    return ev[0] if ev and isinstance(ev[0], dict) else {}
+
+
+def tokens(m: dict) -> list[str]:
+    ids = _json_list(m.get("clobTokenIds")) or _json_list(m.get("positionIds"))
+    return [str(t) for t in ids]
+
+
+def quote(m: dict) -> dict:
+    """The sealed numbers of one market: YES side."""
+    prices = [_num(p) for p in _json_list(m.get("outcomePrices"))]
+    bid, ask = _num(m.get("bestBid")), _num(m.get("bestAsk"))
+    mid = (bid + ask) / 2 if bid is not None and ask is not None and ask > bid else (prices[0] if prices else None)
+    fs = m.get("feeSchedule") or {}
+    fees_on = bool(m.get("feesEnabled")) and fs.get("rate") is not None
+    return {
+        "mid": mid, "bid": bid, "ask": ask, "last": _num(m.get("lastTradePrice")),
+        "spread": (ask - bid) if bid is not None and ask is not None else _num(m.get("spread")),
+        "tick": _num(m.get("orderPriceMinTickSize")) or 0.01, "min_size": _num(m.get("orderMinSize")) or 5.0,
+        "fee_rate": float(fs.get("rate") or 0.0) if fees_on else 0.0,
+        "fee_exp": float(fs.get("exponent") or 1.0) if fees_on else 1.0,
+        "volume24h": _num(m.get("volume24hr")), "liquidity": _num(m.get("liquidity")),
+        "move1d": _num(m.get("oneDayPriceChange")), "move1w": _num(m.get("oneWeekPriceChange")),
+    }
+
+
+def eligible(m: dict, now: float | None = None) -> tuple[bool, str]:
+    """Design section 7, the rules a script can check. The Rules lawyer checks the wording."""
+    now = now or time.time()
+    if not m.get("active") or m.get("closed") or m.get("archived"):
+        return False, "not open"
+    if m.get("enableOrderBook") is False or m.get("acceptingOrders") is False:
+        return False, "no order book"
+    if len(_json_list(m.get("outcomes"))) != 2 or len(tokens(m)) != 2:
+        return False, "not binary"
+    ln = lane(m)
+    if ln not in C.LANES:
+        return False, f"lane {ln}"
+    ev = event_of(m)
+    text = " ".join(str(x or "") for x in (m.get("question"), m.get("description"), m.get("slug"), ev.get("title")))
+    if re.search(C.RECUSE, text, re.I):
+        return False, "recused (our maker)"
+    end = _time(m.get("endDate"))
+    if end is None:
+        return False, "no end date"
+    days = (end - now) / 86400
+    if not C.DAYS_BAND[0] <= days <= C.DAYS_BAND[1]:
+        return False, "outside 1-60 days"
+    if len((m.get("description") or "").strip()) < 40:
+        return False, "no written rules"
+    q = quote(m)
+    if q["mid"] is None or not C.PRICE_BAND[0] <= q["mid"] <= C.PRICE_BAND[1]:
+        return False, "price outside 5-95"
+    if q["spread"] is None or q["spread"] > C.MAX_SPREAD_MAKE + 1e-9:
+        return False, "spread too wide"
+    return True, ""
+
+
+def sheet(m: dict, siblings: list[str] | None = None, now: float | None = None) -> dict:
+    """The blind sheet: whitelisted fields, the lane, the days left and the event's other outcomes."""
+    s = {k: m.get(k) for k in BLIND_FIELDS if m.get(k) not in (None, "")}
+    ev = event_of(m)
+    s["event"] = ev.get("title")
+    s["outcomes"] = _json_list(m.get("outcomes"))
+    s["lane"] = lane(m)
+    end = _time(m.get("endDate"))
+    if end:
+        s["days_left"] = round((end - (now or time.time())) / 86400, 1)
+    if siblings:
+        s["other_outcomes"] = siblings
+    s["tags"] = sorted({t.get("label") for t in (m.get("tags") or []) if isinstance(t, dict) and t.get("label")})
+    return s
+
+
+def rank_key(m: dict) -> float:
+    """Sealed: markets that moved most in a day first (the likeliest overreactions), then the busiest."""
+    q = quote(m)
+    return -(abs(q["move1d"] or 0.0) * 10 + abs(q["move1w"] or 0.0) * 3 + min((q["volume24h"] or 0.0) / 1e6, 1.0))
+
+
+def pick(markets: list[dict], n: int = 8, per_event: int = 2, now: float | None = None,
+         keep: tuple = ()) -> tuple[list[dict], dict]:
+    """The agenda: markets in `keep` (held positions due for review) first, then new candidates round-robin
+    across lanes, at most `per_event` per event. Returns (agenda, counts by reason)."""
+    counts: dict = {}
+    ok = []
+    for m in markets:
+        good, why = eligible(m, now)
+        if str(m.get("id")) in keep and m.get("active") and not m.get("closed"):
+            good, why = True, "held"
+        counts[why or "eligible"] = counts.get(why or "eligible", 0) + 1
+        if good:
+            ok.append(m)
+    ok.sort(key=rank_key)
+    agenda = [m for m in ok if str(m.get("id")) in keep]
+    by_lane: dict = {}
+    for m in ok:
+        if str(m.get("id")) not in keep:
+            by_lane.setdefault(lane(m), []).append(m)
+    per_ev: dict = {}
+    for m in agenda:
+        key = event_of(m).get("id") or m.get("id")
+        per_ev[key] = per_ev.get(key, 0) + 1
+    while len(agenda) < n and any(by_lane.values()):
+        for ln in list(by_lane):
+            while by_lane[ln]:
+                m = by_lane[ln].pop(0)
+                key = event_of(m).get("id") or m.get("id")
+                if per_ev.get(key, 0) < per_event:
+                    per_ev[key] = per_ev.get(key, 0) + 1
+                    agenda.append(m)
+                    break
+            if len(agenda) >= n:
+                break
+    return agenda, counts
+
+
+def snapshot(markets: list[dict], agenda: list[dict], session: str) -> dict:
+    """Everything sealed: every eligible market's numbers (the baseline scores them all) and the agenda."""
+    out = {"session": session, "taken": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+           "agenda": [str(m.get("id")) for m in agenda], "markets": {}}
+    for m in markets:
+        ev = event_of(m)
+        out["markets"][str(m.get("id"))] = {
+            "id": str(m.get("id")), "slug": m.get("slug"), "question": m.get("question"), "lane": lane(m),
+            "event": str(ev.get("id") or ""), "end": m.get("endDate"), "tokens": tokens(m),
+            "neg_risk": bool(m.get("negRisk")), **quote(m)}
+    return out
+
+
+def siblings_of(markets: list[dict]) -> dict:
+    """Event id -> the questions of its markets (for negRisk events: the field of outcomes)."""
+    out: dict = {}
+    for m in markets:
+        ev = event_of(m).get("id")
+        if ev:
+            out.setdefault(ev, []).append(m.get("groupItemTitle") or m.get("question"))
+    return out
+
+
+def render(sheets: list[dict]) -> str:
+    """The council's market sheets, as markdown. No numbers but dates."""
+    lines = ["# Blind market sheets", "", "Questions, rules and dates only. Prices are sealed until the reveal.", ""]
+    for i, s in enumerate(sheets, 1):
+        lines += [f"## {i}. {s.get('question')}", "",
+                  f"- id {s.get('id')} · lane {s.get('lane')} · resolves {str(s.get('endDate', '?'))[:10]}"
+                  f" ({s.get('days_left', '?')} days)",
+                  f"- event: {s.get('event') or '-'}"]
+        if s.get("other_outcomes"):
+            lines.append(f"- the event's other outcomes: {', '.join(map(str, s['other_outcomes'][:30]))}")
+        if s.get("resolutionSource"):
+            lines.append(f"- resolution source: {s['resolutionSource']}")
+        lines += ["", "Rules:", "", (s.get("description") or "").strip(), ""]
+        if s.get("clarifications"):
+            lines += ["Clarifications:", ""] + [f"- {c}" for c in s["clarifications"]] + [""]
+    return "\n".join(lines)
+
+
+# ---- network (read-only, public endpoints) ----
+
+def _get(url: str, params: dict | None = None):
+    import requests
+    r = requests.get(url, params=params, timeout=C.TIMEOUT, headers={"User-Agent": "poly-council/0.1"})
+    r.raise_for_status()
+    return r.json()
+
+
+def fetch_markets(pages: int = 30, now: float | None = None) -> list[dict]:
+    """Open markets ending within the day band, busiest first, tags included. Gamma serves 100 a page."""
+    now = now or time.time()
+    lo = datetime.fromtimestamp(now + C.DAYS_BAND[0] * 86400, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    hi = datetime.fromtimestamp(now + C.DAYS_BAND[1] * 86400, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    out: list = []
+    for _ in range(pages):
+        try:
+            batch = _get(f"{C.GAMMA}/markets", {"limit": 100, "offset": len(out), "active": "true",
+                                                "closed": "false", "order": "volume24hr", "ascending": "false",
+                                                "include_tag": "true", "end_date_min": lo, "end_date_max": hi})
+        except Exception:
+            if out:          # Gamma refuses offsets past ~2,000: the busiest 2,000 are plenty
+                break
+            raise
+        if not batch:
+            break
+        out += batch
+    return out
+
+
+def fetch_market(market_id: str) -> dict:
+    return _get(f"{C.GAMMA}/markets/{market_id}")
+
+
+def fetch_clarifications(market_id: str) -> list[str]:
+    try:
+        rows = _get(f"{C.GAMMA}/market-clarifications", {"market_id": market_id})
+    except Exception:
+        return []
+    return [str(r.get("text") or r.get("clarification") or r) for r in rows or []]
+
+
+def fetch_book(token_id: str) -> dict:
+    """The live CLOB book of one token: best bid/ask computed, not read from the list order."""
+    b = _get(f"{C.CLOB}/book", {"token_id": token_id})
+    bids = [float(x["price"]) for x in b.get("bids") or []]
+    asks = [float(x["price"]) for x in b.get("asks") or []]
+    return {"bid": max(bids) if bids else None, "ask": min(asks) if asks else None,
+            "tick": _num(b.get("tick_size")), "min_size": _num(b.get("min_order_size")),
+            "bids": b.get("bids") or [], "asks": b.get("asks") or []}
+
+
+def outcome(m: dict) -> float | None:
+    """The YES payout of a resolved market: 1, 0, or 0.5 for a coin-flip resolution; None while open."""
+    if not m.get("closed"):
+        return None
+    prices = [_num(p) for p in _json_list(m.get("outcomePrices"))]
+    if len(prices) != 2 or prices[0] is None:
+        return None
+    statuses = " ".join(str(s) for s in _json_list(m.get("umaResolutionStatuses")) or [])
+    if prices[0] in (0.0, 1.0) or abs(prices[0] - 0.5) < 1e-9 or "resolved" in statuses:
+        return prices[0]
+    return None
