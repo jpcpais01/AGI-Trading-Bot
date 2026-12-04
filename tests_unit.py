@@ -328,6 +328,7 @@ def test_session_clock_and_sketch():
     d = Path(tempfile.mkdtemp())
     S.CLOCK, S.SKETCHES, S.SHARED = d / "clock.json", d / "sketches", d / "shared"
     S.STYLE_LOG, S.DIRECTION = S.SKETCHES / "styles.jsonl", d / "direction.json"
+    S.SKETCH_SRC = str(d / "painter.svg")  # never the repo root's .desk_sketch.* (a live painter may be using them)
     assert "MEDIUM:" in S.art_direction(seed=1)
     assert "unknown" in S.clock_stop()
     S.clock_start()
@@ -345,8 +346,13 @@ def test_session_clock_and_sketch():
     assert len(list(S.SHARED.glob("*.jpg"))) == 1 and len(list(S.SHARED.glob("*.svg"))) == 1
     row = json.loads(S.STYLE_LOG.read_text().splitlines()[-1])
     assert row["medium"] == "M" and row["caption"] == "C"  # logs what was actually painted
+    assert row["direction_medium"] in (*S.MEDIA, S.WILDCARD)  # ... and the pool's pick, so its family is skipped
     assert (S.SHARED / "styles.jsonl").exists()  # shared log: the next session sees it at once
     assert S.art_direction() != one  # filing clears the session's direction
+    # the painter words its medium its own way: a repeat of the family still counts as used
+    assert S._same_medium("Japanese ukiyo-e woodblock print (Hokusai-like waves, flat colour)",
+                          "Ukiyo-e musha-e woodblock print (Kuniyoshi warrior-print style) with kirazuri ground")
+    assert not S._same_medium("Baroque oil painting with Caravaggio chiaroscuro", "isometric pixel-art diorama")
 
 
 def test_session_lock():
@@ -386,12 +392,13 @@ def test_painter_deadline_and_lock_heartbeat():
     from pathlib import Path
     from desk import session as S
     names = ("CLOCK", "SHARED", "SKETCHES", "STYLE_LOG", "DIRECTION", "PAINTER_BUDGET_MIN", "_render_png",
-             "_preview_render")
+             "_preview_render", "SKETCH_SRC")
     keep = {n: getattr(S, n) for n in names}
     try:
         d = Path(tempfile.mkdtemp())
         S.CLOCK, S.SHARED, S.SKETCHES = d / "clock.json", d / "desk-sketches", d / "sketches"
         S.STYLE_LOG, S.DIRECTION = S.SKETCHES / "styles.jsonl", d / "direction.json"
+        S.SKETCH_SRC = str(d / "w.svg")
         S._render_png = lambda svg, out: Path(out).write_bytes(b"img") or True  # no browser in unit tests
         S._preview_render = lambda src: "Preview: rendered"
         S.clock_start()
@@ -421,6 +428,20 @@ def test_painter_deadline_and_lock_heartbeat():
         t0 = time.time()
         out = S.sketch_wait(str(svg), poll=0.1)
         assert out.startswith("Painter finished in time.") and time.time() - t0 < 1 and "T2" in out
+        # 2026-12-04: an earlier session's finished painting (done: true) was filed as today's. A new brief clears
+        # the painter's files, and the wait ignores any drawing or done flag older than its brief.
+        svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>')
+        svg.with_suffix(".json").write_text(json.dumps({"title": "OLD", "caption": "C", "done": True}))
+        S.art_direction()
+        assert not svg.exists() and not svg.with_suffix(".json").exists() and not S._good(str(svg)).exists()
+        svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>')
+        svg.with_suffix(".json").write_text(json.dumps({"title": "OLD", "caption": "C", "done": True}))
+        old = time.time() - 3600
+        for f in (svg, svg.with_suffix(".json")):
+            os.utime(f, (old, old))
+        n = len(list(S.SKETCHES.glob("*.svg")))
+        out = S.sketch_wait(str(svg), poll=0.1)
+        assert out.startswith("Sketch: none") and "OLD" not in out and len(list(S.SKETCHES.glob("*.svg"))) == n
     finally:
         for n, x in keep.items():
             setattr(S, n, x)
