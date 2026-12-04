@@ -1,0 +1,239 @@
+# The Polymarket council: design, evidence and open questions
+
+Written 2026-12-04 for João's review, with independent models, of every rule in the council. It describes the code
+on `main` (PR 62, the wide council, and PR 65, the audit fixes) and supersedes the original design page
+(https://claude.ai/artifact/HTSezkDj5G186S8S3eWGiE) where they differ. Each rule gives its number, why it exists, and
+the evidence for it, or says plainly that it is a prior waiting for data. The session steps are in
+[`MANUAL.md`](MANUAL.md), the meeting in [`prompts/poly_council.md`](../prompts/poly_council.md), every number in
+[`config.py`](config.py).
+
+**Status, honestly:** the council has traded real money since 2026-12-04 19:08 UTC (~$100). Nothing about its edge
+is proven yet. The paper period before that is archived and never read, by design (João reset the history so old
+talk does not anchor new decisions). The win condition below needs 8 weeks and 100 resolved forecasts.
+
+## 1. The bet in one paragraph
+
+Prediction-market prices are good forecasts, but not perfect: they are bent by emotion, fandom, trolling, thin books,
+and facts the crowd has not priced yet. A council of five AI forecasters, each with a different method, can estimate
+a market's probability **without ever seeing its price** (so it cannot anchor on the crowd), from fresh research.
+Where the council's number and the price disagree by more than the costs, and the disagreement survives a sighted
+check ("what does the market know that we don't?"), we bet a small, Kelly-sized amount, shrunk halfway toward the
+market. Many small, independent bets; most of the money deployed; strict caps. Whether the council actually beats
+the crowd is the experiment, and it is scored from day one.
+
+## 2. The pipeline
+
+```
+Stage 1, SCROLL (sighted, sealed)      poly scout: every eligible market (~460 of ~2,100 open), with its price,
+                                       dealt into 5 boards. 5 scouts pick up to 8 each: PICK <id>: <why>.
+                                       Their reply to the chair is a count, so the chair stays blind.
+Stage 2, FORECAST BLIND (phase 1)      poly scan: an agenda of 50 (held markets due, scout picks, three queues).
+                                       10 researchers x 5 markets -> raw notes (sealed) -> 5 censors -> fact cards
+                                       -> poly lint -> clean cards. 5 seats x 5 batches of 10 -> sealed estimates.
+                                       poly forecast --collect: the median of the seats is the blind number.
+Stage 3, TRADE ONE BY ONE (phase 2)    poly shortlist --live: ranked by what buying now is worth. Held reviews
+                                       first, then market by market: past findings, a sighted researcher, the
+                                       seats' informed numbers, poly size --record, push. Until money, caps or
+                                       edge run out, or the clock (blind pass by 75 min, hard stop 180).
+EVENT council (any hour)               the move watcher wakes 3 seats on one held market: HOLD, SELL or EXIT.
+```
+
+Orders are tickets in the journal (`claude/poly-journal`). Nothing in the cloud holds a key: the executor on João's
+AWS server (Stockholm) places each pushed ticket within a minute with a session key that cannot withdraw, under its
+own limits, and refuses tickets older than 3 hours. `poly sync` books fills from the wallet's public trades.
+
+## 3. Every rule, why, and the evidence
+
+### 3.1 The universe (`scan.eligible`)
+
+| Rule | Why | Evidence / status |
+|---|---|---|
+| Lanes: culture, mentions, politics, geopolitics, esports, tech, weather, finance and crypto events. Never sports | Where emotion, fandom and unpriced facts bend prices and research can help; sports books are efficient and insiders move first | A prior. Lanes are scored apart (`score`), so a losing lane shows |
+| Finance and crypto: events only; prices, rates, central banks, up-or-down out (`FINANCE_SKIP`) | A market that follows another market (rate futures, the coin itself) is priced by professionals with better tools | João asked (22:32 UTC) why finance was out; events came in, price-followers stay out |
+| Binary, order book on, written rules (40+ characters), 1-60 days left | We hold to resolution or sell; long-dated money is locked too long; no rules means the Rules lawyer cannot work | `DAYS_BAND` is a prior. The ride study found prices most accurate in a market's last week |
+| Price 5-95% at the scan | Outside it the edge after costs and the tick is tiny, and resolution risk dominates | A prior |
+| Spread at most 6 points | A wider book is not a price: a blend toward its mid is noise, and a fill is adverse | A prior (`MAX_SPREAD_MAKE`) |
+| Markets about Anthropic or Claude are never traded | We cannot be neutral about our own maker | A rule, not a number |
+
+### 3.2 Stage 1: the scouts (`poly scout`, `.claude/agents/poly-scout.md`)
+
+| Rule | Why | Evidence / status |
+|---|---|---|
+| Every eligible market is read, with its price, by one of 5 scouts | João (22:32 UTC): "like if a person ... would scroll through the entire thing, see the odds of each market and decide". A blind pass on 50 random markets would waste most of its depth | Dry run on the live list: 2,100 read, 462 eligible, boards ~50 KB each |
+| Up to 8 picks a scout, each with its reason (a fact the price ignores, nothing-ever-happens, the deadline favourite, a rules trap, a model beats a vibe) | Names the kind of edge, so phase 2 can test the scout's claim | The deadline-favourite reason comes from the crowd-rule study (section 4) |
+| Scouts reply with a count; their boards and picks stay in the sealed ledger | The chair and the seats must stay blind until every blind number is recorded | The blind seats never see a scout's reason; the phase 2 researcher reads it first |
+| Skip: markets that follow another market, coin flips, insider-known awards, books under ~4 points wide, more than 2 of one event, "interest is not edge" | The scout's job is edge, not attention | A prior; scored by the way-in record (3.10) |
+
+### 3.3 The agenda of 50 (`scan.pick`)
+
+Order: held markets **due** for review → scout picks, interleaved (each scout's best first) → three queues in
+turn: the **busiest** (cheap to trade), the **deadline favourites** (a "by <date>" market whose favourite is 80-95%
+with 7-30 days left), the **movers** (the day's biggest moves). At most 2 markets of one event; a queue may not add
+a market to a lane that already holds a quarter of the agenda (scout picks count toward it but are never refused).
+
+| Rule | Why | Evidence / status |
+|---|---|---|
+| 50 a day (100 once the blind pass fits in an hour) | João (22:28 UTC): "8 is too few ... It needs to be literally like 50. But it can't lose focus on each one" | Batches of 10 per seat keep each seat's focus; five-market research briefs |
+| A held market joins only when due: moved 5 points since a council priced it, not priced for 3 days, ending within 3 days, a catalyst, or missing from the scan | At 40 positions, re-estimating every one daily would fill the agenda; the move watcher covers big moves in between | `REVIEW_*` numbers are priors |
+| The queues keep a share (17 of 50 in the dry run) | A control group: scout picks are chosen for disagreement, so they are at risk of the winner's curse (section 5). The queues are not | Each forecast records its way in (held, scout, busiest, deadline favourite, mover); `poly score` prints the Brier of each against the market's |
+| At most 2 per event | One event's outcomes share one story: the 20% group cap binds anyway | |
+
+### 3.4 Stage 2: research, the wall, the seats
+
+| Rule | Why | Evidence / status |
+|---|---|---|
+| 5 standard questions per market: today's dated facts, what is scheduled before the deadline, the base rate with named cases, the rules and the resolution source now, the strongest evidence against the obvious answer; plus the lane's playbook | Uniform depth across 50 markets; the base rate and the other side are the questions forecasters skip | Dec 4: a researcher missed an FAA slide the morning's ledger had, and the room went 9 points too high; `poly past` now feeds earlier findings forward |
+| Researchers search the open web (odds included) and write raw notes into the sealed ledger | Odds pages hold facts too; the censor removes the odds | |
+| The censor turns raw notes into fact cards with a source and a date; `poly lint` quarantines any card with a venue name, odds vocabulary, a betting line, a "% chance", or the market's own sealed price in any form (37%, 37¢, 0.37) | The wall: the seats must not see anybody's probability, or the blind number is just the crowd's | `poly/wall.py`; the lint reports kinds, never text, so running it leaks nothing. Residual risk: paraphrased crowd sentiment ("widely expected") is linted as a phrase list, not understood |
+| Five seats, each a method: Actuary (base rates, hazard rates), Beat reporter (domain facts), Rules lawyer (resolution wording), Short-seller (red team), Quant (models, linked-market sums, our calibration record) | Diverse methods make errors less correlated, so the median beats each seat | The seats are scored apart (`score`); weights per seat are a later upgrade once each has 50+ resolved |
+| Each seat writes privately (`/tmp/seat_<role>/<s>/`), no floor in the wide pass | Independence: a median of independent estimates cancels errors; a debate before the numbers herds them | Dec 4: seats sharing a scratchpad read each other's drafts; private folders since |
+| The oath (the bias I could bring, how I guard against it, "identity, ideology, fandom and a good story are not evidence") | LLM seats carry training-time leans; naming them is the cheapest guard | A prior |
+| The blind number is the median of at least 3 seats; seats more than 20 points apart halve the stake | The median resists one wild seat; a split room is less sure than its median | `WIDE_SPREAD` is a prior |
+
+### 3.5 Stage 3: the reveal and the trades
+
+| Rule | Why | Evidence / status |
+|---|---|---|
+| Nothing is revealed until `forecast --collect` has recorded every agenda market's blind number | The record of blind numbers is what the scorecard tests; a price seen first would contaminate it | Enforced by the chair's procedure; a leak is flagged `LEAKED` in the decision |
+| `shortlist` ranks by expected profit (shares × net edge); once the trades need more than the room (cash, deployed cap, the server's day limit), by expected return per day the money is locked | With money to spare, take the biggest edges; when money binds, the quickest edges recycle the cash soonest | |
+| Per market, in order: `past` (earlier councils' findings), a sighted researcher ("why does the market sit at X while we sit at Y?"), the five seats' informed numbers (the price, the phase 2 summary, and "no new fact, no change"), `size --record`, push | The market knows things; the sighted step catches what the blind pass missed, before money moves | Informed numbers are scored apart from blind ones (`score`: blind, informed, blend, market), so whether this step helps is measured |
+| Push the journal after every order | The server never places a ticket more than 3 hours old | |
+| Stop when `size` passes for a full cap, when nothing left clears the bar, or at the clock's hard stop | João: "until the entire wallet is used up ... or until it exhausts everything and there is no more edge" | |
+
+### 3.6 The sizing math (`book.py`), exactly
+
+1. **Blend** our number with the market's, in log-odds: `logit(q) = w·logit(q_informed) + (1−w)·logit(mid)`,
+   `w = 0.5`. The side is YES if `q > mid`, else NO (the NO book is the mirror: NO bid = 1 − YES ask).
+2. **Price and cost.** At the ask (taker): price = ask, fee = rate·(p(1−p))^exp (Polymarket's taker fee by category),
+   basis = ask + fee. As a resting bid (maker): price one tick inside the spread, fee 0, basis = max(price, mid): a
+   maker gets no credit for the spread, because its fills come when the price moves against it. A catalyst trade
+   (bought for a move around a dated event, sold before resolution) also pays its way out: half the spread plus the
+   taker fee.
+3. **The bar.** Net edge = q − basis (− the exit cost) must be at least **4 points**, and the gap to the mid at
+   least **twice** the cost of getting in (and out).
+4. **The order.** Buy at the ask when the edge there clears the bar (João, 2026-12-04: "stop waiting for things to
+   fill"); otherwise rest a bid inside the spread for 8 hours if that clears it; otherwise pass. One order per
+   market at a time.
+5. **The stake.** Full Kelly for a binary share: f* = net / (1 − basis). We bet **a quarter** of it, of NAV at cost,
+   halved when the seats were more than 20 points apart.
+6. **The caps** (the smallest binds): 8% of NAV in one market; 20% in one group (an event, or a topic the chair names
+   with `--group`); 25% in catalyst trades; 100% deployed; 40 positions; the cash the wallet actually holds, less
+   resting orders; the server's 24-hour buying limit ($150 since 22:57 UTC), its single-order limit ($15) and its
+   open-order slots (10; a resting bid may not take the last one).
+7. **The minimum order** (Polymarket's minimum shares): rounded up to it only if that stays within half-Kelly and
+   the caps; otherwise pass.
+8. **Held positions** (`review`): edge on our side ≥ 4 points: HOLD; between −4 and +4: SELL as a maker at our
+   number (the market came to us: recycle the cash); ≤ −4: EXIT (at the bid in a book 3 points or tighter, else a
+   tick inside).
+
+| Number | Why | Evidence / status |
+|---|---|---|
+| `w = 0.5` | A forecaster that has not yet beaten the market should not get full weight against it; half is the neutral prior | **A prior.** The blend test (outcomes regressed on both log-odds) refits it after 50 resolved forecasts |
+| Quarter-Kelly | Kelly on an uncertain edge overbets; a quarter keeps most of the growth with a fraction of the variance, and the edge itself is unproven | Standard practice; changes only if João asks (half-Kelly after the win condition) |
+| 4-point bar, 2x costs | Model error is at least a few points; a smaller edge is noise | A prior |
+| 8% a market, 20% a group, 25% catalysts | No single resolution or piece of news can sink the account | Backtest (crowd-rule study, June 2026): one piece of news hit three Iran bets bought together |
+| 100% deployed, 40 positions | João (22:28 UTC): "until the entire wallet is used up in positions", and "I'm not saying it should have 50 things open". At quarter-Kelly a bet is ~2-8% of NAV, so 15 positions would leave a third idle; 40 is a ceiling | Derived |
+| Pause at NAV −30% | The experiment stops for João's judgement before it can lose most of the money | His switch; only he lifts it |
+
+### 3.7 Orders, the server and the wallet
+
+| Rule | Why |
+|---|---|
+| No key in the cloud. The executor on João's server places tickets with a session key that can trade but not withdraw (expires 2027-06-02) | A compromised repo or session cannot take the money |
+| The server keeps its own limits (`~/.poly-executor/config.json`, João's to change), and `size` mirrors them (`poly server`), so it never writes a ticket the server would refuse | A refused ticket waits on the server and goes stale unplaced, which silently drops a decided trade |
+| A ticket older than 3 hours is never placed | A decision is a price at a moment: a late fill is a different trade |
+| Live sizing books the latest fills first and spends only the wallet's own cash, less resting orders | The ledger books a resolved win at once; the wallet holds it only after João claims it on polymarket.com. The summary's Account row asks him to claim |
+| The executor checks Polymarket's geoblock answer and places nothing from a blocked place | Portugal and Sweden are allowed; the server is in Stockholm |
+
+### 3.8 The event council and the watcher
+
+Every 10 minutes on João's server, `watcher/poly_watch.py` re-quotes each held bet and wakes a 3-seat EVENT council
+when one moved 10 points since a council last saw it, reached our number, or settled: at most 4 a day, one per market
+per 6 hours, 45 minutes apart, never 12:40-17:15 Lisbon (the daily council's hours), never while paused. Its alert
+names markets and sides only, so the seats start blind. An event council only holds, sells or exits.
+
+### 3.9 Scoring and the win condition (`score.py`)
+
+- Forecasts and money are scored apart. Brier and log loss for the blind, informed and blended numbers and the
+  market's own price; by lane, by seat, and by way in.
+- **The blend test:** outcomes regressed on our log-odds and the market's. A positive weight on ours with a small p
+  means our number carries information the price lacks. This is the real test, and it refits `w`.
+- **Closing-line value:** did the price move toward our side after we bought (the market agreeing with us later)?
+- **The dumb baseline:** NO on every long shot (YES 5-15%) the scans saw, $2 each, held to the end. If the council
+  cannot beat that, it has no edge worth its cost.
+- **Win condition** (set before the first council): after 8 weeks and 100 resolved forecasts, P&L after fees
+  positive and above the baseline, closing-line value more than 2 standard errors above zero, and the blend test
+  giving our number weight with p < 0.1.
+
+## 4. What the evidence says about the crowd (our own studies, 2022-2026 fills)
+
+| Study | Finding | Use in the council |
+|---|---|---|
+| Fade or ride (`experiments/fade_vs_ride/`, 14,469 markets) | Favourites win slightly **more** often than their price: 80-90¢ +1.9 points, 90-95¢ +1.8, 95-99¢ +0.7. Fading the favourite loses 14-31¢ per $1; riding 90¢+ favourites 1 week to 3 months out makes about +1.5¢ (2026 alone +0.6¢) | The crowd is a strong prior; betting long shots against it starts deep underwater |
+| Nothing ever happens and the crowd rule (`experiments/nothing_ever_happens/`) | Backing the crowd's 80-99¢ favourite on "will X happen by <date>" markets, 8-90 days out: +3.3¢ per $1, positive every year but 2026 (0.0¢). "Nothing" bought as a 1-20¢ underdog against the crowd: −78¢ per $1 | The scouts' "deadline favourite" reason and the agenda's deadline-favourite queue |
+| Strategy lab and hunt (`strategy_lab/`, `experiments/strategy_hunt/`) | The lab's 202 pre-registered variants found nothing tradable; the hunt found nothing that beats the crowd rule per bet | No mechanical rule replaces judgement here; the council must earn its edge |
+
+## 5. Known risks, ranked, with the guard and what is left
+
+1. **Shared-model bias (the biggest).** The scouts, researchers and seats are the same model family. A scout picks a
+   market because it disagrees with the crowd; blind seats with the same training lean may then disagree the same
+   way, and the gap looks like edge. That is the winner's curse: selecting on disagreement inflates it. *Guards:*
+   the seats never see the scout's reason or the price; five methods; the sighted "what does the market know"
+   step; the blend halves every gap; the queues are a control group, and the score by way in shows whether scout
+   picks beat the market more often than the queues' markets. *Left:* real until 50+ resolved forecasts per way in.
+   If scout picks score worse than the queues, their share of the agenda shrinks.
+2. **Long shots.** Section 4: buying a 1-20¢ side against the crowd has lost heavily for years. The council's
+   judgement may beat the base rate, but the base rate is brutal. *Guards:* the Actuary's base rate first, the
+   Short-seller, the blend, quarter-Kelly (a long shot's stake is small). *Left:* the market's price is used raw in
+   the blend (section 6).
+3. **The wall leaks.** A fact card can carry the crowd's view in words ("widely expected to win"). *Guards:* the
+   censor's brief, the lint's phrase lists and sealed-price search, the quarantine. *Left:* paraphrase.
+4. **Anchoring in phase 2.** Seats who see the price may drift toward it (or dig in against it) without a new fact.
+   *Guards:* "no new fact, no change"; the blend already does the shrinking. *Measured:* informed vs blind Brier.
+5. **Linked bets.** Bets in different events can ride on one piece of news. *Guards:* the event cap is automatic;
+   the shortlist flags `linked?` names shared with held bets, resting bids and other trades; the chair sets
+   `--group`. *Left:* the chair's judgement.
+6. **Fills.** Thin books, partial fills, adverse selection on resting bids. *Guards:* the spread cap, buying at the
+   ask when the edge there clears the bar, makers credited no spread, 8-hour bids, one order per market.
+7. **Resolution risk.** Ambiguous rules, disputes, a source going dark. *Guards:* the Rules lawyer prices the gap
+   between "it happens" and "it resolves Yes" and flags UNTRADEABLE markets.
+8. **Operations.** The executor's server (AWS Free plan ends ~2027-06-04; the session key expires 2027-06-02), the
+   Polygon RPCs, the 3-hour ticket age, unclaimed winnings. *Guards:* `status --sighted` checks every order against
+   the public book; sizing reads the wallet; warn João in May 2027.
+9. **Sample size.** At ~$100 and ~10-20 bets a day, luck dominates for weeks. *Guard:* the win condition waits for
+   100 resolved forecasts before calling anything.
+
+## 6. Considered and not adopted (yet)
+
+| Idea | Why not now | What would change it |
+|---|---|---|
+| **Calibrate the market's price** before the blend (shift favourites up by the measured gap) | The gap is 1-2 points historically and ~0.6 in 2026, shrinking; after the 0.5 blend it moves our number by under a point, a quarter of the 4-point bar, so it flips only marginal trades | The forward paper test (`experiments/fade_vs_ride/paper.py`) confirming the gap on fresh markets, or the blend test giving the market's log-odds a weight above 1 |
+| **Refit `w`** (more or less trust in our number) | No resolved live forecasts yet | 50 resolved: the blend test |
+| **Per-seat or per-way-in weights** | Too few resolved forecasts per seat | 50+ resolved per seat or way in |
+| **100 markets a day** | The blind pass must first fit inside an hour at 50 | A council that finishes stage 2 in under 60 minutes |
+| **A floor debate in the blind pass** | Debate before numbers herds them; independence is what the median needs | Evidence that debated numbers score better (they are not recorded apart yet) |
+| **More open-order slots on the server** | 10 is João's setting; with buying at the ask first, few bids rest | If `size` refuses trades for lack of slots, ask João to raise `max_open_orders` |
+
+## 7. What changed in this audit
+
+- PR 62 (merged 2026-12-04 23:05 UTC): the wide council (scouts, the agenda of 50, batches of 10, `forecast
+  --collect`, the shortlist, one-by-one trading), held markets only when due, finance and crypto events in, the
+  server's day limit mirrored, the clock at 75/180 minutes.
+- PR 65: sizing on the wallet's own cash (unclaimed winnings are not cash), the server's order and open-order limits
+  mirrored, every open order counted against the slots, the linked-bet flags, each market's way in recorded and
+  scored, scout boards out of git.
+
+## 8. Questions for an independent reviewer
+
+1. Is selecting markets for disagreement (the scouts) and then forecasting them blind with the same model family a
+   sound design, or does it manufacture edge? What would you measure first?
+2. Is a fixed log-odds blend at w = 0.5 the right shrinkage before any data, and is 50 resolved forecasts enough to
+   refit it?
+3. Is the edge bar (4 points net, 2x costs) consistent with quarter-Kelly, or does one make the other redundant?
+4. Should the market's price be calibrated for the favourite-longshot effect before the blend (section 6)?
+5. Is the maker rule (no credit for the spread, measured from the mid) conservative enough for adverse selection?
+6. Are the caps (8% a market, 20% a group, 100% deployed, 40 positions) consistent with quarter-Kelly stakes on a
+   ~$100 account with $15 orders?
+7. Is the median of five seats the right aggregate, or would a trimmed mean or extremizing do better for LLM seats?
+8. What could leak the crowd's view through the wall that the lint would not catch?
+9. Is the win condition (section 3.9) strict enough to tell skill from luck at 100 resolved forecasts?

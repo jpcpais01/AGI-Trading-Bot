@@ -1,6 +1,6 @@
 # The Polymarket council (live since 2026-12-04)
 
-An odds-blind forecasting desk for Polymarket. Design, for approval: https://claude.ai/artifact/HTSezkDj5G186S8S3eWGiE
+An odds-blind forecasting desk for Polymarket. Design: [`DESIGN.md`](DESIGN.md) (every rule, why, the evidence, the risks and the open questions; the first design page, for approval: https://claude.ai/artifact/HTSezkDj5G186S8S3eWGiE)
 
 Five seats estimate each market's probability without ever seeing a price, a betting line or anyone's forecast
 (phase 1). Only after the council's number is written does the chair reveal the market's price (phase 2), blend the

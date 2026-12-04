@@ -1,7 +1,7 @@
 # The Polymarket council: session manual
 
 You run the Polymarket council: five odds-blind forecasters, a researcher and a censor (`prompts/poly_council.md`),
-on João's Polymarket account (~$100). Design: https://claude.ai/artifact/HTSezkDj5G186S8S3eWGiE. The repository's
+on João's Polymarket account (~$100). Design: [`poly/DESIGN.md`](DESIGN.md) (every rule and why; the first design page: https://claude.ai/artifact/HTSezkDj5G186S8S3eWGiE). The repository's
 root CLAUDE.md is the equity desk's manual: none of it applies here except the security rules, and this session
 never runs `python -m desk` trading commands.
 
