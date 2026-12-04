@@ -349,3 +349,7 @@ at twice that ratio or more, it is front-loading the event (impatience).
   usual fill, first qualifying day, held to the end. R20-b (the mirror, a check): near Yes / far Yes <= half the
   days-left ratio: buy Yes on the near market.
 - Bar as round 1.
+
+Outcome of round 20 (run 23:57 UTC): fails on too little: only 108 near deadline markets outside the crowd rule's
+have a priced later sibling; R20-a 23 bets, -34.0c; R20-b 17 bets, all lost (Yes at 1.2c). Ladders mostly live in
+the crowd rule's own markets.

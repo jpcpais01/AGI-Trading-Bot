@@ -5,7 +5,7 @@ João (2026-12-04 22:47 UTC): find Polymarket strategies better than the crowd r
 
 ## The answer
 
-**After 18 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
+**After 20 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
 is used beats it as an account, and it stacks with the other hunt thread's "which one?" favourites:** keep the crowd
 rule exactly as it is, and put the cash it leaves idle (59% of the account on average) into favourites priced
 97-99.9c that end in 8-30 days, selling them whenever the crowd rule needs the cash.
@@ -138,10 +138,12 @@ probability 2 x (1 - N(|ln(X/S)| / (s sqrt T))), end-above N((ln(S/X) - s^2T/2)/
 
 Checks on N10-b, added after seeing it: filled a day late +11.7c; double costs +11.6c; one bet per event +16.1c;
 **without its 5 best events +4.4c (-5.3 to +14.5)**: 68% of the profit is 5 events (Solana, Bitcoin and XRP
-level markets between Dec 2024 and Nov 2025). The No side alone (betting against moves the model calls too pricey) made +15.3c on 217 bets (+4.2 to
-+27.2), held out +31.5c on 45, and survives a day-late fill; it was picked after the fact. Overall the crowd prices
+level markets between Dec 2024 and Nov 2025). The No side alone (betting against moves the model calls too
+pricey) made +15.3c on 217 bets (+4.2 to +27.2), held out +31.5c on 45, and survives a day-late fill; it was picked
+after the fact. Overall the crowd prices
 these markets as well as the model does (Brier 0.1180 vs 0.1187); the money is in the big disagreements, and there
-are few of them. Verdict: fails the pre-registered bar; the most interesting thing to paper-test next.
+are few of them. Verdict: fails the pre-registered bar. Later withdrawn as a lead: round 9 and the other hunt
+thread's wider test (PR 66, 20,148 markets: -3.8c at a 10c gap) both find the model loses where it disagrees.
 
 **Round 5** (`crypto_ranges.py`): the same model on the "between $X and $Y on <date>" markets round 4 skipped, as a
 test on markets that played no part in the idea. Inconclusive: those markets almost all end within a day, so only 46
@@ -207,6 +209,13 @@ alone. A walk-forward check of the sleeve: picked on the development window alon
 8-30 / 8-60 / 15-45 days), the best is 97c and 8-60 days, which makes $190.5 in the holdout vs $163.1 for the crowd
 rule alone; all 12 settings beat it in the holdout ($178-203).
 
+**Round 19** (`round19.py`): a calibration map learned on development data only (480 cells: area x market type x
+price x days left x rank); 3 cells passed, and their 44 holdout bets lost 9.9c per $1 (one cell flipped from +8.3c
+to -17.9c). Data-mined cells don't survive; the economically motivated rules do.
+
+**Round 20** (`round20.py`): deadline ladders where the near date is priced as if the event were front-loaded. Too
+few cases outside the crowd rule's own markets (23 bets, -34c): fails.
+
 **The map** (`scan.py`, for the record, nothing picked from it): 97-99.9c favourites are positive in every area
 8-30 days out (politics +1.4c with no loss in 454, crypto +1.6c, geopolitics +1.5c, sports +1.1c); 80-97c
 favourites swing by area and year (geopolitics and crypto near zero, politics -0.8c in development and +12c held
@@ -248,6 +257,7 @@ python -I round11.py $W; python -I round12.py $W
 python -I get_big_fills.py $W/wallets/big_fills.parquet    # $1,000+ fills with wallets + outcomes (~5 min; 3 GB cap)
 python -I wallets.py $W; python -I spread.py $W; python -I round14_account.py $W; python -I fresh.py $W
 python -I round16.py $W; python -I round17.py $W; python -I round18.py $W
+python -I round19.py $W; python -I round20.py $W
 python -I final.py $W results                              # the table at the top and the chart
 ```
 Outputs of every run are in `results/`.

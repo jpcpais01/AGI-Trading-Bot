@@ -1,0 +1,8 @@
+near deadline markets with a later sibling 30+ days out: 195
+near market-days with a far price: 718 (108 markets)
+R20-a front-loaded: No on near        23 bets    19 ev lost   18 paid 37.9c -34.00c [-88.02,+55.05] held  13d -80.2%/mo | dev -100.00c [-100.00,-100.00] n=3 | hold -24.10c [-86.45,+79.09] n=20 | 25:-75.3(10) 26: -2.2(13)
+   No paid 0-50c                      16 bets    14 ev lost   14 paid 24.1c -31.82c [-100.00,+90.67] held  12d -83.3%/mo | dev -100.00c [ +nan, +nan] n=2 | hold -22.08c [-100.00,+117.59] n=14 | 25:-100.0(6) 26: +9.1(10)
+   No paid 50-80c                      6 bets     5 ev lost    4 paid 65.1c -46.14c [-100.00,+13.91] held  16d -86.9%/mo | dev -100.00c [ +nan, +nan] n=1 | hold -35.36c [-100.00,+35.10] n=5 | 25:-52.3(3) 26:-40.0(3)
+   No paid 80-100c                     1 bets     1 ev lost    0 paid 95.8c +3.86c [ +nan, +nan] held  14d +8.4%/mo | dev  +nanc [ +nan, +nan] n=0 | hold +3.86c [ +nan, +nan] n=1 | 25: +3.9(1)
+R20-b back-loaded: Yes on near        17 bets    10 ev lost   17 paid  1.2c -100.00c [-100.00,-100.00] held  15d -205.3%/mo | dev -100.00c [-100.00,-100.00] n=7 | hold -100.00c [-100.00,-100.00] n=10 | 23:-100.0(1) 25:-100.0(10) 26:-100.0(6)
+(all near: No on near, for scale)     89 bets    50 ev lost   22 paid 80.2c -8.34c [-26.43,+14.94] held  17d -15.2%/mo | dev -10.23c [-38.12,+12.44] n=16 | hold -7.93c [-30.66,+21.39] n=73 | 23:+33.6(3) 25:-13.2(43) 26: -6.4(43)
