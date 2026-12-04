@@ -87,16 +87,50 @@ def _busy(market: str) -> list[dict]:
 
 # ---- phase 1: blind ----
 
+def _event_agenda(args, keep: set) -> tuple[list[dict], list[dict], dict, dict]:
+    """`scan --markets`: the EVENT council's agenda is the named markets (the ones the watcher saw move), each still
+    open and still held; nothing else is scanned. Returns (markets, agenda, siblings, counts)."""
+    ids = [x for x in re.split(r"[,\s]+", args.markets) if x]
+    if args.from_file:
+        everything = json.loads(Path(args.from_file).read_text())
+        markets = [m for m in everything if str(m.get("id")) in ids]
+        sibs = S.siblings_of(everything)
+    else:
+        markets = S.fetch_markets_by_id(ids)
+        sibs = {}
+        for ev in {S.event_of(m).get("id") for m in markets} - {None}:
+            sibs[ev] = S.fetch_event_outcomes(str(ev))
+    found = {str(m.get("id")): m for m in markets}
+    agenda, counts = [], {}
+    for i in ids:
+        m = found.get(i)
+        why = ("closed or not found" if m is None or m.get("closed") or not m.get("active") else
+               "not held" if i not in keep else "")
+        counts[why or "held"] = counts.get(why or "held", 0) + 1
+        if why:
+            print(f"  dropped market {i}: {why}" + (" (`poly resolve` books a settled one)" if m is None else ""))
+        else:
+            agenda.append(m)
+    return markets, agenda, sibs, counts
+
+
 def cmd_scan(args):
     now = time.time()
-    markets = json.loads(Path(args.from_file).read_text()) if args.from_file else S.fetch_markets(now=now)
     session = args.session or sealed.session_id(now)
     keep = {m for m, _ in _held()["positions"]}
-    agenda, counts = S.pick(markets, n=args.n, now=now, keep=tuple(keep))
-    pool = [m for m in markets if S.eligible(m, now)[0] or str(m.get("id")) in keep]
+    if args.markets:
+        markets, agenda, sibs, counts = _event_agenda(args, keep)
+        if not agenda:
+            print("No market left to re-estimate: nothing sealed.")
+            return
+        pool = agenda
+    else:
+        markets = json.loads(Path(args.from_file).read_text()) if args.from_file else S.fetch_markets(now=now)
+        agenda, counts = S.pick(markets, n=args.n, now=now, keep=tuple(keep))
+        pool = [m for m in markets if S.eligible(m, now)[0] or str(m.get("id")) in keep]
+        sibs = S.siblings_of(markets)
     snap = S.snapshot(pool, agenda, session)
     path = sealed.seal(snap, session)
-    sibs = S.siblings_of(markets)
     sheets = []
     for m in agenda:
         me = m.get("groupItemTitle") or m.get("question")
@@ -113,15 +147,19 @@ def cmd_scan(args):
     lanes: dict = {}
     for s in sheets:
         lanes[s["lane"]] = lanes.get(s["lane"], 0) + 1
-    print(f"Session {session} · read {len(markets)} markets · eligible {counts.get('eligible', 0)}"
-          f" · agenda {len(agenda)} ({', '.join(f'{k} {v}' for k, v in sorted(lanes.items()))})")
+    mix = ", ".join(f"{k} {v}" for k, v in sorted(lanes.items()))
+    if args.markets:
+        print(f"Session {session} · EVENT · agenda {len(agenda)} of the {sum(counts.values())} named markets ({mix})")
+    else:
+        print(f"Session {session} · read {len(markets)} markets · eligible {counts.get('eligible', 0)}"
+              f" · agenda {len(agenda)} ({mix})")
     print(f"Sealed: {path} (scripts only)")
     print(f"Sheets: {folder / 'markets.md'}")
     for i, s in enumerate(sheets, 1):
         tag = " · HELD, due for review" if s["held"] else ""
         print(f"  {i}. [{s['lane']}] {s.get('question')} · {s.get('days_left', '?')} days · id {s.get('id')}{tag}")
     skipped = {k: v for k, v in counts.items() if k not in ("eligible", "held")}
-    if skipped:
+    if skipped and not args.markets:          # an EVENT scan named each dropped market above
         print("Skipped: " + ", ".join(f"{k} {v}" for k, v in sorted(skipped.items(), key=lambda kv: -kv[1])))
 
 
@@ -680,6 +718,8 @@ def main(argv=None):
     p.add_argument("--session")
     p.add_argument("--n", type=int, default=8, help="markets on the agenda (design: 6-10)")
     p.add_argument("--clarify", action="store_true", help="fetch each agenda market's clarifications")
+    p.add_argument("--markets", help="EVENT council: only these held markets (ids, comma-separated), as the watcher "
+                                     "named them")
     p.set_defaults(fn=cmd_scan)
 
     p = sub.add_parser("lint", help="the odds lint over the Censor's fact cards")
