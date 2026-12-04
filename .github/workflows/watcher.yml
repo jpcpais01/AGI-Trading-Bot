@@ -1,4 +1,7 @@
 name: event-watcher
+# Both watchers also run every 10 minutes on João's server (watcher/server.py, poly/AWS.md Part D): GitHub's
+# scheduler started this workflow once in its first 18 hours. Once the server's runs are confirmed, the schedule
+# below goes (manual runs only), so the two never both fire.
 on:
   schedule:
     - cron: "*/10 * * * *"   # GitHub may delay scheduled runs by several minutes under load
