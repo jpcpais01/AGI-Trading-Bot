@@ -10,3 +10,4 @@ world/out/logs/
 world/out/final_fit.pkl
 world/out/agg_backtest.npz
 world/out/markets/
+poly_journal/ledger/scout/*/board-*.md
