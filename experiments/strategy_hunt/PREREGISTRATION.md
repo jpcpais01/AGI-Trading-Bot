@@ -314,3 +314,19 @@ Outcome of round 18 (run 23:53 UTC): both pass.
 - R18-b: picked on the development window alone, the best sleeve is 97c / 8-60 days (development $228.6 vs $189.2
   for the crowd rule alone); its holdout account is $190.5 vs $163.1. All 12 settings beat the crowd rule alone in
   the holdout ($178.0 to $202.6): the sleeve does not hang on its exact settings.
+
+## Round 19 (written before running it): a calibration map, learned on development data only
+
+Instead of hand-picked rules, let the development data say where the crowd's favourite is underpriced, then trade
+only those cells in the holdout.
+- Observations: panel markets (top 300), the favourite bought on the first day in each days-left bucket (2-7, 8-30,
+  31-90), the usual timing and costs, held to the end.
+- Cells: area group (sports and esports / crypto / politics and geopolitics / everything else) x market type (game /
+  multi-outcome / deadline / other) x favourite price (50-70, 70-80, 80-90, 90-95, 95-97c) x days left (3 buckets) x
+  rank (top 100 / 101-300): 480 cells. 97c+ is left to the cash sleeve.
+- Selection on development bets only (decided up to 2025-07-31): 40+ bets, mean above +1.0c per $1 and the 95% range
+  (by event) above zero.
+- Test: the holdout bets of the selected cells, minus markets the crowd rule or the "which one?" rule bet. Bar: holdout
+  mean above zero with its range above zero on 30+ bets, and crowd rule + which one + map cells (10% Yes / 5% No,
+  held) + cash sleeve above the combined account in the holdout ($195.4) with a worst drop no more than one point
+  deeper. With 480 cells, a dozen false positives are expected on development data; only the holdout counts.
