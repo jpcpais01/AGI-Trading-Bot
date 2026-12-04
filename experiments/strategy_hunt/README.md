@@ -127,6 +127,10 @@ level markets between Dec 2024 and Nov 2025). The No side alone (betting against
 these markets as well as the model does (Brier 0.1180 vs 0.1187); the money is in the big disagreements, and there
 are few of them. Verdict: fails the pre-registered bar; the most interesting thing to paper-test next.
 
+**Round 5** (`crypto_ranges.py`): the same model on the "between $X and $Y on <date>" markets round 4 skipped, as a
+test on markets that played no part in the idea. Inconclusive: those markets almost all end within a day, so only 46
+were priced 2+ days out and 2 bets qualified (the crowd's Brier 0.140 vs the model's 0.143 on 28 of them).
+
 **The map** (`scan.py`, for the record, nothing picked from it): 97-99.9c favourites are positive in every area
 8-30 days out (politics +1.4c with no loss in 454, crypto +1.6c, geopolitics +1.5c, sports +1.1c); 80-97c
 favourites swing by area and year (geopolitics and crypto near zero, politics -0.8c in development and +12c held
@@ -156,6 +160,7 @@ python -I panel.py $W                                      # the top-300 panel (
 python -I round1.py $W $W/round1.json; python -I round2.py $W; python -I maker.py $W; python -I round3.py $W
 python -I scan.py $W
 python -I get_spot.py $W/binance/spot_1h.parquet; python -I crypto_levels.py $W   # Binance hourly, ~4 min
+python -I crypto_ranges.py $W
 python -I final.py $W results                              # the table at the top and the chart
 ```
 Outputs of every run are in `results/`.
