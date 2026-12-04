@@ -1,6 +1,6 @@
 # Polymarket council: decisions (newest first)
 
-## 2026-12-04 06:52 UTC DAILY — No on Obama, Israel, Mario; Yes on THE ONE
+## 2026-12-04 06:47 UTC DAILY — No on Obama, Israel, Mario; Yes on THE ONE
 Think time: 105m 35s (session start → decisions; the hard stop is 60, see the lessons) · 8 markets · lanes culture
 (2), esports, politics, geopolitics, weather, tech, mentions · mode PAPER · the first council
 | Market | Ours blind → informed | Market | Blend | Action |
