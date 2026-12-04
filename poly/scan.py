@@ -19,18 +19,28 @@ from . import config as C
 BLIND_FIELDS = ("id", "slug", "question", "description", "resolutionSource", "startDate", "endDate", "createdAt",
                 "negRisk", "fallbackResolutionType")
 
-# First match wins: esports before sports, mentions before politics, crypto and sports before the rest.
-LANE_RULES = (
-    ("esports", r"esport|counter-strike|\bcs2\b|\bcsgo\b|cs-go|league-of-legends|\blol\b|dota|valorant|\blck\b|\blec\b|\blpl\b|\bhltv\b|\bblast\b|\biem\b|\bpgl\b"),
-    ("mentions", r"mention"),
-    ("weather", r"weather|temperature|hurricane|\bsnow\b|\brain\b|rainfall|precipitation|\bheat\b"),
+# The lane comes from Polymarket's own fee category (feeType), which also sets the fee; esports sit inside the
+# sports category and are found by their tags. Fee-free markets (geopolitics has no fee category, nor do a few
+# zero-fee data markets) are read from their tags, first match wins.
+ESPORTS = (r"esport|counter-strike|\bcs2\b|\bcsgo\b|cs-go|league-of-legends|\blol\b|dota|valorant|\blck\b|"
+           r"\blec\b|\blpl\b|\bhltv\b|\bblast\b|\biem\b|\bpgl\b")
+FEE_LANES = (("crypto", "crypto"), ("sports", "sports"), ("weather", "weather"), ("mentions", "mentions"),
+             ("economics", "finance"), ("finance", "finance"), ("culture", "culture"), ("tech", "tech"),
+             ("politics", "politics"), ("general", "other"))
+TAG_LANES = (
+    ("geopolitics", r"geopolitic|ukraine|russia|israel|gaza|\biran\b|china|taiwan|middle-east|\bwar\b|ceasefire|"
+                    r"\bnato\b|venezuela|north-korea|syria|military"),
     ("crypto", r"crypto|bitcoin|ethereum|\bbtc\b|\beth\b|solana|\bxrp\b|memecoin|airdrop"),
-    ("sports", r"sport|\bnba\b|\bnfl\b|\bnhl\b|\bmlb\b|soccer|football|tennis|\bufc\b|golf|\bf1\b|formula-1|cricket|boxing|olympic|world-cup|fifa|uefa|premier-league|champions-league|la-liga|serie-a|bundesliga|wimbledon|grand-slam|super-bowl|nascar|\bmma\b"),
-    ("tech", r"\btech|\bai\b|artificial-intelligence|openai|science|\bspace\b|spacex|apple|google|nvidia|\bmeta\b|software"),
-    ("geopolitics", r"geopolitic|ukraine|russia|israel|gaza|\biran\b|china|taiwan|middle-east|\bwar\b|ceasefire|\bnato\b|venezuela|north-korea|syria|military"),
-    ("politics", r"politic|election|congress|senate|trump|biden|president|parliament|government|supreme-court|\bus-"),
-    ("culture", r"culture|pop-culture|music|movie|film|oscar|grammy|award|\btv\b|television|celebrit|box-office|spotify|youtube|tiktok|billboard|entertainment"),
-    ("finance", r"econom|\bfed\b|inflation|\bcpi\b|interest-rate|stocks?|finance|business|earnings|\bipo\b|\bgdp\b|recession|tariff"),
+    ("sports", r"sport|\bnba\b|\bnfl\b|\bnhl\b|\bmlb\b|soccer|football|tennis|\bufc\b|golf|\bf1\b|formula-1|"
+               r"cricket|boxing|olympic|world-cup|fifa|uefa|premier-league|champions-league|super-bowl|\bmma\b"),
+    ("finance", r"econom|\bfed\b|inflation|\bcpi\b|interest-rate|stocks?|finance|business|earnings|\bipo\b|"
+                r"\bgdp\b|recession|tariff"),
+    ("politics", r"politic|election|congress|senate|trump|president|parliament|government|supreme-court|\bus-"),
+    ("weather", r"weather|temperature|hurricane|\bsnow\b|\brain\b|rainfall|precipitation"),
+    ("mentions", r"mention"),
+    ("tech", r"\btech|\bai\b|artificial-intelligence|openai|science|\bspace\b|spacex|apple|google|nvidia|\bmeta\b"),
+    ("culture", r"culture|music|movie|film|oscar|grammy|award|\btv\b|television|celebrit|box-office|spotify|youtube|"
+                r"tiktok|billboard|entertainment"),
 )
 
 
@@ -77,7 +87,13 @@ def tags(m: dict) -> list[str]:
 
 def lane(m: dict) -> str:
     text = " ".join(tags(m))
-    for name, pattern in LANE_RULES:
+    if re.search(ESPORTS, text):
+        return "esports"
+    fee_type = str(m.get("feeType") or "").lower()
+    for prefix, name in FEE_LANES:
+        if fee_type.startswith(prefix):
+            return name
+    for name, pattern in TAG_LANES:
         if re.search(pattern, text):
             return name
     return "other"
@@ -252,21 +268,24 @@ def _get(url: str, params: dict | None = None):
     return r.json()
 
 
-def fetch_markets(pages: int = 6, limit: int = 500, now: float | None = None) -> list[dict]:
-    """Open markets ending within the day band, busiest first, tags included."""
+def fetch_markets(pages: int = 30, now: float | None = None) -> list[dict]:
+    """Open markets ending within the day band, busiest first, tags included. Gamma serves 100 a page."""
     now = now or time.time()
     lo = datetime.fromtimestamp(now + C.DAYS_BAND[0] * 86400, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     hi = datetime.fromtimestamp(now + C.DAYS_BAND[1] * 86400, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    out = []
-    for page in range(pages):
-        batch = _get(f"{C.GAMMA}/markets", {"limit": limit, "offset": page * limit, "active": "true",
-                                            "closed": "false", "order": "volume24hr", "ascending": "false",
-                                            "include_tag": "true", "end_date_min": lo, "end_date_max": hi})
+    out: list = []
+    for _ in range(pages):
+        try:
+            batch = _get(f"{C.GAMMA}/markets", {"limit": 100, "offset": len(out), "active": "true",
+                                                "closed": "false", "order": "volume24hr", "ascending": "false",
+                                                "include_tag": "true", "end_date_min": lo, "end_date_max": hi})
+        except Exception:
+            if out:          # Gamma refuses offsets past ~2,000: the busiest 2,000 are plenty
+                break
+            raise
         if not batch:
             break
         out += batch
-        if len(batch) < limit:
-            break
     return out
 
 

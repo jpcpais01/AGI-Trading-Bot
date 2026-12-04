@@ -212,6 +212,12 @@ def test_lanes_and_eligibility():
     assert S.lane(mk(1, "q", ["Counter-Strike 2", "Esports", "Sports"])) == "esports"
     assert S.lane(mk(1, "q", ["Ukraine"])) == "geopolitics"
     assert S.lane(mk(1, "q", ["NBA", "Sports"])) == "sports"
+    # Polymarket's fee category decides first; esports hide inside the sports category
+    assert S.lane(mk(1, "Fed cut?", ["Fed", "Trump"], feeType="economics_fees")) == "finance"
+    assert S.lane(mk(1, "q", ["Esports", "counter strike 2"], feeType="sports_fees_v3")) == "esports"
+    assert S.lane(mk(1, "Hegseth out?", ["Geopolitics", "Politics"], feeType="politics_fees")) == "politics"
+    assert S.lane(mk(1, "Iran?", ["Geopolitics", "Politics", "Economy"], feeType=None)) == "geopolitics"
+    assert S.lane(mk(1, "q", ["Mentions", "Tech"], feeType="mentions_fees")) == "mentions"
     assert S.eligible(mk(1, "Will X win?", ["Politics"]), NOW) == (True, "")
     assert S.eligible(mk(1, "Lakers vs Celtics", ["NBA"]), NOW)[1] == "lane sports"
     assert S.eligible(mk(1, "Will Anthropic release a model?", ["Tech"]), NOW)[1] == "recused (our maker)"
