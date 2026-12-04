@@ -308,6 +308,9 @@ def _book_check(t: dict, now: float | None = None) -> str:
     if sizes:
         return (f" · the public book holds only {max(sizes):g} of its {left:g} at its price: part may have filled "
                 f"(`poly sync` books it)")
+    if t.get("post_only") is False:          # bought at the ask: it fills at once and leaves nothing in the book
+        return (" · bought at the ask: once the server places it, it fills at once and shows in the wallet below, "
+                "not in the book (`poly sync` books it)")
     age = (now - (LV.ts(t.get("ts")) or now)) / 60
     if age < PLACE_MINUTES:
         return f" · not in the public book yet ({age:.0f} min old: the server places it after the journal push)"
