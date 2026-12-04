@@ -52,3 +52,23 @@ Round 2 (portfolio construction; the holdout window is 2025-08-01 on, as before)
   printed breakdown, which showed its holdout, so its holdout is not clean; reported for the record only.
 - R2-3 I7, the maker entry, on the baseline (pre-registered in round 1).
 - R2-4 I9 alone at 10%, 15% and 20% a bet (the steady option, bigger).
+
+## Round 2 outcome (2026-12-04 ~23:45 UTC) and round 3 (written before running it)
+
+Round 2: R2-1 passed. The baseline plus I9 on its idle cash, sold to fund the baseline's bets: $100 -> $400 at 5% a
+sleeve bet, $432 at 10%, $472 at 20% (worst drop -19.0 to -19.2%, baseline alone $310, -19.4%); holdout window $184 /
+$190 / $198 vs $163 (worst -14.4 to -14.6% vs -14.9%). Never sold, the same sleeve lowers it ($296). R2-2 (rising Yes
+favourites as the sleeve): $322 at 5%, worse at 10-20%. R2-3 (maker entry) failed: the bids fill when the price falls
+(adverse selection); filled bids made -0.6 to -2.7c per $1 when a fill needs the day's average through the bid, and
+the bets that never dipped (+4.2 to +5.8c) are the ones it misses; the account ends at $87-187. R2-4: I9 alone $170
+(5%), $212 (10%), $237 (20%), worst drop -5% to -11%.
+
+Round 3:
+- R3-1 Robustness of R2-1, nothing picked from it: the sleeve's costs (entry and sale) x2 and x3; its orders filled a
+  day late; the sleeve with sports included, at 96-99.9c, with 2-30 and 8-60 days left, top 100 only; each at 10% a
+  sleeve bet next to the baseline, whole period and holdout window.
+- R3-2 Short-horizon cash sleeve: non-sports favourites at 97-99.9c with 2-7 days left, at 10%.
+- R3-3 Baseline add-on: a second baseline-sized bet on a baseline market 7 days after the first, if its favourite is
+  still at 80-99c with 8+ days left (same side), funded like the baseline.
+- R3-4 Leaders of non-sports multi-outcome contests (the leading outcome's Yes at 80-99c, 8-30 days) as the sleeve, at
+  5% and 10%; for the record (round 1's breakdown showed its numbers).
