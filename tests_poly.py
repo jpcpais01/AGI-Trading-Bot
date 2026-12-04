@@ -115,6 +115,31 @@ def test_lint_session_quarantines_and_reports_kinds_only():
     assert "31 cents" in q
 
 
+def test_lint_reads_every_censor_batch_on_the_sealed_side():
+    """Dec 4: five Censors wrote cards-a..e.jsonl into the blind folder and the chair merged them by hand; a seat saw
+    the unlinted files beside the clean one. Batches now live in ledger/censor/<session>/ and the lint reads them all."""
+    session = "20261204-1600"
+    sealed.seal({"session": session, "markets": {"8": {"id": "8", "slug": "m-8", "mid": 0.42}}}, session, C.SEALED)
+    folder = C.LEDGER / "censor" / session
+    folder.mkdir(parents=True, exist_ok=True)
+    card = lambda i, claim: json.dumps({"id": i, "market": "8", "claim": claim, "source": "https://x.example/a",
+                                        "date": "2026-12-04"}) + "\n"
+    (folder / "cards-a.jsonl").write_text(card(1, "The hearing is set for 10 December."))
+    (folder / "cards-b.jsonl").write_text(card(200, "Shares changed hands at 42 cents.") + card(201, "Two votes."))
+    stray = C.RESEARCH / session
+    stray.mkdir(parents=True, exist_ok=True)
+    (stray / "cards.jsonl").write_text(card(999, "An old unlinted card."))
+    assert wall.censor_files(session) == [folder / "cards-a.jsonl", folder / "cards-b.jsonl"]
+    r = wall.lint_session(session)
+    assert r["cards"] == 3 and r["clean"] == 2 and r["files"] == 2 and not r["blind_folder"]
+    assert dict(r["held"]) == {200: ["sealed-price"]}
+    clean = [json.loads(x)["id"] for x in (stray / "cards.clean.jsonl").read_text().splitlines()]
+    assert clean == [1, 201]                                                  # the stray file is never read
+    (folder / "cards-a.jsonl").unlink(); (folder / "cards-b.jsonl").unlink()
+    r = wall.lint_session(session)                                            # an older session: the old path
+    assert r["cards"] == 1 and r["blind_folder"]
+
+
 # ---- the book ----
 
 def test_blend_and_the_design_example():
@@ -236,6 +261,8 @@ def test_sheet_is_a_whitelist_and_pick_spreads_lanes():
                 "oneDayPriceChange", "lastTradePrice"):
         assert bad not in blob, bad
     assert sh["lane"] == "politics" and sh["other_outcomes"] == ["Other outcome"] and sh["outcomes"] == ["Yes", "No"]
+    # Rules often count only what happens "between market creation and the date" (Dec 4: three seats asked for it)
+    assert f"created {iso(-5)[:10]} · resolves {iso(10)[:10]}" in S.render([sh]), S.render([sh])
     ms = [mk(i, f"Politics {i}", ["Politics"], event="ev") for i in range(1, 6)]
     ms += [mk(10 + i, f"Esports {i}", ["Esports"]) for i in range(3)]
     ms += [mk(20, "Culture", ["Pop Culture"]), mk(30, "Sports", ["NBA"])]
@@ -383,13 +410,15 @@ def test_cli_session_end_to_end():
     for price in ("0.4321", "43.2", "0.2468", "24.7", "0.6543", "65.4", "0.4221", "0.4421"):
         assert price not in out and price not in sheets, price                  # phase 1 sees no price
     assert "agenda 3" in out and "lane sports 1" in out
-    cards = TMP / "cli" / "research" / "20261204-1400" / "cards.jsonl"
+    cards = TMP / "cli" / "ledger" / "censor" / "20261204-1400" / "cards.jsonl"
+    cards.parent.mkdir(parents=True, exist_ok=True)
     cards.write_text(json.dumps({"id": 1, "market": "2", "claim": "Vitality beat MOUZ 2-0 on 1 December.",
                                  "source": "https://liquipedia.net/x", "date": "2026-12-01"}) + "\n" +
                      json.dumps({"id": 2, "market": "2", "claim": "They trade around 25c after the win.",
                                  "source": "https://x.example", "date": "2026-12-01"}) + "\n")
     out = run("lint")
     assert "2 cards, 1 clean, 1 held (card 2: sealed-price)" in out and "25c" not in out
+    assert "blind folder" not in out and (TMP / "cli" / "research" / "20261204-1400" / "cards.clean.jsonl").exists()
     out = run("forecast", "--market", "2", "--seats", "Actuary=0.38,Beat reporter=40,Rules lawyer=0.36,"
               "Short-seller=0.33,Quant=0.37", "--why", "form and map pool")
     assert "37.0%" in out and "0.2468" not in out
@@ -1097,6 +1126,39 @@ def test_event_scan_seals_only_the_named_held_markets():
     tix = [json.loads(x) for x in (journal / "ledger" / "tickets.jsonl").read_text().splitlines()]
     assert not [t for t in tix if t["market"] == "904" and t.get("action") == "SELL"]
     assert not (journal / "ledger" / "sealed" / "20261205-2011.sealed").exists()
+
+
+def test_daily_scan_lists_every_open_outcome_of_an_agenda_event():
+    """Dec 4 19:14: the scan's busiest-2,000 fetch held one of Dust II's six sibling maps, so its sheet named one. The
+    daily scan now asks each agenda event for its open outcomes (names only) and falls back to the fetch."""
+    import argparse
+    from poly import cli
+    markets = [mk(951, "Will Dust II be the most played map?", ["Esports"], event="ev95", groupItemTitle="Dust II"),
+               mk(952, "Will Inferno be the most played map?", ["Esports"], event="ev95", groupItemTitle="Inferno"),
+               mk(953, "Will the bill pass?", ["Politics"], event="ev96")]
+    asked = []
+
+    def outcomes(ev):
+        asked.append(ev)
+        return ["Ancient", "Dust II", "Inferno", "Mirage"] if ev == "ev95" else []
+
+    saved = S.fetch_markets, S.fetch_event_outcomes
+    S.fetch_markets, S.fetch_event_outcomes = (lambda now=None, pages=30: markets), outcomes
+    try:
+        cli.cmd_scan(argparse.Namespace(from_file=None, session="20261205-0900", n=3, clarify=False, markets=None))
+    finally:
+        S.fetch_markets, S.fetch_event_outcomes = saved
+    assert sorted(asked) == ["ev95", "ev96"], asked
+    rows = [json.loads(x) for x in (C.RESEARCH / "20261205-0900" / "markets.jsonl").read_text().splitlines()]
+    by_id = {r["id"]: r for r in rows}
+    assert by_id["951"]["other_outcomes"] == ["Ancient", "Inferno", "Mirage"], by_id["951"]
+    # The API lists an event's outcomes in volume order, a hint at where the money is: sheets sort them (Dec 4 20:08)
+    assert S.sheet(mk(954, "q", ["Politics"]), ["↑12.5k", "↑7k", "↑10k", "↑6.5k", "beta", "Alpha"], NOW)[
+        "other_outcomes"] == ["Alpha", "beta", "↑6.5k", "↑7k", "↑10k", "↑12.5k"]
+    assert by_id["952"]["other_outcomes"] == ["Ancient", "Dust II", "Mirage"], by_id["952"]
+    assert "other_outcomes" not in by_id["953"]        # an event that answers nothing keeps the fetch's (none)
+    sheets = (C.RESEARCH / "20261205-0900" / "markets.md").read_text()
+    assert "the event's other outcomes: Ancient, Inferno, Mirage" in sheets and "0.4321" not in sheets
 
 
 if __name__ == "__main__":

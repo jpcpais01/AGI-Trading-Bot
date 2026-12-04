@@ -129,6 +129,12 @@ def cmd_scan(args):
         agenda, counts = S.pick(markets, n=args.n, now=now, keep=tuple(keep))
         pool = [m for m in markets if S.eligible(m, now)[0] or str(m.get("id")) in keep]
         sibs = S.siblings_of(markets)
+        if not args.from_file:
+            # The fetch holds only the busiest ~2,000 markets, so an event's quieter outcomes were missing from the
+            # sheets (Dec 4 19:14: Dust II's sheet named one other map of six, NiP's five other teams of eleven).
+            # Each agenda event's full list of open outcomes comes from the event itself: names only, no prices.
+            for ev in {S.event_of(m).get("id") for m in agenda} - {None}:
+                sibs[ev] = S.fetch_event_outcomes(str(ev)) or sibs.get(ev, [])
     snap = S.snapshot(pool, agenda, session)
     path = sealed.seal(snap, session)
     sheets = []
@@ -167,7 +173,12 @@ def cmd_lint(args):
     session = _session(args)
     r = wall.lint_session(session)
     held = "; ".join(f"card {cid}: {', '.join(k)}" for cid, k in r["held"]) or "none"
-    print(f"Lint {session}: {r['cards']} cards, {r['clean']} clean, {len(r['held'])} held ({held})")
+    print(f"Lint {session}: {r['cards']} cards, {r['clean']} clean, {len(r['held'])} held ({held})"
+          f" · {r['files']} Censor file(s)")
+    if not r["files"]:
+        print(f"WARNING: no cards: the Censor writes them to {C.LEDGER / 'censor' / session}/cards*.jsonl")
+    if r["blind_folder"]:
+        print("WARNING: the unlinted cards sit in the blind folder: the Censor writes to ledger/censor/<session>/")
     if not r["sealed"]:
         print("WARNING: no sealed snapshot for this session, so the market's own price was not looked for.")
     print(f"The council reads only {C.RESEARCH / session / 'cards.clean.jsonl'}")

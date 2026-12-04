@@ -21,7 +21,7 @@ A council session follows [`MANUAL.md`](MANUAL.md); the meeting itself (seats, o
 | Step | Command | Prints |
 | --- | --- | --- |
 | Scan: pick 6–10 markets, seal every price, write blind sheets | `python -m poly scan` | the agenda, no prices |
-| The Researcher writes raw notes to `ledger/raw/`; the Censor writes fact cards to `research/<session>/cards.jsonl` | (agents) | a count only |
+| The Researcher writes raw notes to `ledger/raw/`; the Censor writes fact cards to `ledger/censor/<session>/cards*.jsonl`; the lint copies the clean ones to `research/<session>/cards.clean.jsonl` | (agents) | a count only |
 | Lint the cards: odds words, betting lines, prediction sites, the market's own price in any form | `python -m poly lint` | card ids and hit kinds |
 | The council debates from `markets.md` and `cards.clean.jsonl`, then records its sealed finals | `python -m poly forecast --market ID --seats "Actuary=0.31,..."` | our number |
 | **Reveal** (phase 2 starts here) | `python -m poly reveal` | the sealed prices next to our numbers |

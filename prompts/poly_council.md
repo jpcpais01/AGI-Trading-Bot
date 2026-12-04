@@ -103,10 +103,15 @@ Every seat writes three lines; the chair reads them back into the transcript:
    and the oath. Each seat returns up to 3 questions per market
    (`Q <id>: ...`) and nothing else yet. Merge duplicates. Add the questions the rules raise (the Rules lawyer's) and
    the ones nobody asked.
-2. **Researchers.** One `poly-researcher` per 2–4 markets, in parallel. Brief: the session id, its markets' ids and
-   questions, and its output file `poly_journal/ledger/raw/<session>/<market id>.md`. Its reply is a count; never ask
-   it for content and never open its file.
-3. **Censor.** One `poly-censor`: the raw note files of the session → `poly_journal/research/<session>/cards.jsonl`.
+2. **Researchers.** One `poly-researcher` per 2 markets (3 at most), in parallel. Brief: the session id, its markets'
+   ids and questions, its output file `poly_journal/ledger/raw/<session>/<market id>.md`, and the time box: about 10
+   minutes and 12 searches. Its reply is a count; never ask it for content and never open its file. At 12 minutes
+   send each researcher still out "write what you have now"; at 15 the Censor starts on the files that exist, and a
+   late file joins a second Censor batch. Dec 4: four researchers on 2-4 markets each, with no time box, took 25-38
+   minutes retrying blocked sites, and the council ran 90 minutes against a 60-minute hard stop.
+3. **Censor.** One `poly-censor`: the raw note files of the session → `poly_journal/ledger/censor/<session>/cards.jsonl`
+   (sealed side: no seat reads there). Censors working in parallel each get their own batch file in that folder
+   (`cards-a.jsonl`, `cards-b.jsonl`, with separate id ranges); the lint reads them all.
 4. **Lint.** `python -m poly lint`. It prints card ids and hit kinds only. If cards were held, send the Censor one
    rewrite request (it reads the quarantine and appends clean replacements), then lint again. Only
    `cards.clean.jsonl` ever reaches the seats.
@@ -152,7 +157,7 @@ top, then every statement in order (`**Quant** (turn 2): ...`). Run `python -m p
    missed an FAA slide and a Coast Guard notice the morning's ledger already had, and the room's number went 9 points
    too high. Then send the Researcher a phase 2 brief ("phase 2: search freely, odds included, for why the market
    sits at X% and we sit at Y%; write `ledger/raw/<session>/phase2-<id>.md` and summarize it for the room in five
-   lines"). Share the summary
+   lines"); one researcher per two gap markets, in parallel, time-boxed to about 8 minutes. Share the summary
    with the seats. Each seat may give an informed number (`INFORMED <id>: <p>% — <the new fact>`); the informed
    estimate is their median. No new fact, no change: the informed number equals the blind one.
 3. **Size.** New markets: `python -m poly size --market <id> --q-informed <q> --live --record`. It blends in

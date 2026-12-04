@@ -159,6 +159,14 @@ def eligible(m: dict, now: float | None = None) -> tuple[bool, str]:
     return True, ""
 
 
+def natural(text) -> list:
+    """Sort key: '↑7k' before '↑10k', 'Team 9' before 'Team 10', case ignored."""
+    out = []
+    for part in re.split(r"(\d+(?:\.\d+)?)", str(text or "").lower()):
+        out.append((0, float(part), "") if part and part[0].isdigit() else (1, 0.0, part))
+    return out
+
+
 def sheet(m: dict, siblings: list[str] | None = None, now: float | None = None) -> dict:
     """The blind sheet: whitelisted fields, the lane, the days left and the event's other outcomes."""
     s = {k: m.get(k) for k in BLIND_FIELDS if m.get(k) not in (None, "")}
@@ -170,7 +178,7 @@ def sheet(m: dict, siblings: list[str] | None = None, now: float | None = None) 
     if end:
         s["days_left"] = round((end - (now or time.time())) / 86400, 1)
     if siblings:
-        s["other_outcomes"] = siblings
+        s["other_outcomes"] = sorted(siblings, key=natural)   # the API's order follows volume: never let it show
     s["tags"] = sorted({t.get("label") for t in (m.get("tags") or []) if isinstance(t, dict) and t.get("label")})
     return s
 
@@ -247,8 +255,8 @@ def render(sheets: list[dict]) -> str:
     lines = ["# Blind market sheets", "", "Questions, rules and dates only. Prices are sealed until the reveal.", ""]
     for i, s in enumerate(sheets, 1):
         lines += [f"## {i}. {s.get('question')}", "",
-                  f"- id {s.get('id')} · lane {s.get('lane')} · resolves {str(s.get('endDate', '?'))[:10]}"
-                  f" ({s.get('days_left', '?')} days)",
+                  f"- id {s.get('id')} · lane {s.get('lane')} · created {str(s.get('createdAt') or '?')[:10]}"
+                  f" · resolves {str(s.get('endDate', '?'))[:10]} ({s.get('days_left', '?')} days)",
                   f"- event: {s.get('event') or '-'}"]
         if s.get("other_outcomes"):
             lines.append(f"- the event's other outcomes: {', '.join(map(str, s['other_outcomes'][:30]))}")
