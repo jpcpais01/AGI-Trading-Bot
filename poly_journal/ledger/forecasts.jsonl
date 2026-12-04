@@ -28,3 +28,9 @@
 {"decision": "PASS: edge 2.3 points after costs: under the 4-point minimum", "id": "20261204-1342:7541458", "kind": "hold", "p_reveal": 0.525, "q_blend": 0.5475972640653791, "q_informed": 0.57, "ts": "2026-12-04T14:47:44Z"}
 {"decision": "PASS: spread 12.0 points: over the 6-point limit to make", "id": "20261204-1342:7433121", "kind": "hold", "p_reveal": 0.34, "q_blend": 0.23166247903554, "q_informed": 0.15, "ts": "2026-12-04T14:47:52Z"}
 {"correction": "phase 2 correction round 14:49-14:51 UTC: the afternoon research missed the FAA slide (NET Dec 16) and the Coast Guard reentry notice (Dec 16-17) that the morning ledger had; the seats re-priced at 80/83/85/86/89, median 85; the ticket stands (the 8% cap binds at 85% as at 94%)", "id": "20261204-1342:916715", "q_blend": 0.6872145825820428, "q_informed": 0.85, "q_informed_first": 0.94, "ts": "2026-12-04T14:51:35Z"}
+{"correction": "the 14:47 review's informed number (HOLD NO), recorded after the fact: review wrote no row for a HOLD before this fix", "id": "20261204-1342:6935423", "q_blend": 0.5521061970665438, "q_informed": 0.45, "ts": "2026-12-04T15:12:26Z"}
+{"correction": "the 14:47 review's informed number (chair's HOLD over the tool's SELL), recorded after the fact: review wrote no row for a HOLD before this fix", "id": "20261204-1342:7288059", "q_blend": 0.7730762651655465, "q_informed": 0.78, "ts": "2026-12-04T15:12:26Z"}
+{"correction": "the 14:47 review's informed number (SELL), recorded after the fact: review wrote no row before this fix", "id": "20261204-1342:7546961", "q_blend": 0.9133122386104296, "q_informed": 0.9, "ts": "2026-12-04T15:12:26Z"}
+{"id": "20261204-1342:6935423", "p_reveal": 0.675, "q_blend": 0.5658916340512818, "ts": "2026-12-04T15:12:39Z"}
+{"id": "20261204-1342:7288059", "p_reveal": 0.749, "q_blend": 0.7648536116529673, "ts": "2026-12-04T15:12:39Z"}
+{"id": "20261204-1342:7546961", "p_reveal": 0.92, "q_blend": 0.9105024880518253, "ts": "2026-12-04T15:12:39Z"}
