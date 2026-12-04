@@ -1,0 +1,387 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1000" width="1600" height="1000">
+<defs>
+ <filter id="thread" x="-5%" y="-5%" width="110%" height="110%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="3" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+ </filter>
+ <filter id="grain" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>
+  <feColorMatrix values="0 0 0 0 0.30  0 0 0 0 0.22  0 0 0 0 0.10  0 0 0 0.6 -0.16"/>
+ </filter>
+ <filter id="blur7" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+ <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0,0.5H4M0.5,0V4" stroke="#a8925f" stroke-width="0.5" opacity="0.45"/></pattern>
+ <pattern id="couch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0,2.5H5" stroke="#0b1440" stroke-width="0.8" opacity="0.3"/></pattern>
+ <pattern id="couchL" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><path d="M0,2.5H5" stroke="#fff6dc" stroke-width="0.8" opacity="0.28"/></pattern>
+ <pattern id="mail" width="6" height="5" patternUnits="userSpaceOnUse"><rect width="6" height="5" fill="#2b4cb3"/><circle cx="3" cy="2.5" r="1.7" fill="none" stroke="#c9d3f2" stroke-width="0.8"/></pattern>
+ <pattern id="tiles" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#e9a21b"/><path d="M0,10 Q4,0 8,10 Q12,0 16,10" fill="none" stroke="#14235f" stroke-width="1.2" stroke-dasharray="2 1"/></pattern>
+ <pattern id="caust" width="90" height="40" patternUnits="userSpaceOnUse"><path d="M0,20 C15,8 30,32 45,20 C60,8 75,32 90,20" fill="none" stroke="#dfe8ff" stroke-width="1.4" opacity="0.5"/><path d="M0,38 C20,30 25,44 45,36" fill="none" stroke="#f4c55a" stroke-width="1" opacity="0.45"/></pattern>
+ <pattern id="brd" width="180" height="58" patternUnits="userSpaceOnUse">
+  <path d="M0,58 L20,0 L36,0 L16,58Z" fill="#1e3796"/>
+  <path d="M90,58 L110,0 L126,0 L106,58Z" fill="#e9a21b"/>
+  <g stroke="#14235f" stroke-width="1.3" stroke-linejoin="round">
+   <path d="M42,38 C46,28 60,24 70,30 L79,24 L77,32 C75,40 65,44 55,44 L47,50 L49,43 Z" fill="#e9a21b"/>
+   <path d="M54,34 C60,28 68,28 72,31 M56,44 L54,52 M64,43 L64,52" fill="none"/>
+   <path d="M134,32 C140,24 156,24 164,30 L173,24 L171,32 C167,40 152,42 142,40 L136,46 L138,39 Z" fill="#1e3796"/>
+   <path d="M146,40 L144,52 M156,40 L157,52" fill="none"/>
+  </g>
+ </pattern>
+ <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d52b8"/><stop offset="0.55" stop-color="#1b3189"/><stop offset="1" stop-color="#0d1a4e"/></linearGradient>
+ <linearGradient id="shaft" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#fff2c2" stop-opacity="0.85"/><stop offset="0.7" stop-color="#f4c55a" stop-opacity="0.25"/><stop offset="1" stop-color="#f4c55a" stop-opacity="0"/></linearGradient>
+ <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff2c2" stop-opacity="0.9"/><stop offset="1" stop-color="#f4c55a" stop-opacity="0"/></radialGradient>
+ <clipPath id="hole"><rect x="768" y="652" width="64" height="48"/></clipPath>
+ <g id="fig" stroke="#0e1a4f" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-7,-46 C-8,-34 -10,-20 -12,-5 L-22,-2 C-24,1 -22,3 -19,3 L-4,3 L-3,-6 C-1,-20 1,-34 3,-46 Z" fill="#14235f"/>
+  <path d="M-9,-36 L-1,-30 M-10,-26 L-2,-20 M-11,-16 L-3,-10" stroke="#e9a21b" stroke-width="1.2" fill="none"/>
+  <path d="M0,-48 C6,-42 12,-36 15,-30 C16,-24 16,-20 16,-16 L27,-14 C29,-11 27,-9 24,-9 L10,-9 L9,-16 C9,-22 7,-28 2,-34 L-6,-42 Z" fill="#23409e"/>
+  <path d="M8,-36 L14,-28 M10,-24 L16,-20" stroke="#e9a21b" stroke-width="1.2" fill="none"/>
+  <path d="M-6,-90 C-13,-83 -17,-73 -18,-63 L-12,-62 C-11,-71 -7,-79 -1,-85 Z"/>
+  <path d="M-19,-63 C-20,-59 -17,-56 -14,-57 C-11,-58 -11,-61 -12,-63 Z" fill="#efd9b0"/>
+  <path d="M-9,-94 C-14,-82 -15,-70 -13,-62 C-19,-54 -23,-45 -25,-37 Q-13,-32 -1,-36 Q11,-32 22,-38 C20,-47 16,-55 12,-62 C14,-72 13,-84 9,-94 Q0,-98 -9,-94 Z"/>
+  <path d="M-9,-94 C-14,-82 -15,-70 -13,-62 C-19,-54 -23,-45 -25,-37 Q-13,-32 -1,-36 Q11,-32 22,-38 C20,-47 16,-55 12,-62 C14,-72 13,-84 9,-94 Q0,-98 -9,-94 Z" fill="url(#couch)" stroke="none"/>
+  <path d="M-13,-62 Q0,-58 12,-62" fill="none" stroke="#e9a21b" stroke-width="2.6"/>
+  <path d="M-24,-39 Q-13,-34 -1,-38 Q11,-34 21,-40" fill="none" stroke="#f6e7c1" stroke-width="1.4" stroke-dasharray="2 2"/>
+  <path d="M-3,-95 L-2,-101 L5,-101 L6,-95 Z" fill="#efd9b0"/>
+  <path d="M5,-90 C13,-86 22,-80 30,-75 L27,-69 C19,-73 11,-77 3,-81 Z"/>
+  <path d="M30,-77 C34,-77 36,-73 34,-70 C32,-68 28,-68 27,-70 Z" fill="#efd9b0"/>
+  <path d="M-8,-110 C-9,-120 -2,-126 5,-125 C12,-124 15,-119 14,-113 L18,-106 L14,-105 C14,-102 12,-100 9,-100 C5,-99 1,-99 -2,-101 C-6,-103 -8,-106 -8,-110 Z" fill="#efd9b0"/>
+  <path d="M-9,-109 C-11,-121 -2,-128 6,-127 C13,-126 16,-121 15,-116 C10,-119 4,-119 0,-115 C-3,-112 -5,-108 -7,-104 Z" fill="#1e3796"/>
+  <path d="M-1,-113 C-4,-113 -4,-107 -1,-107" fill="none" stroke-width="1.2"/>
+  <path d="M6,-114 Q9,-116.5 12,-114 Q9,-112.5 6,-114 Z" fill="#fffaf0" stroke-width="1"/>
+  <circle cx="10" cy="-114" r="1.1" fill="#0e1a4f" stroke="none"/>
+  <path d="M5,-117.5 Q9,-119.5 13,-117.5" fill="none" stroke-width="1.2"/>
+  <path d="M10,-104.5 Q13,-103 16,-105" fill="none" stroke-width="1.3"/>
+  <path d="M10,-102 L13,-102" fill="none" stroke-width="1"/>
+  <path d="M3,-108 q3,2 6,0" fill="none" stroke="#c96b4a" stroke-width="1" opacity="0.6"/>
+ </g>
+ <g id="kite">
+  <path d="M0,0 C13,0 22,3 22,10 C22,30 11,50 0,64 C-11,50 -22,30 -22,10 C-22,3 -13,0 0,0 Z" stroke="#0e1a4f" stroke-width="2"/>
+  <path d="M0,0 C13,0 22,3 22,10 C22,30 11,50 0,64 C-11,50 -22,30 -22,10 C-22,3 -13,0 0,0 Z" fill="url(#couch)"/>
+  <path d="M0,4 C11,4 18,6 18,11 C18,29 9,46 0,58 C-9,46 -18,29 -18,11 C-18,6 -11,4 0,4 Z" fill="none" stroke="#fff3cf" stroke-width="1.2" stroke-dasharray="2.5 1.5"/>
+ </g>
+ <g id="fish" stroke="#0e1a4f" stroke-width="1.3" stroke-linejoin="round">
+  <path d="M0,0 C8,-9 22,-9 30,0 C22,9 8,9 0,0 Z"/>
+  <path d="M30,0 L41,-8 L38,0 L41,8 Z"/>
+  <path d="M10,-5 C14,-1 14,1 10,5 M17,-6 C21,-2 21,2 17,6" fill="none" stroke="#fff3cf" stroke-width="1" stroke-dasharray="1.5 1.2"/>
+  <circle cx="5" cy="-1.5" r="1.4" fill="#0e1a4f" stroke="none"/>
+ </g>
+</defs>
+
+<!-- linen ground -->
+<rect width="1600" height="1000" fill="#eadcbc"/>
+<rect width="1600" height="1000" fill="url(#weave)"/>
+
+<!-- top border -->
+<rect x="0" y="6" width="1600" height="58" fill="url(#brd)" filter="url(#thread)"/>
+<path d="M0,66 H1600" stroke="#1e3796" stroke-width="3" stroke-dasharray="5 2"/>
+<path d="M0,71 H1600" stroke="#e9a21b" stroke-width="2.4" stroke-dasharray="4 2"/>
+
+<!-- stitched captions on bare linen -->
+<text x="60" y="110" font-family="Georgia, 'Times New Roman', serif" font-size="24" font-weight="bold" letter-spacing="3" fill="#1e3796">HIC REX LIBRVM AEDIFICAT</text>
+<text x="62" y="132" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-style="italic" fill="#8a5a0c">Here the PM builds the book</text>
+<text x="1560" y="110" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="bold" letter-spacing="3" fill="#1e3796">ISTI MIRANT STELLAM</text>
+<text x="1560" y="132" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-style="italic" fill="#8a5a0c">they wonder at the star: payrolls 13:30 UTC, Fed hike Dec 9</text>
+
+<!-- the comet (Halley's, as in 1066) -->
+<g filter="url(#thread)">
+ <circle cx="1205" cy="96" r="26" fill="url(#halo)"/>
+ <path d="M1205,96 L1060,80 M1205,96 L1070,96 M1205,96 L1066,112 M1205,96 L1090,72 M1205,96 L1092,122" stroke="#e9a21b" stroke-width="3" stroke-dasharray="6 2.5" stroke-linecap="round"/>
+ <path d="M1205,96 L1080,88 M1205,96 L1082,104" stroke="#1e3796" stroke-width="2" stroke-dasharray="5 2.5"/>
+ <path d="M1195,96 L1205,84 L1215,96 L1205,108 Z" fill="#f4c55a" stroke="#14235f" stroke-width="1.6"/>
+ <path d="M1205,78 V114 M1187,96 H1223" stroke="#14235f" stroke-width="1.3"/>
+</g>
+
+<!-- the hall, under water -->
+<g filter="url(#thread)">
+ <rect x="0" y="176" width="1600" height="694" fill="url(#water)"/>
+ <rect x="0" y="176" width="1600" height="694" fill="url(#couchL)"/>
+ <rect x="0" y="180" width="1600" height="200" fill="url(#caust)" opacity="0.6"/>
+ <!-- roof -->
+ <rect x="0" y="150" width="1600" height="28" fill="url(#tiles)" stroke="#14235f" stroke-width="2"/>
+ <path d="M690,152 C690,96 910,96 910,152 Z" fill="url(#tiles)" stroke="#14235f" stroke-width="2.2"/>
+ <path d="M800,98 V76 M790,84 H810" stroke="#14235f" stroke-width="3"/>
+ <circle cx="800" cy="74" r="4" fill="#e9a21b" stroke="#14235f" stroke-width="1.5"/>
+ <!-- columns, leaning in (worm's-eye) -->
+ <g stroke="#0e1a4f" stroke-width="2">
+  <path d="M168,870 L196,190 L222,190 L206,870 Z" fill="#e9a21b"/>
+  <path d="M1394,870 L1378,190 L1404,190 L1432,870 Z" fill="#e9a21b"/>
+  <path d="M520,870 L532,190 L556,190 L556,870 Z" fill="#e9a21b"/>
+  <path d="M1044,870 L1044,190 L1068,190 L1080,870 Z" fill="#e9a21b"/>
+  <path d="M182,190 h52 v-14 h-52 Z M1366,190 h52 v-14 h-52 Z M520,190 h48 v-14 h-48 Z M1032,190 h48 v-14 h-48 Z" fill="#1e3796"/>
+ </g>
+ <path d="M190,860 L208,200 M1410,860 L1392,200 M538,860 L544,200 M1062,860 L1056,200" stroke="#14235f" stroke-width="1.5" stroke-dasharray="3 3"/>
+ <!-- arches -->
+ <g fill="none" stroke-linecap="round">
+  <path d="M556,300 C556,186 1044,186 1044,300" stroke="#e9a21b" stroke-width="16"/>
+  <path d="M556,300 C556,186 1044,186 1044,300" stroke="#14235f" stroke-width="2" stroke-dasharray="8 6"/>
+  <path d="M222,330 C222,200 532,200 532,330" stroke="#e9a21b" stroke-width="13"/>
+  <path d="M1068,330 C1068,200 1378,200 1378,330" stroke="#e9a21b" stroke-width="13"/>
+  <path d="M222,330 C222,200 532,200 532,330 M1068,330 C1068,200 1378,200 1378,330" stroke="#14235f" stroke-width="1.8" stroke-dasharray="7 5"/>
+  <path d="M-20,350 C-20,220 182,220 182,350 M1418,350 C1418,220 1620,220 1620,350" stroke="#e9a21b" stroke-width="12"/>
+ </g>
+</g>
+
+<!-- the staircase, seen from its foot -->
+<g filter="url(#thread)" stroke="#0e1a4f" stroke-width="2" stroke-linejoin="round">
+ <polygon points="240,860 1360,860 1295,780 305,780" fill="#1e3796"/>
+ <polygon points="305,780 1295,780 1237,708 363,708" fill="#2c4eb6"/>
+ <polygon points="363,708 1237,708 1185,644 415,644" fill="#1e3796"/>
+ <polygon points="415,644 1185,644 1139,587 461,587" fill="#2c4eb6"/>
+ <polygon points="461,587 1139,587 1097,536 503,536" fill="#1e3796"/>
+ <polygon points="503,536 1097,536 1060,490 540,490" fill="#2c4eb6"/>
+ <polygon points="540,490 1060,490 1027,449 573,449" fill="#1e3796"/>
+ <polygon points="573,449 1027,449 997,412 603,412" fill="#2c4eb6"/>
+ <polygon points="603,412 997,412 970,379 630,379" fill="#1e3796"/>
+ <polygon points="240,860 1360,860 970,379 630,379" fill="url(#couch)" stroke="none"/>
+ <g fill="none" stroke="#e9a21b" stroke-width="6" stroke-linecap="butt">
+  <path d="M305,783 H1295 M363,711 H1237 M415,647 H1185 M461,590 H1139 M503,539 H1097 M540,493 H1060 M573,452 H1027 M603,415 H997 M630,382 H970"/>
+ </g>
+ <g fill="none" stroke="#8a5a0c" stroke-width="1.2" stroke-dasharray="3 2">
+  <path d="M305,786 H1295 M363,714 H1237 M415,650 H1185 M461,593 H1139 M503,542 H1097 M540,496 H1060"/>
+ </g>
+ <rect x="0" y="860" width="1600" height="12" fill="#e9a21b"/>
+</g>
+
+<!-- underwater shafts of light from the high windows -->
+<g opacity="0.55" filter="url(#blur7)">
+ <path d="M300,178 L360,178 L860,870 L700,870 Z" fill="url(#shaft)"/>
+ <path d="M420,178 L452,178 L1060,870 L960,870 Z" fill="url(#shaft)"/>
+ <path d="M220,178 L246,178 L520,870 L430,870 Z" fill="url(#shaft)"/>
+ <path d="M640,178 L668,178 L1300,780 L1220,800 Z" fill="url(#shaft)"/>
+</g>
+
+<!-- fish and bubbles in the hall -->
+<g filter="url(#thread)">
+ <use xlink:href="#fish" transform="translate(300,300) scale(1.1)" fill="#e9a21b"/>
+ <use xlink:href="#fish" transform="translate(1300,268) scale(-1,1)" fill="#f6e7c1"/>
+ <use xlink:href="#fish" transform="translate(86,470) scale(0.9)" fill="#f6e7c1"/>
+ <use xlink:href="#fish" transform="translate(1530,520) scale(-0.9,0.9)" fill="#e9a21b"/>
+ <use xlink:href="#fish" transform="translate(420,410) scale(0.7)" fill="#f6e7c1"/>
+</g>
+<g fill="none" stroke="#dfe8ff" stroke-width="1.3" opacity="0.8">
+ <circle cx="250" cy="560" r="4"/><circle cx="258" cy="530" r="3"/><circle cx="252" cy="505" r="2.2"/>
+ <circle cx="1340" cy="560" r="4"/><circle cx="1332" cy="528" r="3"/><circle cx="1338" cy="500" r="2"/>
+ <circle cx="760" cy="300" r="3"/><circle cx="766" cy="276" r="2.2"/><circle cx="845" cy="292" r="2.6"/>
+ <circle cx="120" cy="330" r="3"/><circle cx="1480" cy="380" r="3.4"/><circle cx="1470" cy="350" r="2.3"/>
+</g>
+
+<!-- THE THRONE and the PM -->
+<g filter="url(#thread)" stroke="#0e1a4f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M752,330 L752,226 C752,204 848,204 848,226 L848,330 Z" fill="#e9a21b"/>
+ <path d="M752,330 L752,226 C752,204 848,204 848,226 L848,330 Z" fill="url(#couch)" stroke="none"/>
+ <path d="M760,226 C760,212 840,212 840,226 V320 H760 Z" fill="none" stroke="#1e3796" stroke-width="1.6" stroke-dasharray="4 3"/>
+ <path d="M738,322 H862 V344 H738 Z" fill="#1e3796"/>
+ <path d="M742,344 L746,376 M858,344 L854,376" stroke-width="6"/>
+ <path d="M738,322 C728,316 722,322 724,330 C726,338 734,340 738,336 Z M862,322 C872,316 878,322 876,330 C874,338 866,340 862,336 Z" fill="#e9a21b"/>
+ <circle cx="728" cy="326" r="1.6" fill="#0e1a4f"/><circle cx="872" cy="326" r="1.6" fill="#0e1a4f"/>
+ <path d="M768,366 H832 V379 H768 Z" fill="#e9a21b"/>
+ <!-- mantle -->
+ <path d="M764,248 C748,272 744,312 748,350 L852,350 C856,312 852,272 836,248 Z" fill="#e9a21b"/>
+ <path d="M764,248 C748,272 744,312 748,350 L852,350 C856,312 852,272 836,248 Z" fill="url(#couch)" stroke="none"/>
+ <!-- legs and shoes -->
+ <path d="M778,352 L778,368 L770,370 C768,374 772,376 776,376 L790,376 L790,352 Z M810,352 L810,376 L824,376 C828,376 832,374 830,370 L822,368 L822,352 Z" fill="#14235f"/>
+ <!-- tunic -->
+ <path d="M774,246 C770,262 768,290 770,318 C760,326 754,340 756,356 L844,356 C846,340 840,326 830,318 C832,290 830,262 826,246 Q800,238 774,246 Z" fill="#1e3796"/>
+ <path d="M774,246 C770,262 768,290 770,318 C760,326 754,340 756,356 L844,356 C846,340 840,326 830,318 C832,290 830,262 826,246 Q800,238 774,246 Z" fill="url(#couchL)" stroke="none"/>
+ <path d="M770,300 Q800,307 830,300" fill="none" stroke="#e9a21b" stroke-width="4"/>
+ <path d="M758,352 Q800,358 842,352" fill="none" stroke="#f6e7c1" stroke-width="1.6" stroke-dasharray="3 2"/>
+ <path d="M786,244 L800,262 L814,244" fill="none" stroke="#e9a21b" stroke-width="2.4"/>
+ <!-- the book on his knee, held by his left hand -->
+ <path d="M804,306 L846,300 L849,328 L807,334 Z" fill="#f6e7c1"/>
+ <path d="M826,303 L828,331 M811,312 L822,310.5 M811,318 L822,316.5 M831,309 L843,307 M831,315 L843,313" fill="none" stroke-width="1.1"/>
+ <path d="M826,250 C838,262 846,278 846,294 L838,298 C836,284 830,270 820,260 Z" fill="#1e3796"/>
+ <path d="M838,296 C842,292 850,294 850,300 C850,306 842,308 838,304 Z" fill="#efd9b0"/>
+ <!-- sceptre arm, raised in judgement -->
+ <path d="M776,250 C764,258 754,272 750,286 C749,292 756,295 760,290 C763,280 767,272 774,266 Z" fill="#1e3796"/>
+ <path d="M751,288 C747,278 747,266 749,258 L758,258 C758,266 760,276 762,286 Z" fill="#1e3796"/>
+ <path d="M754,300 V176" stroke="#e9a21b" stroke-width="4"/>
+ <path d="M754,176 C746,170 746,160 754,154 C762,160 762,170 754,176 Z M754,170 C744,172 738,166 742,160 M754,170 C764,172 770,166 766,160" fill="#e9a21b" stroke-width="1.6"/>
+ <path d="M747,250 C747,244 761,244 761,250 L761,260 C761,264 747,264 747,260 Z" fill="#efd9b0"/>
+ <!-- neck and head, frontal -->
+ <path d="M793,236 L793,248 L807,248 L807,236 Z" fill="#efd9b0"/>
+ <path d="M784,214 C784,200 791,192 800,192 C809,192 816,200 816,214 C816,226 812,236 800,242 C788,236 784,226 784,214 Z" fill="#efd9b0"/>
+ <path d="M784,212 C780,210 779,220 784,222 M816,212 C820,210 821,220 816,222" fill="#efd9b0" stroke-width="1.4"/>
+ <path d="M783,214 C781,200 788,188 800,188 C812,188 819,200 817,214 C815,204 810,198 800,198 C790,198 785,204 783,214 Z" fill="#1e3796"/>
+ <path d="M783,196 L783,180 L790,188 L795,175 L800,186 L805,175 L810,188 L817,180 L817,196 Z" fill="#e9a21b"/>
+ <circle cx="791" cy="191" r="1.8" fill="#1e3796" stroke="none"/><circle cx="800" cy="191" r="1.8" fill="#1e3796" stroke="none"/><circle cx="809" cy="191" r="1.8" fill="#1e3796" stroke="none"/>
+ <path d="M787,214 Q792,210 797,214 Q792,216.5 787,214 Z M803,214 Q808,210 813,214 Q808,216.5 803,214 Z" fill="#fffaf0" stroke-width="1.1"/>
+ <circle cx="790.8" cy="214" r="1.5" fill="#0e1a4f" stroke="none"/><circle cx="806.8" cy="214" r="1.5" fill="#0e1a4f" stroke="none"/>
+ <path d="M786,207.5 Q792,206 797,209.5 M803,209.5 Q808,206 814,207.5" fill="none" stroke-width="1.6"/>
+ <path d="M800,212 L798,224 Q800,226 802,224" fill="none" stroke-width="1.3"/>
+ <path d="M788,231 C790,242 796,249 800,249 C804,249 810,242 812,231 C808,237 804,239 800,239 C796,239 792,237 788,231 Z" fill="#1e3796" stroke-width="1.3"/>
+ <path d="M791,230 Q796,226 800,229 Q804,226 809,230" fill="none" stroke-width="1.6"/>
+ <path d="M796,233 Q800,234.5 804,233" fill="none" stroke-width="1.2"/>
+ <path d="M787,222 q3,2 6,0 M807,222 q3,2 6,0" fill="none" stroke="#c96b4a" stroke-width="1" opacity="0.7"/>
+</g>
+
+<!-- THE NASDAQ CORE: giant spearman, carrying the S&P's 4th lot on his spear -->
+<g filter="url(#thread)">
+ <g transform="translate(624,380) scale(1.65)" stroke="#0e1a4f" stroke-linecap="round">
+  <path d="M-16,8 V-165" stroke="#8a5a0c" stroke-width="2.2"/>
+  <path d="M-16,-165 L-20,-156 L-16,-176 L-12,-156 Z" fill="#c9d3f2" stroke-width="1.2"/>
+  <use xlink:href="#fig" fill="url(#mail)"/>
+  <path d="M-10,-112 C-8,-126 2,-137 6,-139 C10,-134 16,-124 16,-112 Z" fill="#9fb0e0" stroke-width="1.4"/>
+  <path d="M14,-113 L16,-104" stroke-width="2"/>
+  <path d="M-16,-146 C-10,-146 -4,-142 -6,-134 C-8,-126 -24,-126 -26,-134 C-28,-142 -22,-146 -16,-146 Z" fill="#e9a21b" stroke-width="1.2"/>
+  <path d="M-21,-143 L-11,-143" stroke-width="1.2"/>
+  <use xlink:href="#kite" transform="translate(36,-100) scale(1.05)" fill="#e9a21b"/>
+  <text x="36" y="-77" text-anchor="middle" font-family="Georgia, serif" font-size="9.4" font-weight="bold" fill="#14235f" stroke="none">XYZ100</text>
+  <text x="36" y="-66" text-anchor="middle" font-family="Georgia, serif" font-size="7.6" font-weight="bold" fill="#14235f" stroke="none">0.61x</text>
+ </g>
+</g>
+
+<!-- THE S&P CORE: shorter spearman; three lots on his shield, the 4th missing -->
+<g filter="url(#thread)">
+ <g transform="translate(982,380) scale(-1.38,1.38)" stroke="#0e1a4f" stroke-linecap="round">
+  <path d="M-16,8 V-160" stroke="#8a5a0c" stroke-width="2.2"/>
+  <path d="M-16,-160 L-20,-151 L-16,-171 L-12,-151 Z" fill="#c9d3f2" stroke-width="1.2"/>
+  <use xlink:href="#fig" fill="url(#mail)"/>
+  <path d="M-10,-112 C-8,-126 2,-137 6,-139 C10,-134 16,-124 16,-112 Z" fill="#9fb0e0" stroke-width="1.4"/>
+  <path d="M14,-113 L16,-104" stroke-width="2"/>
+ </g>
+ <use xlink:href="#kite" transform="translate(932,242) scale(1.38)" fill="#1e3796"/>
+ <text x="932" y="273" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#fff3cf">SP500</text>
+ <text x="932" y="289" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" font-weight="bold" fill="#fff3cf">0.23x</text>
+ <g stroke="#0e1a4f" stroke-width="1.2">
+  <circle cx="921" cy="303" r="4" fill="#e9a21b"/><circle cx="932" cy="303" r="4" fill="#e9a21b"/><circle cx="943" cy="303" r="4" fill="#e9a21b"/>
+  <circle cx="932" cy="314" r="4" fill="none" stroke="#fff3cf" stroke-dasharray="1.5 1.5"/>
+ </g>
+</g>
+
+<!-- six petitioners climbing: left side faces right -->
+<g filter="url(#thread)">
+ <use xlink:href="#fig" transform="translate(420,780) scale(1.25)" fill="#1e3796"/>
+ <use xlink:href="#kite" transform="translate(462,652) scale(1.25)" fill="#e9a21b"/>
+ <use xlink:href="#fig" transform="translate(500,644) scale(1)" fill="#e9a21b"/>
+ <use xlink:href="#kite" transform="translate(534,542)" fill="#1e3796"/>
+ <use xlink:href="#fig" transform="translate(585,536) scale(0.82)" fill="#2c4eb6"/>
+ <use xlink:href="#kite" transform="translate(613,452) scale(0.82)" fill="#e9a21b"/>
+ <use xlink:href="#fig" transform="translate(1180,780) scale(-1.25,1.25)" fill="#e9a21b"/>
+ <use xlink:href="#kite" transform="translate(1138,652) scale(1.25)" fill="#1e3796"/>
+ <use xlink:href="#fig" transform="translate(1100,644) scale(-1,1)" fill="#1e3796"/>
+ <use xlink:href="#kite" transform="translate(1066,542)" fill="#e9a21b"/>
+ <use xlink:href="#fig" transform="translate(1015,536) scale(-0.82,0.82)" fill="#e9a21b"/>
+ <use xlink:href="#kite" transform="translate(987,452) scale(0.82)" fill="#1e3796"/>
+</g>
+<g font-family="Georgia, serif" font-weight="bold" text-anchor="middle">
+ <text x="462" y="684" font-size="15" fill="#14235f">LLY</text><text x="462" y="700" font-size="11" fill="#14235f">0.15x</text>
+ <text x="534" y="568" font-size="11.5" fill="#fff3cf">COST</text><text x="534" y="581" font-size="9" fill="#fff3cf">0.12x</text>
+ <text x="613" y="474" font-size="9" fill="#14235f">CRWD</text><text x="613" y="485" font-size="7.5" fill="#14235f">0.11x</text>
+ <text x="1138" y="684" font-size="14" fill="#fff3cf">TSLA</text><text x="1138" y="700" font-size="11" fill="#fff3cf">0.11x</text>
+ <text x="1066" y="568" font-size="11.5" fill="#14235f">AAPL</text><text x="1066" y="581" font-size="9" fill="#14235f">0.11x</text>
+ <text x="987" y="474" font-size="9" fill="#fff3cf">TTWO</text><text x="987" y="485" font-size="7.5" fill="#fff3cf">0.12x</text>
+</g>
+
+<!-- the trapdoor: the -15% ladder -->
+<g filter="url(#thread)" stroke="#0e1a4f" stroke-width="2">
+ <rect x="768" y="652" width="64" height="48" fill="#050a22"/>
+ <g clip-path="url(#hole)"><use xlink:href="#fig" transform="translate(800,650) rotate(180) scale(0.42)" fill="#e9a21b"/></g>
+ <path d="M766,700 L834,700 L842,740 L758,740 Z" fill="#b8740f"/>
+ <path d="M780,702 L777,738 M800,702 V738 M820,702 L823,738" stroke="#5b3a08" stroke-width="1.3" stroke-dasharray="3 2"/>
+ <circle cx="776" cy="701" r="2.5" fill="#c9d3f2"/><circle cx="824" cy="701" r="2.5" fill="#c9d3f2"/>
+</g>
+
+<!-- the Risk manager, pointing his measuring rod at the trapdoor -->
+<g filter="url(#thread)">
+ <path d="M706,612 L782,676" stroke="#8a5a0c" stroke-width="3.2" stroke-linecap="round"/>
+ <path d="M716,620 l4,-4 M730,632 l4,-4 M744,644 l4,-4 M758,656 l4,-4" stroke="#fff3cf" stroke-width="1.4"/>
+ <use xlink:href="#fig" transform="translate(690,708) scale(1.1)" fill="#e9a21b"/>
+ <path d="M680,-0" fill="none"/>
+ <path d="M680,582 C680,566 704,562 712,572 L708,578 Z" fill="#1e3796" stroke="#0e1a4f" stroke-width="1.6"/>
+</g>
+
+<!-- the Short-seller spears Moderna off the stairs -->
+<g filter="url(#thread)">
+ <use xlink:href="#fig" transform="translate(300,812) rotate(128) scale(0.8)" fill="#d8c9a6"/>
+ <use xlink:href="#kite" transform="translate(262,735) rotate(-28) scale(0.9)" fill="#d8c9a6"/>
+ <path d="M128,808 L252,756" stroke="#8a5a0c" stroke-width="3.4" stroke-linecap="round"/>
+ <path d="M252,756 L244,753 L264,750 L248,764 Z" fill="#c9d3f2" stroke="#0e1a4f" stroke-width="1.4"/>
+ <use xlink:href="#fig" transform="translate(160,868) scale(1.32)" fill="#b8740f"/>
+ <path d="M146,720 C148,700 170,694 182,704 L178,712 Z" fill="#9fb0e0" stroke="#0e1a4f" stroke-width="1.6"/>
+</g>
+<text x="279" y="769" text-anchor="middle" transform="rotate(-28 279 769)" font-family="Georgia, serif" font-weight="bold" font-size="11" fill="#14235f">MRNA</text>
+
+<!-- SpaceX waits at the foot with a resting bid -->
+<g filter="url(#thread)">
+ <use xlink:href="#fig" transform="translate(1462,868) scale(-1.22,1.22)" fill="#f6e7c1"/>
+ <use xlink:href="#kite" transform="translate(1420,744) scale(1.22)" fill="#1e3796"/>
+ <path d="M1420,752 C1426,758 1427,768 1424,776 L1416,776 C1413,768 1414,758 1420,752 Z M1416,772 L1411,780 L1416,778 M1424,772 L1429,780 L1424,778" fill="#e9a21b" stroke="#0e1a4f" stroke-width="1.2"/>
+ <path d="M1418,780 L1420,788 L1422,780" fill="#f4c55a" stroke="none"/>
+</g>
+<text x="1420" y="806" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="12" fill="#fff3cf">SPCX</text>
+
+<!-- ribbons and tags -->
+<g font-family="Georgia, 'Times New Roman', serif" text-anchor="middle">
+ <rect x="282" y="190" width="300" height="20" rx="4" fill="#f6e7c1" stroke="#1e3796" stroke-width="1.5" stroke-dasharray="4 2"/>
+ <text x="432" y="204" font-size="11.5" fill="#14235f">S&amp;P's 4th lot, under $10: Nasdaq carries it</text>
+ <path d="M582,200 L588,154" stroke="#1e3796" stroke-width="1.2" stroke-dasharray="3 2"/>
+
+ <rect x="604" y="389" width="122" height="18" rx="4" fill="#f6e7c1" stroke="#1e3796" stroke-width="1.3"/>
+ <text x="665" y="402" font-size="11" fill="#14235f">Nasdaq core: bought</text>
+ <rect x="774" y="389" width="52" height="18" rx="4" fill="#e9a21b" stroke="#14235f" stroke-width="1.3"/>
+ <text x="800" y="402" font-size="11" font-weight="bold" fill="#14235f">PM</text>
+ <rect x="868" y="389" width="130" height="18" rx="4" fill="#f6e7c1" stroke="#1e3796" stroke-width="1.3"/>
+ <text x="933" y="402" font-size="11" fill="#14235f">S&amp;P 500 core: bought</text>
+
+ <rect x="652" y="458" width="296" height="22" rx="5" fill="#e9a21b" stroke="#14235f" stroke-width="1.5"/>
+ <text x="800" y="474" font-size="13" font-weight="bold" letter-spacing="1" fill="#14235f">SIX STOCKS ADMITTED: BOUGHT</text>
+
+ <rect x="648" y="548" width="92" height="17" rx="4" fill="#f6e7c1" stroke="#1e3796" stroke-width="1.3"/>
+ <text x="694" y="560" font-size="10.5" fill="#14235f">Risk manager</text>
+
+ <rect x="660" y="754" width="280" height="20" rx="4" fill="#f6e7c1" stroke="#1e3796" stroke-width="1.5" stroke-dasharray="4 2"/>
+ <text x="800" y="768" font-size="11.5" fill="#14235f">The −15% ladder: a trapdoor for small stocks</text>
+
+ <rect x="120" y="688" width="88" height="17" rx="4" fill="#f6e7c1" stroke="#1e3796" stroke-width="1.3"/>
+ <text x="164" y="700" font-size="10.5" fill="#14235f">Short-seller</text>
+ <rect x="216" y="652" width="132" height="17" rx="4" fill="#f6e7c1" stroke="#1e3796" stroke-width="1.3"/>
+ <text x="282" y="664" font-size="10.5" fill="#14235f">MRNA long: speared</text>
+
+ <rect x="1352" y="676" width="214" height="20" rx="4" fill="#f6e7c1" stroke="#1e3796" stroke-width="1.5"/>
+ <text x="1459" y="690" font-size="11" fill="#14235f">SPCX: bid 127.3 waits for Dec 8</text>
+</g>
+
+<!-- bottom border: the thrown-down -->
+<path d="M0,876 H1600" stroke="#e9a21b" stroke-width="2.4" stroke-dasharray="4 2"/>
+<path d="M0,881 H1600" stroke="#1e3796" stroke-width="3" stroke-dasharray="5 2"/>
+<g filter="url(#thread)">
+ <path d="M560,1000 L584,890 L598,890 L574,1000 Z M1040,1000 L1064,890 L1078,890 L1054,1000 Z" fill="#1e3796"/>
+ <use xlink:href="#fig" transform="translate(240,968) rotate(-90) scale(0.62)" fill="#d8c9a6"/>
+ <use xlink:href="#fig" transform="translate(690,972) rotate(92) scale(0.6)" fill="#d8c9a6"/>
+ <use xlink:href="#kite" transform="translate(180,912) rotate(-18) scale(0.82)" fill="#d8c9a6"/>
+ <use xlink:href="#kite" transform="translate(330,916) rotate(14) scale(0.82)" fill="#e9a21b"/>
+ <use xlink:href="#kite" transform="translate(420,912) rotate(-10) scale(0.82)" fill="#d8c9a6"/>
+ <use xlink:href="#kite" transform="translate(510,918) rotate(20) scale(0.82)" fill="#e9a21b"/>
+ <use xlink:href="#kite" transform="translate(800,914) rotate(-14) scale(0.82)" fill="#d8c9a6"/>
+ <use xlink:href="#kite" transform="translate(880,918) rotate(10) scale(0.82)" fill="#e9a21b"/>
+ <use xlink:href="#kite" transform="translate(960,912) rotate(-8) scale(0.82)" fill="#d8c9a6"/>
+</g>
+<g font-family="Georgia, serif" font-weight="bold" text-anchor="middle" fill="#14235f">
+ <text x="188" y="939" font-size="9" transform="rotate(-18 188 939)">TLT</text>
+ <text x="324" y="938" font-size="8.5" transform="rotate(14 324 938)">ORCL</text>
+ <text x="322" y="948" font-size="7" transform="rotate(14 322 948)">short</text>
+ <text x="424" y="939" font-size="9" transform="rotate(-10 424 939)">QNT</text>
+ <text x="502" y="943" font-size="8.5" transform="rotate(20 502 943)">PANW</text>
+ <text x="806" y="940" font-size="8.5" transform="rotate(-14 806 940)">NVDA</text>
+ <text x="876" y="944" font-size="9.5" transform="rotate(10 876 944)">MU</text>
+ <text x="963" y="939" font-size="8.5" transform="rotate(-8 963 939)">AVGO</text>
+</g>
+<g font-family="Georgia, 'Times New Roman', serif" fill="#1e3796">
+ <text x="24" y="992" font-size="12" font-weight="bold" letter-spacing="1">HIC PROIECTI SVNT · thrown down the stairs: rejected</text>
+ <text x="880" y="992" text-anchor="middle" font-size="10.5" font-style="italic" fill="#8a5a0c">the broken AI chips</text>
+ <text x="514" y="992" text-anchor="middle" font-size="10.5" font-style="italic" fill="#8a5a0c">PANW: CRWD's twin</text>
+</g>
+
+<!-- wall label, stitched -->
+<g font-family="Georgia, 'Times New Roman', serif">
+ <rect x="1092" y="888" width="496" height="106" fill="#f6ecd2" stroke="#1e3796" stroke-width="2.4"/>
+ <rect x="1098" y="894" width="484" height="94" fill="none" stroke="#e9a21b" stroke-width="1.6" stroke-dasharray="4 2"/>
+ <text x="1340" y="918" text-anchor="middle" font-size="19" font-weight="bold" fill="#14235f">Built the book on two index cores</text>
+ <text x="1340" y="938" text-anchor="middle" font-size="11.5" fill="#14235f">Fearing the −15% ladder's trapdoor, the room put most money in the Nasdaq-100</text>
+ <text x="1340" y="953" text-anchor="middle" font-size="11.5" fill="#14235f">(XYZ100) and S&amp;P 500 (SP500) cores, plus six stocks; SpaceX (SPCX) waits on a bid.</text>
+ <text x="1340" y="976" text-anchor="middle" font-size="9.5" letter-spacing="2" fill="#8a5a0c">BUILD COUNCIL · 08:01 UTC · 4 DECEMBER 2026 · WOOL ON LINEN</text>
+</g>
+
+<!-- linen grain over all -->
+<rect width="1600" height="1000" filter="url(#grain)" opacity="0.5"/>
+</svg>
