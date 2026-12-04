@@ -33,3 +33,8 @@ From the first council (2026-12-04, 05:01 UTC start, think time 105 min against 
    the morning's ledger already had; the chair relayed it, and the room's informed number went 9 points too high (the
    8% cap saved the size). Before briefing a phase 2 researcher on a market a past council saw, read that ledger
    (`ledger/debates/`, `ledger/raw/`) and put its dated findings in the brief: "confirm, update, what changed since?".
+10. **Look at every face up close before the painting is posted.** The second council's painter drew all eight heads
+   as profiles with a second eye (nose and mouth on the outline, the ear mid-cheek) and João saw it at once; at 1-2x a
+   face is a few dozen pixels and the preview never showed one large. Tag each head `class="face"`: the preview now
+   puts every face on a 4x sheet, and the brief carries a one-view rule for side faces. Paintings stay hand-drawn SVG,
+   never an image model (João).
