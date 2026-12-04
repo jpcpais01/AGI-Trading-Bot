@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 TMP = Path(tempfile.mkdtemp())
@@ -273,6 +273,75 @@ def test_paper_account():
     assert L.latest([{"id": 1, "a": 1}, {"id": 2}, {"id": 1, "b": 2}]) == [{"id": 1, "a": 1, "b": 2}, {"id": 2}]
 
 
+def test_paper_sell_above_the_mid_rests_then_fills_at_its_limit():
+    """Dec 4: a paper maker SELL at 0.09 was booked at the mid 0.08. Now it rests and fills only at its limit."""
+    from poly import cli
+    for path in (C.TICKETS, C.MARKS):
+        if path.exists():
+            path.unlink()
+    L.append(C.TICKETS, {"id": "s1", "market": "9", "side": "NO", "action": "BUY", "status": "filled", "shares": 10,
+                         "fill_price": 0.06, "mode": "paper"})
+    t0 = time.time()
+    L.append(C.TICKETS, {"id": "s2", "market": "9", "side": "NO", "action": "SELL", "status": "open", "shares": 10,
+                         "price": 0.09, "mode": "paper", "maker": True,
+                         "expires": datetime.fromtimestamp(t0 + 3600, timezone.utc).isoformat().replace("+00:00", "Z")})
+    assert L.resting(L.tickets()[-1]) == 10 and "9" in {m for m, _ in L.account(L.tickets(), {})["positions"]}
+    time.sleep(1.1)
+    L.append(C.MARKS, {"market": "9", "mid": 0.915, "bid": 0.90, "ask": 0.93})     # NO bid 0.07: not yet
+    assert cli._paper_fills() == "" and L.tickets()[-1]["status"] == "open"
+    L.append(C.MARKS, {"market": "9", "mid": 0.905, "bid": 0.90, "ask": 0.91})     # NO bid 0.09: filled
+    assert "1 filled" in cli._paper_fills()
+    t = L.tickets()[-1]
+    assert t["status"] == "filled" and t["fill_price"] == 0.09
+    acct = L.account(L.tickets(), {})
+    assert not acct["positions"] and abs(acct["realized"] - 10 * (0.09 - 0.06)) < 1e-9
+    L.append(C.TICKETS, {"id": "s3", "market": "8", "side": "YES", "action": "SELL", "status": "open", "shares": 5,
+                         "price": 0.5, "mode": "paper",
+                         "expires": datetime.fromtimestamp(t0 - 60, timezone.utc).isoformat().replace("+00:00", "Z")})
+    assert "1 expired" in cli._paper_fills() and L.tickets()[-1]["status"] == "expired"
+
+
+def test_stats_card():
+    from poly import card as K
+    for path in (C.TICKETS, C.MARKS, C.FORECASTS, K.NAV):
+        if path.exists():
+            path.unlink()
+    L.append(C.FORECASTS, {"id": "s9:1", "session": "s9", "market": "1", "question": "Will the bill pass the Senate?",
+                           "q_blind": 0.30, "q_informed": 0.35, "end": iso(10)})
+    L.append(C.FORECASTS, {"id": "s9:2", "session": "s9", "market": "2", "question": "Will Vitality win?",
+                           "q_blind": 0.50, "decision": "PASS: edge 2.0 points after costs"})
+    L.append(C.TICKETS, {"id": "s9:1:1", "session": "s9", "market": "1", "side": "YES", "action": "BUY",
+                         "status": "filled", "shares": 10, "price": 0.24, "fill_price": 0.25, "mode": "paper",
+                         "question": "Will the bill pass the Senate?"})
+    time.sleep(1.1)
+    L.append(C.MARKS, {"market": "1", "mid": 0.30, "bid": 0.29, "ask": 0.31})
+    out = K.make({"mode": "paper"}, TMP / "cards", record=True)
+    d = out["data"]
+    assert abs(d["nav"] - (100 - 2.5 + 3.0)) < 1e-9 and abs(d["open_pnl"] - 0.5) < 1e-9
+    assert [m["verb"] for m in d["moves"]] == ["Bought", "Passed"] and d["positions"][0]["ours"] == 0.35
+    page = out["html"].read_text()
+    assert "Open bets" in page and "Us <b>35%</b>" in page and "+$0.50" in page, page
+    assert "Crowd <b>25%</b> at buy → <b>30%</b> now" in page, page      # the crowd when we bought, and now
+    assert L.rows(K.NAV)[-1]["nav"] == round(d["nav"], 4)
+    # The NAV line: the start, then each Lisbon day's last NAV; nothing is drawn on day 1.
+    assert "NAV at the end of each day" not in page
+    noon = datetime.now(K.LOCAL).replace(hour=12, minute=0, second=0, microsecond=0)
+    for minute, v in ((0, 99.0), (1, 98.0)):                              # two cards on day 2: the later one counts
+        t = (noon + timedelta(days=1, minutes=minute)).astimezone(timezone.utc)
+        L.append(K.NAV, {"ts": t.strftime("%Y-%m-%dT%H:%M:%SZ"), "nav": v, "mode": "paper"})
+    d3 = K.build({"mode": "paper"}, (noon + timedelta(days=2)).timestamp())
+    assert [round(v, 2) for _, v in d3["navs"]] == [100.0, 100.5, 98.0, 100.5], d3["navs"]
+    assert "NAV at the end of each day since" in K.page(d3)
+    assert [K._pct(x) for x in (0.075, 0.06, 0.93, 0.9997)] == ["7.5%", "6%", "93%", ">99.9%"]
+    # A later council revises our number: the card shows the one the bet was sized on, then the new one.
+    L.append(C.FORECASTS, {"id": "s10:1", "session": "s10", "market": "1", "q_blind": 0.38, "q_informed": 0.40})
+    assert "Us <b>35%</b> → <b>40%</b>" in K.page(K.build({"mode": "paper"}))
+    # A correction inside the buying council counts too: the bet was sized on the first number.
+    L.append(C.FORECASTS, {"id": "s9:1", "q_informed": 0.31, "q_informed_first": 0.35})
+    L.append(C.FORECASTS, {"id": "s10:1", "q_informed": 0.35})
+    assert "Us <b>35%</b></span>" in K.page(K.build({"mode": "paper"}))   # back where it was sized: one number
+
+
 # ---- the clock and its lock ----
 
 def test_clock_and_lock():
@@ -334,6 +403,12 @@ def test_cli_session_end_to_end():
     assert "2 YES" in out
     out = run("review", "--market", "2", "--q-informed", "0.24")
     assert "SELL" in out or "EXIT" in out, out
+    out = run("review", "--market", "2", "--q-informed", "0.60", "--record")
+    assert "HOLD" in out, out
+    out = run("correct", "--market", "2", "--q-informed", "0.40", "--why", "a fact the research missed")
+    assert "informed 60.0% -> 40.0%" in out and "No ticket written" in out, out
+    out = run("past", "--market", "2")
+    assert "No earlier council saw market 2" in out, out
     out = run("size", "--market", "1", ok=False)
     assert "phase 1 comes first" in out
     out = run("score")

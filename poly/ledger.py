@@ -94,9 +94,12 @@ def filled(t: dict) -> float:
 
 
 def resting(t: dict, now: float | None = None) -> float:
-    """Shares a live order may still trade: open or partly filled, not cancelled, not expired."""
-    if t.get("mode") != "live" or t.get("status") not in ("open", "partial") or t.get("cancelled_at"):
+    """Shares an order may still trade: open or partly filled, not cancelled, not expired. A live order, or a paper
+    maker SELL that rests above the mid until a later mark reaches it (`mark` fills it at its limit)."""
+    if t.get("status") not in ("open", "partial") or t.get("cancelled_at"):
         return 0.0
+    if t.get("mode") != "live" and not t.get("expires"):
+        return 0.0                # a paper ticket rests only when it was written as a resting order
     end = _epoch(t.get("expires"))
     if end is not None and end <= (time.time() if now is None else now):
         return 0.0

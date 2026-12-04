@@ -525,7 +525,35 @@ const { chromium } = require('playwright');
     }
     return out;
   });
-  console.log(JSON.stringify(issues));
+  // faces: every group the painter tagged class="face" (or data-face="name"), at 4x on one contact sheet, because
+  // at 1-2x a face is a few dozen pixels and a misdrawn one (a profile with two eyes) slips through
+  const faces = await p.evaluate(() => {
+    const out = [];
+    for (const el of document.querySelectorAll('svg .face, svg [data-face]')) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) out.push({ x: r.x, y: r.y, w: r.width, h: r.height, name: el.getAttribute('data-face') || el.id || '' });
+    }
+    return out;
+  });
+  if (faces.length) {
+    const pf = await z.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 4 });
+    await pf.goto('file://' + svg);
+    const shots = [];
+    for (const f of faces.slice(0, 16)) {
+      const pad = Math.max(f.w, f.h) * 0.2;
+      const x = Math.max(0, f.x - pad), y = Math.max(0, f.y - pad);
+      const w = Math.min(1600 - x, f.w + 2 * pad), h = Math.min(1000 - y, f.h + 2 * pad);
+      if (w < 1 || h < 1) continue;
+      const buf = await pf.screenshot({ clip: { x, y, width: w, height: h } });
+      shots.push({ src: 'data:image/png;base64,' + buf.toString('base64'), name: f.name.replace(/[<>&"]/g, '') });
+    }
+    const sheet = await z.newPage({ viewport: { width: 1600, height: 400 }, deviceScaleFactor: 1 });
+    await sheet.setContent('<body style="margin:0;background:#222;display:flex;flex-wrap:wrap;gap:8px;padding:8px">' +
+      shots.map(s => `<figure style="margin:0;color:#ddd;font:14px sans-serif"><img src="${s.src}" style="height:360px;display:block">` +
+        `<figcaption>${s.name}</figcaption></figure>`).join('') + '</body>');
+    await sheet.screenshot({ path: out + '-faces.png', fullPage: true });
+  }
+  console.log(JSON.stringify({ issues, faces: faces.length }));
   await z.close(); await b.close();
 })().catch(e => { console.error(e.message); process.exit(1); });
 """
@@ -547,16 +575,21 @@ def preview(src: str) -> str:
 def _preview_render(src: str) -> str:
     node = shutil.which("node")
     out = Path(tempfile.gettempdir()) / "desk_sketch_preview"
+    Path(f"{out}-faces.png").unlink(missing_ok=True)  # never show an earlier draft's faces
     if node:
         try:
             r = subprocess.run([node, "-e", _PREVIEW_JS, str(Path(src).resolve()), str(out)],
                                capture_output=True, text=True, timeout=120)
             if r.returncode == 0:
-                issues = json.loads((r.stdout.strip().splitlines() or ["[]"])[-1])
+                res = json.loads((r.stdout.strip().splitlines() or ["[]"])[-1])
+                issues, faces = (res, 0) if isinstance(res, list) else (res.get("issues", []), res.get("faces", 0))
                 lines = [f"Preview ({Path(src).stat().st_size // 1024} KB SVG). Read ALL of these:",
                          f"  whole picture: {out}.png"]
                 lines += [f"  zoom {i} (2x, {q}): {out}-zoom{i}.png" for i, q in
                           enumerate(["top-left", "top-right", "bottom-left", "bottom-right"], 1)]
+                lines.append(f"  faces ({faces} at 4x): {out}-faces.png" if faces else
+                             '  faces: none tagged. Put class="face" (or data-face="the Chair") on the <g> of each '
+                             "head (face, hair and ears, not the hat) so the preview shows every face up close")
                 lines.append("Text check: " + ("OK" if not issues else f"{len(issues)} problem(s):"))
                 lines += [f"  - {x}" for x in issues[:30]]
                 return "\n".join(lines)
