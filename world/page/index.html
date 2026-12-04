@@ -1,0 +1,505 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Outlook 2032</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a forecast report for one curious reader, mostly on a phone
+   IDEA the world's weather chart: a forecast map, cones of uncertainty, and a forecaster's skill score
+   PICTURE the world map, each region coloured by its forecast change; horizon and dimension switch it
+   COLOUR navy #0b1433 ground in both themes; cold-to-hot scale #3b4fd8 #4fc1c6 #f7e463 #e8452c (better = cool)
+   TYPE Red Hat Display 800 + Red Hat Text
+   LAYOUT laptop: finding, figures and controls across the top, the map full width beneath; phone: stacked, map in the first screen */
+:root{color-scheme:dark;--bg:#0b1433;--bg2:#0e1940;--panel:#121f4d;--rule:#263266;--ink:#eef2ff;--ink2:#b3bde0;--ink3:#8590bb;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c;--acc:#4fc1c6}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{margin:0;font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.fig-num{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(30px,4.6vw,50px);line-height:1.05;font-weight:800;margin:.1em 0 .25em;max-width:22ch}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.1;font-weight:800;margin:0 0 .35em;max-width:30ch}
+h3{font-size:18px;line-height:1.2;font-weight:700;margin:0 0 .4em}
+p{margin:0 0 .8em;max-width:68ch}
+a{color:var(--teal)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2)}
+.muted{color:var(--ink2)}
+.small{font-size:14px;color:var(--ink2)}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--ink2);margin-bottom:10px}
+.lede{font-size:18px;color:var(--ink2);max-width:62ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin:18px 0 14px}
+.fcard{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+.fcard .lab{font-size:13px;color:var(--ink2)}
+.fcard .fig-num{font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.1;white-space:nowrap}
+.fcard .rng{font-size:13px;color:var(--ink3);white-space:nowrap}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0 10px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border:1px solid var(--rule);border-radius:999px;padding:3px}
+.seg button{font:600 14px/1 "Red Hat Text",sans-serif;color:var(--ink2);background:none;border:0;border-radius:999px;padding:9px 13px;min-height:38px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--teal);color:#08112c}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]:hover{color:#08112c}
+select{font:500 16px "Red Hat Text",sans-serif;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;min-height:40px}
+.mapbox{position:relative;width:100%;aspect-ratio:1000/446;margin-top:6px}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.mapbox path{stroke:var(--bg);stroke-width:.5;cursor:pointer;transition:fill .25s}
+.mapbox path.sel{stroke:#fff;stroke-width:1.4}
+.legend{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:13px;color:var(--ink2);margin-top:8px}
+.legend .bar{height:10px;border-radius:5px}
+.tip{position:absolute;pointer-events:none;background:#06102b;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.35;max-width:240px;z-index:5}
+.fig{position:relative;min-height:320px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.sm{min-height:150px}
+svg text{fill:var(--ink2);font:13px "Red Hat Text",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.alt svg text,.panelbg svg text{stroke:var(--bg2)}
+.g2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.mult{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mcell{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:8px 10px 2px}
+.mcell .mh{display:flex;justify-content:space-between;gap:6px;font-size:14px;font-weight:700}
+.mcell .mh span:last-child{font-weight:500;color:var(--ink2);white-space:nowrap}
+.heat{width:100%;border-collapse:collapse;font-size:14px}
+.heat th{font:600 13px "Red Hat Text",sans-serif;color:var(--ink2);text-align:center;padding:6px 4px;white-space:nowrap}
+.heat th:first-child,.heat td:first-child{text-align:left}
+.heat td{padding:0;border:2px solid var(--bg2)}
+.heat td div{padding:8px 4px;text-align:center;font-variant-numeric:tabular-nums;color:#08112c;font-weight:700;white-space:nowrap}
+.heat td:first-child div{color:var(--ink);font-weight:600;text-align:left;padding-left:8px;background:var(--panel)}
+.heat tr{cursor:pointer}
+.heat tr.sel td:first-child div{background:var(--teal);color:#08112c}
+.scroll{overflow-x:auto}
+.inds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:4px 22px;margin:10px 0 16px}
+.sl{display:grid;grid-template-columns:7.5em 1fr 2.2em;gap:10px;align-items:center;min-height:44px}
+.sl label{font-weight:600;font-size:15px}
+.sl output{font-variant-numeric:tabular-nums;color:var(--ink2);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--rule)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--rule)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--teal);margin-top:-8px;border:3px solid var(--bg)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--teal);border:3px solid var(--bg)}
+.btn{font:600 14px "Red Hat Text",sans-serif;background:none;color:var(--teal);border:1px solid var(--teal);border-radius:999px;padding:9px 14px;cursor:pointer;min-height:40px}
+.rank{display:grid;gap:4px}
+.rank .row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em 3.4em;gap:10px;align-items:center;font-size:14px}
+.rank .bar{height:12px;border-radius:6px;background:var(--teal)}
+.rank .num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+table.sc{border-collapse:collapse;width:100%;font-size:14px}
+table.sc th,table.sc td{padding:8px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+table.sc th:first-child,table.sc td:first-child{text-align:left;white-space:normal}
+table.sc th{font-weight:600;color:var(--ink2);font-size:13px}
+table.sc td.v{font-variant-numeric:tabular-nums;font-weight:700}
+table.sc tr.win td:first-child{font-weight:700}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:var(--teal);color:#08112c;margin-left:6px}
+.verdict{border-left:4px solid var(--teal);background:var(--panel);padding:14px 16px;border-radius:0 10px 10px 0;margin:14px 0;max-width:80ch}
+.verdict.warn{border-color:var(--yel)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+.pipe div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px;font-size:14px}
+.pipe b{display:block;font-family:"Red Hat Display",sans-serif;font-size:16px;margin-bottom:4px;color:var(--teal)}
+.axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:10px;margin-top:10px}
+.foot{font-size:14px;color:var(--ink3)}
+#status{color:var(--ink2);font-size:14px}
+@media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}.cols3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.mult{grid-template-columns:repeat(2,minmax(0,1fr))}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}table.sc{font-size:13px}table.sc th,table.sc td{padding:6px 4px}.heat{font-size:12px}.heat td div{padding:7px 2px}.sl{grid-template-columns:6.5em 1fr 2em}.rank .row{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3em 3.2em}}
+@media(prefers-reduced-motion:reduce){.mapbox path{transition:none}}
+</style>
+
+<section class="band" id="top">
+  <div class="wrap">
+    <div class="top"><span><b>World Outlook 2032</b> · the world-state forecaster</span><span id="status">Loading the forecast…</span></div>
+    <h1 id="headline">Where the world is heading, 2026 to 2032</h1>
+    <p class="lede" id="lede">A model trained on 187 countries since 1960 forecasts how people live, then rolls it up into 17 regions and one world score.</p>
+    <div class="figs" id="figs"></div>
+    <div class="ctrl">
+      <div class="seg" id="hseg" role="group" aria-label="Forecast year"></div>
+      <select id="dimsel" aria-label="What the map shows"></select>
+      <div class="seg" id="mseg" role="group" aria-label="Map mode"><button data-m="chg" aria-pressed="true">Change</button><button data-m="lvl" aria-pressed="false">Level</button></div>
+    </div>
+    <div class="mapbox" id="map"></div>
+    <div class="legend"><span id="leglo"></span><div class="bar" id="legbar"></div><span id="leghi"></span></div>
+    <p class="small" id="mapnote" style="margin-top:8px">Each country takes its region's colour. Tap a region to open it below.</p>
+  </div>
+</section>
+
+<section class="band alt" id="world">
+  <div class="wrap g2">
+    <div>
+      <h2 id="wtitle">The world score, 1990 to 2032</h2>
+      <p class="muted" id="wsub">Population-weighted: the life of the average person. The shaded cone holds 50% and 80% of outcomes, sized by the model's own past mistakes.</p>
+      <div class="fig" id="wfan" style="min-height:360px"></div>
+    </div>
+    <div>
+      <h3>Nine dimensions, same scale (0 to 100)</h3>
+      <div class="mult" id="wmult"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="regions">
+  <div class="wrap">
+    <h2 id="rtitle">Region by region</h2>
+    <p class="muted">Each cell is the forecast change in points by <span id="ryear">2032</span>, coloured from worse (red) to better (blue). The number is the level. Tap a row to see every indicator.</p>
+    <div class="scroll"><table class="heat" id="heat"></table></div>
+    <div id="rdetail" style="margin-top:26px"></div>
+  </div>
+</section>
+
+<section class="band alt" id="formula">
+  <div class="wrap">
+    <h2>Your formula</h2>
+    <p class="muted">The world score is a formula on top of the forecasts, not something the model learned, so you can change it. Weights apply to every chart on this page; the cones recompute from the model's 120 joint scenarios per region.</p>
+    <div class="sliders" id="sliders"></div>
+    <div class="ctrl"><button class="btn" id="reset">Equal weights</button><button class="btn" id="preset1">Only wellbeing</button><button class="btn" id="preset2">Freedom and safety first</button></div>
+    <div class="g2">
+      <div><h3 id="ftitle">World score with your weights</h3><div class="fig" id="ffan" style="min-height:300px"></div></div>
+      <div><h3 id="rktitle">Regions in 2032, your formula</h3><div class="rank" id="rank"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="state">
+  <div class="wrap g2">
+    <div>
+      <h2>The hidden state of the world</h2>
+      <p class="muted">The neural model squeezes each country's 39 measures into 8 hidden numbers, then learns how those move. Flattened to two dimensions, the dots are every country today and the lines are each region's path from 1990, dashed to the forecast for 2032. Tap a region to follow it.</p>
+      <div class="axes" id="axes"></div>
+      <div class="seg" id="lseg" role="group" aria-label="Highlight a region" style="margin-top:12px;border-radius:12px"></div>
+    </div>
+    <div class="fig" id="lmap" style="min-height:440px"></div>
+  </div>
+</section>
+
+<section class="band alt" id="scorecard">
+  <div class="wrap">
+    <h2 id="sctitle">Can it see the future? The backtest</h2>
+    <p class="muted" id="scsub"></p>
+    <div class="ctrl"><div class="seg" id="lvlseg" role="group" aria-label="Level"><button data-l="country" aria-pressed="true">Countries</button><button data-l="region" aria-pressed="false">Regions</button><button data-l="world" aria-pressed="false">World</button></div></div>
+    <div class="scroll"><table class="sc" id="sctab"></table></div>
+    <div class="verdict" id="verdict"></div>
+    <div class="cols3" style="margin-top:22px">
+      <div><h3>Against the IMF</h3><p class="small">Skill vs "nothing changes", on the same countries and years, against the forecasts the IMF published in October of the same year.</p><div class="scroll" id="imf"></div></div>
+      <div><h3>Does the news help?</h3><p class="small">The same boosted trees with and without the mood (uncertainty, geopolitical risk, market fear) and news (GDELT) inputs, for countries, scored on the same years.</p><div class="scroll" id="abl"></div></div>
+      <div><h3>Countries or regions?</h3><p class="small">Trained on 187 countries and rolled up, vs trained on the 17 regions directly. Scored on the same regional truth.</p><div class="scroll" id="cvr"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="nasdaq">
+  <div class="wrap">
+    <h2 id="nqtitle">A head on top: the Nasdaq</h2>
+    <p class="muted">A small model reads the world model's forecasts at each past date (world and US income, war deaths, US jobs, world uncertainty) and predicts the Nasdaq's return over the next 1, 3 and 6 years. Rivals: the average past return (buy and hold) and valuation alone (CAPE). Out-of-sample R², so 0 means no better than buy and hold.</p>
+    <div class="scroll" id="nqtab"></div>
+    <div class="verdict warn" id="nqverdict"></div>
+  </div>
+</section>
+
+<section class="band alt" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="pipe">
+      <div><b>1 · Data</b>187 countries, 1960 to 2025: World Bank, UNDP, V-Dem, UCDP, UNODC, UNHCR, FAO, PIP, Gallup, IMF.</div>
+      <div><b>2 · Mood and news</b>Uncertainty in 143 countries, geopolitical risk, market fear, and 20,000 country-years of GDELT news.</div>
+      <div><b>3 · As of then</b>Each past origin sees only what was published by then, with each source's real delay.</div>
+      <div><b>4 · Models</b>Boosted trees and a neural net with a hidden 8-number state; rivals from "nothing changes" up.</div>
+      <div><b>5 · Backtest</b>Stand in 1995, 1996 … 2024, train on the past only, forecast, score. 30 rounds.</div>
+      <div><b>6 · Roll up</b>Countries into 17 regions and the world by population; the score is a formula on top.</div>
+    </div>
+    <div class="cols3">
+      <div><h3>What it predicts</h3><p class="small">Changes, not levels: income per person, poverty, jobs, prices, health, schooling, internet, happiness, homicide, war deaths, refugees, democracy, liberties, rule of law, corruption, gender gaps, emissions, renewables and the demographic base. Each on a scale where a step means the same in 1970 and 2025 (logs for money, log-odds for shares).</p></div>
+      <div><h3>Where it is weak</h3><p class="small">It cannot see a pandemic or a war coming; the cones include such years because the backtest does. Data today are revised versions of what was known then, which flatters every model a little. Happiness exists only from 2011, so its forecasts lean on few years. Small countries are noisy; regions and the world are steadier.</p></div>
+      <div><h3>Sources</h3><p class="small">World Bank WDI and PIP; UNDP HDR 2026; V-Dem via Our World in Data; UCDP; UNODC; UNHCR; FAO; Global Carbon Project; World Happiness Report; IMF WEO and its historical forecasts; World Uncertainty Index; Caldara-Iacoviello GPR; GDELT 1.0; FRED; Shiller. Code: <span id="codepath">world/ in the AGI-Trading-Bot repository</span>.</p></div>
+    </div>
+    <p class="foot" id="made"></p>
+  </div>
+</section>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STOPS = [[-1,'#e8452c'],[-0.45,'#f39a47'],[0,'#f7e463'],[0.45,'#4fc1c6'],[1,'#3b4fd8']];
+const hex = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+function ramp(t){t=Math.max(-1,Math.min(1,t));for(let i=1;i<STOPS.length;i++){const[a,ca]=STOPS[i-1],[b,cb]=STOPS[i];if(t<=b){const u=(t-a)/(b-a),x=hex(ca),y=hex(cb);return `rgb(${x.map((v,j)=>Math.round(v+(y[j]-v)*u)).join(',')})`;}}return STOPS[STOPS.length-1][1];}
+const LVL = t => ramp(2*t-1);
+let D = null, W0 = null;
+const S = {h:3, dim:'Overall', mode:'chg', reg:'WLD', lvl:'country', hl:null, w:null};
+const NAMES = {};
+
+fetch('data.json').then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  D = d; W0 = Object.fromEntries(d.dims.map(x => [x,1])); S.w = {...W0};
+  for (const [c, r] of Object.entries(d.regions)) NAMES[c] = r.name;
+  init(); $('#status').textContent = 'Forecast made ' + d.made;
+}).catch(e => { $('#status').textContent = 'The forecast data did not load (' + e.message + ').'; });
+
+// ---------------------------------------------------------------------------------------------- scores
+function tot(dims, w){let a=0,b=0;D.dims.forEach((d,i)=>{const x=dims[i];if(x!=null&&w[d]>0){a+=w[d]*x;b+=w[d];}});return b?a/b:null;}
+function quant(arr,q){const a=arr.filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y);if(!a.length)return null;const p=(a.length-1)*q,i=Math.floor(p),j=Math.min(i+1,a.length-1);return a[i]+(a[j]-a[i])*(p-i);}
+const QS=[.1,.25,.5,.75,.9];
+function hist(code, di){ // [[year, value]] for the total (di<0) or one dimension
+  return D.regions[code].score_hist.map(r => [r[0], di<0 ? tot(r.slice(2), S.w) : r[2+di]]).filter(p => p[1]!=null);
+}
+function fcq(code, di){ // per horizon: the five quantiles
+  return D.regions[code].dim_samples.map(per => { const v = per.map(s => di<0 ? tot(s, S.w) : s[di]); return QS.map(q => quant(v,q)); });
+}
+function pBetter(code, hi){ const h = hist(code,-1), last = h[h.length-1][1]; const v = D.regions[code].dim_samples[hi].map(s => tot(s,S.w)).filter(x=>x!=null); return v.filter(x => x>last).length / v.length; }
+const fmt1 = x => x==null ? '–' : (Math.abs(x)<10 ? x.toFixed(1) : x.toFixed(0));
+const sgn = x => x==null ? '–' : (x>0?'+':x<0?'−':'±') + Math.abs(x).toFixed(1);
+function fmtInd(key, v){ if(v==null||!isFinite(v)) return '–'; const f = D.fmt[key]||'{:.1f}'; const m = f.match(/\{:(,)?\.(\d)f\}/); const nd = m?+m[2]:1; let s = v.toFixed(nd); if(m&&m[1]) s = Number(v.toFixed(nd)).toLocaleString('en-US',{minimumFractionDigits:nd,maximumFractionDigits:nd}); return s; }
+
+// ---------------------------------------------------------------------------------------------- init
+function init(){
+  $('#hseg').innerHTML = D.years.map((y,i) => `<button data-h="${i}" aria-pressed="${i===S.h}">${y}${i===0?' now':''}</button>`).join('');
+  $('#hseg').onclick = e => { const b = e.target.closest('button'); if(!b) return; S.h = +b.dataset.h; renderAll(); };
+  $('#dimsel').innerHTML = ['Overall', ...D.dims].map(d => `<option value="${esc(d)}">${d==='Overall'?'World score (all nine)':esc(d)}</option>`).join('');
+  $('#dimsel').onchange = e => { S.dim = e.target.value; renderMap(); };
+  $('#mseg').onclick = e => { const b = e.target.closest('button'); if(!b) return; S.mode = b.dataset.m; [...$('#mseg').children].forEach(x => x.setAttribute('aria-pressed', x===b)); renderMap(); };
+  $('#lvlseg').onclick = e => { const b = e.target.closest('button'); if(!b) return; S.lvl = b.dataset.l; [...$('#lvlseg').children].forEach(x => x.setAttribute('aria-pressed', x===b)); renderCard(); };
+  [buildMap, buildSliders, buildLatent, renderStatic].forEach(safe);
+  renderAll();
+}
+function safe(f){ try { f(); } catch(e) { console.error(f.name + ': ' + e.message); } }
+function renderAll(){
+  [...$('#hseg').children].forEach((b,i) => b.setAttribute('aria-pressed', i===S.h));
+  [renderTop, renderMap, renderWorld, renderHeat, renderDetail, renderFormula].forEach(safe);
+}
+
+// ---------------------------------------------------------------------------------------------- top
+function renderTop(){
+  const h = hist('WLD',-1), now = h[h.length-1], f = fcq('WLD',-1), hi = D.years.length-1;
+  const end = f[hi][2], d = end - now[1], pb = pBetter('WLD', hi);
+  const dims = D.dims.map((x,i) => { const hh = hist('WLD',i), ff = fcq('WLD',i)[hi][2]; return [x, ff - hh[hh.length-1][1]]; }).filter(x => isFinite(x[1])).sort((a,b) => b[1]-a[1]);
+  const up = d >= 0;
+  $('#headline').textContent = up ? `The world keeps improving: score ${fmt1(now[1])} today, ${fmt1(end)} by ${D.years[hi]}` : `The world slips: score ${fmt1(now[1])} today, ${fmt1(end)} by ${D.years[hi]}`;
+  const worst = dims[dims.length-1], best = dims[0];
+  $('#lede').textContent = `${Math.round(pb*100)}% of the model's scenarios end better than ${now[0]}. ${best[0]} gains most (${sgn(best[1])} points)` + (worst[1] < 0 ? `, while ${worst[0].toLowerCase()} keeps falling (${sgn(worst[1])}).` : `; even the weakest dimension, ${worst[0].toLowerCase()}, holds up (${sgn(worst[1])}).`) + ` ${D.n_countries || 187} countries, ${Object.keys(D.indicators).length} measures forecast, rolled up by population.`;
+  const cards = [[`World score ${now[0]}`, fmt1(now[1]), 'out of 100']];
+  D.years.forEach((y,i) => { if(i===0) return; cards.push([`${y} (${D.labels[i]})`, fmt1(f[i][2]), `80%: ${fmt1(f[i][0])} to ${fmt1(f[i][4])}`]); });
+  cards.push([`Better by ${D.years[hi]}?`, Math.round(pb*100)+'%', 'of scenarios']);
+  $('#figs').innerHTML = cards.map(c => `<div class="fcard"><div class="lab">${esc(c[0])}</div><div class="fig-num">${esc(c[1])}</div><div class="rng">${esc(c[2])}</div></div>`).join('');
+}
+
+// ---------------------------------------------------------------------------------------------- map
+let mapEls = {};
+function buildMap(){
+  const M = D.map;
+  const paths = Object.entries(M.paths).map(([iso,d]) => `<path data-iso="${esc(iso)}" d="${d}"></path>`).join('');
+  $('#map').innerHTML = `<svg viewBox="0 0 ${M.w} ${M.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map coloured by region">${paths}</svg><div class="tip" hidden></div>`;
+  $('#map').querySelectorAll('path').forEach(p => mapEls[p.dataset.iso] = p);
+  const tip = $('#map .tip');
+  $('#map svg').addEventListener('pointermove', e => {
+    const p = e.target.closest('path'); if(!p){ tip.hidden = true; return; }
+    const r = M.region[p.dataset.iso]; const box = $('#map').getBoundingClientRect();
+    tip.hidden = false; tip.style.left = Math.min(e.clientX - box.left + 12, box.width - 200) + 'px'; tip.style.top = (e.clientY - box.top + 12) + 'px';
+    tip.innerHTML = r ? `<b>${esc(NAMES[r])}</b><br>${esc(regionText(r))}<br><span style="color:var(--ink3)">${esc(M.names[p.dataset.iso]||'')}</span>` : esc(M.names[p.dataset.iso]||'');
+  });
+  $('#map svg').addEventListener('pointerleave', () => tip.hidden = true);
+  $('#map svg').addEventListener('click', e => { const p = e.target.closest('path'); if(!p) return; const r = M.region[p.dataset.iso]; if(r){ S.reg = r; renderMapSel(); renderHeat(); renderDetail(); $('#regions').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); } });
+}
+function mapVal(code){
+  const di = S.dim==='Overall' ? -1 : D.dims.indexOf(S.dim);
+  const h = hist(code, di); if(!h.length) return null;
+  const f = fcq(code, di)[S.h][2]; if(f==null) return null;
+  return S.mode==='chg' ? f - h[h.length-1][1] : f;
+}
+function regionText(code){
+  const v = mapVal(code); const di = S.dim==='Overall' ? -1 : D.dims.indexOf(S.dim);
+  const h = hist(code, di); const last = h.length ? h[h.length-1][1] : null;
+  const name = S.dim==='Overall' ? 'Score' : S.dim;
+  return `${name} ${fmt1(last)} → ${fmt1(S.mode==='chg' ? (last!=null&&v!=null?last+v:null) : v)} in ${D.years[S.h]}`;
+}
+function renderMap(){
+  const codes = Object.keys(D.regions).filter(c => c!=='WLD');
+  const vals = Object.fromEntries(codes.map(c => [c, mapVal(c)]));
+  let lo, hi;
+  if(S.mode==='chg'){ const m = Math.max(0.5, ...codes.map(c => Math.abs(vals[c]||0))); lo = -m; hi = m; }
+  else { const vv = codes.map(c => vals[c]).filter(x => x!=null); lo = Math.floor(Math.min(...vv)/5)*5; hi = Math.ceil(Math.max(...vv)/5)*5; }
+  const col = v => v==null ? '#263266' : S.mode==='chg' ? ramp(v/hi) : LVL((v-lo)/(hi-lo||1));
+  for (const [iso, el] of Object.entries(mapEls)) { const r = D.map.region[iso]; el.style.fill = r ? col(vals[r]) : '#1b2552'; }
+  $('#legbar').style.background = S.mode==='chg' ? `linear-gradient(90deg,${STOPS.map(s => s[1]+' '+((s[0]+1)*50)+'%').join(',')})` : `linear-gradient(90deg,${STOPS.map(s => s[1]+' '+((s[0]+1)*50)+'%').join(',')})`;
+  const what = S.dim==='Overall' ? 'world score' : S.dim.toLowerCase();
+  $('#leglo').textContent = S.mode==='chg' ? `${sgn(lo)} worse` : fmt1(lo);
+  $('#leghi').textContent = S.mode==='chg' ? `${sgn(hi)} better` : fmt1(hi);
+  $('#mapnote').textContent = S.mode==='chg' ? `Change in the ${what} from today to ${D.years[S.h]}, in points (0 to 100 scale), median forecast. Tap a region to open it below.` : `Forecast ${what} in ${D.years[S.h]} (0 to 100). Tap a region to open it below.`;
+  renderMapSel();
+}
+function renderMapSel(){ for (const [iso, el] of Object.entries(mapEls)) el.classList.toggle('sel', D.map.region[iso]===S.reg && S.reg!=='WLD'); }
+
+// ---------------------------------------------------------------------------------------------- fan charts
+const ROS = [];
+function fan(el, series, opt={}){
+  // series: {hist:[[y,v]], fc:[[q10..q90] per D.years], base:[year,value]}; drawn at the box's real size
+  const draw = () => {
+    const W = el.clientWidth, H = el.clientHeight; if(!W||!H) return;
+    const sm = opt.small, ml = sm ? 6 : 40, mr = sm ? 6 : 64, mt = sm ? 8 : 14, mb = sm ? 18 : 26;
+    const x0 = opt.from || 1990, x1 = D.years[D.years.length-1];
+    const hs = series.hist.filter(p => p[0] >= x0);
+    const base = hs.length ? hs[hs.length-1] : series.base; if(!base) { el.innerHTML = '<svg></svg>'; return; }
+    const ys = [...hs.map(p=>p[1]), ...series.fc.flat().filter(v=>v!=null)];
+    let lo = Math.min(...ys), hi = Math.max(...ys); if(opt.lo!=null) lo = Math.min(lo, opt.lo); if(opt.hi!=null) hi = Math.max(hi, opt.hi);
+    const pad = (hi-lo)*0.08 || Math.abs(hi)*0.05 || 1; lo -= pad; hi += pad;
+    const X = y => ml + (y-x0)/(x1-x0)*(W-ml-mr), Y = v => mt + (hi-v)/(hi-lo)*(H-mt-mb);
+    const pts = D.years.map((y,i) => [y, series.fc[i]]).filter(p => p[1] && p[1][2]!=null);
+    const band = (a,b) => { const top = [[base[0],base[1]], ...pts.map(p => [p[0],p[1][b]])], bot = [[base[0],base[1]], ...pts.map(p => [p[0],p[1][a]])].reverse(); return [...top,...bot].map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' '); };
+    const line = arr => arr.map((p,i) => `${i?'L':'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('');
+    let g = '';
+    if(!sm){ const step = niceStep((hi-lo)/4); for(let v = Math.ceil(lo/step)*step; v <= hi; v += step){ g += `<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)" stroke-width="1"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end">${esc(opt.tick?opt.tick(v):fmt1(v))}</text>`; }
+      const yt = W < 520 ? [x0, 2010, base[0]] : [x0, 2000, 2010, 2020, base[0]];
+      [...new Set(yt)].forEach(y => g += `<text x="${X(y)}" y="${H-6}" text-anchor="middle">${y}</text>`);
+    } else { g += `<text x="${X(x0)}" y="${H-4}">${x0}</text><text x="${X(x1)}" y="${H-4}" text-anchor="end">${x1}</text>`; }
+    g += `<line x1="${X(base[0])}" x2="${X(base[0])}" y1="${mt}" y2="${H-mb}" stroke="var(--rule)" stroke-dasharray="3 3"/>`;
+    if(pts.length){ g += `<polygon points="${band(0,4)}" fill="${opt.color||'var(--teal)'}" opacity=".2"/><polygon points="${band(1,3)}" fill="${opt.color||'var(--teal)'}" opacity=".38"/>`;
+      g += `<path d="${line([[base[0],base[1]], ...pts.map(p => [p[0],p[1][2]])])}" fill="none" stroke="${opt.color||'var(--teal)'}" stroke-width="${sm?2:2.5}"/>`; }
+    g += `<path d="${line(hs)}" fill="none" stroke="var(--ink)" stroke-width="${sm?1.6:2}"/>`;
+    if(!sm && pts.length){ const L = pts[pts.length-1]; g += `<circle cx="${X(L[0])}" cy="${Y(L[1][2])}" r="4" fill="${opt.color||'var(--teal)'}"/><text x="${X(L[0])+8}" y="${Y(L[1][2])+4}" style="fill:var(--ink);font-weight:700">${esc(opt.tick?opt.tick(L[1][2]):fmt1(L[1][2]))}</text>`;
+      g += `<circle cx="${X(base[0])}" cy="${Y(base[1])}" r="3.5" fill="var(--ink)"/>`; }
+    el.innerHTML = `<svg role="img" aria-label="${esc(opt.label||'Forecast chart')}">${g}</svg>`;
+  };
+  if(el._ro) el._ro.disconnect();
+  const ro = new ResizeObserver(draw); ro.observe(el); el._ro = ro; draw();
+}
+function niceStep(x){ const p = Math.pow(10, Math.floor(Math.log10(x||1))), m = x/p; return (m<1.5?1:m<3?2:m<7?5:10)*p; }
+
+// ---------------------------------------------------------------------------------------------- world
+function renderWorld(){
+  fan($('#wfan'), {hist: hist('WLD',-1), fc: fcq('WLD',-1)}, {label:'World score with forecast cone'});
+  $('#wmult').innerHTML = D.dims.map((d,i) => `<div class="mcell"><div class="mh"><span>${esc(d)}</span><span id="wm${i}"></span></div><div class="fig sm" id="wmf${i}"></div></div>`).join('');
+  D.dims.forEach((d,i) => { const h = hist('WLD',i), f = fcq('WLD',i); const last = h.length ? h[h.length-1][1] : null, e = f[S.h][2];
+    $('#wm'+i).textContent = last!=null && e!=null ? `${fmt1(last)} → ${fmt1(e)}` : '–';
+    fan($('#wmf'+i), {hist:h, fc:f}, {small:true, label:d, color: e!=null&&last!=null&&e<last ? 'var(--red)' : 'var(--teal)'}); });
+}
+
+// ---------------------------------------------------------------------------------------------- regions
+function renderHeat(){
+  $('#ryear').textContent = D.years[S.h];
+  const codes = Object.keys(D.regions).filter(c => c!=='WLD');
+  const rows = ['WLD', ...codes.sort((a,b) => (lastOf(b)-lastOf(a)))];
+  const head = `<tr><th>Region</th><th>Score</th>${D.dims.map(d => `<th title="${esc(d)}">${esc(d.slice(0, d.length>8?6:9))}</th>`).join('')}</tr>`;
+  const body = rows.map(c => { const cells = [-1, ...D.dims.map((_,i)=>i)].map(di => { const h = hist(c,di); if(!h.length) return '<td><div style="background:var(--rule);color:var(--ink3)">–</div></td>'; const last = h[h.length-1][1], f = fcq(c,di)[S.h][2]; const ch = f - last;
+      return `<td title="${esc((di<0?'Score':D.dims[di])+': '+fmt1(last)+' → '+fmt1(f))}"><div style="background:${ramp(ch/4)}">${fmt1(f)}</div></td>`; }).join('');
+    return `<tr data-r="${c}" class="${c===S.reg?'sel':''}"><td><div>${esc(NAMES[c])}</div></td>${cells}</tr>`; }).join('');
+  $('#heat').innerHTML = head + body;
+  $('#heat').onclick = e => { const tr = e.target.closest('tr[data-r]'); if(!tr) return; S.reg = tr.dataset.r; renderHeat(); renderDetail(); renderMapSel(); };
+}
+function lastOf(c){ const h = hist(c,-1); return h.length ? h[h.length-1][1] : -1; }
+function renderDetail(){
+  const r = D.regions[S.reg]; if(!r) return;
+  const h = hist(S.reg,-1), f = fcq(S.reg,-1);
+  const keys = Object.keys(D.indicators);
+  const scored = keys.filter(k => D.indicators[k].dim), other = keys.filter(k => !D.indicators[k].dim);
+  const card = k => { const I = D.indicators[k], x = r.ind[k]; if(!x) return ''; const e = x.fc[S.h];
+    return `<div class="mcell"><div class="mh"><span>${esc(I.label)}</span><span>${fmtInd(k,x.base)} → ${fmtInd(k,e)}</span></div><div class="small" style="font-size:12px;margin:-2px 0 2px">${esc(I.unit)}${I.dim?' · '+esc(I.dim):''}</div><div class="fig sm" data-k="${esc(k)}"></div></div>`; };
+  $('#rdetail').innerHTML = `<h2 style="margin-bottom:.2em">${esc(r.name)}</h2><p class="muted">Score ${fmt1(h[h.length-1][1])} in ${h[h.length-1][0]}, ${fmt1(f[S.h][2])} by ${D.years[S.h]} (80%: ${fmt1(f[S.h][0])} to ${fmt1(f[S.h][4])}). Population ${(r.pop/1e6).toFixed(0)} million.</p>
+    <div class="g2"><div class="fig" id="rfan" style="min-height:280px"></div><div><h3>What moves the score</h3><div class="rank" id="rdims"></div></div></div>
+    <h3 style="margin-top:20px">Every indicator, ${D.now} to 2032</h3><div class="inds">${scored.map(card).join('')}</div>
+    <details style="margin-top:12px"><summary class="muted" style="cursor:pointer">Also forecast, not in the score (debt, trade, investment, science, women at work, demography)</summary><div class="inds">${other.map(card).join('')}</div></details>`;
+  fan($('#rfan'), {hist:h, fc:f}, {label:r.name+' score'});
+  const dd = D.dims.map((d,i) => { const hh = hist(S.reg,i); if(!hh.length) return null; return [d, fcq(S.reg,i)[S.h][2] - hh[hh.length-1][1], hh[hh.length-1][1]]; }).filter(Boolean);
+  const m = Math.max(0.5, ...dd.map(x => Math.abs(x[1])));
+  $('#rdims').innerHTML = dd.map(([d,c,l]) => `<div class="row"><span>${esc(d)}</span><div style="position:relative;height:12px"><div class="bar" style="position:absolute;${c>=0?'left:50%':'right:50%'};width:${Math.abs(c)/m*50}%;background:${c>=0?'var(--teal)':'var(--red)'}"></div><div style="position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink3)"></div></div><span class="num">${sgn(c)}</span><span class="num muted">${fmt1(l)}</span></div>`).join('');
+  $('#rdetail').querySelectorAll('.fig.sm').forEach(el => { const k = el.dataset.k, x = r.ind[k]; if(!x) return;
+    const good = D.indicators[k].good, e = x.fc[S.h]; const worse = good && e!=null && (e - x.base)*good < 0;
+    fan(el, {hist: x.hist, fc: x.bands.map(b => b || [null,null,null,null,null]), base:[x.base_year, x.base]}, {small:true, label:D.indicators[k].label, color: worse ? 'var(--red)' : 'var(--teal)'}); });
+}
+
+// ---------------------------------------------------------------------------------------------- formula
+function buildSliders(){
+  $('#sliders').innerHTML = D.dims.map((d,i) => `<div class="sl"><label for="w${i}">${esc(d)}</label><input type="range" id="w${i}" min="0" max="3" step="0.5" value="1"><output id="wo${i}">1</output></div>`).join('');
+  D.dims.forEach((d,i) => $('#w'+i).addEventListener('input', e => { S.w[d] = +e.target.value; $('#wo'+i).textContent = e.target.value; renderAll(); }));
+  const set = w => { D.dims.forEach((d,i) => { S.w[d] = w[d] ?? 0; $('#w'+i).value = S.w[d]; $('#wo'+i).textContent = S.w[d]; }); renderAll(); };
+  $('#reset').onclick = () => set(W0);
+  $('#preset1').onclick = () => set({Happiness:2, Health:1, Economy:1, Safety:1});
+  $('#preset2').onclick = () => set({Freedom:3, Safety:3, Governance:1, Economy:1, Health:1});
+}
+function renderFormula(){
+  fan($('#ffan'), {hist: hist('WLD',-1), fc: fcq('WLD',-1)}, {label:'World score, your formula'});
+  const hi = S.h;
+  $('#rktitle').textContent = `Regions in ${D.years[hi]}, your formula`;
+  const rows = Object.keys(D.regions).filter(c => c!=='WLD').map(c => { const f = fcq(c,-1)[hi], h = hist(c,-1); return [c, f[2], f[2] - (h.length?h[h.length-1][1]:f[2])]; }).sort((a,b) => b[1]-a[1]);
+  const mx = Math.max(...rows.map(r => r[1]));
+  $('#rank').innerHTML = rows.map(([c,v,d]) => `<div class="row"><span>${esc(NAMES[c])}</span><div style="height:12px"><div class="bar" style="width:${(v/mx*100).toFixed(1)}%;background:${ramp(d/4)}"></div></div><span class="num">${fmt1(v)}</span><span class="num muted">${sgn(d)}</span></div>`).join('');
+}
+
+// ---------------------------------------------------------------------------------------------- latent map
+function buildLatent(){
+  const L = D.latent; if(!L) return;
+  const lab = k => (D.indicators[k]||{}).label || k;
+  $('#axes').innerHTML = L.axes.slice(0,2).map((a,i) => { const pos = a.top.filter(t => t[1]>0).slice(0,3).map(t => lab(t[0])), neg = a.top.filter(t => t[1]<0).slice(0,3).map(t => lab(t[0]));
+    return `<div class="fcard"><div class="lab">${i?'Up':'Right'}: ${Math.round(a.var*100)}% of the state's spread</div><div style="font-weight:700;margin-top:2px">${esc(pos.length?'more '+pos.join(', ').toLowerCase():'')}</div><div class="small">${esc(neg.length?'and less '+neg.join(', ').toLowerCase():'')}</div></div>`; }).join('');
+  const codes = Object.keys(L.traj);
+  $('#lseg').innerHTML = codes.map(c => `<button data-c="${c}" aria-pressed="false">${esc(c==='WLD'?'World':NAMES[c]||c)}</button>`).join('');
+  $('#lseg').onclick = e => { const b = e.target.closest('button'); if(!b) return; S.hl = S.hl===b.dataset.c ? null : b.dataset.c; [...$('#lseg').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.c===S.hl)); drawLatent(); };
+  drawLatent();
+}
+const RCOL = ['#4fc1c6','#3b4fd8','#f7e463','#e8452c','#9f8cff','#7fe0a0','#ff9fd0','#f39a47','#69a7ff','#c3e86d','#ff7a7a','#5fe3e8','#d6b4ff','#ffd27a','#8ee6c4','#ffb3a3','#a9c1ff','#ffffff'];
+function drawLatent(){
+  const el = $('#lmap'), L = D.latent;
+  const smooth = t => { const past = t.filter(p => p[0] <= D.now), fut = t.filter(p => p[0] > D.now);
+    const sm = past.map((p,i) => { if(i===past.length-1) return p; const w = past.slice(Math.max(0,i-1), i+2); return [p[0], w.reduce((a,q)=>a+q[1],0)/w.length, w.reduce((a,q)=>a+q[2],0)/w.length]; });
+    return [sm, [sm[sm.length-1], ...fut]]; };
+  const draw = () => {
+    const W = el.clientWidth, H = el.clientHeight; if(!W||!H) return;
+    const tr = Object.values(L.traj).flat(), cx = L.countries.map(c => c[1]).sort((a,b)=>a-b), cy = L.countries.map(c => c[2]).sort((a,b)=>a-b);
+    const q = (a,f) => a[Math.min(a.length-1, Math.max(0, Math.round(f*(a.length-1))))];
+    let x0 = Math.min(q(cx,.03), ...tr.map(p=>p[1])), x1 = Math.max(q(cx,.97), ...tr.map(p=>p[1]));
+    let y0 = Math.min(q(cy,.03), ...tr.map(p=>p[2])), y1 = Math.max(q(cy,.97), ...tr.map(p=>p[2]));
+    const px = (x1-x0)*.06||1, py = (y1-y0)*.06||1; x0-=px; x1+=px; y0-=py; y1+=py;
+    const m = 18, X = x => m + (Math.max(x0,Math.min(x1,x))-x0)/(x1-x0)*(W-2*m), Y = y => H - m - (Math.max(y0,Math.min(y1,y))-y0)/(y1-y0)*(H-2*m);
+    const codes = Object.keys(L.traj); const col = c => RCOL[codes.indexOf(c) % RCOL.length];
+    let g = `<rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}" fill="none" stroke="var(--rule)"/>`;
+    g += L.countries.map(c => { const r = D.map.region[c[0]]; const on = !S.hl || r===S.hl; return `<circle cx="${X(c[1]).toFixed(1)}" cy="${Y(c[2]).toFixed(1)}" r="${on&&S.hl?4:3}" fill="${r?col(r):'#888'}" opacity="${on?(S.hl?.8:.4):.07}"><title>${esc(D.map.names[c[0]]||c[0])}</title></circle>`; }).join('');
+    for (const c of codes) { const on = !S.hl || c===S.hl; if(!on) continue;
+      const [past, fut] = smooth(L.traj[c]);
+      const path = a => a.map((p,i) => `${i?'L':'M'}${X(p[1]).toFixed(1)},${Y(p[2]).toFixed(1)}`).join('');
+      const w = c==='WLD' ? 3.5 : (S.hl ? 3 : 1.8);
+      g += `<path d="${path(past)}" fill="none" stroke="${col(c)}" stroke-width="${w}" stroke-linejoin="round" opacity="${S.hl||c==='WLD'?1:.7}"/><path d="${path(fut)}" fill="none" stroke="${col(c)}" stroke-width="${w}" stroke-dasharray="4 4"/>`;
+      const s0 = past[0], e = fut[fut.length-1]; g += `<circle cx="${X(s0[1])}" cy="${Y(s0[2])}" r="2.5" fill="${col(c)}"/><circle cx="${X(e[1])}" cy="${Y(e[2])}" r="4.5" fill="${col(c)}"/>`;
+      if(S.hl || c==='WLD') { const nm = c==='WLD' ? 'World' : NAMES[c] || c, right = X(e[1]) > W*0.7;
+        g += `<text x="${X(e[1]) + (right?-8:8)}" y="${Y(e[2])+4}" text-anchor="${right?'end':'start'}" style="fill:${col(c)};font-weight:700">${esc(nm)} ${e[0]}</text>`;
+        if(S.hl) g += `<text x="${X(s0[1])+6}" y="${Y(s0[2])-7}">${s0[0]}</text>`; }
+    }
+    el.innerHTML = `<svg role="img" aria-label="Countries and regions in the learned state space">${g}</svg>`;
+  };
+  if(el._ro) el._ro.disconnect(); const ro = new ResizeObserver(draw); ro.observe(el); el._ro = ro; draw();
+}
+
+// ---------------------------------------------------------------------------------------------- scorecard
+const ORDER = ['persist','trend','ridge','gbm','latent','blend','reg_ridge','reg_gbm'];
+const pct = x => x==null ? '–' : (x>=0?'+':'−') + Math.abs(x*100).toFixed(0) + '%';
+const skillCol = x => x==null ? 'inherit' : x > 0.005 ? `color-mix(in srgb, var(--teal) ${Math.min(100, 35 + x*250)}%, var(--ink))` : x < -0.005 ? 'var(--red)' : 'var(--ink2)';
+function renderCard(){
+  const C = D.card; if(!C) return;
+  const ms = ORDER.filter(m => C.models[m] && C.models[m][S.lvl]);
+  const best = C.horizons.map((_,i) => Math.max(...ms.map(m => C.models[m][S.lvl][i] ?? -9)));
+  $('#sctab').innerHTML = `<tr><th>Model</th>${C.horizons.map(h => `<th>${esc(h)}</th>`).join('')}</tr>` + ms.map(m => { const v = C.models[m][S.lvl];
+    return `<tr><td>${esc(C.models[m].name)}</td>${v.map((x,i) => `<td class="v" style="color:${skillCol(x)}">${pct(x)}${x===best[i]&&m!=='persist'?'<span class="chip">best</span>':''}</td>`).join('')}</tr>`; }).join('');
+}
+function renderStatic(){
+  const C = D.card; if(!C) return;
+  $('#scsub').textContent = `Each year from ${C.origins[0]} to ${C.origins[1]} the models were retrained on what was published by then and asked for the year in progress and 1, 3 and 6 years beyond it. Skill is how much smaller their squared error is than "nothing changes" (0% = no better, negative = worse), averaged over ${C.targets.length} indicators, each floored at −100% so one blow-up cannot hide the rest.`;
+  renderCard();
+  const m = C.models, g = k => (m[k]&&m[k].country)||[];
+  const bestM = ['gbm','latent','blend','ridge'].filter(k => m[k] && m[k].country).sort((a,b) => (g(b)[3]??-9) - (g(a)[3]??-9))[0];
+  if (!bestM) { $('#verdict').textContent = 'The backtest has not been scored yet.'; }
+  const lat = g('latent'), gb = g('gbm'), bl = g('blend');
+  const reg = (m.blend||m.gbm||{}).region || [], wor = (m.blend||m.gbm||{}).world || [];
+  if (bestM) $('#verdict').innerHTML = `<b>Verdict.</b> ${esc(m[bestM].name)} is the best forecaster: ${pct(g(bestM)[1])} at one year and ${pct(g(bestM)[3])} at six, for countries; ${pct(reg[3])} for regions and ${pct(wor[3])} for the world at six years. ` +
+    (lat.length && gb.length ? (lat[3] > gb[3] ? `The neural latent-state model beats the boosted trees at six years (${pct(lat[3])} vs ${pct(gb[3])}).` : `The neural latent-state model does not beat the boosted trees on its own (${pct(lat[3])} vs ${pct(gb[3])} at six years)` + (bl.length && bl[3] > gb[3] ? `, but averaging the two beats both (${pct(bl[3])}).` : '.')) : '') +
+    (g('trend').length ? (Math.max(...g('trend')) < 0 ? ` Extending each country's own trend loses to "nothing changes" at every horizon (${pct(g('trend')[0])} at one year): most of the world does not move in straight lines.` : ` Extending each country's own trend scores ${pct(g('trend')[0])} at one year and ${pct(g('trend')[3])} at six.`) : '');
+  // IMF
+  const I = C.imf || {}; const lbl = {gdp_pc:'Income per person', inflation:'Inflation', current_account:'Current account'};
+  $('#imf').innerHTML = Object.entries(I).map(([k,res]) => `<table class="sc" style="margin-bottom:10px"><tr><th>${esc(lbl[k]||k)}</th>${Object.keys(res).map(h => `<th>${esc(C.horizons[[1,2,4,7].indexOf(+h)]||h)}</th>`).join('')}</tr>` +
+    [['imf','IMF'],['gbm','Trees'],['latent','Neural'],['blend','Average']].filter(([mm]) => Object.values(res)[0].skill[mm]!=null).map(([mm,nm]) => `<tr><td>${nm}</td>${Object.values(res).map(r => `<td class="v" style="color:${skillCol(r.skill[mm])}">${pct(r.skill[mm])}</td>`).join('')}</tr>`).join('') + `</table>`).join('') || '<p class="small">Not available.</p>';
+  // ablation
+  const ab = [['gbm','All inputs'],['gbm-nonews','No news'],['gbm-nomood','No mood, no news']].filter(([k]) => m[k]);
+  const abo = C.ablation;
+  if (abo) { $('#abl').innerHTML = `<table class="sc"><tr><th>Trees</th>${C.horizons.map(h => `<th>${esc(h)}</th>`).join('')}</tr>` + abo.rows.map(r => `<tr><td>${esc(r.name)}</td>${r.skill.map(x => `<td class="v" style="color:${skillCol(x)}">${pct(x)}</td>`).join('')}</tr>`).join('') + `</table><p class="small" style="margin-top:8px">${esc(abo.note||'')}</p>`; }
+  else $('#abl').innerHTML = '<p class="small">Not run.</p>';
+  // countries vs regions
+  const cr = [['blend','Countries, rolled up'],['gbm','Countries, trees, rolled up'],['reg_gbm','Regions only, trees'],['reg_ridge','Regions only, linear']].filter(([k]) => m[k] && m[k].region);
+  $('#cvr').innerHTML = `<table class="sc"><tr><th>Trained on</th>${C.horizons.map(h => `<th>${esc(h)}</th>`).join('')}</tr>` + cr.map(([k,n]) => `<tr><td>${esc(n)}</td>${m[k].region.map(x => `<td class="v" style="color:${skillCol(x)}">${pct(x)}</td>`).join('')}</tr>`).join('') + `</table>`;
+  // Nasdaq
+  const NQ = D.head; if (NQ) { const hz = Object.keys(NQ.backtest); const heads = Object.keys(NQ.backtest[hz[0]]||{});
+    $('#nqtab').innerHTML = `<table class="sc"><tr><th>Head</th>${hz.map(h => `<th>${h} yr: R²</th>`).join('')}${hz.map(h => `<th>${h} yr from now</th>`).join('')}</tr>` + heads.map(n => `<tr><td>${esc(n)}</td>${hz.map(h => { const v = (NQ.backtest[h][n]||{}).oos_r2; return `<td class="v" style="color:${skillCol(v)}">${v==null?'–':(v>=0?'+':'−')+Math.abs(v).toFixed(2)}</td>`; }).join('')}${hz.map(h => { const v = (NQ.now[h]||{})[n]; return `<td class="v">${v?((v.pct_annual>=0?'+':'−')+Math.abs(v.pct_annual).toFixed(1)+'%/yr'):'–'}</td>`; }).join('')}</tr>`).join('') + `</table>`;
+    $('#nqverdict').innerHTML = esc(NQ.verdict || ''); }
+  $('#made').textContent = `Made ${D.made}. Data through ${D.now} (fast series) and earlier for slow ones; the forecast for ${D.years[0]} is a nowcast of a year whose data are not out yet.`;
+}
+}
+</script>

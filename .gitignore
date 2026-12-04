@@ -4,3 +4,7 @@ __pycache__/
 .watch_state.json
 .env
 .desk_sketch*
+world/data/raw/
+world/out/bt/
+world/out/logs/
+world/out/final_models.pkl
