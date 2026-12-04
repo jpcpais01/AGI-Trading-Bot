@@ -556,8 +556,25 @@ def _limits() -> dict:
             "open": int(st.get("server_open_orders") or C.EXECUTOR_OPEN_ORDERS)}
 
 
-def _resting_makers() -> int:
-    return sum(1 for t in L.tickets() if t.get("mode") == "live" and t.get("post_only") and L.resting(t) > 0)
+def _resting_orders() -> int:
+    """Live orders the ledger still counts as open: bids and offers resting, a bought-at-the-ask order whose rest
+    still sits in the book, and tickets the server has not placed yet (sync books the fills first)."""
+    return sum(1 for t in L.tickets() if t.get("mode") == "live" and L.resting(t) > 0)
+
+
+def _no_slot(maker: bool, resting: int | None = None) -> str:
+    """Why João's server could not take one more order now ('' if it could). It keeps at most max_open_orders open,
+    of every kind, and places nothing while they are all taken: a ticket that waits goes stale after 3 hours. A bid
+    that would rest may not take the last slot, which stays free for a buy at the ask or a sale."""
+    lim = _limits()["open"]
+    n = _resting_orders() if resting is None else resting
+    fix = "cancel the least useful resting bid (`python -m poly cancel --ticket ID`), or pass"
+    if n >= lim:
+        return f"the server keeps at most {lim} orders open and {n} are open now, so it would place nothing: {fix}"
+    if maker and n >= lim - 1:
+        return (f"{n} of the server's {lim} open-order slots are taken and the last stays free for a buy at the ask "
+                f"or a sale: {fix}")
+    return ""
 
 
 def _live_book(acct: dict, st: dict, notes: list) -> B.Book:
@@ -624,7 +641,7 @@ def cmd_server(args):
           f"${_server_day_left():.2f} of it is left now.")
     print(f"One order at most ${lim['order']:g} ({st.get('server_order_usd_why') or 'the default'}); at most "
           f"{lim['open']} orders resting at once ({st.get('server_open_orders_why') or 'the default'}), "
-          f"{_resting_makers()} bids rest now.")
+          f"{_resting_orders()} are open now.")
 
 
 def _why_not(reason: str) -> str:
@@ -694,6 +711,30 @@ def cmd_shortlist(args):
     binds = sum(r[4].notional for r in trades) > room_left + 1e-9
     trades.sort(key=(lambda r: -per_day(r)) if binds else (lambda r: -r[4].shares * r[4].net))
     near.sort(key=lambda r: -abs(r[1]["q_blind"] - r[2].mid))
+    # Linked bets: a name this market rides on that a held bet, a resting bid or another trade on the list shares
+    # (three Iran markets, two ministers of one government: one piece of news can move them all).
+    owned: dict = {}
+    for (mk, _side), p in acct["positions"].items():
+        for nm in S.names(p.get("question") or ""):
+            owned.setdefault(nm, []).append(f"held {mk}")
+    for t in L.tickets():
+        if ((t.get("mode") or "paper") == st.get("mode", "paper") and t.get("action") == "BUY"
+                and L.resting(t) > 0 and str(t.get("market")) not in held):
+            for nm in S.names(t.get("question") or ""):
+                owned.setdefault(nm, []).append(f"bid {t.get('market')}")
+    listed: dict = {}
+    for i, r in enumerate(trades, 1):
+        for nm in S.names(r[0].get("question") or ""):
+            listed.setdefault(nm, []).append(f"#{i}")
+
+    def linked(i: int, m: dict) -> str:
+        hits = []
+        for nm in sorted(S.names(m.get("question") or "")):
+            others = owned.get(nm, []) + [x for x in listed.get(nm, []) if x != f"#{i}"]
+            if others:
+                hits.append(f"{nm} ({', '.join(others[:4])}{' ...' if len(others) > 4 else ''})")
+        return (f"\n     linked? {'; '.join(hits)}: if one piece of news moves them together, size them with "
+                f"--group <topic>") if hits else ""
     lines = [f"SHORTLIST {session} · {len(agenda)} agenda markets: {len(held & set(agenda))} held (review them "
              f"first), {len(decided & set(agenda) - held)} already decided, {len(trades)} trade at our blind number, "
              f"{len(near)} near misses, {sum(passes.values()) - len(near)} no trade",
@@ -709,7 +750,8 @@ def cmd_shortlist(args):
         return (f"{i:>3}. {str(m.get('question'))[:78]} (id {m['id']}, {m.get('lane')}){tag}\n"
                 f"     ours {_pct(f['q_blind'])} (seats {f.get('spread', 0) * 100:.0f} points apart) · market "
                 f"{_pct(quote.mid)} (bid {quote.bid:.3f} / ask {quote.ask:.3f}) · blend {_pct(q)}"
-                + (f" · {plan.reason} · ${plan.notional:.2f}" if plan.ok else "") + worth)
+                + (f" · {plan.reason} · ${plan.notional:.2f}" if plan.ok else "") + worth
+                + (linked(i, m) if plan.ok else ""))
 
     lines += [show(i, r) for i, r in enumerate(trades, 1)]
     if near:
@@ -727,6 +769,8 @@ def cmd_shortlist(args):
     room += f" · {bk.positions} of {C.CAP_POSITIONS} positions"
     if bk.day_left is not None:
         room += f" · the server's 24-hour limit leaves ${bk.day_left:.2f}"
+    if st.get("mode") == "live":
+        room += f" · {_resting_orders()} of the server's {_limits()['open']} open-order slots taken"
     lines.append(room)
     lines += notes
     text = "\n".join(lines)
@@ -763,10 +807,8 @@ def cmd_size(args):
     how = "make" if args.maker else "take" if args.taker else "best"
     plan = B.entry(q, quote, bk, str(m["id"]), group=group, kind=args.kind, seat_spread=f.get("spread", 0.0),
                    how=how)
-    if live and plan.ok and plan.maker and _resting_makers() >= _limits()["open"]:
-        plan = B.Plan(False, f"the server holds at most {_limits()['open']} resting orders and that many rest now "
-                             f"(buy at the ask with --taker, or wait for one to fill or expire)", side=plan.side,
-                      take_why=plan.take_why)
+    if live and plan.ok and _no_slot(plan.maker):
+        plan = B.Plan(False, _no_slot(plan.maker), side=plan.side, take_why=plan.take_why)
     print(f"{m.get('question')}: blind {_pct(f['q_blind'])} · informed {_pct(q_inf)} · market {_pct(quote.mid)} "
           f"· blend {_pct(q)}")
     if plan.take_why:
@@ -830,6 +872,8 @@ def cmd_review(args):
           f"edge {edge * 100:+.1f} points on our side · {verdict}" + (f" at {price:.3f}" if price else ""))
     if pos.get("kind") == "catalyst" and pos.get("exit"):
         print(f"  catalyst exit plan: {pos['exit']}")
+    if args.record and verdict in ("SELL", "EXIT") and _state().get("mode") == "live" and _no_slot(False):
+        sys.exit(f"Not recorded: {_no_slot(False)}. Then record the {verdict} again.")
     if args.record:               # every verdict keeps the council's informed number for the scorecard
         L.append(C.FORECASTS, {"id": f["id"], "q_informed": q_inf, "q_blend": q, "p_reveal": quote.mid,
                                "decision": f"{verdict} {side}" + (f" at {price:.3f}" if price else "") +

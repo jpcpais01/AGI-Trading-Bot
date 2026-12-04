@@ -1421,6 +1421,20 @@ def test_live_sizing_uses_the_wallet_and_the_servers_limits():
     assert big.ok and big.notional <= 15.0 + 1e-9 and "server's order limit" in big.reason, big.reason
 
 
+def test_linked_names_and_the_servers_open_order_slots():
+    """The shortlist flags a trade that rides on a name a held bet, a resting bid or another trade shares; the
+    server's open-order slots bind every kind of order, and a bid that would rest may not take the last one."""
+    from poly import cli
+    assert S.names("Will Iran strike Israel by December 31?") == {"Iran", "Israel"}
+    assert S.names("Will Trump's tariff on China be lifted before March?") == {"Trump", "China"}
+    assert S.names("Will the Fed cut rates in January?") == {"Fed"}
+    assert S.names("Spirit vs. Vitality: who wins the BLAST Premier World Final?") == {"Spirit", "Vitality", "BLAST"}
+    lim = cli._limits()["open"]
+    assert cli._no_slot(False, resting=lim) and cli._no_slot(True, resting=lim)
+    assert cli._no_slot(True, resting=lim - 1) and not cli._no_slot(False, resting=lim - 1)
+    assert not cli._no_slot(True, resting=lim - 2)
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0

@@ -207,6 +207,35 @@ def deadline_favourite(m: dict, now: float | None = None) -> bool:
 
 WAYS_IN = ("busiest", "deadline favourite", "mover")   # the queues' names, in ways_in's order (scored by `score`)
 
+# Capitalized words that are not what a bet rides on: question words, the calendar, titles and generic nouns.
+NOT_NAMES = frozenset("""
+will would who what which when where how why does did do has have had is are was be been can could should may might
+the a an and or of in on at by to for from with without into over under than before after during between since until
+yes no not any all each every other this that these those there their his her its our your more most less least
+january february march april may june july august september october november december jan feb mar apr jun jul aug sep
+sept oct nov dec monday tuesday wednesday thursday friday saturday sunday today tomorrow week month year day end
+q1 q2 q3 q4 et est pt utc gmt am pm up down top first second third last next new old
+president presidential prime minister ministers government governor senator senate house congress parliament party
+election elections vote votes poll polls leader ceo chair chairman secretary state states united kingdom republic
+national international federal world global north south east west central city county
+cup league championship championships tournament open grand prix game games match matches map maps series season
+final finals semifinal semifinals quarterfinal quarterfinals premier major masters playoff playoffs stage round
+division conference team club
+award awards best film movie album song chart number official release released announce announced
+""".split())
+
+
+def names(question: str) -> set[str]:
+    """The proper names a question rides on (people, countries, teams, companies): its capitalized words of three
+    letters or more, past the question and calendar words. A hint for linked bets (one piece of news moving several
+    of them), not a parser: the chair decides `--group`."""
+    out = set()
+    for w in re.findall(r"[A-Za-z][\w&.'-]*", question or ""):
+        w = re.sub(r"(?:'s|s')$", "", w).strip(".'-")
+        if len(w) >= 3 and w[0].isupper() and w.lower() not in NOT_NAMES:
+            out.add(w)
+    return out
+
 
 def ways_in(ok: list[dict], now: float | None = None) -> list[list[dict]]:
     """The three queues the agenda draws from in turn (sealed: prices choose, the sheets never show them): the busiest

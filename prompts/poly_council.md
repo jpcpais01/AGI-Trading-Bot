@@ -212,7 +212,14 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
       sold before resolution) adds `--kind catalyst --exit "<when and at what price we sell, written now>"`.
       **Linked bets**: when the market rides on the same news as a bet already held or bought today (three Iran
       markets, two cabinet departures in one government), pass `--group <topic>` so the 20% group cap binds across
-      them (June 2026 in the backtest: one piece of news hit three Iran bets bought together).
+      them (June 2026 in the backtest: one piece of news hit three Iran bets bought together). The shortlist marks
+      each trade's `linked?` names: a name it shares with a held bet, a resting bid or another trade on the list.
+      A shared name is a question, not a verdict (two Trump markets may ride on different news): decide, and say
+      in the transcript which group you chose and why.
+      **Open-order slots**: João's server keeps at most 10 orders open (`poly server`), of every kind, and places
+      nothing while they are all taken. `size` refuses a bid that would take the last slot (it stays free for a buy
+      at the ask or a sale) and anything once all are taken: cancel the least useful resting bid, or pass. The
+      shortlist's Room line shows the slots taken.
    e. **Push now**: commit and push the journal (`council <UTC time>: order <n>`; never a price in the message). The
       server places a ticket on its first run after the push (within minutes) and never places one decided more than
       3 hours earlier, so a ticket left unpushed until the end of a long council would be lost.
