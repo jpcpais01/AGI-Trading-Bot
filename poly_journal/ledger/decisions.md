@@ -1,3 +1,14 @@
+## 2026-12-04 22:05 UTC ORDER — Lula: the waiting bid swapped for a buy at the ask (João's instruction)
+João, 21:57 UTC: "stop waiting for things to fill. If the market order possible right now still has a very good edge
+from what we think the real odd is, then just put it." The council's numbers stand; only the order changed.
+| Market | Ours informed | Market | Blend | Action |
+|---|---|---|---|---|
+| Lula announces an STF nominee by Dec 31, 2423671 | 3% | 17.3% | 7.5% | CANCEL the resting bid (ticket :1, nothing filled); BUY NO 9.39 @ 0.85 at the ask ($7.99, 8% of NAV, the cap), edge 7.4 points after costs |
+- News check right before the order (22:00 UTC): Brazilian outlets (Brasil de Fato, Dec 2; O Tempo, DGABC, O Liberal,
+  Dec 4) report Lula left the nomination to 2027 and asked supporters for patience; nothing points the other way.
+- The rule changed with it (PR 60): `size` buys at the ask when the edge there clears the bar, and rests a bid inside
+  the spread only as the fallback.
+
 ## 2026-12-04 21:11 UTC DAILY — One bet: Lula names no STF justice this year
 Think time: 116m 49s (session start -> decisions; 57 minutes over the hard stop, see Lessons) · 8 markets · lanes politics 2, esports 2, culture, tech, geopolitics, weather · mode LIVE (first live council)
 | Market | Ours blind → informed | Market | Blend | Action |
