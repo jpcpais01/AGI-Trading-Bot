@@ -1,4 +1,7 @@
-# Strategy hunt: pre-registration (written 2026-12-04 ~23:10 UTC, before any result of the ideas below)
+# Strategy hunt: pre-registration (committed 2026-12-04 22:54 UTC, before any result of the ideas below)
+
+Each section's time is its commit time (`git log`); an earlier version of this file gave estimated times that were
+wrong (they ran up to 90 minutes late).
 
 João (2026-12-04 22:47 UTC): find Polymarket strategies better than the crowd rule, any kind ("by type of market, by
 area of market, by anything"), searching until 02:00 UTC.
@@ -36,7 +39,7 @@ above zero. **Holdout bar:** cents per $1 above zero on at least 30 bets, and, r
 baseline in one $100 account (5% a bet on the new sleeve), more money at the end than the baseline alone without a
 deeper worst drop than baseline at the same total stake. Every result is reported, failures included.
 
-## Round 1 outcome (2026-12-04 ~23:30 UTC) and round 2 (written before running it)
+## Round 1 outcome (committed 2026-12-04 22:58 UTC) and round 2 (written before running it)
 
 Round 1: only I9 (non-sports favourites at 97-99.9c, 8-30 days, top 300) passed the development bar (+1.45c, 95%
 range +1.05 to +1.74, 822 bets); its holdout was +1.39c (368 bets). Every other idea failed it (I1a +1.26c, I1b
@@ -53,7 +56,7 @@ Round 2 (portfolio construction; the holdout window is 2025-08-01 on, as before)
 - R2-3 I7, the maker entry, on the baseline (pre-registered in round 1).
 - R2-4 I9 alone at 10%, 15% and 20% a bet (the steady option, bigger).
 
-## Round 2 outcome (2026-12-04 ~23:45 UTC) and round 3 (written before running it)
+## Round 2 outcome (committed 2026-12-04 23:00 UTC) and round 3 (written before running it)
 
 Round 2: R2-1 passed. The baseline plus I9 on its idle cash, sold to fund the baseline's bets: $100 -> $400 at 5% a
 sleeve bet, $432 at 10%, $472 at 20% (worst drop -19.0 to -19.2%, baseline alone $310, -19.4%); holdout window $184 /
@@ -73,7 +76,7 @@ Round 3:
 - R3-4 Leaders of non-sports multi-outcome contests (the leading outcome's Yes at 80-99c, 8-30 days) as the sleeve, at
   5% and 10%; for the record (round 1's breakdown showed its numbers).
 
-## Round 3 outcome (2026-12-05 ~00:10 UTC) and round 4 (written before running it)
+## Round 3 outcome (committed 2026-12-04 23:03 UTC) and round 4 (written before running it)
 
 Round 3: the cash sleeve held up (costs x2 $417, x3 $404, filled a day late $397, sports included $445, 96-99.9c
 $438, 8-60 days $436, top 100 only $357, vs $310; holdout window $169-203 vs $163). With 2-30 days it fell to $338
@@ -96,7 +99,7 @@ Round 4 (N10 in strategy_lab/PREREGISTRATION.md, never run): crypto price-target
   volatility).
 - Bar: as round 1 (development range above zero on 50+ bets; holdout above zero on 30+), then as a sleeve.
 
-## Round 4 outcome (2026-12-05 ~00:40 UTC) and round 5 (written before running it)
+## Round 4 outcome (committed 2026-12-04 23:12 UTC) and round 5 (written before running it)
 
 Round 4: N10-a +8.1c (dev -7.8 to +15.0), N10-b +12.9c (dev +10.8c, -1.5 to +23.8; holdout +19.7c on 82), N10-d
 +11.5c; all fail the development bar. N10-c: the crowd's crypto favourites the model agrees with +2.4c vs -2.2c, no
@@ -106,3 +109,15 @@ Round 5 (an out-of-family test of the model idea): N10-e, the crypto "between $X
 skipped, priced by the same model (P(X < S_T < Y) from the end-above formula at both edges), same rules as N10-b: bet
 the side the model favours by 10c+, 2-30 days left, first day per market. These markets played no part in forming
 the idea, so they are a fresh test of it. Bar: as round 1.
+
+## Round 5 outcome (committed 2026-12-04 23:13 UTC) and round 6 (written before running it)
+
+Round 5 was inconclusive: the range markets almost all end within a day, so 2 bets qualified.
+
+Round 6, two classic betting-market biases on soccer, which no earlier study here split out. Universe: the soccer
+markets in fade_vs_ride's labels (selected on pre-game volume: in the top 300 by 7-day volume while still open),
+whose gamma end date is the kickoff. Decide at 21:00 UTC on the day before the kickoff's day, fill on that evening's
+fills only (21:00-24:00 UTC, at least $100; no next-day fill, which could be in play), the usual spread and fees.
+- S-a Draws: buy Yes on "Will A vs. B end in a draw?" at any price from 5c to 60c.
+- S-b Unders: buy Under on soccer "O/U 2.5" markets at any price from 5c to 95c.
+Reported with the opposite side, by year and development/holdout. Bar: as round 1.
