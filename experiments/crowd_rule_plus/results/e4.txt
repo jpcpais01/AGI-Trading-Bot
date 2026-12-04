@@ -1,0 +1,29 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+parsed 1,108 crypto price markets: {'touch_up': 430, 'above': 319, 'touch_down': 255, 'range': 61, 'below': 43}
+priced 11,764 market-days on 1,053 markets
+  dev: 719 markets, Brier crowd 0.1424, model 0.1410, average 0.1397
+  test: 328 markets, Brier crowd 0.0986, model 0.0914, average 0.0939
+
+BET WHERE THE MODEL DISAGREES (first day per market with |model - crowd| >= X, side the model favours)
+  |edge| >= 0.03 touch         455 bets lost  147  all  +9.9c [ -3.0,+25.1]  dev  +1.9c (280)  TEST +22.7c [ -1.0,+56.9] (175)  held   30d | 23: -4.6(3) 24: +1.9(90) 25:+13.9(306) 26: +1.5(56)
+  |edge| >= 0.03 close         336 bets lost  110  all  +2.0c [ -8.4,+13.2]  dev  +0.1c (313)  TEST +27.0c [-26.1,+92.9] (23)  held    3d | 23:-36.5(7) 24: +7.4(101) 25: +0.7(228)
+  |edge| >= 0.03 all           791 bets lost  257  all  +6.5c [ -3.0,+16.4]  dev  +1.0c (593)  TEST +23.2c [ +2.1,+53.4] (198)  held   18d | 23:-26.9(10) 24: +4.8(191) 25: +8.3(534) 26: +1.5(56)
+  |edge| >= 0.05 touch         376 bets lost  138  all  +8.0c [ -7.1,+27.5]  dev  -0.4c (245)  TEST +23.5c [ -7.1,+68.0] (131)  held   30d | 23: -4.6(3) 24: +0.5(80) 25:+12.6(248) 26: -3.6(45)
+  |edge| >= 0.05 close         281 bets lost   90  all  +4.1c [ -6.9,+16.3]  dev  +1.4c (263)  TEST +43.4c [-19.7,+139.2] (18)  held    3d | 23:-53.3(7) 24: +8.4(96) 25: +4.0(178)
+  |edge| >= 0.05 all           657 bets lost  228  all  +6.3c [ -3.9,+18.7]  dev  +0.5c (508)  TEST +25.9c [ -2.7,+72.0] (149)  held   19d | 23:-38.7(10) 24: +4.8(176) 25: +9.0(426) 26: -3.6(45)
+  |edge| >= 0.10 touch         257 bets lost   86  all +17.7c [ +4.7,+33.1]  dev +15.7c (169)  TEST +21.7c [ -4.5,+46.9] (88)  held   28d | 23:+32.3(2) 24: +9.2(66) 25:+23.3(164) 26: +3.1(25)
+  |edge| >= 0.10 close         185 bets lost   56  all  +1.4c [-11.8,+13.8]  dev  -1.4c (173)  TEST +41.5c [-41.6,+172.3] (12)  held    3d | 23:-19.5(3) 24: +4.9(74) 25: -0.5(108)
+  |edge| >= 0.10 all           442 bets lost  142  all +10.9c [ +1.3,+20.7]  dev  +7.0c (342)  TEST +24.1c [ -0.8,+51.4] (100)  held   18d | 23: +1.2(5) 24: +6.9(140) 25:+13.8(272) 26: +3.1(25)
+  |edge| >= 0.15 touch         152 bets lost   50  all +21.6c [ +3.1,+41.0]  dev +21.1c (100)  TEST +22.5c [ -1.9,+50.4] (52)  held   23d | 23:+27.2(2) 24: +7.7(41) 25:+29.5(96) 26: +5.7(13)
+  |edge| >= 0.15 close          98 bets lost   27  all  +4.9c [-14.3,+27.3]  dev  +1.7c (91)  TEST +45.4c [-85.0,+291.3] (7)  held    3d | 23:-24.6(3) 24:+18.7(44) 25: -5.3(51)
+  |edge| >= 0.15 all           250 bets lost   77  all +15.0c [ +2.0,+30.2]  dev +11.9c (191)  TEST +25.2c [ -5.2,+61.6] (59)  held   15d | 23: -3.9(5) 24:+13.4(85) 25:+17.4(147) 26: +5.7(13)
+  |edge| >= 0.20 touch          80 bets lost   22  all +26.8c [ +1.0,+50.1]  dev +27.8c (55)  TEST +24.6c [ -5.8,+50.5] (25)  held   21d | 23: +7.8(1) 24:+13.1(25) 25:+39.0(49) 26:-20.1(5)
+  |edge| >= 0.20 close          55 bets lost   16  all  -9.1c [-26.8, +7.9]  dev  -8.6c (52)  TEST -17.3c [ +nan, +nan] (3)  held    4d | 23: +6.4(2) 24: +4.6(25) 25:-22.4(28)
+  |edge| >= 0.20 all           135 bets lost   38  all +12.2c [ -3.6,+28.4]  dev +10.1c (107)  TEST +20.1c [ -7.0,+43.9] (28)  held   14d | 23: +6.8(3) 24: +8.9(50) 25:+16.6(77) 26:-20.1(5)
+
+THE FAVOURITE AT 80-99c, 8-30 days, split by whether the model agrees
+  all                          414 bets lost   34  all  +1.0c [ -2.3, +3.8]  dev  +2.3c (254)  TEST  -1.1c [ -6.1, +3.2] (160)  held   19d | 23:+16.8(6) 24: +0.5(68) 25: +0.4(285) 26: +3.0(55)
+  model >= crowd               370 bets lost   21  all  +2.6c [ -0.2, +5.2]  dev  +4.3c (224)  TEST  -0.1c [ -3.9, +3.8] (146)  held   19d | 23:+16.8(6) 24: +3.2(59) 25: +2.3(256) 26: +1.8(49)
+  model < crowd                164 bets lost   23  all  -1.3c [ -7.7, +5.2]  dev  -0.6c (103)  TEST  -2.3c [-15.5, +7.2] (61)  held   18d | 23:+18.1(1) 24: +4.5(24) 25: -3.6(120) 26: +5.1(19)
+  model < crowd - 5c            90 bets lost   15  all  +0.6c [ -9.2, +9.2]  dev  +3.5c (60)  TEST  -5.3c [-27.9,+11.9] (30)  held   17d | 23:+18.1(1) 24: +8.0(16) 25: -3.6(66) 26:+19.6(7)
+exit 0

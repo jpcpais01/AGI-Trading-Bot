@@ -1,0 +1,16 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+rule                                               567 bets  +3.7c | whole $309.7 (-19%) | Jan 2024 $264.8 (-20%) | Aug 2025 $163.1 (-15%)
+rule + crypto (one bet per market)                 724 bets  +8.6c | whole $505.8 (-22%) | Jan 2024 $434.5 (-22%) | Aug 2025 $199.6 (-19%)
+rule + crypto (each engine its own bet)            824 bets  +8.1c | whole $532.5 (-22%) | Jan 2024 $450.4 (-22%) | Aug 2025 $213.9 (-19%)
+   Other yes/no 80-97c: 78 bets, +2.2c, lost 7, dev +1.7c, test +16.3c, held 20d
+   rule + crypto + Other yes/no 80-97c             755 bets  +8.0c | whole $377.9 (-21%) | Jan 2024 $319.8 (-21%) | Aug 2025 $209.4 (-19%)
+   Multi-outcome 90-97c: 125 bets, +5.5c, lost 1, dev +5.1c, test +7.1c, held 19d
+   rule + crypto + Multi-outcome 90-97c            834 bets  +8.1c | whole $516.9 (-22%) | Jan 2024 $444.1 (-22%) | Aug 2025 $210.8 (-19%)
+   Deadline 80-97c: 319 bets, +3.7c, lost 23, dev +3.2c, test +5.0c, held 20d
+   rule + crypto + Deadline 80-97c                 731 bets  +8.6c | whole $532.3 (-22%) | Jan 2024 $450.8 (-22%) | Aug 2025 $199.6 (-19%)
+   97-99.9c top 100: 182 bets, +1.4c, lost 0, dev +1.4c, test +1.4c, held 21d
+   rule + crypto + 97-99.9c top 100                828 bets  +7.6c | whole $494.1 (-22%) | Jan 2024 $423.7 (-22%) | Aug 2025 $200.5 (-19%)
+   97-99.9c rank 101-300: 840 bets, +1.2c, lost 2, dev +1.0c, test +1.5c, held 18d
+   rule + crypto + 97-99.9c rank 101-300          1462 bets  +4.8c | whole $376.0 (-22%) | Jan 2024 $323.1 (-22%) | Aug 2025 $222.0 (-11%)
+rule + crypto + all extras                        1714 bets  +4.5c | whole $359.4 (-18%) | Jan 2024 $310.6 (-17%) | Aug 2025 $215.9 (-12%)
+rule + crypto + all extras (engines share markets)  2368 bets  +4.2c | whole $430.9 (-33%) | Jan 2024 $381.4 (-30%) | Aug 2025 $235.2 (-19%)

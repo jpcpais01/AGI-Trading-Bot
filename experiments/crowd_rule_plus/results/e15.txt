@@ -1,0 +1,9 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (2s)
+rule bets the model could price: 159; it disagreed on 43: those made +1.1c vs +6.4c where it agreed
+rule                                             567 bets  +3.7c | whole $309.7 (-19%) | Jan 2024 $264.8 (-20%) | Aug 2025 $163.1 (-15%)
+rule + crypto                                    824 bets  +8.1c | whole $532.5 (-22%) | Jan 2024 $450.4 (-22%) | Aug 2025 $213.9 (-19%)
+rule + crypto + multi                            949 bets  +7.8c | whole $622.8 (-22%) | Jan 2024 $526.8 (-22%) | Aug 2025 $226.1 (-22%)
+rule + crypto + multi (one bet per market)       834 bets  +8.1c | whole $516.9 (-22%) | Jan 2024 $444.1 (-22%) | Aug 2025 $210.8 (-19%)
+rule (model filter) + crypto + multi             906 bets  +8.1c | whole $552.5 (-22%) | Jan 2024 $467.3 (-22%) | Aug 2025 $223.2 (-22%)
+rule + crypto at 1% + multi                      949 bets  +7.8c | whole $465.2 (-20%) | Jan 2024 $395.6 (-20%) | Aug 2025 $201.9 (-18%)
+rule + crypto at 3% + multi                      949 bets  +7.8c | whole $879.6 (-25%) | Jan 2024 $740.0 (-25%) | Aug 2025 $261.0 (-25%)
