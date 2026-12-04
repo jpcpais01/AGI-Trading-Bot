@@ -293,3 +293,7 @@ crowd-rule markets, the crowd's favourite at 90-97c, 8-30 days, 10% Yes / 5% No,
 round 1's per bet, and crowd rule + which one + R17-a + cash sleeve above crowd rule + which one + cash sleeve
 ($471.7 / $388.8 / $195.4) in all three windows, worst drop no more than one point deeper. R17-b (a check of the
 liquidity reading, not a candidate): R16-a's rule on ranks 101-300.
+
+Outcome of round 17 (run 23:51 UTC): fails. R17-a found only 22 binary liquid favourites outside the crowd rule's
+markets (+2.28c, range below zero; adding them lowers the whole-period account to $447). R17-b: the "which one?"
+rule on ranks 101-300 makes +1.89c [-0.87, +4.10] vs +4.96c in the top 100: the edge is in the most liquid markets.

@@ -1,4 +1,6 @@
-"""The final comparison and the charts: the crowd rule alone vs the crowd rule with the cash sleeve.
+"""The final comparison and the charts: the crowd rule alone, with the cash sleeve, and with PR 66's "which one?"
+favourites plus the cash sleeve (round 16), at the assumed costs and at the costs measured on the tape (round 14:
+0.13c a side at 96c+ instead of 0.05c).
 
 Windows: the whole period (Dec 2022 - Dec 2026, in-sample for the baseline), from Jan 2024 (the crowd thread's honest
 window), and the holdout window (decided after 2025-07-31). Also: the sleeve without skipping the baseline's markets.
@@ -21,8 +23,21 @@ import pandas as pd  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hunt import Hunt, HOLD  # noqa: E402
 import portfolio  # noqa: E402
+from round16 import COLS  # noqa: E402
 
 JAN24 = 19723  # 2024-01-01
+
+
+def measured(b: pd.DataFrame, hs: float = 0.0013) -> pd.DataFrame:
+    """The bets with round 14's measured cost at 96c+ (each way) instead of the assumed 0.05c."""
+    b = b.copy()
+    if "half_spread" not in b:
+        b["half_spread"] = np.where((b.p >= 0.04) & (b.p <= 0.96), 0.005, 0.0005)
+    hi = b.p > 0.96
+    b["pe"] = np.where(hi, b.pe + (hs - b.half_spread), b.pe)
+    b["half_spread"] = np.where(hi, hs, b.half_spread)
+    b["pnl"] = np.where(b.resolved, b.payout_side.fillna(0) / b.pe - 1, b.pnl)
+    return b
 
 
 def main() -> int:
@@ -34,7 +49,16 @@ def main() -> int:
     band97 = (p.p_fav >= 0.97) & (p.p_fav < 0.999)
     win = (p.te >= 8) & (p.te <= 30)
     i9 = h.bets(p[broad & band97 & win].assign(side=lambda c: c.fav_side), label="cash sleeve")
-    base = h.base
+    base = h.base.copy()
+    base["half_spread"] = np.where((base.p >= 0.04) & (base.p <= 0.96), 0.005, 0.0005)
+    if "fee" not in base:
+        base["fee"] = 0.0
+    fav = (p.p_fav >= 0.90) & (p.p_fav < 0.97) & (p.te >= 8) & (p.te <= 30)
+    wo = h.bets(p[(p.mtype == "Multi-outcome") & (p.rk <= 100) & (p.vol7 >= 10_000) & fav]
+                .assign(side=lambda c: c.fav_side), label="which one")
+    wo = wo[~wo.market_id.isin(set(base.market_id))].copy()
+    wo["frac"] = np.where(wo.side == "YES", 0.10, 0.05)
+    both = pd.concat([base[COLS], wo[COLS]], ignore_index=True)
     res, curves = {}, {}
     for wname, t0 in (("whole period", None), ("from Jan 2024", JAN24), ("holdout (after Jul 2025)", HOLD + 1)):
         bb = base if t0 is None else base[base.dday >= t0]
@@ -49,6 +73,16 @@ def main() -> int:
         a = h.account(ss, frac=0.10, t0=t0)
         r["cash sleeve alone 10%"] = h.money(a)
         curves[(wname, "cash sleeve alone 10%")] = a
+        b2 = both if t0 is None else both[both.dday >= t0]
+        a, st = portfolio.two_sleeves(h, b2, ss, 0.10, t0=t0)
+        r["+ which one + cash sleeve"] = {**h.money(a), "sold": st["sold"]}
+        curves[(wname, "+ which one + cash sleeve")] = a
+        # at the measured costs
+        r["measured: crowd rule alone"] = h.money(h.account(measured(bb), t0=t0))
+        a, _ = portfolio.two_sleeves(h, measured(bb), measured(ss), 0.10, t0=t0)
+        r["measured: + cash sleeve 10%"] = h.money(a)
+        a, _ = portfolio.two_sleeves(h, measured(b2), measured(ss), 0.10, t0=t0)
+        r["measured: + which one + cash sleeve"] = h.money(a)
         res[wname] = r
         print(f"\n{wname}")
         for k, m in r.items():
@@ -64,13 +98,13 @@ def main() -> int:
 
     # chart: whole period and holdout window
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.8), gridspec_kw={"width_ratios": [1.6, 1]})
-    colors = {"crowd rule alone": "#888888", "+ cash sleeve 10%": "#1f6feb", "cash sleeve alone 10%": "#2da44e"}
+    colors = {"crowd rule alone": "#888888", "+ cash sleeve 10%": "#1f6feb", "+ which one + cash sleeve": "#bf3989"}
     for ax, wname in zip(axes, ("whole period", "holdout (after Jul 2025)")):
         for k, c in colors.items():
             a = curves[(wname, k)]
             x = pd.to_datetime(a.day * 86400, unit="s")
             lab = {"crowd rule alone": "Crowd rule (today's best)", "+ cash sleeve 10%": "Crowd rule + 97c+ cash sleeve",
-                   "cash sleeve alone 10%": "97c+ cash sleeve alone"}[k]
+                   "+ which one + cash sleeve": "+ 'which one?' favourites (PR 66) + cash sleeve"}[k]
             ax.plot(x, a.equity, color=c, lw=2.2 if "+" in k else 1.6, label=f"{lab}: ${a.equity.iloc[-1]:.0f}")
         ax.axhline(100, color="#cccccc", lw=0.8)
         ax.set_title({"whole period": "$100 from Dec 2022 (in-sample for the crowd rule)",
@@ -79,10 +113,10 @@ def main() -> int:
         ax.grid(alpha=0.25)
         ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=(1, 7) if wname == "whole period" else (1, 4, 7, 10)))
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
-        ax.legend(fontsize=9, loc="upper left", frameon=False)
+        ax.legend(fontsize=9, loc="upper left" if wname == "whole period" else "lower right", frameon=False)
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
-    fig.suptitle("Polymarket: the crowd rule plus a cash sleeve of 97c+ favourites, sold whenever the rule needs the cash",
+    fig.suptitle("Polymarket, $100 accounts: the crowd rule, plus a 97c+ cash sleeve sold whenever the rules need cash",
                  fontsize=12, y=1.0)
     fig.tight_layout()
     fig.savefig(out / "cash_sleeve.png", dpi=160, bbox_inches="tight")
