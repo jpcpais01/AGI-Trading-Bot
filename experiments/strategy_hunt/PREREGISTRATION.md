@@ -95,3 +95,14 @@ Round 4 (N10 in strategy_lab/PREREGISTRATION.md, never run): crypto price-target
   agrees (model >= price) or not. N10-d: N10-a with the volatility x 1.25 (the market prices implied, not realised,
   volatility).
 - Bar: as round 1 (development range above zero on 50+ bets; holdout above zero on 30+), then as a sleeve.
+
+## Round 4 outcome (2026-12-05 ~00:40 UTC) and round 5 (written before running it)
+
+Round 4: N10-a +8.1c (dev -7.8 to +15.0), N10-b +12.9c (dev +10.8c, -1.5 to +23.8; holdout +19.7c on 82), N10-d
++11.5c; all fail the development bar. N10-c: the crowd's crypto favourites the model agrees with +2.4c vs -2.2c, no
+gap in the holdout. N10-b's profit is 68% five events.
+
+Round 5 (an out-of-family test of the model idea): N10-e, the crypto "between $X and $Y on <date>" markets that round 4
+skipped, priced by the same model (P(X < S_T < Y) from the end-above formula at both edges), same rules as N10-b: bet
+the side the model favours by 10c+, 2-30 days left, first day per market. These markets played no part in forming
+the idea, so they are a fresh test of it. Bar: as round 1.
