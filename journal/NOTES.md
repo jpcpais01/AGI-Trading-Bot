@@ -76,4 +76,3 @@ the early-Feb refunding. Monday Dec 7 17:40 UTC is the week's first council: POR
   the missed yield plus funding (~-1.1% per 8 weeks).
 - An analog set must match the regime: none of the Quant's 13 negative-payroll prints came with a hiking Fed, so they
   measured the Fed put, not TLT (Strategist). Ask "under which Fed?" before trusting an analog.
-- `desk forecast add` skips lines written with a Unicode minus (−): normalize to ASCII "-" before logging.
