@@ -346,6 +346,263 @@ def test_cli_session_end_to_end():
     assert "PAUSED" not in run("status")
 
 
+# ---- live mode: the executor (João's computer) and the cloud's fills ----
+
+from poly import executor as X  # noqa: E402
+from poly import live as LV  # noqa: E402
+
+X.HOME = TMP / "executor-home"          # never the real ~/.poly-executor
+
+
+def at(hours: float) -> str:
+    return LV.iso(NOW + hours * 3600)
+
+
+def ticket(tid, action="BUY", side="YES", price=0.40, shares=10.0, made=-0.5, ends=7.5, **kw):
+    t = {"id": tid, "ts": at(made), "market": "77", "question": "Will the bill pass?", "slug": "bill",
+         "condition_id": "0xc1", "side": side, "action": action, "price": price, "shares": shares,
+         "post_only": True, "maker": True, "expires": at(ends), "mode": "live", "status": "open"}
+    t.update(kw)
+    return t
+
+
+def trade(hours, size, price, outcome=0, side="BUY", cond="0xc1"):
+    return {"ts": NOW + hours * 3600, "condition_id": cond, "outcome_index": outcome, "token": "",
+            "side": side, "price": price, "size": size}
+
+
+def test_live_match_books_fills_from_public_trades():
+    a = ticket("A")
+    fills = [trade(-0.4, 4, 0.40), trade(-0.3, 9, 0.40, outcome=1), trade(-0.3, 9, 0.40, side="SELL"),
+             trade(-0.3, 9, 0.45), trade(-2, 9, 0.39), trade(-0.3, 9, 0.39, cond="0xother")]
+    rows = LV.match([a], fills, NOW)
+    assert rows == [{"id": "A", "status": "partial", "filled_shares": 4.0, "fill_price": 0.4, "fee": 0.0}], rows
+    fills.append(trade(-0.2, 6, 0.39))
+    rows = LV.match([a], fills, NOW)
+    assert rows[0]["status"] == "filled" and abs(rows[0]["fill_price"] - 0.394) < 1e-9
+    assert LV.match([{**a, **rows[0]}], fills, NOW) == []                       # nothing changed: no row
+    b = ticket("B", made=-10, ends=-2)
+    assert LV.match([b], [], NOW) == [{"id": "B", "status": "expired", "filled_shares": 0.0}]
+    c = ticket("C", cancelled_at=at(-0.1), status="cancel")
+    assert LV.match([c], [trade(-0.4, 2, 0.40)], NOW)[0]["status"] == "filled"
+    d = ticket("D", post_only=False, maker=False, fee_rate=0.05, fee_exp=1.0)
+    row = LV.match([d], [trade(-0.4, 10, 0.40)], NOW)[0]
+    assert abs(row["fee"] - 0.05 * 0.4 * 0.6) < 1e-9
+    old, new = ticket("old", made=-1.0, shares=5), ticket("new", made=-0.5, shares=5)
+    rows = {r["id"]: r for r in LV.match([new, old], [trade(-0.2, 5, 0.40)], NOW)}
+    assert rows["old"]["filled_shares"] == 5 and "new" not in rows             # one trade fills one ticket
+    s = ticket("S", action="SELL", side="NO", price=0.60)
+    rows = LV.match([s], [trade(-0.2, 3, 0.59, outcome=1, side="SELL"), trade(-0.2, 3, 0.61, outcome=1,
+                                                                                side="SELL")], NOW)
+    assert rows[0]["filled_shares"] == 3 and rows[0]["fill_price"] == 0.61     # a sell fills at its limit or above
+    synced = L.latest([a, {"id": "A", "ts": at(-0.1), "status": "partial", "filled_shares": 4.0}])[0]
+    assert synced["ts"] == a["ts"] and synced["updated"] == at(-0.1)           # a ticket keeps its decision time
+    assert LV.match([synced], fills, NOW)[0]["filled_shares"] == 10            # so earlier fills still count
+
+
+def test_live_account_reserves_resting_orders():
+    tix = [ticket("open"), ticket("part", status="partial", filled_shares=4.0, fill_price=0.40),
+           ticket("gone", made=-10, ends=-1), ticket("cut", cancelled_at=at(-0.1), status="cancel"),
+           {**ticket("paper"), "mode": "paper", "status": "filled", "fill_price": 0.40}]
+    acct = L.account(tix, {}, start=50.0, mode="live", now=NOW)
+    assert abs(acct["cash"] - (50 - 1.6)) < 1e-9 and acct["positions"][("77", "YES")]["shares"] == 4.0
+    assert abs(acct["reserved"] - (10 + 6) * 0.40) < 1e-9                       # open 10 + the partial's 6 left
+    bk = L.sizing_book(acct)
+    assert abs(bk.cash - (48.4 - 6.4)) < 1e-9 and abs(bk.exposure["77"] - (1.6 + 6.4)) < 1e-9
+    assert L.account(tix, {}, mode="paper")["positions"][("77", "YES")]["shares"] == 10.0   # books never mix
+
+
+def test_executor_plan_rules():
+    cfg = {**X.DEFAULTS, "wallet": "0xW"}
+    live = {"mode": "live", "wallet": "0xw"}
+    good, stale = ticket("good"), ticket("stale", made=-4)
+    late, big = ticket("late", ends=0.05), ticket("big", price=0.90, shares=20)
+    band, ours = ticket("band", price=0.99), ticket("ours", question="Will Anthropic ship Claude 6?")
+    sell = ticket("sell", action="SELL")
+    acts = {t["id"]: (k, why) for k, t, why in X.plan([good, stale, late, big, band, ours, sell], live, {}, NOW, cfg)}
+    assert acts["good"][0] == "place" and acts["sell"][0] == "place"
+    for tid in ("stale", "late", "big", "band", "ours"):
+        assert acts[tid][0] == "skip", (tid, acts[tid])
+    acts = {t["id"]: k for k, t, _ in X.plan([good, sell], {**live, "paused": "test"}, {}, NOW, cfg)}
+    assert acts == {"good": "wait", "sell": "place"}                            # a pause stops buys only
+    assert [k for k, _, _ in X.plan([good], {"mode": "paper"}, {}, NOW, cfg)] == ["wait"]
+    assert "not this executor's wallet" in X.plan([good], {**live, "wallet": "0xother"}, {}, NOW, cfg)[0][2]
+    spent = {"x": {"order_id": "1", "action": "BUY", "notional": 57.0, "placed": NOW - 3600}}
+    assert [k for k, _, _ in X.plan([good], live, spent, NOW, cfg)] == ["wait"]  # the daily limit
+    mine = {"good": {"order_id": "9", "open": True}}
+    acts = X.plan([{**good, "status": "cancel", "cancelled_at": at(0)}], live, mine, NOW, cfg)
+    assert [k for k, _, _ in acts] == ["cancel", "check"]
+    assert X.on_tick(0.4567, 0.01, "BUY") == X.Decimal("0.45") and X.on_tick(0.4567, 0.001, "SELL") == X.Decimal("0.457")
+
+
+class FakeExchange:
+    def __init__(self, held=6.666, cash=50.0, cross=False, book=(0.44, 0.47)):
+        self.placed, self.cancelled, self.held_, self.cash_, self.cross = [], [], held, cash, cross
+        self.bid, self.ask = book
+
+    def closed_only(self):
+        return False
+
+    def cash(self):
+        return self.cash_
+
+    def held(self, asset, v2):
+        return self.held_
+
+    def market(self, market_id):
+        return {"condition_id": "0xc1", "yes": "Y", "no": "N", "v2": False, "question": "Will the bill pass?",
+                "slug": "bill", "open": True, "tick": 0.01, "min_size": 5.0}
+
+    def book(self, asset):
+        return {"bid": self.bid, "ask": self.ask, "tick": 0.01, "min_size": 5.0}
+
+    def place(self, asset, action, price, size, post_only, expiration):
+        self.placed.append((asset, action, str(price), str(size), post_only, expiration))
+        if self.cross and len(self.placed) == 1:
+            return {"ok": False, "code": "post_only_would_cross", "message": "would cross"}
+        return {"ok": True, "order_id": f"o{len(self.placed)}", "status": "LIVE"}
+
+    def cancel(self, order_id):
+        self.cancelled.append(order_id)
+        return True, ""
+
+    def order(self, order_id):
+        return {"status": "MATCHED", "matched": 10.0, "size": 10.0}
+
+
+def test_executor_places_cancels_and_checks():
+    ex, orders = FakeExchange(), {}
+    X.place(ticket("b", price=0.4567, shares=10.129), ex, orders, live=False, now=NOW)
+    assert ex.placed == [] and orders == {}                                      # a dry run places nothing
+    X.place(ticket("b", price=0.4567, shares=10.129), ex, orders, live=True, now=NOW)
+    asset, action, price, size, post_only, expiration = ex.placed[-1]
+    assert (asset, action, price, size, post_only) == ("Y", "BUY", "0.45", "10.12", True)
+    assert expiration == int(LV.ts(ticket("b")["expires"])) + 60 and orders["b"]["open"]
+    X.place(ticket("s", action="SELL", side="NO", price=0.555, shares=8), ex, orders, live=True, now=NOW)
+    assert ex.placed[-1][:4] == ("N", "SELL", "0.56", "6.66")                    # never sells more than held
+    X.place(ticket("tiny", shares=4), ex, orders, live=True, now=NOW)
+    assert "minimum" in orders["tiny"]["skipped"]
+    X.place(ticket("poor", price=0.50, shares=29), FakeExchange(cash=10.0), orders, live=True, now=NOW)
+    assert "poor" not in orders                                                  # no cash: waits, not recorded
+    ex2 = FakeExchange(cross=True, book=(0.30, 0.38))
+    X.place(ticket("x", price=0.385), ex2, orders, live=True, now=NOW)
+    assert ex2.placed[-1][2] == "0.37" and orders["x"]["price"] == 0.37          # moved our way: one tick inside
+    X.place(ticket("far", price=0.60, post_only=False), ex, orders, live=True, now=NOW)
+    assert "through the market's mid" in orders["far"]["skipped"]                # no sweeping a thin book
+    X.check("b", ex, orders)
+    assert orders["b"]["open"] is False and orders["b"]["status"] == "MATCHED"
+    X.cancel({"id": "s"}, ex, orders, live=True, why="test")
+    assert ex.cancelled == ["o2"] and orders["s"]["open"] is False
+
+    class Dies(FakeExchange):
+        def place(self, *a):
+            raise TimeoutError("the connection dropped")
+    try:
+        X.place(ticket("lost"), Dies(), orders, live=True, now=NOW)
+        raise AssertionError("the error must reach run(), which logs it")
+    except TimeoutError:
+        pass
+    assert orders["lost"]["uncertain"] and X.load("orders.json", {})["lost"]["uncertain"]
+    acts = X.plan([ticket("lost")], {"mode": "live", "wallet": "0xw"}, orders, NOW, {**X.DEFAULTS, "wallet": "0xW"})
+    assert [k for k, _t, _w in acts if k == "place"] == []                      # never placed twice
+    (X.HOME / "orders.json").unlink(missing_ok=True)
+
+
+def test_executor_reads_the_journal_with_git_only():
+    def g(*a, cwd):
+        subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True)
+    origin, work, clone = TMP / "origin.git", TMP / "work", TMP / "clone"
+    g("init", "--bare", "-q", str(origin), cwd=TMP)
+    g("init", "-q", str(work), cwd=TMP)
+    for k, v in (("user.email", "t@example.org"), ("user.name", "t")):
+        g("config", k, v, cwd=work)
+    (work / "README").write_text("main\n")
+    g("add", ".", cwd=work)
+    g("commit", "-qm", "main", cwd=work)
+    g("branch", "-M", "main", cwd=work)
+    g("remote", "add", "origin", str(origin), cwd=work)
+    g("push", "-q", "origin", "main", cwd=work)
+    g("clone", "-q", str(origin), str(clone), cwd=TMP)
+    cfg = {**X.DEFAULTS, "repo": str(clone)}
+    (X.HOME / "orders.json").unlink(missing_ok=True)
+    assert X.read_journal(cfg)[:2] == ([], {})                                   # no journal branch yet
+    g("checkout", "-qb", "claude/poly-journal", cwd=work)
+    ledger = work / "poly_journal" / "ledger"
+    ledger.mkdir(parents=True)
+    (ledger / "tickets.jsonl").write_text(json.dumps(ticket("t1")) + "\n" + json.dumps({"id": "t1", "status": "cancel"})
+                                          + "\n")
+    (work / "poly_journal" / "state.json").write_text(json.dumps({"mode": "live", "wallet": "0xw"}))
+    g("add", ".", cwd=work)
+    g("commit", "-qm", "journal", cwd=work)
+    g("push", "-q", "origin", "claude/poly-journal", cwd=work)
+    tickets, state, note = X.read_journal(cfg)
+    assert note == "" and state["mode"] == "live" and tickets[0]["status"] == "cancel" and tickets[0]["price"] == 0.4
+    assert not (clone / "poly_journal").exists()                                 # the working tree is untouched
+    tickets, state, note = X.read_journal({**cfg, "branch": "nope"})
+    assert "fetch failed" in note
+    with open(ledger / "tickets.jsonl", "a") as f:                               # a run, end to end, on a fake exchange
+        f.write(json.dumps(ticket("t2")) + "\n")
+    g("commit", "-qam", "t2", cwd=work)
+    g("push", "-q", "origin", "claude/poly-journal", cwd=work)
+    X.save("config.json", {"repo": str(clone), "wallet": "0xW", "session_address": "0x" + "cd" * 20})
+    fake = FakeExchange()
+    real = X.session_client, X.Exchange
+    X.session_client, X.Exchange = (lambda cfg: None), (lambda client: fake)
+    try:
+        X.main(["run"])
+        assert fake.placed == [] and "t2" not in X.load("orders.json", {})
+        X.main(["run", "--live"])
+        assert len(fake.placed) == 1 and X.load("orders.json", {})["t2"]["open"]
+        X.main(["run", "--live"])
+        assert X.load("orders.json", {})["t2"]["status"] == "MATCHED" and len(fake.placed) == 1
+    finally:
+        X.session_client, X.Exchange = real
+
+
+def test_cli_live_mode_end_to_end():
+    import contextlib
+    import io
+    from poly import cli
+    journal = {**os.environ, "POLY_JOURNAL": str(C.JOURNAL)}
+
+    def sh(*args, ok=True):
+        r = subprocess.run([sys.executable, "-m", "poly", *args], capture_output=True, text=True, env=journal,
+                           cwd=Path(__file__).parent)
+        if ok and r.returncode != 0:
+            raise AssertionError(f"poly {' '.join(args)} failed:\n{r.stdout}\n{r.stderr}")
+        return r.stdout + r.stderr
+
+    fixture = TMP / "gamma-live.json"
+    fixture.write_text(json.dumps([mk(5, "Will Vitality win the Major?", ["Esports"], mid=0.2468,
+                                      conditionId="0xC5")]))
+    sh("scan", "--from", str(fixture), "--session", "20261205-1341", "--n", "1")
+    sh("forecast", "--market", "5", "--seats", "Actuary=0.38,Beat reporter=0.40,Rules lawyer=0.36,"
+       "Short-seller=0.33,Quant=0.37")
+    assert "LIVE: wallet 0x" in sh("live", "--wallet", "0x" + "ab" * 20, "--start-cash", "100")
+    out = sh("size", "--market", "5", "--record")
+    assert "Recorded LIVE order 20261205-1341:5:1" in out, out
+    t = L.tickets()[-1]
+    assert (t["mode"], t["status"], t["post_only"], t["condition_id"], t["token"]) == ("live", "open", True, "0xc5",
+                                                                                      "501")
+    assert 7.9 < (LV.ts(t["expires"]) - time.time()) / 3600 < 8.1 and t["shares"] == round(t["shares"], 2)
+    assert "Mode: LIVE" in sh("status") and "1 orders resting" in sh("status")
+    assert "still resting" in sh("size", "--market", "5", "--record", ok=False)
+    LV.trades = lambda wallet, since: [{"ts": time.time() - 5, "condition_id": "0xc5", "outcome_index": 0,
+                                        "token": "501", "side": "BUY", "price": t["price"], "size": 3.0}]
+    LV.cash, LV.positions = (lambda w: 98.5), (lambda w: [])
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        cli.main(["sync"])
+    assert "1 partial" in buf.getvalue(), buf.getvalue()
+    assert L.tickets()[-1]["filled_shares"] == 3.0
+    assert "cancel requested" in sh("cancel", "--ticket", t["id"]).lower()
+    assert "0 orders resting" in sh("status")
+    with contextlib.redirect_stdout(buf):
+        cli.main(["status", "--sighted"])
+    assert "Wallet: cash $98.50" in buf.getvalue() and "5 YES 3 sh" in buf.getvalue(), buf.getvalue()
+    assert "PAPER" in sh("paper")
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0

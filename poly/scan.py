@@ -227,6 +227,7 @@ def snapshot(markets: list[dict], agenda: list[dict], session: str) -> dict:
         out["markets"][str(m.get("id"))] = {
             "id": str(m.get("id")), "slug": m.get("slug"), "question": m.get("question"), "lane": lane(m),
             "event": str(ev.get("id") or ""), "end": m.get("endDate"), "tokens": tokens(m),
+            "condition_id": m.get("conditionId"),
             "neg_risk": bool(m.get("negRisk")), **quote(m)}
     return out
 

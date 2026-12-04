@@ -12,7 +12,7 @@ never runs `python -m desk` trading commands.
 | Sizing | log-odds blend with the market (w = 0.5), quarter-Kelly, maker first; caps 8% a market, 20% a group, 75% deployed, 25% catalysts, 15 positions |
 | Pause | NAV 30% under the start pauses the council; only João lifts it |
 | Win condition | after 8 weeks and 100 resolved forecasts: P&L after fees positive and above the dumb baseline, closing-line value > 2 SE, the blend test gives our number weight (p < 0.1) |
-| Mode | PAPER until the executor on João's computer works; then LIVE (João, 2026-12-04: "Build it, live once it works") |
+| Mode | PAPER until the executor on João's computer passes its self-test; then LIVE (João, 2026-12-04: "Build it, live once it works"). In LIVE a ticket is an order: the executor places it within ~10 minutes, it rests 8 hours, and `poly sync` books what filled |
 
 ## Each session
 
@@ -23,7 +23,8 @@ never runs `python -m desk` trading commands.
    (if the branch does not exist yet: `git checkout -B claude/poly-journal`).
 2. **Status (blind):** `python -m poly status`. If it prints **PAUSED**, reply only
    `**Skipped: the council is paused (<reason>)**`, run `python -m poly clock done`, commit nothing. Then the
-   housekeeping, which prints counts only: `python -m poly mark` and `python -m poly resolve`. Then
+   housekeeping, which prints counts only: `python -m poly sync` (live: the fills of earlier orders, from the
+   wallet's public trades), `python -m poly mark` and `python -m poly resolve`. Then
    `python -m poly score --blind` (our calibration record, for the Quant's brief) and read `poly_journal/notes/`
    (theses of held markets, our past estimates). Never read `poly_journal/ledger/` before the reveal.
 3. **Scan:** `python -m poly scan --clarify`. It seals every price and prints the agenda (held markets first, then
@@ -32,7 +33,9 @@ never runs `python -m desk` trading commands.
 4. **The council, phase 1** (`prompts/poly_council.md`): the oath, questions, researchers, the censor, the lint,
    sealed estimates, the open floor, sealed finals, and `python -m poly forecast` for every agenda market.
 5. **The reveal, phase 2** (`prompts/poly_council.md` "The reveal"): `reveal --live`, what the market knows,
-   informed numbers, `size` for new markets and `review` for held ones, each with `--record`.
+   informed numbers, `size` for new markets and `review` for held ones, each with `--record`. In LIVE mode these
+   write orders, not fills: one resting order per market at a time, good for 8 hours (`--hours`); withdraw one with
+   `python -m poly cancel --ticket <id> --why ".."`. A ticket fills only when `sync` finds the wallet's trade.
 6. **Decide:** `python -m poly clock stop` the moment the decisions are made; its "Think time" line goes into the
    decision. Write the decision block at the top of `poly_journal/ledger/decisions.md` and update
    `poly_journal/notes/theses.md` (no prices there). Then `python -m poly sketch --brief` and launch the painter in
@@ -52,7 +55,7 @@ never runs `python -m desk` trading commands.
    | Bets | <each: the market in plain words, side, shares @ price, $ (ours vs the market)>, or "None: <why>" |
    | Held | <each held market: HOLD / SELL / EXIT, ours vs the market now> |
    | Passed | <the closest call we did not take, and why> |
-   | Account | PAPER|LIVE · cash $<x> · <n> positions · NAV $<y> (<±%> since the start) |
+   | Account | PAPER|LIVE · cash $<x> · <n> positions · <k> orders resting · NAV $<y> (<±%> since the start) |
    | Record | <n> resolved · Brier ours <a> vs the market <b> · closing-line value <c> (or "too early") |
    | Council | <n> markets (<lanes>) · 5 seats, a researcher, a censor · think time <t> |
    | Sketch | coming by <HH:MM> UTC, or "none (<reason>)" |
@@ -71,3 +74,21 @@ never runs `python -m desk` trading commands.
   it with a session key that cannot withdraw. Never ask for, print or store a key.
 - Markets about Anthropic or Claude are never traded (the scan drops them).
 - The caps, the quarter-Kelly fraction and the pause change only if João asks.
+
+## Going live (once)
+
+1. João sets up the executor on his computer and runs its self-test (`poly/EXECUTOR.md`). It must print PASS.
+2. When he reports it, run on the journal branch: `python -m poly live --wallet <his wallet address>` (it reads the
+   wallet's cash from a public Polygon node; `--start-cash <x>` if none answers), then commit and push. Only João's
+   word starts this; a council never switches the mode by itself. `python -m poly paper` switches back.
+3. From then on each council's `size`/`review --record` writes orders, the executor places them, and `sync` books
+   the fills. `status --sighted` shows the wallet next to the ledger: a position the council never bought is João's
+   (`[MANUAL]`, left alone); a resolved one says "claim it" until it is redeemed.
+
+## João's decisions
+
+- 2026-12-04 04:04 UTC: "Build it, live once it works": real orders at quarter-Kelly as soon as the executor and its
+  session key work; paper councils until then. The legal risk of trading from Portugal is his to take.
+- Councils run every day, weekends included, at 13:41 Lisbon, in their own project whose default environment is the
+  keyless "AGI-Trading-Bot Polymarket" (full network). Never in the equity desk's environment: it holds a live key.
+- The painter paints these councils too. The caps, the quarter-Kelly fraction and the pause change only if he asks.
