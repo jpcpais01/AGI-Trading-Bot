@@ -17,8 +17,8 @@ import math
 import re
 import statistics
 
-MIN_HORIZON_H = 5 / 60          # mandate: holding period 5 min ..
-MAX_HORIZON_H = 8 * 7 * 24      # .. 8 weeks (João, 2026-12-03: a portfolio held for weeks; was 7 days)
+MIN_HORIZON_H = 5 / 60          # the model's range: 5 min (a `desk levels` look at an entry) ..
+MAX_HORIZON_H = 26 * 7 * 24     # .. 26 weeks (João, 2026-12-04: holdings of a few weeks to a few months; core.HOLD_H)
 NOISE_REFUSE = 0.70             # refuse a stop that noise alone touches this often within the horizon (overridable)
 NOISE_WARN = 0.50
 
