@@ -577,6 +577,8 @@ def test_status_finds_a_live_order_in_the_public_book():
         assert "not in the public book yet (" in cli._book_check(ticket("new", price=0.41, made=-0.1, token="5"), NOW)
         assert "NOT in the public book" in cli._book_check(ticket("old", price=0.41, token="501"), NOW)
         assert cli._book_check({**ticket("paper", token="501"), "mode": "paper"}, NOW) == ""
+        taken = ticket("take", price=0.43, token="501", post_only=False, maker=False)
+        assert "bought at the ask" in cli._book_check(taken, NOW)               # filled at once: look in the wallet
 
         def down(token):
             raise TimeoutError
