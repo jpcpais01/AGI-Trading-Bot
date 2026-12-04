@@ -205,6 +205,9 @@ def deadline_favourite(m: dict, now: float | None = None) -> bool:
     return 0.80 <= max(q["mid"], 1 - q["mid"]) <= 0.95 and 7 <= days <= 30
 
 
+WAYS_IN = ("busiest", "deadline favourite", "mover")   # the queues' names, in ways_in's order (scored by `score`)
+
+
 def ways_in(ok: list[dict], now: float | None = None) -> list[list[dict]]:
     """The three queues the agenda draws from in turn (sealed: prices choose, the sheets never show them): the busiest
     markets (cheap to trade), the deadline favourites, and the day's biggest movers (fresh news, often thin)."""
@@ -239,7 +242,10 @@ def pick(markets: list[dict], n: int = C.AGENDA_N, per_event: int = 2, now: floa
         per_ev[key] = per_ev.get(key, 0) + 1
     lane_cap = max(3, -(-n // 4))
 
-    def add(m: dict, lanes: bool = True) -> bool:
+    for m in agenda:
+        m["_via"] = "held"
+
+    def add(m: dict, lanes: bool = True, via: str = "") -> bool:
         i, ln = str(m.get("id")), lane(m)
         key = event_of(m).get("id") or i
         if i in taken or per_ev.get(key, 0) >= per_event or (lanes and per_lane.get(ln, 0) >= lane_cap):
@@ -247,6 +253,7 @@ def pick(markets: list[dict], n: int = C.AGENDA_N, per_event: int = 2, now: floa
         taken.add(i)
         per_ev[key] = per_ev.get(key, 0) + 1
         per_lane[ln] = per_lane.get(ln, 0) + 1
+        m["_via"] = via
         agenda.append(m)
         return True
 
@@ -256,13 +263,13 @@ def pick(markets: list[dict], n: int = C.AGENDA_N, per_event: int = 2, now: floa
         if len(agenda) >= n:
             break
         m = by_id.get(str(i))
-        if m is not None and add(m, lanes=False):
+        if m is not None and add(m, lanes=False, via="scout"):
             counts["scout pick"] = counts.get("scout pick", 0) + 1
     queues = [list(q) for q in ways_in(fresh, now)]
     while len(agenda) < n and any(queues):
-        for q in queues:
+        for q, via in zip(queues, WAYS_IN):
             while q:
-                if add(q.pop(0)):
+                if add(q.pop(0), via=via):
                     break
             if len(agenda) >= n:
                 break
@@ -314,12 +321,13 @@ def snapshot(markets: list[dict], agenda: list[dict], session: str) -> dict:
     """Everything sealed: every eligible market's numbers (the baseline scores them all) and the agenda."""
     out = {"session": session, "taken": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "agenda": [str(m.get("id")) for m in agenda], "markets": {}}
+    on_agenda = set(out["agenda"])
     for m in markets:
         ev = event_of(m)
         out["markets"][str(m.get("id"))] = {
             "id": str(m.get("id")), "slug": m.get("slug"), "question": m.get("question"), "lane": lane(m),
             "event": str(ev.get("id") or ""), "end": m.get("endDate"), "tokens": tokens(m),
-            "condition_id": m.get("conditionId"),
+            "condition_id": m.get("conditionId"), "via": m.get("_via") if str(m.get("id")) in on_agenda else None,
             "neg_risk": bool(m.get("negRisk")), **quote(m)}
     return out
 

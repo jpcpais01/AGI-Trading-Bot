@@ -76,6 +76,7 @@ class Book:
     catalyst: float = 0.0                          # all catalyst trades together
     positions: int = 0
     day_left: float | None = None                  # live: what the server's 24-hour buying limit still allows
+    order_max: float | None = None                 # live: the server's largest single order
 
     @property
     def deployed(self) -> float:
@@ -119,6 +120,8 @@ def room(book: Book, market: str, group: str | None, catalyst: bool) -> tuple[fl
         rooms.append((C.CAP_CATALYST * nav - book.catalyst, f"{C.CAP_CATALYST:.0%} in catalyst trades"))
     if book.day_left is not None:
         rooms.append((book.day_left, "the server's 24-hour buying limit"))
+    if book.order_max is not None:
+        rooms.append((book.order_max, "the server's order limit"))
     dollars, why = min(rooms, key=lambda r: r[0])
     return max(0.0, dollars), why
 

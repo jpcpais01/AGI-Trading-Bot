@@ -37,8 +37,8 @@ cards the seats read).
 | Housekeeping (network, counts only) | `python -m poly sync` · `python -m poly mark` · `python -m poly resolve` | counts |
 | Live: withdraw a resting order | `python -m poly cancel --ticket ID --why ".."` | the request (the executor cancels it) |
 | Live: the switch (after the executor's self-test) | `python -m poly live --wallet 0x..` · `python -m poly paper` | the mode |
-| Live: the server's 24-hour buying limit, or João's new one | `python -m poly server [--day-usd X --why ".."]` | the limit and what is left |
-| The scorecard | `python -m poly score` | Brier, the blend test, closing-line value, P&L, the dumb baseline |
+| Live: the server's limits (24-hour buys, one order, orders resting), or João's new one | `python -m poly server [--day-usd X] [--order-usd X] [--open-orders N] [--why ".."]` | the limits and what is left |
+| The scorecard | `python -m poly score` | Brier (by lane, by seat, and by way in: held, scout, busiest, deadline favourite, mover), the blend test, closing-line value, P&L, the dumb baseline |
 | The stats card for João (after the painting) | `python -m poly card` | a PNG in `/mnt/project-files/poly-cards/` |
 
 `status` is blind (cash and counts); `status --sighted` shows positions and P&L and belongs to phase 2.
@@ -71,4 +71,4 @@ Every number the code uses is in `config.py`, beside the design section it comes
 
 ## Tests
 
-`python tests_poly.py`: offline (fixtures, no network), about a second.
+`python tests_poly.py`: offline (fixtures, no network), about a second. It sets `POLY_OFFLINE=1`, which keeps `size` and `shortlist` from reading the wallet or syncing fills; never set it in a council.

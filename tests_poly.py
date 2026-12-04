@@ -12,6 +12,7 @@ from pathlib import Path
 
 TMP = Path(tempfile.mkdtemp())
 os.environ["POLY_JOURNAL"] = str(TMP / "journal")
+os.environ["POLY_OFFLINE"] = "1"        # `size` and `shortlist` never ask a Polygon node or sync in the tests
 
 from poly import book as B  # noqa: E402
 from poly import config as C  # noqa: E402
@@ -1384,7 +1385,7 @@ def test_wide_council_end_to_end():
     assert "1 trade at our blind number" in out and "  1. Will thing 4 happen" in out and "worth $+" in out, out
     assert (journal / "ledger" / "debates" / f"{session}-shortlist.txt").exists()
     assert "the server's 24-hour limit leaves $60.00" in out, out
-    assert "buys at most $60" in sh("server")
+    assert "buys at most $60" in sh("server") and "One order at most $15" in sh("server")
     assert "--why" in sh("server", "--day-usd", "5", ok=False)
     sh("server", "--day-usd", "5", "--why", "a test")
     out = sh("size", "--market", "104", "--record")
@@ -1392,6 +1393,32 @@ def test_wide_council_end_to_end():
     assert "buys at most $5 in any 24 hours (a test); $0.0" in sh("server"), sh("server")
     out = sh("shortlist")
     assert "1 already decided" in out and "0 trade at our blind number" in out, out
+
+
+def test_live_sizing_uses_the_wallet_and_the_servers_limits():
+    """The ledger books a resolved bet's payout at once; the wallet gets it only when João claims it. The server
+    refuses an order over its own limits. Sizing uses whichever is smaller."""
+    from poly import cli
+    acct = {"cash": 90.0, "positions": {}, "reserved": 10.0, "pending": {}, "nav_at_cost": 100.0}
+    st = {"mode": "live", "wallet": "0x" + "ef" * 20}
+    saved = LV.cash, os.environ.pop("POLY_OFFLINE")
+    try:
+        LV.cash = lambda w: 40.0                                     # $50 of winnings not claimed yet
+        notes: list = []
+        bk = cli._live_book(acct, st, notes)
+        assert abs(bk.cash - 30.0) < 1e-9 and "not claimed" in notes[0], (bk.cash, notes)
+        assert bk.order_max == C.EXECUTOR_ORDER_USD and bk.day_left is not None
+        LV.cash = lambda w: 500.0                                    # the wallet holds more: the ledger binds
+        assert abs(cli._live_book(acct, st, []).cash - 80.0) < 1e-9
+        LV.cash = lambda w: None                                     # no node answered: the ledger, said so
+        notes = []
+        assert abs(cli._live_book(acct, st, notes).cash - 80.0) < 1e-9 and "unreadable" in notes[0]
+    finally:
+        LV.cash = saved[0]
+        os.environ["POLY_OFFLINE"] = saved[1]
+    assert cli._live_book(acct, {"mode": "paper"}, []).order_max is None          # paper: the ledger only
+    big = B.plan(0.30, B.Quote(0.59, 0.61), B.Book(1000, 1000, order_max=15.0), "m1")
+    assert big.ok and big.notional <= 15.0 + 1e-9 and "server's order limit" in big.reason, big.reason
 
 
 if __name__ == "__main__":

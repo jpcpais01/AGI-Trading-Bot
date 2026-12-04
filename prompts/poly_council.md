@@ -201,8 +201,10 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
       the market anyway.
    d. **Size**: `python -m poly size --market <id> --q-informed <q> --live --record`. It blends, measures the edge
       after the fee and the spread, sizes quarter-Kelly inside the caps (8% of NAV a market, 20% a group, 100%
-      deployed, 25% in catalyst trades, 40 positions, and the server's 24-hour buying limit) and prints TRADE or PASS
-      with the reason. It buys at the ask when the expected profit there, after the fee, clears the 4-point bar (João,
+      deployed, 25% in catalyst trades, 40 positions, and the server's own limits: its 24-hour buying limit, one
+      order's dollars, the orders resting at once) and prints TRADE or PASS with the reason. It books the latest
+      fills first and spends only the wallet's own pUSD less the resting orders: when that is less than the ledger's
+      cash (a win not claimed on polymarket.com yet), it says so and sizes on the wallet. It buys at the ask when the expected profit there, after the fee, clears the 4-point bar (João,
       2026-12-04: "stop waiting for things to fill. If the market order possible right now still has a very good
       edge from what we think the real odd is, then just put it"); when only a bid inside the spread clears it, that
       bid rests instead (`At the ask: ...` says why). `--taker` buys at the ask or passes; `--maker` only rests a
@@ -216,8 +218,8 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
       3 hours earlier, so a ticket left unpushed until the end of a long council would be lost.
    f. The next market. Re-run `python -m poly shortlist --live` after every five orders or so: prices move, and the
       room shrinks.
-4. **Stop** when `size` passes for a full cap (cash, 100% deployed, 40 positions, or the server's 24-hour limit; all
-   but the position count free up only when bets settle or the day rolls on), when the list (trades, then the near
+4. **Stop** when `size` passes for a full cap (the wallet's cash, 100% deployed, 40 positions, or the server's 24-hour
+   limit; all but the position count free up only when bets settle, João claims a win, or the day rolls on), when the list (trades, then the near
    misses) has nothing left that clears the bar, or when the clock says STOP. Then the decision.
 5. **Corrections.** A fact the room never priced that turns up after a ticket (a later researcher, `poly past`): send
    the seats the dated facts, take their new median, and record it with

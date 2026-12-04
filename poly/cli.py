@@ -310,7 +310,7 @@ def _record_forecast(session: str, m: dict, seats: dict, why: str) -> tuple[floa
     fid = f"{session}:{m['id']}"
     L.append(C.FORECASTS, {"id": fid, "session": session, "market": m["id"], "question": m.get("question"),
                            "lane": m.get("lane"), "end": m.get("end"), "seats": seats, "q_blind": q_blind,
-                           "spread": spread, "p_mid": m.get("mid"), "why": why})
+                           "spread": spread, "p_mid": m.get("mid"), "why": why, "via": m.get("via")})
     L.append(C.NOTES / "estimates.jsonl", {"id": fid, "session": session, "market": m["id"],
                                            "question": m.get("question"), "seats": seats, "q_blind": q_blind,
                                            "spread": spread, "why": why})
@@ -542,6 +542,60 @@ def _forecast_row(session: str, market: str) -> dict:
     return rows[-1]
 
 
+def _offline() -> bool:
+    """POLY_OFFLINE=1: no wallet or sync calls from `size` and `shortlist` (offline runs and the tests)."""
+    import os
+    return bool(os.environ.get("POLY_OFFLINE"))
+
+
+def _limits() -> dict:
+    """João's server's own limits, as he last reported them (`poly server`), else its defaults."""
+    st = _state()
+    return {"day": float(st.get("server_day_usd") or C.EXECUTOR_DAY_USD),
+            "order": float(st.get("server_order_usd") or C.EXECUTOR_ORDER_USD),
+            "open": int(st.get("server_open_orders") or C.EXECUTOR_OPEN_ORDERS)}
+
+
+def _resting_makers() -> int:
+    return sum(1 for t in L.tickets() if t.get("mode") == "live" and t.get("post_only") and L.resting(t) > 0)
+
+
+def _live_book(acct: dict, st: dict, notes: list) -> B.Book:
+    """The caps' view for a live decision: the ledger, then what João's server and wallet can actually do. The
+    ledger books a resolved bet's payout at once, but the wallet holds it only once João claims it on
+    polymarket.com; the server can spend only the wallet's pUSD, less the orders still resting."""
+    bk = L.sizing_book(acct)
+    if st.get("mode") != "live":
+        return bk
+    bk.day_left, bk.order_max = _server_day_left(), _limits()["order"]
+    if _offline():
+        return bk
+    try:
+        wallet = LV.cash(st["wallet"]) if st.get("wallet") else None
+    except Exception:
+        wallet = None
+    if wallet is None:
+        notes.append("Wallet: unreadable right now (no Polygon node answered); sized on the ledger's cash")
+        return bk
+    spend = max(0.0, wallet - acct.get("reserved", 0.0))
+    if spend < bk.cash - 0.005:
+        notes.append(f"Wallet: ${wallet:.2f} pUSD, ${spend:.2f} once the resting orders are paid: less than the "
+                     f"ledger's ${bk.cash:.2f} (winnings not claimed on polymarket.com yet, or fills not synced), so "
+                     f"sizing uses the wallet")
+        bk.cash = spend
+    return bk
+
+
+def _fresh_account(st: dict, notes: list) -> dict:
+    """Live: book the latest fills first, so a filled order no longer counts as resting."""
+    if st.get("mode") == "live" and not _offline():
+        try:
+            notes.append(_sync())
+        except (SystemExit, Exception) as e:   # noqa: BLE001
+            notes.append(f"Sync failed ({type(e).__name__}): an order that filled may still count as resting")
+    return _held()
+
+
 def _server_day_left(now: float | None = None) -> float:
     """What João's server will still buy in its rolling 24 hours (C.EXECUTOR_DAY_USD, its max_day_usd): every live
     BUY ticket written in the last 24 hours counts in full, as the server counts every buy it placed, cancelled
@@ -549,21 +603,28 @@ def _server_day_left(now: float | None = None) -> float:
     now = time.time() if now is None else now
     spent = sum(float(t.get("price") or 0) * float(t.get("shares") or 0) for t in L.tickets()
                 if t.get("mode") == "live" and t.get("action") == "BUY" and now - (LV.ts(t.get("ts")) or 0) < 86400)
-    return max(0.0, float(_state().get("server_day_usd") or C.EXECUTOR_DAY_USD) - spent)
+    return max(0.0, _limits()["day"] - spent)
 
 
 def cmd_server(args):
     """Record the server's daily buying limit after João changed it on his server (only his word sets it)."""
     st = _state()
-    if args.day_usd is not None:
+    changes = {"server_day_usd": args.day_usd, "server_order_usd": args.order_usd,
+               "server_open_orders": args.open_orders}
+    if any(v is not None for v in changes.values()):
         if not args.why.strip():
             sys.exit("--why: what João said, and when")
-        st["server_day_usd"] = float(args.day_usd)
-        st["server_day_usd_why"] = args.why.strip()
+        for k, v in changes.items():
+            if v is not None:
+                st[k] = v
+                st[f"{k}_why"] = args.why.strip()
         _save_state(st)
-    limit = float(st.get("server_day_usd") or C.EXECUTOR_DAY_USD)
-    print(f"The server buys at most ${limit:g} in any 24 hours ({st.get('server_day_usd_why') or 'the default'}); "
+    lim = _limits()
+    print(f"The server buys at most ${lim['day']:g} in any 24 hours ({st.get('server_day_usd_why') or 'the default'}); "
           f"${_server_day_left():.2f} of it is left now.")
+    print(f"One order at most ${lim['order']:g} ({st.get('server_order_usd_why') or 'the default'}); at most "
+          f"{lim['open']} orders resting at once ({st.get('server_open_orders_why') or 'the default'}), "
+          f"{_resting_makers()} bids rest now.")
 
 
 def _why_not(reason: str) -> str:
@@ -583,11 +644,10 @@ def cmd_shortlist(args):
     session = _session(args)
     snap = _snapshot(session)
     fc = {str(f["market"]): f for f in L.forecasts() if f.get("session") == session}
-    acct = _held()
-    bk = L.sizing_book(acct)
     st = _state()
-    if st.get("mode") == "live":
-        bk.day_left = _server_day_left()
+    notes: list = []
+    acct = _fresh_account(st, notes) if args.live else _held()
+    bk = _live_book(acct, st, notes)
     held = {m for m, _ in acct["positions"]}
     decided = {str(f["market"]) for f in L.forecasts() if f.get("session") == session and f.get("decision")}
     agenda = [str(i) for i in snap.get("agenda", [])]
@@ -668,6 +728,7 @@ def cmd_shortlist(args):
     if bk.day_left is not None:
         room += f" · the server's 24-hour limit leaves ${bk.day_left:.2f}"
     lines.append(room)
+    lines += notes
     text = "\n".join(lines)
     print(text)
     out = C.DEBATES / f"{session}-shortlist.txt"
@@ -693,14 +754,19 @@ def cmd_size(args):
                  f"(python -m poly cancel --ticket ID)")
     if live and args.record and (not m.get("condition_id") or len(m.get("tokens") or []) < 2):
         sys.exit("this market's snapshot has no condition id or tokens, so its fills could not be found: rescan")
-    acct = _held()
-    bk = L.sizing_book(acct)
-    if live:
-        bk.day_left = _server_day_left()
+    notes: list = []
+    acct = _fresh_account(st, notes) if args.record or args.live else _held()
+    bk = _live_book(acct, st, notes)
+    for line in notes:
+        print(line)
     group = args.group or m.get("event") or None
     how = "make" if args.maker else "take" if args.taker else "best"
     plan = B.entry(q, quote, bk, str(m["id"]), group=group, kind=args.kind, seat_spread=f.get("spread", 0.0),
                    how=how)
+    if live and plan.ok and plan.maker and _resting_makers() >= _limits()["open"]:
+        plan = B.Plan(False, f"the server holds at most {_limits()['open']} resting orders and that many rest now "
+                             f"(buy at the ask with --taker, or wait for one to fill or expire)", side=plan.side,
+                      take_why=plan.take_why)
     print(f"{m.get('question')}: blind {_pct(f['q_blind'])} · informed {_pct(q_inf)} · market {_pct(quote.mid)} "
           f"· blend {_pct(q)}")
     if plan.take_why:
@@ -900,15 +966,14 @@ def cmd_paper(args):
           "their fills.")
 
 
-def cmd_sync(args):
-    """Book the live orders' fills from the wallet's public trades. Prints counts only (safe before phase 1)."""
+def _sync() -> str:
+    """Book the live orders' fills from the wallet's public trades; returns a line of counts."""
     st = _state()
     tix = L.tickets()
     now = time.time()
     todo = [t for t in tix if LV.needs_sync(t, now)]
     if not todo:
-        print("Synced: no live orders to check")
-        return
+        return "Synced: no live orders to check"
     if not st.get("wallet"):
         sys.exit("live tickets but no wallet in state.json: run `python -m poly live --wallet 0x...`")
     since = min(LV.ts(t.get("ts")) or now for t in todo) - LV.SLACK
@@ -919,8 +984,13 @@ def cmd_sync(args):
     counts: dict = {}
     for r in rows:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
-    print(f"Synced {len(todo)} live orders against {len(fills)} wallet trades: "
-          + (", ".join(f"{v} {k}" for k, v in sorted(counts.items())) or "no change"))
+    return (f"Synced {len(todo)} live orders against {len(fills)} wallet trades: "
+            + (", ".join(f"{v} {k}" for k, v in sorted(counts.items())) or "no change"))
+
+
+def cmd_sync(args):
+    """Book the live orders' fills from the wallet's public trades. Prints counts only (safe before phase 1)."""
+    print(_sync())
 
 
 def cmd_score(args):
@@ -935,6 +1005,8 @@ def cmd_score(args):
         print(f"  skill vs the market: {s['skill_vs_market']:+.1%} (positive: our blind number beat the price)")
     for lane, v in sorted(s.get("lanes", {}).items()):
         print(f"  lane {lane}: n {v['n']} · ours {v['brier_ours']:.4f} vs market {v['brier_market']:.4f}")
+    for via, v in sorted(s.get("vias", {}).items()):
+        print(f"  way in {via}: n {v['n']} · ours {v['brier_ours']:.4f} vs market {v['brier_market']:.4f}")
     for seat, v in sorted(s.get("seats", {}).items(), key=lambda kv: kv[1]["brier"]):
         print(f"  seat {seat}: Brier {v['brier']:.4f} (n {v['n']})")
     bt = s.get("blend_test", {})
@@ -1176,6 +1248,8 @@ def main(argv=None):
     p.set_defaults(fn=cmd_cancel)
     p = sub.add_parser("server", help="the server's 24-hour buying limit: show it, or record João's new one")
     p.add_argument("--day-usd", type=float, help="the max_day_usd João set on his server")
+    p.add_argument("--order-usd", type=float, help="the max_order_usd João set on his server")
+    p.add_argument("--open-orders", type=int, help="the max_open_orders João set on his server")
     p.add_argument("--why", default="", help="what João said, and when")
     p.set_defaults(fn=cmd_server)
     p = sub.add_parser("live", help="go LIVE after the executor's self-test passed (João's go: 2026-12-04)")

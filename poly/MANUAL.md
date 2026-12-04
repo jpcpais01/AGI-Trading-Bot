@@ -10,7 +10,7 @@ never runs `python -m desk` trading commands.
 | Edge we test | odds bent by emotion, fandom and trolling, and facts the crowd has not priced yet: culture, mentions, politics, geopolitics, esports, tech, weather, and finance and crypto events (never sports, and never a market that follows another market's price) |
 | Breadth | every eligible market is scouted with its price; 50 a day are researched and forecast blind; phase 2 trades them one at a time, best first, until the money or the edge runs out (João, 2026-12-04 22:28-22:32 UTC). 100 a day once a council finishes the blind pass inside an hour |
 | Blind | the council's number is recorded before anyone (the chair too) sees a price; the scouts see prices but reply with a count |
-| Sizing | log-odds blend with the market (w = 0.5), quarter-Kelly; buy at the ask when the edge there clears the bar, else rest a bid inside the spread (João, 2026-12-04: "stop waiting for things to fill"); caps 8% a market, 20% a group, 100% deployed ("until the entire wallet is used up"), 25% catalysts, 40 positions (a ceiling, not a target), and the server's own 24-hour buying limit (`python -m poly server`) |
+| Sizing | log-odds blend with the market (w = 0.5), quarter-Kelly; buy at the ask when the edge there clears the bar, else rest a bid inside the spread (João, 2026-12-04: "stop waiting for things to fill"); caps 8% a market, 20% a group, 100% deployed ("until the entire wallet is used up"), 25% catalysts, 40 positions (a ceiling, not a target), and the server's own limits: its 24-hour buying limit, $15 an order, 10 orders resting (`python -m poly server`). Live, `size` and `shortlist` book the latest fills first and spend only the wallet's own pUSD: a win counts once João claims it on polymarket.com |
 | Pause | NAV 30% under the start pauses the council; only João lifts it |
 | Win condition | after 8 weeks and 100 resolved forecasts: P&L after fees positive and above the dumb baseline, closing-line value > 2 SE, the blend test gives our number weight (p < 0.1) |
 | Mode | LIVE since 2026-12-04 19:08 UTC, through the executor on João's AWS server (`poly/AWS.md`). João, 19:07 UTC: "lets now start with real money". A ticket is an order: the executor places it within minutes (one bought at the ask fills then; a resting bid rests 8 hours), and `poly sync` books what filled. The paper period is archived in `poly_journal/ledger/archive/`: never read it, and nothing in it counts |
@@ -73,6 +73,9 @@ never runs `python -m desk` trading commands.
 
    > <the sharpest thing said in the room today, and who said it>
    ```
+   When `status --sighted` lists a win to claim (`[resolved: claim it on polymarket.com]`), the Account row ends
+   with `· claim $<z> on polymarket.com`: the wallet holds a win only once João claims it, so until then the council
+   cannot spend it (`size` says so when it caps the cash).
 9. **The painting, the stats card and the fixes**, in this order (the daily task runs steps 0 to 9, so all three
    belong to this step):
    - **The painting**, as its own message after the summary: `python -m poly sketch --wait` (returns when the
@@ -173,6 +176,8 @@ chair starts blind.
   100% deployed, and 40 positions as a ceiling (at quarter-Kelly a bet is ~2-8% of NAV, so 15 positions would stop
   the council with a third of the wallet idle). He also asked why finance was out: finance and crypto events came in;
   their prices, rates and anything that follows another market stay out.
-- The server keeps its own limits (`~/.poly-executor/config.json`, his to change): at most $60 of buys in any 24
-  hours unless he raised it. `python -m poly server --day-usd <x> --why "<his words, date>"` records a new limit
-  once he says he set it; `size` never writes a ticket past it.
+- The server keeps its own limits (`~/.poly-executor/config.json`, his to change): $60 of buys in any 24 hours by
+  default, raised to $150 on 2026-12-04 at 22:57 UTC (his phone printed "max_day_usd now 150"); $15 an order; 10
+  orders resting at once. `python -m poly server --day-usd <x> | --order-usd <x> | --open-orders <n> --why "<his
+  words, date>"` records a new one once he says he set it; `size` never writes a ticket past one (the server would
+  refuse it, and a refused ticket waits there and goes stale unplaced).
