@@ -820,6 +820,49 @@ def test_executor_rpc_fails_over():
     assert X.owner_of(me, me) == "EOA" and X.owner_of(me, Account.create().address) is None
 
 
+def test_executor_self_test_waits_for_the_cancel_to_show():
+    import types
+    states = []
+
+    class Ex:
+        def __init__(self, client):
+            pass
+
+        def closed_only(self):
+            return False
+
+        def cash(self):
+            return 100.0
+
+        def market(self, mid):
+            return {"yes": "Y", "tick": 0.001, "min_size": 5, "question": "Will it?"}
+
+        def book(self, asset):
+            return {"bid": 0.58, "tick": 0.001, "min_size": 5}
+
+        def place(self, *a):
+            return {"ok": True, "order_id": "0xabc0000000000000000", "status": "LIVE"}
+
+        def cancel(self, oid):
+            return True, ""
+
+        def order(self, oid):
+            return {"status": states.pop(0) if len(states) > 1 else states[0], "matched": 0.0, "size": 8.63}
+
+    real = X.session_client, X.Exchange, X.geoblock, X.time.sleep
+    X.session_client = lambda cfg: types.SimpleNamespace(wallet="0xw", wallet_type="DEPOSIT_WALLET", signer="0xs")
+    X.Exchange, X.geoblock = Ex, (lambda: {"blocked": False, "where": "SE (AB)"})
+    X.time.sleep = lambda s: None
+    args = types.SimpleNamespace(order=True, market="1")
+    try:
+        states[:] = ["LIVE", "LIVE", "LIVE", "CANCELED"]            # what Polymarket showed live: LIVE right after
+        assert X.check_cmd(args) == 0
+        states[:] = ["LIVE"]                                          # never shows the cancel: FAIL, said plainly
+        assert X.check_cmd(args) == 1
+    finally:
+        X.session_client, X.Exchange, X.geoblock, X.time.sleep = real
+
+
 def test_executor_systemd_units():
     if os.name == "nt":
         return
