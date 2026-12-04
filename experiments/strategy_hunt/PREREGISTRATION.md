@@ -235,3 +235,11 @@ Round 14 (a cost check, not a strategy; written before running it): the cash sle
 ~1c of the market. From the fill tape's taker side, measure for every cash-sleeve market and day held the gap between
 the day's VWAP on our side and the price taker sells of our side got (and taker buys paid). Re-run the account with
 the measured haircut if it is above the assumed 0.05c.
+
+Round 15 (written before running it, and before any round 13 result): follow fresh big money into longshots (the
+insider pattern: a new wallet's first big bet on an unlikely outcome).
+- Data: round 13's $1,000+ fills. A wallet's first $1,000+ fill anywhere in the tape is its "first big fill".
+- Signal: a first big fill of $5,000+ that adds shares of a side priced under 30c at that fill (either role).
+- Copy: round 13's timing, costs and one-bet-per-market rule; all years (development = signals to 2025-07-31,
+  holdout after). Bar as round 1, then as a sleeve next to the crowd rule at 2% a bet.
+- Mirror check: the same with the side priced 70c or more (fresh money into favourites).
