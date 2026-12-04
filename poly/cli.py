@@ -417,7 +417,7 @@ def cmd_resume(args):
 
 def cmd_clock(args):
     print({"start": lambda: clock.start(args.depth or "DAILY"), "stop": clock.stop, "done": clock.done,
-           "lap": lambda: clock.lap(args.depth)}[args.action]())
+           "lap": lambda: clock.lap(args.depth, args.stage or "")}[args.action]())
 
 
 def cmd_status(args):
@@ -1283,6 +1283,8 @@ def main(argv=None):
     p.add_argument("action", choices=("start", "lap", "stop", "done"))
     p.add_argument("--depth", choices=("DAILY", "EVENT"), help="start: the council's kind (default DAILY); lap: "
                    "defaults to the one start was given")
+    p.add_argument("--stage", help="lap: the stage starting now (scouts, scan, research, censors, seats, collect, "
+                   "held, trades); `stop` prints each stage's length")
     p.set_defaults(fn=cmd_clock)
     p = sub.add_parser("pause", help="João's switch: nothing new is sized")
     p.add_argument("--reason", required=True)

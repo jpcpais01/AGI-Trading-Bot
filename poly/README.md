@@ -42,7 +42,7 @@ cards the seats read).
 | The stats card for João (after the painting) | `python -m poly card` | a PNG in `/mnt/project-files/poly-cards/` |
 
 `status` is blind (cash and counts); `status --sighted` shows positions and P&L and belongs to phase 2.
-`clock start|lap|stop|done` is the council's own clock and lock (the equity desk's lock is never touched);
+`clock start|lap|stop|done` is the council's own clock and lock (the equity desk's lock is never touched; `lap --stage <name>` marks a stage, and `stop` prints each stage's length);
 `pause --reason` / `resume` is João's switch; `score --blind` is the forecast record phase 1 may read;
 `sketch` borrows the equity desk's painter with the council's own folder and branch.
 

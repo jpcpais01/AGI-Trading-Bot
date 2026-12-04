@@ -47,8 +47,11 @@ One by one   top of the list first: `past` → phase 2 research → the seats' i
 Decision → journal → summary → painter → stats card
 ```
 
-`python -m poly clock lap` at every stage and before every market of the one-by-one stage: it says how long the blind
-pass has left (75 minutes from the start) and when the hard stop comes (180 minutes).
+`python -m poly clock lap --stage <name>` as each stage starts (`scouts`, `scan`, `research`, `censors`, `seats`,
+`collect`, `held`, `trades`), and plain `clock lap` before every market of the one-by-one stage: it says how long
+the blind pass has left (75 minutes from the start) and when the hard stop comes (180 minutes). `clock stop` then
+prints each stage's length: its `Stages:` line goes into the decision, so we see where the time goes and when 100
+markets a day would fit.
 
 ## Who is in the room
 
@@ -250,6 +253,7 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
 ```
 ## <YYYY-MM-DD HH:MM> UTC DAILY|EVENT — <verdict in under 10 words>
 Think time: <from `poly clock stop`> · <n> markets scouted, <m> forecast blind, <k> sized · lanes <...> · mode LIVE
+Stages: <the `Stages:` line `poly clock stop` printed>
 | Market | Ours blind → informed | Market | Blend | Action |
 | <question, id> | 31% → 29% (spread 13) | 24% | 26% | BUY YES 7 @ 0.24 at the ask ($1.68) |
 Held: <each held market reviewed: HOLD / SELL / EXIT and why; the rest held without review>

@@ -453,7 +453,16 @@ def test_clock_and_lock():
     clock.CLOCK.write_text(json.dumps({"start": time.time()}))         # another session: no token
     assert clock.start().startswith("LOCKED")
     clock.CLOCK.write_text(other)
+    d0 = json.loads(clock.CLOCK.read_text())
+    clock.CLOCK.write_text(json.dumps({**d0, "start": time.time() - 600}))
+    clock.lap(stage="scouts")
+    d1 = json.loads(clock.CLOCK.read_text())
+    d1["stages"][0][1] -= 300                                          # the scouts started 5 minutes ago
+    clock.CLOCK.write_text(json.dumps(d1))
+    clock.lap(stage="scan")
     assert clock.stop().startswith("Think time:") and clock.stop() == clock.stop()
+    out = clock.stop()
+    assert "Stages: 5m 00s before the first · scouts 5m 00s · scan 0m 00s" in out, out
     assert clock.done() == "council lock released"
     assert "lock held until" in clock.start()                           # a released lock is free again
     assert held["token"] != json.loads((clock.STATE / "session.lock.json").read_text())["token"]
