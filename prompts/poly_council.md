@@ -240,3 +240,9 @@ gets (what is happening in the world, then "We bet ..."), blind-safe like the re
 entry level). It writes the PNG to `/mnt/project-files/poly-cards/` and a NAV row to `ledger/nav.jsonl` (later cards
 draw the NAV line from it). Post it as its own message right after the painting, under a one-line headline (NAV and
 its change), with the PNG attached.
+
+In LIVE mode, check the orders first: the executor on João's server never reports back, so `python -m poly status
+--sighted` reads each resting order's public book and prints `in the public book` or `NOT in the public book` beside
+it (`not ... yet` within 20 minutes of the ticket: the server places it on its first timer run after the push). The
+card's one line names any order the server has not placed; the card itself draws every order this council left
+resting.

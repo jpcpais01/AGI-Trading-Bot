@@ -550,6 +550,26 @@ def test_live_account_reserves_resting_orders():
     assert L.account(tix, {}, mode="paper")["positions"][("77", "YES")]["shares"] == 10.0   # books never mix
 
 
+def test_status_finds_a_live_order_in_the_public_book():
+    from poly import cli
+    real = S.fetch_book
+    S.fetch_book = lambda token: {"bids": [{"price": "0.4", "size": "25"}, {"price": "0.39", "size": "3"}],
+                                  "asks": [{"price": "0.42", "size": "4"}]}
+    try:
+        assert cli._book_check(ticket("in", token="501"), NOW) == " · in the public book"
+        assert "holds only 4 of its 10" in cli._book_check(ticket("ask", "SELL", price=0.42, token="501"), NOW)
+        assert "not in the public book yet (" in cli._book_check(ticket("new", price=0.41, made=-0.1, token="5"), NOW)
+        assert "NOT in the public book" in cli._book_check(ticket("old", price=0.41, token="501"), NOW)
+        assert cli._book_check({**ticket("paper", token="501"), "mode": "paper"}, NOW) == ""
+
+        def down(token):
+            raise TimeoutError
+        S.fetch_book = down
+        assert "unreadable (TimeoutError)" in cli._book_check(ticket("x", token="501"), NOW)
+    finally:
+        S.fetch_book = real
+
+
 def test_executor_plan_rules():
     cfg = {**X.DEFAULTS, "wallet": "0xW"}
     live = {"mode": "live", "wallet": "0xw"}
