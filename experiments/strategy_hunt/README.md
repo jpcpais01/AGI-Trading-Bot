@@ -71,10 +71,11 @@ The sleeve on its own (10% a bet): $100 -> $213, worst drop -9.8% (whole period)
 | 2-7 days left only | 1,361 | +0.74c | $331 (-29.5%) | $136 |
 
 **The sale price matters most.** About 240 sales happen over the period; at 1c under the market the sleeve still wins
-($360 vs $310), at 2c the gain is gone ($297). On 97c+ books the spread is usually 0.1-0.3c, so sell with a limit
-order at the bid, never into an empty book. The other thing that breaks it is the last week: 97c+ favourites with
-under 7 days left are priced right (held out: -0.15c per $1), as the fade-vs-ride study found for every favourite.
-Keep the sleeve at 8+ days.
+($360 vs $310), at 2c the gain is gone ($297). Measured on the tape (round 14), taker sales of 97c+ positions got
+0.12c under the day's VWAP on average (90% of days under 0.31c), so the real cost is far from the danger zone: sell
+with a limit order at the bid, never into an empty book. The other thing that breaks it is the last week: 97c+
+favourites with under 7 days left are priced right (held out: -0.15c per $1), as the fade-vs-ride study found for
+every favourite. Keep the sleeve at 8+ days.
 
 Its losses (3 of 1,190): Solana to hit $275 by 31 Jan 2025 (No at 96.9c), xAI top AI model on 28 Feb (No at 95.5c),
 Khamenei out by 28 Feb 2026 (No at 97.0c). Each cost its whole stake: at 10% a bet, a loss is up to 10% of the
