@@ -64,6 +64,72 @@ trades at 80-99c with 1 week to 3 months to the scheduled end, buy it once and h
 - 2026 is flat. Its losses are Iran and Ukraine ceasefire and peace-deal markets that came true, and ladder rungs of
   one event lose together (holding one bet per event at a time cuts the return to +2.5c instead of helping).
 
+## Finding the best version (`crowd_search.py`, 2026-12-04)
+
+João asked whether an 85c favourite behaves like a 99c one, and for the best markets, prices and timing. The rule
+cut into narrow price steps ("by date" markets, 8-90 days left; each step is its own rule, bought on the first day
+the favourite trades in it):
+
+| Favourite's price | Bets | Lost | Per $1 | By year: 2023 / 2024 / 2025 / 2026 | Per month on the money in play |
+|---|---|---|---|---|---|
+| 70-75c | 203 | 54 | +0.7c | +7.3 / +0.1 / +4.7 / -14.1 | +0.9% |
+| 75-80c | 213 | 40 | +2.9c | -3.0 / +0.4 / +7.7 / +0.6 | +3.4% |
+| 80-85c | 243 | 29 | +4.8c | +14.5 / +0.3 / +7.8 / +1.8 | +5.8% |
+| 85-90c | 287 | 26 | +3.9c | -3.0 / -2.0 / +13.0 / -0.3 | +4.1% |
+| 90-93c | 273 | 14 | +3.2c | -3.5 / +3.1 / +8.1 / -2.8 | +3.2% |
+| 93-95c | 261 | 8 | +2.4c | +5.8 / +2.7 / +4.5 / -4.8 | +2.7% |
+| 95-97c | 295 | 4 | +2.5c | +4.0 / +2.3 / +3.7 / -0.5 | +2.7% |
+| 97-99c | 334 | 0 | +2.1c | +2.0 / +2.1 / +2.1 / +2.3 | +2.8% |
+| 99-99.9c | 212 | 0 | +0.7c | +1.1 / +0.8 / +0.6 / +0.6 | +1.6% |
+
+- Cheaper favourites earn more per trade on average and swing from year to year (85-90c lost a little in three of
+  four years and made +13c in 2025). From 97c up the favourite never lost: 0 of 412 bets on 315 events, where the
+  prices implied about 7 losses. The four losses at 95-97c (Khamenei out by 28 Feb 2026, a Russia-Ukraine ceasefire
+  by 31 May 2026, a Bitcoin all-time high by 31 Mar 2024, the TikTok ban by 30 Apr 2024) each spent only 1-4 days
+  in the band.
+- Other cuts of the rule (per $1, bets): area: economy +9.2c (25, all won; 11% chance of that with no edge),
+  politics +5.0c (188), crypto +3.1c (242), geopolitics +1.0c (200); gaps this large between areas come from luck
+  26% of the time. The favourite is Yes +6.8c (152) vs No +2.3c (539), ahead in every year; it rose 3c+ in the
+  past week +5.0c (268) vs moved less than 3c +0.8c (178); volume rank 51-100 +3.9c (476) vs the top 50 +1.5c;
+  markets under two weeks old +4.2c (321) vs older +2.5c. All are cuts after seeing the data, none tested out of
+  sample.
+- Selling when the favourite reaches 97-99c frees the money sooner but gives up the last cents: it helps the
+  8-90-day rule at 5% a bet ($215 vs $186 at 99c) and not the 1-4-week version ($224 vs $229).
+
+**The honest test (walk-forward).** Each January from 2024 the script picks the best of ~3,900 settings ("by date"
+or all markets x 41 price bands x 24 days-left windows x as is or without the areas that lost money) using only
+the markets due to end before that January, runs the pick on that year's entries and compares it with the fixed
+rule on the same entries:
+
+| Picked for | 2024-2026 per $1, picks / rule | $100 at 5% a bet from Jan 2024, picks / rule |
+|---|---|---|
+| the most money (5% a bet) | +2.0c / +3.3c | $153 (worst drop -27%) / $180 (-15%) |
+| the most per trade | +1.2c / +3.3c | |
+| the most per day | +1.9c / +3.3c | |
+| the most money, from a small menu (6 bands x 3 windows x areas) | +3.3c / +3.3c | $167 / $180 |
+
+The best setting in hindsight changes every year (2024: "by date" 70-99.9c 1-30 days; 2025: all markets 85-99c
+1-90 days; 2026: all markets 70-85c 4-14 days). Tuning to the narrow cells fits luck; the small menu picks the
+plain rule, or the plain rule minus whichever area lost last, and gains nothing.
+
+**The versions worth running** (in-sample; $100 staking a share of its equity on each bet when it has the cash,
+marked daily, Jan 2023 to Dec 2026, open bets at their last price):
+
+| | Bets | Per $1 (late fill / double costs) | 2% a bet | 5% a bet | 10% a bet |
+|---|---|---|---|---|---|
+| The rule: 80-99c, 8-90 days | 691 | +3.3c (+3.0 / +2.8) | $154, worst drop -7% | $186, -15% | $128, -43% |
+| Best version: 80-99c, 8-30 days | 567 | +3.7c (+3.4 / +3.3) | $151, -7% | $229, -16% | $209, -35% |
+| Steady: 97-99.9c, 8-90 days | 412 | +1.8c (+1.8 / +1.7) | $116, -1% | $143, -2.5% | $178, -5% |
+
+- Buying 1-4 weeks out is a judgement: the money comes back in ~20 days instead of ~29, so fewer bets wait for
+  cash (31 skipped vs 134), but year by year it is mixed (+1.8c, +3.1c, +6.0c, +1.0c vs the rule's +3.1c, +1.7c,
+  +6.2c, +0.0c). 5% a bet is the sweet spot; at 10% the losing streaks of 2023-24 took the account down 35-43%.
+- The steady version has never seen a loss. One would cost ~10% of the account at 10% a bet, and its smooth curve
+  says nothing about how often that happens.
+
+Rerun: `python -I crowd_search.py $W $W/crowd_search.json` (~2.5 minutes; reads the fade-vs-ride area labels,
+`poly-history/fade_vs_ride/market_labels.parquet`, or `--labels PATH`).
+
 ## Pipeline
 
 | Step | Script | Output |
