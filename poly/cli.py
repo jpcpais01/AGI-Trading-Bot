@@ -510,7 +510,7 @@ def cmd_cancel(args):
         print(f"Cancelled paper order {t['id']}.")
         return
     L.append(C.TICKETS, {"id": t["id"], "status": "cancel", "cancelled_at": LV.iso(time.time()), "why": args.why})
-    print(f"Cancel requested for {t['id']}: the executor withdraws it on its next run (within about 10 minutes). "
+    print(f"Cancel requested for {t['id']}: the executor withdraws it on its next run (within minutes). "
           f"Whatever fills before that still counts.")
 
 

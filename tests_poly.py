@@ -876,6 +876,28 @@ def test_executor_systemd_units():
     assert "OnCalendar=*:0/10" in timer and "WantedBy=timers.target" in timer
 
 
+def test_executor_runs_every_minute_by_default():
+    assert X.every_text(1) == "every minute" and X.every_text(10) == "every 10 minutes"
+    seen = []
+
+    def stub(args):
+        seen.append(args.every)
+        return 0
+
+    real, mask = X.install, os.umask(0o022)
+    os.umask(mask)                                   # main() tightens it for the executor: put it back after
+    X.install = stub
+    try:
+        assert X.main(["install"]) == 0 and X.main(["install", "--every", "5"]) == 0
+    finally:
+        X.install = real
+        os.umask(mask)
+    assert seen == [1, 5]
+    if os.name != "nt":
+        timer = X.units(1)[f"{X.UNIT}.timer"]
+        assert "OnCalendar=*:0/1\n" in timer and "executor every minute\n" in timer
+
+
 def test_cli_live_mode_end_to_end():
     import contextlib
     import io
