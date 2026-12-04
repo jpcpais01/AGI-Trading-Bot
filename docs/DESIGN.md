@@ -72,14 +72,16 @@ lap` says close. The PM executes the consensus unless he writes why not.
 | exposure | net long 1.1–1.3x of NAV (`BAND`, advisory: under it needs a written regime argument); gross ≤1.3x after any entry or add (`MAX_GROSS_X`, enforced) |
 | leverage | each position on its own isolated margin at 2x by default (`DEFAULT_LEVERAGE`), ≤5x (`MAX_LEVERAGE`) |
 | slots | 6, resting entries included (`MAX_POSITIONS`): the core + up to five themes |
-| risk at its stops | ≤5% of NAV at any one stop (`MAX_RISK_PCT`), ≤14% at all of them together (`MAX_BOOK_RISK_PCT`) |
+| risk at its stops | ≤5% of NAV at any one stop (`MAX_RISK_PCT`), ≤30% at all of them together (`MAX_BOOK_RISK_PCT`) |
+| stops | one exchange-side disaster stop per holding, where its thesis is dead, well inside liquidation; no take-profits |
+| the guard | the drawdown ladder (−15% from the NAV peak: halve every holding; −25%: the core index only) and the −40% kill line; the watcher wakes an EVENT council at each line |
 | horizons | 2 to 26 weeks (`HOLD_H`); a theme is closed at 26 weeks, the core is only flagged for re-underwriting |
 | funding in the risk | the horizon's funding at today's rate, at most 4 weeks of it (`FUNDING_RISK_MAX_H`) |
 
 João's "1.1–1.3x leverage" is read as the **book's** exposure. Hyperliquid's leverage setting is a whole number per
 position, and 1x could not carry a book above 1.0x of NAV, so the exchange setting only sets each position's margin
 (2x leaves cash for the others) and the band is measured across the book: `desk book` and `desk status` print one
-PORTFOLIO line (net exposure vs the band, gross vs its cap, risk at the stops vs 14%, slots, open P&L, the record),
+PORTFOLIO line (net exposure vs the band, gross vs its cap, risk at the stops vs 30%, slots, open P&L, the record),
 and `desk mark` logs NAV vs the QQQ proxy, exposure and P&L (`equity.csv`).
 A position with no open journal row is João's (`[MANUAL]`): the desk doesn't manage it, but it uses the account's
 slots, exposure and risk room and blocks its coin (Hyperliquid nets one position per coin).
@@ -133,14 +135,14 @@ blocks a session.
    floors, stop/TP on the right side, the drawdown ladder (halves weight and risk; at −25% only the core index).
 2. **Size**: loss per unit = stop distance + 2 × fee + stop slippage (20 bp in US cash hours, 40 bp outside) + the
    funding we would pay over the horizon (at most 4 weeks). By weight: size = weight × NAV / price, refused if that
-   loses > 5%. Capped by gross 1.3x of NAV and the 14% at all stops.
+   loses > 5%. Capped by gross 1.3x of NAV and the 30% at all stops.
 3. **Leverage**: 2x isolated by default; it only sets margin, but a wide stop can sit past liquidation, so leverage
    steps down until liquidation is ≥2 stop-distances away.
 4. **Gates**: R:R < 1 refused without `--low-rr`; a stop that noise touches ≥70% of the time inside the horizon
    refused without `--noise-ok`; > 5% in one bet refused without `--same-bet`. The ODDS line prints the numbers.
 5. **Execute**: IOC entry, then exchange-side stop (+TP). If the stop can't be placed, flatten. Limit entries rest
    GTC with the stop/TP attached as children (`normalTpsl`).
-6. **Rebalance**: `desk add` checks the whole position after the add at its live stop (5% cap, the book's 14%, gross
+6. **Rebalance**: `desk add` checks the whole position after the add at its live stop (5% cap, the book's 30%, gross
    1.3x, liquidation distance; leverage steps down if needed), buys IOC, places the stop for the whole new size, then
    cancels the old one; if the new stop fails, the added part is sold back. `desk trim` sells reduce-only and
    re-places the stop at the smaller size (the old reduce-only stop still covers it if that fails).
@@ -153,9 +155,11 @@ blocks a session.
    entry's remainder is cancelled first.
 10. **Watcher** (every ~10 min): NAKED (stop coverage < position), LIMIT FILLED, −0.6R on a desk holding (decide
    before the stop does), and 4-sigma 15-minute moves in a holding or the index (deferred while the daily council
-   sits, weekdays 12:40–13:50 ET). Each fires an EVENT council. While the desk is paused or locked (it reads
-   `journal/state.json` and `journal/trades.jsonl` from the journal branch), market moves wake nobody; book events
-   still do.
+   sits, weekdays 12:40–13:50 ET), and NAV crossing a ladder line (−15% or −25% from its peak, NAV 0.60; NAV =
+   equity / the journal's units; once per line, re-armed after a 3-point recovery). Each fires an EVENT council.
+   While the desk is paused or locked (it reads `journal/state.json` and `journal/trades.jsonl` from the journal
+   branch), market moves wake nobody; book events still do (of the ladder, only the kill line, which `desk status`
+   enforces even on a paused desk).
 
 ## NAV: deposits and withdrawals are not performance (`core.sync_flows`)
 The fund keeps units. At the start units = equity (NAV 1.0). `desk status`/`mark` read Hyperliquid's non-funding
@@ -187,7 +191,8 @@ means wide stops and the weight that fits them.
 The one-council redesign (2026-12-04):
 | Was | Now |
 |---|---|
-| Two teams (`core.TEAMS`), each with its own capital, notional cap, slots and risk budget | one book: `BAND`, `MAX_GROSS_X`, 6 slots, 5% per stop, 14% at all stops |
+| Two teams (`core.TEAMS`), each with its own capital, notional cap, slots and risk budget | one book: `BAND`, `MAX_GROSS_X`, 6 slots, 5% per stop, 30% at all stops |
+| 14% at all stops; stops beyond the weekly structure; a TP optional | 30% (João, 03:02 UTC); one far disaster stop at the thesis break, no take-profits; the watcher wakes an EVENT council at each ladder line |
 | Roles `core`, `theme`, `tactical` | `core`, `theme`; `--horizon` 2–26 weeks (João: "few weeks to few months") |
 | Portfolio net long 1.3–2.0x of its half; 5x total notional | net long 1.1–1.3x of the whole NAV; gross ≤1.3x enforced; 2x isolated per position |
 | Hourly sessions in US hours + three off-hours sessions | one council a weekday at 12:40 ET; EVENT councils from the watcher |
@@ -217,15 +222,20 @@ The one-council redesign (2026-12-04):
 - **João, 2026-12-04 02:21 UTC**: one portfolio of mid-to-long-term holdings ("few weeks to few months": 2–26 weeks
   in code), most of the money invested at all times at 1.1–1.3x (net long 1.1–1.3x of NAV, gross ≤1.3x enforced),
   one council a day plus event councils.
-- **João, 2026-12-03**: 14% of NAV at all stops (the account cap), 5% at any one stop, 5x, isolated margin, the
-  drawdown ladder (from the NAV peak: at −15% every new risk % and weight is halved; at −25% only core index trades,
-  XYZ100 or SP500) and the −40% kill switch.
-- **The desk's reading of the design** (flagged to João on 2026-12-04): 6 slots (the core + up to five themes), 2x
-  isolated per position, funding charged for at most 4 weeks. The 14% at all stops binds before the band does when
-  stops sit ~10% away (1.3x × ~11% with costs ≈ 14%): a wider budget (e.g. 20%) is João's call.
+- **João, 2026-12-04 03:02 UTC**: 30% of NAV at all stops ("raise to even more, like 30% or more"; was 14%), and
+  stops "only very far": one disaster stop per holding where its thesis is dead, no take-profits. A full stop-out
+  (30%, plus gaps) stays clear of the −40% kill line; more would let one bad week lock the desk.
+- **João, 2026-12-03**: 5% at any one stop, 5x, isolated margin, the drawdown ladder (from the NAV peak: at −15%
+  every new risk % and weight is halved and every holding trimmed to half; at −25% only core index trades, XYZ100 or
+  SP500) and the −40% kill switch.
+- **The desk's reading of the design** (told to João on 2026-12-04): 6 slots (the core + up to five themes), 2x
+  isolated per position, funding charged for at most 4 weeks. With far stops the 5% per position binds before the
+  30%: a stop 12% away fits ~0.38x, 20% away ~0.24x, so the band is reached with more holdings, not bigger ones.
 
 ## Known limits (honest)
-- The watcher can't cancel (no key in CI) and GitHub cron can lag 10+ min: exchange-side stops are the real guard.
+- The watcher can't cancel (no key in CI) and GitHub cron can lag 10+ min: exchange-side stops are the only guard
+  that acts by itself. The ladder's trims are made by an EVENT council, so they land 10–30 minutes after the line is
+  crossed, at whatever price the market then offers; with far stops, a fast crash can take NAV well past −15% first.
 - A stop cannot stop a gap: weekend and earnings gaps on stock perps can fill a stop far through it. Size holdings
   that report inside their horizon for the gap, not the stop.
 - Odds assume no drift and no gaps; the multi-week score is a ranking, not a forecast.

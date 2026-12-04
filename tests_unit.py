@@ -634,6 +634,35 @@ def test_time_stops():
     K.write_trades([])
 
 
+def test_watcher_ladder():
+    """With far stops the drawdown ladder is the guard: the watcher wakes the desk at each line, once."""
+    sys.path.insert(0, str(Path(__file__).parent / "watcher"))
+    import watch
+    assert watch.LADDER == K.LADDER and watch.KILL_DRAWDOWN == K.KILL_DRAWDOWN  # the watcher mirrors the desk
+    desk = {"start_equity": 100.0, "units": 100.0, "peak_nav": 1.2}
+    st = {}
+    assert watch.ladder_level(1.2, 1.2) == 0 and watch.ladder_level(1.01, 1.2) == 1 and watch.ladder_level(0.89, 1.2) == 2
+    assert watch.ladder_level(0.6, 1.0) == 3
+    assert watch.ladder_event(110.0, desk, st) is None and st == {}            # -8%: nothing
+    e = watch.ladder_event(101.0, desk, st)                                    # -15.8% from the 1.2 peak
+    assert e and e["key"] == "ladder:1" and "halve every holding" in e["reason"] and st["ladder_lvl"] == 1, e
+    assert watch.ladder_event(100.5, desk, st) is None                         # still there: once per line
+    assert watch.ladder_event(103.0, desk, st) is None and st["ladder_lvl"] == 1   # -14.2%: inside the 3-pt band
+    assert watch.ladder_event(106.0, desk, st) is None and st["ladder_lvl"] == 0   # -11.7%: re-armed
+    assert watch.ladder_event(101.0, desk, st)["key"] == "ladder:1"            # a new breach fires again
+    assert watch.ladder_event(88.0, desk, st)["key"] == "ladder:2"             # -26.7%: core only
+    assert watch.ladder_event(59.0, desk, st)["key"] == "ladder:3"             # NAV 0.59: the kill line
+    # a new high in NAV (not yet in the journal) is its own peak: no drawdown
+    assert watch.ladder_event(130.0, desk, {}) is None
+    # paused: only the kill line wakes the desk; the deeper lines wait for the resume
+    paused, st = dict(desk, paused={"since": "x", "reason": "y"}), {}
+    assert watch.ladder_event(88.0, paused, st) is None and st == {}
+    assert watch.ladder_event(59.0, paused, st)["key"] == "ladder:3"
+    # locked (already flat), no units or no equity read: silence
+    assert watch.ladder_event(50.0, dict(desk, killed="x"), {}) is None
+    assert watch.ladder_event(50.0, {}, {}) is None and watch.ladder_event(None, desk, {}) is None
+
+
 def test_one_book_manual_positions_and_agenda():
     from desk import book as B, session as S
     os.environ.pop("DESK_LIVE", None)
@@ -665,7 +694,7 @@ def test_one_book_manual_positions_and_agenda():
     assert use["n"] == 2 and abs(use["gross"] - 70) < 1e-9 and abs(use["net"] - 70) < 1e-9 and use["upnl"] == 1.5
     assert 5.0 < use["risk"] < 5.4, use
     line = B.portfolio_line(use, 100.0, [])
-    assert "net +0.70x of NAV (UNDER the 1.1-1.3x band" in line and "2/6 slots" in line and "cap 14%" in line, line
+    assert "net +0.70x of NAV (UNDER the 1.1-1.3x band" in line and "2/6 slots" in line and "cap 30%" in line, line
     assert K.band_state(1.2).startswith("in the") and K.band_state(1.35).startswith("OVER")
     try:  # the gross cap: 1.3x of NAV after any add
         K.plan_add("MU", 70.0, acct, st, [], 21 * 24, role="core")
@@ -749,8 +778,10 @@ def test_book_cap_and_ladder():
         raise AssertionError("slots not enforced")
     except K.RiskError as e:
         assert "Max 6" in str(e), e
-    # the book cap: 3 entries at 4.5% (13.5%) + 3% new = 16.5% > 14%
-    loose = [{"coin": f"xyz:X{i}", "notional": 10, "risk_usd": 4.5} for i in range(3)]
+    # the book cap (30%: João, 2026-12-04): five holdings at 5.8% each (open gains carried them past 5%, their stops
+    # stayed far) = 29%, + a 3% entry = 32% > 30%
+    assert K.MAX_BOOK_RISK_PCT == 30.0
+    loose = [{"coin": f"xyz:X{i}", "notional": 10, "risk_usd": 5.8} for i in range(5)]
     try:
         K.plan_trade("NVDA", "long", 90.0, 120.0, 3.0, 2, None, acct, st, pending=loose, horizon_h=504, role="theme")
         raise AssertionError("book cap not enforced")
