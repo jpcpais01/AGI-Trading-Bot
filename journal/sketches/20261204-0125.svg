@@ -1,0 +1,276 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000" viewBox="0 0 1600 1000" shape-rendering="crispEdges">
+<defs>
+<pattern id="dL" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#c4ead9"/><rect x="2" y="2" width="2" height="2" fill="#c4ead9"/></pattern>
+<pattern id="dD" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#030807"/><rect x="2" y="2" width="2" height="2" fill="#030807"/></pattern>
+<pattern id="motes" width="46" height="58" patternUnits="userSpaceOnUse"><rect x="7" y="9" width="3" height="3" fill="#eaf7ef"/><rect x="31" y="37" width="2" height="2" fill="#f9d2bd"/><rect x="20" y="50" width="2" height="2" fill="#eaf7ef"/></pattern>
+<pattern id="tile" width="64" height="32" patternUnits="userSpaceOnUse"><rect width="64" height="32" fill="#0b1918"/><path d="M0 16 L32 0 L64 16 L32 32 Z" fill="#102321" stroke="#1b3935" stroke-width="2"/></pattern>
+<pattern id="box" width="44" height="32" patternUnits="userSpaceOnUse"><rect width="44" height="32" fill="#06100e"/><rect x="2" y="2" width="40" height="28" fill="#0e201d"/><rect x="2" y="2" width="40" height="2" fill="#183430"/><rect x="20" y="13" width="4" height="6" fill="#2a5f56"/></pattern>
+<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#17403c"/><rect width="20" height="1" fill="#2a6660"/><rect width="1" height="20" fill="#2a6660"/></pattern>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#23504a"/><rect width="3" height="3" fill="#3c7d72"/></pattern>
+<pattern id="felt" width="32" height="16" patternUnits="userSpaceOnUse"><rect width="32" height="16" fill="#286456"/><path d="M0 8 L16 0 L32 8 L16 16Z" fill="none" stroke="#33786a" stroke-width="1"/></pattern>
+<radialGradient id="door" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#2d665e"/><stop offset=".55" stop-color="#16332f"/><stop offset="1" stop-color="#0a1917"/></radialGradient>
+<radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset=".48" stop-color="#020605" stop-opacity="0"/><stop offset="1" stop-color="#020605" stop-opacity=".9"/></radialGradient>
+<radialGradient id="pool" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#c4ead9" stop-opacity=".34"/><stop offset="1" stop-color="#c4ead9" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fbf4c8" stop-opacity=".95"/><stop offset="1" stop-color="#fbf4c8" stop-opacity="0"/></radialGradient>
+<g id="sk"><rect x="4" y="2" width="8" height="8"/><rect x="5" y="10" width="6" height="1"/><rect x="3" y="5" width="1" height="2"/><rect x="12" y="5" width="1" height="2"/></g>
+<g id="ft"><rect x="11" y="3" width="1" height="7" fill="#000" opacity=".2"/><rect x="6" y="5" width="1" height="2" fill="#0a0f10"/><rect x="9" y="5" width="1" height="2" fill="#0a0f10"/><rect x="8" y="6" width="1" height="2" fill="#000" opacity=".22"/><rect x="4" y="7" width="1" height="1" fill="#e8735a" opacity=".5"/><rect x="11" y="7" width="1" height="1" fill="#e8735a" opacity=".4"/><rect x="5" y="10" width="6" height="1" fill="#000" opacity=".15"/></g>
+<g id="bolt"><rect x="-8" y="-358" width="16" height="16" fill="#3f8f7f"/><rect x="-8" y="-358" width="16" height="5" fill="#9fd8c4"/><rect x="-3" y="-352" width="6" height="6" fill="#0d1f1d"/></g>
+<g id="spoke"><rect x="-6" y="-172" width="12" height="128" fill="#3f8f7f"/><rect x="-6" y="-172" width="4" height="128" fill="#7fc4ae"/><rect x="-13" y="-200" width="26" height="26" fill="#e8735a"/><rect x="-13" y="-200" width="26" height="7" fill="#f4a48a"/><rect x="-5" y="-190" width="10" height="10" fill="#a8413a"/></g>
+<path id="petal" d="M0 -318 L16 -292 L0 -266 L-16 -292Z" fill="#e8735a"/>
+</defs>
+
+<!-- the vault: walls of safe-deposit boxes -->
+<rect width="1600" height="1000" fill="#071211"/>
+<rect width="1600" height="612" fill="url(#box)"/>
+<rect width="1600" height="612" fill="url(#dD)" opacity=".35"/>
+
+<!-- the vault door: a mandala of bolts, petals and the wheel -->
+<g transform="translate(800 400)">
+<circle r="400" fill="#050d0c"/>
+<circle r="392" fill="none" stroke="#1d423d" stroke-width="16"/>
+<circle r="380" fill="url(#door)"/>
+<circle r="380" fill="none" stroke="#7fc4ae" stroke-width="2" opacity=".5"/>
+<use xlink:href="#bolt"/><use xlink:href="#bolt" transform="rotate(15)"/><use xlink:href="#bolt" transform="rotate(30)"/><use xlink:href="#bolt" transform="rotate(45)"/><use xlink:href="#bolt" transform="rotate(60)"/><use xlink:href="#bolt" transform="rotate(75)"/><use xlink:href="#bolt" transform="rotate(90)"/><use xlink:href="#bolt" transform="rotate(105)"/><use xlink:href="#bolt" transform="rotate(120)"/><use xlink:href="#bolt" transform="rotate(135)"/><use xlink:href="#bolt" transform="rotate(150)"/><use xlink:href="#bolt" transform="rotate(165)"/><use xlink:href="#bolt" transform="rotate(180)"/><use xlink:href="#bolt" transform="rotate(195)"/><use xlink:href="#bolt" transform="rotate(210)"/><use xlink:href="#bolt" transform="rotate(225)"/><use xlink:href="#bolt" transform="rotate(240)"/><use xlink:href="#bolt" transform="rotate(255)"/><use xlink:href="#bolt" transform="rotate(270)"/><use xlink:href="#bolt" transform="rotate(285)"/><use xlink:href="#bolt" transform="rotate(300)"/><use xlink:href="#bolt" transform="rotate(315)"/><use xlink:href="#bolt" transform="rotate(330)"/><use xlink:href="#bolt" transform="rotate(345)"/>
+<circle r="322" fill="none" stroke="#2f6b60" stroke-width="6" stroke-dasharray="10 6"/>
+<use xlink:href="#petal"/><use xlink:href="#petal" transform="rotate(22.5)"/><use xlink:href="#petal" transform="rotate(45)"/><use xlink:href="#petal" transform="rotate(67.5)"/><use xlink:href="#petal" transform="rotate(90)"/><use xlink:href="#petal" transform="rotate(112.5)"/><use xlink:href="#petal" transform="rotate(135)"/><use xlink:href="#petal" transform="rotate(157.5)"/><use xlink:href="#petal" transform="rotate(180)"/><use xlink:href="#petal" transform="rotate(202.5)"/><use xlink:href="#petal" transform="rotate(225)"/><use xlink:href="#petal" transform="rotate(247.5)"/><use xlink:href="#petal" transform="rotate(270)"/><use xlink:href="#petal" transform="rotate(292.5)"/><use xlink:href="#petal" transform="rotate(315)"/><use xlink:href="#petal" transform="rotate(337.5)"/>
+<circle r="258" fill="none" stroke="#0b1c1a" stroke-width="24"/>
+<circle r="258" fill="none" stroke="#5aa894" stroke-width="10" stroke-dasharray="4 23"/>
+<circle r="234" fill="none" stroke="#2f6b60" stroke-width="3"/>
+<circle r="168" fill="none" stroke="#3f8f7f" stroke-width="14"/>
+<circle r="168" fill="none" stroke="#9fd8c4" stroke-width="3" stroke-dasharray="6 10" opacity=".6"/>
+<use xlink:href="#spoke" transform="rotate(22.5)"/><use xlink:href="#spoke" transform="rotate(67.5)"/><use xlink:href="#spoke" transform="rotate(112.5)"/><use xlink:href="#spoke" transform="rotate(157.5)"/><use xlink:href="#spoke" transform="rotate(202.5)"/><use xlink:href="#spoke" transform="rotate(247.5)"/><use xlink:href="#spoke" transform="rotate(292.5)"/><use xlink:href="#spoke" transform="rotate(337.5)"/>
+<circle r="46" fill="#e8735a"/><circle r="32" fill="#a8413a"/><circle r="16" fill="#f9d2bd"/>
+</g>
+
+<!-- floor -->
+<rect y="604" width="1600" height="10" fill="#1d3c38"/>
+<rect y="614" width="1600" height="386" fill="url(#tile)"/>
+<ellipse cx="800" cy="735" rx="470" ry="190" fill="url(#pool)"/>
+<ellipse cx="800" cy="735" rx="340" ry="130" fill="url(#dL)" opacity=".08"/>
+
+<!-- the spotlight -->
+<polygon points="772,62 828,62 1090,720 510,720" fill="url(#dL)" opacity=".12"/>
+<polygon points="772,62 828,62 1090,720 510,720" fill="url(#motes)" opacity=".55"/>
+<polygon points="782,62 818,62 960,700 640,700" fill="#c4ead9" opacity=".05"/>
+<rect x="798" y="0" width="4" height="32" fill="#0a0f10"/>
+<polygon points="772,30 828,30 840,60 760,60" fill="#1f4d48"/>
+<rect x="772" y="30" width="56" height="4" fill="#3f8f7f"/>
+<rect x="760" y="58" width="80" height="6" fill="#9fd8c4"/>
+<ellipse cx="800" cy="68" rx="46" ry="14" fill="url(#glow)"/>
+
+<!-- the blueprint of the market on the wall -->
+<rect x="1187" y="192" width="396" height="416" fill="#050d0c"/>
+<rect x="1195" y="200" width="380" height="400" fill="url(#grid)"/>
+<rect x="1197" y="202" width="376" height="396" fill="none" stroke="#9fd8c4" stroke-width="4"/>
+<rect x="1191" y="196" width="10" height="10" fill="#e8735a"/><rect x="1569" y="196" width="10" height="10" fill="#e8735a"/><rect x="1191" y="594" width="10" height="10" fill="#e8735a"/><rect x="1569" y="594" width="10" height="10" fill="#e8735a"/>
+<rect x="1199" y="498" width="372" height="34" fill="url(#hatch)" opacity=".85"/>
+<line x1="1199" y1="524" x2="1571" y2="524" stroke="#c4ead9" stroke-width="3" stroke-dasharray="8 6" opacity=".75"/>
+<polyline points="1340,240 1352,280 1362,320 1372,370 1382,430 1395,505 1408,478 1420,460 1432,480 1445,505 1460,488 1478,470 1500,455 1522,440 1545,422 1568,405" fill="none" stroke="#eaf7ef" stroke-width="5"/>
+<rect x="1389" y="499" width="12" height="12" fill="#f4a48a"/><rect x="1439" y="499" width="12" height="12" fill="#f4a48a"/>
+<rect x="1211" y="570" width="348" height="12" fill="#e8735a" opacity=".35"/>
+<rect x="1211" y="574" width="348" height="4" fill="#ff9a80"/>
+<rect x="1199" y="568" width="12" height="16" fill="#a8413a"/><rect x="1559" y="568" width="12" height="16" fill="#a8413a"/>
+<rect x="1343" y="532" width="6" height="28" fill="#e8735a"/><rect x="1337" y="558" width="18" height="4" fill="#e8735a"/><rect x="1340" y="562" width="12" height="3" fill="#e8735a"/><rect x="1343" y="565" width="6" height="3" fill="#e8735a"/>
+<!-- the guard on the old floor, sweeping -->
+<g transform="translate(1520 460) scale(2)">
+<rect x="4" y="23" width="3" height="9" fill="#1b3430"/><rect x="9" y="23" width="3" height="9" fill="#1b3430"/>
+<rect x="3" y="32" width="4" height="2" fill="#0a0f10"/><rect x="9" y="32" width="4" height="2" fill="#0a0f10"/>
+<rect x="3" y="12" width="10" height="11" fill="#2c5d52"/><rect x="9" y="14" width="2" height="2" fill="#f9d2bd"/><rect x="3" y="20" width="10" height="1" fill="#0a0f10"/>
+<rect x="1" y="13" width="2" height="7" fill="#24504a"/><rect x="13" y="13" width="2" height="5" fill="#24504a"/><rect x="5" y="17" width="9" height="2" fill="#24504a"/>
+<polyline points="2,18 -10,33" fill="none" stroke="#c98a62" stroke-width="1"/>
+<rect x="0" y="19" width="2" height="2" fill="#e9b48f"/><rect x="3" y="17" width="2" height="2" fill="#e9b48f"/>
+<rect x="-16" y="32" width="9" height="2" fill="#f4a48a"/>
+<use xlink:href="#sk" fill="#e9b48f"/><use xlink:href="#ft"/>
+<rect x="3" y="0" width="10" height="3" fill="#143331"/><rect x="2" y="3" width="7" height="1" fill="#0a0f10"/><rect x="7" y="1" width="2" height="1" fill="#e8735a"/>
+<rect x="7" y="8" width="2" height="1" fill="#6e2a24"/>
+</g>
+<rect x="1486" y="516" width="3" height="3" fill="#eaf7ef" opacity=".8"/><rect x="1480" y="510" width="2" height="2" fill="#eaf7ef" opacity=".6"/><rect x="1492" y="508" width="2" height="2" fill="#eaf7ef" opacity=".5"/>
+
+<!-- PM / CIO, behind the table, hands planted -->
+<g transform="translate(752 351) scale(6)">
+<rect x="3" y="12" width="10" height="13" fill="#1f4d48"/><rect x="2" y="12" width="12" height="3" fill="#1f4d48"/>
+<rect x="3" y="12" width="1" height="13" fill="#7fc4ae" opacity=".5"/><rect x="11" y="13" width="2" height="12" fill="#000" opacity=".25"/>
+<rect x="5" y="12" width="1" height="7" fill="#3f8f7f"/><rect x="10" y="12" width="1" height="7" fill="#3f8f7f"/>
+<rect x="6" y="12" width="4" height="4" fill="#eaf7ef"/><rect x="7" y="13" width="2" height="6" fill="#e8735a"/>
+<rect x="1" y="13" width="2" height="11" fill="#1a423d"/><rect x="13" y="13" width="2" height="11" fill="#1a423d"/>
+<rect x="0" y="24" width="3" height="2" fill="#e9b48f"/><rect x="13" y="24" width="3" height="2" fill="#e9b48f"/>
+<rect x="7" y="11" width="2" height="1" fill="#c98a62"/>
+<use xlink:href="#sk" fill="#e9b48f"/><use xlink:href="#ft"/>
+<rect x="5" y="0" width="6" height="1" fill="#d6e4dc"/><rect x="4" y="1" width="8" height="2" fill="#d6e4dc"/><rect x="3" y="2" width="1" height="4" fill="#d6e4dc"/><rect x="12" y="2" width="1" height="4" fill="#d6e4dc"/><rect x="4" y="1" width="3" height="1" fill="#ffffff" opacity=".6"/>
+<rect x="5" y="4" width="2" height="1" fill="#7c8a84"/><rect x="9" y="4" width="2" height="1" fill="#7c8a84"/>
+<rect x="6" y="8" width="4" height="1" fill="#8a3b32"/>
+</g>
+
+<!-- Strategist, sponsor of the core, pointing at the box -->
+<g transform="translate(562 436) scale(6)">
+<rect x="3" y="12" width="10" height="13" fill="#2c5d52"/><rect x="2" y="12" width="12" height="3" fill="#2c5d52"/>
+<rect x="3" y="12" width="1" height="13" fill="#9fd8c4" opacity=".45"/>
+<rect x="7" y="12" width="2" height="3" fill="#eaf7ef"/><rect x="10" y="15" width="1" height="1" fill="#e8735a"/>
+<rect x="1" y="13" width="2" height="10" fill="#24504a"/><rect x="1" y="23" width="2" height="2" fill="#c98a62"/>
+<rect x="13" y="13" width="8" height="2" fill="#24504a"/><rect x="21" y="13" width="2" height="2" fill="#c98a62"/><rect x="23" y="13" width="1" height="1" fill="#c98a62"/>
+<rect x="7" y="11" width="2" height="1" fill="#a8704e"/>
+<use xlink:href="#sk" fill="#c98a62"/><use xlink:href="#ft"/>
+<rect x="5" y="0" width="6" height="1" fill="#2a1d16"/><rect x="4" y="1" width="8" height="2" fill="#2a1d16"/><rect x="3" y="2" width="2" height="3" fill="#2a1d16"/><rect x="12" y="2" width="1" height="2" fill="#2a1d16"/>
+<rect x="5" y="3" width="2" height="1" fill="#2a1d16"/><rect x="9" y="3" width="2" height="1" fill="#2a1d16"/>
+<rect x="6" y="8" width="4" height="1" fill="#6e2a24"/><rect x="5" y="7" width="1" height="1" fill="#6e2a24"/><rect x="10" y="7" width="1" height="1" fill="#6e2a24"/>
+</g>
+
+<!-- Quant, with the abacus of base rates -->
+<g transform="translate(942 436) scale(6)">
+<rect x="3" y="12" width="10" height="13" fill="#5fa892"/><rect x="2" y="12" width="12" height="3" fill="#5fa892"/>
+<rect x="3" y="12" width="1" height="13" fill="#c4ead9" opacity=".5"/><rect x="8" y="12" width="1" height="13" fill="#3f8f7f"/>
+<rect x="1" y="13" width="2" height="6" fill="#4f9682"/><rect x="13" y="13" width="2" height="6" fill="#4f9682"/>
+<rect x="2" y="15" width="12" height="7" fill="#5a3b22"/><rect x="3" y="16" width="10" height="5" fill="#0d1c1b"/>
+<rect x="3" y="16" width="1" height="1" fill="#e8735a"/><rect x="4" y="16" width="1" height="1" fill="#e8735a"/><rect x="8" y="16" width="1" height="1" fill="#e8735a"/>
+<rect x="3" y="18" width="1" height="1" fill="#c4ead9"/><rect x="5" y="18" width="1" height="1" fill="#c4ead9"/><rect x="6" y="18" width="1" height="1" fill="#c4ead9"/><rect x="11" y="18" width="1" height="1" fill="#c4ead9"/>
+<rect x="4" y="20" width="1" height="1" fill="#f4a48a"/><rect x="9" y="20" width="1" height="1" fill="#f4a48a"/><rect x="10" y="20" width="1" height="1" fill="#f4a48a"/><rect x="12" y="20" width="1" height="1" fill="#f4a48a"/>
+<rect x="1" y="18" width="2" height="2" fill="#f0c8a8"/><rect x="13" y="18" width="2" height="2" fill="#f0c8a8"/>
+<rect x="7" y="11" width="2" height="1" fill="#d6a888"/>
+<use xlink:href="#sk" fill="#f0c8a8"/><use xlink:href="#ft"/>
+<rect x="4" y="0" width="2" height="1" fill="#6b4a2e"/><rect x="8" y="0" width="3" height="1" fill="#6b4a2e"/><rect x="4" y="1" width="8" height="2" fill="#6b4a2e"/><rect x="12" y="1" width="1" height="3" fill="#6b4a2e"/><rect x="3" y="2" width="1" height="2" fill="#6b4a2e"/>
+<rect x="5" y="3" width="2" height="1" fill="#6b4a2e"/><rect x="9" y="3" width="2" height="1" fill="#6b4a2e"/>
+<rect x="4" y="4" width="8" height="1" fill="#0a0f10"/><rect x="7" y="5" width="1" height="1" fill="#eaf7ef" opacity=".8"/><rect x="10" y="5" width="1" height="1" fill="#eaf7ef" opacity=".8"/>
+<rect x="7" y="8" width="2" height="1" fill="#8a3b32"/>
+</g>
+
+<!-- the planning table -->
+<polygon points="540,640 800,770 800,790 540,660" fill="#173a35"/>
+<polygon points="800,770 1060,640 1060,660 800,790" fill="#0f2825"/>
+<rect x="540" y="660" width="12" height="70" fill="#10201f"/><rect x="794" y="790" width="12" height="60" fill="#0d1c1b"/><rect x="1048" y="660" width="12" height="70" fill="#0b1716"/>
+<polygon points="800,510 1060,640 800,770 540,640" fill="url(#felt)"/>
+<ellipse cx="800" cy="640" rx="180" ry="80" fill="#c4ead9" opacity=".1"/>
+<ellipse cx="800" cy="640" rx="130" ry="58" fill="url(#dL)" opacity=".12"/>
+<polyline points="540,640 800,510 1060,640" fill="none" stroke="#9fd8c4" stroke-width="3"/>
+<polyline points="540,640 800,770 1060,640" fill="none" stroke="#5aa894" stroke-width="2"/>
+<polyline points="610,652 680,618 712,660 880,600 960,640" fill="none" stroke="#e8735a" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="955" y="634" width="12" height="3" fill="#f4a48a"/><rect x="959" y="630" width="3" height="11" fill="#f4a48a"/>
+<rect x="900" y="676" width="8" height="4" fill="#f9d2bd"/><rect x="912" y="682" width="8" height="4" fill="#f9d2bd"/><rect x="896" y="686" width="8" height="4" fill="#e8b49a"/>
+
+<!-- the Nasdaq-100 strongbox: bought -->
+<ellipse cx="790" cy="680" rx="70" ry="16" fill="#071211" opacity=".5"/>
+<polygon points="730,605 790,635 790,675 730,645" fill="#e8735a"/>
+<polygon points="790,635 850,605 850,645 790,675" fill="#a8413a"/>
+<polygon points="790,575 850,605 790,635 730,605" fill="#f9d2bd"/>
+<polygon points="790,583 834,605 790,627 746,605" fill="#f4b49a"/>
+<rect x="752" y="628" width="14" height="14" fill="#f9d2bd"/><rect x="756" y="632" width="6" height="6" fill="#a8413a"/>
+<rect x="812" y="632" width="4" height="22" fill="#7a2c26"/><rect x="830" y="622" width="4" height="22" fill="#7a2c26"/>
+<polyline points="730,605 790,575 850,605" fill="none" stroke="#ffffff" stroke-width="2" opacity=".7"/>
+
+<!-- Short-seller and the cyber crate -->
+<ellipse cx="160" cy="772" rx="110" ry="16" fill="#020605" opacity=".55"/>
+<polygon points="150,718 206,746 206,776 150,748" fill="#1c2326"/>
+<polygon points="206,746 262,718 262,748 206,776" fill="#111618"/>
+<polygon points="206,690 262,718 206,746 150,718" fill="#2b3438"/>
+<polygon points="168,709 238,744 244,741 174,706" fill="#e8735a"/>
+<polygon points="244,709 174,744 168,741 238,706" fill="#e8735a"/>
+<g transform="translate(62 566) scale(6)">
+<rect x="2" y="0" width="12" height="11" fill="#171c1e"/>
+<rect x="4" y="23" width="3" height="9" fill="#22292c"/><rect x="9" y="23" width="3" height="9" fill="#22292c"/>
+<rect x="3" y="32" width="4" height="2" fill="#e8735a"/><rect x="9" y="32" width="4" height="2" fill="#e8735a"/><rect x="3" y="33" width="4" height="1" fill="#eaf7ef"/><rect x="9" y="33" width="4" height="1" fill="#eaf7ef"/>
+<rect x="3" y="12" width="10" height="11" fill="#171c1e"/><rect x="2" y="12" width="12" height="3" fill="#171c1e"/>
+<rect x="7" y="13" width="2" height="2" fill="#e8735a"/><rect x="6" y="15" width="4" height="1" fill="#e8735a"/><rect x="7" y="16" width="2" height="1" fill="#e8735a"/>
+<rect x="1" y="13" width="2" height="6" fill="#22292c"/><rect x="13" y="13" width="2" height="6" fill="#22292c"/>
+<rect x="2" y="17" width="12" height="3" fill="#2a3236"/><rect x="2" y="18" width="12" height="1" fill="#0d1112"/>
+<rect x="12" y="17" width="2" height="2" fill="#8d5a3b"/><rect x="2" y="19" width="2" height="1" fill="#8d5a3b"/>
+<rect x="3" y="12" width="10" height="1" fill="#9fd8c4" opacity=".25"/>
+<use xlink:href="#sk" fill="#8d5a3b"/><use xlink:href="#ft"/>
+<rect x="3" y="0" width="10" height="2" fill="#171c1e"/><rect x="3" y="2" width="1" height="8" fill="#171c1e"/><rect x="12" y="2" width="1" height="8" fill="#171c1e"/><rect x="3" y="1" width="10" height="1" fill="#9fd8c4" opacity=".3"/>
+<rect x="5" y="3" width="2" height="1" fill="#2a160e"/><rect x="9" y="4" width="2" height="1" fill="#2a160e"/>
+<rect x="4" y="5" width="8" height="2" fill="#0a0f10"/><rect x="5" y="5" width="1" height="1" fill="#7fc4ae"/><rect x="9" y="5" width="1" height="1" fill="#7fc4ae"/>
+<rect x="7" y="8" width="3" height="1" fill="#3a1a12"/><rect x="10" y="7" width="1" height="1" fill="#3a1a12"/>
+</g>
+
+<!-- the IBM bin, torn up -->
+<ellipse cx="323" cy="798" rx="34" ry="9" fill="#020605" opacity=".55"/>
+<rect x="300" y="752" width="46" height="44" fill="#1f4d48"/><rect x="300" y="752" width="8" height="44" fill="#3f8f7f"/><rect x="336" y="752" width="10" height="44" fill="#143331"/>
+<ellipse cx="323" cy="752" rx="23" ry="7" fill="#0a1514"/>
+<polygon points="304,722 318,716 322,728 309,733" fill="#c4ead9"/>
+<polygon points="326,704 340,709 335,720 324,714" fill="#9fd8c4"/>
+<polygon points="340,728 352,734 346,744 337,738" fill="#c4ead9"/>
+<polygon points="312,742 326,738 330,748 316,750" fill="#7fc4ae"/>
+<rect x="308" y="724" width="8" height="2" fill="#a8413a"/><rect x="328" y="710" width="7" height="2" fill="#a8413a"/>
+
+<!-- COST crate, alarm set for Friday -->
+<ellipse cx="590" cy="818" rx="46" ry="10" fill="#020605" opacity=".5"/>
+<polygon points="552,771 590,790 590,818 552,799" fill="#7fc4ae"/>
+<polygon points="590,790 628,771 628,799 590,818" fill="#3f8f7f"/>
+<polygon points="590,752 628,771 590,790 552,771" fill="#c4ead9"/>
+<rect x="566" y="790" width="16" height="3" fill="#5aa894"/><rect x="598" y="790" width="16" height="3" fill="#2f6b60"/>
+<rect x="580" y="742" width="20" height="20" fill="#e8735a"/><rect x="584" y="746" width="12" height="12" fill="#eaf7ef"/><rect x="589" y="748" width="2" height="6" fill="#0a0f10"/><rect x="589" y="752" width="5" height="2" fill="#0a0f10"/>
+<rect x="578" y="737" width="7" height="6" fill="#f4a48a"/><rect x="595" y="737" width="7" height="6" fill="#f4a48a"/><rect x="582" y="762" width="3" height="3" fill="#a8413a"/><rect x="595" y="762" width="3" height="3" fill="#a8413a"/>
+
+<!-- Analyst-1, carrying the LLY crate -->
+<ellipse cx="448" cy="792" rx="46" ry="11" fill="#020605" opacity=".55"/>
+<g transform="translate(400 586) scale(6)">
+<rect x="4" y="23" width="3" height="9" fill="#1f4d48"/><rect x="9" y="23" width="3" height="9" fill="#1f4d48"/>
+<rect x="3" y="32" width="4" height="2" fill="#0a0f10"/><rect x="9" y="32" width="4" height="2" fill="#0a0f10"/>
+<rect x="3" y="12" width="10" height="11" fill="#a8dcc6"/><rect x="2" y="12" width="12" height="3" fill="#a8dcc6"/>
+<rect x="3" y="12" width="2" height="11" fill="#d9654f"/><rect x="11" y="12" width="2" height="11" fill="#b94f3d"/>
+<rect x="1" y="13" width="2" height="7" fill="#d9654f"/><rect x="13" y="13" width="2" height="7" fill="#b94f3d"/>
+<rect x="3" y="16" width="10" height="2" fill="#9fd8c4"/><rect x="3" y="18" width="10" height="6" fill="#3f8f7f"/>
+<rect x="3" y="20" width="10" height="1" fill="#2c6a5e"/><rect x="3" y="18" width="10" height="1" fill="#5aa894"/>
+<rect x="7" y="19" width="2" height="4" fill="#e8735a"/><rect x="6" y="20" width="4" height="2" fill="#e8735a"/>
+<rect x="1" y="19" width="3" height="2" fill="#e9b48f"/><rect x="12" y="19" width="3" height="2" fill="#e9b48f"/>
+<rect x="7" y="11" width="2" height="1" fill="#c98a62"/>
+<use xlink:href="#sk" fill="#e9b48f"/><use xlink:href="#ft"/>
+<rect x="5" y="0" width="6" height="1" fill="#a5452e"/><rect x="4" y="1" width="8" height="2" fill="#a5452e"/><rect x="3" y="2" width="1" height="7" fill="#a5452e"/><rect x="12" y="2" width="1" height="7" fill="#a5452e"/><rect x="5" y="1" width="3" height="1" fill="#d9705a"/>
+<rect x="5" y="4" width="1" height="1" fill="#7a2f20"/><rect x="6" y="3" width="1" height="1" fill="#7a2f20"/><rect x="9" y="3" width="1" height="1" fill="#7a2f20"/><rect x="10" y="4" width="1" height="1" fill="#7a2f20"/>
+<rect x="6" y="8" width="2" height="1" fill="#8a3b32"/><rect x="8" y="9" width="2" height="1" fill="#8a3b32"/>
+<rect x="13" y="1" width="1" height="2" fill="#c4ead9"/><rect x="13" y="3" width="1" height="1" fill="#7fc4ae"/>
+</g>
+
+<!-- Execution trader, shoving the tripwire down -->
+<ellipse cx="1300" cy="832" rx="48" ry="11" fill="#020605" opacity=".55"/>
+<line x1="1336" y1="652" x2="1400" y2="582" stroke="#c4ead9" stroke-width="4"/>
+<rect x="1394" y="572" width="14" height="6" fill="#e8735a"/>
+<g transform="translate(1252 626) scale(6)">
+<rect x="4" y="23" width="3" height="9" fill="#1b3430"/><rect x="9" y="23" width="3" height="9" fill="#1b3430"/>
+<rect x="3" y="32" width="4" height="2" fill="#0a0f10"/><rect x="9" y="32" width="4" height="2" fill="#0a0f10"/>
+<rect x="3" y="12" width="10" height="11" fill="#23413c"/><rect x="2" y="12" width="12" height="3" fill="#23413c"/>
+<rect x="3" y="12" width="1" height="11" fill="#7fc4ae" opacity=".35"/><rect x="8" y="12" width="1" height="9" fill="#7fc4ae"/>
+<rect x="3" y="21" width="10" height="2" fill="#e8735a"/><rect x="7" y="21" width="2" height="2" fill="#f9d2bd"/><rect x="4" y="22" width="2" height="2" fill="#a8413a"/>
+<rect x="1" y="13" width="2" height="4" fill="#1f3a35"/><rect x="0" y="17" width="2" height="3" fill="#1f3a35"/><rect x="1" y="20" width="2" height="1" fill="#1f3a35"/><rect x="2" y="20" width="2" height="2" fill="#f0c8a8"/>
+<rect x="13" y="6" width="2" height="7" fill="#1f3a35"/><rect x="13" y="4" width="2" height="2" fill="#f0c8a8"/>
+<rect x="7" y="11" width="2" height="1" fill="#d6a888"/>
+<use xlink:href="#sk" fill="#f0c8a8"/><use xlink:href="#ft"/>
+<rect x="4" y="0" width="8" height="3" fill="#e8735a"/><rect x="3" y="1" width="10" height="2" fill="#e8735a"/><rect x="3" y="2" width="10" height="1" fill="#a8413a"/><rect x="5" y="0" width="3" height="1" fill="#f4a48a"/>
+<rect x="7" y="2" width="2" height="1" fill="#fbf4c8"/>
+<rect x="5" y="3" width="1" height="1" fill="#3a2a20"/><rect x="6" y="4" width="1" height="1" fill="#3a2a20"/><rect x="10" y="3" width="1" height="1" fill="#3a2a20"/><rect x="9" y="4" width="1" height="1" fill="#3a2a20"/>
+<rect x="7" y="8" width="2" height="2" fill="#5a1a14"/><rect x="7" y="8" width="2" height="1" fill="#eaf7ef"/>
+</g>
+<ellipse cx="1300" cy="639" rx="26" ry="10" fill="url(#glow)"/>
+
+<!-- darkness around the spotlight -->
+<rect width="1600" height="1000" fill="url(#vig)"/>
+
+<!-- labels -->
+<g font-family="monospace" font-weight="bold">
+<rect x="761" y="324" width="78" height="20" fill="#0b1716" stroke="#9fd8c4" stroke-width="2"/><text x="800" y="338" font-size="13" fill="#eaf7ef" text-anchor="middle">PM / CIO</text>
+<rect x="564" y="409" width="92" height="20" fill="#0b1716" stroke="#7fc4ae" stroke-width="2"/><text x="610" y="423" font-size="13" fill="#eaf7ef" text-anchor="middle">Strategist</text>
+<rect x="963" y="409" width="54" height="20" fill="#0b1716" stroke="#7fc4ae" stroke-width="2"/><text x="990" y="423" font-size="13" fill="#eaf7ef" text-anchor="middle">Quant</text>
+<rect x="406" y="559" width="84" height="20" fill="#0b1716" stroke="#7fc4ae" stroke-width="2"/><text x="448" y="573" font-size="13" fill="#eaf7ef" text-anchor="middle">Analyst-1</text>
+<rect x="56" y="539" width="108" height="20" fill="#0b1716" stroke="#7fc4ae" stroke-width="2"/><text x="110" y="553" font-size="13" fill="#eaf7ef" text-anchor="middle">Short-seller</text>
+<rect x="1229" y="836" width="142" height="20" fill="#0b1716" stroke="#e8735a" stroke-width="2"/><text x="1300" y="850" font-size="13" fill="#eaf7ef" text-anchor="middle">Execution trader</text>
+<rect x="680" y="698" width="220" height="20" fill="#3a1410" stroke="#f4a48a" stroke-width="2"/><text x="790" y="712" font-size="13" fill="#f9d2bd" text-anchor="middle">Nasdaq core XYZ100: bought</text>
+<rect x="376" y="800" width="144" height="20" fill="#0b1716" stroke="#7fc4ae" stroke-width="2"/><text x="448" y="814" font-size="13" fill="#c4ead9" text-anchor="middle">LLY long: bought</text>
+<rect x="536" y="832" width="108" height="20" fill="#0b1716" stroke="#f4a48a" stroke-width="2"/><text x="590" y="846" font-size="13" fill="#f9d2bd" text-anchor="middle">COST: Friday</text>
+<rect x="268" y="830" width="110" height="20" fill="#0b1716" stroke="#5aa894" stroke-width="2"/><text x="323" y="844" font-size="13" fill="#c4ead9" text-anchor="middle">IBM: torn up</text>
+<rect x="142" y="782" width="128" height="20" fill="#0b1716" stroke="#e8735a" stroke-width="2"/><text x="206" y="796" font-size="13" fill="#f4a48a" text-anchor="middle">Cyber: blocked</text>
+<rect x="1206" y="505" width="116" height="16" fill="#0a1514"/><text x="1210" y="517" font-size="12" fill="#c4ead9">old stop 24,650</text>
+<rect x="1206" y="584" width="152" height="15" fill="#0a1514"/><text x="1210" y="595" font-size="12" fill="#ffb49e">stop moved to 24,270</text>
+<rect x="1451" y="541" width="116" height="15" fill="#0a1514"/><text x="1455" y="552" font-size="12" fill="#f9d2bd">liquidity sweep</text>
+<polygon points="1372,680 1372,690 1350,692" fill="#eaf7ef"/>
+<rect x="1372" y="668" width="72" height="26" fill="#eaf7ef" stroke="#0a0f10" stroke-width="2"/><text x="1408" y="686" font-size="14" fill="#a8413a" text-anchor="middle">BLOCK!</text>
+</g>
+
+<!-- the wall label, as a pixel dialogue box -->
+<rect x="652" y="866" width="920" height="122" fill="#050d0c"/>
+<rect x="658" y="872" width="908" height="110" fill="#0b1c1a" stroke="#9fd8c4" stroke-width="4"/>
+<rect x="664" y="878" width="896" height="2" fill="#2f6b60"/>
+<g font-family="monospace">
+<text x="680" y="903" font-size="19" font-weight="bold" fill="#f9d2bd">Built from cash: Nasdaq and Lilly bought, Costco waits</text>
+<text x="680" y="928" font-size="13" fill="#c4ead9">The Execution trader blocked a stop at old lows: the Nasdaq-100 (XYZ100) stop went lower;</text>
+<text x="680" y="948" font-size="13" fill="#c4ead9">Eli Lilly (LLY) bought; Costco (COST) waits for Friday.</text>
+<text x="680" y="971" font-size="12" fill="#7fc4ae">BUILD council · 01:13 UTC, Dec 4 2026</text>
+</g>
+</svg>
