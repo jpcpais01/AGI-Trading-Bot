@@ -88,4 +88,31 @@ Family size: 64 + 64 + 32 + 8 + 4 + 30 = 202 variants. Holm's first threshold is
 - "Nothing ever happens" / status-quo outcome: thread "Backtest the nothing-ever-happens strategy".
 
 ## Deviations log
-(empty)
+Written before any holdout test ran (committed with the survivor list).
+1. **Test statistic for bets.** Clustered sample variance badly understates the risk of near-certain bets with no
+   losses in the sample (121 wins out of 121 at 98c gives t = 20). Every bet now uses the larger of the clustered
+   sample variance and the break-even binomial variance (each bet wins with probability = its cost) times the
+   clustering design effect. Strictly more conservative. Pair trades (N3, N4) keep the clustered sample variance.
+2. **N entry price.** The first N run used each bar's VWAP of taker buys as the entry, against the registered
+   "last price a taker paid". In trending markets that is optimistic (N5 showed +3.1% on VWAP and -1.8% on the last
+   price). Every N result here uses the registered last price; the VWAP run is discarded.
+3. **N3 ladders.** The first ladder detector paired markets wrongly (ordered "by date" markets by their end date,
+   took "0 bps / 25 bps" and "between" buckets as ladders, and read "reach $X" dip markets as up markets): 31 of
+   182 pairs broke the logic at resolution. Fixed before selection (dates parsed from the outcome title, explicit
+   direction words or arrows required, buckets excluded); 0 of 84 pairs break now. Threshold ladders ("above $90k"
+   implies "above $88k") were included in N3 from the first run, beyond the registered date ladders; same logic.
+4. **C3** ran on BTC and ETH only (the SOL/XRP spot data were still downloading). **N10** has not run yet. Both
+   count in the family with p = 1, so Holm is unchanged in their favour.
+5. **N4 signal** uses raw price sums as registered (sum of last asks < 1 - m; sum of last bids > 1 + m); costs are
+   then charged on execution.
+6. **Accidental look at a holdout.** While checking the N4 trade list, its holdout aggregates were printed
+   (2026-12-04 ~19:45 UTC). The survivor rule below is mechanical and was applied unchanged; read N4's holdout
+   result with that caveat.
+
+## Development survivors (Holm across 202, mean > 0, n >= 30) and the single variant each sends to the holdout
+| Strategy | Holdout variant (best development z) | Dev n | Dev mean return | Dev z | Holdout |
+|---|---|---|---|---|---|
+| C2 ride the late favourite | spot settlement, 5m, tau = 5 s, favourite 0.60-0.80 | 12,951 | +3.97% | 6.72 | spot holdout A (2026-07-07 to 08-06) |
+| C3 fair-value model | spot settlement, 15m, tau = 10 s, m = 0.08 | 4,557 | +48.6% | 3.49 | spot holdout A |
+| N4 multi-outcome sums | sum of YES bids > 1.05: buy every NO | 479 | +2.70% | 8.33 | signals from 2026-07-01, resolved by 2026-10-04 |
+Holdout rule: one-sided p < 0.05 after Holm across these 3 tests, and mean return > 0 after costs.

@@ -79,7 +79,7 @@ def record_book(slug, t_end, out):
                         continue
                     if msg == "PONG":
                         continue
-                    f.write('{"r":%d,"m":%s}\n' % (int(time.time() * 1000), msg))
+                    f.write('{"r":%d,"m":%s}\n' % (int(time.time() * 1000), msg.strip()))
                     n += 1
                 ws.close()
             except Exception as e:
@@ -147,7 +147,7 @@ def spot_stream(name, url, sub, out):
                     fpath = os.path.join(out, "spot", f"{name}-{h}.jsonl.gz")
                     f = gzip.open(fpath + ".part", "at")
                 msg = ws.recv()
-                f.write('{"r":%d,"m":%s}\n' % (int(time.time() * 1000), msg))
+                f.write('{"r":%d,"m":%s}\n' % (int(time.time() * 1000), msg.strip()))
         except Exception as e:
             log("spot err", name, repr(e)[:100])
             time.sleep(2)

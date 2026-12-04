@@ -24,7 +24,13 @@ for sym in sys.argv[1].split(','):
     months = pd.period_range('2025-10', '2026-11', freq='M')
     for m in months:
         url = f'https://data.binance.vision/data/spot/monthly/klines/{sym}/1s/{sym}-1s-{m}.zip'
-        print(sym, m, fetch(url, f'{OUT}/{sym}-{m}.parquet'), flush=True)
+        r = fetch(url, f'{OUT}/{sym}-{m}.parquet')
+        print(sym, m, r, flush=True)
+        if isinstance(r, str) and r.startswith('HTTP'):  # month not published yet: daily files
+            for d in pd.date_range(m.start_time, m.end_time.normalize()):
+                ds = d.strftime('%Y-%m-%d')
+                url = f'https://data.binance.vision/data/spot/daily/klines/{sym}/1s/{sym}-1s-{ds}.zip'
+                print(sym, ds, fetch(url, f'{OUT}/{sym}-{ds}.parquet'), flush=True)
     for d in pd.date_range('2026-12-01', dt.date.today() - dt.timedelta(days=1)):
         ds = d.strftime('%Y-%m-%d')
         url = f'https://data.binance.vision/data/spot/daily/klines/{sym}/1s/{sym}-1s-{ds}.zip'
