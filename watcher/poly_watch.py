@@ -37,6 +37,7 @@ from poly import ledger as L  # noqa: E402
 from poly import scan as S  # noqa: E402
 
 MOVE_POINTS = 0.10
+HOLLOW_BOOK = 0.10   # a spread wider than this is not a price: makers pulled out (Dec 4: THE ONE mid-match, 19-79c)
 COOLDOWN_H = 6.0
 MAX_FIRES_A_DAY = 4
 FIRE_GAP_MIN = 45
@@ -69,9 +70,12 @@ def due(side: str, ref: dict | None, m: dict) -> list[tuple[str, str]]:
         return [("settled", f"resolved, YES paid {y:g}")]
     if m.get("closed") or not m.get("active", True):
         return []                 # trading is over and the resolution is pending: nothing to decide yet
-    mid = S.quote(m)["mid"]
+    q = S.quote(m)
+    mid = q["mid"]
     if mid is None or ref is None:
         return []
+    if q["spread"] is not None and q["spread"] > HOLLOW_BOOK + EPS:
+        return []                 # a hollow book: no council can read or trade it; wait for the makers to return
     ours = (lambda x: x) if side == "YES" else (lambda x: 1 - x)
     out = []
     if abs(mid - ref["p"]) >= MOVE_POINTS - EPS:
@@ -102,8 +106,12 @@ def scan_book(state: dict, fetch=None) -> list[dict]:
             continue
         ref = reference(fc, market)
         hits = due(side, ref, m)
-        q = S.quote(m)["mid"] if not m.get("closed") else None
+        quote = S.quote(m)
+        q = quote["mid"] if not m.get("closed") else None
+        hollow = q is not None and quote["spread"] is not None and quote["spread"] > HOLLOW_BOOK + EPS
         print(f"{market} {side:<3} crowd {'-' if q is None else f'{q:.1%}'}"
+              + (f" · book too thin to read (spread {quote['spread'] * 100:.0f} points): waiting for it to refill"
+                 if hollow else "")
               + (" · no council revealed it yet" if ref is None else f" · at the {ref['session']} reveal {ref['p']:.1%}")
               + "".join(f" · {rule.upper()}: {why}" for rule, why in hits))
         if hits:

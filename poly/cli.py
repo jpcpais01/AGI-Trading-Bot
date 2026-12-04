@@ -410,6 +410,11 @@ def cmd_review(args):
     if args.record and verdict in ("SELL", "EXIT"):
         bid, ask = quote.of(side)
         mid = (bid + ask) / 2
+        if _state().get("mode") != "live" and price < mid - C.PAPER_SELL_THROUGH_MID - 1e-9:
+            print(f"Not booked: a {verdict} at {price:.3f} is more than {C.PAPER_SELL_THROUGH_MID * 100:.0f} points under "
+                  f"the mid {mid:.3f}, a hollow book the executor would not sell into either. The number is recorded; "
+                  f"the next council re-decides once the book refills.")
+            return
         taker = verdict == "EXIT" and price <= bid + 1e-9
         fee = B.taker_fee(price, quote.fee_rate, quote.fee_exp) if taker else 0.0
         n = sum(1 for t in L.tickets() if str(t.get("market")) == str(m["id"])) + 1
