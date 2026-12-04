@@ -86,9 +86,10 @@ below are the exception: change them only if João asks.
   bigger ones, and more different bets cut the drawdown. Fewer than 5 needs a written argument in the decision
   (`Fewer than 5 holdings?`): each candidate that was tried and why it failed (no edge, thesis killed, liquidity, the
   same bet as a holding), never "no time". When a new holding would take gross past 1.3x, fund it by trimming the
-  largest weights. A holding under ~0.21x can't be halved at the −15% ladder ($10 minimum): there it is closed
-  whole, which is accepted; it is not a reason to hold fewer names. A QUICK council moves toward 5–6 with its one
-  change of holding; BUILD and DEEP fill the slots.
+  largest weights. Small is fine (João, 2026-12-04 05:17 UTC: "don't worry about 'too small positions' because
+  when we scale to 1000$ account or even more, that won't be a problem anymore"): the only floor is the exchange's
+  $10 minimum order, and a holding too small to halve at the −15% ladder is closed whole there. A QUICK council
+  moves toward 5–6 with its one change of holding; BUILD and DEEP fill the slots.
 - **Size by weight** (notional/NAV): the core ~0.3–0.5, themes ~0.15–0.3 (e.g. core 0.33 + five themes at ~0.19 =
   1.28x). The stop then sets the risk, and the desk refuses a weight that would lose >5% at its stop (it prints the
   largest weight that fits: never pull the stop inside the liquidity to fit the size). Mind the $10 minimum order: a

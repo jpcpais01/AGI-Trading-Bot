@@ -315,7 +315,8 @@ write down why you overrule it; where it did not, you decide, and you say whose 
 - **Breadth: 5–6 holdings** (João, 2026-12-04: "Why only like 3/4 positions?"). The core + 4–5 themes, different
   bets, inside the band. The Analysts bring enough challengers to fill every free slot; when gross would pass 1.3x,
   the new holding is funded by trimming the largest weights. Fewer than 5 is a written decision: each candidate
-  tried and why it failed (no edge, thesis killed, liquidity, the same bet as a holding), never "no time".
+  tried and why it failed (no edge, thesis killed, liquidity, the same bet as a holding), never "no time" and
+  never "too small": João plans to scale the account to $1,000+, so the only floor is the $10 minimum order.
 
 Then `python -m desk clock stop`, and write the decision to the top of `journal/decisions.md` (every council, EVENT
 included, uses this block):
