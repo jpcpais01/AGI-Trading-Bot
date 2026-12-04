@@ -130,6 +130,59 @@ marked daily, Jan 2023 to Dec 2026, open bets at their last price):
 Rerun: `python -I crowd_search.py $W $W/crowd_search.json` (~2.5 minutes; reads the fade-vs-ride area labels,
 `poly-history/fade_vs_ride/market_labels.parquet`, or `--labels PATH`).
 
+## Cutting the losses (`loss_cutters.py`, 2026-12-04)
+
+João asked whether to stop betting on an area or market type for a while after it lost twice what was expected,
+or any other way to cut the losses, and whether filtering by market type wins. The variants were fixed in the
+script's docstring before the first run (A-G; H was added after seeing G). Applied to the best version (80-99c,
+8-30 days, 5% a bet; $100 -> $229, worst drop -16.3%) and to the plain rule (8-90 days; $186, -14.9%). "Expected"
+losses are what the prices paid implied (the sum of 1 - price); an area's record counts every bet the rule would
+have made, taken or not.
+
+| Idea | Best version: $100 -> | Worst drop | The bets it skipped made (vs the kept, 95% range) | Plain rule: change |
+|---|---|---|---|---|
+| A. stop an area 30 days after 2x the expected losses (last 60 days) | $221 (-8) | -17.0% | 18 bets, +4.9c (+1.2c, -17 to +10) | +4 |
+| A. area, 2x, 90 days off | $226 (-2) | -14.8% | 52, +2.1c (-1.8c, -12 to +6) | +12 |
+| A. area, 3x, 30 days off | $222 (-7) | -16.3% | 6, +11.0c (+7.4c, +1 to +14) | -2 |
+| A. area, 3x, 90 days off | $231 (+2) | -14.8% | 19, -0.5c (-4.4c, -22 to +9) | 0 |
+| A. market type, 2x, 30 days off | $193 (-35) | -18.2% | 41, +8.5c (+5.1c, -3 to +11) | -6 |
+| A. market type, 2x, 90 days off | $193 (-36) | -14.8% | 97, +3.8c (0.0c, -7 to +6) | -5 |
+| A. market type, 3x, 30 days off | $207 (-22) | -21.6% | 13, +16.0c (+12.5c, +5 to +20) | never fired |
+| A. market type, 3x, 90 days off | $243 (+14) | -14.8% | 33, -3.2c (-7.4c, -24 to +6) | never fired |
+| B. stop an area 30 days when it lost money in the last 60 | $175 (-53) | -17.0% | 214, +4.1c (+0.6c, -4 to +5) | -5 |
+| C. stop everything 30 days after 3 losses in 30 days | $197 (-32) | -23.9% | 57, +6.3c (+2.9c, -2 to +7) | -13 |
+| D. 2.5% a bet while the account is 10%+ below its peak | $213 (-16) | -17.0% | none skipped | -15 |
+| E. at most 3 open bets per area | $170 (-59) | -13.7% | 277, +3.7c (-0.1c, -4 to +4) | -31 |
+| E. at most 5 open bets per area | $206 (-23) | -17.2% | 178, +3.4c (-0.5c, -6 to +4) | +6 |
+| E. at most 1 open bet per event | $189 (-40) | -16.3% | 131, +5.2c (+1.9c, -4 to +7) | -23 |
+| F. sell when the favourite falls below 50c | $160 (-69) | -13.2% | sold 43: 21 would have lost, 22 won | -30 |
+| F. sell 20c below the price paid | $177 (-52) | -12.7% | sold 60: 23 would have lost, 37 won | -12 |
+| For comparison: 4% / 3% / 2% a bet on everything | $213 / $182 / $151 | -13.1 / -9.9 / -6.7% | | $183 / $182 / $154 |
+
+- No cutter helped on both versions. João's pause ended ahead in 2 of 8 versions on the best version and 2 of 6 that
+  fired on the plain rule, never the same one, and in no version were the skipped bets clearly worse than the kept
+  ones (the two clear gaps skipped better bets). It pays off only if a loss predicts more losses, and here it
+  doesn't: losses come from one piece of news hitting bets already open. The three Iran bets that lost in June 2026
+  were bought on 31 May, 6 June and 10 June, before the first of them lost (12 June). After a run of losses the
+  next bets did better than usual (+6.3c).
+- Smaller bets in a drop slow the climb back and left a deeper worst drop. Caps skip bets as good as the kept ones:
+  less money for a barely smaller drop. Of the bets the stop-losses sold, 43-62% would have won (a scare often
+  passes), and 8 of the 29 losses went from above 50c to zero with no chance to sell.
+- Filters learnt on past years only (walk-forward, each January from 2024, the version's settings fixed), $100 at
+  5% a bet from Jan 2024: dropping the areas that had lost money (crypto and geopolitics for 2024, crypto for 2025)
+  $157 vs $221, +3.5c vs +3.9c per $1; dropping the market types that had lost (deadline markets for 2024) $215,
+  +4.9c on fewer bets; keeping only Yes favourites (better before every January) $149, +8.1c on 101 bets of 517.
+- **The side is the one real pattern.** Yes favourites +9.1c per $1 (118 bets, 3 lost) vs No favourites +2.3c (449,
+  26 lost), a gap of +6.7c (95% range +2.4 to +11.1c resampling whole events), ahead every year: 2023 +14.8 vs
+  -5.0, 2024 +4.5 vs +2.6, 2025 +13.5 vs +4.5, 2026 +9.1 vs +0.1 (all of 2026's losses were No favourites). Too few
+  to trade alone, so H (added after G, not pre-registered) stakes more on the side that did better before each
+  January instead: 10% on Yes and 5% on No gave $265 vs $221 from Jan 2024 (worst drop -19.5% vs -16.3%), 7.5%
+  gave $240 (-17.9%); plain rule $268 / $209 vs $180. Over the whole period, in sample: $310 / $264 vs $229.
+- Verdict: hold to the end and accept the drops; the stake is the dial for them (4% a bet: $213, worst -13%). A
+  bigger stake on Yes favourites is the one change worth a paper test, tagged so it can be judged on its own.
+
+Rerun: `python -I loss_cutters.py $W $W/loss_cutters.json` (~15 seconds once the data is built).
+
 ## Pipeline
 
 | Step | Script | Output |
