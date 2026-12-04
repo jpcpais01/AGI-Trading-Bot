@@ -881,7 +881,13 @@ def exchange():
     from eth_account import Account as EthAccount
     from hyperliquid.exchange import Exchange
     wallet = EthAccount.from_key(os.environ["HL_AGENT_KEY"].strip().strip("<>").strip())
-    return Exchange(wallet, API, account_address=address(), perp_dexs=["", DEX])
+    for attempt in range(6):  # the SDK reads perpDexs / meta / spotMeta first: a 429 there has sent no order yet
+        try:
+            return Exchange(wallet, API, account_address=address(), perp_dexs=["", DEX])
+        except Exception as e:  # noqa: BLE001
+            if attempt == 5 or not (getattr(e, "status_code", None) == 429 or "429" in str(e)[:40]):
+                raise
+            time.sleep(min(30, 5 * 2 ** attempt))
 
 
 def _ok(resp) -> list:
