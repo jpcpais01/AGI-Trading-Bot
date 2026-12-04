@@ -140,3 +140,19 @@ Round 7 (bar as round 1 unless said):
 - R7-d Crypto ladder breaks: in one event, two "reach/hit" levels X1 < X2 with Yes(X2) at least 2c above Yes(X1) at
   21:00 (or "dip" levels X1 > X2 likewise): buy Yes X1 and No X2 at that evening's fills (pays at least 1 per pair);
   judged like R7-c.
+
+## Round 7 outcome and round 8 (committed before running; times in git log)
+
+Round 7: R7-a central-bank decisions +6.6c on 106 bets (2 lost), development +5.0c (-2.2 to +9.7): just misses the
+bar; holdout +9.6c. R7-b new markets +0.0c (older markets +1.8c): fails. R7-c twins: no pairs. R7-d ladder breaks:
+none once each level's direction is read against the spot (Polymarket phrases levels below the spot as "reach" too;
+the first run's 46 "breaks" were that mistake).
+Round 8 (after the fact, not a pass): the central-bank bets the crowd rule does not already make add nothing
+reliable (+3.5c on 67, -5.0c in 2024; the account falls to $287); the ones it makes earn +11.9c (39, none lost).
+The cash sleeve capped at one open bet per event: $408 vs $432 uncapped, holdout $183 vs $190.
+
+Round 9 (N10-f, a fresh test of the volatility model on a different family): crypto level markets that end the next
+day (1 day left at the 21:00 UTC decision: "above $X on <date>", "below", "between $X and $Y", "reach/dip"), priced by
+the same model (ranges as the difference of two end-above probabilities; touch direction from the level vs the
+spot); bet the side the model favours by 10c+ at that evening's fills only (no next-day fill: it would be near the
+settlement); the usual costs. Bar as round 1.
