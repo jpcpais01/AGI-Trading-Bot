@@ -58,7 +58,7 @@ PAUSE_DRAWDOWN = 0.30    # NAV 30% under the start pauses the desk for João
 # Selection (section 7)
 PRICE_BAND = (0.05, 0.95)
 DAYS_BAND = (1.0, 60.0)
-MAX_SPREAD_TAKE = 0.03
-MAX_SPREAD_MAKE = 0.06
+MAX_SPREAD_TAKE = 0.03   # an EXIT sells at the bid only in a book this tight; wider, it rests a tick inside
+MAX_SPREAD_MAKE = 0.06   # no entry, bought at the ask or rested, in a book wider than this (the scan skips them)
 LANES = ("culture", "mentions", "politics", "geopolitics", "esports", "tech", "weather")
 RECUSE = r"\b(?:anthropic|claude)\b"   # never trade markets about our own maker (section 2)
