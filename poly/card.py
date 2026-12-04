@@ -137,8 +137,12 @@ def build(state: dict, now: float | None = None) -> dict:
                   if n else None)
         flip = (lambda x: x) if side == "YES" else (lambda x: None if x is None else 1 - x)
         new = any(t.get("session") == session for t in buys)
+        first = min((str(t.get("session") or "") for t in buys), default="")   # the council that bought it
+        fb = next((x for x in fc if str(x["market"]) == market and str(x.get("session") or "") == first), {})
+        ours_buy = fb.get("q_informed_first", fb.get("q_informed", fb.get("q_blind")))  # the number it was sized on
         positions.append({"market": market, "side": side, "shares": p["shares"], "cost": p["cost"], "value": value,
-                          "pnl": value - p["cost"], "ours": flip(ours), "crowd": flip(mid), "crowd_buy": at_buy,
+                          "pnl": value - p["cost"], "ours": flip(ours), "ours_buy": flip(ours_buy),
+                          "crowd": flip(mid), "crowd_buy": at_buy,
                           "new": new, "story": stories.get(market, ""),
                           "name": names.get(market) or _short(p.get("question") or f.get("question") or market),
                           "ends": f.get("end")})
@@ -199,6 +203,12 @@ def _pct(x) -> str:
     return f"{x * 100:.0f}%"
 
 
+def _ours(p: dict) -> str:
+    """Our number, and the one the bet was sized on when a later council (or a correction) changed it."""
+    now, then = _pct(p["ours"]), _pct(p.get("ours_buy"))
+    return f"<b>{now}</b>" if then in (now, "–") else f"<b>{then}</b> → <b>{now}</b>"
+
+
 def _delta(x: float, text: str) -> str:
     up = x >= 0.005
     down = x <= -0.005
@@ -241,7 +251,7 @@ def page(d: dict) -> str:
             f'{p["side"]}</span>{html.escape(p["name"])}{new}</div>'
             f'<div class="pnl">{_delta(p["pnl"], _money(p["pnl"], sign=True))}</div></div>'
             f'<div class="nums"><span>Crowd <b>{_pct(p["crowd_buy"])}</b> at buy → <b>{_pct(p["crowd"])}</b> now</span>'
-            f'<span class="us">Us <b>{_pct(p["ours"])}</b></span><span class="in">{_money(p["cost"])} in</span></div>'
+            f'<span class="us">Us {_ours(p)}</span><span class="in">{_money(p["cost"])} in</span></div>'
             f'{story}</div>')
     moves = []
     for m in d["moves"]:
@@ -307,7 +317,7 @@ def page(d: dict) -> str:
 {_sparkline(d["navs"])}
 <div class="tiles">{tiles}</div></div>
 <div class="card"><h2>Open bets</h2>
-<div class="hint">The chance each bet wins: the crowd's when we bought → now, and ours.</div>
+<div class="hint">The chance each bet wins, when we bought → now: the crowd's, and ours.</div>
 {"".join(bets) or '<div class="story">None.</div>'}</div>
 {f'<div class="card"><h2>Today</h2>{"".join(moves)}</div>' if moves else ""}
 <div class="card"><h2>Scorecard</h2><div class="line">{html.escape(judged)}</div>

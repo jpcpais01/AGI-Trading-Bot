@@ -333,6 +333,13 @@ def test_stats_card():
     assert [round(v, 2) for _, v in d3["navs"]] == [100.0, 100.5, 98.0, 100.5], d3["navs"]
     assert "NAV at the end of each day since" in K.page(d3)
     assert [K._pct(x) for x in (0.075, 0.06, 0.93, 0.9997)] == ["7.5%", "6%", "93%", ">99.9%"]
+    # A later council revises our number: the card shows the one the bet was sized on, then the new one.
+    L.append(C.FORECASTS, {"id": "s10:1", "session": "s10", "market": "1", "q_blind": 0.38, "q_informed": 0.40})
+    assert "Us <b>35%</b> → <b>40%</b>" in K.page(K.build({"mode": "paper"}))
+    # A correction inside the buying council counts too: the bet was sized on the first number.
+    L.append(C.FORECASTS, {"id": "s9:1", "q_informed": 0.31, "q_informed_first": 0.35})
+    L.append(C.FORECASTS, {"id": "s10:1", "q_informed": 0.35})
+    assert "Us <b>35%</b></span>" in K.page(K.build({"mode": "paper"}))   # back where it was sized: one number
 
 
 # ---- the clock and its lock ----

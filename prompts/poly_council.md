@@ -219,12 +219,13 @@ council gets a new idea, a new style and a new mood: the brief's direction alrea
 
 ## The stats card (after the painting)
 
-`python -m poly card` marks the held markets and draws one image João reads in ten seconds, in plain labelled
-numbers (no dots or bars to decode): NAV and its change since the start, cash, money in bets, every open bet (the
-crowd's chance when we bought → now, our own number, the money in it, its P&L) with a two-line story under it,
-today's moves and the track record (resolved forecasts toward 100, the trial day toward 56, how far the crowd moved
-our way since we bought). The story is the market's `- Card:` line in `poly_journal/notes/theses.md`: write one for
-every held market when you update the theses, in plain words a newcomer gets (what is happening in the world, then
-"We bet ..."), blind-safe like the rest of the file (no price, no P&L, no entry level). It writes the PNG to
-`/mnt/project-files/poly-cards/` and a NAV row to `ledger/nav.jsonl` (later cards draw the NAV line from it). Post it
-as its own message right after the painting, under a one-line headline (NAV and its change), with the PNG attached.
+`python -m poly card` marks the held markets and draws one image João reads in ten seconds, in plain labelled numbers
+(no dots or bars to decode): NAV and its change since the start, cash, money in bets, every open bet (the crowd's
+chance when we bought → now, our own number and, when a council revised it, the one the bet was sized on, the money in
+it, its P&L) with a two-line story under it, today's moves and the track record (resolved forecasts toward 100, the
+trial day toward 56, how far the crowd moved our way since we bought). The story is the market's `- Card:` line in
+`poly_journal/notes/theses.md`: write one for every held market when you update the theses, in plain words a newcomer
+gets (what is happening in the world, then "We bet ..."), blind-safe like the rest of the file (no price, no P&L, no
+entry level). It writes the PNG to `/mnt/project-files/poly-cards/` and a NAV row to `ledger/nav.jsonl` (later cards
+draw the NAV line from it). Post it as its own message right after the painting, under a one-line headline (NAV and
+its change), with the PNG attached.
