@@ -8,6 +8,7 @@ Nothing here touches the exchange.
 from __future__ import annotations
 
 import json
+import os
 import random
 import re
 import shutil
@@ -21,8 +22,9 @@ from . import core as K
 
 CLOCK = Path(tempfile.gettempdir()) / "desk_session_clock.json"  # outside the repo: survives git checkouts
 SKETCHES = K.JOURNAL / "sketches"
-SHARED = Path("/mnt/project-files/desk-sketches")
-REPO_URL = "https://github.com/jpcpais01/AGI-Trading-Bot/blob/claude/desk-journal"
+# The Polymarket council borrows the painter (`python -m poly sketch`) with its own folder and branch.
+SHARED = Path(os.environ.get("DESK_SKETCH_SHARED") or "/mnt/project-files/desk-sketches")
+REPO_URL = os.environ.get("DESK_SKETCH_REPO") or "https://github.com/jpcpais01/AGI-Trading-Bot/blob/claude/desk-journal"
 
 
 def _hms(sec: float) -> str:

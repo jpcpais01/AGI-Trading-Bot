@@ -200,10 +200,7 @@ def lint_session(session: str, research: Path | None = None, ledger: Path | None
     cards = read_cards(research / "cards.jsonl")
     clean, held = lint_cards(cards, snapshot)
     (research / "cards.clean.jsonl").write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in clean))
-    if held:
-        quarantine.mkdir(parents=True, exist_ok=True)
-        with open(quarantine / f"{session}.jsonl", "a") as f:
-            for c in held:
-                f.write(json.dumps(c, ensure_ascii=False) + "\n")
+    quarantine.mkdir(parents=True, exist_ok=True)
+    (quarantine / f"{session}.jsonl").write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in held))
     return {"cards": len(cards), "clean": len(clean), "held": [(c["id"], c["hits"]) for c in held],
             "sealed": snap_path.exists()}

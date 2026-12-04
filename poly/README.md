@@ -9,6 +9,10 @@ two in log-odds and bet quarter-Kelly on the gap, as a maker whenever it can, in
 **Nothing in this package can place an order.** Tickets fill on paper at a conservative price (the mid for a maker,
 the ask plus the fee for a taker). Real money waits for João's go and the executor on his computer (design section 11).
 
+A council session follows [`MANUAL.md`](MANUAL.md); the meeting itself (seats, oath, research, floor, reveal) is
+[`prompts/poly_council.md`](../prompts/poly_council.md), and the members' tool limits are in `.claude/agents/poly-*.md`
+(seats have no web; the researcher's reply is a count; the censor writes the only cards the seats read).
+
 ## A session
 
 | Step | Command | Prints |
@@ -24,6 +28,9 @@ the ask plus the fee for a taker). Real money waits for João's go and the execu
 | The scorecard | `python -m poly score` | Brier, the blend test, closing-line value, P&L, the dumb baseline |
 
 `status` is blind (cash and counts); `status --sighted` shows positions and P&L and belongs to phase 2.
+`clock start|lap|stop|done` is the council's own clock and lock (the equity desk's lock is never touched);
+`pause --reason` / `resume` is João's switch; `score --blind` is the forecast record phase 1 may read;
+`sketch` borrows the equity desk's painter with the council's own folder and branch.
 
 ## The journal (`poly_journal/`, or `$POLY_JOURNAL`)
 

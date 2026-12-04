@@ -13,6 +13,8 @@ JOURNAL = Path(os.environ.get("POLY_JOURNAL", ROOT / "poly_journal"))
 
 # Blind-safe: phase 1 (the council before the reveal) may read these.
 NOTES = JOURNAL / "notes"          # theses and our own past estimates, never a market price
+THESES = NOTES / "theses.md"       # one entry per held market: thesis, invalidation, our last number
+STATE = JOURNAL / "state.json"       # mode (paper|live) and the pause switch
 RESEARCH = JOURNAL / "research"    # per session: the blind market sheets and the clean fact cards
 
 # Sighted: phase 2 only. Nothing in here is read, printed or grepped before the reveal.
@@ -23,6 +25,8 @@ QUARANTINE = LEDGER / "quarantine" # fact cards the lint stopped
 FORECASTS = LEDGER / "forecasts.jsonl"
 TICKETS = LEDGER / "tickets.jsonl"
 MARKS = LEDGER / "marks.jsonl"     # daily prices of every forecast market, for closing-line value
+DECISIONS = LEDGER / "decisions.md"  # newest first: our numbers, the market's and the action (after the reveal)
+DEBATES = LEDGER / "debates"       # phase 2 transcripts; phase 1's are research/<session>/debate.md
 OUTCOMES = LEDGER / "outcomes.jsonl"
 
 GAMMA = "https://gamma-api.polymarket.com"

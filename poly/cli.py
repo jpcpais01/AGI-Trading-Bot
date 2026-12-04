@@ -1,6 +1,6 @@
 """python -m poly <command>: the Polymarket council's tools (design: https://claude.ai/artifact/HTSezkDj5G186S8S3eWGiE).
 
-Phase 1 (blind) commands print no market prices: scan, lint, forecast, status.
+Phase 1 (blind) commands print no market prices: clock, scan, lint, forecast, status, score --blind.
 Phase 2 (after the council's number is written): reveal, size, review, status --sighted, score.
 Housekeeping (network, any time; they print counts only): mark, resolve.
 Paper mode only: tickets fill on paper at a conservative price. Nothing here can place an order.
@@ -19,7 +19,7 @@ from . import config as C
 from . import ledger as L
 from . import scan as S
 from . import score as SC
-from . import sealed, wall
+from . import clock, sealed, wall
 
 
 def _session(args) -> str:
@@ -151,7 +151,41 @@ def cmd_forecast(args):
           f"(seats {_pct(min(seats.values()))} to {_pct(max(seats.values()))}, spread {spread * 100:.0f} points)")
 
 
+def _state() -> dict:
+    try:
+        return json.loads(C.STATE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_state(state: dict) -> None:
+    C.STATE.parent.mkdir(parents=True, exist_ok=True)
+    C.STATE.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n")
+
+
+def cmd_pause(args):
+    st = _state()
+    st["paused"] = args.reason
+    _save_state(st)
+    print(f"PAUSED: {args.reason}. Nothing new is sized until João lifts it (`python -m poly resume`).")
+
+
+def cmd_resume(args):
+    st = _state()
+    st.pop("paused", None)
+    _save_state(st)
+    print("Resumed.")
+
+
+def cmd_clock(args):
+    print({"start": clock.start, "stop": clock.stop, "done": clock.done}.get(args.action, lambda: clock.lap(args.depth))())
+
+
 def cmd_status(args):
+    st = _state()
+    if st.get("paused"):
+        print(f"PAUSED: {st['paused']}")
+    print(f"Mode: {st.get('mode', 'paper').upper()}")
     acct = _held()
     fc = L.forecasts()
     outs = L.outcomes()
@@ -174,8 +208,10 @@ def cmd_status(args):
         print(f"  {market} {side} {p['shares']:g} sh · cost ${p['cost']:.2f} · now ${value:.2f} "
               f"({value - p['cost']:+.2f}) · {p['kind']}")
     print(f"NAV ${nav:.2f} ({(nav / C.START_CASH - 1) * 100:+.1f}% since start)")
-    if nav < C.START_CASH * (1 - C.PAUSE_DRAWDOWN):
-        print(f"PAUSE: NAV is more than {C.PAUSE_DRAWDOWN:.0%} under the start. João decides what happens next.")
+    if nav < C.START_CASH * (1 - C.PAUSE_DRAWDOWN) and not st.get("paused"):
+        st["paused"] = f"NAV ${nav:.2f} is more than {C.PAUSE_DRAWDOWN:.0%} under the start"
+        _save_state(st)
+        print(f"PAUSED: {st['paused']}. João decides what happens next.")
 
 
 # ---- phase 2: sighted ----
@@ -217,6 +253,8 @@ def cmd_size(args):
     q_inf = args.q_informed if args.q_informed is not None else f["q_blind"]
     q_inf = q_inf / 100 if q_inf > 1 else q_inf
     q = B.blend(q_inf, quote.mid)
+    if _state().get("paused"):
+        sys.exit(f"PAUSED ({_state()['paused']}): nothing new is sized until João lifts it")
     acct = _held()
     bk = L.sizing_book(acct)
     group = args.group or m.get("event") or None
@@ -303,6 +341,8 @@ def cmd_score(args):
         print(f"  blend test: not yet ({bt.get('why', 'too few')})")
     for b, n, q, y in s.get("calibration", []):
         print(f"  calibration {b}: n {n} · said {q:.0%} · happened {y:.0%}")
+    if args.blind:
+        return                    # phase 1 may see our calibration record, never money or prices
     tix = L.tickets()
     acct = L.account(tix, outs)
     mk = L.marks()
@@ -367,6 +407,15 @@ def cmd_resolve(args):
     print(f"Checked {len(todo)} markets, {found} newly resolved")
 
 
+def sketch(rest: list[str]) -> int:
+    """The equity desk's painter, pointed at the council's own journal, folder and branch."""
+    import os
+    import subprocess
+    env = {**os.environ, "DESK_JOURNAL": str(C.JOURNAL), "DESK_SKETCH_SHARED": "/mnt/project-files/poly-sketches",
+           "DESK_SKETCH_REPO": "https://github.com/jpcpais01/AGI-Trading-Bot/blob/claude/poly-journal"}
+    return subprocess.run([sys.executable, "-m", "desk", "sketch", *rest], env=env, cwd=C.ROOT).returncode
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m poly", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -415,14 +464,29 @@ def main(argv=None):
             p.add_argument("--exit", default="", help="a catalyst's exit plan, written before entry")
         p.set_defaults(fn=fn)
 
+    p = sub.add_parser("clock", help="the council's clock and lock: start | lap | stop | done")
+    p.add_argument("action", choices=("start", "lap", "stop", "done"))
+    p.add_argument("--depth", default="DAILY", choices=("DAILY", "EVENT"))
+    p.set_defaults(fn=cmd_clock)
+    p = sub.add_parser("pause", help="João's switch: nothing new is sized")
+    p.add_argument("--reason", required=True)
+    p.set_defaults(fn=cmd_pause)
+    p = sub.add_parser("resume", help="lift the pause (João only)")
+    p.set_defaults(fn=cmd_resume)
+
     p = sub.add_parser("score", help="the scorecard: forecasts, money, closing-line value, the dumb baseline")
+    p.add_argument("--blind", action="store_true", help="the forecast record only (phase 1 may read it)")
     p.set_defaults(fn=cmd_score)
+    sub.add_parser("sketch", help="the painter: --brief | --wait | --preview | FILE (as `desk sketch`)")
     p = sub.add_parser("mark", help="network: record today's mid of every forecast market")
     p.set_defaults(fn=cmd_mark)
     p = sub.add_parser("resolve", help="network: record outcomes of ended markets")
     p.add_argument("--limit", type=int, default=400)
     p.set_defaults(fn=cmd_resolve)
 
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] == ["sketch"]:
+        sys.exit(sketch(argv[1:]))
     args = ap.parse_args(argv)
     args.fn(args)
 

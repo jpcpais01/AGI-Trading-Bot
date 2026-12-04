@@ -273,6 +273,25 @@ def test_paper_account():
     assert L.latest([{"id": 1, "a": 1}, {"id": 2}, {"id": 1, "b": 2}]) == [{"id": 1, "a": 1, "b": 2}, {"id": 2}]
 
 
+# ---- the clock and its lock ----
+
+def test_clock_and_lock():
+    from poly import clock
+    clock.CLOCK, clock.STATE = TMP / "clock.json", TMP / "pf" / "poly-state"
+    (TMP / "pf").mkdir(exist_ok=True)
+    assert "lock held until" in clock.start()
+    assert "GO:" in clock.lap()
+    held = json.loads((clock.STATE / "session.lock.json").read_text())
+    other = clock.CLOCK.read_text()
+    clock.CLOCK.write_text(json.dumps({"start": time.time()}))         # another session: no token
+    assert clock.start().startswith("LOCKED")
+    clock.CLOCK.write_text(other)
+    assert clock.stop().startswith("Think time:") and clock.stop() == clock.stop()
+    assert clock.done() == "council lock released"
+    assert "lock held until" in clock.start()                           # a released lock is free again
+    assert held["token"] != json.loads((clock.STATE / "session.lock.json").read_text())["token"]
+
+
 # ---- the command line, end to end, offline ----
 
 def run(*args, ok=True):
@@ -319,6 +338,12 @@ def test_cli_session_end_to_end():
     assert "phase 1 comes first" in out
     out = run("score")
     assert "Forecasts: 1" in out and "dumb baseline" in out
+    out = run("score", "--blind")
+    assert "Forecasts: 1" in out and "Money" not in out and "baseline" not in out
+    run("pause", "--reason", "test")
+    assert "PAUSED: test" in run("status") and "PAUSED" in run("size", "--market", "2", ok=False)
+    run("resume")
+    assert "PAUSED" not in run("status")
 
 
 if __name__ == "__main__":
