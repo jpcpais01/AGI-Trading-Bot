@@ -109,7 +109,7 @@ def build(state: dict, now: float | None = None) -> dict:
     """Everything the card shows, from the ledger alone (no network)."""
     now = time.time() if now is None else now
     mode = state.get("mode", "paper")
-    start = float(state.get("start_cash") or C.START_CASH) if mode == "live" else C.START_CASH
+    start = L.live_start(state) if mode == "live" else C.START_CASH
     tix = [t for t in L.tickets() if (t.get("mode") or "paper") == mode]
     outs = L.outcomes()
     acct = L.account(tix, outs, start=start if mode == "live" else None, mode=mode)

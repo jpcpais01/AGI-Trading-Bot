@@ -74,7 +74,7 @@ def _held() -> dict:
     """The current mode's book: paper from START_CASH, live from the wallet's cash at go-live."""
     st = _state()
     mode = st.get("mode", "paper")
-    return L.account(L.tickets(), L.outcomes(), start=st.get("start_cash") if mode == "live" else None, mode=mode)
+    return L.account(L.tickets(), L.outcomes(), start=L.live_start(st) if mode == "live" else None, mode=mode)
 
 
 def _cents_down(shares: float) -> float:
@@ -442,7 +442,7 @@ def cmd_status(args):
         return
     mk = L.marks()
     nav = acct["cash"]
-    start = float(st.get("start_cash") or C.START_CASH) if live else C.START_CASH
+    start = L.live_start(st) if live else C.START_CASH
     print(f"{'Live' if live else 'Paper'} account (sighted): cash ${acct['cash']:.2f} · realized P&L "
           f"${acct['realized']:+.2f} · ${acct['reserved']:.2f} reserved by {len(resting)} resting orders")
     for (market, side), p in acct["positions"].items():
@@ -634,7 +634,7 @@ def _drawdown_pause(acct: dict, st: dict) -> str:
     PAUSE_DRAWDOWN under the start pauses the council for João. Returns the pause reason, or '' if not paused."""
     if st.get("paused"):
         return st["paused"]
-    start = float(st.get("start_cash") or C.START_CASH) if st.get("mode") == "live" else C.START_CASH
+    start = L.live_start(st) if st.get("mode") == "live" else C.START_CASH
     nav, source = _nav_now(acct, st)
     if nav < start * (1 - C.PAUSE_DRAWDOWN):
         st["paused"] = f"NAV ${nav:.2f} ({source}) is more than {C.PAUSE_DRAWDOWN:.0%} under the start"
@@ -1050,6 +1050,24 @@ def cmd_live(args):
           f"that the executor on João's computer places.")
 
 
+def cmd_flow(args):
+    """Record João's deposit (+) or withdrawal (-) once he says he made it: the start and the cash move together,
+    so NAV since the start, the pause line and the P&L stay true (only his word sets it)."""
+    st = _state()
+    if args.usd is not None:
+        if not args.why.strip():
+            sys.exit("--why: what João said, and when")
+        if st.get("mode") != "live":
+            sys.exit("flows are for the live wallet (paper starts from a fixed $100)")
+        st.setdefault("flows", []).append({"ts": LV.iso(time.time()), "usd": round(float(args.usd), 6),
+                                           "why": args.why.strip()})
+        _save_state(st)
+    for f in st.get("flows") or []:
+        print(f"  {f['ts']}: {'+' if f['usd'] >= 0 else '-'}${abs(f['usd']):.2f} ({f['why']})")
+    print(f"Start: ${float(st.get('start_cash') or C.START_CASH):.2f} at go-live, ${L.live_start(st):.2f} with "
+          f"{len(st.get('flows') or [])} deposits and withdrawals")
+
+
 def cmd_paper(args):
     st = _state()
     st["mode"] = "paper"
@@ -1340,6 +1358,10 @@ def main(argv=None):
     p.add_argument("--ticket", required=True)
     p.add_argument("--why", default="")
     p.set_defaults(fn=cmd_cancel)
+    p = sub.add_parser("flow", help="João's deposit (+) or withdrawal (-) to the live wallet: show them, or record one")
+    p.add_argument("--usd", type=float, help="dollars in (+) or out (-), once João says he moved them")
+    p.add_argument("--why", default="", help="what João said, and when")
+    p.set_defaults(fn=cmd_flow)
     p = sub.add_parser("server", help="the server's 24-hour buying limit: show it, or record João's new one")
     p.add_argument("--day-usd", type=float, help="the max_day_usd João set on his server")
     p.add_argument("--order-usd", type=float, help="the max_order_usd João set on his server")

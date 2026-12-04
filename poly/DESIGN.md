@@ -150,6 +150,7 @@ a market to a lane that already holds a quarter of the agenda (scout picks count
 | A ticket older than 3 hours is never placed | A decision is a price at a moment: a late fill is a different trade |
 | Live sizing books the latest fills first and spends only the wallet's own cash, less resting orders | The ledger books a resolved win at once; the wallet holds it only after João claims it on polymarket.com. The summary's Account row asks him to claim |
 | The executor checks Polymarket's geoblock answer and places nothing from a blocked place | Portugal and Sweden are allowed; the server is in Stockholm |
+| João's deposits and withdrawals are recorded as flows (`poly flow`): they move the start and the cash together | Money moved in or out is neither profit nor loss; untracked, a withdrawal would read as a loss and could trip the pause |
 
 ### 3.8 The event council and the watcher
 

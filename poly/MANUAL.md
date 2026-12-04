@@ -181,3 +181,6 @@ chair starts blind.
   orders resting at once. `python -m poly server --day-usd <x> | --order-usd <x> | --open-orders <n> --why "<his
   words, date>"` records a new one once he says he set it; `size` never writes a ticket past one (the server would
   refuse it, and a refused ticket waits there and goes stale unplaced).
+- Money João moves in or out of the wallet is neither profit nor loss: once he says he deposited or withdrew,
+  `python -m poly flow --usd <+x or -x> --why "<his words, date>"` moves the start and the cash together, so NAV
+  since the start, the pause line and the P&L stay true.

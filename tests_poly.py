@@ -1404,6 +1404,16 @@ def test_wide_council_end_to_end():
     assert "the server's 24-hour limit leaves $60.00" in out, out
     assert "buys at most $60" in sh("server") and "One order at most $15" in sh("server")
     assert "--why" in sh("server", "--day-usd", "5", ok=False)
+    # João's deposits and withdrawals move the start and the cash together: neither is profit
+    cash_before = sh("status")
+    assert "--why" in sh("flow", "--usd", "25", ok=False)
+    out = sh("flow", "--usd", "25", "--why", "a test deposit")
+    assert "+$25.00 (a test deposit)" in out and "$100.00 at go-live, $125.00 with 1 deposits" in out, out
+    assert L.live_start({"start_cash": 100, "flows": [{"usd": 25}, {"usd": -40}]}) == 85
+    before = float(cash_before.split("cash $")[1].split()[0])
+    after = float(sh("status").split("cash $")[1].split()[0])
+    assert abs(after - before - 25) < 1e-6, (before, after)
+    sh("flow", "--usd", "-25", "--why", "the test deposit taken back")
     sh("server", "--day-usd", "5", "--why", "a test")
     out = sh("size", "--market", "104", "--record")
     assert "capped by the server's 24-hour buying limit" in out and "Recorded LIVE order" in out, out
