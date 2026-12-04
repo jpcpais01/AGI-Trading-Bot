@@ -15,9 +15,10 @@ go to the run log only.
 
 Limits: one alert per market per COOLDOWN_H (6 hours); at most MAX_FIRES_A_DAY (4) a Lisbon day; FIRE_GAP_MIN (45
 minutes) between alerts, since a second event council would find the first one's lock; nothing between 12:40 and
-15:45 Lisbon (QUIET_LISBON): the daily council at 13:41 reviews every held market itself, and an event council fired
-in the hour before it would hold the lock and make it skip, so a move that still stands when the window closes fires
-then; nothing while the council is paused. An alert that was not delivered uses up nothing: the next run tries again.
+17:15 Lisbon (QUIET_LISBON): the daily council at 13:41 (up to three hours) reviews every held market itself, and an
+event council fired in the hour before it would hold the lock and make it skip, so a move that still stands when the
+window closes fires then; nothing while the council is paused. An alert that was not delivered uses up nothing:
+the next run tries again.
 """
 from __future__ import annotations
 
@@ -42,7 +43,7 @@ COOLDOWN_H = 6.0
 MAX_FIRES_A_DAY = 4
 FIRE_GAP_MIN = 45
 LISBON = ZoneInfo("Europe/Lisbon")
-QUIET_LISBON = ((12, 40), (15, 45))  # the daily council (13:41 Lisbon, every day): the hour before it, and its sitting
+QUIET_LISBON = ((12, 40), (17, 15))  # the daily council (13:41 Lisbon, every day): the hour before it, and its three hours
 STATE = Path(os.environ.get("POLY_WATCH_STATE", ".poly_watch_state.json"))
 EPS = 1e-9
 

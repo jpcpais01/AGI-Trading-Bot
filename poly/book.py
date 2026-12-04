@@ -75,6 +75,7 @@ class Book:
     groups: dict = field(default_factory=dict)     # event, tournament or person -> dollars at cost
     catalyst: float = 0.0                          # all catalyst trades together
     positions: int = 0
+    day_left: float | None = None                  # live: what the server's 24-hour buying limit still allows
 
     @property
     def deployed(self) -> float:
@@ -116,6 +117,8 @@ def room(book: Book, market: str, group: str | None, catalyst: bool) -> tuple[fl
         rooms.append((C.CAP_GROUP * nav - book.groups.get(group, 0.0), f"{C.CAP_GROUP:.0%} in one group"))
     if catalyst:
         rooms.append((C.CAP_CATALYST * nav - book.catalyst, f"{C.CAP_CATALYST:.0%} in catalyst trades"))
+    if book.day_left is not None:
+        rooms.append((book.day_left, "the server's 24-hour buying limit"))
     dollars, why = min(rooms, key=lambda r: r[0])
     return max(0.0, dollars), why
 
