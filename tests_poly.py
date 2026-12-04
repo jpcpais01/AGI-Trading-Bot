@@ -779,6 +779,7 @@ def test_move_watcher_rules_limits_and_a_blind_alert():
             assert number not in sent[0].split("UTC", 1)[1], number
         assert "+13.2 points" in log.getvalue() and "not delivered" in log.getvalue()   # the numbers: the run log only
         assert "cooling down: 901, 903" in log.getvalue() and "paused" in log.getvalue()
+        assert "delivery: POLY_ROUTINE_FIRE_URL / POLY_ROUTINE_TOKEN not set" in log.getvalue()   # the setup, checkable
     finally:
         if saved is None:
             C.STATE.unlink(missing_ok=True)
