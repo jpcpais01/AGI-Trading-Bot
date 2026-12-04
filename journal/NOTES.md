@@ -8,6 +8,10 @@ together (21-day corr +0.44), so bonds still hedge stocks and defensives trade l
 Oil decides the next 1-8 weeks: a Hormuz deal (WTI 96 -> 84 already) = the 2023 script; hawkish Dec 9 dots into
 slowing jobs = the 2018 script (an early-December bounce died at the hike). The Quant's base rate: 11 such setups since
 1998, two months later 8 of 11 up (median +7.7%), but the median dip along the way was -13%.
+Tonight (TACTICAL, 02:06 UTC): one story, the NSA's post-quantum encryption warning: bitcoin -12% to a 2-year low
+(51.1k; lower highs since), crypto-beta crushed (MSTR -15.5%, MSCI exclusion on top), cyber +10-16% and IBM +4.8 sd.
+Asia runs its own memory rally (KOSPI +20% in 5 days; SoftBank +16% from the Tokyo pre-open on news nobody found).
+XYZ100 27,612 (+6% in 5 days). A payrolls miss squeezes crypto and helps duration; >= 150K hits the index 1-1.5%.
 Calendar: payrolls Fri Dec 4 08:30 ET · FOMC Wed Dec 9 · CPI Thu Dec 10 · COST earnings Thu Dec 10 after the close ·
 Lutnick testifies on chip exports Dec 10 · LLY at JPM ~Jan 11.
 
@@ -31,12 +35,19 @@ allows ~0.31x of core; ends when COST comes in at Friday's review, or at the dia
   NDX fell > 1.5%). If the conditions fail, wait for the Dec 11 review (after the print).
 
 ## The tactical book (the tactical team: the other half, 5 minutes to 3 days, at most 6% of NAV at its stops)
-No trades yet. Handed over by the BUILD council, for the next TACTICAL session to judge on its own tape:
-- MSTR short fade (Analyst-2): only at 83-84 (the top of the broken 77-84 shelf, under the 84.46 Dec 3 high), stop
-  90.6 (beyond the 87.84 double pool + 0.3 ATR), TP 74 (the twice-failed hourly highs, ~1.3R), 2d, risk ~2%; nearer 80
-  it pays under 1R, so no entry there. Why: mNAV below 1 (no accretive issuance), shorts are paid 0.32%/wk. Never
-  short CRCL (a hike raises its reserve income); an MSTR short plus a cyber long is the same quantum bet twice.
-- Payrolls (Fri 08:30 ET) and the cash open: the print and its drift are the tactical team's, not the portfolio's.
+No trades (first TACTICAL session, 02:06 UTC: everything PASSed; 0/3 slots, $0 at stops). Handover:
+- 13:40 UTC (08:40 ET, 10 min after payrolls): MSTR short ONLY if NFP >= 150K AND BTC < 51.1k, on a break of 68.0
+  (yesterday's low; Short-seller) or 69.3 (Analyst); stop 70.9-72.6 beyond the 70.05x3/72.26 pools; TP 62.0; 1-1.5%.
+  Base 69.3-70.05 (the 20:00 UTC launch on ~$1.9M); supply 73.4-73.9; buy stops 73.95x3/74.25, then air (LVNs
+  74.84-75.09, 77.07) up to the 79.4-81.2 shelf. A resting short at 74 was killed: it fills only when those stops run.
+- 13:40 UTC: an SP500 drift trade only on a > 75K payrolls surprise vs 92K, stop beyond the pre-print range (Technician;
+  XYZ100 is the portfolio team's coin).
+- 14:40 UTC: IBM's post-shock drift on the cash tape if it holds 270.4-270.5, stop under 264.3 (the thin overnight book
+  made the stop 4.4-8.75% away tonight). Cyber (CRWD/NET/PANW) the same: judge on the cash tape; PANW's spread was 52 bp.
+- Standing PASSes: crypto fade long (longs still pay: no capitulation), SoftBank (thin, wide, unknown news), SKHX long
+  (4.7% stop vs 52% breakeven), SOXL/SOXS carry (noise).
+- Practice until the team has a record (Risk, Analyst): a tactical trade's time stop is Friday's 20:40 UTC session; a
+  weekend hold on the perp's own book is argued on its own, at <= 1% risk.
 
 ## Challengers (watch list)
 - COST (see above) · NET 300-310 / CRWD 256-260 on a pullback (cyber was short covering above targets; Short-seller's
@@ -49,3 +60,6 @@ No trades yet. Handed over by the BUILD council, for the next TACTICAL session t
   right at the room's 24,650 stop. The Execution trader caught it in the closing turn (BUILD, 2026-12-04).
 - Off-hours entries cost more at the stop (40 bp slippage budget) and the risk engine charges the LIVE funding rate x
   the horizon: a one-night funding spike (COST, 0.6-1.1 bp/h) can push a good theme past the cap; wait a session.
+- A stop just beyond the nearest pool can still sit in the air: read the volume profile above it (an LVN with no
+  shelf before the next HVN gets run in one squeeze), and remember a resting entry at the edge of a value area fills
+  only when the stops beyond it are being run (MSTR 74 / 77.4, TACTICAL 2026-12-04; the Technician).

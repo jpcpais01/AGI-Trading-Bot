@@ -1,5 +1,48 @@
 # Decision log (newest at top)
 
+## 2026-12-04 02:06 UTC TACTICAL — No trade: the only setup, a resting MSTR short, had its stop in the air
+Think time: 25m 22s · agents: 4
+Tape: US cash closed; Seoul and Tokyo live. Thursday had one story, the NSA's post-quantum encryption warning: bitcoin
+  -12% to a 2-year low (51.1k low, 52.6k now, lower highs since), MSTR -15.5% (the MSCI exclusion on top; the perp ~71.7,
+  drifting 71.2-73.4 on a thin book, longs still paying 0.34-0.42 bp/h), cyber +10-16% and IBM +8.8% (+4.8 sd) on the
+  same news. Asia runs its own memory rally: KOSPI +20% in 5 days, SKHX ran the 1,087.7 pool at the Seoul open and faded
+  to ~1,076, KIOXIA's open flush was bought back, SoftBank +16% from the 08:00 JST pre-open on news nobody found.
+  XYZ100 27,612 (+0.9% Thursday, +6% in 5 days). Payrolls at 13:30 UTC (cons 92K, prev 165K; a Dec 9 hike ~78% priced).
+Open trades: none (the team's first session).
+Orders: none resting.
+Taken: nothing.
+Rejected:
+- MSTR short resting at 74.0-74.5, stop 77.4, TP 68.4-69.4, 1% (Risk manager, Short-seller; the Analyst kept it at
+  74.0) — 77.4 sits in the thin 73.7-79.4 zone (LVNs 74.84-75.09 and 77.07), and a fill at 74 comes only when the
+  73.95x3/74.25 buy stops are being run (the Technician: adverse selection). The honest stop beyond the 79.4-81.2 shelf
+  and the 80.70 pool (~81.6-81.9) pays 0.76-0.82R at a 57-58% breakeven, and 1% risk then buys $9.4, under the $10
+  minimum. Both sponsors withdrew (Risk CONCEDE, Short-seller BLOCK).
+- MSTR short at market ~72 (all four) — the middle of the 69.5-73.7 value area; under 1R to the 68.03 pool.
+- MSTR 83-84 fade (the BUILD handover) — price is 16% away.
+- COIN short — the same bet as MSTR; the stop beyond the liquidity is 7.9% away vs 7.7% to yesterday's low.
+- Crypto fade long (MSTR/COIN/CRCL) — Short-seller BLOCK: MSTR and CRCL longs still pay 0.33-0.42 bp/h after -34% and
+  -25% in 20 days: no capitulation.
+- IBM / CRWD / NET / PANW drift long — thin overnight books; stops that clear the gap's shelves are 4.4-8.75% away
+  (CRWD's 1d stop is touched by noise 77%); the alert means years of spending, not revisions (IBM is above its 267 mean
+  target); PANW's spread is 52 bp (Risk BLOCK). Re-judged at 14:40 UTC on the cash tape.
+- SKHX long while shorts pay 0.70 bp/h (Technician) — the stop beyond 1039.7x2/1033 is 4.7% away: 48% vs a 52%
+  breakeven; no story; beta 2.1 into payrolls and a weekend book.
+- SOFTBANK chase or fade — Risk BLOCK: 18-28 bp spread, $0.9M/24h, live news nobody has found.
+- KIOXIA short (the flush was bought back inside the bar) · SOXL/SOXS funding carry (27 bp/day vs 11.7% daily vol).
+- Payrolls hedge (SP500 short) or pre-positioning (all four) — a 2% Nasdaq gap costs the core $0.65; a >= 1R TP on the
+  print is a coin flip: trade the print at 13:40 instead.
+Handover: the 13:40 UTC session (10 min after payrolls): (1) MSTR short only if NFP >= 150K AND BTC < 51.1k, on a break of
+  68.0 (yesterday's low; Short-seller) or 69.3 (Analyst), stop 70.9-72.6 beyond the 70.05x3/72.26 pools, TP 62.0, 1-1.5%;
+  (2) an SP500 drift trade only on a > 75K surprise vs 92K, stop beyond the pre-print range (Technician). 14:40 UTC: IBM's
+  drift if it holds 270.4-270.5 on the cash tape, stop under 264.3.
+Practice (Risk manager, Analyst; until the team has a record): a tactical trade's time stop is Friday's 20:40 UTC
+  session; a weekend hold on the perp's own book is argued on its own, at <= 1% risk.
+Team after: at its stops $0.00 = 0.0% of NAV (budget 6%) · 0/3 slots · no closed trades.
+Flags for the portfolio: none (the core holds through payrolls as BUILD decided; a >= 150K print is the Analyst's
+  -1-1.5% XYZ100 case, far from the 24,270 stop).
+Council: opening + 1 closing turn, ended by consensus (the only live item's sponsors withdrew; two BLOCKs stood);
+  transcript journal/debates/20261204-0141.md
+
 ## 2026-12-04 01:13 UTC BUILD — Core XYZ100 0.31x + LLY 0.15x tonight; COST 0.20x at Friday's review
 Think time: 46m 25s · agents: 8
 Regime: a correction at the edge of a bear market: NDX fell 20% from 31,366 and held a 24,926/24,985 double bottom

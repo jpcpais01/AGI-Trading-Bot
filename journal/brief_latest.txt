@@ -1,4 +1,4 @@
-MARKET BRIEF 2026-12-04T00:29:03Z  (67 perps, 41 macro series)
+MARKET BRIEF 2026-12-04T01:42:27Z  (67 perps, 41 macro series)
 
 REGIME (underlying markets; d1/d5/m1/m3/ytd %, vs 50d/200d average %, rng = place in the 52w range)
  Indices
@@ -7,60 +7,60 @@ REGIME (underlying markets; d1/d5/m1/m3/ytd %, vs 50d/200d average %, rng = plac
   Nasdaq-100           27611   +0.9   +6.0   -2.0   -6.3   +9.5   -4.0   -1.9  0.56   0.2
   Russell 2000        2778.7   -0.1   +2.8   -1.2   -6.4  +10.8   +0.0   -1.3  0.56     -
   Dow                  51157   -0.2   +1.9   -1.2   -4.7   +5.7   -0.7   +0.7  0.63   0.8
-  Equal-wt S&P        219.94   +0.1   +1.9   +0.3   -0.0  +14.0   +2.1   +4.8  0.88   0.8
-  Nikkei               61681   +1.7   +7.3   -2.2   -7.1  +19.0   -2.4   -1.3  0.54     -
-  KOSPI               5606.2   +4.8  +19.0   -1.4  -18.0  +30.1   -2.4  -14.0  0.30   0.1
+  Equal-wt S&P        219.62   +0.5   +2.6   -0.2   +0.5  +13.9   +2.0   +4.7  0.88   0.6
+  Nikkei               62026   +2.3   +7.9   -1.7   -6.6  +19.7   -1.9   -0.8  0.55     -
+  KOSPI               5652.3   +5.7  +20.0   -0.6  -17.3  +31.2   -1.6  -13.3  0.31   0.4
   Euro Stoxx 50       6210.6   +1.2   +5.4   +1.1   -2.9   +4.8   +0.4   +1.3  0.69   0.9
  Cross-asset
                         last     d1     d5     m1     m3    ytd    50d   200d   rng  vol×
-  Dollar (DXY)        105.05   +0.2   +1.3   +3.1   +6.1   +6.7   +2.4   +4.7  0.99     -
-  USD/JPY             160.88   +0.2   +1.0   +1.6   +4.6   +2.6   +1.5   +1.1  0.74     -
-  Gold                3764.1   +2.3   +6.5   -4.5  -17.1  -13.1   -5.8  -14.3  0.16   0.0
-  Oil WTI               84.4   -3.0   +0.9  -12.2   -7.6  +47.2   -7.9   -5.3  0.46   0.0
-  Copper              5.6805   +1.6   +6.5  -10.9  -13.6   +0.7   -9.3   -8.5  0.31   0.1
-  Bitcoin              53204   -9.6  -10.3  -25.4  -37.3  -40.0  -25.4  -25.3  0.01   4.0
-  Long bonds TLT       79.87   +0.1   -2.9   -1.5   -2.7   -8.2   -0.2   -4.7  0.24   0.6
-  High yield HYG       76.33   +0.0   -0.2   -0.8   -3.6   -5.4   -0.9   -3.4  0.04   0.6
-  IG credit LQD       102.97   +0.1   -1.3   -0.7   -2.4   -6.5   -0.3   -3.6  0.16   0.9
+  Dollar (DXY)        105.11   +0.3   +1.4   +3.2   +6.2   +6.8   +2.5   +4.8  1.00     -
+  USD/JPY             160.96   +0.2   +1.1   +1.6   +4.6   +2.7   +1.5   +1.2  0.74     -
+  Gold                  3765   +2.3   +6.5   -4.5  -17.1  -13.0   -5.7  -14.2  0.16   0.1
+  Oil WTI              84.41   -3.0   +0.9  -12.2   -7.5  +47.3   -7.9   -5.3  0.46   0.0
+  Copper              5.6965   +1.9   +6.8  -10.7  -13.4   +1.0   -9.0   -8.3  0.32   0.5
+  Bitcoin              52810  -10.3  -11.0  -26.0  -37.8  -40.5  -26.0  -25.8  0.01   4.0
+  Long bonds TLT        79.8   -0.1   -2.1   -2.4   -2.6   -8.3   -0.3   -4.8  0.23   0.7
+  High yield HYG       76.33   +0.1   -0.1   -0.7   -3.5   -5.4   -0.9   -3.5  0.04   0.8
+  IG credit LQD       102.91   +0.1   -0.8   -0.8   -2.3   -6.6   -0.4   -3.7  0.16   1.1
  Sectors (rotation: by 1m)
                         last     d1     d5     m1     m3    ytd    50d   200d   rng  vol×
-  Comm svcs           108.63   -1.8   +3.1   +7.1   -4.2   -7.1   +0.9   -2.7  0.44   0.6
-  Biotech             164.62   +0.2   +5.1   +6.2   +0.1  +35.5   +7.6  +13.7  0.90   0.5
-  Staples               91.7   +0.0   -0.7   +3.1   +7.6  +18.0   +4.5   +7.7  0.90   0.7
-  Discretionary       120.77   -0.5   +2.8   +2.9   +3.7   +2.0   +4.6   +4.6  0.79   0.6
-  Utilities            44.65   +0.3   +2.4   +2.8   +3.8   +3.4   +5.3   +0.8  0.64   1.0
-  Industrials          172.3   +0.8   +5.7   +0.6   -1.3   +9.1   +2.9   -0.4  0.55   0.9
-  Real estate          43.89   +0.2   +0.1   +0.5   -0.8   +8.7   +2.7   +0.7  0.62   0.8
-  Software            102.25   +1.8   +7.6   -0.4   -4.4   -0.4   -1.8   +7.6  0.71   0.9
-  Materials             52.2   +1.2   +1.9   -0.7   -0.8  +13.2   +2.5   +2.0  0.78   0.9
-  Health care         182.52   -0.7   -0.6   -0.8   +5.3  +17.4   +2.1  +12.7  0.81   0.8
-  Financials            56.6   -1.1   +0.2   -1.0   -3.3   +3.0   +1.1   +4.5  0.72   0.9
-  Tech                167.09   +1.8   +7.3   -5.3  -10.2  +15.8   -7.2   -2.9  0.53   0.8
-  Energy               62.83   -1.3   +3.2   -5.8   -2.8  +37.6   -2.4   +4.6  0.72   0.6
-  Regional banks       67.02   -2.1   -4.0   -8.0  -10.5   +2.7   -5.3   -5.7  0.32   3.1
-  Semis               469.17   +3.0  +11.1   -9.5  -15.1  +25.7  -11.1  -10.9  0.39   0.6
+  Comm svcs           110.57   -0.3   +5.9  +10.3   -1.6   -5.4   +2.6   -1.0  0.53   0.5
+  Biotech             164.29   +2.5   +4.8   +8.0   -0.7  +35.2   +7.5  +13.6  0.89   0.8
+  Discretionary       121.36   -0.0   +3.1   +2.7   +5.7   +2.5   +5.3   +5.1  0.82   0.5
+  Utilities             44.5   +1.4   +2.5   +1.9   +4.3   +3.1   +5.2   +0.5  0.62   1.0
+  Staples              91.67   +1.3   -0.2   +0.9   +7.2  +18.0   +4.7   +7.7  0.89   0.8
+  Industrials         170.88   +0.5   +5.7   +0.7   -1.1   +8.2   +2.1   -1.2  0.51   0.6
+  Real estate          43.79   +0.5   +0.8   +0.3   +0.1   +8.4   +2.6   +0.5  0.60   0.7
+  Health care         183.84   +1.7   -0.5   -0.4   +6.3  +18.2   +3.0  +13.6  0.83   0.9
+  Financials           57.21   +0.7   +2.0   -0.6   -0.8   +4.2   +2.2   +5.7  0.77   0.6
+  Software             100.4   +0.6   +5.3   -1.5   -2.9   -2.2   -3.7   +5.8  0.67   0.6
+  Materials            51.56   -0.3   +2.8   -3.9   -2.6  +11.8   +1.3   +0.7  0.73   0.7
+  Energy               63.64   +0.9   +5.3   -5.4   -2.2  +39.4   -1.2   +6.1  0.75   0.7
+  Tech                164.07   -0.9   +4.4   -5.8  -10.6  +13.7   -9.1   -4.6  0.49   0.8
+  Regional banks       68.45   -0.6   -1.9   -7.2   -7.8   +4.9   -3.4   -3.7  0.40   0.6
+  Semis               455.42   -2.5   +6.7  -10.4  -17.3  +22.0  -14.2  -13.5  0.35   0.6
  Volatility  VIX 9d 18.0 (+0.2)  VIX 18.5 (+0.1)  VIX 3m 20.3 (+0.1)  VVIX 88.2 (+1.2)  MOVE (bond vol) 92.7 (+3.3)
    term structure VIX3M/VIX 1.10 -> CONTANGO (calm: near-term vol below 3m); VIX9D/VIX 0.97
    VIX 1y percentile 65  (1y range 13.5-35.9)
  Rates       13w bill 4.21% (-0bp 1d, +6bp 5d)  5y 4.92% (+0bp 1d, +26bp 5d)  10y 5.08% (-0bp 1d, +23bp 5d)  30y 5.42% (-1bp 1d, +18bp 5d)
    curve 10y - 13w +86bp
- Breadth     equal-weight minus cap-weight S&P, 1m: +2.5 pts (broad); small caps minus S&P 1m: +1.0 pts; sector ETFs above their 50d: 10/15
+ Breadth     equal-weight minus cap-weight S&P, 1m: +2.0 pts (broad); small caps minus S&P 1m: +1.0 pts; sector ETFs above their 50d: 10/15
 
-FEAR/GREED 38/100 FEAR  (mean of the parts; 0 = fear)
+FEAR/GREED 39/100 FEAR  (mean of the parts; 0 = fear)
   momentum: S&P vs its 125d average                      12   reading -2.2%
   volatility: VIX (inverted)                             35   reading 18.5
   term structure: VIX3M/VIX                              31   reading 1.10
-  safe haven: stocks vs bonds 20d (SPY-ish vs TLT)       29   reading -1.4 pts
+  safe haven: stocks vs bonds 20d (SPY-ish vs TLT)       26   reading -2.1 pts
   junk demand: high yield vs IG 20d                      33   reading -0.1 pts
-  breadth: equal-weight vs cap-weight 20d                70   reading +2.2 pts
+  breadth: equal-weight vs cap-weight 20d                87   reading +3.8 pts
   participation: sectors above 50d                       67   reading 67%
   our universe above its 50d                             24   reading 24%
 
-POSITIONING (perps): open interest $3,046M across 67 names; OI change since the last brief 4.2h ago
+POSITIONING (perps): open interest $3,034M across 67 names; OI change since the last brief 1.2h ago
   fund = bp/h (+ = longs pay shorts), prem = perp vs underlying oracle in bp (+ = paying up to be long)
-  OI change % (new money in, or leaving): EWY +25.4 (px +5.0%), NET -18.6 (px +14.2%), PANW -16.2 (px +16.2%), HYUNDAI -16.1 (px +5.2%), KIOXIA +12.8 (px +14.4%), AAOI +11.4 (px +4.5%)
-  funding extremes bp/h: SKHX -0.7, HYUNDAI +0.6, USAR -0.5, MUU -0.5, KIOXIA +0.3, QCOM -0.3
-  premium/discount to underlying bp: AAOI +13.5, MRNA +12.8, TTWO +10.1, ORCL +9.3, DRAM +8.2, EWZ +7.9
+  OI change % (new money in, or leaving): KORU +11.2 (px +11.6%), JP225 -10.9 (px +1.2%), KIOXIA -8.1 (px +13.5%), QCOM -7.8 (px +1.5%), SOFTBANK +7.7 (px +12.2%), SOXL +7.0 (px +10.9%)
+  funding extremes bp/h: SOXL +1.1, SOXS -1.1, BB +1.0, AAOI +0.8, KIOXIA +0.7, SKHX -0.7
+  premium/discount to underlying bp: HYUNDAI +22.2, NET -20.3, SKHX -12.1, KIOXIA +11.7, IBM +9.1, COST +8.2
   read: price up + OI up = new longs; price up + OI down = short covering; price down + OI up = new shorts; price down + OI down = longs leaving
 
 CALENDAR
@@ -104,168 +104,175 @@ CALENDAR
   Thu 17 bmo BB     EPS est $0.04 (last yr $0.04, 2 ests)
 
 COMPANIES IN FOCUS (book, multi-week leaders and laggards, tactical leaders, shocks): Nasdaq consensus data
+  LLY    Health Care / Biotechnology: Pharmaceutical Preparatio  mcap $1,308B  fwd P/E 39x (Dec 2026) / 27x (Dec 2027)  EPS revisions 4w: 4 up / 0 down  target 1526.7 (+8%, range 940.0-1720.0)  buy/hold/sell 21/1/1
   COST   Consumer Discretionary / Department/Specialty Retail Stores  mcap $485B  fwd P/E 48x (Aug 2027) / 44x (Aug 2028)  EPS revisions 4w: 6 up / 0 down  target 1135.7 (+4%, range 781.0-1315.0)  buy/hold/sell 20/8/1
-  LLY    Health Care / Biotechnology: Pharmaceutical Preparatio  mcap $1,308B  fwd P/E 39x (Dec 2026) / 27x (Dec 2027)  EPS revisions 4w: 4 up / 0 down  target 1526.7 (+10%, range 940.0-1720.0)  buy/hold/sell 21/1/1
-  MRNA   Health Care / Biotechnology: Biological Products (No D  mcap $100B  fwd P/E   EPS revisions 4w: 14 up / 2 down  target 156.06 (-37%, range 45.0-305.0)  buy/hold/sell 1/13/3
-  BB     Technology / Computer Software: Prepackaged Software  mcap $6B  fwd P/E 64x (Feb 2027) / 57x (Feb 2028)  EPS revisions 4w: 0 up / 0 down  target 10.7 (-1%, range 9.0-13.0)  buy/hold/sell 2/3/0
-  NET    Technology / Computer Software: Prepackaged Software  mcap $134B  fwd P/E >200x (Dec 2026) / >200x (Dec 2027)  EPS revisions 4w: 15 up / 2 down  target 349.43 (-6%, range 190.0-430.0)  buy/hold/sell 19/4/1
-  CRCL   Finance / Finance: Consumer Services  mcap $12B  fwd P/E 37x (Dec 2026) / 34x (Dec 2027)  EPS revisions 4w: 8 up / 5 down  target 100.18 (+120%, range 34.0-243.0)  buy/hold/sell 11/6/2
-  MSTR   Technology / Computer Software: Prepackaged Software  mcap $30B  fwd P/E 2x (Dec 2027)  EPS revisions 4w: 0 up / 0 down  target 196.5 (+177%, range 59.0-250.0)  buy/hold/sell 9/0/1
-  IBM    Technology / Computer Manufacturing  mcap $260B  fwd P/E 22x (Dec 2026) / 21x (Dec 2027)  EPS revisions 4w: 0 up / 0 down  target 267.42 (-3%, range 240.0-300.0)  buy/hold/sell 12/7/0
-  CRWD   Technology / Computer Software: Prepackaged Software  mcap $280B  fwd P/E >200x (Jan 2027) / >200x (Jan 2028)  EPS revisions 4w: 31 up / 0 down  target 265.71 (-2%, range 174.0-350.0)  buy/hold/sell 32/4/0
-  PANW   Technology / Computer peripheral equipment  mcap $379B  fwd P/E >200x (Jul 2027) / 175x (Jul 2028)  EPS revisions 4w: 5 up / 29 down  target 431.85 (-7%, range 368.0-510.0)  buy/hold/sell 30/4/0
+  NET    Technology / Computer Software: Prepackaged Software  mcap $134B  fwd P/E >200x (Dec 2026) / >200x (Dec 2027)  EPS revisions 4w: 15 up / 2 down  target 349.43 (+6%, range 190.0-430.0)  buy/hold/sell 19/4/1
+  MRNA   Health Care / Biotechnology: Biological Products (No D  mcap $100B  fwd P/E   EPS revisions 4w: 14 up / 2 down  target 156.06 (-38%, range 45.0-305.0)  buy/hold/sell 1/13/3
+  BB     Technology / Computer Software: Prepackaged Software  mcap $6B  fwd P/E 63x (Feb 2027) / 56x (Feb 2028)  EPS revisions 4w: 0 up / 0 down  target 10.7 (+1%, range 9.0-13.0)  buy/hold/sell 2/3/0
+  CRCL   Finance / Finance: Consumer Services  mcap $12B  fwd P/E 41x (Dec 2026) / 38x (Dec 2027)  EPS revisions 4w: 8 up / 5 down  target 100.18 (+99%, range 34.0-243.0)  buy/hold/sell 11/6/2
+  MSTR   Technology / Computer Software: Prepackaged Software  mcap $30B  fwd P/E 3x (Dec 2027)  EPS revisions 4w: 0 up / 0 down  target 196.5 (+134%, range 59.0-250.0)  buy/hold/sell 9/0/1
+  IBM    Technology / Computer Manufacturing  mcap $260B  fwd P/E 20x (Dec 2026) / 19x (Dec 2027)  EPS revisions 4w: 0 up / 0 down  target 267.42 (+6%, range 240.0-300.0)  buy/hold/sell 12/7/0
+  CRWD   Technology / Computer Software: Prepackaged Software  mcap $280B  fwd P/E >200x (Jan 2027) / >200x (Jan 2028)  EPS revisions 4w: 31 up / 0 down  target 265.71 (+11%, range 174.0-350.0)  buy/hold/sell 32/4/0
+  PANW   Technology / Computer peripheral equipment  mcap $379B  fwd P/E 189x (Jul 2027) / 153x (Jul 2028)  EPS revisions 4w: 5 up / 29 down  target 431.85 (+7%, range 368.0-510.0)  buy/hold/sell 30/4/0
 
 NEWS (age in hours, publisher). Headlines only: read the story before trading on it.
   BREAKING (< 6h, newest first, up to 15)
        0h  Dow Jones Futures: Stocks Resilient As Nvidia's Jensen Huang Grilled; CrowdStrike, Palo Alto, Anthropic Flash   (Investor's Business Daily)
-       1h  Coinbase Declares ‘Code Red’: What Does It Mean for Markets?  (BeInCrypto)
-       1h  Crypto billionaires reveal their quantum playbook  (TheStreet)
-       1h  Will AI and Quantum Break Bitcoin in 2027? What Experts are Saying  (BeInCrypto)
-       1h  Bitcoin Just Hit a 2-Year Low. Warren Buffett Warned Investors About Bitcoin for Years. Here's the Smartest Mo  (Motley Fool)
-       1h  S&P 500, Nasdaq End Higher As Investors Digest Jensen Huang’s Public Testimony —  NVDA, COIN, AI, TSLA In Focu  (Stocktwits)
-       1h  Why Pharma Stocks Might Not Get Another Break on Drug Prices  (Barrons.com)
-       2h  Nebius Soars 35% in a Week on Snowflake Expansion and Nasdaq-100 Hopes: SemiAnalysis’ Dylan Patel Says It “Str  (TIKR)
-       2h  Moderna Has Ripped 734% in 2026. Is It Too Late to Buy Before Its Kidney Cancer Data?  (TIKR)
-       2h  I Identified 7 Cybersecurity Stocks in September. The NSA Just Changed the Investment Thesis  (24/7 Wall St.)
-       2h  The Average S&P 500 Stock Is Up 6% This Quarter. The Index Is Down. These Are the Best and Worst Performers  (Motley Fool)
-       2h  Bitcoin slides after encryption alert, Nvidia dips as CEO grilled  (AFP)
-       2h  Trump Signs Data Center Energy Bill: Why It Matters  (Investor's Business Daily)
-       2h  Stock Market Today, Dec. 3: Strategy Stock Crashes 15% as Bitcoin Tumbles and New Risks Emerge  (Motley Fool)
-       2h  Circle Internet Group (CRCL) In Focus As Quantum Risk Meets Africa Payments Push  (Simply Wall St.)
+       0h  Morgan Stanley Sees Robinhood Buying Opportunity in Crypto Selloff  (CryptoProwl)
+       0h  NSA and Big Tech sound alarm over AI threat to encryption  (Reuters)
+       1h  Review & Preview: Jensen’s Jarring Day  (Barrons.com)
+       1h  Prediction: Novo Stock Will Be Worth This Much by 2030  (Motley Fool)
+       2h  Coinbase Declares ‘Code Red’: What Does It Mean for Markets?  (BeInCrypto)
+       2h  Crypto billionaires reveal their quantum playbook  (TheStreet)
+       2h  Will AI and Quantum Break Bitcoin in 2027? What Experts are Saying  (BeInCrypto)
+       2h  Stocks to Watch Recap: Strategy, Coinbase, Nvidia, Palo Alto  (The Wall Street Journal)
+       2h  Bitcoin Just Hit a 2-Year Low. Warren Buffett Warned Investors About Bitcoin for Years. Here's the Smartest Mo  (Motley Fool)
+       3h  S&P 500, Nasdaq End Higher As Investors Digest Jensen Huang’s Public Testimony —  NVDA, COIN, AI, TSLA In Focu  (Stocktwits)
+       3h  Why Pharma Stocks Might Not Get Another Break on Drug Prices  (Barrons.com)
+       3h  Nebius Soars 35% in a Week on Snowflake Expansion and Nasdaq-100 Hopes: SemiAnalysis’ Dylan Patel Says It “Str  (TIKR)
+       3h  Moderna Has Ripped 734% in 2026. Is It Too Late to Buy Before Its Kidney Cancer Data?  (TIKR)
+       3h  I Identified 7 Cybersecurity Stocks in September. The NSA Just Changed the Investment Thesis  (24/7 Wall St.)
   Korea/Asia
-      79h  SK Hynix Jumped 11% in Seoul. Roughly One-Fifth of This South Korea ETF Is Riding on the Stock  (24/7 Wall St.)
-     153h  Why Investors Should Consider South Korea ETFs for the Long Term  (Zacks)
+      80h  SK Hynix Jumped 11% in Seoul. Roughly One-Fifth of This South Korea ETF Is Riding on the Stock  (24/7 Wall St.)
+     154h  Why Investors Should Consider South Korea ETFs for the Long Term  (Zacks)
   energy/materials
-       6h  Exchange-Traded Funds, US Equities Mixed After Midday  (MT Newswires)
-      10h  Sector Update: Energy Stocks Decline Premarket Thursday  (MT Newswires)
+       7h  Sector Update: Energy Stocks Softer in Afternoon Trading  (MT Newswires)
+       7h  Exchange-Traded Funds, US Equities Mixed After Midday  (MT Newswires)
+      11h  Sector Update: Energy Stocks Decline Premarket Thursday  (MT Newswires)
   healthcare
-      10h  Sector Update: Healthcare Stocks Lean Lower Premarket Thursday  (MT Newswires)
+       7h  Sector Update: Healthcare Stocks Fall Thursday Afternoon  (MT Newswires)
+      11h  Sector Update: Healthcare Stocks Lean Lower Premarket Thursday  (MT Newswires)
   index
-       9h  Holding Nvidia At $152? Some Recoveries Took Years  (Trefis)
-       9h  S&P 500 Today: What Investors Need to Know After the Stock Market Opened  (24/7 Wall St.)
-      10h  Are Bonds The Real Fed Hike Risk For 60/40?  (Trefis)
+      10h  Holding Nvidia At $152? Some Recoveries Took Years  (Trefis)
+      11h  S&P 500 Today: What Investors Need to Know After the Stock Market Opened  (24/7 Wall St.)
+      11h  Are Bonds The Real Fed Hike Risk For 60/40?  (Trefis)
   platforms/consumer
-       6h  Sector Update: Consumer Stocks Decline Thursday Afternoon  (MT Newswires)
-      10h  Sector Update: Consumer Stocks Decline Pre-Bell Thursday  (MT Newswires)
+       7h  Sector Update: Consumer Stocks Decline Thursday Afternoon  (MT Newswires)
+      12h  Sector Update: Consumer Stocks Decline Pre-Bell Thursday  (MT Newswires)
   rates
-      27h  Earned Interest: Are Perps Just Retail Gambling?  (etf.com)
-      28h  The 10-Year Treasury Yield Is Back Above 5%, and That’s a Warning Sign for Stocks  (24/7 Wall St.)
-      50h  How a 67-Year-Old With $400,000 in VGLT Gave Up $117,400 in a Single Year  (24/7 Wall St.)
+      28h  Earned Interest: Are Perps Just Retail Gambling?  (etf.com)
+      29h  The 10-Year Treasury Yield Is Back Above 5%, and That’s a Warning Sign for Stocks  (24/7 Wall St.)
+      52h  How a 67-Year-Old With $400,000 in VGLT Gave Up $117,400 in a Single Year  (24/7 Wall St.)
   semis/memory
-      13h  Top Semiconductor ETFs to Buy Before 2026 Ends  (Zacks)
-      13h  Pending Huang Capitol Show Dents Wall Street Pre-Bell; Asia, Europe Up  (MT Newswires)
-      13h  Nvidia Drops 3% After Huang's Testimony. Sell Before He Testifies Again?  (Trefis)
+       6h  Waiting On IGV To Catch Chips? History Is Mixed  (Trefis)
+      14h  Top Semiconductor ETFs to Buy Before 2026 Ends  (Zacks)
+      14h  Pending Huang Capitol Show Dents Wall Street Pre-Bell; Asia, Europe Up  (MT Newswires)
   software/cyber
-      56h  The Tech Trade May Move on 3 Remaining Earning Reports  (Barrons.com)
+      57h  The Tech Trade May Move on 3 Remaining Earning Reports  (Barrons.com)
   space
-       7h  Rocket Lab Rises 5%, AST SpaceMobile Advances 4% as Space Stocks Extend a Weeklong Rally; SpaceX Dips  (24/7 Wall St.)
-       7h  Yorkville Ives Initiates Coverage Of RKLB Stock – Highlights Market’s Recognition Of Generational Shift In US   (Stocktwits)
-       9h  SpaceX Prints $4.4B in Q3 Profit While Rocket Lab Pushes Neutron to 2027—Choose Proven Scale or Challenger Ups  (24/7 Wall St.)
+       8h  Rocket Lab Rises 5%, AST SpaceMobile Advances 4% as Space Stocks Extend a Weeklong Rally; SpaceX Dips  (24/7 Wall St.)
+       8h  Yorkville Ives Initiates Coverage Of RKLB Stock – Highlights Market’s Recognition Of Generational Shift In US   (Stocktwits)
+      10h  SpaceX Prints $4.4B in Q3 Profit While Rocket Lab Pushes Neutron to 2027—Choose Proven Scale or Challenger Ups  (24/7 Wall St.)
   staples/retail
-      10h  How Is Colgate-Palmolive's Stock Performance Compared to Other Consumer Defensive Stocks  (Barchart)
-  focus COST
-       7h  Costco's November Sales Surge as Its Value Strategy Pays Off  (Zacks)
-       8h  Michael Burry Is Betting Against Warren Buffett’s Favorite Stocks. It’s No Longer Just the AI Bubble He’s Targ  (24/7 Wall St.)
-       8h  Costco Wholesale's Strong Sales to Support Share Gains, BofA Says  (MT Newswires)
+      11h  How Is Colgate-Palmolive's Stock Performance Compared to Other Consumer Defensive Stocks  (Barchart)
+  focus XYZ100
+       8h  Ondas Gains 5% as It Unveils Palantir-Backed AI Battle Planning Platform; Red Cat Climbs 7%, Unusual Machines   (24/7 Wall St.)
+       8h  Lumentum and Applied Optoelectronics Rise 6% as STMicroelectronics Buys a Photonics Startup; Coherent Climbs 5  (24/7 Wall St.)
+       9h  Nebius Surges 10%, CoreWeave Gains 6% After Dylan Patel Says They’ve ‘Struck Gold’; IREN Rises 3%  (24/7 Wall St.)
   focus LLY
-       7h  Novo Nordisk Stock Is 72% Below Its Record. Does the New Ozempic Pill Make It a Buy?  (24/7 Wall St.)
-       8h  The Dow Is Up 6.5% in 7 Days While Nvidia Drags Tech Down  (24/7 Wall St.)
+       8h  Novo Nordisk Stock Is 72% Below Its Record. Does the New Ozempic Pill Make It a Buy?  (24/7 Wall St.)
+       9h  The Dow Is Up 6.5% in 7 Days While Nvidia Drags Tech Down  (24/7 Wall St.)
+  focus COST
+       9h  Costco's November Sales Surge as Its Value Strategy Pays Off  (Zacks)
+       9h  Michael Burry Is Betting Against Warren Buffett’s Favorite Stocks. It’s No Longer Just the AI Bubble He’s Targ  (24/7 Wall St.)
+      10h  Costco Wholesale's Strong Sales to Support Share Gains, BofA Says  (MT Newswires)
   focus MRNA
-       6h  Moderna Sinks 6% as Deutsche Bank Cuts to Sell, Sees No “Realistic Scenario” for Upside  (TIKR)
-       8h  Moderna Prepares Cancer Therapy Filing With Merck as Vaccine Growth Outlook Rises  (MarketBeat)
+       6h  Sell Moderna Stock, Says Deutsche Bank. It Hasn’t Said That Since the Pandemic.  (Barrons.com)
+       7h  Could You Have Seen Moderna's $24-To-$253 Run Coming?  (Trefis)
+       8h  Moderna Sinks 6% as Deutsche Bank Cuts to Sell, Sees No “Realistic Scenario” for Upside  (TIKR)
   focus BB
-      11h  Is Trending Stock BlackBerry Limited (BB) a Buy Now?  (Zacks)
-      13h  BlackBerry to Announce Fiscal Third Quarter 2027 Results on December 17, 2026  (ACCESS Newswire)
-      18h  BB Stock Eyes Best Year Since 2003: Traders See A BlackBerry Payday In Trump’s Push To Guard US Secrets  (Stocktwits)
+      13h  Is Trending Stock BlackBerry Limited (BB) a Buy Now?  (Zacks)
+      14h  BlackBerry to Announce Fiscal Third Quarter 2027 Results on December 17, 2026  (ACCESS Newswire)
+      19h  BB Stock Eyes Best Year Since 2003: Traders See A BlackBerry Payday In Trump’s Push To Guard US Secrets  (Stocktwits)
   focus CRCL
-       7h  Bitcoin crash drags Strategy, Coinbase, Circle stocks down  (TheStreet)
-       8h  Strategy, Coinbase Shares Plunge Amid Quantum Security Fears, Gold Surges  (CryptoProwl)
-       8h  Circle, Nairobi Securities Exchange Explore Stablecoins for Kenyan Markets  (CryptoProwl)
+       8h  Bitcoin crash drags Strategy, Coinbase, Circle stocks down  (TheStreet)
+      10h  Strategy, Coinbase Shares Plunge Amid Quantum Security Fears, Gold Surges  (CryptoProwl)
   focus IBM
-       6h  ⚡Flash Heard: Encryption Worries Drive a Rally for Defenders  (The Wall Street Journal)
-       6h  A Few Tech Stocks Are Winning in the Encryption Warning Aftermath  (Barrons.com)
+       6h  IBM CEO Urges Immediate Action on Post-Quantum Security, Points to Technology and Expertise Available Today  (PR Newswire)
+       7h  ⚡Flash Heard: Encryption Worries Drive a Rally for Defenders  (The Wall Street Journal)
+       7h  A Few Tech Stocks Are Winning in the Encryption Warning Aftermath  (Barrons.com)
 
 HISTORY by cluster: perp 4h (15m bars) / 1d / 5d, underlying 1m / 3m / 1y, from 52w high, vs 50d/200d, rng = place in 52w range
   coin         4h    1d    5d     1m     3m     1y  frHi   50d  200d  rng  52w lo-hi
  [AI infra/cloud]
-  NBIS       -0.6 +13.9 +28.7  -24.3  -45.5    +12   -62   -29   -36 0.18  73.52-299.86
-  BE         -1.0  +3.1 +40.7   +6.2   -3.6    +92   -35    +3    +1 0.55  75.7-351.28
-  CRWV       -0.7  +6.7 +25.6   +1.6  -35.4    -36   -60   -12   -37 0.17  37.4-138.25
-  ORCL       -0.0  +1.6  +0.7  -14.7  -30.1    -50   -57   -15   -29 0.06  99.34-250.25
-  IREN       +0.8  +3.4 +21.9  -33.4  -60.9    -65   -77   -38   -60 0.08  11.343-70.707
-  DELL       +0.3  +7.6 +21.1   -7.9  -27.2   +171   -37   -13    +5 0.55  110.22-595.51
-  IBM        -0.6  +8.9 +10.4   +9.9  +17.0    -11   -17   +15   +13 0.57  199.19-332.46
+  NBIS       +0.0 +11.8 +29.7  -27.6  -49.9     -0   -66   -38   -43 0.13  73.52-299.86
+  BE         -0.2  -0.4 +40.6  +15.1   +3.9    +91   -36    +2    +0 0.54  75.7-351.28
+  CRWV       -0.1  +4.9 +26.2   +3.9  -35.6    -39   -62   -17   -40 0.15  37.4-138.25
+  ORCL       +0.1  +0.9  +0.9  -10.1  -26.5    -50   -57   -16   -29 0.05  99.34-250.25
+  IREN       +1.1  +1.4 +22.0  -26.2  -58.9    -65   -77   -39   -60 0.08  11.343-70.707
+  DELL       +0.5  +6.8 +22.2   -9.1  -27.4   +157   -40   -19    +0 0.51  110.22-595.51
+  IBM        -0.3  +8.8 +10.3   +0.1   +9.0    -18   -24    +6    +4 0.40  199.19-332.46
  [EM/other]
-  EWZ        +0.7  -2.0  -5.4   -1.2  -17.8    -10   -29   -12   -14 0.19  28.46-43.9
+  EWZ        +0.3  -1.7  -5.4   +0.2  -15.4     -7   -27   -10   -12 0.24  28.46-43.9
  [Korea/Asia]
-  SKHX       +1.9  +8.0 +26.6   +9.9  -13.9   +156   -53    +1   -10 0.35  5.25e+05-2.987e+06
-  SKHY       +2.9  +8.4 +21.8   -6.9  -14.2    -16   -30    -5   n/a 0.39  101.91-199.87
-  SMSN       +1.1  +5.2 +16.5   +1.6  -18.3    +95   -45    -7   -16 0.38  1.027e+05-3.745e+05
-  KORU       +2.5 +14.2 +49.1  -19.7  -57.3    +20   -86   -26   -62 0.07  4.4-63.985
-  EWY        +0.8  +4.7 +15.1   +0.1  -14.1    +69   -30    -1    -6 0.50  88.4-220.89
-  JP225      +0.2  +1.6  +5.1   -2.2   -7.1    +21   -15    -2    -1 0.54  48644-72832
-  HYUNDAI    +1.5  +3.3  +7.1   -2.4  -24.2     +1   -63    -3   -37 0.08  2.405e+05-7.83e+05
-  BABA       -0.1  -0.9  -3.1  -13.1  -22.0    -45   -52   -13   -26 0.06  80.96-181.1
-  KR200      +0.8  +4.3 +14.9    n/a    n/a    n/a   n/a   n/a   n/a  n/a  no underlying history
-  SOFTBANK   +3.2  +7.5 +18.9  -19.7  -34.1    -25   -62   -24   -34 0.12  2652-9074
+  SKHX       +0.4  +7.6 +27.3  +12.0  -12.2   +161   -53    +3    -8 0.36  5.25e+05-2.987e+06
+  SKHY       +0.8  +7.0 +21.6  -11.1  -20.4    -22   -34   -12   n/a 0.30  101.91-199.87
+  SMSN       +0.6  +5.2 +17.5   +3.5  -16.8    +98   -44    -5   -14 0.39  1.027e+05-3.745e+05
+  KORU       +0.2 +11.7 +50.9  -25.2  -61.5     +5   -88   -37   -67 0.06  4.4-63.985
+  EWY        +0.1  +4.0 +15.7   -2.2  -17.1    +61   -33    -6   -10 0.45  88.4-220.89
+  JP225      +0.1  +1.0  +5.0   -1.7   -6.6    +22   -15    -2    -1 0.55  48644-72832
+  HYUNDAI    +0.5  +2.4  +7.1   -3.1  -24.7     +0   -64    -4   -37 0.08  2.405e+05-7.83e+05
+  BABA       +0.8  -0.1  -2.1  -13.1  -21.1    -44   -51   -13   -25 0.07  80.96-181.1
+  KR200      +0.1  +3.8 +15.6    n/a    n/a    n/a   n/a   n/a   n/a  n/a  no underlying history
+  SOFTBANK  +10.4 +13.2 +28.3  -12.8  -28.4    -18   -59   -18   -28 0.17  2652-9074
  [crypto-beta]
-  MSTR       +2.2 -12.8  -9.6  -47.7  -51.0    -62   -64   -45   -45 0.01  69.32-198.4
-  CRCL       +1.1  -7.3  -5.7  -39.4  -55.8    -48   -67   -37   -47 0.03  43.11-140
-  COIN       +1.7  -7.9  -7.5  -33.0  -49.5    -64   -66   -35   -43 0.01  94.88-284.74
-  HOOD       +0.7  -1.4  +9.0  -14.6  -41.3    -47   -48   -20   -19 0.15  61.26-139.75
+  MSTR       -1.7 -14.3 -10.3  -35.8  -31.8    -55   -58   -35   -35 0.11  70.37-198.4
+  CRCL       -1.2  -8.6  -6.2  -30.1  -43.2    -42   -64   -31   -41 0.08  43.11-140
+  COIN       -0.9  -9.0  -8.0  -21.6  -38.2    -61   -62   -29   -37 0.07  94.88-284.74
+  HOOD       -0.5  -2.7  +8.7  -10.0  -29.5    -45   -46   -18   -17 0.18  61.26-139.75
  [energy/materials]
-  USAR       +0.9  -1.8 +19.5   -8.2  -54.8    -54   -76   -19   -54 0.07  6.01-32.8
+  USAR       +0.1  -2.5 +20.3   -8.1  -54.4    -53   -75   -19   -53 0.08  6.01-32.8
  [healthcare]
-  MRNA       -1.0  -4.1  +6.7   +7.7  +65.2   +865   -12   +12  +128 0.86  24.7-280.8
-  LLY        +0.1  -1.8  -0.6   -1.3  +20.0    +37    -6    +7   +23 0.87  850.51-1475.2
-  HIMS       +0.7  +1.8  +2.3  -40.1  -44.7    -62   -62   -37   -42 0.07  13.46-40.99
+  MRNA       -1.6  -5.0  +6.1  +14.4  +67.5   +891   -10   +16  +136 0.89  24.7-280.8
+  LLY        -0.1  -1.7  -0.5   -0.0  +21.6    +39    -4    +8   +25 0.90  850.51-1475.2
+  HIMS       -0.0  +1.4  +2.7  -39.9  -47.1    -62   -63   -38   -43 0.06  13.46-40.99
  [index]
-  XYZ100     -0.1  +1.1  +3.4   -2.0   -6.3     +8   -12    -4    -2 0.56  22841-31361
-  SP500      -0.1  +0.1  +1.3   -2.2   -4.4     +8    -6    -2    +1 0.71  6316.9-7844.5
+  XYZ100     -0.1  +0.6  +3.6   -2.0   -6.3     +8   -12    -4    -2 0.56  22841-31361
+  SP500      -0.1  -0.0  +1.5   -2.2   -4.4     +8    -6    -2    +1 0.71  6316.9-7844.5
  [platforms/consumer]
-  GOOGL      +0.0  +0.2  +5.8   +4.2  -14.8     -8   -29    -7   -13 0.20  262.73-408.61
-  AAPL       -0.0  -1.5  -3.5   +4.5   +5.7    +24    -4    +1   +13 0.88  243.42-360.83
-  TSLA       -0.7  -0.3  +5.8   +6.6  +12.9     -7   -15   +11   +11 0.63  297.38-498.83
-  META       -0.4  -2.4  +0.3   +1.0   +2.8     -5   -20    -6    +0 0.41  520.26-779.82
-  AMZN       -0.0  -1.2  +1.7   +3.2   -0.0    +13   -10    +1    +5 0.69  196-287.2
-  TTWO       -0.3  -3.9  -0.6  +17.5   +7.0     -7   -14    +9    +4 0.55  183.86-265.94
-  GME        +0.1  -1.1  -3.8   +4.8  +32.2    +11   -10    -0   +11 0.73  17.79-28.3
-  NFLX       +0.0  -0.8  -1.8   -5.7  -27.7    -42   -45    -8   -24 0.06  56.56-108.95
+  GOOGL      -0.0  -0.1  +5.9   +4.5  -13.5     -8   -29    -7   -13 0.20  262.73-408.61
+  AAPL       -0.1  -1.3  -3.4   +3.7   +8.0    +25    -3    +2   +15 0.92  243.42-360.83
+  TSLA       -0.7  -0.7  +5.9   +5.1  +18.9     -7   -15   +12   +11 0.63  297.38-498.83
+  META       -0.1  -2.9  +0.4   +6.5   +9.0     -2   -17    -3    +3 0.49  520.26-779.82
+  AMZN       -0.2  -1.5  +1.7   +6.9   +2.9    +15    -9    +3    +6 0.73  196-287.2
+  TTWO       -0.3  -4.4  -0.7  +25.1  +11.2     -3   -10   +14    +9 0.69  183.86-265.94
+  GME        -0.1  -1.3  -4.0   +6.2  +35.4    +12    -9    +1   +12 0.75  17.79-28.3
+  NFLX       -0.1  -1.0  -1.8   -3.4  -27.2    -42   -45    -8   -24 0.07  56.56-108.95
  [rates]
-  TLT        -0.1  -0.5  -1.5   -1.5   -2.7    -10   -12    -0    -5 0.24  76.43-90.86
+  TLT        -0.1  -0.5  -1.9   -2.4   -2.6    -10   -12    -0    -5 0.23  76.43-90.86
  [semis/memory]
-  NVDA       +0.0  -0.5  +1.1  -27.2  -34.1    -18   -38   -23   -25 0.22  124.5-243.37
-  SOXL       +1.0 +14.8 +30.3  -34.9  -55.4     +5   -84   -47   -61 0.08  24.61-302
-  SNDK       +4.6 +19.3 +23.9  -35.8  -45.8   +279   -66   -40   -37 0.29  23.71-294.3
-  MU         +1.1  +7.4 +19.3  -11.0  -20.6   +236   -39   -12    -3 0.52  221.69-1255
-  DRAM       +1.3  +6.9 +19.7   -6.4  -20.4    +61   -45    -7   n/a 0.33  26.14-81.34
-  INTC       +0.3  +4.7 +10.4   +4.1  -31.2    +56   -56   -23   -28 0.26  34.95-142.35
-  AMD        -0.1  +7.6 +16.2   +1.3   +7.5   +127   -26    -8   +12 0.64  188.22-658.52
-  KIOXIA     +3.8 +14.7 +29.6   -0.8  -36.1   +252   -72   -16   -31 0.22  2866-37567
-  SOXS       -1.4 -14.3 -27.2  -27.6  -24.7    -94   -95   -18   -67 0.01  28.46-760
-  MRVL       +0.3  +6.6 +15.5   -6.1  -22.7    +64   -51   -21   -16 0.35  70.69-329.88
-  ARM        +0.2  +3.7  +4.6  -11.3  -26.0    +28   -60   -19   -24 0.23  100.02-452.7
-  TSM        +0.3  +1.7  +6.6   -7.1   -9.8    +28   -23    -8    -7 0.48  275.08-487.47
-  LITE       -0.2  +6.0 +20.5   -9.9  -27.7    +87   -46   -20   -25 0.37  306-1143
-  QCOM       -0.0  +1.4  -5.8   +2.8   +0.3     -3   -35    -3    -2 0.34  121.99-259.92
-  AVGO       +0.2  +2.0 +10.2   +3.6   -3.7    -10   -30    +2    -6 0.30  278-495
-  WDC        -0.5  +2.8 +13.1   -5.1  -25.3   +105   -59    -6   -22 0.27  153.01-799.87
-  SMH        +0.4  +3.5  +7.1   -9.5  -15.1    +30   -30   -11   -11 0.39  338.06-671.83
-  AAOI       -0.3  +4.3  +7.6  -31.6  -56.4    +67   -81   -39   -62 0.09  24.83-233.67
-  MUU        +2.0 +14.4 +40.3  -33.9  -51.8   +330   -76   -37   -41 0.20  3.1097-62.64
-  ASML       -0.1  +4.1  +2.8  -11.8  -16.9    +23   -32   -13   -14 0.36  1010-2000
+  NVDA       -0.2  -1.1  +1.3  -24.9  -32.4    -17   -38   -23   -25 0.23  124.5-243.37
+  SOXL       +0.5 +11.4 +32.8  -38.2  -60.4     -7   -86   -54   -66 0.06  24.61-302
+  SNDK       -1.0 +16.3 +23.2  -45.2  -52.7   +254   -68   -45   -41 0.26  23.71-294.3
+  MU         +0.6  +6.5 +20.0  -13.7  -24.7   +217   -43   -17    -8 0.48  221.69-1255
+  DRAM       +0.5  +6.4 +20.6   -9.4  -25.4    +51   -48   -13   n/a 0.29  26.14-81.34
+  INTC       +0.2  +3.5 +11.2   +0.9  -32.8    +49   -57   -27   -31 0.24  34.95-142.35
+  KIOXIA     +2.7 +13.5 +31.0   +4.2  -32.8   +270   -70   -12   -27 0.24  2866-37567
+  AMD        +0.3  +6.5 +17.2   -1.9   +0.2   +112   -30   -15    +5 0.57  188.22-658.52
+  SOXS       -0.4 -11.6 -28.5  -23.1  -13.9    -93   -94    -5   -63 0.02  28.46-760
+  MRVL       +0.1  +4.3 +16.1  -10.2  -25.5    +57   -53   -26   -19 0.32  70.69-329.88
+  ARM        +0.0  +2.5  +5.6  -11.7  -26.0    +24   -62   -23   -26 0.21  100.02-452.7
+  TSM        -0.5  +0.5  +6.3   -7.0  -10.8    +27   -24   -10    -8 0.45  275.08-487.47
+  LITE       -0.1  +3.6 +20.4  -14.2  -32.5    +79   -49   -24   -28 0.34  306-1143
+  QCOM       -0.2  +0.9  -5.4   +2.8   -2.0     -4   -36    -5    -3 0.32  121.99-259.92
+  AVGO       +0.1  +1.0 +10.6   +5.6   -7.3    -11   -31    +1    -7 0.29  278-495
+  WDC        +0.4  +1.9 +14.1   -4.5  -28.0   +101   -60    -9   -24 0.26  153.01-799.87
+  SMH        +0.2  +2.6  +7.8  -10.4  -17.3    +26   -32   -14   -14 0.35  338.06-671.83
+  AAOI       -0.9  +1.7  +7.8  -31.2  -58.3    +64   -82   -41   -63 0.09  24.83-233.67
+  MUU        +1.0 +12.1 +41.6  -37.6  -56.4   +286   -79   -44   -47 0.17  3.1097-62.64
+  ASML       +1.3  +3.7  +3.7  -14.1  -22.0    +18   -34   -17   -18 0.30  1010-2000
  [software/cyber]
-  NET        -1.3 +13.5 +27.1  +36.6  +31.3    +83    -4   +18   +43 0.93  158.83-388.95
-  MSFT       -0.1  -1.4  -5.4  -10.3   -8.4     -3   -16   -10    +5 0.56  349.2-559.15
-  CRWD       +0.1 +15.2 +26.0  +11.0  +26.4   +112    -5   +11   +50 0.92  85.68-286.99
-  BB         -0.7  +2.7 +20.2  +32.2  +40.6   +155   -20   +22   +45 0.74  3.12-13.59
-  PANW       +0.2 +16.0 +27.8  +31.9  +39.2   +136    -3   +25   +59 0.96  139.57-474.28
-  PLTR       -0.7  -0.5  +5.9   +3.6   -0.4     +2   -15    -0   +17 0.71  106.37-212.94
-  NOW        +0.7  -0.6  -5.2  -19.6  -39.7    -48   -50   -27   -22 0.07  81.24-175
+  NET        -0.9 +11.8 +26.8  +24.4  +21.0    +62   -11    +5   +27 0.81  158.83-370.35
+  MSFT       -0.2  -1.8  -5.5   -6.0   -4.1     -1   -15    -8    +7 0.61  349.2-559.15
+  CRWD       -0.1 +12.3 +25.0   -1.1  +17.6    +87   -17    -2   +33 0.76  85.68-286.99
+  BB         +0.0  +1.3 +20.4  +32.5  +39.7   +150   -22   +21   +43 0.72  3.12-13.59
+  PANW       +0.1 +13.5 +27.4  +15.0  +23.2   +107    -6   +10   +40 0.91  139.57-432.33
+  PLTR       -0.6  -1.6  +5.6   +3.1   +8.5     +3   -14    +1   +18 0.73  106.37-212.94
+  NOW        +0.2  -0.7  -4.9  -15.1  -34.1    -46   -49   -26   -20 0.09  81.24-175
  [space]
-  SPCX       -0.8  -0.1  +4.5   -1.8   -7.3    -14   -39    -4   n/a 0.28  104.83-225.64
-  RKLB       -0.7  +4.3 +18.8  +10.5   -5.8    +22   -60    +2   -22 0.17  42.12-151
+  SPCX       -0.1  -0.9  +4.4   +2.6   -0.6    -13   -38    -4   n/a 0.29  104.83-225.64
+  RKLB       -0.1  +2.8 +19.3  +12.5   -7.2    +19   -61    -1   -24 0.15  42.12-151
  [staples/retail]
-  COST       -0.4  +0.3  -0.4   +7.5  +18.4    +22    -3    +8   +11 0.90  844.06-1123.7
+  COST       -0.3  +0.4  -0.5   +4.8  +17.4    +22    -3    +8   +11 0.88  844.06-1123.7
 
-brief built in 57s
+brief built in 59s

@@ -1,4 +1,4 @@
-SCOUT 2026-12-04T00:28:31Z  scanned 67 in-mandate markets in 15.3s (skipped 21 below $0.5M/24h today)
+SCOUT 2026-12-04T01:41:36Z  scanned 67 in-mandate markets in 17.7s (skipped 21 below $0.5M/24h today)
 
 PORTFOLIO VIEW (multi-week; daily bars = calendar days, the perps trade 24/7)
 legend: 1m/3m/6m = returns %, fromHi = % below the high of the last year (or the history we have), vs50 = %
@@ -10,53 +10,53 @@ legend: 1m/3m/6m = returns %, fromHi = % below the high of the last year (or the
 
 BENCHMARK (the core)
 coin           px  vol$M    1m%    3m%    6m% fromHi  vs50 vol/w trd  beta  corr fnd%wk  pmom score  cluster, flags
-XYZ100      27541 1154.8   -3.1   -7.0   -5.2  -12.2  -1.0   4.7  -2  +1.0 +1.00  -0.01 -0.38 -0.88  [index] 
+XYZ100      27600 1156.0   -2.9   -6.8   -5.0  -12.0  -0.8   4.7  -2  +1.0 +1.00  +0.02 -0.37 -0.88  [index] 
 
 TOP 8 PORTFOLIO LONGS (multi-week momentum + trend + carry)
 coin           px  vol$M    1m%    3m%    6m% fromHi  vs50 vol/w trd  beta  corr fnd%wk  pmom score  cluster, flags
-COST         1094    1.6   +3.5  +19.3  +12.4   -2.7  +3.7   2.8  +2  -0.2 -0.26  +0.48 +1.17 +1.50  [staples/retail] WIDE 6bp
-LLY        1391.6    1.4   -1.9  +20.7  +21.3   -6.5  +1.9   4.6  +2  +0.1 +0.13  +0.26 +0.76 +1.21  [healthcare] WIDE 7bp
-MRNA       241.81    5.8   -5.9  +66.9    n/a  -13.8  +7.6  14.5  +2  +1.3 +0.39  +0.23 +0.59 +1.08  [healthcare] WIDE 9bp | YOUNG 108d of daily history
-BB         10.769    5.5  +23.2  +39.5  +16.9  -20.8 +22.4  10.6  +2  +1.5 +0.62  -0.46 +0.52 +1.06  [software/cyber] WIDE 20bp
-NET        374.78   48.8  +41.8  +35.1    n/a   -3.6 +24.7  11.0  +0  +1.2 +0.48  -0.26 +1.02 +1.05  [software/cyber] SHOCK +3.0sd/24h | WIDE 12bp | YOUNG 109d of daily history
-TSLA        421.9   39.0  +10.3  +18.5   +6.3   -7.0  +9.9   7.8  +2  +1.4 +0.82  +0.10 +0.37 +0.86  [platforms/consumer] 
-IBM         274.3    3.3   +7.7  +16.9   -2.0  -18.4 +11.8   5.0  +2  +0.3 +0.25  -0.12 +0.30 +0.82  [AI infra/cloud] SHOCK +4.8sd/24h | WIDE 9bp
-GME        25.369    1.5   +0.9  +32.0  +13.9  -18.2  -0.5   6.3  +0  +0.4 +0.25  +0.10 +0.72 +0.70  [platforms/consumer] WIDE 9bp
+COST       1093.1    1.6   +3.5  +19.2  +12.3   -2.8  +3.6   2.8  +2  -0.2 -0.26  +0.10 +1.16 +1.62  [staples/retail] 
+LLY        1390.5    1.4   -2.0  +20.6  +21.2   -6.6  +1.8   4.6  +2  +0.1 +0.13  +0.10 +0.76 +1.24  [healthcare] WIDE 8bp
+NET        373.55   49.1  +41.3  +34.7    n/a   -3.9 +24.3  11.0  +0  +1.2 +0.48  -0.53 +1.01 +1.06  [software/cyber] SHOCK +2.6sd/24h | WIDE 17bp | CARRY -0.5%/wk (shorts pay) | YOUNG 109d of daily history
+MRNA       240.81    5.8   -6.3  +66.3    n/a  -14.1  +7.2  14.5  +2  +1.3 +0.39  +0.61 +0.58 +1.04  [healthcare] WIDE 9bp | CARRY +0.6%/wk (longs pay) | YOUNG 108d of daily history
+BB         10.796    5.5  +23.5  +39.9  +17.2  -20.6 +22.7  10.6  +2  +1.5 +0.62  +1.64 +0.52 +0.87  [software/cyber] FUND +0.98bp/h (longs pay) | WIDE 21bp | CARRY +1.6%/wk (longs pay)
+TSLA        422.2   38.2  +10.4  +18.6   +6.4   -6.9  +9.9   7.8  +2  +1.4 +0.82  +0.10 +0.37 +0.86  [platforms/consumer] 
+IBM        274.22    3.4   +7.7  +16.9   -2.0  -18.4 +11.8   5.0  +2  +0.3 +0.25  +0.41 +0.30 +0.72  [AI infra/cloud] SHOCK +4.8sd/24h | WIDE 8bp
+GME        25.354    1.5   +0.8  +31.9  +13.9  -18.3  -0.5   6.3  +0  +0.4 +0.25  +0.10 +0.72 +0.70  [platforms/consumer] WIDE 12bp
 
 TOP 8 PORTFOLIO SHORTS / HEDGES (weakest multi-week: shorts, hedges, pair legs)
 coin           px  vol$M    1m%    3m%    6m% fromHi  vs50 vol/w trd  beta  corr fnd%wk  pmom score  cluster, flags
-CRCL       46.253   54.5  -39.1  -54.4  -43.9  -67.0 -29.2  10.1  -2  +1.3 +0.53  +0.10 -1.74 -2.25  [crypto-beta] 
-MSTR       72.603   85.0  -49.5  -49.5  -41.9  -63.2 -36.1  11.6  -2  +1.5 +0.53  +0.32 -1.51 -2.04  [crypto-beta] SHOCK -2.1sd/24h
-COIN       98.839   17.9  -34.8  -46.8  -36.7  -55.5 -25.9   9.3  -2  +1.4 +0.58  +0.10 -1.52 -2.03  [crypto-beta] WIDE 7bp
-NFLX       59.539    0.9  -10.3  -24.2  -27.4  -46.1  -4.9   4.8  -2  +0.2 +0.15  +0.10 -1.36 -1.88  [platforms/consumer] 
-USAR        7.945    3.1   -3.4  -55.3  -65.8  -75.8  -4.4  13.5  -2  +1.8 +0.60  -0.90 -1.43 -1.86  [energy/materials] FUND -0.54bp/h (shorts pay) | WIDE 8bp | CARRY -0.9%/wk (shorts pay)
-HIMS       15.371    0.6  -42.5  -44.5  -41.1  -60.7 -29.8  12.4  -2  +1.2 +0.44  +0.10 -1.32 -1.83  [healthcare] WIDE 13bp
-BABA       87.195    1.7  -17.4  -23.2  -28.1  -48.1  -9.5   5.7  -2  +0.4 +0.26  +0.07 -1.26 -1.77  [Korea/Asia] 
-IREN       16.629   10.4  -23.7  -62.1    n/a  -66.4 -17.3  18.3  -2  +3.0 +0.76  +0.10 -1.23 -1.73  [AI infra/cloud] YOUNG 109d of daily history
+CRCL       46.015   55.1  -39.4  -54.6  -44.2  -67.1 -29.6  10.1  -2  +1.3 +0.53  +0.55 -1.75 -2.30  [crypto-beta] CARRY +0.6%/wk (longs pay)
+MSTR       72.121   85.6  -49.8  -49.8  -42.3  -63.4 -36.5  11.6  -2  +1.5 +0.53  +0.70 -1.53 -2.09  [crypto-beta] SHOCK -2.3sd/24h | CARRY +0.7%/wk (longs pay)
+COIN       98.347   17.9  -35.1  -47.0  -37.0  -55.8 -26.3   9.3  -2  +1.4 +0.58  +0.15 -1.53 -2.05  [crypto-beta] 
+USAR       7.9972    3.3   -2.8  -55.0  -65.6  -75.6  -3.7  13.5  -2  +1.8 +0.60  -0.18 -1.42 -1.91  [energy/materials] WIDE 12bp
+NFLX       59.586    0.9  -10.2  -24.2  -27.4  -46.1  -4.8   4.8  -2  +0.2 +0.15  +0.10 -1.35 -1.87  [platforms/consumer] WIDE 7bp
+HIMS        15.41    0.6  -42.4  -44.4  -41.0  -60.6 -29.7  12.4  -2  +1.2 +0.45  +0.18 -1.31 -1.83  [healthcare] WIDE 19bp
+BABA       88.168    1.8  -16.5  -22.4  -27.3  -47.6  -8.5   5.7  -2  +0.4 +0.26  +0.15 -1.21 -1.74  [Korea/Asia] WIDE 11bp
+IREN       16.642   10.5  -23.6  -62.1    n/a  -66.3 -17.2  18.3  -2  +3.0 +0.76  +0.10 -1.23 -1.73  [AI infra/cloud] YOUNG 109d of daily history
 
 BEST LONG PER CLUSTER (multi-week; one cluster = one bet)
-  [staples/retail] COST score +1.50  3m +19.3%  corr -0.26  fund +0.48%/wk
-  [healthcare] LLY score +1.21  3m +20.7%  corr 0.13  fund +0.26%/wk
-  [software/cyber] BB score +1.06  3m +39.5%  corr 0.62  fund -0.46%/wk
-  [platforms/consumer] TSLA score +0.86  3m +18.5%  corr 0.82  fund +0.10%/wk
-  [AI infra/cloud] IBM score +0.82  3m +16.9%  corr 0.25  fund -0.12%/wk
-  [semis/memory] AVGO score -0.20  3m -4.7%  corr 0.80  fund +0.10%/wk
-  [Korea/Asia] SKHX score -0.22  3m -16.9%  corr 0.81  fund -1.18%/wk
-  [space] RKLB score -0.39  3m -7.6%  corr 0.70  fund +0.10%/wk
-  [index] SP500 score -0.78  3m -4.5%  corr 0.95  fund -0.17%/wk
-  [EM/other] EWZ score -0.79  3m -15.5%  corr 0.21  fund +0.10%/wk
-  [rates] TLT score -1.00  3m n/a%  corr -0.22  fund +0.05%/wk
+  [staples/retail] COST score +1.62  3m +19.2%  corr -0.26  fund +0.10%/wk
+  [healthcare] LLY score +1.24  3m +20.6%  corr 0.13  fund +0.10%/wk
+  [software/cyber] NET score +1.06  3m +34.7%  corr 0.48  fund -0.53%/wk
+  [platforms/consumer] TSLA score +0.86  3m +18.6%  corr 0.82  fund +0.10%/wk
+  [AI infra/cloud] IBM score +0.72  3m +16.9%  corr 0.25  fund +0.41%/wk
+  [semis/memory] AMD score -0.05  3m +3.5%  corr 0.84  fund +0.42%/wk
+  [Korea/Asia] SKHX score -0.21  3m -16.2%  corr 0.81  fund -1.17%/wk
+  [space] RKLB score -0.41  3m -7.4%  corr 0.70  fund +0.47%/wk
+  [EM/other] EWZ score -0.75  3m -15.4%  corr 0.21  fund -0.15%/wk
+  [index] SP500 score -0.78  3m -4.3%  corr 0.95  fund -0.15%/wk
+  [rates] TLT score -0.95  3m n/a%  corr -0.22  fund -0.09%/wk
   [crypto-beta] HOOD score -1.52  3m -41.5%  corr 0.71  fund +0.10%/wk
-  [energy/materials] USAR score -1.86  3m -55.3%  corr 0.60  fund -0.90%/wk
+  [energy/materials] USAR score -1.91  3m -55.0%  corr 0.60  fund -0.18%/wk
 
 DIVERSIFIERS (|daily corr to XYZ100| < 0.4 and a positive multi-week score: a different bet)
 coin           px  vol$M    1m%    3m%    6m% fromHi  vs50 vol/w trd  beta  corr fnd%wk  pmom score  cluster, flags
-COST         1094    1.6   +3.5  +19.3  +12.4   -2.7  +3.7   2.8  +2  -0.2 -0.26  +0.48 +1.17 +1.50  [staples/retail] WIDE 6bp
-LLY        1391.6    1.4   -1.9  +20.7  +21.3   -6.5  +1.9   4.6  +2  +0.1 +0.13  +0.26 +0.76 +1.21  [healthcare] WIDE 7bp
-MRNA       241.81    5.8   -5.9  +66.9    n/a  -13.8  +7.6  14.5  +2  +1.3 +0.39  +0.23 +0.59 +1.08  [healthcare] WIDE 9bp | YOUNG 108d of daily history
-IBM         274.3    3.3   +7.7  +16.9   -2.0  -18.4 +11.8   5.0  +2  +0.3 +0.25  -0.12 +0.30 +0.82  [AI infra/cloud] SHOCK +4.8sd/24h | WIDE 9bp
-GME        25.369    1.5   +0.9  +32.0  +13.9  -18.2  -0.5   6.3  +0  +0.4 +0.25  +0.10 +0.72 +0.70  [platforms/consumer] WIDE 9bp
-AAPL       345.84   51.7   -1.1   +7.6  +12.6   -4.2  -0.7   3.5  +0  +0.2 +0.25  +0.09 +0.55 +0.52  [platforms/consumer] 
+COST       1093.1    1.6   +3.5  +19.2  +12.3   -2.8  +3.6   2.8  +2  -0.2 -0.26  +0.10 +1.16 +1.62  [staples/retail] 
+LLY        1390.5    1.4   -2.0  +20.6  +21.2   -6.6  +1.8   4.6  +2  +0.1 +0.13  +0.10 +0.76 +1.24  [healthcare] WIDE 8bp
+MRNA       240.81    5.8   -6.3  +66.3    n/a  -14.1  +7.2  14.5  +2  +1.3 +0.39  +0.61 +0.58 +1.04  [healthcare] WIDE 9bp | CARRY +0.6%/wk (longs pay) | YOUNG 108d of daily history
+IBM        274.22    3.4   +7.7  +16.9   -2.0  -18.4 +11.8   5.0  +2  +0.3 +0.25  +0.41 +0.30 +0.72  [AI infra/cloud] SHOCK +4.8sd/24h | WIDE 8bp
+GME        25.354    1.5   +0.8  +31.9  +13.9  -18.3  -0.5   6.3  +0  +0.4 +0.25  +0.10 +0.72 +0.70  [platforms/consumer] WIDE 12bp
+AAPL       346.14   51.6   -1.0   +7.7  +12.7   -4.1  -0.6   3.5  +0  +0.2 +0.25  +0.10 +0.55 +0.52  [platforms/consumer] 
 
 TACTICAL VIEW (minutes to days: the tactical team, and entries and exits for the portfolio)
 legend: r=returns %, rs5d=5d return minus XYZ100, vol/d=daily realised vol %, z24=24h move in daily sds,
@@ -65,218 +65,229 @@ legend: r=returns %, rs5d=5d return minus XYZ100, vol/d=daily realised vol %, z2
 
 BENCHMARK
 coin           px  vol$M   24h%    5d%   20d%  rs5d vol/d   z24 trd  rsi  rng   fund  spr   mom beta corr  res5d  flags
-XYZ100  2.754e+04 1154.8   +1.1   +3.4   -0.6  +0.0   1.8  +0.6  +2   64 0.73  -0.00  0.7 +1.02  1.0 1.00   -0.0  
+XYZ100   2.76e+04 1156.0   +0.6   +3.6   -0.6  +0.0   1.8  +0.4  +2   72 0.75  +0.01  0.4 +1.00  1.0 1.00   +0.0  
 
 TOP 6 LONG candidates (momentum + carry)
 coin           px  vol$M   24h%    5d%   20d%  rs5d vol/d   z24 trd  rsi  rng   fund  spr   mom beta corr  res5d  flags
-IBM         274.3    3.3   +8.9  +10.4  +11.5  +7.0   1.8  +4.8  +2   71 0.94  -0.07  8.8 +3.13  0.3 0.25   +9.5  SHOCK +4.8sd/24h | WIDE 9bp
-CRWD        274.3    7.4  +15.2  +26.0  +18.7 +22.6   4.0  +3.8  +2   77 0.95  +0.06  8.4 +3.03  1.2 0.52  +22.1  SHOCK +3.8sd/24h | RSI 77 | WIDE 8bp | YOUNG 109d of daily history
-PANW        466.5    4.8  +16.0  +27.8  +26.5 +24.4   4.8  +3.3  +2   70 0.87  +0.17 29.5 +2.83  1.1 0.39  +24.2  SHOCK +3.3sd/24h | WIDE 30bp | YOUNG 16d of daily history
-NET         374.8   48.8  +13.5  +27.1  +22.3 +23.7   4.5  +3.0  +2   59 0.89  -0.15 12.4 +2.77  1.3 0.50  +22.8  SHOCK +3.0sd/24h | WIDE 12bp | YOUNG 109d of daily history
-SKHX         1062  465.4   +8.0  +26.6  +20.3 +23.3   4.9  +1.6  +2   71 0.97  -0.70  1.8 +2.33  2.1 0.77  +19.5  FUND -0.70bp/h (shorts pay) | AT 20D HIGH | CARRY -1.2%/wk (shorts pay)
-KORU         9.03   46.7  +14.2  +49.1  +21.5 +45.7   8.5  +1.7  +2   69 0.95  +0.06  3.3 +2.30  4.0 0.85  +35.5  
+IBM         274.2    3.4   +8.8  +10.3  +11.6  +6.7   1.8  +4.8  +2   69 0.94  +0.25  7.7 +3.12  0.3 0.26   +9.4  SHOCK +4.8sd/24h | WIDE 8bp
+CRWD        273.2    7.4  +12.3  +25.0  +17.7 +21.5   4.0  +3.1  +2   70 0.94  +0.06 11.3 +2.80  1.2 0.52  +20.8  SHOCK +3.1sd/24h | WIDE 11bp | YOUNG 109d of daily history
+PANW        464.6    4.9  +13.5  +27.4  +26.3 +23.8   4.8  +2.8  +2   66 0.86  +0.46 51.7 +2.71  1.1 0.40  +23.6  SHOCK +2.8sd/24h | WIDE 52bp | CARRY +0.8%/wk (longs pay) | YOUNG 16d of daily history
+NET         373.6   49.1  +11.7  +26.7  +21.9 +23.1   4.5  +2.6  +2   55 0.88  -0.31 16.9 +2.66  1.3 0.50  +22.2  SHOCK +2.6sd/24h | WIDE 17bp | CARRY -0.5%/wk (shorts pay) | YOUNG 109d of daily history
+SKHX         1070  497.0   +7.7  +27.4  +21.2 +23.8   4.9  +1.6  +2   74 0.95  -0.70  2.7 +2.36  2.1 0.77  +19.9  FUND -0.70bp/h (shorts pay) | CARRY -1.2%/wk (shorts pay)
+KORU        9.152   49.8  +11.7  +50.9  +22.9 +47.4   8.5  +1.4  +2   74 0.96  +0.18  1.2 +2.30  4.0 0.85  +36.5  
 
 TOP 6 SHORT candidates
 coin           px  vol$M   24h%    5d%   20d%  rs5d vol/d   z24 trd  rsi  rng   fund  spr   mom beta corr  res5d  flags
-MSFT        466.7    9.7   -1.4   -5.4  -10.6  -8.7   1.6  -0.9  -2   39 0.02  +0.06  3.3 -1.90  0.6 0.64   -7.3  AT 20D LOW
-MSTR         72.6   85.0  -12.8   -9.6  -33.8 -13.0   6.1  -2.1  -2   57 0.10  +0.19  2.8 -1.64  2.4 0.70  -17.6  SHOCK -2.1sd/24h
-SOXS        39.11   15.5  -14.3  -27.2  -37.6 -30.6  11.1  -1.3  -2   30 0.04  +0.06  7.6 -1.54 -6.0-0.91   -7.2  WIDE 8bp | YOUNG 11d of daily history
-COIN        98.84   17.9   -7.9   -7.5  -21.6 -10.9   4.5  -1.7  -2   63 0.20  +0.06  7.1 -1.54  1.6 0.64  -13.0  WIDE 7bp
-AAPL        345.8   51.7   -1.5   -3.5   -2.6  -6.9   1.4  -1.1  -2   40 0.26  +0.06  1.8 -1.43  0.4 0.52   -4.8  
-NOW         87.76    0.9   -0.6   -5.2  -13.5  -8.6   2.5  -0.2  -2   46 0.19  +0.11 11.3 -1.37  0.5 0.34   -6.8  WIDE 11bp
+MSFT        466.3    9.4   -1.8   -5.5  -10.8  -9.0   1.6  -1.1  -2   45 0.02  +0.06  2.7 -1.97  0.6 0.64   -7.5  AT 20D LOW
+MSTR        72.12   85.6  -14.3  -10.2  -34.1 -13.8   6.1  -2.3  -2   55 0.09  +0.42  2.1 -1.71  2.4 0.70  -18.7  SHOCK -2.3sd/24h | CARRY +0.7%/wk (longs pay)
+COIN        98.35   17.9   -9.0   -8.1  -22.0 -11.6   4.5  -2.0  -2   67 0.19  +0.09  5.8 -1.62  1.6 0.64  -13.9  
+SOXS        38.36   17.1  -11.6  -28.6  -38.7 -32.1  11.0  -1.1  -2   23 0.03  -1.11  2.6 -1.53 -6.0-0.91   -7.4  FUND -1.11bp/h (shorts pay) | RSI 23 | CARRY -1.9%/wk (shorts pay) | YOUNG 11d of daily history
+CRCL        46.02   55.1   -8.6   -6.2  -25.1  -9.8   5.2  -1.7  -2   61 0.14  +0.33  2.0 -1.43  1.9 0.65  -12.9  CARRY +0.6%/wk (longs pay)
+AAPL        346.1   51.6   -1.3   -3.4   -2.7  -7.0   1.4  -1.0  -2   45 0.28  +0.06  1.9 -1.40  0.4 0.52   -4.8  
 
 BREADTH: best long and best short in every cluster (same cluster = same bet; |corr| < 0.5 = a different bet from the index). res-z = residual 5d move in sds: the non-index edge
 coin           px  vol$M   24h%    5d%   20d%  rs5d vol/d   z24 trd  rsi  rng   fund  spr   mom beta corr  res5d  flags
-[AI infra/cloud] long IBM (score +3.14, res-z +2.4)  short ORCL (score +0.13, res-z -1.0)
-[EM/other] long EWZ (score -1.11, res-z -1.2)  short EWZ (score +1.11, res-z -1.2)
-[Korea/Asia] long SKHX (score +2.35, res-z +2.8)  short BABA (score +1.03, res-z -1.0)
-[crypto-beta] long HOOD (score +0.84, res-z +0.4)  short MSTR (score +1.64, res-z -1.8)
+[AI infra/cloud] long IBM (score +3.10, res-z +2.3)  short ORCL (score +0.17, res-z -1.1)
+[EM/other] long EWZ (score -1.07, res-z -1.2)  short EWZ (score +1.07, res-z -1.2)
+[Korea/Asia] long SKHX (score +2.37, res-z +2.8)  short BABA (score +0.37, res-z -0.8)
+[crypto-beta] long HOOD (score +0.76, res-z +0.4)  short MSTR (score +1.72, res-z -1.9)
 [energy/materials] long USAR (score +0.63, res-z +1.1)  short USAR (score -0.63, res-z +1.1)
-[healthcare] long MRNA (score +0.28, res-z +0.3)  short LLY (score +0.93, res-z -0.3)
-[index] long XYZ100 (score +1.02, res-z -0.0)  short SP500 (score -0.17, res-z -0.9)
-[platforms/consumer] long TSLA (score +0.72, res-z +0.6)  short AAPL (score +1.43, res-z -1.9)
-[rates] long TLT (score -1.06, res-z -0.7)  short TLT (score +1.06, res-z -0.7)
-[semis/memory] long KIOXIA (score +2.18, res-z +1.9)  short SOXS (score +1.54, res-z -0.7)
-[software/cyber] long CRWD (score +3.03, res-z +2.9)  short MSFT (score +1.90, res-z -2.7)
-[space] long RKLB (score +1.60, res-z +1.8)  short SPCX (score -0.31, res-z +0.0)
+[healthcare] long MRNA (score +0.20, res-z +0.2)  short LLY (score +0.90, res-z -0.3)
+[index] long XYZ100 (score +1.00, res-z +0.0)  short SP500 (score -0.69, res-z -0.8)
+[platforms/consumer] long GOOGL (score +0.99, res-z +0.6)  short AAPL (score +1.40, res-z -1.9)
+[rates] long TLT (score -1.16, res-z -0.9)  short TLT (score +1.16, res-z -0.9)
+[semis/memory] long KIOXIA (score +2.21, res-z +2.0)  short SOXS (score +1.51, res-z -0.7)
+[software/cyber] long CRWD (score +2.80, res-z +2.7)  short MSFT (score +1.98, res-z -2.8)
+[space] long RKLB (score +1.55, res-z +1.8)  short SPCX (score -0.25, res-z -0.0)
 [staples/retail] long COST (score +0.40, res-z -0.2)  short COST (score -0.40, res-z -0.2)
 
 LOW-CORRELATION movers (|corr to XYZ100| < 0.5, strongest momentum either way)
 coin           px  vol$M   24h%    5d%   20d%  rs5d vol/d   z24 trd  rsi  rng   fund  spr   mom beta corr  res5d  flags
-IBM         274.3    3.3   +8.9  +10.4  +11.5  +7.0   1.8  +4.8  +2   71 0.94  -0.07  8.8 +3.13  0.3 0.25   +9.5  SHOCK +4.8sd/24h | WIDE 9bp
-PANW        466.5    4.8  +16.0  +27.8  +26.5 +24.4   4.8  +3.3  +2   70 0.87  +0.17 29.5 +2.83  1.1 0.39  +24.2  SHOCK +3.3sd/24h | WIDE 30bp | YOUNG 16d of daily history
-HYUNDAI       217    2.1   +3.3   +7.1   +8.8  +3.8   3.0  +1.1  +2   66 0.84  +0.64 20.0 +1.45  0.8 0.50   +4.4  FUND +0.64bp/h (longs pay) | WIDE 20bp | CARRY +1.1%/wk (longs pay)
-NOW         87.76    0.9   -0.6   -5.2  -13.5  -8.6   2.5  -0.2  -2   46 0.19  +0.11 11.3 -1.37  0.5 0.34   -6.8  WIDE 11bp
-EWZ         31.55    1.2   -2.0   -5.4   -1.5  -8.7   2.8  -0.7  -2   32 0.55  +0.06  9.1 -1.10  0.5 0.34   -7.2  WIDE 9bp
-GME         25.37    1.5   -1.1   -3.8   -0.7  -7.2   1.9  -0.6  -2   47 0.17  +0.06  8.9 -1.10  0.4 0.35   -5.1  WIDE 9bp
+IBM         274.2    3.4   +8.8  +10.3  +11.6  +6.7   1.8  +4.8  +2   69 0.94  +0.25  7.7 +3.12  0.3 0.26   +9.4  SHOCK +4.8sd/24h | WIDE 8bp
+PANW        464.6    4.9  +13.5  +27.4  +26.3 +23.8   4.8  +2.8  +2   66 0.86  +0.46 51.7 +2.71  1.1 0.40  +23.6  SHOCK +2.8sd/24h | WIDE 52bp | CARRY +0.8%/wk (longs pay) | YOUNG 16d of daily history
+HYUNDAI     216.4    2.0   +2.4   +7.1   +8.8  +3.6   3.0  +0.8  +2   67 0.83  +0.47 16.9 +1.40  0.8 0.49   +4.2  WIDE 17bp | CARRY +0.8%/wk (longs pay)
+TLT         79.69    0.6   -0.5   -1.9   +0.5  -5.4   0.7  -0.7  -2   27 0.34  -0.05 12.1 -1.17 -0.1-0.33   -1.4  WIDE 12bp | YOUNG 79d of daily history
+GME         25.35    1.5   -1.3   -4.0   -0.8  -7.5   1.9  -0.7  -2   55 0.16  +0.06 11.7 -1.13  0.4 0.35   -5.3  WIDE 12bp
+EWZ         31.59    0.8   -1.6   -5.3   -1.4  -8.9   2.8  -0.6  -2   38 0.55  -0.09  8.9 -1.07  0.5 0.34   -7.2  WIDE 9bp
 
 SHOCKS (|z24| >= 1.5: event / gap candidates, fade or follow)
 coin           px  vol$M   24h%    5d%   20d%  rs5d vol/d   z24 trd  rsi  rng   fund  spr   mom beta corr  res5d  flags
-IBM         274.3    3.3   +8.9  +10.4  +11.5  +7.0   1.8  +4.8  +2   71 0.94  -0.07  8.8 +3.13  0.3 0.25   +9.5  SHOCK +4.8sd/24h | WIDE 9bp
-CRWD        274.3    7.4  +15.2  +26.0  +18.7 +22.6   4.0  +3.8  +2   77 0.95  +0.06  8.4 +3.03  1.2 0.52  +22.1  SHOCK +3.8sd/24h | RSI 77 | WIDE 8bp | YOUNG 109d of daily history
-PANW        466.5    4.8  +16.0  +27.8  +26.5 +24.4   4.8  +3.3  +2   70 0.87  +0.17 29.5 +2.83  1.1 0.39  +24.2  SHOCK +3.3sd/24h | WIDE 30bp | YOUNG 16d of daily history
-NET         374.8   48.8  +13.5  +27.1  +22.3 +23.7   4.5  +3.0  +2   59 0.89  -0.15 12.4 +2.77  1.3 0.50  +22.8  SHOCK +3.0sd/24h | WIDE 12bp | YOUNG 109d of daily history
-SNDK        105.8  190.1  +19.3  +23.9  +15.1 +20.5   6.6  +2.9  +2   79 0.96  +0.06  1.0 +2.04  2.8 0.76  +14.4  SHOCK +2.9sd/24h | RSI 79 | SPLIT? only 14.0d of clean history | YOUNG 15d of daily history
-KIOXIA      69.35   18.1  +14.7  +29.6  +26.6 +26.3   6.7  +2.2  +2   73 0.95  +0.32 14.7 +2.19  2.5 0.66  +21.3  SHOCK +2.2sd/24h | WIDE 15bp | CARRY +0.5%/wk (longs pay)
-MSTR         72.6   85.0  -12.8   -9.6  -33.8 -13.0   6.1  -2.1  -2   57 0.10  +0.19  2.8 -1.64  2.4 0.70  -17.6  SHOCK -2.1sd/24h
-NBIS        114.6   47.9  +13.9  +28.7   +1.4 +25.3   7.7  +1.8  +2   78 0.70  +0.06  5.3 +1.70  3.3 0.76  +17.5  RSI 78
-SKHY        143.5   75.8   +8.4  +21.8  +10.4 +18.4   4.7  +1.8  +2   73 1.00  -0.01  0.7 +2.04  2.2 0.82  +14.5  AT 20D HIGH
-COIN        98.84   17.9   -7.9   -7.5  -21.6 -10.9   4.5  -1.7  -2   63 0.20  +0.06  7.1 -1.54  1.6 0.64  -13.0  WIDE 7bp
-KORU         9.03   46.7  +14.2  +49.1  +21.5 +45.7   8.5  +1.7  +2   69 0.95  +0.06  3.3 +2.30  4.0 0.85  +35.5  
-SKHX         1062  465.4   +8.0  +26.6  +20.3 +23.3   4.9  +1.6  +2   71 0.97  -0.70  1.8 +2.33  2.1 0.77  +19.5  FUND -0.70bp/h (shorts pay) | AT 20D HIGH | CARRY -1.2%/wk (shorts pay)
-EWY         156.2   27.9   +4.7  +15.1  +10.5 +11.7   2.9  +1.6  +2   68 0.96  +0.06  1.8 +2.26  1.3 0.84  +10.6  
-AMD         489.4   19.9   +7.6  +16.2   -6.1 +12.9   4.9  +1.6  +2   72 0.55  +0.06  1.8 +1.47  2.3 0.85   +8.4  
-DRAM        44.95   75.5   +6.9  +19.7   +7.9 +16.3   4.5  +1.5  +2   71 0.97  +0.06  1.6 +1.89  2.1 0.84  +12.5  AT 20D HIGH
+IBM         274.2    3.4   +8.8  +10.3  +11.6  +6.7   1.8  +4.8  +2   69 0.94  +0.25  7.7 +3.12  0.3 0.26   +9.4  SHOCK +4.8sd/24h | WIDE 8bp
+CRWD        273.2    7.4  +12.3  +25.0  +17.7 +21.5   4.0  +3.1  +2   70 0.94  +0.06 11.3 +2.80  1.2 0.52  +20.8  SHOCK +3.1sd/24h | WIDE 11bp | YOUNG 109d of daily history
+PANW        464.6    4.9  +13.5  +27.4  +26.3 +23.8   4.8  +2.8  +2   66 0.86  +0.46 51.7 +2.71  1.1 0.40  +23.6  SHOCK +2.8sd/24h | WIDE 52bp | CARRY +0.8%/wk (longs pay) | YOUNG 16d of daily history
+NET         373.6   49.1  +11.7  +26.7  +21.9 +23.1   4.5  +2.6  +2   55 0.88  -0.31 16.9 +2.66  1.3 0.50  +22.2  SHOCK +2.6sd/24h | WIDE 17bp | CARRY -0.5%/wk (shorts pay) | YOUNG 109d of daily history
+SNDK        105.3  190.8  +16.2  +23.2  +14.6 +19.6   6.6  +2.5  +2   80 0.94  +0.06  3.1 +1.92  2.8 0.76  +13.2  SHOCK +2.5sd/24h | RSI 80 | SPLIT? only 14.0d of clean history | YOUNG 15d of daily history
+MSTR        72.12   85.6  -14.3  -10.2  -34.1 -13.8   6.1  -2.3  -2   55 0.09  +0.42  2.1 -1.71  2.4 0.70  -18.7  SHOCK -2.3sd/24h | CARRY +0.7%/wk (longs pay)
+KIOXIA      70.02   21.5  +13.5  +30.9  +27.3 +27.4   6.6  +2.0  +2   78 0.95  +0.70 15.9 +2.23  2.4 0.66  +22.3  SHOCK +2.0sd/24h | FUND +0.70bp/h (longs pay) | RSI 78 | WIDE 16bp | CARRY +1.2%/wk (longs pay)
+COIN        98.35   17.9   -9.0   -8.1  -22.0 -11.6   4.5  -2.0  -2   67 0.19  +0.09  5.8 -1.62  1.6 0.64  -13.9  
+SOFTBANK     23.48    0.8  +13.2  +28.2   +8.2 +24.7   6.9  +1.9  +2   78 0.99  -0.07 23.0 +1.89  2.0 0.51  +21.3  RSI 78 | AT 20D HIGH | WIDE 23bp
+CRCL        46.02   55.1   -8.6   -6.2  -25.1  -9.8   5.2  -1.7  -2   61 0.14  +0.33  2.0 -1.43  1.9 0.65  -12.9  CARRY +0.6%/wk (longs pay)
+SKHX         1070  497.0   +7.7  +27.4  +21.2 +23.8   4.9  +1.6  +2   74 0.95  -0.70  2.7 +2.36  2.1 0.77  +19.9  FUND -0.70bp/h (shorts pay) | CARRY -1.2%/wk (shorts pay)
+NBIS        115.4   49.5  +11.8  +29.6   +1.8 +26.1   7.7  +1.5  +2   81 0.71  +0.06  2.9 +1.68  3.3 0.76  +17.9  RSI 81
+TTWO          229    2.1   -4.4   -0.7   +0.4  -4.2   2.9  -1.5  -2   26 0.59  +0.06  9.7 -0.84  0.4 0.24   -2.0  WIDE 10bp | YOUNG 26d of daily history
 
 FUNDING (|fund| >= 0.3 bp/h)
 coin           px  vol$M   24h%    5d%   20d%  rs5d vol/d   z24 trd  rsi  rng   fund  spr   mom beta corr  res5d  flags
-SKHX         1062  465.4   +8.0  +26.6  +20.3 +23.3   4.9  +1.6  +2   71 0.97  -0.70  1.8 +2.33  2.1 0.77  +19.5  FUND -0.70bp/h (shorts pay) | AT 20D HIGH | CARRY -1.2%/wk (shorts pay)
-HYUNDAI       217    2.1   +3.3   +7.1   +8.8  +3.8   3.0  +1.1  +2   66 0.84  +0.64 20.0 +1.45  0.8 0.50   +4.4  FUND +0.64bp/h (longs pay) | WIDE 20bp | CARRY +1.1%/wk (longs pay)
-USAR        7.945    3.1   -1.8  +19.5   -0.8 +16.2   6.4  -0.3  +0   43 0.80  -0.54  8.4 +0.62  1.8 0.52  +13.4  FUND -0.54bp/h (shorts pay) | WIDE 8bp | CARRY -0.9%/wk (shorts pay)
-MUU         15.13    1.0  +14.4  +40.3   -8.2 +36.9  10.9  +1.3  +2   63 0.65  -0.45 12.4 +1.54  4.9 0.80  +23.8  WIDE 12bp | CARRY -0.8%/wk (shorts pay) | YOUNG 26d of daily history
-KIOXIA      69.35   18.1  +14.7  +29.6  +26.6 +26.3   6.7  +2.2  +2   73 0.95  +0.32 14.7 +2.19  2.5 0.66  +21.3  SHOCK +2.2sd/24h | WIDE 15bp | CARRY +0.5%/wk (longs pay)
-QCOM        167.8    3.1   +1.4   -5.8   -1.9  -9.2   3.0  +0.5  +0   59 0.55  -0.31  9.6 -0.38  1.2 0.70   -9.8  WIDE 10bp | CARRY -0.5%/wk (shorts pay)
+SOXL        48.21  281.4  +11.5  +32.9  -14.0 +29.4  11.7  +1.0  +2   77 0.53  +1.14  0.4 +1.24  6.0 0.91  +11.7  FUND +1.14bp/h (longs pay) | RSI 77 | CARRY +1.9%/wk (longs pay)
+SOXS        38.36   17.1  -11.6  -28.6  -38.7 -32.1  11.0  -1.1  -2   23 0.03  -1.11  2.6 -1.53 -6.0-0.91   -7.4  FUND -1.11bp/h (shorts pay) | RSI 23 | CARRY -1.9%/wk (shorts pay) | YOUNG 11d of daily history
+BB           10.8    5.5   +1.3  +20.4  +22.9 +16.8   3.6  +0.4  +2   46 0.82  +0.98 20.5 +2.26  1.2 0.57  +16.3  FUND +0.98bp/h (longs pay) | WIDE 21bp | CARRY +1.6%/wk (longs pay)
+AAOI        44.14    1.1   +1.7   +7.8   -9.4  +4.3   6.6  +0.3  +2   61 0.52  +0.76 10.5 +0.72  2.9 0.79   -2.6  FUND +0.76bp/h (longs pay) | WIDE 10bp | CARRY +1.3%/wk (longs pay) | YOUNG 109d of daily history
+KIOXIA      70.02   21.5  +13.5  +30.9  +27.3 +27.4   6.6  +2.0  +2   78 0.95  +0.70 15.9 +2.23  2.4 0.66  +22.3  SHOCK +2.0sd/24h | FUND +0.70bp/h (longs pay) | RSI 78 | WIDE 16bp | CARRY +1.2%/wk (longs pay)
+SKHX         1070  497.0   +7.7  +27.4  +21.2 +23.8   4.9  +1.6  +2   74 0.95  -0.70  2.7 +2.36  2.1 0.77  +19.9  FUND -0.70bp/h (shorts pay) | CARRY -1.2%/wk (shorts pay)
+HYUNDAI     216.4    2.0   +2.4   +7.1   +8.8  +3.6   3.0  +0.8  +2   67 0.83  +0.47 16.9 +1.40  0.8 0.49   +4.2  WIDE 17bp | CARRY +0.8%/wk (longs pay)
+PANW        464.6    4.9  +13.5  +27.4  +26.3 +23.8   4.8  +2.8  +2   66 0.86  +0.46 51.7 +2.71  1.1 0.40  +23.6  SHOCK +2.8sd/24h | WIDE 52bp | CARRY +0.8%/wk (longs pay) | YOUNG 16d of daily history
+MU          774.8  137.7   +6.5  +20.0   +1.4 +16.4   5.3  +1.2  +2   73 0.83  +0.44  0.9 +1.60  2.5 0.82  +11.2  CARRY +0.7%/wk (longs pay)
+MSTR        72.12   85.6  -14.3  -10.2  -34.1 -13.8   6.1  -2.3  -2   55 0.09  +0.42  2.1 -1.71  2.4 0.70  -18.7  SHOCK -2.3sd/24h | CARRY +0.7%/wk (longs pay)
+MRNA        240.8    5.8   -5.0   +6.1  +10.2  +2.5   5.0  -1.0  +0   35 0.73  +0.36  8.8 +0.21  1.2 0.42   +1.9  WIDE 9bp | CARRY +0.6%/wk (longs pay) | YOUNG 108d of daily history
+ORCL        108.2   10.6   +0.9   +0.9  -12.5  -2.7   3.1  +0.3  +0   65 0.29  +0.34  4.5 -0.15  1.4 0.82   -4.2  CARRY +0.6%/wk (longs pay)
+CRCL        46.02   55.1   -8.6   -6.2  -25.1  -9.8   5.2  -1.7  -2   61 0.14  +0.33  2.0 -1.43  1.9 0.65  -12.9  CARRY +0.6%/wk (longs pay)
+NET         373.6   49.1  +11.7  +26.7  +21.9 +23.1   4.5  +2.6  +2   55 0.88  -0.31 16.9 +2.66  1.3 0.50  +22.2  SHOCK +2.6sd/24h | WIDE 17bp | CARRY -0.5%/wk (shorts pay) | YOUNG 109d of daily history
 
 FULL UNIVERSE, tactical (by 24h volume)
 coin           px  vol$M   24h%    5d%   20d%  rs5d vol/d   z24 trd  rsi  rng   fund  spr   mom beta corr  res5d  flags
-XYZ100  2.754e+04 1154.8   +1.1   +3.4   -0.6  +0.0   1.8  +0.6  +2   64 0.73  -0.00  0.7 +1.02  1.0 1.00   -0.0  
-SP500        7383  689.9   +0.1   +1.3   -2.0  -2.1   1.1  +0.1  +0   58 0.65  -0.10  0.7 +0.16  0.6 0.95   -0.7  
-SKHX         1062  465.4   +8.0  +26.6  +20.3 +23.3   4.9  +1.6  +2   71 0.97  -0.70  1.8 +2.33  2.1 0.77  +19.5  FUND -0.70bp/h (shorts pay) | AT 20D HIGH | CARRY -1.2%/wk (shorts pay)
-NVDA        149.7  328.0   -0.5   +1.1   -7.1  -2.3   3.9  -0.1  -2   53 0.53  +0.10  1.2 -0.58  1.8 0.82   -5.0  
-SOXL        47.31  278.5  +14.8  +30.3  -15.0 +27.0  11.8  +1.3  +2   69 0.51  +0.06  1.7 +1.24  6.0 0.91  +10.2  
-SNDK        105.8  190.1  +19.3  +23.9  +15.1 +20.5   6.6  +2.9  +2   79 0.96  +0.06  1.0 +2.04  2.8 0.76  +14.4  SHOCK +2.9sd/24h | RSI 79 | SPLIT? only 14.0d of clean history | YOUNG 15d of daily history
-MU          769.5  131.0   +7.4  +19.3   +1.0 +15.9   5.3  +1.4  +2   68 0.81  +0.06  0.1 +1.60  2.5 0.82  +11.0  
-GOOGL         291   90.8   +0.2   +5.8   -1.0  +2.5   2.5  +0.1  +0   66 0.67  +0.06  1.8 +0.51  1.1 0.77   +2.2  
-MSTR         72.6   85.0  -12.8   -9.6  -33.8 -13.0   6.1  -2.1  -2   57 0.10  +0.19  2.8 -1.64  2.4 0.70  -17.6  SHOCK -2.1sd/24h
-SKHY        143.5   75.8   +8.4  +21.8  +10.4 +18.4   4.7  +1.8  +2   73 1.00  -0.01  0.7 +2.04  2.2 0.82  +14.5  AT 20D HIGH
-DRAM        44.95   75.5   +6.9  +19.7   +7.9 +16.3   4.5  +1.5  +2   71 0.97  +0.06  1.6 +1.89  2.1 0.84  +12.5  AT 20D HIGH
-SPCX        138.7   63.3   -0.1   +4.5   +1.7  +1.1   3.6  -0.0  +0   53 0.74  -0.07  0.7 +0.31  1.3 0.65   +0.1  
-SMSN        156.7   54.9   +5.2  +16.5   +4.3 +13.1   3.9  +1.3  +2   69 0.89  +0.06  2.0 +1.77  1.8 0.80  +10.6  
-CRCL        46.25   54.5   -7.3   -5.7  -24.7  -9.1   5.2  -1.4  -2   59 0.15  +0.06  3.0 -1.35  1.9 0.65  -12.1  
-AAPL        345.8   51.7   -1.5   -3.5   -2.6  -6.9   1.4  -1.1  -2   40 0.26  +0.06  1.8 -1.43  0.4 0.52   -4.8  
-NET         374.8   48.8  +13.5  +27.1  +22.3 +23.7   4.5  +3.0  +2   59 0.89  -0.15 12.4 +2.77  1.3 0.50  +22.8  SHOCK +3.0sd/24h | WIDE 12bp | YOUNG 109d of daily history
-NBIS        114.6   47.9  +13.9  +28.7   +1.4 +25.3   7.7  +1.8  +2   78 0.70  +0.06  5.3 +1.70  3.3 0.76  +17.5  RSI 78
-KORU         9.03   46.7  +14.2  +49.1  +21.5 +45.7   8.5  +1.7  +2   69 0.95  +0.06  3.3 +2.30  4.0 0.85  +35.5  
-TSLA        421.9   39.0   -0.3   +5.8   +9.0  +2.5   2.6  -0.1  +0   55 0.90  +0.06  1.1 +0.72  1.0 0.71   +2.4  
-META        627.2   35.0   -2.4   +0.3   -1.6  -3.1   2.4  -1.0  -2   31 0.71  -0.07  2.3 -0.72  1.0 0.76   -3.1  
-EWY         156.2   27.9   +4.7  +15.1  +10.5 +11.7   2.9  +1.6  +2   68 0.96  +0.06  1.8 +2.26  1.3 0.84  +10.6  
-AMZN        258.5   26.9   -1.2   +1.7   -2.2  -1.7   2.2  -0.5  +0   48 0.58  +0.16  1.8 -0.00  0.8 0.68   -1.1  
-INTC        62.67   23.2   +4.7  +10.4   +6.8  +7.1   4.5  +1.1  +2   63 0.92  +0.06  3.3 +1.33  2.3 0.90   +2.8  
-AMD         489.4   19.9   +7.6  +16.2   -6.1 +12.9   4.9  +1.6  +2   72 0.55  +0.06  1.8 +1.47  2.3 0.85   +8.4  
-KIOXIA      69.35   18.1  +14.7  +29.6  +26.6 +26.3   6.7  +2.2  +2   73 0.95  +0.32 14.7 +2.19  2.5 0.66  +21.3  SHOCK +2.2sd/24h | WIDE 15bp | CARRY +0.5%/wk (longs pay)
-COIN        98.84   17.9   -7.9   -7.5  -21.6 -10.9   4.5  -1.7  -2   63 0.20  +0.06  7.1 -1.54  1.6 0.64  -13.0  WIDE 7bp
-BE          227.8   15.9   +3.1  +40.7  +21.8 +37.4   7.7  +0.4  +0   49 0.91  +0.06  6.4 +1.45  2.8 0.65  +31.2  WIDE 6bp
-SOXS        39.11   15.5  -14.3  -27.2  -37.6 -30.6  11.1  -1.3  -2   30 0.04  +0.06  7.6 -1.54 -6.0-0.91   -7.2  WIDE 8bp | YOUNG 11d of daily history
-CRWV         54.7   12.2   +6.7  +25.6   +5.8 +22.3   7.3  +0.9  +2   65 0.84  +0.05  5.3 +1.52  2.8 0.70  +16.1  
-ORCL          108   10.6   +1.6   +0.7  -12.5  -2.7   3.1  +0.5  +0   60 0.28  +0.18  3.0 -0.12  1.4 0.82   -4.1  
-IREN        16.63   10.4   +3.4  +21.9   -6.1 +18.6   7.7  +0.4  +2   59 0.61  +0.06  4.4 +1.17  2.7 0.64  +12.7  YOUNG 109d of daily history
-MSFT        466.7    9.7   -1.4   -5.4  -10.6  -8.7   1.6  -0.9  -2   39 0.02  +0.06  3.3 -1.90  0.6 0.64   -7.3  AT 20D LOW
-HOOD        73.69    9.4   -1.4   +9.0   -3.8  +5.6   4.3  -0.3  +2   75 0.59  +0.06  6.4 +0.84  1.8 0.76   +2.8  RSI 75 | WIDE 6bp
-MRVL        162.1    8.7   +6.6  +15.5   +6.3 +12.2   5.5  +1.2  +2   66 0.85  +0.06  2.9 +1.46  2.5 0.83   +7.0  
-CRWD        274.3    7.4  +15.2  +26.0  +18.7 +22.6   4.0  +3.8  +2   77 0.95  +0.06  8.4 +3.03  1.2 0.52  +22.1  SHOCK +3.8sd/24h | RSI 77 | WIDE 8bp | YOUNG 109d of daily history
-ARM         178.6    7.0   +3.7   +4.6   -4.2  +1.3   4.7  +0.8  +2   57 0.57  +0.06  5.0 +0.82  2.2 0.84   -2.8  
-MRNA        241.8    5.8   -4.1   +6.7  +11.1  +3.3   5.0  -0.8  +0   35 0.74  +0.14  8.6 +0.28  1.2 0.42   +2.7  WIDE 9bp | YOUNG 108d of daily history
-BB          10.77    5.5   +2.7  +20.2  +22.9 +16.8   3.6  +0.7  +0   43 0.81  -0.27 19.7 +1.82  1.2 0.57  +16.3  WIDE 20bp
-PANW        466.5    4.8  +16.0  +27.8  +26.5 +24.4   4.8  +3.3  +2   70 0.87  +0.17 29.5 +2.83  1.1 0.39  +24.2  SHOCK +3.3sd/24h | WIDE 30bp | YOUNG 16d of daily history
-RKLB        60.09    4.7   +4.3  +18.8   +0.4 +15.5   4.6  +0.9  +2   65 0.77  +0.06  3.3 +1.60  1.9 0.75  +12.3  
-DELL        379.8    4.6   +7.6  +21.1  +12.0 +17.7   5.4  +1.4  +2   67 0.94  -0.02  6.5 +1.79  2.1 0.67  +14.2  WIDE 6bp
-TSM         376.2    3.9   +1.7   +6.6   -4.7  +3.2   3.2  +0.5  +2   59 0.62  +0.06  5.4 +0.97  1.4 0.77   +2.0  
-PLTR        181.4    3.5   -0.5   +5.9   +9.6  +2.5   3.4  -0.2  +0   50 0.90  +0.06  4.2 +0.55  1.3 0.71   +1.3  
-IBM         274.3    3.3   +8.9  +10.4  +11.5  +7.0   1.8  +4.8  +2   71 0.94  -0.07  8.8 +3.13  0.3 0.25   +9.5  SHOCK +4.8sd/24h | WIDE 9bp
-LITE        616.7    3.1   +6.0  +20.5   +6.0 +17.2   5.6  +1.1  +2   64 0.87  +0.06  5.4 +1.60  2.5 0.80  +12.0  
-QCOM        167.8    3.1   +1.4   -5.8   -1.9  -9.2   3.0  +0.5  +0   59 0.55  -0.31  9.6 -0.38  1.2 0.70   -9.8  WIDE 10bp | CARRY -0.5%/wk (shorts pay)
-USAR        7.945    3.1   -1.8  +19.5   -0.8 +16.2   6.4  -0.3  +0   43 0.80  -0.54  8.4 +0.62  1.8 0.52  +13.4  FUND -0.54bp/h (shorts pay) | WIDE 8bp | CARRY -0.9%/wk (shorts pay)
-AVGO        343.4    2.7   +2.0  +10.2   +1.0  +6.8   3.2  +0.6  +2   58 0.72  +0.06  5.7 +1.35  1.5 0.81   +5.3  
-JP225   6.183e+04    2.3   +1.6   +5.1   +1.8  +1.7   1.8  +0.9  +2   70 0.98  +0.06  9.0 +1.40  0.8 0.83   +2.3  AT 20D HIGH | WIDE 9bp
-TTWO        229.1    2.1   -3.9   -0.6   +0.4  -4.0   2.9  -1.3  -2   26 0.59  +0.06 10.1 -0.81  0.4 0.24   -1.9  WIDE 10bp | YOUNG 26d of daily history
-HYUNDAI       217    2.1   +3.3   +7.1   +8.8  +3.8   3.0  +1.1  +2   66 0.84  +0.64 20.0 +1.45  0.8 0.50   +4.4  FUND +0.64bp/h (longs pay) | WIDE 20bp | CARRY +1.1%/wk (longs pay)
-BABA        87.19    1.7   -0.9   -3.1   -6.9  -6.5   2.5  -0.4  -2   45 0.41  +0.04  3.4 -1.03  0.6 0.43   -5.2  
-WDC         330.2    1.6   +2.8  +13.1  +13.8  +9.7   4.9  +0.6  +2   56 0.85  -0.00 17.7 +1.39  2.1 0.77   +6.0  WIDE 18bp
-COST         1094    1.6   +0.3   -0.4   -1.1  -3.8   1.3  +0.3  +2   62 0.54  +0.28  6.0 +0.42  0.0 0.02   -0.4  WIDE 6bp
-GME         25.37    1.5   -1.1   -3.8   -0.7  -7.2   1.9  -0.6  -2   47 0.17  +0.06  8.9 -1.10  0.4 0.35   -5.1  WIDE 9bp
-LLY          1392    1.4   -1.8   -0.6   -3.4  -3.9   1.7  -1.0  -2   30 0.38  +0.16  6.5 -0.91  0.1 0.14   -1.0  WIDE 7bp
-KR200       876.4    1.3   +4.3  +14.9   +8.0 +11.6   3.0  +1.4  +2   66 0.96  +0.24 14.9 +2.08  1.4 0.81  +10.3  WIDE 15bp
-EWZ         31.55    1.2   -2.0   -5.4   -1.5  -8.7   2.8  -0.7  -2   32 0.55  +0.06  9.1 -1.10  0.5 0.34   -7.2  WIDE 9bp
-SMH         467.9    1.2   +3.5   +7.1   -2.7  +3.7   3.3  +1.1  +2   64 0.64  +0.05  8.9 +1.14  1.6 0.88   +1.6  WIDE 9bp
-AAOI         43.9    1.1   +4.3   +7.6   -9.6  +4.2   6.6  +0.6  +2   58 0.50  +0.30 10.6 +0.79  2.9 0.79   -2.3  WIDE 11bp | YOUNG 109d of daily history
-MUU         15.13    1.0  +14.4  +40.3   -8.2 +36.9  10.9  +1.3  +2   63 0.65  -0.45 12.4 +1.54  4.9 0.80  +23.8  WIDE 12bp | CARRY -0.8%/wk (shorts pay) | YOUNG 26d of daily history
-SOFTBANK     21.78    1.0   +7.5  +18.9   -0.0 +15.6   6.7  +1.1  +2   60 0.71  -0.27 26.6 +1.35  2.0 0.52  +12.3  WIDE 27bp
-NFLX        59.54    0.9   -0.8   -1.8   -3.9  -5.2   1.6  -0.5  +0   55 0.40  +0.06  5.2 -0.51  0.5 0.52   -3.4  
-NOW         87.76    0.9   -0.6   -5.2  -13.5  -8.6   2.5  -0.2  -2   46 0.19  +0.11 11.3 -1.37  0.5 0.34   -6.8  WIDE 11bp
-ASML         1362    0.7   +4.1   +2.8   -7.9  -0.6   3.1  +1.3  +2   63 0.44  +0.06  7.7 +0.80  1.3 0.77   -1.7  WIDE 8bp
-HIMS        15.37    0.6   +1.8   +2.3  -20.6  -1.0   3.5  +0.5  +0   62 0.28  +0.06 12.9 -0.14  1.5 0.74   -2.5  WIDE 13bp
-TLT         79.78    0.6   -0.5   -1.5   +0.4  -4.9   0.7  -0.6  -2   33 0.36  +0.03 11.1 -1.06 -0.1-0.33   -1.1  WIDE 11bp | YOUNG 79d of daily history
+XYZ100   2.76e+04 1156.0   +0.6   +3.6   -0.6  +0.0   1.8  +0.4  +2   72 0.75  +0.01  0.4 +1.00  1.0 1.00   +0.0  
+SP500        7395  683.7   -0.0   +1.5   -1.9  -2.1   1.1  -0.0  +2   69 0.67  -0.09  0.2 +0.68  0.6 0.95   -0.7  
+SKHX         1070  497.0   +7.7  +27.4  +21.2 +23.8   4.9  +1.6  +2   74 0.95  -0.70  2.7 +2.36  2.1 0.77  +19.9  FUND -0.70bp/h (shorts pay) | CARRY -1.2%/wk (shorts pay)
+NVDA        150.1  324.6   -1.1   +1.3   -7.5  -2.2   3.9  -0.3  -2   59 0.54  +0.28  1.4 -0.61  1.8 0.82   -5.0  
+SOXL        48.21  281.4  +11.5  +32.9  -14.0 +29.4  11.7  +1.0  +2   77 0.53  +1.14  0.4 +1.24  6.0 0.91  +11.7  FUND +1.14bp/h (longs pay) | RSI 77 | CARRY +1.9%/wk (longs pay)
+SNDK        105.3  190.8  +16.2  +23.2  +14.6 +19.6   6.6  +2.5  +2   80 0.94  +0.06  3.1 +1.92  2.8 0.76  +13.2  SHOCK +2.5sd/24h | RSI 80 | SPLIT? only 14.0d of clean history | YOUNG 15d of daily history
+MU          774.8  137.7   +6.5  +20.0   +1.4 +16.4   5.3  +1.2  +2   73 0.83  +0.44  0.9 +1.60  2.5 0.82  +11.2  CARRY +0.7%/wk (longs pay)
+GOOGL       291.7   91.7   -0.1   +5.9   -0.9  +2.3   2.5  -0.0  +2   72 0.69  +0.06  2.0 +0.99  1.1 0.77   +2.1  
+MSTR        72.12   85.6  -14.3  -10.2  -34.1 -13.8   6.1  -2.3  -2   55 0.09  +0.42  2.1 -1.71  2.4 0.70  -18.7  SHOCK -2.3sd/24h | CARRY +0.7%/wk (longs pay)
+DRAM        45.37   80.6   +6.4  +20.6   +8.6 +17.1   4.5  +1.4  +2   76 0.96  +0.12  1.5 +1.93  2.1 0.84  +13.0  RSI 76
+SKHY        143.6   75.5   +7.0  +21.6  +10.1 +18.0   4.7  +1.5  +2   74 0.95  +0.06  1.3 +1.97  2.2 0.82  +13.9  
+SPCX        138.8   64.2   -0.9   +4.4   +1.7  +0.8   3.6  -0.3  +0   54 0.74  +0.06  1.4 +0.25  1.3 0.65   -0.3  
+SMSN          158   57.8   +5.3  +17.6   +5.2 +14.0   4.0  +1.3  +2   76 0.93  +0.06  2.8 +1.85  1.8 0.80  +11.3  RSI 76
+CRCL        46.02   55.1   -8.6   -6.2  -25.1  -9.8   5.2  -1.7  -2   61 0.14  +0.33  2.0 -1.43  1.9 0.65  -12.9  CARRY +0.6%/wk (longs pay)
+AAPL        346.1   51.6   -1.3   -3.4   -2.7  -7.0   1.4  -1.0  -2   45 0.28  +0.06  1.9 -1.40  0.4 0.52   -4.8  
+KORU        9.152   49.8  +11.7  +50.9  +22.9 +47.4   8.5  +1.4  +2   74 0.96  +0.18  1.2 +2.30  4.0 0.85  +36.5  
+NBIS        115.4   49.5  +11.8  +29.6   +1.8 +26.1   7.7  +1.5  +2   81 0.71  +0.06  2.9 +1.68  3.3 0.76  +17.9  RSI 81
+NET         373.6   49.1  +11.7  +26.7  +21.9 +23.1   4.5  +2.6  +2   55 0.88  -0.31 16.9 +2.66  1.3 0.50  +22.2  SHOCK +2.6sd/24h | WIDE 17bp | CARRY -0.5%/wk (shorts pay) | YOUNG 109d of daily history
+TSLA        422.2   38.2   -0.7   +5.9   +8.8  +2.3   2.6  -0.3  +0   58 0.90  +0.06  1.5 +0.69  1.0 0.71   +2.3  
+META        627.6   35.1   -2.9   +0.4   -1.8  -3.2   2.4  -1.2  -2   38 0.71  +0.06  2.1 -0.76  1.0 0.76   -3.3  
+EWY           157   29.0   +4.0  +15.7  +11.0 +12.1   2.8  +1.4  +2   74 0.97  +0.06  1.5 +2.27  1.3 0.84  +10.9  
+AMZN        258.6   26.3   -1.5   +1.7   -2.3  -1.9   2.2  -0.7  +0   53 0.58  +0.16  1.5 -0.04  0.8 0.68   -1.3  
+INTC        63.09   23.6   +3.4  +11.1   +7.4  +7.5   4.5  +0.8  +2   70 0.94  +0.29  2.6 +1.32  2.3 0.90   +3.1  
+KIOXIA      70.02   21.5  +13.5  +30.9  +27.3 +27.4   6.6  +2.0  +2   78 0.95  +0.70 15.9 +2.23  2.4 0.66  +22.3  SHOCK +2.0sd/24h | FUND +0.70bp/h (longs pay) | RSI 78 | WIDE 16bp | CARRY +1.2%/wk (longs pay)
+AMD         493.1   21.0   +6.5  +17.2   -5.8 +13.6   4.9  +1.3  +2   78 0.56  +0.25  1.6 +1.47  2.3 0.85   +8.9  RSI 78
+COIN        98.35   17.9   -9.0   -8.1  -22.0 -11.6   4.5  -2.0  -2   67 0.19  +0.09  5.8 -1.62  1.6 0.64  -13.9  
+SOXS        38.36   17.1  -11.6  -28.6  -38.7 -32.1  11.0  -1.1  -2   23 0.03  -1.11  2.6 -1.53 -6.0-0.91   -7.4  FUND -1.11bp/h (shorts pay) | RSI 23 | CARRY -1.9%/wk (shorts pay) | YOUNG 11d of daily history
+BE            228   15.3   -0.4  +40.6  +21.8 +37.1   7.7  -0.1  +0   53 0.91  +0.16  4.5 +1.36  2.8 0.65  +30.6  
+CRWV        54.99   12.2   +4.9  +26.2   +6.1 +22.6   7.3  +0.7  +2   68 0.86  +0.06  6.1 +1.49  2.8 0.69  +16.1  WIDE 6bp
+ORCL        108.2   10.6   +0.9   +0.9  -12.5  -2.7   3.1  +0.3  +0   65 0.29  +0.34  4.5 -0.15  1.4 0.82   -4.2  CARRY +0.6%/wk (longs pay)
+IREN        16.64   10.5   +1.4  +22.0   -6.0 +18.4   7.7  +0.2  +2   61 0.62  +0.06  4.2 +1.13  2.7 0.63  +12.3  YOUNG 109d of daily history
+HOOD        73.59    9.4   -2.7   +8.7   -4.1  +5.2   4.3  -0.6  +2   78 0.59  +0.06  5.4 +0.76  1.8 0.76   +2.2  RSI 78
+MSFT        466.3    9.4   -1.8   -5.5  -10.8  -9.0   1.6  -1.1  -2   45 0.02  +0.06  2.7 -1.97  0.6 0.64   -7.5  AT 20D LOW
+MRVL        162.9    8.7   +4.2  +15.9   +6.5 +12.4   5.4  +0.8  +2   73 0.86  +0.25  3.1 +1.39  2.5 0.83   +7.0  
+CRWD        273.2    7.4  +12.3  +25.0  +17.7 +21.5   4.0  +3.1  +2   70 0.94  +0.06 11.3 +2.80  1.2 0.52  +20.8  SHOCK +3.1sd/24h | WIDE 11bp | YOUNG 109d of daily history
+ARM         180.4    7.1   +2.5   +5.6   -3.3  +2.1   4.7  +0.5  +2   64 0.60  +0.08  5.5 +0.83  2.2 0.84   -2.2  
+MRNA        240.8    5.8   -5.0   +6.1  +10.2  +2.5   5.0  -1.0  +0   35 0.73  +0.36  8.8 +0.21  1.2 0.42   +1.9  WIDE 9bp | CARRY +0.6%/wk (longs pay) | YOUNG 108d of daily history
+BB           10.8    5.5   +1.3  +20.4  +22.9 +16.8   3.6  +0.4  +2   46 0.82  +0.98 20.5 +2.26  1.2 0.57  +16.3  FUND +0.98bp/h (longs pay) | WIDE 21bp | CARRY +1.6%/wk (longs pay)
+PANW        464.6    4.9  +13.5  +27.4  +26.3 +23.8   4.8  +2.8  +2   66 0.86  +0.46 51.7 +2.71  1.1 0.40  +23.6  SHOCK +2.8sd/24h | WIDE 52bp | CARRY +0.8%/wk (longs pay) | YOUNG 16d of daily history
+DELL          384    4.8   +6.8  +22.2  +13.1 +18.6   5.4  +1.2  +2   75 0.97  +0.06  6.0 +1.83  2.0 0.67  +14.9  
+RKLB        60.23    4.7   +2.8  +19.3   +0.5 +15.7   4.6  +0.6  +2   70 0.78  +0.28  6.7 +1.56  1.9 0.75  +12.4  WIDE 7bp
+TSM         375.2    4.0   +0.4   +6.2   -5.0  +2.7   3.2  +0.1  +0   61 0.60  +0.06  5.0 +0.36  1.4 0.77   +1.4  
+PLTR        181.2    3.5   -1.6   +5.6   +9.2  +2.0   3.4  -0.5  +0   53 0.90  +0.06  5.0 +0.46  1.3 0.71   +0.8  
+IBM         274.2    3.4   +8.8  +10.3  +11.6  +6.7   1.8  +4.8  +2   69 0.94  +0.25  7.7 +3.12  0.3 0.26   +9.4  SHOCK +4.8sd/24h | WIDE 8bp
+USAR        7.997    3.3   -2.5  +20.3   -0.3 +16.7   6.3  -0.4  +0   47 0.82  -0.11 12.0 +0.63  1.8 0.52  +13.7  WIDE 12bp
+LITE        618.7    3.2   +3.6  +20.4   +5.8 +16.9   5.6  +0.6  +2   65 0.88  +0.06  5.2 +1.51  2.5 0.80  +11.4  
+QCOM        168.6    2.7   +0.9   -5.4   -1.5  -9.0   3.0  +0.3  +0   68 0.57  +0.06  9.7 -0.38  1.2 0.70   -9.7  WIDE 10bp
+JP225   6.186e+04    2.6   +1.0   +5.0   +1.3  +1.4   1.8  +0.6  +2   71 0.96  +0.06  5.2 +1.31  0.8 0.83   +2.1  
+AVGO        345.3    2.5   +1.0  +10.6   +1.3  +7.1   3.2  +0.3  +2   64 0.74  +0.28  6.4 +1.32  1.5 0.81   +5.4  WIDE 6bp
+TTWO          229    2.1   -4.4   -0.7   +0.4  -4.2   2.9  -1.5  -2   26 0.59  +0.06  9.7 -0.84  0.4 0.24   -2.0  WIDE 10bp | YOUNG 26d of daily history
+HYUNDAI     216.4    2.0   +2.4   +7.1   +8.8  +3.6   3.0  +0.8  +2   67 0.83  +0.47 16.9 +1.40  0.8 0.49   +4.2  WIDE 17bp | CARRY +0.8%/wk (longs pay)
+BABA        88.17    1.8   -0.1   -2.1   -6.0  -5.7   2.5  -0.0  +0   61 0.47  +0.09 10.8 -0.36  0.6 0.43   -4.3  WIDE 11bp
+COST         1093    1.6   +0.4   -0.5   -1.2  -4.0   1.2  +0.3  +2   67 0.52  +0.06  5.4 +0.41  0.0 0.00   -0.5  
+WDC         334.3    1.6   +1.9  +14.1  +14.8 +10.6   4.9  +0.4  +2   64 0.89  +0.06  8.9 +1.42  2.1 0.76   +6.6  WIDE 9bp
+GME         25.35    1.5   -1.3   -4.0   -0.8  -7.5   1.9  -0.7  -2   55 0.16  +0.06 11.7 -1.13  0.4 0.35   -5.3  WIDE 12bp
+LLY          1390    1.4   -1.7   -0.5   -3.5  -4.1   1.7  -1.0  -2   31 0.37  +0.06  8.1 -0.90  0.1 0.14   -1.0  WIDE 8bp
+SMH         470.8    1.3   +2.6   +7.8   -2.1  +4.3   3.3  +0.8  +2   72 0.67  +0.24 11.1 +1.14  1.6 0.88   +2.1  WIDE 11bp
+KR200       880.3    1.3   +3.8  +15.6   +8.6 +12.0   3.0  +1.3  +2   71 0.97  +0.26 15.4 +2.10  1.4 0.81  +10.7  WIDE 15bp
+AAOI        44.14    1.1   +1.7   +7.8   -9.4  +4.3   6.6  +0.3  +2   61 0.52  +0.76 10.5 +0.72  2.9 0.79   -2.6  FUND +0.76bp/h (longs pay) | WIDE 10bp | CARRY +1.3%/wk (longs pay) | YOUNG 109d of daily history
+MUU          15.3    1.0  +12.1  +41.6   -7.3 +38.0  10.9  +1.1  +2   66 0.67  +0.06 19.2 +1.53  4.9 0.80  +24.2  WIDE 19bp | YOUNG 26d of daily history
+NOW         88.02    0.9   -0.7   -4.9  -13.3  -8.5   2.5  -0.3  +0   47 0.21  +0.06 26.9 -0.85  0.5 0.34   -6.6  WIDE 27bp
+NFLX        59.59    0.9   -1.0   -1.8   -3.9  -5.4   1.6  -0.6  +0   53 0.40  +0.06  7.0 -0.53  0.5 0.51   -3.5  WIDE 7bp
+SOFTBANK     23.48    0.8  +13.2  +28.2   +8.2 +24.7   6.9  +1.9  +2   78 0.99  -0.07 23.0 +1.89  2.0 0.51  +21.3  RSI 78 | AT 20D HIGH | WIDE 23bp
+EWZ         31.59    0.8   -1.6   -5.3   -1.4  -8.9   2.8  -0.6  -2   38 0.55  -0.09  8.9 -1.07  0.5 0.34   -7.2  WIDE 9bp
+ASML         1371    0.7   +3.7   +3.7   -7.1  +0.2   3.1  +1.2  +2   72 0.47  +0.06  8.9 +0.86  1.3 0.77   -1.0  WIDE 9bp
+TLT         79.69    0.6   -0.5   -1.9   +0.5  -5.4   0.7  -0.7  -2   27 0.34  -0.05 12.1 -1.17 -0.1-0.33   -1.4  WIDE 12bp | YOUNG 79d of daily history
+HIMS        15.41    0.6   +1.4   +2.7  -20.5  -0.9   3.5  +0.4  +0   74 0.29  +0.11 18.7 -0.14  1.5 0.74   -2.5  WIDE 19bp
 
 FULL UNIVERSE, multi-week (by score)
 coin           px  vol$M    1m%    3m%    6m% fromHi  vs50 vol/w trd  beta  corr fnd%wk  pmom score  cluster, flags
-COST         1094    1.6   +3.5  +19.3  +12.4   -2.7  +3.7   2.8  +2  -0.2 -0.26  +0.48 +1.17 +1.50  [staples/retail] WIDE 6bp
-LLY        1391.6    1.4   -1.9  +20.7  +21.3   -6.5  +1.9   4.6  +2  +0.1 +0.13  +0.26 +0.76 +1.21  [healthcare] WIDE 7bp
-MRNA       241.81    5.8   -5.9  +66.9    n/a  -13.8  +7.6  14.5  +2  +1.3 +0.39  +0.23 +0.59 +1.08  [healthcare] WIDE 9bp | YOUNG 108d of daily history
-BB         10.769    5.5  +23.2  +39.5  +16.9  -20.8 +22.4  10.6  +2  +1.5 +0.62  -0.46 +0.52 +1.06  [software/cyber] WIDE 20bp
-NET        374.78   48.8  +41.8  +35.1    n/a   -3.6 +24.7  11.0  +0  +1.2 +0.48  -0.26 +1.02 +1.05  [software/cyber] SHOCK +3.0sd/24h | WIDE 12bp | YOUNG 109d of daily history
-TSLA        421.9   39.0  +10.3  +18.5   +6.3   -7.0  +9.9   7.8  +2  +1.4 +0.82  +0.10 +0.37 +0.86  [platforms/consumer] 
-IBM         274.3    3.3   +7.7  +16.9   -2.0  -18.4 +11.8   5.0  +2  +0.3 +0.25  -0.12 +0.30 +0.82  [AI infra/cloud] SHOCK +4.8sd/24h | WIDE 9bp
-GME        25.369    1.5   +0.9  +32.0  +13.9  -18.2  -0.5   6.3  +0  +0.4 +0.25  +0.10 +0.72 +0.70  [platforms/consumer] WIDE 9bp
-CRWD       274.29    7.4  +13.7  +28.8    n/a   -4.3 +17.1  10.9  +0  +1.3 +0.51  +0.10 +0.62 +0.61  [software/cyber] SHOCK +3.8sd/24h | RSI 77 | WIDE 8bp | YOUNG 109d of daily history
-AAPL       345.84   51.7   -1.1   +7.6  +12.6   -4.2  -0.7   3.5  +0  +0.2 +0.25  +0.09 +0.55 +0.52  [platforms/consumer] 
-AMZN       258.47   26.9   -2.7   -0.6   +5.1  -10.0  +1.2   7.1  +2  +0.8 +0.56  +0.27 -0.01 +0.46  [platforms/consumer] 
-PLTR        181.4    3.5   +5.9   +3.1  +34.0  -14.8  +3.8   8.6  +0  +1.4 +0.77  +0.10 +0.33 +0.32  [software/cyber] 
-BE         227.79   15.9  +15.7  -14.2    n/a  -35.1 +18.1  18.0  +0  +3.0 +0.76  +0.10 -0.03 -0.03  [AI infra/cloud] WIDE 6bp
-AVGO       343.45    2.7   +5.6   -4.7  -10.6  -30.1  +4.9   9.1  +0  +1.5 +0.80  +0.10 -0.19 -0.20  [semis/memory] 
-SKHX       1061.7  465.4   +7.5  -16.9  -13.6  -46.2 +15.0  15.1  +0  +2.6 +0.81  -1.18 -0.30 -0.22  [Korea/Asia] FUND -0.70bp/h (shorts pay) | AT 20D HIGH | CARRY -1.2%/wk (shorts pay)
-MSFT       466.72    9.7  -15.8   -7.0  +12.1  -17.8  -9.2   4.6  +0  +0.5 +0.51  +0.10 -0.23 -0.25  [software/cyber] AT 20D LOW
-SKHY       143.54   75.8   +1.7  -18.4    n/a  -28.1  +8.2  13.7  +0  +2.4 +0.82  -0.02 -0.26 -0.25  [Korea/Asia] AT 20D HIGH
-JP225       61830    2.3   -1.3   -6.1   -3.1  -15.8  +1.7   5.4  +0  +1.1 +0.91  +0.09 -0.28 -0.29  [Korea/Asia] AT 20D HIGH | WIDE 9bp
-DELL        379.8    4.6   +2.7  -27.2   -4.1  -36.6  +0.9  15.0  +0  +2.5 +0.75  -0.04 -0.34 -0.34  [AI infra/cloud] WIDE 6bp
-QCOM       167.84    3.1   +4.4   -0.7    n/a  -28.3  -1.1   7.3  -2  +1.1 +0.59  -0.52 +0.08 -0.35  [semis/memory] WIDE 10bp | CARRY -0.5%/wk (shorts pay)
-META       627.22   35.0   -0.7   +1.8   +5.8  -19.7  -0.5   6.5  -2  +1.0 +0.58  -0.11 +0.09 -0.39  [platforms/consumer] 
-RKLB       60.085    4.7  +15.1   -7.6  -43.8  -61.5 +11.4  14.4  +0  +2.2 +0.70  +0.10 -0.38 -0.39  [space] 
-WDC        330.23    1.6   +2.3  -29.4    n/a  -58.6  +4.5  14.0  +0  +2.3 +0.75  -0.01 -0.44 -0.44  [semis/memory] WIDE 18bp
-SMSN       156.65   54.9   -1.2  -21.1  -18.1  -39.0  +3.8  12.8  +0  +2.4 +0.86  +0.10 -0.44 -0.44  [Korea/Asia] 
-EWY        156.21   27.9   +2.9  -16.9  -11.6  -29.3  +7.9   9.0  +0  +1.7 +0.87  +0.10 -0.44 -0.45  [Korea/Asia] 
-DRAM       44.946   75.5   +0.4  -24.8  -20.1  -45.2  +4.6  13.6  +0  +2.6 +0.88  +0.10 -0.47 -0.48  [semis/memory] AT 20D HIGH
-AMD        489.44   19.9   +0.7   +2.7   +4.9  -25.7  -0.6  14.5  -2  +2.6 +0.84  +0.10 -0.03 -0.54  [semis/memory] 
-CRWV         54.7   12.2  +12.8  -38.8  -44.6  -60.6  +5.9  18.3  +0  +2.8 +0.72  +0.09 -0.59 -0.60  [AI infra/cloud] 
-KR200      876.44    1.3   -0.3  -19.1  -25.7  -42.3  +6.1   9.5  +0  +1.8 +0.85  +0.40 -0.62 -0.66  [Korea/Asia] WIDE 15bp
-KORU         9.03   46.7  -12.6  -60.8    n/a  -64.4  +5.9  28.3  +0  +5.4 +0.88  +0.10 -0.69 -0.70  [Korea/Asia] 
-SP500      7383.2  689.9   -4.0   -4.5   -0.1   -5.9  -1.2   2.9  -2  +0.6 +0.95  -0.17 -0.34 -0.78  [index] 
-EWZ        31.554    1.2   -2.0  -15.5   -7.3  -31.8  -7.1   8.3  -2  +0.4 +0.21  +0.10 -0.27 -0.79  [EM/other] WIDE 9bp
-SPCX        138.7   63.3   +3.0   -7.5  -19.1  -39.7  -0.4   8.5  -2  +1.3 +0.67  -0.12 -0.32 -0.80  [space] 
-XYZ100      27541 1154.8   -3.1   -7.0   -5.2  -12.2  -1.0   4.7  -2  +1.0 +1.00  -0.01 -0.38 -0.88  [index] 
-TSM        376.23    3.9   -4.4  -12.1   -7.9  -22.8  -3.1   8.2  -2  +1.5 +0.88  +0.10 -0.37 -0.89  [semis/memory] 
-MU         769.48  131.0   -2.7  -24.3  -13.3  -38.7  -0.6  14.1  -2  +2.6 +0.86  +0.10 -0.42 -0.93  [semis/memory] 
-LITE        616.7    3.1   -0.1  -29.7  -29.7  -46.0  -5.4  19.0  -2  +3.1 +0.76  +0.10 -0.43 -0.94  [semis/memory] 
-TLT        79.778    0.6   -2.4    n/a    n/a   -6.8  -1.3   1.6  -1  -0.1 -0.22  +0.05 -0.72 -1.00  [rates] WIDE 11bp | YOUNG 79d of daily history
-SMH        467.87    1.2   -6.7  -17.5    n/a  -32.4  -4.2   9.1  -2  +1.8 +0.92  +0.08 -0.52 -1.03  [semis/memory] WIDE 9bp
-MRVL       162.07    8.7   +3.1  -26.7  -43.1  -52.6  -6.7  15.6  -2  +2.8 +0.85  +0.10 -0.57 -1.08  [semis/memory] 
-INTC       62.671   23.2   +7.9  -34.9  -38.1  -56.7  -6.0  14.8  -2  +2.4 +0.73  +0.10 -0.59 -1.09  [semis/memory] 
-SOXL       47.312  278.5  -27.7  -59.9    n/a  -72.2 -23.8  32.4  -2  +6.4 +0.93  +0.10 -0.69 -1.19  [semis/memory] 
-GOOGL      291.04   90.8   -0.0  -14.4  -20.5  -28.8  -1.6   6.0  -2  +0.8 +0.63  +0.10 -0.67 -1.19  [platforms/consumer] 
-ARM        178.55    7.0   -5.3  -29.3  -48.2  -60.5  -6.9  13.8  -2  +2.7 +0.81  +0.10 -0.73 -1.24  [semis/memory] 
-ASML       1361.5    0.7   -8.7  -20.7  -18.6  -32.0  -7.5   7.3  -2  +1.3 +0.81  +0.10 -0.73 -1.25  [semis/memory] WIDE 8bp
-SOFTBANK    21.783    1.0  -16.9  -39.0    n/a  -51.8  -8.5  15.4  -2  +2.5 +0.74  -0.45 -0.79 -1.26  [Korea/Asia] WIDE 27bp
-HYUNDAI       217    2.1   -1.4  -24.6  -47.1  -59.1  +4.0   7.8  +0  +1.1 +0.67  +1.07 -1.15 -1.28  [Korea/Asia] FUND +0.64bp/h (longs pay) | WIDE 20bp | CARRY +1.1%/wk (longs pay)
-NBIS       114.58   47.9  -18.1  -49.0    n/a  -61.8 -11.5  19.1  -2  +3.1 +0.76  +0.10 -0.82 -1.33  [AI infra/cloud] RSI 78
-NOW        87.763    0.9  -19.4  -37.8  -21.8  -45.2 -20.7  10.4  -2  +0.7 +0.30  +0.18 -0.86 -1.37  [software/cyber] WIDE 11bp
-NVDA       149.67  328.0  -25.6  -35.2  -28.1  -38.5 -16.6  11.2  -2  +1.7 +0.73  +0.16 -0.93 -1.44  [semis/memory] 
-KIOXIA     69.353   18.1  +11.3  -81.1    n/a  -89.6  +8.1  20.5  +0  +3.7 +0.42  +0.54 -1.42 -1.45  [semis/memory] SHOCK +2.2sd/24h | WIDE 15bp | CARRY +0.5%/wk (longs pay)
-AAOI       43.895    1.1  -26.3  -58.4    n/a  -70.7 -19.9  21.4  -2  +3.8 +0.82  +0.50 -0.99 -1.51  [semis/memory] WIDE 11bp | YOUNG 109d of daily history
-HOOD       73.695    9.4  -15.8  -41.5  -10.7  -42.6  -8.7   9.1  -2  +1.5 +0.71  +0.10 -1.01 -1.52  [crypto-beta] RSI 75 | WIDE 6bp
-ORCL       107.99   10.6  -12.9  -32.5  -49.7  -56.9  -9.6   9.9  -2  +1.5 +0.70  +0.31 -1.14 -1.67  [AI infra/cloud] 
-IREN       16.629   10.4  -23.7  -62.1    n/a  -66.4 -17.3  18.3  -2  +3.0 +0.76  +0.10 -1.23 -1.73  [AI infra/cloud] YOUNG 109d of daily history
-BABA       87.195    1.7  -17.4  -23.2  -28.1  -48.1  -9.5   5.7  -2  +0.4 +0.26  +0.07 -1.26 -1.77  [Korea/Asia] 
-HIMS       15.371    0.6  -42.5  -44.5  -41.1  -60.7 -29.8  12.4  -2  +1.2 +0.44  +0.10 -1.32 -1.83  [healthcare] WIDE 13bp
-USAR        7.945    3.1   -3.4  -55.3  -65.8  -75.8  -4.4  13.5  -2  +1.8 +0.60  -0.90 -1.43 -1.86  [energy/materials] FUND -0.54bp/h (shorts pay) | WIDE 8bp | CARRY -0.9%/wk (shorts pay)
-NFLX       59.539    0.9  -10.3  -24.2  -27.4  -46.1  -4.9   4.8  -2  +0.2 +0.15  +0.10 -1.36 -1.88  [platforms/consumer] 
-COIN       98.839   17.9  -34.8  -46.8  -36.7  -55.5 -25.9   9.3  -2  +1.4 +0.58  +0.10 -1.52 -2.03  [crypto-beta] WIDE 7bp
-MSTR       72.603   85.0  -49.5  -49.5  -41.9  -63.2 -36.1  11.6  -2  +1.5 +0.53  +0.32 -1.51 -2.04  [crypto-beta] SHOCK -2.1sd/24h
-CRCL       46.253   54.5  -39.1  -54.4  -43.9  -67.0 -29.2  10.1  -2  +1.3 +0.53  +0.10 -1.74 -2.25  [crypto-beta] 
-SNDK       105.79  190.1    n/a    n/a    n/a    n/a   n/a   n/a  +0   n/a   n/a  +0.10   n/a   n/a  [semis/memory] SHOCK +2.9sd/24h | RSI 79 | SPLIT? only 14.0d of clean history | YOUNG 15d of daily history
-TTWO       229.09    2.1    n/a    n/a    n/a    n/a   n/a   n/a  +0   n/a   n/a  +0.10   n/a   n/a  [platforms/consumer] WIDE 10bp | YOUNG 26d of daily history
-MUU        15.132    1.0    n/a    n/a    n/a    n/a   n/a   n/a  +0   n/a   n/a  -0.76   n/a   n/a  [semis/memory] WIDE 12bp | CARRY -0.8%/wk (shorts pay) | YOUNG 26d of daily history
-PANW       466.47    4.8    n/a    n/a    n/a    n/a   n/a   n/a  +0   n/a   n/a  +0.29   n/a   n/a  [software/cyber] SHOCK +3.3sd/24h | WIDE 30bp | YOUNG 16d of daily history
-SOXS       39.111   15.5    n/a    n/a    n/a    n/a   n/a   n/a  +0   n/a   n/a  +0.10   n/a   n/a  [semis/memory] WIDE 8bp | YOUNG 11d of daily history
-BOOK (0/8)  equity $97.49  net +0.00x of NAV, gross 0.00x
-  PORTFOLIO team: net $+0.00 = 0.00x of its $48.74 half (UNDER the band: the team stays >= 90% invested, so fill it or write the regime argument, 1.3-2x) · at its stops $0.00 = 0.0% of NAV (cap 8%) · 0/5 slots · open P&L $+0.00 · no closed trades yet
+COST       1093.1    1.6   +3.5  +19.2  +12.3   -2.8  +3.6   2.8  +2  -0.2 -0.26  +0.10 +1.16 +1.62  [staples/retail] 
+LLY        1390.5    1.4   -2.0  +20.6  +21.2   -6.6  +1.8   4.6  +2  +0.1 +0.13  +0.10 +0.76 +1.24  [healthcare] WIDE 8bp
+NET        373.55   49.1  +41.3  +34.7    n/a   -3.9 +24.3  11.0  +0  +1.2 +0.48  -0.53 +1.01 +1.06  [software/cyber] SHOCK +2.6sd/24h | WIDE 17bp | CARRY -0.5%/wk (shorts pay) | YOUNG 109d of daily history
+MRNA       240.81    5.8   -6.3  +66.3    n/a  -14.1  +7.2  14.5  +2  +1.3 +0.39  +0.61 +0.58 +1.04  [healthcare] WIDE 9bp | CARRY +0.6%/wk (longs pay) | YOUNG 108d of daily history
+BB         10.796    5.5  +23.5  +39.9  +17.2  -20.6 +22.7  10.6  +2  +1.5 +0.62  +1.64 +0.52 +0.87  [software/cyber] FUND +0.98bp/h (longs pay) | WIDE 21bp | CARRY +1.6%/wk (longs pay)
+TSLA        422.2   38.2  +10.4  +18.6   +6.4   -6.9  +9.9   7.8  +2  +1.4 +0.82  +0.10 +0.37 +0.86  [platforms/consumer] 
+IBM        274.22    3.4   +7.7  +16.9   -2.0  -18.4 +11.8   5.0  +2  +0.3 +0.25  +0.41 +0.30 +0.72  [AI infra/cloud] SHOCK +4.8sd/24h | WIDE 8bp
+GME        25.354    1.5   +0.8  +31.9  +13.9  -18.3  -0.5   6.3  +0  +0.4 +0.25  +0.10 +0.72 +0.70  [platforms/consumer] WIDE 12bp
+CRWD        273.2    7.4  +13.3  +28.3    n/a   -4.7 +16.6  10.9  +0  +1.3 +0.51  +0.10 +0.61 +0.60  [software/cyber] SHOCK +3.1sd/24h | WIDE 11bp | YOUNG 109d of daily history
+AAPL       346.14   51.6   -1.0   +7.7  +12.7   -4.1  -0.6   3.5  +0  +0.2 +0.25  +0.10 +0.55 +0.52  [platforms/consumer] 
+AMZN       258.62   26.3   -2.7   -0.5   +5.2   -9.9  +1.2   7.1  +2  +0.8 +0.56  +0.26 -0.00 +0.46  [platforms/consumer] 
+PLTR       181.24    3.5   +5.8   +3.0  +33.9  -14.8  +3.7   8.6  +0  +1.4 +0.77  +0.10 +0.33 +0.32  [software/cyber] 
+BE            228   15.3  +15.8  -14.1    n/a  -35.1 +18.2  18.0  +0  +3.0 +0.76  +0.27 -0.03 -0.04  [AI infra/cloud] 
+AMD        493.09   21.0   +1.4   +3.5   +5.7  -25.1  +0.1  14.5  +0  +2.6 +0.84  +0.42 -0.02 -0.05  [semis/memory] RSI 78
+SKHX       1070.5  497.0   +8.4  -16.2  -12.9  -45.8 +16.0  15.1  +0  +2.6 +0.81  -1.17 -0.29 -0.21  [Korea/Asia] FUND -0.70bp/h (shorts pay) | CARRY -1.2%/wk (shorts pay)
+AVGO       345.34    2.5   +6.2   -4.1  -10.1  -29.7  +5.5   9.1  +0  +1.5 +0.80  +0.47 -0.17 -0.23  [semis/memory] WIDE 6bp
+MSFT       466.34    9.4  -15.8   -7.1  +12.0  -17.9  -9.3   4.6  +0  +0.5 +0.51  +0.10 -0.23 -0.26  [software/cyber] AT 20D LOW
+SKHY       143.59   75.5   +1.7  -18.4    n/a  -28.0  +8.2  13.7  +0  +2.4 +0.82  +0.10 -0.26 -0.26  [Korea/Asia] 
+JP225       61860    2.6   -1.3   -6.1   -3.0  -15.8  +1.8   5.4  +0  +1.1 +0.91  +0.10 -0.27 -0.29  [Korea/Asia] 
+DELL          384    4.8   +3.8  -26.4   -3.0  -35.9  +2.0  15.0  +0  +2.5 +0.75  +0.10 -0.33 -0.34  [AI infra/cloud] 
+WDC        334.32    1.6   +3.6  -28.5    n/a  -58.1  +5.8  14.0  +0  +2.3 +0.75  +0.10 -0.41 -0.41  [semis/memory] WIDE 9bp
+RKLB       60.232    4.7  +15.4   -7.4  -43.7  -61.4 +11.7  14.4  +0  +2.2 +0.70  +0.47 -0.38 -0.41  [space] WIDE 7bp
+QCOM        168.6    2.7   +4.8   -0.3    n/a  -27.9  -0.7   7.3  -2  +1.1 +0.59  +0.10 +0.10 -0.42  [semis/memory] WIDE 10bp
+META       627.56   35.1   -0.6   +1.9   +5.8  -19.7  -0.5   6.5  -2  +1.0 +0.58  +0.10 +0.10 -0.42  [platforms/consumer] 
+SMSN       158.03   57.8   -0.3  -20.4  -17.4  -38.4  +4.7  12.8  +0  +2.4 +0.86  +0.10 -0.42 -0.43  [Korea/Asia] RSI 76
+EWY        157.03   29.0   +3.5  -16.4  -11.1  -28.9  +8.5   9.0  +0  +1.7 +0.87  +0.10 -0.42 -0.44  [Korea/Asia] 
+MU         774.84  137.7   -2.1  -23.7  -12.7  -38.2  +0.1  14.1  +0  +2.6 +0.86  +0.75 -0.41 -0.47  [semis/memory] CARRY +0.7%/wk (longs pay)
+DRAM       45.366   80.6   +1.3  -24.1  -19.4  -44.7  +5.6  13.7  +0  +2.6 +0.88  +0.20 -0.46 -0.47  [semis/memory] RSI 76
+CRWV       54.994   12.2  +13.4  -38.5  -44.3  -60.4  +6.5  18.3  +0  +2.8 +0.72  +0.10 -0.59 -0.59  [AI infra/cloud] WIDE 6bp
+KR200      880.29    1.3   +0.2  -18.8  -25.4  -42.0  +6.6   9.5  +0  +1.8 +0.85  +0.43 -0.61 -0.66  [Korea/Asia] WIDE 15bp
+KORU       9.1517   49.8  -11.4  -60.3    n/a  -63.9  +7.3  28.3  +0  +5.4 +0.88  +0.30 -0.68 -0.69  [Korea/Asia] 
+EWZ        31.585    0.8   -1.9  -15.4   -7.2  -31.8  -7.0   8.3  -2  +0.4 +0.21  -0.15 -0.27 -0.75  [EM/other] WIDE 9bp
+SP500        7395  683.7   -3.9   -4.3   +0.1   -5.7  -1.0   2.9  -2  +0.6 +0.95  -0.15 -0.33 -0.78  [index] 
+SPCX       138.81   64.2   +3.1   -7.4  -19.0  -39.6  -0.3   8.5  -2  +1.3 +0.67  +0.10 -0.31 -0.83  [space] 
+XYZ100      27600 1156.0   -2.9   -6.8   -5.0  -12.0  -0.8   4.7  -2  +1.0 +1.00  +0.02 -0.37 -0.88  [index] 
+TSM        375.17    4.0   -4.6  -12.3   -8.1  -23.0  -3.3   8.2  -2  +1.5 +0.88  +0.10 -0.38 -0.89  [semis/memory] 
+LITE       618.71    3.2   +0.2  -29.5  -29.5  -45.8  -5.1  19.0  -2  +3.1 +0.76  +0.10 -0.43 -0.94  [semis/memory] 
+TLT        79.685    0.6   -2.5    n/a    n/a   -6.9  -1.5   1.6  -1  -0.1 -0.22  -0.09 -0.76 -0.95  [rates] WIDE 12bp | YOUNG 79d of daily history
+SMH        470.83    1.3   -6.1  -17.0    n/a  -31.9  -3.6   9.1  -2  +1.8 +0.92  +0.40 -0.49 -1.04  [semis/memory] WIDE 11bp
+MRVL       162.86    8.7   +3.6  -26.3  -42.8  -52.3  -6.3  15.6  -2  +2.8 +0.85  +0.43 -0.56 -1.09  [semis/memory] 
+SOFTBANK    23.481    0.8  -10.4  -34.3    n/a  -48.0  -1.5  15.6  -2  +2.5 +0.73  -0.12 -0.61 -1.11  [Korea/Asia] RSI 78 | AT 20D HIGH | WIDE 23bp
+INTC       63.085   23.6   +8.6  -34.5  -37.7  -56.4  -5.4  14.8  -2  +2.4 +0.73  +0.49 -0.58 -1.11  [semis/memory] 
+GOOGL       291.7   91.7   +0.2  -14.2  -20.3  -28.6  -1.4   6.0  -2  +0.8 +0.63  +0.10 -0.66 -1.18  [platforms/consumer] 
+ARM        180.43    7.1   -4.4  -28.6  -47.7  -60.1  -5.9  13.8  -2  +2.7 +0.81  +0.14 -0.71 -1.22  [semis/memory] 
+ASML       1371.2    0.7   -8.1  -20.2  -18.1  -31.6  -6.9   7.3  -2  +1.3 +0.81  +0.10 -0.71 -1.22  [semis/memory] WIDE 9bp
+SOXL        48.21  281.4  -26.3  -59.2    n/a  -71.6 -22.4  32.4  -2  +6.4 +0.93  +1.91 -0.67 -1.22  [semis/memory] FUND +1.14bp/h (longs pay) | RSI 77 | CARRY +1.9%/wk (longs pay)
+HYUNDAI    216.36    2.0   -1.7  -24.8  -47.2  -59.2  +3.7   7.9  +0  +1.1 +0.67  +0.79 -1.15 -1.25  [Korea/Asia] WIDE 17bp | CARRY +0.8%/wk (longs pay)
+NBIS       115.43   49.5  -17.5  -48.6    n/a  -61.5 -10.8  19.1  -2  +3.1 +0.76  +0.10 -0.81 -1.31  [AI infra/cloud] RSI 81
+NOW        88.022    0.9  -19.1  -37.7  -21.6  -45.0 -20.5  10.4  -2  +0.7 +0.30  +0.10 -0.85 -1.36  [software/cyber] WIDE 27bp
+NVDA       150.11  324.6  -25.4  -35.0  -27.9  -38.3 -16.4  11.2  -2  +1.7 +0.73  +0.47 -0.92 -1.46  [semis/memory] 
+KIOXIA     70.022   21.5  +12.4  -80.9    n/a  -89.5  +9.1  20.5  +0  +3.7 +0.42  +1.18 -1.41 -1.47  [semis/memory] SHOCK +2.0sd/24h | FUND +0.70bp/h (longs pay) | RSI 78 | WIDE 16bp | CARRY +1.2%/wk (longs pay)
+HOOD       73.589    9.4  -15.9  -41.5  -10.8  -42.7  -8.8   9.1  -2  +1.5 +0.71  +0.10 -1.01 -1.52  [crypto-beta] RSI 78
+AAOI       44.141    1.1  -25.8  -58.2    n/a  -70.6 -19.4  21.4  -2  +3.8 +0.82  +1.27 -0.98 -1.54  [semis/memory] FUND +0.76bp/h (longs pay) | WIDE 10bp | CARRY +1.3%/wk (longs pay) | YOUNG 109d of daily history
+ORCL       108.22   10.6  -12.8  -32.4  -49.6  -56.8  -9.4   9.9  -2  +1.5 +0.70  +0.57 -1.13 -1.69  [AI infra/cloud] CARRY +0.6%/wk (longs pay)
+IREN       16.642   10.5  -23.6  -62.1    n/a  -66.3 -17.2  18.3  -2  +3.0 +0.76  +0.10 -1.23 -1.73  [AI infra/cloud] YOUNG 109d of daily history
+BABA       88.168    1.8  -16.5  -22.4  -27.3  -47.6  -8.5   5.7  -2  +0.4 +0.26  +0.15 -1.21 -1.74  [Korea/Asia] WIDE 11bp
+HIMS        15.41    0.6  -42.4  -44.4  -41.0  -60.6 -29.7  12.4  -2  +1.2 +0.45  +0.18 -1.31 -1.83  [healthcare] WIDE 19bp
+NFLX       59.586    0.9  -10.2  -24.2  -27.4  -46.1  -4.8   4.8  -2  +0.2 +0.15  +0.10 -1.35 -1.87  [platforms/consumer] WIDE 7bp
+USAR       7.9972    3.3   -2.8  -55.0  -65.6  -75.6  -3.7  13.5  -2  +1.8 +0.60  -0.18 -1.42 -1.91  [energy/materials] WIDE 12bp
+COIN       98.347   17.9  -35.1  -47.0  -37.0  -55.8 -26.3   9.3  -2  +1.4 +0.58  +0.15 -1.53 -2.05  [crypto-beta] 
+MSTR       72.121   85.6  -49.8  -49.8  -42.3  -63.4 -36.5  11.6  -2  +1.5 +0.53  +0.70 -1.53 -2.09  [crypto-beta] SHOCK -2.3sd/24h | CARRY +0.7%/wk (longs pay)
+CRCL       46.015   55.1  -39.4  -54.6  -44.2  -67.1 -29.6  10.1  -2  +1.3 +0.53  +0.55 -1.75 -2.30  [crypto-beta] CARRY +0.6%/wk (longs pay)
+SNDK       105.34  190.8    n/a    n/a    n/a    n/a   n/a   n/a  +0   n/a   n/a  +0.10   n/a   n/a  [semis/memory] SHOCK +2.5sd/24h | RSI 80 | SPLIT? only 14.0d of clean history | YOUNG 15d of daily history
+TTWO       228.96    2.1    n/a    n/a    n/a    n/a   n/a   n/a  +0   n/a   n/a  +0.10   n/a   n/a  [platforms/consumer] WIDE 10bp | YOUNG 26d of daily history
+MUU        15.302    1.0    n/a    n/a    n/a    n/a   n/a   n/a  +0   n/a   n/a  +0.10   n/a   n/a  [semis/memory] WIDE 19bp | YOUNG 26d of daily history
+PANW        464.6    4.9    n/a    n/a    n/a    n/a   n/a   n/a  +0   n/a   n/a  +0.78   n/a   n/a  [software/cyber] SHOCK +2.8sd/24h | WIDE 52bp | CARRY +0.8%/wk (longs pay) | YOUNG 16d of daily history
+SOXS       38.364   17.1    n/a    n/a    n/a    n/a   n/a   n/a  +0   n/a   n/a  -1.86   n/a   n/a  [semis/memory] FUND -1.11bp/h (shorts pay) | RSI 23 | CARRY -1.9%/wk (shorts pay) | YOUNG 11d of daily history
+BOOK (2/8)  equity $97.40  net +0.46x of NAV, gross 0.46x
+  PORTFOLIO team: net $+44.96 = 0.92x of its $48.70 half (UNDER the band: the team stays >= 90% invested, so fill it or write the regime argument, 1.3-2x) · at its stops $5.46 = 5.6% of NAV (cap 8%) · 2/5 slots · open P&L $-0.08 · no closed trades yet
   TACTICAL team: at its stops $0.00 = 0.0% of NAV (budget 6%: João's cap for now) · gross $0.00 = 0.00x of its half (cap 5x) · 0/3 slots · open P&L $+0.00 · no closed trades yet
-  flat
+  XYZ100 LONG [core] weight +0.31x  27666 -> 27600 (-0.2%, -0.02R, uPnL $-0.07)  held 0.0d of 6w, review 2026-12-08
+     stop 24270.0 (12.1% away, noise touches it 41% in the 42d left)  tp None  carry -0.02%/wk  multi-week score now -0.88  sponsor Strategist
+     invalidation: A fall through the double bottom AND the 24,500-24,999 shelf of 2025-26 (the stop, 1 ATR beyond the double bottom, below the March 2026 lows) = a bear-market leg; watch: 10y through 5.31% while NDX falls, or oil > $95
+  LLY LONG [theme] weight +0.15x  1391.1 -> 1390.5 (-0.0%, -0.00R, uPnL $-0.01)  held 0.0d of 5w, review 2026-12-08
+     stop 1228.0 (11.7% away, noise touches it 25% in the 35d left)  tp None  carry -0.10%/wk  multi-week score now +1.24  sponsor Analyst-1
+     invalidation: A close below 1,279.5 (the Q3 gap day's low) is the warning; 1,228 (beyond both pairs of equal lows, 1,259.6/1,262.7 and 1,239.6/1,240.6, + 0.3 ATR) is where it is dead
