@@ -161,3 +161,27 @@ Outcome (run 23:20 UTC): fails. 557 next-day markets priced; the model's Brier s
 crowd's (0.0756 vs 0.0795), but its 10c+ calls lose: 106 bets, -2.35c [-16.79, +14.87], dev -7.96c. The split by
 side repeats round 4's pattern: the model's No calls +8.81c (70 bets, n.s.), its Yes calls -24.04c [-44.20, -5.23]
 (36 bets). Where the model says an extreme move is likelier than the crowd thinks, the crowd is right.
+
+## Round 10 and round 11 (written before running either)
+
+Round 10 (pre-game sports favourites; new data). Sports matches only enter the top-300 ranking after their game, so
+the panel never saw them before kick-off. New metadata: the Hugging Face dataset's markets.parquet (same revision as
+the fills; every market, not just the top 300), so games are not selected on their own game-day volume.
+- Markets: the main match market of a game, slug exactly `<league>-<team1>-<team2>-<YYYY-MM-DD>`, two named outcomes
+  (not Yes/No, Up/Down, Over/Under), resolved 1/0 (voided games skipped). Families for the report: US pro (nba, nfl,
+  mlb, nhl, wnba), US college (cbb, cfb, cwbb), tennis (atp, wta, itf), esports (cs2, lol, dota2, val, ...), other.
+- Timing: decide at 21:00 UTC on the day before the slug's date, with the usual decision rule (the VWAP before 21:00
+  if $100+ traded, else the last $100+ day's VWAP up to 3 days old); fill on that evening's fills (21:00-24:00 UTC,
+  $100+), never the next day (the game). Games whose start (gamma's end date, or end date less 7 days, when its UTC
+  date is the slug's) falls before the end of the fill evening are dropped. Paid back the day after the game.
+- Costs: half a tick of spread (0.5c; 0.05c beyond 4-96c) and the sports taker fee 0.05 x p x (1-p) from 2026-03-30.
+- S1 (main): back the favourite at 70-95c. S2: the favourite at 55-70c. S3: the underdog at 5-30c (S1's mirror).
+  Reported by family and year; S1 also decided two days before the game (robustness).
+- Bar: as round 1 (development range above zero on 50+ bets, holdout above zero on 30+), then as a sleeve next to
+  the crowd rule.
+
+Round 11 (three sleeves): the crowd rule first; on the idle cash, R3-4's contest leaders (leading outcome's Yes at
+80-99c, non-sports multi-outcome, 8-30 days, top 300) at 5% a bet and the cash sleeve (I9) at 10%, both sold to fund
+the crowd rule, highest-priced first; one bet per market (leaders first). Bar: above the crowd rule + cash sleeve on
+the whole period, from Jan 2024 and in the holdout window ($432 / $356 / $190.5), with a worst drop no more than one
+point deeper (-19.1% / -14.4% in the holdout).
