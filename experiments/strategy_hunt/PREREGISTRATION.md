@@ -72,3 +72,26 @@ Round 3:
   still at 80-99c with 8+ days left (same side), funded like the baseline.
 - R3-4 Leaders of non-sports multi-outcome contests (the leading outcome's Yes at 80-99c, 8-30 days) as the sleeve, at
   5% and 10%; for the record (round 1's breakdown showed its numbers).
+
+## Round 3 outcome (2026-12-05 ~00:10 UTC) and round 4 (written before running it)
+
+Round 3: the cash sleeve held up (costs x2 $417, x3 $404, filled a day late $397, sports included $445, 96-99.9c
+$438, 8-60 days $436, top 100 only $357, vs $310; holdout window $169-203 vs $163). With 2-30 days it fell to $338
+(worst -28%) and the 2-7-day sleeve lost money in the holdout (-0.15c): 97c+ favourites in their last week are priced
+right. R3-3 (a second entry) failed: +2.2c per $1 vs +5.8c for the same markets' first entries, account $312 with a
+-32% worst drop. R3-4 (multi-outcome contest leaders as the sleeve): $325-328 vs $310, holdout $180-192 vs $163, on
+123 bets whose development range reaches below zero: a lead, not a pass.
+
+Round 4 (N10 in strategy_lab/PREREGISTRATION.md, never run): crypto price-target markets vs a lognormal model.
+- Markets: Crypto-area markets in the panel whose question names BTC/Bitcoin, ETH/Ethereum, SOL/Solana or XRP and a
+  dollar level, as one of: "reach/hit $X" (touch from below by the end date), "dip/fall/drop to $X" (touch from above),
+  "above $X on <date>" or "below $X on <date>" (where it ends). Anything else (ranges, "up or down") is skipped.
+- Spot and volatility: Binance hourly closes (data-api.binance.vision): the close at 21:00 UTC on the decision day,
+  and the realised volatility of the last 30 days of hourly returns, annualised. Time left: to the market's end date.
+- Model (no drift): touch = 2 x (1 - N(|ln(X/S)| / (s sqrt T))); ends above = N((ln(S/X) - s^2 T/2) / (s sqrt T)).
+  A market already through its touch level at the decision is skipped.
+- N10-a: bet the side whose model probability beats its price by 5c or more (and N10-b: 10c or more), 2-30 days left,
+  the first day per market. N10-c: the crowd's favourite at 80-99c with 8-30 days left, split by whether the model
+  agrees (model >= price) or not. N10-d: N10-a with the volatility x 1.25 (the market prices implied, not realised,
+  volatility).
+- Bar: as round 1 (development range above zero on 50+ bets; holdout above zero on 30+), then as a sleeve.
