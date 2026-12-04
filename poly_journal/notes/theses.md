@@ -68,3 +68,18 @@
   2027 reports, or a reported final meeting with a named candidate.
 - Our latest blind number: 6% (informed 7%, Dec 4 afternoon). Next dates: the Mercosur summit trip (date not found);
   the CCJ meets Dec 9 and 16; the recess mid-December.
+
+## Watched (not held)
+
+### 7546961 The Super Mario Galaxy Movie #1 on Netflix's US weekly film list (Nov 30 - Dec 6): sold Dec 4
+- Facts (Dec 4): Mario has all seven days of the week (out Nov 30) and was #1 on the US daily film list dated Dec 4,
+  ahead of In a Holidaze (a Wednesday holiday romance) and The Peanuts Movie. No big Netflix original fiction film
+  arrives Dec 3-6 (Dec 4: three documentaries and the licensed Panama; Dec 5: the licensed The Grinch (2018) and Keeping
+  Up with the Joneses; Dec 6: Olympus Has Fallen). In 2023 the year's Mario film lost its first full week only to a big
+  Friday original.
+- Our latest blind number: 87% (informed 90%, Dec 4). Next: the daily lists Dec 5-7; the weekly list Tue Dec 8, 3 PM ET.
+
+### 7541458 T1 beats Movistar KOI (Bo1, Red Bull League of Its Own group stage): passed Dec 4
+- Facts: T1 went 4-0 in games against KOI at Worlds 2025-26 with Faker, Oner and Peyz; Untara and Rekkles stand in for
+  Zeus and Keria; KOI debuts its 2027 five at home; showmatch rules.
+- Our latest blind number: 57% (Dec 4). The match: by Dec 6.
