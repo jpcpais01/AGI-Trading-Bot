@@ -121,3 +121,22 @@ fills only (21:00-24:00 UTC, at least $100; no next-day fill, which could be in 
 - S-a Draws: buy Yes on "Will A vs. B end in a draw?" at any price from 5c to 60c.
 - S-b Unders: buy Under on soccer "O/U 2.5" markets at any price from 5c to 95c.
 Reported with the opposite side, by year and development/holdout. Bar: as round 1.
+
+## Round 6 outcome (committed 2026-12-04, see git log) and round 7 (written before running it)
+
+Round 6 is inconclusive: soccer markets on Polymarket only became liquid in 2025, so development has 17 draw bets and
+no unders. Draws Yes +11.7c on 234 bets (-13.8 to +40.3), 2025 -8.8c, 2026 +20.0c; unders +1.8c on 139 (-16 to +18).
+
+Round 7 (bar as round 1 unless said):
+- R7-a Central-bank decisions: markets of events whose title names a central bank or a rate decision (Fed, FOMC,
+  ECB, Bank of England, Bank of Japan, Bank of Canada, RBA, RBI, SNB, "interest rate"), the favourite side at
+  80-99c, 1-30 days left.
+- R7-b New markets: non-sports, non-game favourites at 80-99c with 8-30 days left, in markets whose first fill was
+  at most 14 days before.
+- R7-c Twins: two markets with the same question (lower-cased, spaces collapsed) and the same end day, both priced at
+  21:00 the same day 4c+ apart: buy Yes in the cheaper and No in the dearer at that evening's fills, held to the end
+  (pays 1 per pair if they resolve alike). Judged per pair after costs; no development bar (an arbitrage is judged on
+  whether it pays every time).
+- R7-d Crypto ladder breaks: in one event, two "reach/hit" levels X1 < X2 with Yes(X2) at least 2c above Yes(X1) at
+  21:00 (or "dip" levels X1 > X2 likewise): buy Yes X1 and No X2 at that evening's fills (pays at least 1 per pair);
+  judged like R7-c.
