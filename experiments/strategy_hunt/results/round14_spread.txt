@@ -1,0 +1,8 @@
+cash-sleeve markets 1190, market-days held with both taker buys and sells ($100+): 16,478
+   all                          n= 16478  sell haircut vs the VWAP: mean 0.13c median 0.06c p90 0.34c | buy premium: mean 0.18c median 0.08c
+   our side at 97c+ that day    n= 15177  sell haircut vs the VWAP: mean 0.12c median 0.06c p90 0.31c | buy premium: mean 0.14c median 0.07c
+   below 97c that day           n=  1301  sell haircut vs the VWAP: mean 0.26c median 0.13c p90 0.77c | buy premium: mean 0.65c median 0.44c
+   the account assumes a 0.05c haircut at 96c+ (0.5c below); the robustness runs: 1c -> $360, 2c -> $297
+cash sleeve costs as assumed (0.05c): +1.43c a bet | whole $431.6 (-19.1%) | from Jan 2024 $356.1 (-19.2%) | holdout $190.5 (-14.4%)
+cash sleeve costs measured (0.13c): +1.35c a bet | whole $414.4 (-19.2%) | from Jan 2024 $342.7 (-19.3%) | holdout $187.7 (-14.5%)
+cash sleeve costs 3x measured (0.39c): +1.09c a bet | whole $362.7 (-19.6%) | from Jan 2024 $302.3 (-19.6%) | holdout $178.6 (-14.6%)

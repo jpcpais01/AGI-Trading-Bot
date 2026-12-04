@@ -15,6 +15,11 @@ favourites priced 97-99.9c that end in 8-30 days, selling them whenever the crow
 | From Jan 2024 (the crowd thread's honest window) | $265, -19.5% | $336, -19.0% | **$356, -19.2%** | $378, -19.3% |
 | Held out: bets decided after 31 Jul 2025 | $163, -14.9% | $184, -14.6% | **$190, -14.4%** | $198, -14.4% |
 
+**With the costs measured on the fill tape** (round 14, `spread.py`: selling a 97c+ position as a taker got 0.12c
+under the day's VWAP on average, buying paid 0.14c over it; the table above assumes 0.05c): **$414** over the whole
+period, **$343** from Jan 2024, **$188** held out, the same worst drops. At three times the measured cost: $363 /
+$302 / $179, still above the crowd rule alone.
+
 Chart: `final.py` draws it to `results/cash_sleeve.png` (kept out of git like every image here; a copy is in the
 project files, `strategy-hunt/cash_sleeve.png`).
 

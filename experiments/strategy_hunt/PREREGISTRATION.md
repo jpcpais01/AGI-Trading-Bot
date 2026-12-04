@@ -243,3 +243,9 @@ insider pattern: a new wallet's first big bet on an unlikely outcome).
 - Copy: round 13's timing, costs and one-bet-per-market rule; all years (development = signals to 2025-07-31,
   holdout after). Bar as round 1, then as a sleeve next to the crowd rule at 2% a bet.
 - Mirror check: the same with the side priced 70c or more (fresh money into favourites).
+
+Outcome of round 14 (run 23:38 UTC): the sleeve holds at the measured costs. Over 15,177 cash-sleeve market-days at
+97c+, taker sells of our side got 0.12c under the day's VWAP on average (median 0.06c, 90th percentile 0.31c) and taker
+buys paid 0.14c over it; the account assumed 0.05c. At 0.13c each way: $414.4 / $342.7 / $187.7 (worst -19.2% /
+-19.3% / -14.5%) vs $431.6 / $356.1 / $190.5 as assumed and $309.7 / $264.9 / $163.1 for the crowd rule alone; at
+three times the measured cost $362.7 / $302.3 / $178.6.
