@@ -2,13 +2,17 @@
 
 Phase 1 (blind) commands print no market prices: clock, scan, lint, forecast, status, score --blind.
 Phase 2 (after the council's number is written): reveal, size, review, status --sighted, score.
-Housekeeping (network, any time; they print counts only): mark, resolve.
-Paper mode only: tickets fill on paper at a conservative price. Nothing here can place an order.
+Housekeeping (network, any time; they print counts only): sync, mark, resolve.
+Paper mode: tickets fill on paper at a conservative price. Live mode (`live --wallet`): tickets are orders that the
+executor on João's computer places (poly/executor.py); `sync` books their fills from the wallet's public trades.
+Nothing in the cloud holds a key or can place an order.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
+import re
 import statistics
 import sys
 import time
@@ -17,6 +21,7 @@ from pathlib import Path
 from . import book as B
 from . import config as C
 from . import ledger as L
+from . import live as LV
 from . import scan as S
 from . import score as SC
 from . import clock, sealed, wall
@@ -66,8 +71,18 @@ def _pct(x) -> str:
 
 
 def _held() -> dict:
-    acct = L.account(L.tickets(), L.outcomes())
-    return acct
+    """The current mode's book: paper from START_CASH, live from the wallet's cash at go-live."""
+    st = _state()
+    mode = st.get("mode", "paper")
+    return L.account(L.tickets(), L.outcomes(), start=st.get("start_cash") if mode == "live" else None, mode=mode)
+
+
+def _cents_down(shares: float) -> float:
+    return math.floor(shares * 100 + 1e-6) / 100
+
+
+def _busy(market: str) -> list[dict]:
+    return [t for t in L.tickets() if str(t.get("market")) == str(market) and L.resting(t) > 0]
 
 
 # ---- phase 1: blind ----
@@ -183,35 +198,66 @@ def cmd_clock(args):
 
 def cmd_status(args):
     st = _state()
+    live = st.get("mode") == "live"
     if st.get("paused"):
         print(f"PAUSED: {st['paused']}")
-    print(f"Mode: {st.get('mode', 'paper').upper()}")
+    print(f"Mode: {st.get('mode', 'paper').upper()}" + (f" · wallet {st.get('wallet')}" if live else ""))
     acct = _held()
     fc = L.forecasts()
     outs = L.outcomes()
-    open_tix = [t for t in L.tickets() if t.get("status") == "open"]
+    resting = [t for t in L.tickets() if L.resting(t) > 0]
     if not args.sighted:
-        print(f"Paper account: cash ${acct['cash']:.2f} · {len(acct['positions'])} open positions · "
-              f"{len(open_tix)} resting orders · {len(fc)} forecasts, {sum(1 for f in fc if str(f['market']) in outs)}"
-              f" resolved")
+        print(f"{'Live account (ledger)' if live else 'Paper account'}: cash ${acct['cash']:.2f} · "
+              f"{len(acct['positions'])} open positions · {len(resting)} orders resting · {len(fc)} forecasts, "
+              f"{sum(1 for f in fc if str(f['market']) in outs)} resolved")
         for (market, side), p in acct["positions"].items():
             last = next((f for f in reversed(fc) if str(f["market"]) == market), {})
             print(f"  held: {last.get('question', market)} ({side}) · our last blind number {_pct(last.get('q_blind'))}")
         return
     mk = L.marks()
     nav = acct["cash"]
-    print(f"Paper account (sighted): cash ${acct['cash']:.2f} · realized P&L ${acct['realized']:+.2f}")
+    start = float(st.get("start_cash") or C.START_CASH) if live else C.START_CASH
+    print(f"{'Live' if live else 'Paper'} account (sighted): cash ${acct['cash']:.2f} · realized P&L "
+          f"${acct['realized']:+.2f} · ${acct['reserved']:.2f} reserved by {len(resting)} resting orders")
     for (market, side), p in acct["positions"].items():
         mid = mk.get(market, [(None, None)])[-1][1]
         value = p["shares"] * (mid if side == "YES" else 1 - mid) if mid is not None else p["cost"]
         nav += value
         print(f"  {market} {side} {p['shares']:g} sh · cost ${p['cost']:.2f} · now ${value:.2f} "
               f"({value - p['cost']:+.2f}) · {p['kind']}")
-    print(f"NAV ${nav:.2f} ({(nav / C.START_CASH - 1) * 100:+.1f}% since start)")
-    if nav < C.START_CASH * (1 - C.PAUSE_DRAWDOWN) and not st.get("paused"):
+    for t in resting:
+        print(f"  resting: {t['id']} {t['action']} {L.resting(t):g} {t['side']} @ {float(t['price']):.3f} until "
+              f"{t.get('expires')}")
+    if live and st.get("wallet"):
+        nav = _wallet_view(st["wallet"], acct, nav)
+    print(f"NAV ${nav:.2f} ({(nav / start - 1) * 100:+.1f}% since start)")
+    if nav < start * (1 - C.PAUSE_DRAWDOWN) and not st.get("paused"):
         st["paused"] = f"NAV ${nav:.2f} is more than {C.PAUSE_DRAWDOWN:.0%} under the start"
         _save_state(st)
         print(f"PAUSED: {st['paused']}. João decides what happens next.")
+
+
+def _wallet_view(wallet: str, acct: dict, ledger_nav: float) -> float:
+    """The wallet's own truth next to the ledger: cash, every position, João's manual ones, claimable winnings."""
+    try:
+        cash, held = LV.cash(wallet), LV.positions(wallet)
+    except Exception as e:
+        print(f"Wallet: unreadable right now ({type(e).__name__}); NAV from the ledger")
+        return ledger_nav
+    mine = {(str(p.get("condition_id") or "").lower(), 0 if side == "YES" else 1): p
+            for (_m, side), p in acct["positions"].items()}
+    value = sum(w["value"] for w in held)
+    print(f"Wallet: cash ${cash:.2f} pUSD · {len(held)} positions worth ${value:.2f}" if cash is not None else
+          f"Wallet: cash unreadable (no Polygon node answered) · {len(held)} positions worth ${value:.2f}")
+    for w in held:
+        p = mine.get((w["condition_id"], w["outcome_index"]))
+        tag = "" if p else " [MANUAL: not the council's]"
+        if p and abs(p["shares"] - w["shares"]) > 0.05:
+            tag = f" [the ledger has {p['shares']:g} sh]"
+        if w["redeemable"]:
+            tag += " [resolved: claim it on polymarket.com]"
+        print(f"  wallet: {(w['title'] or '')[:60]} · {w['outcome']} {w['shares']:g} sh · value ${w['value']:.2f}{tag}")
+    return cash + value if cash is not None else ledger_nav
 
 
 # ---- phase 2: sighted ----
@@ -253,8 +299,15 @@ def cmd_size(args):
     q_inf = args.q_informed if args.q_informed is not None else f["q_blind"]
     q_inf = q_inf / 100 if q_inf > 1 else q_inf
     q = B.blend(q_inf, quote.mid)
-    if _state().get("paused"):
-        sys.exit(f"PAUSED ({_state()['paused']}): nothing new is sized until João lifts it")
+    st = _state()
+    live = st.get("mode") == "live"
+    if st.get("paused"):
+        sys.exit(f"PAUSED ({st['paused']}): nothing new is sized until João lifts it")
+    if live and _busy(m["id"]):
+        sys.exit(f"order {_busy(m['id'])[0]['id']} is still resting on this market: cancel it first "
+                 f"(python -m poly cancel --ticket ID)")
+    if live and args.record and (not m.get("condition_id") or len(m.get("tokens") or []) < 2):
+        sys.exit("this market's snapshot has no condition id or tokens, so its fills could not be found: rescan")
     acct = _held()
     bk = L.sizing_book(acct)
     group = args.group or m.get("event") or None
@@ -273,14 +326,21 @@ def cmd_size(args):
                                "kind": args.kind})
         if plan.ok:
             n = sum(1 for t in L.tickets() if str(t.get("market")) == str(m["id"])) + 1
-            fill = max(plan.price, plan.mid) if plan.maker else plan.price
-            t = L.append(C.TICKETS, {"id": f"{session}:{m['id']}:{n}", "session": session, "market": str(m["id"]),
-                                     "question": m.get("question"), "group": group, "lane": m.get("lane"),
-                                     "side": plan.side, "action": "BUY", "kind": args.kind, "price": plan.price,
-                                     "shares": plan.shares, "fee": plan.fee, "maker": plan.maker, "mode": "paper",
-                                     "status": "filled", "fill_price": fill, "exit": args.exit,
-                                     "q": plan.q, "mid": plan.mid})
-            print(f"Recorded paper ticket {t['id']}: filled at {fill:.3f} (paper fills at the mid for a maker)")
+            base = {"id": f"{session}:{m['id']}:{n}", "session": session, "market": str(m["id"]),
+                    "question": m.get("question"), "group": group, "lane": m.get("lane"), "side": plan.side,
+                    "action": "BUY", "kind": args.kind, "price": plan.price, "fee": plan.fee, "maker": plan.maker,
+                    "exit": args.exit, "q": plan.q, "mid": plan.mid}
+            if live:
+                t = L.append(C.TICKETS, {**base, **_order_fields(m, plan.side, plan.maker, quote, args.hours),
+                                         "shares": _cents_down(plan.shares)})
+                print(f"Recorded LIVE order {t['id']}: BUY {t['shares']:g} {plan.side} @ {plan.price:.3f}"
+                      f"{' post-only' if plan.maker else ''}, good for {args.hours:g} hours. The executor on João's "
+                      f"computer places it; `python -m poly sync` books what fills.")
+            else:
+                fill = max(plan.price, plan.mid) if plan.maker else plan.price
+                t = L.append(C.TICKETS, {**base, "shares": plan.shares, "mode": "paper", "status": "filled",
+                                         "fill_price": fill})
+                print(f"Recorded paper ticket {t['id']}: filled at {fill:.3f} (paper fills at the mid for a maker)")
         else:
             print("Recorded the informed estimate and the pass.")
 
@@ -310,13 +370,90 @@ def cmd_review(args):
         mid = (bid + ask) / 2
         taker = verdict == "EXIT" and price <= bid + 1e-9
         fee = B.taker_fee(price, quote.fee_rate, quote.fee_exp) if taker else 0.0
-        fill = price if taker else min(price, mid)
         n = sum(1 for t in L.tickets() if str(t.get("market")) == str(m["id"])) + 1
-        L.append(C.TICKETS, {"id": f"{session}:{m['id']}:{n}", "session": session, "market": str(m["id"]),
-                             "question": m.get("question"), "side": side, "action": "SELL", "kind": pos["kind"],
-                             "price": price, "shares": pos["shares"], "fee": fee, "maker": not taker,
-                             "mode": "paper", "status": "filled", "fill_price": fill, "why": verdict})
-        print(f"Recorded a paper {verdict} of {pos['shares']:g} shares at {fill:.3f}.")
+        base = {"id": f"{session}:{m['id']}:{n}", "session": session, "market": str(m["id"]),
+                "question": m.get("question"), "side": side, "action": "SELL", "kind": pos["kind"],
+                "price": price, "fee": fee, "maker": not taker, "why": verdict}
+        if _state().get("mode") == "live":
+            if _busy(m["id"]):
+                sys.exit(f"order {_busy(m['id'])[0]['id']} is still resting on this market: cancel it first")
+            t = L.append(C.TICKETS, {**base, **_order_fields(m, side, not taker, quote, args.hours),
+                                     "shares": _cents_down(pos["shares"])})
+            print(f"Recorded LIVE {verdict} order {t['id']}: SELL {t['shares']:g} {side} @ {price:.3f}, good for "
+                  f"{args.hours:g} hours. The executor places it; `python -m poly sync` books what fills.")
+        else:
+            fill = price if taker else min(price, mid)
+            L.append(C.TICKETS, {**base, "shares": pos["shares"], "mode": "paper", "status": "filled",
+                                 "fill_price": fill})
+            print(f"Recorded a paper {verdict} of {pos['shares']:g} shares at {fill:.3f}.")
+
+
+def _order_fields(m: dict, side: str, maker: bool, quote: B.Quote, hours: float) -> dict:
+    """What the executor needs to place a live order, and what `sync` needs to find its fills."""
+    if not m.get("condition_id") or len(m.get("tokens") or []) < 2:
+        sys.exit("this market's snapshot has no condition id or tokens, so its fills could not be found: rescan")
+    return {"mode": "live", "status": "open", "post_only": bool(maker), "expires": LV.iso(time.time() + hours * 3600),
+            "condition_id": str(m["condition_id"]).lower(), "slug": m.get("slug"),
+            "token": m["tokens"][0 if side == "YES" else 1], "fee_rate": quote.fee_rate, "fee_exp": quote.fee_exp}
+
+
+def cmd_cancel(args):
+    t = next((t for t in L.tickets() if t.get("id") == args.ticket), None)
+    if not t or t.get("mode") != "live":
+        sys.exit(f"no live ticket {args.ticket}")
+    if L.resting(t) <= 0:
+        sys.exit(f"ticket {args.ticket} is not resting (status {t.get('status')})")
+    L.append(C.TICKETS, {"id": t["id"], "status": "cancel", "cancelled_at": LV.iso(time.time()), "why": args.why})
+    print(f"Cancel requested for {t['id']}: the executor withdraws it on its next run (within about 10 minutes). "
+          f"Whatever fills before that still counts.")
+
+
+def cmd_live(args):
+    """Switch to LIVE (after the executor's self-test passed on João's computer)."""
+    if not re.fullmatch(r"0x[0-9a-fA-F]{40}", args.wallet or ""):
+        sys.exit("--wallet takes the Polymarket wallet address (0x and 40 hex characters)")
+    cash = args.start_cash if args.start_cash is not None else LV.cash(args.wallet)
+    if cash is None:
+        sys.exit("no public Polygon node answered for the wallet's cash: pass --start-cash")
+    held = LV.positions(args.wallet) if args.start_cash is None else []
+    st = _state()
+    st.update({"mode": "live", "wallet": args.wallet, "start_cash": round(float(cash), 6),
+               "live_since": LV.iso(time.time())})
+    _save_state(st)
+    note = f" · {len(held)} positions already there stay João's ([MANUAL])" if held else ""
+    print(f"LIVE: wallet {args.wallet} · starting cash ${cash:.2f}{note}. From now on `size --record` writes orders "
+          f"that the executor on João's computer places.")
+
+
+def cmd_paper(args):
+    st = _state()
+    st["mode"] = "paper"
+    _save_state(st)
+    print("PAPER: tickets fill on paper again. Live orders still resting expire by themselves; `sync` keeps booking "
+          "their fills.")
+
+
+def cmd_sync(args):
+    """Book the live orders' fills from the wallet's public trades. Prints counts only (safe before phase 1)."""
+    st = _state()
+    tix = L.tickets()
+    now = time.time()
+    todo = [t for t in tix if LV.needs_sync(t, now)]
+    if not todo:
+        print("Synced: no live orders to check")
+        return
+    if not st.get("wallet"):
+        sys.exit("live tickets but no wallet in state.json: run `python -m poly live --wallet 0x...`")
+    since = min(LV.ts(t.get("ts")) or now for t in todo) - LV.SLACK
+    fills = LV.trades(st["wallet"], since)
+    rows = LV.match(tix, fills, now)
+    for r in rows:
+        L.append(C.TICKETS, {**r, "synced": LV.iso(now)})
+    counts: dict = {}
+    for r in rows:
+        counts[r["status"]] = counts.get(r["status"], 0) + 1
+    print(f"Synced {len(todo)} live orders against {len(fills)} wallet trades: "
+          + (", ".join(f"{v} {k}" for k, v in sorted(counts.items())) or "no change"))
 
 
 def cmd_score(args):
@@ -344,16 +481,16 @@ def cmd_score(args):
     if args.blind:
         return                    # phase 1 may see our calibration record, never money or prices
     tix = L.tickets()
-    acct = L.account(tix, outs)
+    acct = _held()
     mk = L.marks()
     trades = []
     for t in tix:
-        if t.get("status") != "filled" or t.get("action") != "BUY" or str(t["market"]) not in mk:
+        if L.filled(t) <= 0 or t.get("action") != "BUY" or str(t["market"]) not in mk:
             continue
         later = [mid for ts, mid in mk[str(t["market"])] if ts > t["ts"]]
         if later:
             close = later[-1] if t["side"] == "YES" else 1 - later[-1]
-            trades.append((float(t["fill_price"]) + float(t.get("fee") or 0), close))
+            trades.append((float(t.get("fill_price") or t["price"]) + float(t.get("fee") or 0), close))
     c = SC.clv(trades)
     print(f"Money: cash ${acct['cash']:.2f} · realized ${acct['realized']:+.2f} · {len(acct['positions'])} open")
     if c.get("n"):
@@ -456,7 +593,8 @@ def main(argv=None):
         p.add_argument("--market", required=True)
         p.add_argument("--q-informed", type=float, help="the council's number after phase 2's research")
         p.add_argument("--live", action="store_true")
-        p.add_argument("--record", action="store_true", help="write the decision and the paper ticket")
+        p.add_argument("--record", action="store_true", help="write the decision and the ticket")
+        p.add_argument("--hours", type=float, default=C.ORDER_HOURS, help="live: how long the order rests")
         if name == "size":
             p.add_argument("--kind", choices=("hold", "catalyst"), default="hold")
             p.add_argument("--taker", action="store_true", help="cross the spread (default: rest as a maker)")
@@ -473,6 +611,19 @@ def main(argv=None):
     p.set_defaults(fn=cmd_pause)
     p = sub.add_parser("resume", help="lift the pause (João only)")
     p.set_defaults(fn=cmd_resume)
+
+    p = sub.add_parser("cancel", help="live: withdraw a resting order (the executor cancels it)")
+    p.add_argument("--ticket", required=True)
+    p.add_argument("--why", default="")
+    p.set_defaults(fn=cmd_cancel)
+    p = sub.add_parser("live", help="go LIVE after the executor's self-test passed (João's go: 2026-12-04)")
+    p.add_argument("--wallet", required=True, help="the Polymarket wallet address (public)")
+    p.add_argument("--start-cash", type=float, help="the wallet's cash, if no public Polygon node answers")
+    p.set_defaults(fn=cmd_live)
+    p = sub.add_parser("paper", help="back to paper mode")
+    p.set_defaults(fn=cmd_paper)
+    p = sub.add_parser("sync", help="network: book the live orders' fills from the wallet's public trades")
+    p.set_defaults(fn=cmd_sync)
 
     p = sub.add_parser("score", help="the scorecard: forecasts, money, closing-line value, the dumb baseline")
     p.add_argument("--blind", action="store_true", help="the forecast record only (phase 1 may read it)")

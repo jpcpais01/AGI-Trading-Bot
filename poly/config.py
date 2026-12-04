@@ -31,9 +31,11 @@ OUTCOMES = LEDGER / "outcomes.jsonl"
 
 GAMMA = "https://gamma-api.polymarket.com"
 CLOB = "https://clob.polymarket.com"
+DATA = "https://data-api.polymarket.com"   # public wallet data: trades, positions (live mode's fills)
 TIMEOUT = 20
 
-START_CASH = 100.0       # the paper account; live mode reads the wallet instead
+START_CASH = 100.0       # the paper account; live mode starts from the wallet's cash at go-live (state.json)
+ORDER_HOURS = 8.0        # a live order rests this long (GTD), then the next council re-decides (section 8)
 
 # Sizing (section 8)
 BLEND_W = 0.5            # weight on the council's informed estimate, in log-odds; refit after 50 resolved forecasts

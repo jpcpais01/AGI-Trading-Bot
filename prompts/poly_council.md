@@ -152,7 +152,10 @@ top, then every statement in order (`**Quant** (turn 2): ...`). Run `python -m p
 5. **The chair's rules.** Arguments decide, not votes. The chair may PASS on a TRADE with a written reason (a rules
    flag, a leak, a market the room could influence, an "announced by Friday" market where insiders sit on the other
    side) but never sizes up past what `size` prints. Paper mode: `--record` fills on paper at the mid (maker) or the
-   ask plus the fee (taker). Live mode: it writes an open ticket for the executor on João's computer.
+   ask plus the fee (taker). Live mode: it writes an order for the executor on João's computer, good for 8 hours; it
+   fills only if the market comes to it (`sync` finds the trade at the next session). One resting order per market;
+   `python -m poly cancel --ticket <id>` withdraws one. In the decision, a live order reads "BUY YES 7 @ 0.24 maker,
+   resting 8h", never "bought".
 
 ## The decision (`poly_journal/ledger/decisions.md`, newest first)
 
