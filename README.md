@@ -47,7 +47,7 @@ Until step 3 is done, everything runs in **dry-run**: orders are computed and ri
 ## Risk caps (in code: `desk/core.py`)
 Gross exposure ≤1.3x of NAV after any entry or add (the band is net long 1.1–1.3x) · isolated margin, 2x by default,
 ≤5x on any position · ≤5% equity lost at a position's stop (fees, slippage and up to 4 weeks of funding included;
-also on adds and moved stops) · ≤6 positions, resting entries included · ≤14% of equity at risk across all stops ·
+also on adds and moved stops) · ≤6 positions, resting entries included · ≤30% of equity at risk across all stops (far stops, no take-profits) ·
 holdings of 2 to 26 weeks (a theme is closed at 26; the core index is flagged instead) · one position per coin ·
 exchange-side stop on every position, and on every resting limit entry as an attached child order (if the stop
 can't be placed, the position is closed immediately) · drawdown ladder on NAV (−15%: half size, −25%: core only) ·
