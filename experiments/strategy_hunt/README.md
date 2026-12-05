@@ -5,7 +5,7 @@ João (2026-12-04 22:47 UTC): find Polymarket strategies better than the crowd r
 
 ## The answer
 
-**After 42 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
+**After 45 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
 is used beats it as an account, and it stacks with the other hunt thread's "which one?" favourites:** keep the crowd
 rule exactly as it is, and put the cash it leaves idle (59% of the account on average) into favourites priced
 97-99.9c that end in 8-30 days, selling them whenever the crowd rule needs the cash.
@@ -69,6 +69,9 @@ where it must find nothing, and committed before its test ran.
 | 40 | The planning fallacy: launches, bills and approvals come late | No on planned deliveries beats other markets | -2.9c on 116 bets: too few to tell |
 | 41 | The bias is a lottery premium paid by casual money | favourites pay more where the average ticket is small | +0.9c [-2.5, +4.1], development negative: no |
 | 42 | The deadline effect: decisions come at the last moment | on fresh data (deadlines Oct-Dec 2026) favourites pay, Yes more than No | the favourite lost 3.9c [-11.5, +2.6] on 75 bets; 3 Yes favourites: no test |
+| 43 | Nobody roots for the draw (fans back teams) | soccer draws beat teams at the same price | +2.6c [-8.4, +13.7]; both priced right before costs: no |
+| 44 | The answer is already in the envelope (awards, committee decisions) | the day before, sealed favourites beat other favourites | 69 bets, +3.7c [-12, +18]: too few to tell |
+| 45 | The survivor, near-certain outcomes pay rent, on fresh data | 97-99.9c favourites 14 days out, markets that ended Oct-Dec 2026 | **+1.07c per $1 [+0.88, +1.28] on 94 bets, none lost: holds** |
 | 36 | (the word-market lead on another venue) | Kalshi's mention markets at their real bid and ask | -3.2c per $1 on 1,455 bets: no |
 
 **What it says.** Only the plain theory survives: people overpay for long shots, so the crowd's favourite earns a
@@ -76,8 +79,10 @@ little, and near-certain outcomes pay a rent of roughly 25-50% a year for the ca
 of where that bias should be bigger failed its own prediction. It still explains the current system: the crowd rule
 and "which one?" collect the long-shot premium where it is largest (liquid markets, weeks before the end, never the
 last week); the cash sleeve and recycling move idle or nearly spent capital to where the rent is, which is why they add
-money without any new forecasting. The warning: on the two months after the dataset, big deadline markets' favourites
-did not pay (round 42, a proxy for the crowd rule), so the paper test matters.
+money without any new forecasting. On the two months after the dataset (markets nobody had seen), the rent held at
+its historical rate (round 45: +1.07c per $1, 94 bets, none lost), while big deadline markets' favourites at 80-97c
+did not pay (round 42, a proxy for the crowd rule's zone). So the most robust piece of the system is the most elegant
+one, the cash sleeve, and the crowd rule's own bets are the ones to watch in the paper test.
 
 ## The cash sleeve, in plain words
 
@@ -395,6 +400,7 @@ python -I round35.py $W/fresh1k   # after fresh_words.py $W/fresh1k 1000
 python -I kalshi_list.py $W/kalshi; python -I round36.py $W/kalshi --live-only   # Kalshi public API
 python -I round37.py $W; python -I round38.py $W; python -I round39.py $W; python -I round40.py $W
 python -I round41.py $W; python -I fresh_deadline.py $W/fresh_deadline   # public API, after the dataset
+python -I round43.py $W; python -I round44.py $W; python -I fresh_sleeve.py $W/fresh_sleeve
 python -I final.py $W results                              # the table at the top and the chart
 ```
 Outputs of every run are in `results/`.

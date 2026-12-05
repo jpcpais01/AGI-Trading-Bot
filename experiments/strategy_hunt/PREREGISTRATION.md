@@ -863,3 +863,9 @@ than round 42's "by" search.
   of that evening's points; the favourite at 97-99.9c; half a tick (0.05c at these prices) and the fee (rate 0.01).
 - Prediction: the return per $1 is above zero with its range (2,000 resamples of events) above zero. Reported as
   is if fewer than 30 bets.
+
+Outcome of round 45 (run 01:18 UTC): holds. 12,987 closed $100k+ markets listed; 1,287 Yes/No, not sports or
+prices, resolved, ending in the window (384 events); 510 priced 14 days out. Favourites at 97-99.9c: 94 bets in 59
+events, none lost, paid 98.9c: +1.07c per $1 [+0.88, +1.28]; one bet per event +1.30c [+1.06, +1.53]; Yes favourites
++1.81c (10), No +0.98c (84). The certainty rent held on two months nobody had seen, at its historical rate. Its risk
+is the rare total loss (3 in 1,190 historically), which a 94-bet sample cannot show.
