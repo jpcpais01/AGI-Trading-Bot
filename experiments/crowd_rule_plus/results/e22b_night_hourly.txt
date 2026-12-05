@@ -1,0 +1,11 @@
+HOURLY PRICES, daily markets, the 97-99.9c favourite at 21:00 UTC, by month (per $1, bets, lost)
+  2026-03: +0.47c  675 bets  lost 2
+  2026-04: +0.81c  652 bets  lost 1
+  2026-05: +0.63c  952 bets  lost 1
+  2026-06: +0.93c  863 bets  lost 0
+  2026-07: +0.78c  831 bets  lost 0
+  2026-08: +0.57c  934 bets  lost 1
+  2026-09: +0.91c  901 bets  lost 0
+  2026-10: +0.51c  1001 bets  lost 3
+  2026-11: +0.01c  284 bets  lost 2
+after the daily price data ends (5 Oct - 8 Nov 2026): 1149 bets +0.36c lost 5

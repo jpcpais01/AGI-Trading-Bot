@@ -1,0 +1,13 @@
+300 markets read, 264 with a two-sided book
+-- 8-30 days to the end, not sports
+  80-90.0c:  14 markets  ask over mid: median 0.50c mean 0.62c max 1.50c | bid under mid: median 0.50c
+  90-97.0c:  22 markets  ask over mid: median 0.45c mean 1.01c max 5.25c | bid under mid: median 0.45c
+  97-99.9c:  23 markets  ask over mid: median 0.10c mean 0.11c max 0.30c | bid under mid: median 0.10c
+-- 8-30 days to the end, all
+  80-90.0c:  14 markets  ask over mid: median 0.50c mean 0.62c max 1.50c | bid under mid: median 0.50c
+  90-97.0c:  22 markets  ask over mid: median 0.45c mean 1.01c max 5.25c | bid under mid: median 0.45c
+  97-99.9c:  23 markets  ask over mid: median 0.10c mean 0.11c max 0.30c | bid under mid: median 0.10c
+-- any time to the end, all
+  80-90.0c:  34 markets  ask over mid: median 0.50c mean 0.83c max 3.50c | bid under mid: median 0.50c
+  90-97.0c:  48 markets  ask over mid: median 0.42c mean 0.69c max 5.25c | bid under mid: median 0.42c
+  97-99.9c:  71 markets  ask over mid: median 0.05c mean 0.13c max 1.85c | bid under mid: median 0.05c

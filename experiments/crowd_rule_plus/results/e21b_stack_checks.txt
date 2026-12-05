@@ -1,0 +1,7 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+EACH YEAR'S ENTRIES ALONE ($100 on 1 January): stacked / crowd rule
+  2023: $118.0 (-13%) / $116.9 (-13%)
+  2024: $138.9 (-19%) / $120.5 (-20%)
+  2025: $244.5 (-9%) / $212.5 (-9%)
+  2026: $124.8 (-16%) / $107.6 (-15%)
+LUCK (120 resamples of whole events): 5% / median / 95%: [234. 429. 733.]

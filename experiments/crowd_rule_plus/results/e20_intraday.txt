@@ -1,0 +1,81 @@
+16,672 markets with hourly prices
+
+===== DECISION AT 21:00 UTC: 27,479 market-hours on 13,317 markets
+  Brier (first decision per market): crowd / model
+    daily    10536  0.0164 / 0.0168
+    monthly    117  0.1734 / 0.1583
+    weekly    2664  0.0756 / 0.0715
+  -- filled at the decision price
+  |model - crowd| >= 0.05                         1702 bets   +3.6c (95% -6.3 to +15.9)  lost 909  avg price 43c
+  |model - crowd| >= 0.10                          994 bets  +12.4c (95% -0.9 to +26.0)  lost 525  avg price 38c
+    daily                                          440 bets   +1.8c (95% -20.5 to +30.4)  lost 287  avg price 30c
+    monthly                                         54 bets  +27.5c (95% -5.7 to +50.9)  lost 18  avg price 50c
+    weekly                                         500 bets  +20.0c (95% +5.4 to +34.4)  lost 220  avg price 43c
+    bought NO                                      342 bets  +42.5c (95% +30.0 to +52.6)  lost 60  avg price 60c
+    bought YES                                     652 bets   -3.5c (95% -21.0 to +17.9)  lost 465  avg price 26c
+    Jan-Jun 2026                                   405 bets   +5.9c (95% -18.4 to +32.0)  lost 229  avg price 38c
+    Jul-Nov 2026                                   589 bets  +16.8c (95% +2.3 to +30.9)  lost 296  avg price 37c
+  |model - crowd| >= 0.20                          477 bets  +50.6c (95% +36.3 to +66.2)  lost 156  avg price 42c
+  -- filled at the next hour's price
+  |model - crowd| >= 0.05                         1657 bets   -3.9c (95% -14.0 to +6.6)  lost 884  avg price 45c
+  |model - crowd| >= 0.10                          970 bets   +1.9c (95% -10.5 to +14.4)  lost 510  avg price 43c
+    daily                                          426 bets   -8.6c (95% -28.6 to +15.2)  lost 275  avg price 35c
+    monthly                                         52 bets  +13.7c (95% -15.9 to +34.6)  lost 18  avg price 54c
+    weekly                                         492 bets   +9.8c (95% -4.3 to +23.5)  lost 217  avg price 49c
+    bought NO                                      338 bets  +19.5c (95% +9.7 to +29.1)  lost 58  avg price 73c
+    bought YES                                     632 bets   -7.5c (95% -24.3 to +10.7)  lost 452  avg price 27c
+    Jan-Jun 2026                                   394 bets   -3.4c (95% -24.7 to +18.0)  lost 220  avg price 43c
+    Jul-Nov 2026                                   576 bets   +5.5c (95% -7.9 to +22.5)  lost 290  avg price 43c
+  |model - crowd| >= 0.20                          471 bets  +25.9c (95% +10.8 to +42.8)  lost 152  avg price 53c
+  favourites (first decision per market with the favourite in the band, filled at the decision price):
+    0.90-0.97 daily                               1123 bets   -0.0c (95% -1.5 to +1.3)  lost 51  avg price 95c
+    0.90-0.97 monthly                               51 bets   +4.8c (95% +1.2 to +7.4)  lost 1  avg price 93c
+    0.90-0.97 weekly                              1006 bets   -1.5c (95% -3.8 to +0.5)  lost 67  avg price 94c
+    0.97-0.99 daily                               2319 bets   +1.3c (95% +1.0 to +1.5)  lost 10  avg price 98c
+    0.97-0.99 monthly                               37 bets   +2.0c (95% +1.8 to +2.2)  lost 0  avg price 98c
+    0.97-0.99 weekly                              1799 bets   -0.4c (95% -1.4 to +0.6)  lost 39  avg price 98c
+    0.99-1.00 daily                               4774 bets   +0.4c (95% +0.4 to +0.4)  lost 0  avg price 100c
+    0.99-1.00 monthly                               35 bets   +0.5c (95% +0.5 to +0.6)  lost 0  avg price 99c
+    0.99-1.00 weekly                              1965 bets   -0.4c (95% -1.1 to +0.2)  lost 18  avg price 99c
+
+===== DECISION AT ANY HOUR, 6+ HOURS AFTER THE WINDOW OPENS: 563,988 market-hours on 14,325 markets
+  Brier (first decision per market): crowd / model
+    daily    11479  0.0431 / 0.0427
+    monthly    150  0.1268 / 0.1202
+    other        5  0.0000 / 0.0000
+    weekly    2678  0.0783 / 0.0710
+    yearly      13  0.0000 / 0.0000
+  -- filled at the decision price
+  |model - crowd| >= 0.05                         4613 bets   +9.9c (95% +5.2 to +14.8)  lost 1781  avg price 54c
+  |model - crowd| >= 0.10                         3016 bets  +26.9c (95% +20.2 to +33.5)  lost 1202  avg price 47c
+    daily                                         2004 bets  +24.0c (95% +15.9 to +32.4)  lost 830  avg price 47c
+    monthly                                         81 bets  +13.6c (95% -11.5 to +31.8)  lost 31  avg price 50c
+    weekly                                         931 bets  +34.3c (95% +21.9 to +47.8)  lost 341  avg price 47c
+    bought NO                                     1623 bets  +37.5c (95% +32.0 to +42.5)  lost 259  avg price 64c
+    bought YES                                    1393 bets  +14.5c (95% +0.6 to +29.0)  lost 943  avg price 28c
+    Jan-Jun 2026                                  1276 bets  +22.5c (95% +12.8 to +33.7)  lost 517  avg price 48c
+    Jul-Nov 2026                                  1740 bets  +30.0c (95% +21.0 to +39.2)  lost 685  avg price 46c
+  |model - crowd| >= 0.20                         1621 bets  +51.8c (95% +44.7 to +59.0)  lost 493  avg price 44c
+  -- filled at the next hour's price
+  |model - crowd| >= 0.05                         4311 bets   +0.5c (95% -4.0 to +4.8)  lost 1667  avg price 58c
+  |model - crowd| >= 0.10                         2842 bets   +7.6c (95% +2.2 to +13.8)  lost 1130  avg price 55c
+    daily                                         1880 bets   +7.0c (95% -0.6 to +15.0)  lost 776  avg price 54c
+    monthly                                         76 bets   +3.3c (95% -22.0 to +21.6)  lost 29  avg price 54c
+    weekly                                         886 bets   +9.0c (95% -1.0 to +17.9)  lost 325  avg price 57c
+    bought NO                                     1538 bets  +15.5c (95% +10.5 to +20.3)  lost 244  avg price 75c
+    bought YES                                    1304 bets   -1.8c (95% -13.1 to +9.3)  lost 886  avg price 31c
+    Jan-Jun 2026                                  1154 bets   +4.6c (95% -4.5 to +14.2)  lost 463  avg price 56c
+    Jul-Nov 2026                                  1688 bets   +9.5c (95% +1.3 to +17.2)  lost 667  avg price 54c
+  |model - crowd| >= 0.20                         1560 bets  +21.2c (95% +13.8 to +30.2)  lost 470  avg price 59c
+  favourites (first decision per market with the favourite in the band, filled at the decision price):
+    0.90-0.97 daily                               3921 bets   +0.1c (95% -0.8 to +0.9)  lost 203  avg price 94c
+    0.90-0.97 monthly                               78 bets   +2.6c (95% -3.1 to +7.8)  lost 4  avg price 92c
+    0.90-0.97 weekly                              1589 bets   -0.4c (95% -2.2 to +1.4)  lost 99  avg price 94c
+    0.97-0.99 daily                               6504 bets   +0.8c (95% +0.5 to +1.1)  lost 69  avg price 98c
+    0.97-0.99 monthly                               55 bets   +0.5c (95% -2.6 to +2.4)  lost 1  avg price 98c
+    0.97-0.99 weekly                              2219 bets   -0.5c (95% -1.5 to +0.6)  lost 57  avg price 98c
+    0.99-1.00 daily                               8674 bets   +0.3c (95% +0.1 to +0.5)  lost 17  avg price 99c
+    0.99-1.00 monthly                               68 bets   +0.6c (95% +0.5 to +0.7)  lost 0  avg price 99c
+    0.99-1.00 other                                  2 bets   +0.1c (95% +nan to +nan)  lost 0  avg price 100c
+    0.99-1.00 weekly                              2242 bets   -0.3c (95% -1.0 to +0.3)  lost 22  avg price 99c
+    0.99-1.00 yearly                                 4 bets   +0.1c (95% +nan to +nan)  lost 0  avg price 100c

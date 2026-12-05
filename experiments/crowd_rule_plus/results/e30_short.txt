@@ -1,0 +1,4 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+short-dated bets: 300, +2.2c per $1 (95% -2.7 to +8.0), lost 23, held 5d; before Aug 2025 +2.4c (248), after +1.1c (52)
+recommended                  before Aug 2025 $273.7 (-18%) | from Aug 2025 $209.1 (-16%) | whole $577.7 (-18%)
+recommended + short-dated    before Aug 2025 $407.9 (-25%) | from Aug 2025 $220.0 (-15%) | whole $902.3 (-25%)

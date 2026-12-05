@@ -1,0 +1,14 @@
+-- bought at that hour's price
+  12:00-18:00 UTC (US session ahead)            8824 bets   +0.5c (95% +0.2 to +0.7)  lost 55  avg price 99c
+      touch_down                                4442 bets   +0.4c (95% +0.1 to +0.7)  lost 29  avg price 99c
+      touch_up                                  4382 bets   +0.5c (95% +0.0 to +0.8)  lost 26  avg price 99c
+  21:00-02:00 UTC (only the night ahead)        8703 bets   +0.7c (95% +0.6 to +0.8)  lost 20  avg price 99c
+      touch_down                                4463 bets   +0.7c (95% +0.5 to +0.9)  lost 12  avg price 99c
+      touch_up                                  4240 bets   +0.7c (95% +0.6 to +0.9)  lost 8  avg price 99c
+-- bought at the next hour's price
+  12:00-18:00 UTC (US session ahead)            8407 bets   +0.7c (95% +0.4 to +0.9)  lost 52  avg price 99c
+      touch_down                                4235 bets   +0.6c (95% +0.3 to +0.9)  lost 29  avg price 99c
+      touch_up                                  4172 bets   +0.8c (95% +0.3 to +1.1)  lost 23  avg price 99c
+  21:00-02:00 UTC (only the night ahead)        8267 bets   +0.9c (95% +0.8 to +1.1)  lost 19  avg price 99c
+      touch_down                                4239 bets   +0.8c (95% +0.6 to +1.0)  lost 11  avg price 99c
+      touch_up                                  4028 bets   +1.1c (95% +0.8 to +1.3)  lost 8  avg price 99c
