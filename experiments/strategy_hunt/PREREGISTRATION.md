@@ -386,3 +386,32 @@ dataset's metadata (19,471; the panel saw only the most-traded ones in the top 3
 - Development = decided up to 2025-07-31, holdout = after. Bar as round 1.
 - Checks: without the markets the panel ever held (fresh markets only); costs doubled; by price band; one bet per
   event.
+
+Outcome of round 21 (run 00:31 UTC): fails. 14,653 temperature events, 12,607 priced the day before. R21-a
+(favourite bucket, 25-95c): 6,058 bets, -0.64c [-3.54, +2.07], development +2.91c [-5.13, +11.16], holdout -1.21c.
+R21-b (No on 3-15c buckets): 7,285 bets, +0.04c [-0.62, +0.73], development -0.59c. Temperature markets are priced
+right the day before; at 5 a day and 2% each the account falls to $98 (R21-a) and $382 (R21-b) vs $472.
+
+Outcome of round 22 (run 00:33 UTC): R22-a fails the bar narrowly, R22-b fails. R22-a (No when Yes is 3-30c the day
+before): 561 bets in 235 events, +5.38c [+1.81, +8.82], 57 lost; development +3.17c [-1.79, +7.94] on 316 (the range
+touches zero: fail), holdout +8.22c [+3.07, +13.19] on 245; by year 2024 +6.3c, 2025 -0.7c, 2026 +9.7c. Fresh markets
+only +6.53c, costs x2 +4.77c, one bet per event +8.12c [+3.20, +12.61]. R22-b (Yes when Yes is 70-97c): -5.19c
+[-10.87, +0.08]: the Yes side of a word market is overpriced at both ends. The round-21-style account (5 a day, 2%
+each, added to crowd rule + which one + cash sleeve; not pre-registered for this round): $714 / $275.5 vs $472 / $195,
+worst drop -19.1% vs -18.7%. A lead, not a pass: round 23 checks it.
+
+## Round 23 (written before running it, 00:38 UTC): is the word-market No real?
+
+R22-a missed the development bar and its costs assume half a tick in thin markets. Checks, fixed before running:
+- R23-a, costs from the tape: every fill in R22-a's markets (the dataset's quant.parquet). For each bet, the price
+  takers paid for No on the fill evening (taker sells of Yes after 21:00 UTC on the decision day, volume-weighted),
+  plus the fee, replaces VWAP + half a tick; where no such fill exists, VWAP + 1c. Passes if the mean stays above
+  +2c with its range above zero.
+- R23-b, a second decision point: the same rule decided two days before the scheduled end's date (fill that evening),
+  markets not bet in R22-a only. Bar as round 1 on its own bets (development range above zero, or, if under 50
+  development bets, the whole range above zero on 50+ bets).
+- R23-c, the account at the measured costs: crowd rule + which one + cash sleeve + R22-a (at most 5 a day, the most
+  traded first, 2% a bet, held). Passes if it beats $472 / $195 (whole / holdout) with a worst drop no more than one
+  point deeper.
+- Verdict: R22-a becomes a recommended sleeve only if R23-a and R23-c pass and R23-b's mean is positive; otherwise it
+  stays a lead for the paper test.
