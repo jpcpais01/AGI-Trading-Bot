@@ -77,7 +77,10 @@ where it must find nothing, and committed before its test ran.
 | 36 | (the word-market lead on another venue) | Kalshi's mention markets at their real bid and ask | -3.2c per $1 on 1,455 bets: no |
 
 **What it says.** Only the plain theory survives: people overpay for long shots, so the crowd's favourite earns a
-little, and near-certain outcomes pay a rent of roughly 25-50% a year for the capital they tie up. Every sharper theory
+little, most reliably in the tails, where near-certain outcomes trade about a cent cheap. Calling that cent a rent for
+locked capital does not fit the details: it does not grow with the time locked up (round 39) and does not show on
+Kalshi at its ask (round 47); it reads better as the same long-shot bias at the far tail (the other run's conclusion
+too, experiments/elegant_edge/). Every sharper theory
 of where that bias should be bigger failed its own prediction. It still explains the current system: the crowd rule
 and "which one?" collect the long-shot premium where it is largest (liquid markets, weeks before the end, never the
 last week); the cash sleeve and recycling move idle or nearly spent capital to where the rent is, which is why they add
