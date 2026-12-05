@@ -75,6 +75,36 @@ PERSONA = {  # prompts/poly_council.md, "The seats"; the folder name is the role
 }
 
 
+DROP_FIELDS = ("status", "our latest number", "card", "exit if")   # the side, our numbers, the card's "We bet No"
+
+
+def blind_notes(theses: str) -> str:
+    """The seats' copy of notes/theses.md: the dated facts and rules of held and watched markets, without our side, our
+    numbers or the card (Dec 5: a seat flagged that a held market's side plus our informed number bounds the price the
+    council bet against, and set both aside; the seats read this extract instead)."""
+    out, skip = [], False
+    for line in theses.splitlines():
+        if line.startswith("#"):
+            skip = False
+            line = re.sub(r":\s*we (?:hold|bid|held|sold)\b.*$", "", line, flags=re.I)
+            line = re.sub(r"\s*\((?:our|blind|informed)[^)]*\)", "", line, flags=re.I)
+            if re.match(r"#+\s*Theses\b", line):
+                line = "# Earlier councils' dated facts (the seats' copy: no side, no numbers of ours)"
+            out.append(line)
+            continue
+        m = re.match(r"^- ([A-Za-z' ]+):", line)
+        if m:
+            skip = m.group(1).strip().lower() in DROP_FIELDS
+        elif not line.startswith(" "):
+            skip = False
+        if skip:
+            continue
+        line = re.sub(r"\s*\((?:our|blind|informed)[^)]*\)", "", line, flags=re.I)
+        line = re.sub(r"\s*\(\d+(?:\.\d+)?%\)", "", line)
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+
 def _rows(session: str) -> list[dict]:
     path = C.RESEARCH / session / "markets.jsonl"
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
@@ -164,7 +194,8 @@ def seat_brief(session: str, role: str, k: int, ids: list[str], past: set[str], 
              "prices).",
              f"- The fact cards: `{C.RESEARCH / session}/cards.clean.jsonl`, the lines whose \"market\" is one of: "
              f"{', '.join(ids)}.",
-             f"- Earlier councils' dated facts: `{C.THESES}` (held AND watched markets; search each id).",
+             f"- Earlier councils' dated facts: `{C.RESEARCH / session}/notes.blind.md` (held AND watched markets; "
+             "search each id).",
              (f"- Our past estimates: `{C.NOTES / 'estimates.jsonl'}`, the lines for {', '.join(have)}." if have else
               "- Our past estimates: none for these markets.")]
     if role == "quant":
@@ -197,6 +228,7 @@ def write_all(session: str, out: Path, calibration: str, per_researcher: int = 5
                 if r.get("session") != session:
                     past.add(str(r.get("market")))
     out.mkdir(parents=True, exist_ok=True)
+    (C.RESEARCH / session / "notes.blind.md").write_text(blind_notes(theses))
     n = {"research": 0, "censor": 0, "seat": 0}
     for i in range(0, len(rows), per_researcher):
         k = i // per_researcher + 1

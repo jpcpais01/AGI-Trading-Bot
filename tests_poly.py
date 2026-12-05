@@ -1606,6 +1606,28 @@ def test_clarifications_render_as_date_and_words():
     assert S.clarification_text({"txHash": "0x1"}) == ""
     assert S.clarification_text("plain words") == "plain words"
 
+
+def test_blind_notes_drop_our_side_and_numbers():
+    """Dec 5: two seats flagged theses.md as a leak: a held market's side plus our informed number bounds the price we
+    bet against. The seats read research/<s>/notes.blind.md: the dated facts and rules, no side, no numbers of ours."""
+    from poly import briefs as BR
+    theses = ("# Theses (blind-safe: no price, no P&L, no entry level)\n\n"
+              "## 515151 Thing happens by Dec 31: we hold NO\n"
+              "- Status: bought at the ask Dec 5.\n- Thesis: the vote is set for Jan 9 (Reuters, Dec 3).\n"
+              "- Rules: Yes needs a signed law by Dec 31 ET.\n- Exit if: the vote moves before Dec 31.\n"
+              "- Our latest number: 12% (blind 15%, informed 12%; Dec 5).\n- Next date: Jan 9.\n"
+              "- Card: A law needs a vote that is set for January,\n  so we bet No.\n\n## Watched (not held)\n\n"
+              "### 626262 Other thing by Dec 15 (our latest 40% blind, Dec 5)\n- Dated facts: the summit is Dec 20.\n\n"
+              "### Also passed on Dec 5 (our latest)\n- 717171 A count above 9 (42.5%): the data post on Fridays.\n")
+    out = BR.blind_notes(theses)
+    for gone in ("we hold", "Status", "Exit if", "Our latest", "Card", "we bet", "12%", "15%", "40%", "42.5%",
+                 "our latest"):
+        assert gone not in out, (gone, out)
+    for kept in ("## 515151 Thing happens by Dec 31", "the vote is set for Jan 9", "Yes needs a signed law",
+                 "Next date: Jan 9", "### 626262 Other thing by Dec 15", "the summit is Dec 20",
+                 "717171 A count above 9: the data post on Fridays"):
+        assert kept in out, (kept, out)
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0
