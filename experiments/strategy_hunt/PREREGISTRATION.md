@@ -603,3 +603,9 @@ highest price first) to $592. A cross-check on this engine, as round 16 was for 
 - Check: the held positions sold 1c under the mark.
 - Passes if it beats $472 / $389 / $195 (whole / from Jan 2024 / holdout) in all three windows with worst drops no
   more than one point deeper.
+
+Outcome of round 33 (run 00:35 UTC): both pass; PR 66's recycling holds on this engine. Engine first (no recycling):
+$471.7 / $388.8 / $195.4, as before. R33-a (recycle after the sleeve): $592.2 / $488.1 / $205.0, worst drops -18.5% /
+-18.6% / -14.1%, 92 held positions recycled over the whole period. R33-b (one pool): $609.9 / $502.9 / $205.7, worst
+drops -18.4% / -18.5% / -14.2%. With the held positions sold 1c under the mark: $566.9 / $467.2 / $204.1 (R33-a) and
+$566.9 / $467.8 / $202.4 (R33-b).

@@ -5,7 +5,7 @@ João (2026-12-04 22:47 UTC): find Polymarket strategies better than the crowd r
 
 ## The answer
 
-**After 32 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
+**After 33 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
 is used beats it as an account, and it stacks with the other hunt thread's "which one?" favourites:** keep the crowd
 rule exactly as it is, and put the cash it leaves idle (59% of the account on average) into favourites priced
 97-99.9c that end in 8-30 days, selling them whenever the crowd rule needs the cash.
@@ -16,6 +16,11 @@ rule exactly as it is, and put the cash it leaves idle (59% of the account on av
 | From Jan 2024 (the crowd thread's honest window) | $265, -19.5% | **$356, -19.2%** | **$389, -18.8%** |
 | Held out: bets decided after 31 Jul 2025 | $163, -14.9% | **$190, -14.4%** | **$195, -14.1%** |
 | The same three windows at the costs measured on the tape | $307 / $263 / $163 | $411 / $340 / $187 | $451 / $373 / $192 |
+
+**Plus recycling (the other thread's idea, PR 66; confirmed here in round 33):** when the crowd rule or a "which one?"
+bet still lacks cash after the sleeve is sold, also sell our own positions already at 99c+, from one pool with the
+sleeve, highest price first. On this engine: **$610 / $503 / $206** (worst drops -18.4% / -18.5% / -14.2%); with
+those sales 1c under the mark, $567 / $468 / $202. It only acts when cash binds.
 
 - **Measured costs** (round 14, `spread.py`): selling a 97c+ position as a taker got 0.12c under the day's VWAP on
   average (median 0.06c), buying paid 0.14c over it; the top rows assume 0.05c. At three times the measured cost the
@@ -283,6 +288,12 @@ the next All-In Podcast?", 2,229 resolved): too thin to test, 4 bets qualified. 
 at the 1.5c cost. With $1k+ traded (a check, not pre-registered): 92 bets in 32 events, +9.1c [-0.4, +16.9]. Too few
 to pass, but data nobody had seen points the same way.
 
+**Round 33** (`round33.py`): a cross-check of the other thread's recycling (PR 66): when a crowd-rule or "which one?"
+bet still lacks cash after the sleeve is sold, also sell our own held positions already at 99c+, highest first, at
+the mark less 0.2c. It holds here: $592 / $488 / $205, and selling from one pool (sleeve and 99c+ winners together,
+highest price first) $610 / $503 / $206, worst drops unchanged (-18.4% / -18.5% / -14.2%). Sold 1c under the mark
+instead: $567 / $468 / $202-204.
+
 **The map** (`scan.py`, for the record, nothing picked from it): 97-99.9c favourites are positive in every area
 8-30 days out (politics +1.4c with no loss in 454, crypto +1.6c, geopolitics +1.5c, sports +1.1c); 80-97c
 favourites swing by area and year (geopolitics and crypto near zero, politics -0.8c in development and +12c held
@@ -308,8 +319,8 @@ and sports lost in the holdout.
 - Caveats: the 97c threshold and the 8-30-day window were suggested by the crowd thread's in-sample findings; the
   holdout is the fairest test available (fills end on 2026-10-04) and the "which one?" rule has only 21 held-out
   bets. A rare 97c+ loss costs a whole stake (3 in 1,190 sleeve bets).
-- Next: paper-test the crowd rule + "which one?" favourites + cash sleeve on the shared daily snapshots
-  (`fade_vs_ride/paper.py`), each sleeve's bets tagged, before any money; the word-market No (one bet per event, 1-2%)
+- Next: paper-test the crowd rule + "which one?" favourites + cash sleeve + recycling on the shared daily snapshots
+  (`fade_vs_ride/paper.py`), each part's bets tagged, before any money; the word-market No (one bet per event, 1-2%)
   can ride along as a tagged test of its own.
 
 ## Rerun
@@ -337,6 +348,7 @@ python -I round24.py $W; python -I round25.py $W --fetch; python -I round25.py $
 python -I round26.py $W; python -I round27.py $W; python -I round28.py $W; python -I round29.py $W
 python -I round30.py $W; python -I round31.py $W --fetch; python -I round31.py $W
 python -I fresh_words.py $W/fresh; python -I fresh_words.py $W/fresh1k 1000   # public API, after the dataset
+python -I round33.py $W                                     # recycling (PR 66's idea) on this engine
 python -I final.py $W results                              # the table at the top and the chart
 ```
 Outputs of every run are in `results/`.
