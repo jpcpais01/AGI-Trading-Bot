@@ -5,7 +5,7 @@ João (2026-12-04 22:47 UTC): find Polymarket strategies better than the crowd r
 
 ## The answer
 
-**After 35 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
+**After 42 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
 is used beats it as an account, and it stacks with the other hunt thread's "which one?" favourites:** keep the crowd
 rule exactly as it is, and put the cash it leaves idle (59% of the account on average) into favourites priced
 97-99.9c that end in 8-30 days, selling them whenever the crowd rule needs the cash.
@@ -36,7 +36,7 @@ when cash binds. This is now the best account found by either hunt thread.
 Chart: `final.py` draws it to `results/cash_sleeve.png` (kept out of git like every image here; a copy is in the
 project files, `strategy-hunt/cash_sleeve.png`).
 
-**The new lead (rounds 21-31, not a pass): bet against the word in "Will X say Y?" markets.** The evening before a
+**The word-market lead (rounds 21-32) did not survive another venue (round 36).** It was: the evening before a
 word market's scheduled end, when its Yes trades at 3-30c, buy No: +5.4c per $1 on 561 bets (held out +8.2c), and
 +4.2c [+0.7, +7.7] at the prices takers really paid on the tape, which are 1.5c over the day's average in these thin
 books, not the half tick assumed elsewhere. The mirror (Yes when Yes is 70-97c) loses 5.2c: the crowd overprices the
@@ -46,12 +46,38 @@ recommended account, it would have made $610 vs $472 (held out $242 vs $195), sa
 last-day No in other small markets fades to +1.9c at real costs, and in the top 300 it loses: model-priced markets
 (temperatures, crypto levels) and liquid ones are priced right on their last day. On word markets that ended
 after the dataset (Oct-Dec 2026, round 32) it kept working on the few that qualified (7 of 7 won; 92 bets at +9c
-with a looser volume filter). Worth a paper test, small.
+with a looser volume filter). But on Kalshi, at the price a taker really pays (its own bid and ask), the same rule lost
+3.2c per $1 on 1,455 bets [-5.5, -0.8] (round 36), and the cheap No on a word the crowd expects lost 42c on the fresh
+Polymarket data (round 35). Drop it from the paper test.
 
 **The crypto lead is withdrawn.** Round 4 found +12.9c per $1 betting crypto price-level markets where a volatility
 model disagreed with the price by 10c+, but 68% of it came from 5 events. Round 9 (next-day markets) lost -2.4c, and
 the other thread's wider test (PR 66: 20,148 "what price will it hit" markets) loses 3.8c at a 10c gap, profitable
 only where prices were stale. Where the model sees an extreme move the crowd doesn't, the crowd is right.
+
+## Battle round 2 (from 00:51 UTC): an edge with an elegant reason
+
+João: "find a really elegant edge, something that can be more easily explained with an elegant theory of why the edge
+works, than simply saying it is overfitting." Each theory below was written down with its predictions, including
+where it must find nothing, and committed before its test ran.
+
+| Round | Theory | What it predicts | Result |
+|---|---|---|---|
+| 37 | Disaster insurance is overpriced, like index puts and catastrophe bonds | No on disasters beats No on other events at the same price | -0.8c per $1 [-11.5, +11.9]: no sign of it |
+| 38 | Favourites are most underpriced in the middle, where correcting them is risky (probability weighting + limits to arbitrage) | 55-80c favourites beat 80-99c ones | +0.5c vs +1.1c: no |
+| 39 | Certainty pays rent for the capital it locks up | 97-99.9c favourites earn more with more time left, nothing in the last week | a rent of roughly 25-50% a year exists, but it does not grow with time: no |
+| 40 | The planning fallacy: launches, bills and approvals come late | No on planned deliveries beats other markets | -2.9c on 116 bets: too few to tell |
+| 41 | The bias is a lottery premium paid by casual money | favourites pay more where the average ticket is small | +0.9c [-2.5, +4.1], development negative: no |
+| 42 | The deadline effect: decisions come at the last moment | on fresh data (deadlines Oct-Dec 2026) favourites pay, Yes more than No | the favourite lost 3.9c [-11.5, +2.6] on 75 bets; 3 Yes favourites: no test |
+| 36 | (the word-market lead on another venue) | Kalshi's mention markets at their real bid and ask | -3.2c per $1 on 1,455 bets: no |
+
+**What it says.** Only the plain theory survives: people overpay for long shots, so the crowd's favourite earns a
+little, and near-certain outcomes pay a rent of roughly 25-50% a year for the capital they tie up. Every sharper theory
+of where that bias should be bigger failed its own prediction. It still explains the current system: the crowd rule
+and "which one?" collect the long-shot premium where it is largest (liquid markets, weeks before the end, never the
+last week); the cash sleeve and recycling move idle or nearly spent capital to where the rent is, which is why they add
+money without any new forecasting. The warning: on the two months after the dataset, big deadline markets' favourites
+did not pay (round 42, a proxy for the crowd rule), so the paper test matters.
 
 ## The cash sleeve, in plain words
 
@@ -304,6 +330,11 @@ worst drop -14.7% / -15.4%), if that lead survives a paper test.
 loses 42c per $1 on 72 bets [-71, -11]; Yes paid on 83% at an 81c price. The word-market edge is only on the No of a
 word the crowd doubts.
 
+**Rounds 36-42** (battle round 2, theory first): see the table at the top. Kalshi's public API (`kalshi_list.py`,
+`round36.py`) gives every market's hourly bid and ask; its historical endpoint serves one market per request, so round
+36 used the 8k markets the live endpoint still serves (closed Apr-Dec 2026). Round 42 (`fresh_deadline.py`) searched
+the public API for closed "by" events, as round 32 did for "say".
+
 **The map** (`scan.py`, for the record, nothing picked from it): 97-99.9c favourites are positive in every area
 8-30 days out (politics +1.4c with no loss in 454, crypto +1.6c, geopolitics +1.5c, sports +1.1c); 80-97c
 favourites swing by area and year (geopolitics and crypto near zero, politics -0.8c in development and +12c held
@@ -330,8 +361,8 @@ and sports lost in the holdout.
   holdout is the fairest test available (fills end on 2026-10-04) and the "which one?" rule has only 21 held-out
   bets. A rare 97c+ loss costs a whole stake (3 in 1,190 sleeve bets).
 - Next: paper-test the crowd rule + "which one?" favourites + cash sleeve + recycling on the shared daily snapshots
-  (`fade_vs_ride/paper.py`), each part's bets tagged, before any money; the word-market No (one bet per event, 1-2%)
-  can ride along as a tagged test of its own.
+  (`fade_vs_ride/paper.py`), each part's bets tagged, before any money. Watch the crowd rule's own bets most closely:
+  on the two months after the dataset its proxy did not pay (round 42). The word-market No is dropped (round 36).
 
 ## Rerun
 
@@ -361,6 +392,9 @@ python -I fresh_words.py $W/fresh; python -I fresh_words.py $W/fresh1k 1000   # 
 python -I round33.py $W                                     # recycling (PR 66's idea) on this engine
 python -I round34.py $W
 python -I round35.py $W/fresh1k   # after fresh_words.py $W/fresh1k 1000
+python -I kalshi_list.py $W/kalshi; python -I round36.py $W/kalshi --live-only   # Kalshi public API
+python -I round37.py $W; python -I round38.py $W; python -I round39.py $W; python -I round40.py $W
+python -I round41.py $W; python -I fresh_deadline.py $W/fresh_deadline   # public API, after the dataset
 python -I final.py $W results                              # the table at the top and the chart
 ```
 Outputs of every run are in `results/`.

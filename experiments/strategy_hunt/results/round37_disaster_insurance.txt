@@ -24,4 +24,4 @@ R37-b No on disasters at 50-97c      146 bets   109 ev lost   28 paid 81.7c -2.7
    paid 50-80c                        54 bets    42 ev lost   21 paid 67.3c -11.31c [-28.50,+6.20] held  15d -23.0%/mo | dev -8.36c [-50.58,+32.55] n=11 | hold -12.07c [-30.44,+6.46] n=43 | 23:+60.4(2) 24:-59.4(3) 25: -7.0(16) 26:-13.4(33)
    paid 80-90c                        47 bets    38 ev lost    5 paid 85.8c +3.88c [-8.04,+13.63] held  15d +7.9%/mo | dev +9.60c [-15.52,+28.65] n=12 | hold +1.92c [-11.27,+12.62] n=35 | 23:+37.3(3) 24: -7.4(5) 25:-10.9(14) 26:+10.4(25)
    paid 90-97c                        45 bets    44 ev lost    2 paid 94.5c +0.72c [-6.50,+5.83] held  15d +1.5%/mo | dev +5.03c [+4.25,+5.99] n=15 | hold -1.43c [-12.49,+6.08] n=30 | 24: +4.2(8) 25: +6.5(19) 26: -6.9(18)
-   most common disaster words: 
+   most common disaster words: strike 48, military action 22, strikes 19, shutdown 15, blockade 12, nuclear 7, war 5, attack 3, invade 3, die 3

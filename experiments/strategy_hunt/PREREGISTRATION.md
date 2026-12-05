@@ -797,3 +797,11 @@ made +9.1c per $1 and its No favourites +2.3c. Tested on markets whose deadlines
   favourite at 80-99c (Yes when Yes is 80-99c, No when Yes is 1-20c).
 - Reported as is, with ranges by event: (1) the favourite's return per $1 (the crowd rule's edge on fresh data);
   (2) Yes favourites minus No favourites (the deadline effect predicts above zero).
+
+Outcome of round 42 (run 01:07 UTC): reported as is; it does not support the theory, and it is a warning for the crowd
+rule. 13,026 deadline markets found; 199 resolved with $100k+ traded and deadlines in the window (104 events); 128
+priced 14 days out. The favourite at 80-99c: 75 bets in 50 events, lost 7, paid 93.6c: -3.94c per $1 [-11.5, +2.6];
+one bet per event -4.92c [-14.4, +3.1]. Only 3 were Yes favourites (+4.2c, all won); the 72 No favourites made
+-4.27c. Too few Yes favourites to test the deadline effect. Over the two months after the dataset, the crowd's
+favourite in big deadline markets did not pay (a proxy for the crowd rule: one entry 14 days out, $100k+ traded
+instead of the daily top 100, prices from the public price history).

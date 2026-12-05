@@ -116,7 +116,7 @@ def main() -> int:
     print(h.fmt("R37-b No on disasters at 50-97c", s, 34) + f"  -> {'PASS' if passes(s) else 'fail'}")
     for lo, hi in ((0.50, 0.80), (0.80, 0.90), (0.90, 0.97)):
         print("   " + h.fmt(f"paid {100 * lo:.0f}-{100 * hi:.0f}c", h.stats(r[(r.q >= lo) & (r.q < hi)]), 31))
-    top = r.assign(word=r.question.str.extract(DIS, expand=False)[0] if False else r.question.str.findall(DIS).str[0])
+    top = r.assign(word=r.question.str.findall(DIS).str[0])
     print("   most common disaster words: " + ", ".join(f"{k} {v}" for k, v in top.word.str.lower().value_counts().head(10).items()))
     b.to_parquet(w / "round37_bets.parquet")
     return 0
