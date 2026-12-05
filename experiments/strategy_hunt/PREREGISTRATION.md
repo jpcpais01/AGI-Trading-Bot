@@ -643,3 +643,20 @@ Outcome of round 35 (run 00:40 UTC): fail. 72 bets in 29 events (of 402 priced f
 cost: on the fresh data the crowd's expected word was, if anything, under-priced. Only Yes at 70-80c broke even
 (+1.4c on 35 bets, range -48 to +47); 80-90c lost 75c, 90-97c lost every bet. The edge on word markets lives only on
 the No of the word the crowd doubts (Yes 3-30c), not on the No of the word it expects.
+
+## Round 36 (written before running it, 00:44 UTC): the word-market No on another venue (Kalshi), at its real quotes
+
+The lead from rounds 22-23 (No on a word the crowd doubts, the evening before) has only been seen on Polymarket,
+priced from VWAPs plus an estimated 1.5c. Kalshi lists the same kind of market (its Mentions category: speeches,
+earnings calls, broadcasts), and its public API gives every market's Yes bid and ask by the hour, so the rule can be
+tested on another crowd at the price a taker really pays. The same events often trade on both venues, so the
+outcomes are shared; the crowd and the prices are not.
+- Markets: every settled binary market in Kalshi's 502 Mentions series (live and historical endpoints), all dates.
+- Timing, as on Polymarket: an event's end = the latest close among its markets; the decision is at 21:00 UTC on
+  the day before that end's UTC date, at the last hourly quote at or before it (within 6 hours). Only markets open
+  by then and closing after it, in events where no market had closed by then (the event had not begun).
+- Rule: the Yes mid (bid and ask) at 3-30c, a bid above zero and a spread of 10c or less: buy No at the No ask
+  (1 - the Yes bid), plus Kalshi's taker fee 0.07 x p x (1 - p).
+- Pass: 100+ bets and the mean per $1 above zero with its whole range by event (2,000 resamples) above zero.
+  Reported with one bet per event (the most traded) and by half-year. Checks: no spread limit; 1,000+ contracts
+  traded; the fee rounded up to a whole cent per contract (the worst case for small orders).
