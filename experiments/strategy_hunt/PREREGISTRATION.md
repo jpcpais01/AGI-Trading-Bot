@@ -442,3 +442,24 @@ never in the daily top 300.
 - R24-a: No when Yes is 3-30c. R24-b (the mirror): Yes when Yes is 70-97c.
 - Development = decided up to 2025-07-31, holdout = after. Bar as round 1. Checks: costs x2; fee rate 0.05; one bet
   per event; by price band.
+
+Outcome of round 24 (run 00:16 UTC): R24-a fails the bar narrowly, R24-b fails; the same pattern as the word markets.
+226,285 standalone markets outside the panel, 9,622 priced and undecided the day before, 2,898 with an evening fill.
+R24-a (No when Yes is 3-30c): 1,058 bets in 635 events, +3.38c [+1.05, +5.71], 105 lost; development +4.07c [-1.02,
++8.48] on 159 (range below zero: fail), holdout +3.26c [+0.44, +5.95] on 899; costs x2 +2.82c; one bet per event
++1.52c [-1.46, +4.57]. R24-b (Yes when Yes is 70-97c): -2.50c [-8.07, +3.25]. Outside the top 300, the crowd
+overprices "it will happen" on the last day, in word markets and elsewhere, but development samples are thin.
+
+## Round 25 (written before running it, 00:18 UTC): is the long tail's last-day No real?
+
+The same checks as round 23, for R24-a, then the two together.
+- R25-a: R24-a at the tape's prices (taker No buys that evening, volume-weighted, plus the fee; VWAP + 1c where none).
+  Passes if the mean stays above +2c with its range above zero.
+- R25-b: R24-a's rule decided two days before the scheduled end's date, on markets R24-a did not bet. Bar as round
+  23-b (round 1's, or the whole range above zero on 50+ bets if under 50 in development).
+- R25-c: the account: crowd rule + "which one?" + cash sleeve + the last-day No in word markets and the long tail
+  (R22-a and R24-a at the tape's prices, at most 5 a day together, the most traded first, 2% a bet, marked at cost
+  until the payout). Passes if it beats $472 / $195 (whole / holdout) with worst drops in both windows no more than
+  one point deeper.
+- Verdict: the last-day No becomes a recommended sleeve only if R25-a, R25-b and R25-c all pass; otherwise it stays a
+  lead for the paper test, and R25-c's account is the size of the prize if it holds.
