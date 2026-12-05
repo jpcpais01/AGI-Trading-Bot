@@ -1,6 +1,7 @@
-"""The final comparison and the charts: the crowd rule alone, with the cash sleeve, and with PR 66's "which one?"
-favourites plus the cash sleeve (round 16), at the assumed costs and at the costs measured on the tape (round 14:
-0.13c a side at 96c+ instead of 0.05c).
+"""The final comparison and the charts: the crowd rule alone, with the cash sleeve, with PR 66's "which one?"
+favourites plus the cash sleeve (round 16), and with PR 66's recycling of our own 99c+ positions from one pool with
+the sleeve (round 33), at the assumed costs and at the costs measured on the tape (round 14: 0.13c a side at 96c+
+instead of 0.05c).
 
 Windows: the whole period (Dec 2022 - Dec 2026, in-sample for the baseline), from Jan 2024 (the crowd thread's honest
 window), and the holdout window (decided after 2025-07-31). Also: the sleeve without skipping the baseline's markets.
@@ -24,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hunt import Hunt, HOLD  # noqa: E402
 import portfolio  # noqa: E402
 from round16 import COLS  # noqa: E402
+from round33 import account as pool_account  # noqa: E402
 
 JAN24 = 19723  # 2024-01-01
 
@@ -77,12 +79,18 @@ def main() -> int:
         a, st = portfolio.two_sleeves(h, b2, ss, 0.10, t0=t0)
         r["+ which one + cash sleeve"] = {**h.money(a), "sold": st["sold"]}
         curves[(wname, "+ which one + cash sleeve")] = a
+        # round 33: PR 66's recycling, our own 99c+ positions sold from one pool with the sleeve when cash binds
+        a, st = pool_account(h, b2, ss, 0.10, t0=t0, mode="pool")
+        r["+ recycling (one pool)"] = {**h.money(a), "sold": st["sold"] + st["recycled"]}
+        curves[(wname, "+ recycling (one pool)")] = a
         # at the measured costs
         r["measured: crowd rule alone"] = h.money(h.account(measured(bb), t0=t0))
         a, _ = portfolio.two_sleeves(h, measured(bb), measured(ss), 0.10, t0=t0)
         r["measured: + cash sleeve 10%"] = h.money(a)
         a, _ = portfolio.two_sleeves(h, measured(b2), measured(ss), 0.10, t0=t0)
         r["measured: + which one + cash sleeve"] = h.money(a)
+        a, _ = pool_account(h, measured(b2), measured(ss), 0.10, t0=t0, mode="pool")
+        r["measured: + recycling (one pool)"] = h.money(a)
         res[wname] = r
         print(f"\n{wname}")
         for k, m in r.items():
@@ -98,13 +106,15 @@ def main() -> int:
 
     # chart: whole period and holdout window
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.8), gridspec_kw={"width_ratios": [1.6, 1]})
-    colors = {"crowd rule alone": "#888888", "+ cash sleeve 10%": "#1f6feb", "+ which one + cash sleeve": "#bf3989"}
+    colors = {"crowd rule alone": "#888888", "+ cash sleeve 10%": "#1f6feb", "+ which one + cash sleeve": "#bf3989",
+              "+ recycling (one pool)": "#1a7f37"}
     for ax, wname in zip(axes, ("whole period", "holdout (after Jul 2025)")):
         for k, c in colors.items():
             a = curves[(wname, k)]
             x = pd.to_datetime(a.day * 86400, unit="s")
             lab = {"crowd rule alone": "Crowd rule (today's best)", "+ cash sleeve 10%": "Crowd rule + 97c+ cash sleeve",
-                   "+ which one + cash sleeve": "+ 'which one?' favourites (PR 66) + cash sleeve"}[k]
+                   "+ which one + cash sleeve": "+ 'which one?' favourites (PR 66) + cash sleeve",
+                   "+ recycling (one pool)": "+ recycling 99c winners (PR 66's idea)"}[k]
             ax.plot(x, a.equity, color=c, lw=2.2 if "+" in k else 1.6, label=f"{lab}: ${a.equity.iloc[-1]:.0f}")
         ax.axhline(100, color="#cccccc", lw=0.8)
         ax.set_title({"whole period": "$100 from Dec 2022 (in-sample for the crowd rule)",

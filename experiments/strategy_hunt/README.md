@@ -19,8 +19,9 @@ rule exactly as it is, and put the cash it leaves idle (59% of the account on av
 
 **Plus recycling (the other thread's idea, PR 66; confirmed here in round 33):** when the crowd rule or a "which one?"
 bet still lacks cash after the sleeve is sold, also sell our own positions already at 99c+, from one pool with the
-sleeve, highest price first. On this engine: **$610 / $503 / $206** (worst drops -18.4% / -18.5% / -14.2%); with
-those sales 1c under the mark, $567 / $468 / $202. It only acts when cash binds.
+sleeve, highest price first. On this engine: **$610 / $503 / $206** (worst drops -18.4% / -18.5% / -14.2%); at the
+costs measured on the tape $582 / $481 / $202; with those sales 1c under the mark, $567 / $468 / $202. It only acts
+when cash binds. This is now the best account found by either hunt thread.
 
 - **Measured costs** (round 14, `spread.py`): selling a 97c+ position as a taker got 0.12c under the day's VWAP on
   average (median 0.06c), buying paid 0.14c over it; the top rows assume 0.05c. At three times the measured cost the
