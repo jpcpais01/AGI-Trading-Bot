@@ -135,6 +135,12 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
 
 ## Stage 2: the blind pass (phase 1)
 
+0. **The briefs.** `python -m poly briefs --session <s>` writes every brief of this stage from the blind sheets into
+   `/tmp/poly_briefs/<s>/` (`research-<k>.txt`, `censor-<k>.txt`, `seat-<role>-<k>.txt`), exactly as the steps below
+   describe them: launch each member with its name, the date and "your brief is the file ...: read it first and
+   follow it exactly" (Dec 5: the chair wrote ~40 briefs by hand each council; a generated brief cannot drop a
+   standard question, a held market's earlier findings or a seat's folder rule). Paste the Quant's calibration
+   buckets with `--calibration "<the buckets of score --blind>"` once forecasts have resolved.
 1. **Researchers.** Deal the agenda, in order, five markets to a researcher (`researcher-1` to `researcher-10`). Brief:
    the session id; its market ids ("their sheets are in `research/<s>/markets.md`; search the sheet for each id");
    its output, one file a market: `poly_journal/ledger/raw/<s>/<market id>.md`; the time box: about 15 minutes and

@@ -35,9 +35,10 @@ never runs `python -m desk` trading commands.
    `python -m poly scan --session <session> --clarify` builds the agenda of 50 (held markets due for review, the
    scouts' picks, then the busiest, the deadline favourites and the movers), seals every price and writes the blind
    sheets, `poly_journal/research/<session>/markets.md` and the seat batches `batch-<k>.md`. Both print counts only.
-4. **The blind pass, phase 1** (stage 2): researchers (five markets each, the standard questions), censors, the
-   lint, five seats per batch of ten writing sealed estimates, and `python -m poly forecast --collect`, which records
-   every agenda market's blind number and says when the reveal may start.
+4. **The blind pass, phase 1** (stage 2): `python -m poly briefs --session <session>` writes every brief; then the
+   researchers (five markets each, the standard questions), censors, the lint, five seats per batch of ten writing
+   sealed estimates, and `python -m poly forecast --collect`, which records every agenda market's blind number and
+   says when the reveal may start.
 5. **The trades, phase 2** (stage 3): `python -m poly shortlist --live` ranks the new markets by what buying now is
    worth; the held markets due for review first (`review --record`); then one market at a time, best first: `past`,
    what the market knows (`p2brief` writes the researcher's brief), the seats' informed numbers (facts only, never a
