@@ -1,0 +1,8 @@
+wallets 503,563; first big fills of $5,000+: 72,325
+R15 fresh money into longshots        3296 bets  1989 ev lost 2388 paid  5.6c +262.04c [+172.23,+360.22] held  69d +116.4%/mo | dev -59.76c [-73.73,-43.43] n=1015 | hold +405.24c [+281.39,+547.99] n=2281 | 23:-84.9(25) 24:-66.8(527) 25:-69.3(1030) 26:+567.3(1714)
+   signals 42,789; bets 3,296; won 4.6% at 5.6c paid; still open 794
+   best: Counter-Strike: Team Falcons vs 100 Thieves (BO3)  (0c); Will Australia vs. Egypt end in a draw? (0c); Dota 2: BetBoom Team vs PlayTime (BO3) - DreamLeag (0c); LoL: Karmine Corp vs Shifters - Game 2 Winner (0c); Exact Score: Any Other Score? (0c)
+mirror: fresh money into favourites   1519 bets   877 ev lost   86 paid 91.5c +0.57c [-1.17,+2.40] held  77d +0.2%/mo | dev +0.31c [-2.08,+2.48] n=573 | hold +0.72c [-1.78,+3.56] n=946 | 23:+11.1(10) 24: +0.6(329) 25: -1.4(534) 26: +2.0(646)
+   signals 22,897; bets 1,519; won 92.7% at 91.5c paid; still open 341
+   best: Trump announces end of military operations against (3c); Will Switzerland win on 2026-06-13? (12c); Spain vs. Argentina: O/U 0.5 (13c); Brazil vs. Norway: Team to Advance (12c); Will Bitcoin hit $100k today? (35c)
+   crowd rule + R15 copies at 2% | whole $3.6 (-96.5%) | from Jan 2024 $4.3 (-95.8%) | holdout $0.4 (-99.6%)
