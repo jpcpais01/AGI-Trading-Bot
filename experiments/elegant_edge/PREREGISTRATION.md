@@ -117,3 +117,21 @@ an outcome is all but settled and the only reason left for a discount is the wai
 - Test: slope of the return on days left (no intercept for T2's r; with an intercept for the shape), 95% by event, dev,
   then Test A; the return per day by bucket.
 - T2 holds at the top if the slope's range sits above 0 on dev and on Test A.
+
+## Addendum 4: Test B's universe looks ahead; how it is judged now (committed before the method check's numbers are seen)
+
+Test B ran as written (E9): beta 1.30 (95% 1.12 to 1.46), favourites -6.6c per $1, the crowd rule's look-alike -9.5c on
+477 bets, in every slice. By addendum 1's kill line, T1 dies. But the universe has a flaw found after the run: it
+picks markets by lifetime volume ($50k+ traded), which includes trading after the decision, and a market where a long
+shot comes in draws more trading. A sign: keeping only each event's most-traded market moves beta from 1.30 to 1.53.
+The look-ahead-free universe (markets in the dataset's daily top 300 before Oct 4) holds only 24 non-sports markets
+that end in Test B's window: too few. The CLOB daily points themselves match the dataset's traded prices (median
+difference 0 on 20,862 market-days).
+
+So the same pipeline runs on markets that ended 2026-08-05 to 2026-10-04 (the check window: same listing, $50k+, the
+same filter, Haiku labels, CLOB points, next-day fills), where the dataset gives the look-ahead-free answer too.
+- If the pipeline's beta on the check window is above 1 while the dataset's is below 1, the pipeline is biased, and
+  Test B is read as a change against the check window: T1 dies only if Test B's beta is above the check window's (95%
+  range of the difference, resampling events in each window, above 0) or its favourites lose more (range below 0).
+- If the pipeline agrees with the dataset on the check window (beta below 1 there), the pipeline is sound and the
+  reversal on Test B stands as measured.
