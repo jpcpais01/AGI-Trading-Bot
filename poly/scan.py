@@ -452,12 +452,25 @@ def fetch_event_outcomes(event_id: str) -> list[str]:
             if m.get("active") and not m.get("closed")]
 
 
+def clarification_text(r) -> str:
+    """One clarification as the sheet shows it: its date and its words. Gamma's rows carry the words in `content`
+    next to chain bookkeeping (adapter address, tx hash, queue times) that only cluttered the seats' sheets (Dec 5:
+    a whole row dict was printed)."""
+    if not isinstance(r, dict):
+        return str(r)
+    text = r.get("content") or r.get("text") or r.get("clarification")
+    if not text:
+        return ""
+    date = str(r.get("scheduledFor") or r.get("createdAt") or "")[:10]
+    return f"{date}: {str(text).strip()}" if date else str(text).strip()
+
+
 def fetch_clarifications(market_id: str) -> list[str]:
     try:
         rows = _get(f"{C.GAMMA}/market-clarifications", {"market_id": market_id})
     except Exception:
         return []
-    return [str(r.get("text") or r.get("clarification") or r) for r in rows or []]
+    return [t for t in (clarification_text(r) for r in rows or []) if t]
 
 
 def fetch_book(token_id: str) -> dict:

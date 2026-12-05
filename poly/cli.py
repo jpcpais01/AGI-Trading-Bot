@@ -329,47 +329,62 @@ ESTIMATE = re.compile(r"^ESTIMATE\b\s*(?:market|id)?\s*#?\s*(\d+)\b(?:\s*[:=\u20
                       r"(\d+(?:\.\d+)?)\s*(%|percent\b|pct\b)?\s*(?:[|\u2014\u2013:;,.()-]+\s*)?(.*?)\s*\)?$", re.I)
 
 
-def _record_forecast(session: str, m: dict, seats: dict, why: str, flags: list | None = None) -> tuple[float, float]:
+def _record_forecast(session: str, m: dict, seats: dict, why: str, flags: list | None = None,
+                     asks: list | None = None) -> tuple[float, float]:
     q_blind = statistics.median(seats.values())
     spread = max(seats.values()) - min(seats.values())
     fid = f"{session}:{m['id']}"
     L.append(C.FORECASTS, {"id": fid, "session": session, "market": m["id"], "question": m.get("question"),
                            "lane": m.get("lane"), "end": m.get("end"), "seats": seats, "q_blind": q_blind,
                            "spread": spread, "p_mid": m.get("mid"), "why": why, "via": m.get("via"),
-                           **({"flags": flags} if flags else {})})
+                           **({"flags": flags} if flags else {}), **({"asks": asks} if asks else {})})
     L.append(C.NOTES / "estimates.jsonl", {"id": fid, "session": session, "market": m["id"],
                                            "question": m.get("question"), "seats": seats, "q_blind": q_blind,
-                                           "spread": spread, "why": why})
+                                           "spread": spread, "why": why, **({"asks": asks} if asks else {})})
     return q_blind, spread
 
 
-def _collect(root: Path, session: str) -> tuple[dict, list]:
-    """The seats' sealed finals, from their private folders: <root>/seat_<role>/<session>/finals*.txt, one line a
-    market: `ESTIMATE <id>: <p>% | <the reason in a line>`. Returns ({market: {seat: (p, why)}}, unreadable lines)."""
+def _collect(root: Path, session: str) -> tuple[dict, list, dict]:
+    """The seats' sealed finals, from their private folders: <root>/seat_<role>/<session>/b<k>/finals-<k>.txt (one
+    folder per seat instance; Dec 5: the five batches of one role shared <root>/seat_<role>/<session>/, overwrote one
+    another's oath and could see one another's models) or, for older sessions, <root>/seat_<role>/<session>/finals*.txt;
+    one line a market: `ESTIMATE <id>: <p>% | <the reason in a line>`, then the seat's questions for phase 2,
+    `Q <id>: <the fact it lacked>` (Dec 5: 25 seats asked ~130 questions in their replies and the chair copied them into
+    the phase 2 briefs by hand). Returns ({market: {seat: (p, why)}}, unreadable lines,
+    {market: ["<seat>: <question>", ...]})."""
     out: dict = {}
     problems = []
-    for f in sorted(Path(root).glob(f"seat_*/{session}/finals*.txt")):
-        role = f.parts[-3][len("seat_"):]
+    asks: dict = {}
+    files = sorted(set(Path(root).glob(f"seat_*/{session}/finals*.txt")) |
+                   set(Path(root).glob(f"seat_*/{session}/*/finals*.txt")))
+    for f in files:
+        role = next(p for p in reversed(f.parts) if p.startswith("seat_"))[len("seat_"):]
         seat = SEAT_FOLDERS.get(role, role.replace("_", " ").capitalize())
         for line in f.read_text().splitlines():
             core = S.line_core(line)
+            qa = re.match(r"Q\s+(\d+)\s*:\s*(.+)", core)
+            if qa:
+                ask = f"{seat}: {qa.group(2).strip()[:300]}"
+                if ask not in asks.setdefault(qa.group(1), []):
+                    asks[qa.group(1)].append(ask)
+                continue
             mt = ESTIMATE.match(core)
             if not mt:
                 if re.match(r"ESTIMATE\b", core, re.I):
-                    problems.append(f"{f.parent.parent.name}/{f.name}: {core[:50]}")
+                    problems.append(f"seat_{role}/{f.name}: {core[:50]}")
                 continue
             v = float(mt.group(2))
             v = v / 100 if mt.group(3) or v > 1 else v
             if not 0 < v < 1:
-                problems.append(f"{f.parent.parent.name}/{f.name}: market {mt.group(1)} (not between 0% and 100%)")
+                problems.append(f"seat_{role}/{f.name}: market {mt.group(1)} (not between 0% and 100%)")
                 continue
             out.setdefault(mt.group(1), {})[seat] = (v, (mt.group(4) or "").strip())
-    return out, problems
+    return out, problems, asks
 
 
 def _forecast_collect(args, session: str, snap: dict) -> None:
     """The wide council's blind pass: every agenda market's seats, in one go. Prints counts, never a number."""
-    found, problems = _collect(Path(args.collect), session)
+    found, problems, asks = _collect(Path(args.collect), session)
     agenda = [str(i) for i in snap.get("agenda", [])]
     done = {str(f["market"]) for f in L.forecasts() if f.get("session") == session}
     recorded, short = [], []
@@ -382,7 +397,8 @@ def _forecast_collect(args, session: str, snap: dict) -> None:
             continue
         why = "; ".join(f"{k}: {w[:110]}" for k, (_, w) in sorted(got.items()) if w)
         flags = [f"UNTRADEABLE ({k}): {w[:160]}" for k, (_, w) in sorted(got.items()) if re.search(r"\buntradeable\b", w, re.I)]
-        _record_forecast(session, snap["markets"][mid_id], {k: v for k, (v, _) in got.items()}, why, flags)
+        _record_forecast(session, snap["markets"][mid_id], {k: v for k, (v, _) in got.items()}, why, flags,
+                         asks.get(mid_id))
         recorded.append(mid_id)
     print(f"Collected the seats' sealed finals ({args.collect}/seat_*/{session}/finals*.txt): {len(recorded)} markets "
           f"recorded now, {len(done & set(agenda))} already on record, {len(agenda)} on the agenda")
@@ -1009,6 +1025,18 @@ def cmd_correct(args):
           f"whether the trade still stands, and say so in the decision.")
 
 
+def cmd_briefs(args):
+    """Phase 1: write every researcher's, censor's and seat's brief from the blind sheets (blind-safe: it reads no
+    price and prints counts and a path only). Dec 5: the chair wrote ~40 briefs by hand each council."""
+    from . import briefs as BR
+    session = _session(args)
+    out = Path(args.out) if args.out else Path("/tmp/poly_briefs") / session
+    calibration = args.calibration or ("no resolved forecasts yet: no buckets; lean against the known leans of "
+                                       "model forecasters (overconfident extremes, a Yes for the dramatic outcome).")
+    n = BR.write_all(session, out, calibration)
+    print(f"Briefs for {session}: {n['research']} researchers, {n['censor']} censors, {n['seat']} seats -> {out}/")
+
+
 def cmd_p2brief(args):
     """PHASE 2: write one phase 2 researcher's brief for a few markets (Dec 5: the chair wrote these by hand, the
     researchers ran 21-36 minutes against an 8-minute box, mostly on sites that had already refused, and one read a
@@ -1041,6 +1069,8 @@ def cmd_p2brief(args):
                      f"- The seats' blind reasons: {r.get('why', '-')}\n"
                      f"- Earlier councils: run `python -m poly past --market {mid}` and confirm or update each "
                      "finding, then what changed since.\n"
+                     + ("- The blind seats asked for (answer these first, dated and sourced):\n"
+                        + "".join(f"  - {a}\n" for a in r["asks"]) if r.get("asks") else "") +
                      f"- Read first: {', '.join(str(f) for f in files if f.exists()) or 'no blind-stage notes'}; and "
                      f"any scout line on {mid} in {C.LEDGER / 'scout' / session}/picks-*.md.\n"
                      f"- Write: {C.RAW / session}/phase2-{mid}.md\n")
@@ -1426,6 +1456,12 @@ def main(argv=None):
     p.add_argument("--why", required=True, help="what the research missed, dated")
     p.add_argument("--p-reveal", type=prob_arg, help="the price the decision used (default: the recorded one)")
     p.set_defaults(fn=cmd_correct)
+    p = sub.add_parser("briefs", help="phase 1: write the researchers', censors' and seats' briefs from the blind "
+                       "sheets (counts only)")
+    p.add_argument("--session")
+    p.add_argument("--out", help="where to write them (default /tmp/poly_briefs/<s>/, beside the phase 2 briefs)")
+    p.add_argument("--calibration", help="the Quant's calibration buckets, from `score --blind`")
+    p.set_defaults(fn=cmd_briefs)
     p = sub.add_parser("p2brief", help="PHASE 2: write a phase 2 researcher's brief (prices with their time, refused "
                        "sites, a hard box)")
     p.add_argument("--session")

@@ -3,6 +3,7 @@ Run: python tests_poly.py"""
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -440,6 +441,9 @@ def test_stats_card():
         C.DECISIONS.unlink()
     else:
         C.DECISIONS.write_text(keep)
+    # Leave no live order resting behind: the end-to-end live test counts the orders resting in this same journal.
+    for path in (C.TICKETS, C.FORECASTS):
+        path.unlink()
 
 
 # ---- the clock and its lock ----
@@ -1373,11 +1377,30 @@ def test_wide_council_end_to_end():
     research = journal / "research" / session
     assert (research / "batch-1.md").exists() and (research / "batch-2.md").exists()
     assert (research / "batch-1.md").read_text().count("\n## ") == 10 and "0.4200" not in (research / "batch-2.md").read_text()
+    # The phase 1 briefs, written from the blind sheets: every agenda market dealt once, every batch has its censor
+    # and five seats, each seat in its own folder; no price, and no ask for thinking written out.
+    briefs = TMP / "wide-briefs"
+    out = sh("briefs", "--session", session, "--out", str(briefs))
+    assert "3 researchers, 2 censors, 10 seats" in out, out
+    texts = {f.name: f.read_text() for f in briefs.glob("*.txt")}
+    dealt = [i for k in (1, 2, 3) for i in re.search(r"Your markets: ([\d, ]+)\.", texts[f"research-{k}.txt"]).group(1).split(", ")]
+    assert dealt == snap["agenda"], (dealt, snap["agenda"])
+    assert "/tmp/seat_quant/" + session + "/b2/finals-2.txt" in texts["seat-quant-2.txt"]
+    assert "calibration record" in texts["seat-quant-1.txt"] and "calibration record" not in texts["seat-rules-1.txt"]
+    assert "cards-2.jsonl" in texts["censor-2.txt"] and "from 2000" in texts["censor-2.txt"]
+    banned = re.compile(r"think (it|this|each \w+) through|out loud|private draft|(your|its|their) (reasoning|thinking)\b"
+                        r"|chain[- ]of[- ]thought|thought process|<thinking>|scratchpad section|show your work", re.I)
+    for name, text in texts.items():
+        assert not banned.search(text), name
+        for price in ("0.4200", "42%", "42.0%", "0.3300"):
+            assert price not in text, (name, price)
     # The seats: one line a market in their own folders. Market 104 sits at 42%; the seats say 70%.
     agenda = snap["agenda"]
     roles = ("actuary", "beat", "rules", "short", "quant")
     for n, role in enumerate(roles):
-        folder = seats_root / f"seat_{role}" / session
+        folder = seats_root / f"seat_{role}" / session                    # the old layout: one folder a role...
+        if role in ("short", "quant"):
+            folder = folder / "b1"                                        # ...and one folder a seat instance
         folder.mkdir(parents=True, exist_ok=True)
         lines = []
         for i in agenda:
@@ -1392,13 +1415,15 @@ def test_wide_council_end_to_end():
             else:
                 lines.append(f"ESTIMATE {i}: {p * 100:.1f}% | {role} reason for {i}")
         lines.append("ESTIMATE 104: lots")                                # unreadable: reported, not recorded
+        if role in ("actuary", "quant"):                                  # a seat's questions for phase 2
+            lines.append(f"Q 104: when is the vote? ({role})")
         (folder / "finals-1.txt").write_text("\n".join(lines) + "\n")
     out = sh("forecast", "--collect", str(seats_root))
     assert "11 markets recorded now" in out and "MISSING: market 110: 2 seats (Actuary, Beat reporter)" in out, out
     assert "1 agenda markets have no blind number yet" in out and "unreadable" in out, out
     bare = out.replace(str(TMP), "")                                      # the random temp dir can hold digits
     assert "70" not in bare and "42" not in bare                          # counts only, no numbers
-    with open(seats_root / "seat_quant" / session / "finals-1.txt", "a") as f:
+    with open(seats_root / "seat_quant" / session / "b1" / "finals-1.txt", "a") as f:
         f.write("ESTIMATE 110: 40% | quant reason\n")
     out = sh("forecast", "--collect", str(seats_root))
     assert "1 markets recorded now, 11 already on record" in out and "Every agenda market has its blind number" in out
@@ -1407,12 +1432,17 @@ def test_wide_council_end_to_end():
                                                                                             "Quant"}
     assert "Actuary: actuary reason for 104" in rows["104"]["why"] and "Beat reporter: beat reason for 104" in \
         rows["104"]["why"] and "Rules lawyer: rules reason for 104" in rows["104"]["why"], rows["104"]["why"]
+    assert rows["104"]["asks"] == ["Actuary: when is the vote? (actuary)", "Quant: when is the vote? (quant)"], rows["104"]
+    assert "asks" not in rows["105"]
     # Phase 2: the shortlist ranks what buying now is worth; only 104 has an edge
     assert "LIVE" in sh("live", "--wallet", "0x" + "cd" * 20, "--start-cash", "100")
     out = sh("shortlist")
     assert "1 trade at our blind number" in out and "  1. Will thing 4 happen" in out and "worth $+" in out, out
     assert "FLAG UNTRADEABLE (Rules lawyer): rules reason for 104. UNTRADEABLE: the venue decides" in out, out
     assert (journal / "ledger" / "debates" / f"{session}-shortlist.txt").exists()
+    sh("p2brief", "--name", "thing", "--market", "104", "--out", str(TMP / "p2-thing.md"))
+    brief = (TMP / "p2-thing.md").read_text()                             # the seats' questions reach the researcher
+    assert "The blind seats asked for" in brief and "Quant: when is the vote? (quant)" in brief, brief
     assert "the server's 24-hour limit leaves $60.00" in out, out
     assert "buys at most $60" in sh("server") and "One order at most $15" in sh("server")
     assert "--why" in sh("server", "--day-usd", "5", ok=False)
@@ -1576,6 +1606,37 @@ def test_card_reads_the_whole_wrapped_story():
             C.THESES.unlink()
         else:
             C.THESES.write_text(keep)
+
+
+def test_clarifications_render_as_date_and_words():
+    """Dec 5: the sheets printed each clarification as Gamma's whole row (adapter address, tx hash, queue times)."""
+    row = {"adapterAddress": "0x157C", "content": "This market's language has been updated for clarity.",
+           "createdAt": "2026-03-18T23:56:30Z", "scheduledFor": "2026-03-18T23:56:00Z", "txHash": "0xeb35"}
+    assert S.clarification_text(row) == "2026-03-18: This market's language has been updated for clarity."
+    assert S.clarification_text({"txHash": "0x1"}) == ""
+    assert S.clarification_text("plain words") == "plain words"
+
+
+def test_blind_notes_drop_our_side_and_numbers():
+    """Dec 5: two seats flagged theses.md as a leak: a held market's side plus our informed number bounds the price we
+    bet against. The seats read research/<s>/notes.blind.md: the dated facts and rules, no side, no numbers of ours."""
+    from poly import briefs as BR
+    theses = ("# Theses (blind-safe: no price, no P&L, no entry level)\n\n"
+              "## 515151 Thing happens by Dec 31: we hold NO\n"
+              "- Status: bought at the ask Dec 5.\n- Thesis: the vote is set for Jan 9 (Reuters, Dec 3).\n"
+              "- Rules: Yes needs a signed law by Dec 31 ET.\n- Exit if: the vote moves before Dec 31.\n"
+              "- Our latest number: 12% (blind 15%, informed 12%; Dec 5).\n- Next date: Jan 9.\n"
+              "- Card: A law needs a vote that is set for January,\n  so we bet No.\n\n## Watched (not held)\n\n"
+              "### 626262 Other thing by Dec 15 (our latest 40% blind, Dec 5)\n- Dated facts: the summit is Dec 20.\n\n"
+              "### Also passed on Dec 5 (our latest)\n- 717171 A count above 9 (42.5%): the data post on Fridays.\n")
+    out = BR.blind_notes(theses)
+    for gone in ("we hold", "Status", "Exit if", "Our latest", "Card", "we bet", "12%", "15%", "40%", "42.5%",
+                 "our latest"):
+        assert gone not in out, (gone, out)
+    for kept in ("## 515151 Thing happens by Dec 31", "the vote is set for Jan 9", "Yes needs a signed law",
+                 "Next date: Jan 9", "### 626262 Other thing by Dec 15", "the summit is Dec 20",
+                 "717171 A count above 9: the data post on Fridays"):
+        assert kept in out, (kept, out)
 
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]

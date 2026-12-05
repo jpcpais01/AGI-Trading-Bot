@@ -23,7 +23,7 @@ search the web yourself. Scouts and researchers reply with a count only. If a pr
 transcript and flag the market `LEAKED` in the decision.
 
 **Private folders (Dec 4: the seats shared the session scratchpad, one read another's draft, and the chair's sealed
-tallies sat there for a minute).** Each seat works only in its own `/tmp/seat_<role>/<session>/`
+tallies sat there for a minute).** Each seat works only in its own `/tmp/seat_<role>/<session>/b<k>/`
 (`seat_actuary`, `seat_beat`, `seat_rules`, `seat_short`, `seat_quant`), named in every brief; never in the session
 scratchpad, the repo or another seat's folder. The chair keeps the agent names and every raw reply in
 `/root/.chair_private/`, which no brief names. A seat's number never goes into any file another seat reads before
@@ -135,6 +135,12 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
 
 ## Stage 2: the blind pass (phase 1)
 
+0. **The briefs.** `python -m poly briefs --session <s>` writes every brief of this stage from the blind sheets into
+   `/tmp/poly_briefs/<s>/` (`research-<k>.txt`, `censor-<k>.txt`, `seat-<role>-<k>.txt`), exactly as the steps below
+   describe them: launch each member with its name, the date and "your brief is the file ...: read it first and
+   follow it exactly" (Dec 5: the chair wrote ~40 briefs by hand each council; a generated brief cannot drop a
+   standard question, a held market's earlier findings or a seat's folder rule). Paste the Quant's calibration
+   buckets with `--calibration "<the buckets of score --blind>"` once forecasts have resolved.
 1. **Researchers.** Deal the agenda, in order, five markets to a researcher (`researcher-1` to `researcher-10`). Brief:
    the session id; its market ids ("their sheets are in `research/<s>/markets.md`; search the sheet for each id");
    its output, one file a market: `poly_journal/ledger/raw/<s>/<market id>.md`; the time box: about 15 minutes and
@@ -149,16 +155,21 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
 2. **Censors.** One `poly-censor` per two researchers (`censor-1` to `censor-5`), launched as each pair finishes:
    their ten markets' raw files → `poly_journal/ledger/censor/<s>/cards-<k>.jsonl`, card ids from k×1000 (censor 2
    numbers its cards 2000, 2001, ...). Replies are counts.
-3. **Lint.** `python -m poly lint` once every censor has replied. It prints card ids and hit kinds only. If cards were
-   held, send each censor one rewrite request for its own cards (it reads the quarantine and appends clean
-   replacements), then lint again. Only `research/<s>/cards.clean.jsonl` ever reaches the seats.
+3. **Lint, batch by batch.** `python -m poly lint` as each censor replies: it rebuilds the clean file and the quarantine
+   from every censor file each time, so a rerun loses nothing. It prints card ids and hit kinds only. When none of
+   that censor's cards (ids k×1000 and up) were held, launch batch k's five seats at once; if some were held, send the
+   censor one rewrite request for its own cards (it reads the quarantine and appends clean replacements), lint again,
+   then launch. (Dec 5: waiting for the last censor before any seat cost about ten minutes of the blind pass.) Only
+   `research/<s>/cards.clean.jsonl` ever reaches the seats.
 4. **The seats.** Five seats for each batch file (`actuary-k`, `beat-k`, `rules-k`, `short-k`, `quant-k` for batch k),
    in parallel. Brief: the persona and the oath; the batch file `research/<s>/batch-<k>.md`; the cards
    (`research/<s>/cards.clean.jsonl`: the lines whose "market" is one of the batch's ids); our past estimates and
-   theses (`notes/estimates.jsonl`, the lines for its ids; `notes/theses.md`, held AND watched markets: the dated facts
-   earlier councils found); the Quant's calibration buckets; its folder `/tmp/seat_<role>/<s>/`. The task: "Estimate each
+   theses (`notes/estimates.jsonl`, the lines for its ids; `research/<s>/notes.blind.md`, which `poly briefs` writes
+   from `notes/theses.md` without our side or numbers (Dec 5: three seats flagged those as a leak): held AND watched
+   markets, the dated facts earlier councils found); the Quant's calibration buckets; its folder
+   `/tmp/seat_<role>/<s>/b<k>/`. The task: "Estimate each
    market (any arithmetic or small model you run stays in your folder), then write exactly one line per market to
-   `/tmp/seat_<role>/<s>/finals-<k>.txt`:
+   `/tmp/seat_<role>/<s>/b<k>/finals-<k>.txt`:
    `ESTIMATE <id>: <p>% | <the evidence in one line: the base rate, the fact that moved you, the rule>`. Then reply
    `Done: <n> estimates.` Never write a number anywhere else, never read another seat's folder."
    **Briefs ask for numbers and evidence, never for written-out thinking** (Dec 5: the API's safeguards cut off 4
@@ -168,9 +179,10 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
    informed median from the seats that answer). `tests_poly.py` fails on the phrases that did it. There is no floor in
    the wide pass: the seats estimate independently, which is what the median needs (independent errors cancel), and
    the debate happens in phase 2, market by market, where it can change money.
-   A seat that cannot estimate a market without one fact may ask for it in its reply (`Q <id>: ...`): when time
-   allows, the chair sends those to one researcher (raw → censor → lint) and the seat finishes; otherwise the seat
-   estimates without it and says so in its line.
+   A seat that cannot estimate a market without one fact may ask for it (`Q <id>: ...`, in its reply and below its
+   ESTIMATE lines in its finals file): when time allows, the chair sends those to one researcher (raw → censor → lint)
+   and the seat finishes; otherwise the seat estimates without it and says so in its line. `forecast --collect` keeps
+   the questions with the market's blind number and `p2brief` hands them to the phase 2 researcher.
 5. **Record.** `python -m poly forecast --collect` reads every seat's finals file and records each agenda market's
    blind number (the median; the spread is kept, and seats more than 20 points apart halve the stake). It prints counts
    only. A market listed MISSING needs the missing seats' lines (SendMessage to them by name), then collect again; a
@@ -212,7 +224,10 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
       line in `notes/estimates.jsonl`), and the ask: `INFORMED <id>: <p>% — <the new fact, or "no change">`. Never the
       market's price or book (a seat never sees one, `.claude/agents/poly-seat.md`, and the blend in `size` already
       weighs the market: a seat that saw it would count it twice; Dec 5: four seats flagged the prices as a LEAK and
-      ignored them) and never a ledger path (seats may not open `poly_journal/ledger/`; paste the facts inline). Not
+      ignored them) and never a ledger path (seats may not open `poly_journal/ledger/`; paste the facts inline, or,
+      for a long ask, write it to a price-free file in its own folder, `/tmp/poly_asks/<s>/`, never beside the priced
+      phase 2 briefs in `/tmp/poly_briefs/`, and tell the seat "open only that file there"; Dec 5 ran every ask this
+      way and no seat reported a price). Not
       the chair's condensation either: on Dec 5 a condensed Lutnick ask left out four dated facts, the seats said
       62.5% and `size` printed a No; with the facts whole they said 80.5% and the edge was gone. Each seat may answer
       one other seat by name in the same reply. The informed number is their median. No new fact, no change: the
