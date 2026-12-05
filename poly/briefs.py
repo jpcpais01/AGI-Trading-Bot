@@ -152,7 +152,7 @@ def censor_brief(session: str, k: int, ids: list[str]) -> str:
 def seat_brief(session: str, role: str, k: int, ids: list[str], past: set[str], calibration: str,
                root: str = "/tmp") -> str:
     name, persona = PERSONA[role]
-    folder = f"{root}/seat_{role}/{session}/"
+    folder = f"{root}/seat_{role}/{session}/b{k}/"   # one folder per seat instance, never shared by two batches
     have = [i for i in ids if i in past]
     lines = [f"You are the {name} of the Polymarket council ({role}-{k}). Session {session}.", "", persona, "",
              f"The oath: first write three lines to `{folder}oath.txt`: 1. the bias you could bring to these markets "

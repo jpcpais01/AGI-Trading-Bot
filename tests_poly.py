@@ -1382,7 +1382,7 @@ def test_wide_council_end_to_end():
     texts = {f.name: f.read_text() for f in briefs.glob("*.txt")}
     dealt = [i for k in (1, 2, 3) for i in re.search(r"Your markets: ([\d, ]+)\.", texts[f"research-{k}.txt"]).group(1).split(", ")]
     assert dealt == snap["agenda"], (dealt, snap["agenda"])
-    assert "/tmp/seat_quant/" + session + "/finals-2.txt" in texts["seat-quant-2.txt"]
+    assert "/tmp/seat_quant/" + session + "/b2/finals-2.txt" in texts["seat-quant-2.txt"]
     assert "calibration record" in texts["seat-quant-1.txt"] and "calibration record" not in texts["seat-rules-1.txt"]
     assert "cards-2.jsonl" in texts["censor-2.txt"] and "from 2000" in texts["censor-2.txt"]
     banned = re.compile(r"think (it|this|each \w+) through|out loud|private draft|(your|its|their) (reasoning|thinking)\b"
@@ -1395,7 +1395,9 @@ def test_wide_council_end_to_end():
     agenda = snap["agenda"]
     roles = ("actuary", "beat", "rules", "short", "quant")
     for n, role in enumerate(roles):
-        folder = seats_root / f"seat_{role}" / session
+        folder = seats_root / f"seat_{role}" / session                    # the old layout: one folder a role...
+        if role in ("short", "quant"):
+            folder = folder / "b1"                                        # ...and one folder a seat instance
         folder.mkdir(parents=True, exist_ok=True)
         lines = []
         for i in agenda:
@@ -1416,7 +1418,7 @@ def test_wide_council_end_to_end():
     assert "1 agenda markets have no blind number yet" in out and "unreadable" in out, out
     bare = out.replace(str(TMP), "")                                      # the random temp dir can hold digits
     assert "70" not in bare and "42" not in bare                          # counts only, no numbers
-    with open(seats_root / "seat_quant" / session / "finals-1.txt", "a") as f:
+    with open(seats_root / "seat_quant" / session / "b1" / "finals-1.txt", "a") as f:
         f.write("ESTIMATE 110: 40% | quant reason\n")
     out = sh("forecast", "--collect", str(seats_root))
     assert "1 markets recorded now, 11 already on record" in out and "Every agenda market has its blind number" in out

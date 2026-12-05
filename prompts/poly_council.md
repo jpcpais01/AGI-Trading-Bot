@@ -23,7 +23,7 @@ search the web yourself. Scouts and researchers reply with a count only. If a pr
 transcript and flag the market `LEAKED` in the decision.
 
 **Private folders (Dec 4: the seats shared the session scratchpad, one read another's draft, and the chair's sealed
-tallies sat there for a minute).** Each seat works only in its own `/tmp/seat_<role>/<session>/`
+tallies sat there for a minute).** Each seat works only in its own `/tmp/seat_<role>/<session>/b<k>/`
 (`seat_actuary`, `seat_beat`, `seat_rules`, `seat_short`, `seat_quant`), named in every brief; never in the session
 scratchpad, the repo or another seat's folder. The chair keeps the agent names and every raw reply in
 `/root/.chair_private/`, which no brief names. A seat's number never goes into any file another seat reads before
@@ -165,9 +165,9 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
    in parallel. Brief: the persona and the oath; the batch file `research/<s>/batch-<k>.md`; the cards
    (`research/<s>/cards.clean.jsonl`: the lines whose "market" is one of the batch's ids); our past estimates and
    theses (`notes/estimates.jsonl`, the lines for its ids; `notes/theses.md`, held AND watched markets: the dated facts
-   earlier councils found); the Quant's calibration buckets; its folder `/tmp/seat_<role>/<s>/`. The task: "Estimate each
+   earlier councils found); the Quant's calibration buckets; its folder `/tmp/seat_<role>/<s>/b<k>/`. The task: "Estimate each
    market (any arithmetic or small model you run stays in your folder), then write exactly one line per market to
-   `/tmp/seat_<role>/<s>/finals-<k>.txt`:
+   `/tmp/seat_<role>/<s>/b<k>/finals-<k>.txt`:
    `ESTIMATE <id>: <p>% | <the evidence in one line: the base rate, the fact that moved you, the rule>`. Then reply
    `Done: <n> estimates.` Never write a number anywhere else, never read another seat's folder."
    **Briefs ask for numbers and evidence, never for written-out thinking** (Dec 5: the API's safeguards cut off 4

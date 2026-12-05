@@ -344,24 +344,29 @@ def _record_forecast(session: str, m: dict, seats: dict, why: str, flags: list |
 
 
 def _collect(root: Path, session: str) -> tuple[dict, list]:
-    """The seats' sealed finals, from their private folders: <root>/seat_<role>/<session>/finals*.txt, one line a
-    market: `ESTIMATE <id>: <p>% | <the reason in a line>`. Returns ({market: {seat: (p, why)}}, unreadable lines)."""
+    """The seats' sealed finals, from their private folders: <root>/seat_<role>/<session>/b<k>/finals-<k>.txt (one
+    folder per seat instance; Dec 5: the five batches of one role shared <root>/seat_<role>/<session>/, overwrote one
+    another's oath and could see one another's models) or, for older sessions, <root>/seat_<role>/<session>/finals*.txt;
+    one line a market: `ESTIMATE <id>: <p>% | <the reason in a line>`. Returns ({market: {seat: (p, why)}}, unreadable
+    lines)."""
     out: dict = {}
     problems = []
-    for f in sorted(Path(root).glob(f"seat_*/{session}/finals*.txt")):
-        role = f.parts[-3][len("seat_"):]
+    files = sorted(set(Path(root).glob(f"seat_*/{session}/finals*.txt")) |
+                   set(Path(root).glob(f"seat_*/{session}/*/finals*.txt")))
+    for f in files:
+        role = next(p for p in reversed(f.parts) if p.startswith("seat_"))[len("seat_"):]
         seat = SEAT_FOLDERS.get(role, role.replace("_", " ").capitalize())
         for line in f.read_text().splitlines():
             core = S.line_core(line)
             mt = ESTIMATE.match(core)
             if not mt:
                 if re.match(r"ESTIMATE\b", core, re.I):
-                    problems.append(f"{f.parent.parent.name}/{f.name}: {core[:50]}")
+                    problems.append(f"seat_{role}/{f.name}: {core[:50]}")
                 continue
             v = float(mt.group(2))
             v = v / 100 if mt.group(3) or v > 1 else v
             if not 0 < v < 1:
-                problems.append(f"{f.parent.parent.name}/{f.name}: market {mt.group(1)} (not between 0% and 100%)")
+                problems.append(f"seat_{role}/{f.name}: market {mt.group(1)} (not between 0% and 100%)")
                 continue
             out.setdefault(mt.group(1), {})[seat] = (v, (mt.group(4) or "").strip())
     return out, problems
