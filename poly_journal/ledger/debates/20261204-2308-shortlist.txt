@@ -1,0 +1,73 @@
+SHORTLIST 20261204-2308 · 50 agenda markets: 0 held (review them first), 0 already decided, 29 trade at our blind number, 0 near misses, 21 no trade
+Ranked by expected return per day the money is locked: these trades need $166.96 and the room is $92.01, so the quickest edges come first
+  1. Will the highest temperature in Helsinki be 5°C on December 6? (id 7570822, weather)
+     ours 37.0% (seats 4 points apart) · market 71.5% (bid 0.700 / ask 0.730) · blend 54.8% · taker NO 17.73 @ 0.3 · $5.36 · worth $+2.65, 33.50% a day for 1 days
+  2. US x Iran effective ceasefire continues through December 7, 2026? (id 7489691, geopolitics)
+     ours 93.0% (seats 3 points apart) · market 46.5% (bid 0.460 / ask 0.470) · blend 77.3% · taker YES 17.02 @ 0.47 (capped by 8% in one market) · $8.00 · worth $+5.15, 22.74% a day for 3 days
+     linked? Iran (#8): if one piece of news moves them together, size them with --group <topic>
+  3. Will the highest temperature in Warsaw be 1°C on December 6? (id 7570321, weather)
+     ours 35.0% (seats 12 points apart) · market 62.0% (bid 0.610 / ask 0.630) · blend 48.4% · taker NO 12.98 @ 0.39 · $5.09 · worth $+1.61, 21.34% a day for 1 days
+  4. Will the highest temperature in Jeddah be 30°C on December 6? (id 7570844, weather)
+     ours 27.0% (seats 4 points apart) · market 49.5% (bid 0.480 / ask 0.510) · blend 37.6% · taker NO 10.18 @ 0.52 · $5.32 · worth $+1.04, 13.16% a day for 1 days
+  5. Howard Lutnick publicly testifies before Congress by December 17? (id 7547386, politics)
+     ours 11.0% (seats 2 points apart) · market 81.5% (bid 0.800 / ask 0.830) · blend 42.5% · taker NO 39.68 @ 0.2 (capped by 8% in one market) · $8.00 · worth $+14.83, 13.07% a day for 14 days
+     linked? Howard (#26); Lutnick (#26): if one piece of news moves them together, size them with --group <topic>
+  6. Will "Avengers: Doomsday" Opening Weekend Box Office be at least 400m? (id 6439064, culture)
+     ours 27.0% (seats 20 points apart) · market 86.0% (bid 0.850 / ask 0.870) · blend 60.1% · taker NO 48.2 @ 0.15 · $7.29 · worth $+11.93, 10.57% a day for 15 days
+     linked? Avengers (#13); Doomsday (#13): if one piece of news moves them together, size them with --group <topic>
+  7. Netanyahu out by December 13, 2026? (id 7472925, geopolitics)
+     ours 22.0% (seats 10 points apart) · market 65.5% (bid 0.650 / ask 0.660) · blend 42.3% · taker NO 22.85 @ 0.35 (capped by 8% in one market) · $8.00 · worth $+5.20, 7.07% a day for 9 days
+     linked? Netanyahu (#15): if one piece of news moves them together, size them with --group <topic>
+  8. US x Iran effective ceasefire continues through December 22, 2026? (id 7503886, geopolitics)
+     ours 84.5% (seats 10 points apart) · market 24.5% (bid 0.220 / ask 0.270) · blend 57.1% · taker YES 29.62 @ 0.27 (capped by 8% in one market) · $8.00 · worth $+8.91, 6.13% a day for 18 days
+     linked? Iran (#2): if one piece of news moves them together, size them with --group <topic>
+  9. Will there be 2 US aircraft carriers in CENTCOM on December 31, 2026? (id 7343731, geopolitics)
+     ours 72.0% (seats 13 points apart) · market 93.9% (bid 0.937 / ask 0.941) · blend 86.3% · taker NO 31.4 @ 0.063 · $1.98 · worth $+2.33, 4.33% a day for 27 days
+ 10. Next Israeli government formed by December 15, 2026? (id 6935423, geopolitics)
+     ours 42.0% (seats 11 points apart) · market 69.0% (bid 0.680 / ask 0.700) · blend 55.9% · taker NO 13.85 @ 0.32 · $4.43 · worth $+1.67, 3.37% a day for 11 days
+ 11. Will AI-chip export licensing become law this year? (id 1426260, politics)
+     ours 3.0% (seats 1 points apart) · market 58.5% (bid 0.570 / ask 0.600) · blend 17.3% · taker NO 18.49 @ 0.43 (capped by 8% in one market) · $8.00 · worth $+7.30, 3.36% a day for 27 days
+ 12. Will Delcy Rodríguez be the leader of Venezuela end of 2026? (id 1105742, politics)
+     ours 22.0% (seats 4 points apart) · market 5.5% (bid 0.050 / ask 0.060) · blend 11.4% · taker YES 23.29 @ 0.06 · $1.41 · worth $+1.23, 3.22% a day for 27 days
+ 13. Will "Avengers: Doomsday" reach $1B domestic box office by January 15? (id 7371825, culture)
+     ours 23.5% (seats 13 points apart) · market 86.5% (bid 0.850 / ask 0.880) · blend 58.4% · taker NO 51.57 @ 0.15 · $7.80 · worth $+13.66, 3.01% a day for 58 days
+     linked? Avengers (#6); Doomsday (#6): if one piece of news moves them together, size them with --group <topic>
+ 14. Will UMich Consumer Sentiment be between 53.0 and 55.9 in December? (id 7359730, finance)
+     ours 17.5% (seats 7 points apart) · market 51.5% (bid 0.500 / ask 0.530) · blend 32.2% · taker NO 15.92 @ 0.5 (capped by 8% in one market) · $8.00 · worth $+2.80, 2.64% a day for 13 days
+ 15. Netanyahu out by end of 2026? (id 567688, geopolitics)
+     ours 55.0% (seats 8 points apart) · market 84.0% (bid 0.830 / ask 0.850) · blend 71.7% · taker NO 20.02 @ 0.17 · $3.40 · worth $+2.26, 2.45% a day for 27 days
+     linked? Netanyahu (#7): if one piece of news moves them together, size them with --group <topic>
+ 16. Pedro Sánchez out as PM of Spain by January 31, 2027? (id 5730984, geopolitics)
+     ours 25.0% (seats 21 points apart) · market 75.0% (bid 0.740 / ask 0.760) · blend 50.0% · taker NO 15.59 @ 0.26 · $4.05 · worth $+3.74, 1.59% a day for 58 days
+ 17. Will there be at least 8000 measles cases in the U.S. in 2026? (id 7402971, weather)
+     ours 75.5% (seats 10 points apart) · market 86.5% (bid 0.850 / ask 0.880) · blend 81.6% · maker NO 10.82 @ 0.13 · $1.41 · worth $+0.53, 1.38% a day for 27 days
+ 18. Government shutdown by December 12? (id 6364436, politics)
+     ours 13.5% (seats 3 points apart) · market 22.5% (bid 0.220 / ask 0.230) · blend 17.6% · taker NO 6.26 @ 0.78 · $4.89 · worth $+0.27, 0.67% a day for 8 days
+ 19. Tesla and SpaceX merger officially announced by December 31? (id 2252540, tech)
+     ours 40.0% (seats 0 points apart) · market 49.5% (bid 0.480 / ask 0.510) · blend 44.7% · maker NO 5 @ 0.5 · $2.50 · worth $+0.24, 0.35% a day for 27 days
+ 20. Military action against Crimean Bridge by December 31? (id 7337258, geopolitics)
+     ours 15.0% (seats 7 points apart) · market 29.0% (bid 0.280 / ask 0.300) · blend 21.2% · taker NO 8.47 @ 0.72 · $6.10 · worth $+0.58, 0.35% a day for 27 days
+ 21. Jensen Huang announced resignation or removal again by December 31, 2026? (id 7287077, tech)
+     ours 6.5% (seats 1 points apart) · market 18.6% (bid 0.184 / ask 0.187) · blend 11.2% · taker NO 9.71 @ 0.816 (capped by 8% in one market) · $8.00 · worth $+0.63, 0.29% a day for 27 days
+     linked? Huang (#28); Jensen (#28): if one piece of news moves them together, size them with --group <topic>
+ 22. Will Spider-Man: Brand New Day be the top grossing movie of 2026? (id 678414, culture)
+     ours 90.5% (seats 4 points apart) · market 76.0% (bid 0.750 / ask 0.770) · blend 84.6% · taker YES 10.36 @ 0.77 (capped by 8% in one market) · $8.00 · worth $+0.77, 0.28% a day for 34 days
+ 23. Will P vs BQP be solved by December 31, 2026? (id 7588117, tech)
+     ours 1.0% (seats 0 points apart) · market 10.5% (bid 0.100 / ask 0.110) · blend 3.3% · taker NO 8.84 @ 0.9 (capped by 8% in one market) · $8.00 · worth $+0.55, 0.25% a day for 27 days
+ 24. Government shutdown by December 31? (id 6364437, politics)
+     ours 15.0% (seats 1 points apart) · market 26.0% (bid 0.250 / ask 0.270) · blend 19.9% · taker NO 6.53 @ 0.75 · $4.91 · worth $+0.32, 0.24% a day for 27 days
+ 25. Will Ninjas in Pyjamas qualify to the Playoffs at PGL Major Singapore 2026? (id 7288071, esports)
+     ours 68.5% (seats 4 points apart) · market 58.5% (bid 0.580 / ask 0.590) · blend 63.6% · maker YES 5.34 @ 0.58 · $3.10 · worth $+0.27, 0.23% a day for 39 days
+ 26. Howard Lutnick out as Secretary of Commerce by December 31? (id 1796706, politics)
+     ours 8.0% (seats 3 points apart) · market 15.5% (bid 0.150 / ask 0.160) · blend 11.2% · maker NO 8.23 @ 0.84 · $6.91 · worth $+0.35, 0.19% a day for 27 days
+     linked? Howard (#5); Lutnick (#5): if one piece of news moves them together, size them with --group <topic>
+ 27. NATO x Russia military clash by December 31, 2026? (id 1090496, geopolitics)
+     ours 4.5% (seats 1 points apart) · market 12.5% (bid 0.120 / ask 0.130) · blend 7.6% · taker NO 9.09 @ 0.88 (capped by 8% in one market) · $8.00 · worth $+0.40, 0.18% a day for 27 days
+ 28. Will Jensen Huang be arrested by December 31, 2026? (id 6977084, politics)
+     ours 1.0% (seats 0 points apart) · market 7.0% (bid 0.067 / ask 0.073) · blend 2.7% · maker NO 8.62 @ 0.928 (capped by 8% in one market) · $8.00 · worth $+0.37, 0.17% a day for 27 days
+     linked? Huang (#21); Jensen (#21): if one piece of news moves them together, size them with --group <topic>
+ 29. Will Germany GDP growth in Q4 2026 be between 1.6% and 1.8%? (id 7105278, finance)
+     ours 31.0% (seats 6 points apart) · market 46.5% (bid 0.440 / ask 0.490) · blend 38.5% · taker NO 5.38 @ 0.56 · $3.03 · worth $+0.28, 0.16% a day for 57 days
+No trade: edge under the bar 17, spread too wide 3, gap under twice the cost 1
+Room: $92.01 cash free · $7.99 deployed of the 100% cap (NAV $100.00) · 1 of 40 positions · the server's 24-hour limit leaves $134.02 · 0 of the server's 10 open-order slots taken
+Synced 2 live orders against 1 wallet trades: no change

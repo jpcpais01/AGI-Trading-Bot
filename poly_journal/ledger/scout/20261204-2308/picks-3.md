@@ -1,0 +1,8 @@
+PICK 678416: rules trap; Box Office Mojo calendar grosses count only Doomsday's Dec 18-31 run, while Spider-Man: Brand New Day had ~$923M domestic by Sept 8, more than any film has made in its first 14 days (Endgame ~$690M)
+PICK 567688: deadline favourite at 84% with 4 weeks left; Eisenkot signed coalition deals Dec 1 (48 seats), mandate runs to Dec 6 (+14 days to Dec 20) and the confidence vote follows within about a week; UTJ/Ra'am backing and the speaker's timing decide it
+PICK 5730983: a schedule against a calendar; Spain's new Cortes only constitute Dec 23, then the King's consultations, Christmas/Epiphany and a PP-Vox deal; the 2019-20 precedent took 35 days from Cortes to investiture and caretaker status does not count
+PICK 7489691: nothing ever happens; 32% for a qualifying US strike on Iran within 3 days, yet flare-ups have come about every two months (May, July, Sept) and no dated trigger turned up in a search
+PICK 1090496: nothing ever happens; no qualifying NATO-Russia military encounter in 11 months of 2026, yet 12.5% for the last 27 days
+PICK 7343731: exactly 2 carriers in CENTCOM 27 days out priced at 94% while another carrier was reported heading there Nov 27 and reliefs can drop the count; a state on a date in an escalating standoff, not a by-date question
+PICK 7121267: nothing ever happens; the PREDICT TGE has been postponed repeatedly (Binance listing delays) with no firm date, and only a live tradable token counts by Dec 15
+PICK 916716: a count against a schedule; only three Starship flights confirmed through mid-October at a minimum ~5-week cadence, so the 5-6 bracket hinges on which flights reached space and whether one more flies before Dec 31
