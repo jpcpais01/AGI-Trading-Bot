@@ -96,7 +96,7 @@ parallel agents, launch in waves of about ten and start the next wave as the fir
   calibration record (the chair pastes the buckets of `python -m poly score --blind` into your brief) to correct
   the room's known lean."
 
-**The oath**, at the top of every seat's brief, written by the seat as the first three lines of its private draft:
+**The oath**, at the top of every seat's brief, which the seat writes as the three lines of `oath.txt` in its folder:
 1. the bias I could bring to these markets (a political lean from training, a famous team, a Yes for the dramatic
    outcome, recency, a stake in AI); 2. how I guard against it (base rate first, the swap test, the rules); 3. the
 pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and a good story are not evidence."
@@ -156,11 +156,16 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
    in parallel. Brief: the persona and the oath; the batch file `research/<s>/batch-<k>.md`; the cards
    (`research/<s>/cards.clean.jsonl`: the lines whose "market" is one of the batch's ids); our past estimates and
    theses (`notes/estimates.jsonl`, the lines for its ids; `notes/theses.md`, held AND watched markets: the dated facts
-   earlier councils found); the Quant's calibration buckets; its folder `/tmp/seat_<role>/<s>/`. The task: "For each
-   market, think it through in your folder, then write exactly one line per market to
+   earlier councils found); the Quant's calibration buckets; its folder `/tmp/seat_<role>/<s>/`. The task: "Estimate each
+   market (any arithmetic or small model you run stays in your folder), then write exactly one line per market to
    `/tmp/seat_<role>/<s>/finals-<k>.txt`:
-   `ESTIMATE <id>: <p>% | <the reason in one line: the base rate, the fact that moved you, the rule>`. Then reply
-   `Done: <n> estimates.` Never write a number anywhere else, never read another seat's folder." There is no floor in
+   `ESTIMATE <id>: <p>% | <the evidence in one line: the base rate, the fact that moved you, the rule>`. Then reply
+   `Done: <n> estimates.` Never write a number anywhere else, never read another seat's folder."
+   **Briefs ask for numbers and evidence, never for written-out thinking** (Dec 5: the API's safeguards cut off 4
+   seats with `[reasoning_extraction]`, "a request for Claude's internal reasoning", when the brief asked them to
+   work each market through in writing in their folder). A seat cut off that way keeps the flag on its conversation: never
+   SendMessage it again; launch a fresh seat for that role and batch with the same brief (or, in phase 2, take the
+   informed median from the seats that answer). `tests_poly.py` fails on the phrases that did it. There is no floor in
    the wide pass: the seats estimate independently, which is what the median needs (independent errors cancel), and
    the debate happens in phase 2, market by market, where it can change money.
    A seat that cannot estimate a market without one fact may ask for it in its reply (`Q <id>: ...`): when time

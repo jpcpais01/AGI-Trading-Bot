@@ -1481,6 +1481,21 @@ def test_linked_names_and_the_servers_open_order_slots():
     assert not cli._no_slot(True, resting=lim - 2)
 
 
+def test_briefs_never_ask_for_written_out_thinking():
+    """Dec 5: the API's safeguards cut off 4 seats ([reasoning_extraction]) when their brief asked them to work each
+    market through in writing in their folder. Every brief asks for numbers and evidence, never for thinking written
+    out, in a file or in a reply."""
+    import re
+    root = Path(__file__).resolve().parent
+    files = sorted((root / ".claude" / "agents").glob("*.md")) + sorted((root / "prompts").glob("*.md"))
+    assert len(files) >= 5, files
+    banned = re.compile(r"think (it|this|each \w+) through|out loud|private draft|(your|its|their) (reasoning|thinking)\b"
+                        r"|chain[- ]of[- ]thought|thought process|<thinking>|scratchpad section|show your work", re.I)
+    hits = [f"{f.relative_to(root)}:{i}: {line.strip()[:90]}" for f in files
+            for i, line in enumerate(f.read_text().splitlines(), 1) if banned.search(line)]
+    assert not hits, hits
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0
