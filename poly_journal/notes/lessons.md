@@ -47,6 +47,22 @@
   late researcher a 6-minute box and size from what is on disk.
 - 2026-12-05: Anthropic's safeguards stopped four seats whose brief asked them to write their "reasoning" into a draft
   (PR 71 fixed the wording). A flagged seat is never messaged again; its batch runs on the other seats.
+- 2026-12-05 (20261205-1343): notes/theses.md, which the seats read for earlier findings, carries our post-reveal
+  informed numbers on held and watched markets; 12 seats reported seeing them on the same or sibling markets and set
+  them aside. PR 79: seats read `notes.blind.md`, a blind extract (dated facts and rules only).
+- 2026-12-05: seats of different batches shared one role folder; a batch-2 seat overwrote a weather script that two
+  batch-1 seats then re-ran, printing another city's model output (not used). PR 79: one folder per seat instance.
+  Researchers also dropped model downloads into the repo root; their briefs now name a private work folder.
+- 2026-12-05: Open-Meteo refused requests from about 15:05 UTC (its daily limit) during the held weather reviews; MET
+  Norway, FMI, DWD MOSMIX and the station feeds stood in. Fetch ensembles early in phase 1 and cache them.
+- 2026-12-05: the seats' questions for phase 2 were carried to the researchers by hand. PR 79: `Q <id>:` lines in the
+  finals are recorded by `forecast --collect` and printed by `p2brief`.
+- 2026-12-05: long informed asks went into a price-free folder of their own (/tmp/poly_asks/<s>/), apart from the
+  priced phase 2 briefs; no seat reported a price. Keep it (written into the council prompt in PR 79).
+- 2026-12-05, UMA disputes: two markets with live UMA disputes (Satoshi's hacked Arkham tag, Russia's stray missiles
+  in Poland) showed 8-30 point gaps to the crowd; the Rules lawyer flagged both UNTRADEABLE and the chair passed. When
+  the outcome rests on a token-holder vote over a judgement-call clause, the crowd may be pricing the vote, which no
+  fact card can forecast.
 - Open (for João's review, needs evidence): when phase 2 finds the blind cards missed the deciding fact, informed
   numbers may stay anchored near the blind number (Iran Dec 22: 84.5 -> 44). Idea: mark such
   markets `gap`, ask for a fresh number from the full dated facts, and score gap markets' informed numbers separately
