@@ -1560,6 +1560,22 @@ def test_p2brief_prints_the_price_time_refused_sites_and_a_hard_box():
     assert "at the shortlist (" in text and "Yes was 60.0%" in text, text[:600]
     assert "8 minutes, hard" in text and "example.com" in text and "hltv.org" in text, text[-700:]
 
+def test_card_reads_the_whole_wrapped_story():
+    """Dec 5: the theses file wraps a long `- Card:` line, and the card showed only its first line, cutting every
+    story before "We bet ..."."""
+    from poly import card as K
+    C.NOTES.mkdir(parents=True, exist_ok=True)
+    keep = C.THESES.read_text() if C.THESES.exists() else None
+    try:
+        C.THESES.write_text("# Theses\n\n## 515151 Will it snow: we hold NO\n- Card: A long story that the file\n"
+                            "  wraps onto a second line. We bet No.\n- Next date: none.\n\n## Watched (not held)\n")
+        assert K._stories()["515151"] == "A long story that the file wraps onto a second line. We bet No."
+    finally:
+        if keep is None:
+            C.THESES.unlink()
+        else:
+            C.THESES.write_text(keep)
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0
