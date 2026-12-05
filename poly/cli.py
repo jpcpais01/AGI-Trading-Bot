@@ -510,6 +510,12 @@ def _book_check(t: dict, now: float | None = None) -> str:
     if t.get("post_only") is False:          # bought at the ask: it fills at once and leaves nothing in the book
         return (" · bought at the ask: once the server places it, it fills at once and shows in the wallet below, "
                 "not in the book (`poly sync` books it)")
+    other = b["asks"] if t.get("action") == "BUY" else b["bids"]
+    crossed = [float(x["price"]) for x in other
+               if (float(x["price"]) <= px + 1e-9 if t.get("action") == "BUY" else float(x["price"]) >= px - 1e-9)]
+    if crossed:      # Dec 5: P vs BQP's NO ask fell to our 0.92 bid; a post-only order there is refused, never placed
+        return (f" · NOT in the public book, and the other side now sits at {crossed[0]:.3f}, at or through its price: "
+                "a post-only order there would cross and the exchange refuses it. Cancel it and re-run `size --live`")
     age = (now - (LV.ts(t.get("ts")) or now)) / 60
     if age < PLACE_MINUTES:
         return f" · not in the public book yet ({age:.0f} min old: the server places it after the journal push)"

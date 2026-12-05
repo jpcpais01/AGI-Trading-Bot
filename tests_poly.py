@@ -629,6 +629,8 @@ def test_status_finds_a_live_order_in_the_public_book():
         assert "holds only 4 of its 10" in cli._book_check(ticket("ask", "SELL", price=0.42, token="501"), NOW)
         assert "not in the public book yet (" in cli._book_check(ticket("new", price=0.41, made=-0.1, token="5"), NOW)
         assert "NOT in the public book" in cli._book_check(ticket("old", price=0.41, token="501"), NOW)
+        crossed = cli._book_check(ticket("cross", price=0.42, made=-0.1, token="501"), NOW)  # Dec 5, P vs BQP
+        assert "would cross" in crossed and "re-run `size --live`" in crossed, crossed
         assert cli._book_check({**ticket("paper", token="501"), "mode": "paper"}, NOW) == ""
         taken = ticket("take", price=0.43, token="501", post_only=False, maker=False)
         assert "bought at the ask" in cli._book_check(taken, NOW)               # filled at once: look in the wallet
