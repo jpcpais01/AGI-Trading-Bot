@@ -138,7 +138,9 @@ def research_brief(session: str, k: int, markets: list[dict], theses: str, minut
              f"`{C.RESEARCH / session / 'markets.md'}`: search the sheet for each id.",
              f"Write one file a market: `{C.RAW / session}/<market id>.md`, one section per question, each fact with "
              "its source URL and date. Write each answer as soon as you have it, so a stop at any moment leaves a "
-             "useful file.",
+             "useful file. Downloads, data files and scripts go only in your own work folder, "
+             f"`/tmp/research_{k}/{session}/`: never in the session-wide temporary folder, where other members work "
+             "(Dec 5: researchers left weather, quake and token downloads there).",
              f"Time box: about {minutes} minutes and about {searches} searches or fetches for the "
              f"{len(ids)} (about {max(1, searches // max(1, len(ids)))} a market"
              + ("; the held ones first" if held_any else "") + "). A site that refuses or blocks you is noted once and "
