@@ -416,7 +416,7 @@ R22-a missed the development bar and its costs assume half a tick in thin market
 - Verdict: R22-a becomes a recommended sleeve only if R23-a and R23-c pass and R23-b's mean is positive; otherwise it
   stays a lead for the paper test.
 
-## Round 24 (written before running it, 00:16 UTC): "nothing ever happens" on the long tail's last day
+## Round 24 (written before running it, 00:13 UTC): "nothing ever happens" on the long tail's last day
 
 If the word markets' Yes is overpriced because a crowd likes to bet that something will happen, the same should
 show in other small, short-lived "will X happen" markets. This round looks where nothing so far has looked: markets
