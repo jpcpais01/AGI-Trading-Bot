@@ -1,0 +1,20 @@
+missing rank: 5 of 692
+crowd rule
+  rank 1-25    after              16 bets +13.9c (95% +9.2 to +17.7) lost 0
+  rank 1-25    before Aug 2025    89 bets  +0.6c (95% -6.0 to +6.9) lost 8
+  rank 26-50   after              24 bets  +1.1c (95% -11.1 to +10.6) lost 2
+  rank 26-50   before Aug 2025    46 bets  +5.1c (95% -2.8 to +10.9) lost 2
+  rank 51-75   after              34 bets  +6.2c (95% -2.3 to +11.7) lost 1
+  rank 51-75   before Aug 2025    87 bets  +6.5c (95% +2.0 to +9.7) lost 2
+  rank 76-100  after              83 bets  +3.3c (95% -2.7 to +8.0) lost 4
+  rank 76-100  before Aug 2025   180 bets  +2.6c (95% -1.4 to +6.0) lost 10
+  rank 101+    before Aug 2025     3 bets +16.0c (95% +nan to +nan) lost 0
+more favourites
+  rank 1-25    after               8 bets  +7.4c (95% +5.4 to +8.9) lost 0
+  rank 1-25    before Aug 2025    17 bets  +5.3c (95% +4.5 to +6.2) lost 0
+  rank 26-50   after               1 bets  +7.9c (95% +nan to +nan) lost 0
+  rank 26-50   before Aug 2025    16 bets  +7.5c (95% +5.9 to +8.9) lost 0
+  rank 51-75   after               5 bets  +6.5c (95% +4.8 to +9.0) lost 0
+  rank 51-75   before Aug 2025    35 bets  +5.7c (95% +4.8 to +6.6) lost 0
+  rank 76-100  after               9 bets  +7.0c (95% +5.8 to +8.2) lost 0
+  rank 76-100  before Aug 2025    34 bets  +3.4c (95% -3.7 to +7.4) lost 1

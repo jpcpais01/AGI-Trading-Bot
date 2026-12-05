@@ -71,6 +71,18 @@ sleeve and recycling: $397 (-9%) / $490 (-14%) / $578 (-18%) / $600 (-23%) / $69
 with deeper drops (and 1.25x loses before Aug 2025), so the stakes stay. Half stakes are the risk dial: $397 with a
 -9% worst drop, still more than the crowd rule's $310 at full stakes (-19%).
 
+One refinement passed its bar afterwards (`e34_sale_order.py`, the bar written first: both halves gain, no deeper
+drop): when a bet lacks cash, sell from one pool, sleeve positions and our own 99c+ winners together, highest price
+first (whatever has the least left to give), instead of the sleeve first. $592 (-18%) instead of $578; before Aug 2025
+$279 instead of $274, from Aug 2025 $211 instead of $209. A small gain, inside the noise, but it is also the simpler
+rule to state, so the paper run can use it.
+
+Independent check of recycling: the other hunt thread ran it on its own engine, pre-registered
+(`experiments/strategy_hunt/round33.py`). Crowd rule + "which one?" + its sleeve: $472 / $389 / $195 (whole / from Jan
+2024 / after Jul 2025). With recycling after the sleeve (its fee included): $592 / $488 / $205, worst drops -18.5% /
+-18.6% / -14.1%; from one pool: $610 / $503 / $206; recycled positions sold 1c under the market: $567 / $467 / $202.
+So it holds on both engines.
+
 The sale price is the sleeve's weak point, as PR 64 found: sell with a limit at the bid (97c+ books usually quote
 0.1-0.3c wide), never into an empty book. The cash sleeve here is a rebuild, not PR 64's code: on this engine it
 takes the crowd rule to $409 where PR 64's own evaluator gets $432.
@@ -241,6 +253,9 @@ silently drops the bets whose market resolved overnight (mostly losers for the s
 | A learned model (logistic regression on the dev period: price, side, type, area, days left, liquidity) | +0.3c to -5c per $1 after Aug 2025, worst drops -50% to -68%; games ruin it |
 | Momentum (the favourite rose or fell 5-10c+ in a week) | flips sign between periods; the underdog after a 10c+ rise loses 18c in both, but the favourite then makes only +2c |
 | Short-dated favourites (`e30_short.py`, `e30b_short_half.py`): "by date" and other yes/no markets in the top 100, the 80-97c favourite 1-7 days before the end, on top of the recommended rule | 300 bets, +2.2c per $1 (95% -2.7 to +8.0), 23 lost; by year -0.1c / +4.2c / +1.4c / +0.5c. The account reads $902 but the worst drop deepens to -25% ($702 and -20% at half stakes), so it fails the bar written first, and its edge per bet is not established |
+| Bigger stakes for "which one?" favourites (1 loss in 125), or smaller ones for the crowd rule (`e31_engine_stakes.py`) | which-one x1.5: $622, x2: $685, but the drop since Aug 2025 deepens (-17%, -18% vs -16%); crowd rule x0.75: $544, less money since Aug 2025. Fails the bar written first; 125 bets are too few to trust a bigger stake |
+| One event's cap: the main bets' open stakes in one event at most 15% (or 10%) of the account (`e32_event_cap.py`) | 15%: $571, less money since Aug 2025 ($202 vs $209); 10%: $476, though its drop since Aug 2025 halves (-9%). Fails the bar |
+| A volume-rank filter on the main bets (`e33_rank.py`) | no stable pattern: the crowd rule's top-25 markets made +0.6c before Aug 2025 and +13.9c after; ranks 51-75 were the steadiest (+6.5c / +6.2c) |
 | Deadline ladders: price "by March" off "by June" with a constant hazard | loses both ways (-17c to -30c): the crowd's near-term premium is information |
 | News jumps (a 10c+ / 20c+ move in a day, on 3x or on light volume): follow / fade | following makes -13c to +2c; fading loses on heavy volume (-10c to -93c), and the few positive cells on light volume are small and noisy |
 | Resolution layer (97c+ in the last 2 days or after the deadline) | +0.4c, 0.0c after Aug 2025 |
@@ -277,6 +292,7 @@ python -I e27_live_spreads.py <new dir>; python -I e27b_live_costs.py   # live s
 python -I e28_recycle.py; python -I e28b_recycle_checks.py; python -I e28c_recycle_luck.py; python -I e28d_recycle_costs.py
 python -I chart_data3.py   # the final chart's curves (then new_chart3.html + shot.js)
 python -I e29_stakes.py; python -I e30_short.py; python -I e30b_short_half.py
+python -I e31_engine_stakes.py; python -I e32_event_cap.py; python -I e33_rank.py; python -I e34_sale_order.py
 python -I fetch_touch_events.py <dir>/touch_events.jsonl          # the wide test: every crypto price event (~10 min)
 python -I e17_wide.py <dir>/touch_events.jsonl; python -I e19_seasonal.py <dir>/touch_events.jsonl
 python -I fetch_hist.py <dir>/touch_events.jsonl <dir>/hist.jsonl  # hourly prices of the 2026 markets (~12 min)

@@ -1,0 +1,5 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+main bets 692 in 472 events; events with 2+ bets: 98, 3+: 48
+no cap         before Aug 2025 $273.7 (-18%) | from Aug 2025 $209.1 (-16%) | whole $577.7 (-18%)  [bets capped out: 0]
+event cap 15%  before Aug 2025 $279.4 (-18%) | from Aug 2025 $202.0 (-15%) | whole $570.5 (-18%)  [bets capped out: 25]
+event cap 10%  before Aug 2025 $238.3 (-19%) | from Aug 2025 $197.4 (-9%) | whole $475.6 (-19%)  [bets capped out: 53]
