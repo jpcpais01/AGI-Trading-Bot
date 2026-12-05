@@ -625,3 +625,15 @@ Outcome of round 34 (run 00:36 UTC):
 - R34-b (design note): plus the word-market No, one bet per event, at the tape's prices: at 2% $843.0 / $695.0 /
   $257.9 (worst -18.4% / -18.5% / -15.4%); at 1% $715.8 / $590.2 / $231.1 (-18.4% / -18.5% / -14.7%). Only worth
   anything if the word-market lead survives a paper test.
+
+## Round 35 (written before running it, 00:38 UTC): the other side of the word, on the fresh data
+
+Round 22's mirror (Yes when Yes is 70-97c) lost 5.2c per $1: the crowd overprices a word it expects. Then the cheap
+No on such a word is underpriced, a longshot that should pay. Testing that on round 22's data would only restate
+R22-b, so this round tests it on round 32's fresh markets (ended 2026-10-05 to 2026-12-04), whose outcomes for this
+rule nobody has looked at.
+- Markets and prices: round 32's, with the $1k+ traded filter (the $10k filter left only 26 priced markets in all).
+- Rule: the day before the scheduled end, the market undecided (2-98c), Yes at 70-97c: buy No at the evening fill
+  (1 - the mean of the evening's Yes points), plus 1.5c and the fee (rate 0.01).
+- Reported with its range by event, one bet per event as a check. A pass needs 30+ bets and the whole range above
+  zero; otherwise reported as is.
