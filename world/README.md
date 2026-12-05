@@ -103,6 +103,13 @@ On the same six test years (origins 1995, 2000, ..., 2020) and the same 1,122 co
 * Fixed: chain-linking weighted each year's change by the year before's populations, so a spike while a
   population collapsed did not cancel (world war deaths before 1994 came out negative); rates and shares
   are floored at zero.
+* The forecast: the world score goes from 59.7 (2025) to 62.4 in 2032 (8 in 10: 60.5 to 64.7), led by safety
+  (+8.5: war deaths falling) and knowledge (+8.2: internet, schooling); freedom (−1.4) and the planet (−1.4) slip.
+* Known lean of the world forecasts (version 1's 30-year backtest): war deaths came in too low 8 times in 10, by
+  about 0.9 per 100,000 at 3 and 6 years (each country's most likely path is peace, but new wars start somewhere
+  every few years; without that bias the 2032 world score reads ~62.1); democracy was too hopeful every time;
+  poverty, child deaths and life expectancy were too cautious. Next fix: forecast each country's expected war
+  deaths, the chance of a new war included, not its most likely path.
 * The full 30-year backtest of version 2 is the first job for the GitHub workflow; until then the page's
   bands and skill table come from version 1's backtest, rolled up into the 26 regions.
 
