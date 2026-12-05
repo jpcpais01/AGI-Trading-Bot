@@ -143,7 +143,7 @@ def eligible(m: dict, now: float | None = None) -> tuple[bool, str]:
         return False, f"{ln} that follows another market"
     ev = event_of(m)
     text = " ".join(str(x or "") for x in (m.get("question"), m.get("description"), m.get("slug"), ev.get("title")))
-    if re.search(C.RECUSE, text, re.I):
+    if re.search(C.RECUSE, text, re.I) or str(m.get("id")) in C.RECUSED_IDS:
         return False, "recused (our maker)"
     end = _time(m.get("endDate"))
     if end is None:

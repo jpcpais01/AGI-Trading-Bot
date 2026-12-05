@@ -89,3 +89,10 @@ REVIEW_EVERY_DAYS = 3.0
 REVIEW_ENDING_DAYS = 3.0
 NEAR_GAP = 0.08          # shortlist: ours this far from the market with no trade at the blind number is a near miss
 RECUSE = r"\b(?:anthropic|claude)\b"   # never trade markets about our own maker (section 2)
+# Markets recused by id: about our maker in substance though the text never names it. 7562199 (a Congress hearing on
+# AI and encryption risk, called over Anthropic research, Dec 10) came back onto the Dec 5 agenda and took a research
+# slot it could never trade.
+RECUSED_IDS = frozenset({"7562199"})
+# Sites that refused automated fetches on every try (Dec 4-5): a phase 2 brief lists them so no researcher retries.
+REFUSED_HOSTS = ("hltv.org", "liquipedia.net", "flixpatrol.com", "web.archive.org", "axios.com", "thehill.com",
+                 "forbes.com", "commerce.gov", "news.usni.org")
