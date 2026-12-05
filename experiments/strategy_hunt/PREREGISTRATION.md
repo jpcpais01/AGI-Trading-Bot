@@ -756,3 +756,23 @@ gap. Markets where nobody plans the outcome (accidents, prices, wars) have no su
   and the holdout. Rounds 37's "good news" class shares a few words (release, deal-like signings) on other data; the
   overlap is small and this universe is different.
 - The trade (R40-b): No on plan markets when the No costs 50-97c. The usual bar.
+
+Outcome of round 40 (run 01:04 UTC): too few plan markets to tell; not supported. 1,635 No bets (116 plan): plan
+minus other -2.92c per $1 [-21.9, +17.4] (development -8.9c, holdout +4.1c). R40-b (No on plan markets at 50-97c)
++6.23c on 57 bets, development -0.58c: fail. The regex also caught some non-plans ("announce bankruptcy", "release
+hostages").
+
+## Round 41 (written before running it, 01:05 UTC): who sells the lottery tickets?
+
+Theory: the favourite-longshot bias is a lottery premium: small, casual bettors buy long shots for the thrill, and the
+favourite's holder collects it. Then the premium should be largest where the casual bettors are, which is the
+opposite of "inefficiency hides in obscure corners": it would explain why the edge is bigger in the most popular
+markets (top 100 vs ranks 101-300) and absent in the long tail and on Kalshi's mention markets. A direct measure of
+casual money is the ticket size: the average fill in dollars (the day's volume over its fill count).
+- Bets: round 1's I2 (top 300, not sports, not games, favourite at 80-99c, 8-30 days left), as built there.
+- Ticket size: the market's dollar volume over its fills in the 7 days before entry (daily table).
+- Prediction: the bets in the smallest-ticket third earn more per $1 than those in the largest-ticket third (the
+  difference above zero with its range above zero, from 2,000 resamples of events), in both development and the
+  holdout; the middle third in between. The thirds' cut points are set on the development bets only.
+- The trade (R41-b): I2 bets in the smallest-ticket third (development cut point). The usual bar.
+- Reported for the record: the same split for I9 (97-99.9c) and for the crowd rule's own bets.

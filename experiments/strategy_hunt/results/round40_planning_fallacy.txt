@@ -1,0 +1,14 @@
+top-300 yes/no markets, 8-30 days left, No side: 1,635 (116 plan, 1,519 other)
+   No price                 plan                other
+   5-20.0 c    -29.66c (   11)    +12.13c (   89)
+  20-50.0 c     -7.75c (   25)     +0.40c (  207)
+  50-80.0 c     +8.16c (   28)     +1.69c (  329)
+  80-90.0 c    +10.82c (   11)     -0.30c (  222)
+  90-97.0 c     +0.43c (   18)     -0.54c (  327)
+  97-99.5 c     +1.67c (   23)     +1.54c (  345)
+plan minus other, whole         -2.92c per $1 [-21.93, +17.41] (116 plan bets)
+plan minus other, development   -8.94c per $1 [-27.80, +10.21] (68 plan bets)
+plan minus other, holdout       +4.12c per $1 [-37.20, +48.67] (48 plan bets)
+theory not supported
+R40-b No on plan markets at 50-97c    57 bets    48 ev lost    9 paid 79.4c +6.23c [-8.86,+19.29] held  19d +10.1%/mo | dev -0.58c [-18.67,+16.04] n=35 | hold +17.08c [-8.79,+34.66] n=22 | 23: -0.2(6) 24:-15.8(20) 25:+17.4(16) 26:+26.3(15)  -> fail
+   examples: Will Silvergate announce it is filing for bankruptcy by Marc | Will Elon and Zuck announce a fight? | Will Elon and Zuck announce a fight by July 15? | Will the SEC approve BlackRock's Bitcoin ETF by August 31? | Binance announces $RLB listing by Aug 18? | Will Hamas release 20+ hostages in a single day by Nov 30?

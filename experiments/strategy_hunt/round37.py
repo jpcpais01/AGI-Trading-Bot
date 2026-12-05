@@ -24,9 +24,9 @@ FEE, LEAD = 0.01, 14
 WHERE = (r"answer1 = 'Yes' AND answer2 = 'No' AND closed = 1 AND volume >= 10000 AND end_date >= '2022-12-01' AND NOT "
          r"regexp_matches(lower(question), '\b(say|says|mention|mentions)\b|temperature|up or down|price|above|below|"
          r"between|\$[0-9]| vs\.? | beat |\bwins?\b|\bwinner\b|\belect|\bnominee\b|\bprimary\b|\bseats\b')")
-DIS = re.compile(r"\b(war|strikes?|attacks?|invade|invasion|bomb|missiles?|nuclear|recession|default|crash|collapse|"
+DIS = re.compile(r"\b(?:war|strikes?|attacks?|invade|invasion|bomb|missiles?|nuclear|recession|default|crash|collapse|"
                  r"shutdown|terror\w*|coup|martial law|assassinat\w*|killed|die|dies|dead|deaths?|pandemic|outbreak|"
-                 r"earthquake|hurricane|famine|blockade|airstrikes?|troops|military action|hostilities|clash(es)?|"
+                 r"earthquake|hurricane|famine|blockade|airstrikes?|troops|military action|hostilities|clash(?:es)?|"
                  r"escalat\w*)\b", re.I)
 GOOD = re.compile(r"\b(ceasefire|peace|truce|treaty|deal|agreement|accord|release|released|freed|normaliz\w*|summit|"
                   r"talks|negotiat\w*)\b", re.I)
