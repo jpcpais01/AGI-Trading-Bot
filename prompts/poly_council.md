@@ -179,9 +179,10 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
    informed median from the seats that answer). `tests_poly.py` fails on the phrases that did it. There is no floor in
    the wide pass: the seats estimate independently, which is what the median needs (independent errors cancel), and
    the debate happens in phase 2, market by market, where it can change money.
-   A seat that cannot estimate a market without one fact may ask for it in its reply (`Q <id>: ...`): when time
-   allows, the chair sends those to one researcher (raw → censor → lint) and the seat finishes; otherwise the seat
-   estimates without it and says so in its line.
+   A seat that cannot estimate a market without one fact may ask for it (`Q <id>: ...`, in its reply and below its
+   ESTIMATE lines in its finals file): when time allows, the chair sends those to one researcher (raw → censor → lint)
+   and the seat finishes; otherwise the seat estimates without it and says so in its line. `forecast --collect` keeps
+   the questions with the market's blind number and `p2brief` hands them to the phase 2 researcher.
 5. **Record.** `python -m poly forecast --collect` reads every seat's finals file and records each agenda market's
    blind number (the median; the spread is kept, and seats more than 20 points apart halve the stake). It prints counts
    only. A market listed MISSING needs the missing seats' lines (SendMessage to them by name), then collect again; a

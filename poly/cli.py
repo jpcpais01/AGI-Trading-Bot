@@ -329,28 +329,32 @@ ESTIMATE = re.compile(r"^ESTIMATE\b\s*(?:market|id)?\s*#?\s*(\d+)\b(?:\s*[:=\u20
                       r"(\d+(?:\.\d+)?)\s*(%|percent\b|pct\b)?\s*(?:[|\u2014\u2013:;,.()-]+\s*)?(.*?)\s*\)?$", re.I)
 
 
-def _record_forecast(session: str, m: dict, seats: dict, why: str, flags: list | None = None) -> tuple[float, float]:
+def _record_forecast(session: str, m: dict, seats: dict, why: str, flags: list | None = None,
+                     asks: list | None = None) -> tuple[float, float]:
     q_blind = statistics.median(seats.values())
     spread = max(seats.values()) - min(seats.values())
     fid = f"{session}:{m['id']}"
     L.append(C.FORECASTS, {"id": fid, "session": session, "market": m["id"], "question": m.get("question"),
                            "lane": m.get("lane"), "end": m.get("end"), "seats": seats, "q_blind": q_blind,
                            "spread": spread, "p_mid": m.get("mid"), "why": why, "via": m.get("via"),
-                           **({"flags": flags} if flags else {})})
+                           **({"flags": flags} if flags else {}), **({"asks": asks} if asks else {})})
     L.append(C.NOTES / "estimates.jsonl", {"id": fid, "session": session, "market": m["id"],
                                            "question": m.get("question"), "seats": seats, "q_blind": q_blind,
-                                           "spread": spread, "why": why})
+                                           "spread": spread, "why": why, **({"asks": asks} if asks else {})})
     return q_blind, spread
 
 
-def _collect(root: Path, session: str) -> tuple[dict, list]:
+def _collect(root: Path, session: str) -> tuple[dict, list, dict]:
     """The seats' sealed finals, from their private folders: <root>/seat_<role>/<session>/b<k>/finals-<k>.txt (one
     folder per seat instance; Dec 5: the five batches of one role shared <root>/seat_<role>/<session>/, overwrote one
     another's oath and could see one another's models) or, for older sessions, <root>/seat_<role>/<session>/finals*.txt;
-    one line a market: `ESTIMATE <id>: <p>% | <the reason in a line>`. Returns ({market: {seat: (p, why)}}, unreadable
-    lines)."""
+    one line a market: `ESTIMATE <id>: <p>% | <the reason in a line>`, then the seat's questions for phase 2,
+    `Q <id>: <the fact it lacked>` (Dec 5: 25 seats asked ~130 questions in their replies and the chair copied them into
+    the phase 2 briefs by hand). Returns ({market: {seat: (p, why)}}, unreadable lines,
+    {market: ["<seat>: <question>", ...]})."""
     out: dict = {}
     problems = []
+    asks: dict = {}
     files = sorted(set(Path(root).glob(f"seat_*/{session}/finals*.txt")) |
                    set(Path(root).glob(f"seat_*/{session}/*/finals*.txt")))
     for f in files:
@@ -358,6 +362,12 @@ def _collect(root: Path, session: str) -> tuple[dict, list]:
         seat = SEAT_FOLDERS.get(role, role.replace("_", " ").capitalize())
         for line in f.read_text().splitlines():
             core = S.line_core(line)
+            qa = re.match(r"Q\s+(\d+)\s*:\s*(.+)", core)
+            if qa:
+                ask = f"{seat}: {qa.group(2).strip()[:300]}"
+                if ask not in asks.setdefault(qa.group(1), []):
+                    asks[qa.group(1)].append(ask)
+                continue
             mt = ESTIMATE.match(core)
             if not mt:
                 if re.match(r"ESTIMATE\b", core, re.I):
@@ -369,12 +379,12 @@ def _collect(root: Path, session: str) -> tuple[dict, list]:
                 problems.append(f"seat_{role}/{f.name}: market {mt.group(1)} (not between 0% and 100%)")
                 continue
             out.setdefault(mt.group(1), {})[seat] = (v, (mt.group(4) or "").strip())
-    return out, problems
+    return out, problems, asks
 
 
 def _forecast_collect(args, session: str, snap: dict) -> None:
     """The wide council's blind pass: every agenda market's seats, in one go. Prints counts, never a number."""
-    found, problems = _collect(Path(args.collect), session)
+    found, problems, asks = _collect(Path(args.collect), session)
     agenda = [str(i) for i in snap.get("agenda", [])]
     done = {str(f["market"]) for f in L.forecasts() if f.get("session") == session}
     recorded, short = [], []
@@ -387,7 +397,8 @@ def _forecast_collect(args, session: str, snap: dict) -> None:
             continue
         why = "; ".join(f"{k}: {w[:110]}" for k, (_, w) in sorted(got.items()) if w)
         flags = [f"UNTRADEABLE ({k}): {w[:160]}" for k, (_, w) in sorted(got.items()) if re.search(r"\buntradeable\b", w, re.I)]
-        _record_forecast(session, snap["markets"][mid_id], {k: v for k, (v, _) in got.items()}, why, flags)
+        _record_forecast(session, snap["markets"][mid_id], {k: v for k, (v, _) in got.items()}, why, flags,
+                         asks.get(mid_id))
         recorded.append(mid_id)
     print(f"Collected the seats' sealed finals ({args.collect}/seat_*/{session}/finals*.txt): {len(recorded)} markets "
           f"recorded now, {len(done & set(agenda))} already on record, {len(agenda)} on the agenda")
@@ -1058,6 +1069,8 @@ def cmd_p2brief(args):
                      f"- The seats' blind reasons: {r.get('why', '-')}\n"
                      f"- Earlier councils: run `python -m poly past --market {mid}` and confirm or update each "
                      "finding, then what changed since.\n"
+                     + ("- The blind seats asked for (answer these first, dated and sourced):\n"
+                        + "".join(f"  - {a}\n" for a in r["asks"]) if r.get("asks") else "") +
                      f"- Read first: {', '.join(str(f) for f in files if f.exists()) or 'no blind-stage notes'}; and "
                      f"any scout line on {mid} in {C.LEDGER / 'scout' / session}/picks-*.md.\n"
                      f"- Write: {C.RAW / session}/phase2-{mid}.md\n")

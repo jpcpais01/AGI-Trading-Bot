@@ -1412,6 +1412,8 @@ def test_wide_council_end_to_end():
             else:
                 lines.append(f"ESTIMATE {i}: {p * 100:.1f}% | {role} reason for {i}")
         lines.append("ESTIMATE 104: lots")                                # unreadable: reported, not recorded
+        if role in ("actuary", "quant"):                                  # a seat's questions for phase 2
+            lines.append(f"Q 104: when is the vote? ({role})")
         (folder / "finals-1.txt").write_text("\n".join(lines) + "\n")
     out = sh("forecast", "--collect", str(seats_root))
     assert "11 markets recorded now" in out and "MISSING: market 110: 2 seats (Actuary, Beat reporter)" in out, out
@@ -1427,12 +1429,17 @@ def test_wide_council_end_to_end():
                                                                                             "Quant"}
     assert "Actuary: actuary reason for 104" in rows["104"]["why"] and "Beat reporter: beat reason for 104" in \
         rows["104"]["why"] and "Rules lawyer: rules reason for 104" in rows["104"]["why"], rows["104"]["why"]
+    assert rows["104"]["asks"] == ["Actuary: when is the vote? (actuary)", "Quant: when is the vote? (quant)"], rows["104"]
+    assert "asks" not in rows["105"]
     # Phase 2: the shortlist ranks what buying now is worth; only 104 has an edge
     assert "LIVE" in sh("live", "--wallet", "0x" + "cd" * 20, "--start-cash", "100")
     out = sh("shortlist")
     assert "1 trade at our blind number" in out and "  1. Will thing 4 happen" in out and "worth $+" in out, out
     assert "FLAG UNTRADEABLE (Rules lawyer): rules reason for 104. UNTRADEABLE: the venue decides" in out, out
     assert (journal / "ledger" / "debates" / f"{session}-shortlist.txt").exists()
+    sh("p2brief", "--name", "thing", "--market", "104", "--out", str(TMP / "p2-thing.md"))
+    brief = (TMP / "p2-thing.md").read_text()                             # the seats' questions reach the researcher
+    assert "The blind seats asked for" in brief and "Quant: when is the vote? (quant)" in brief, brief
     assert "the server's 24-hour limit leaves $60.00" in out, out
     assert "buys at most $60" in sh("server") and "One order at most $15" in sh("server")
     assert "--why" in sh("server", "--day-usd", "5", ok=False)

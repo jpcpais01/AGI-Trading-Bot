@@ -209,8 +209,9 @@ def seat_brief(session: str, role: str, k: int, ids: list[str], past: set[str], 
               f"write exactly one line per market to `{folder}finals-{k}.txt`:",
               "`ESTIMATE <id>: <p>% | <the evidence in one line: the base rate, the fact that moved you, the rule>`",
               "Then reply `Done: <n> estimates.` Never write a number anywhere else, never read another seat's folder.",
-              "If you cannot estimate a market without one fact, estimate without it, say so in its line, and add to "
-              "your reply `Q <id>: <the question>` (at most 3 a market).",
+              "If you cannot estimate a market without one fact, estimate without it, say so in its line, and add "
+              "`Q <id>: <the question>` (at most 3 a market) below your ESTIMATE lines in the same file and to your "
+              "reply: phase 2's researcher gets them.",
               "If a card or a file states a market price, odds, a betting line, a forecaster's probability or \"the "
               "favourite\", ignore it and add `LEAK <card id>` to your reply.",
               "Avoid 0% and 100%; one decimal at most. Your number is scored (Brier) against what happens."]
