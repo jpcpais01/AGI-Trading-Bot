@@ -263,6 +263,9 @@ drawdown came from several words of one speech losing together. One bet per even
 prices makes +6.9c per $1 on 235 bets (held out +9.1c), and in the account $610 / $242 at 2% a bet with worst drops
 -18.7% / -15.4% (vs $472 / $195 and -18.7% / -14.1% without), $539 / $219 at 1%.
 
+**Round 31** (`round31.py`): a fresh sample of word markets round 22's filter missed ("Will "Crypto" be said during
+the next All-In Podcast?", 2,229 resolved): too thin to test, 4 bets qualified. Inconclusive.
+
 **The map** (`scan.py`, for the record, nothing picked from it): 97-99.9c favourites are positive in every area
 8-30 days out (politics +1.4c with no loss in 454, crypto +1.6c, geopolitics +1.5c, sports +1.1c); 80-97c
 favourites swing by area and year (geopolitics and crypto near zero, politics -0.8c in development and +12c held

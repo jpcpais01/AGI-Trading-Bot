@@ -564,3 +564,6 @@ be said during the next episode of the All-In Podcast?" (podcasts, esports final
 - Costs: the tape's prices as in R23-a (taker No buys that evening plus the fee; VWAP + 1c where none).
 - Bar (almost all of it falls after Jul 2025, so no development split): 50+ bets with the whole range by event above
   zero at the tape's prices. Under 50 bets: inconclusive.
+
+Outcome of round 31 (run 00:28 UTC): inconclusive. 2,229 such markets resolved, but they are tiny (podcasts, streams,
+esports finals): only 4 qualified with $100+ traded the evening before (2 lost); the mirror had 7.
