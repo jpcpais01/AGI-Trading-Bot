@@ -164,8 +164,10 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
 4. **The seats.** Five seats for each batch file (`actuary-k`, `beat-k`, `rules-k`, `short-k`, `quant-k` for batch k),
    in parallel. Brief: the persona and the oath; the batch file `research/<s>/batch-<k>.md`; the cards
    (`research/<s>/cards.clean.jsonl`: the lines whose "market" is one of the batch's ids); our past estimates and
-   theses (`notes/estimates.jsonl`, the lines for its ids; `notes/theses.md`, held AND watched markets: the dated facts
-   earlier councils found); the Quant's calibration buckets; its folder `/tmp/seat_<role>/<s>/b<k>/`. The task: "Estimate each
+   theses (`notes/estimates.jsonl`, the lines for its ids; `research/<s>/notes.blind.md`, which `poly briefs` writes
+   from `notes/theses.md` without our side or numbers (Dec 5: three seats flagged those as a leak): held AND watched
+   markets, the dated facts earlier councils found); the Quant's calibration buckets; its folder
+   `/tmp/seat_<role>/<s>/b<k>/`. The task: "Estimate each
    market (any arithmetic or small model you run stays in your folder), then write exactly one line per market to
    `/tmp/seat_<role>/<s>/b<k>/finals-<k>.txt`:
    `ESTIMATE <id>: <p>% | <the evidence in one line: the base rate, the fact that moved you, the rule>`. Then reply
