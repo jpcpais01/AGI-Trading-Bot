@@ -243,6 +243,10 @@ VWAP on average), the long tail's last-day No falls to +1.9c [-0.4, +4.2]; decid
 account (at most 5 a day, 2% a bet) $661 / $275 vs $472 / $195, but the worst drop deepens to -20.2% (from -18.7%
 over the whole period and -14.1% in the holdout window). Fails as pre-registered; it stays a lead.
 
+**Round 26** (`round26.py`): where the last-day premium lives. In the top 300's standalone markets the same No loses
+4.4c (201 bets): liquid markets are priced right on their last day. In the long tail's multi-outcome legs it makes
++1.0c on 5,623 bets, less than takers pay in those books. So it is a small-market effect, strongest in word markets.
+
 **The map** (`scan.py`, for the record, nothing picked from it): 97-99.9c favourites are positive in every area
 8-30 days out (politics +1.4c with no loss in 454, crypto +1.6c, geopolitics +1.5c, sports +1.1c); 80-97c
 favourites swing by area and year (geopolitics and crypto near zero, politics -0.8c in development and +12c held

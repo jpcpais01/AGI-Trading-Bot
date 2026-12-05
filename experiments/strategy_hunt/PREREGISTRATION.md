@@ -482,3 +482,8 @@ and match markets):
 - R26-b, the long tail's multi-outcome legs: markets outside the panel that are legs of a multi-outcome event
   (neg_risk = 1), as round 24 otherwise.
 - Bar as round 1, per rule. Reported as a map whatever the outcome: no account test unless one passes.
+
+Outcome of round 26 (run 00:20 UTC): both fail; the premium lives in small standalone markets only. R26-a (top 300
+standalone markets on their last day): 201 bets, -4.38c [-9.86, +0.87]: in liquid markets the crowd is right on the
+last day, as the fade-vs-ride study found. R26-b (the long tail's multi-outcome legs): 5,623 bets, +1.00c [+0.02,
++2.04], development +2.83c [-0.42, +5.82], holdout +0.80c: under the 1.5-1.7c that takers really pay in thin books.

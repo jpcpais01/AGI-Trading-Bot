@@ -1,0 +1,7 @@
+R26-a top 300, last day            201 bets   177 ev lost   24 paid 90.3c -4.38c [-9.86,+0.87] held   7d -18.3%/mo | dev -4.62c [-10.92,+1.63] n=154 | hold -3.60c [-13.22,+3.99] n=47 | 23: +2.0(22) 24: -7.7(88) 25: -0.9(51) 26: -5.0(40)  -> fail
+   won 88.0% at 90.3c paid; areas Geopolitics 95, Politics 61, Crypto 22, Economy 11, Culture 4, Other 2
+
+long-tail legs of multi-outcome events: 388,778 markets, 31,313 priced and undecided the day before
+R26-b long-tail legs, last day    5623 bets  3983 ev lost  713 paid 85.8c +1.00c [+0.02,+2.04] held   2d +15.2%/mo | dev +2.83c [-0.42,+5.82] n=536 | hold +0.80c [-0.30,+1.91] n=5087 | 24: +7.7(200) 25: +1.9(1107) 26: +0.5(4316)  -> fail
+   won 87.3% at 85.8c paid
+   one bet per event              3983 bets  3983 ev lost  579 paid 84.1c +0.92c [-0.38,+2.30] held   2d +14.0%/mo | dev +2.85c [-1.78,+7.10] n=343 | hold +0.74c [-0.76,+2.18] n=3640 | 24: +8.4(127) 25: +1.9(869) 26: +0.3(2987)
