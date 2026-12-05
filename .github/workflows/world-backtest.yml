@@ -1,10 +1,14 @@
 name: world backtest
 # Long runs of the world model (python -m world backtest) on GitHub's runners instead of a chat session.
-# Start it from the Actions tab or: gh api -X POST repos/<owner>/<repo>/actions/workflows/world-backtest.yml/dispatches
-#   -f ref=<branch> -f inputs[models]=gbm,latent
+# Start it from the Actions tab (Run workflow), or push a change to world/backtest-request.json on a claude/ branch:
+# the file says which models and origin years to run (a session's GitHub app cannot dispatch workflows, but its
+# pushes do start them).
 # It runs from the committed panel snapshot (world/data/), so no raw downloads are needed. Each model's origin
 # years are split over parallel runners; a last job scores everything and uploads world-scorecard.
 on:
+  push:
+    branches: ["claude/**"]
+    paths: ["world/backtest-request.json"]
   workflow_dispatch:
     inputs:
       models: { description: "comma list, e.g. gbm,latent,gbm-nonew,reg_gbm,reg_ridge", default: "gbm,latent" }
@@ -18,18 +22,27 @@ jobs:
     runs-on: ubuntu-latest
     outputs: { matrix: "${{ steps.m.outputs.matrix }}" }
     steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: world/backtest-request.json, sparse-checkout-cone-mode: false }
       - id: m
         env: { MODELS: "${{ inputs.models }}", FIRST: "${{ inputs.first }}", LAST: "${{ inputs.last }}",
-               EVERY: "${{ inputs.every }}", PARTS: "${{ inputs.parts }}" }
+               EVERY: "${{ inputs.every }}", PARTS: "${{ inputs.parts }}", EVENT: "${{ github.event_name }}" }
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, os
-          f, l, e, n = (int(os.environ[k]) for k in ("FIRST", "LAST", "EVERY", "PARTS"))
-          years = list(range(f, l + 1, e))
+          import json, os, pathlib
+          # a dispatch takes its inputs; a push takes world/backtest-request.json; both fall back to the defaults
+          req = {"models": "gbm,latent", "first": 1995, "last": 2024, "every": 1, "parts": 5}
+          f = pathlib.Path("world/backtest-request.json")
+          if os.environ["EVENT"] == "push" and f.exists():
+              req.update({k: v for k, v in json.loads(f.read_text()).items() if k in req})
+          else:
+              req.update({k: os.environ[k.upper()] for k in req if os.environ.get(k.upper())})
+          f0, l0, e, n = (int(req[k]) for k in ("first", "last", "every", "parts"))
+          years = list(range(f0, l0 + 1, e))
           size = -(-len(years) // n)
           chunks = [years[i:i + size] for i in range(0, len(years), size)]
-          inc = [{"model": m.strip(), "first": c[0], "last": c[-1]}
-                 for m in os.environ["MODELS"].split(",") if m.strip() for c in chunks]
+          inc = [{"model": m.strip(), "first": c[0], "last": c[-1], "every": e}
+                 for m in str(req["models"]).split(",") if m.strip() for c in chunks]
           print("matrix=" + json.dumps({"include": inc}))
           PY
   run:
@@ -43,7 +56,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q -r world/requirements.txt
-      - run: WORLD_THREADS=$(nproc) python -m world backtest --models "${{ matrix.model }}" --first ${{ matrix.first }} --last ${{ matrix.last }} --every ${{ inputs.every }} --part
+      - run: WORLD_THREADS=$(nproc) python -m world backtest --models "${{ matrix.model }}" --first ${{ matrix.first }} --last ${{ matrix.last }} --every ${{ matrix.every }} --part
       - uses: actions/upload-artifact@v4
         with: { name: "bt-${{ matrix.model }}-${{ matrix.first }}", path: world/out/bt_ci/*.npz }
   score:

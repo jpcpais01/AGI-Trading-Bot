@@ -20,9 +20,10 @@ python -m world page        # world/out/page/index.html + data.json (the phone p
 python -m world infographic # world/out/infographic.png: one static image of the forecast
 ```
 
-Long runs go to GitHub (João, 2026-12-05): the `world backtest` workflow (`.github/workflows/world-backtest.yml`,
-run it from the Actions tab) splits each model's origin years over parallel runners from the committed panel
-snapshot and uploads the backtests and a scorecard.
+Long runs go to GitHub (João, 2026-12-05): the `world backtest` workflow (`.github/workflows/world-backtest.yml`)
+splits each model's origin years over parallel runners from the committed panel snapshot and uploads the backtests
+and a scorecard. Start it from the Actions tab, or edit `world/backtest-request.json` (models, origin years) on a
+`claude/` branch and push: the push starts the run.
 
 Requirements: `pip install -r world/requirements.txt` (numpy, pandas, scikit-learn, lightgbm, torch
 CPU, requests, openpyxl, xlrd). A full backtest takes about an hour on 4 cores.

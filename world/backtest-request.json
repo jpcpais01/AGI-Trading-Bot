@@ -1,0 +1,8 @@
+{
+ "why": "the full 30-year backtest of version 2 (sector and market inputs, 26 regions), 2026-12-05",
+ "models": "persist,trend,ridge,gbm,latent",
+ "first": 1995,
+ "last": 2024,
+ "every": 1,
+ "parts": 5
+}
