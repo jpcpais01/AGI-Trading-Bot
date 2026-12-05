@@ -151,3 +151,30 @@ VWAPs give a second reading of the same market-days to validate the CLOB points.
 - Checks as B1 and B2 (beta by maximum likelihood, the favourite's return per $1 after costs) and the crowd rule's
   look-alike, on Test B' and on the check window.
 - Kill (addendum 1's line, now on Test B'): beta's range includes 1 or sits above it, or the favourite loses money.
+
+## Addendum 6: where the squeeze lives (committed before it runs)
+
+What ran after addendum 5 (E14): on Test B' ($50k+ traded by Oct 4, 312 markets, 385 looks, 73 events) beta = 0.715
+(95% 0.43 to 1.06), favourites +6.0c per $1 (-5.6 to +15.7), Deadline beta 0.65 (0.40 to 0.965), the crowd rule's
+look-alike +4.9c on 54 bets; at the $10k floor beta 0.94 (0.75 to 1.15), the look-alike +4.3c (+0.8 to +8.3) on 160 bets.
+By addendum 5's line T1 is not confirmed on fresh data (beta's range includes 1; the sample is small), and the reversal
+of addendum 4 is gone: it came from choosing markets by volume traded after the bet. The check window, same cut:
+beta 0.925 / 1.02, the look-alike -2.1c / -5.6c.
+
+Two mechanisms could keep the squeeze alive, and they disagree about busy markets:
+- M1, limits to arbitrage: informed money sells long shots back toward fair until its capital runs out, so the squeeze
+  survives where little money trades. Beta is closest to 1 in the busiest markets.
+- M2, recreational demand: the long-shot buying comes from people who bet for fun, and they crowd into the popular
+  markets, so the squeeze is strongest where the most money trades. Beta is lowest in the busiest markets.
+Seen before this test: the crowd rule's return by volume rank on PR 66's engine (Deadline, favourite 80-99c, 8-30 days):
++3.2c in the top 100, +1.9c at ranks 101-200, +0.4c at 201-300, with overlapping ranges. That leans M2, so this test is
+not blind to it; it is a broader statistic (every price from 2c to 98c, every non-sports type).
+- Data: E5's looks (types_bets: non-sports, one look per market per days-left bucket 4-112, Yes at 2-98c, dev and Test
+  A), split into three equal-count groups by the market's volume rank at the decision (rk, the previous day's top-300
+  list by 7-day volume, so it is known before the decision). Secondary: three equal-count groups by the 7-day dollar
+  volume (vol7), which mixes in Polymarket's growth over time.
+- Beta by maximum likelihood in each group, 95% by event. The busiest group's beta minus the quietest group's, 95%
+  range by resampling events (all of an event's looks together, then split by group). Pooled (dev and Test A), then
+  each apart; Deadline and Multi-outcome alone as a check on the mix of types.
+- Verdict on the pooled rank split: M1 if the difference's range sits above 0, M2 if it sits below 0, neither if it
+  contains 0. No rule is built from it tonight.
