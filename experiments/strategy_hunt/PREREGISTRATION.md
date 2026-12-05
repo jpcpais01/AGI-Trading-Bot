@@ -869,3 +869,13 @@ prices, resolved, ending in the window (384 events); 510 priced 14 days out. Fav
 events, none lost, paid 98.9c: +1.07c per $1 [+0.88, +1.28]; one bet per event +1.30c [+1.06, +1.53]; Yes favourites
 +1.81c (10), No +0.98c (84). The certainty rent held on two months nobody had seen, at its historical rate. Its risk
 is the rare total loss (3 in 1,190 historically), which a 94-bet sample cannot show.
+
+## Round 46 (written before running it, 01:20 UTC): the long-shot premium on the same fresh listing
+
+The other pillar of tonight's explanation: people overpay for long shots, so the favourite at 80-97c earns a premium
+(the crowd rule's zone). Round 42 hinted it did not pay on fresh "by" markets. This checks it on round 45's wider
+fresh listing (already fetched; only its 97c+ favourites have been looked at).
+- Same markets, prices and costs as round 45 (half a tick of 0.5c at these prices), the favourite at 80-97c 14 days
+  before the end.
+- Prediction (the favourite-longshot bias): above zero. Reported with its range by event, 80-90c and 90-97c apart,
+  Yes and No favourites apart.
