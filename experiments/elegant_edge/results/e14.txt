@@ -1,0 +1,72 @@
+
+TEST B' (markets ending Oct 5 - Dec 4 2026): decisions after day 20730
+  traded $50k+ before the cut: 180 markets with looks
+  all labelled, $50k+ before             385 looks   73 events  beta 0.715 [0.427,1.063]  log-lik -129.5 vs beta 1 -134.9   favourite +6.00c [-5.62,+15.70]
+      Yes    2-10 c   111  price   4.9c  Yes won   0.0%  favourite  +4.61c [+4.00,+5.32]
+      Yes   10-25 c    56  price  17.4c  Yes won  14.3%  favourite  +2.07c [-20.26,+19.15]
+      Yes   25-50 c    79  price  34.3c  Yes won  27.8%  favourite  +5.52c [-19.35,+28.16]
+      Yes   50-75 c    70  price  65.7c  Yes won  80.0%  favourite +19.54c [-5.86,+44.00]
+      Yes   75-90 c    38  price  83.6c  Yes won  78.9%  favourite  -7.53c [-34.77,+13.12]
+      Yes   90-98 c    31  price  94.5c  Yes won 100.0%  favourite  +5.30c [+4.17,+6.75]
+  Deadline, $50k+ before                 150 looks   37 events  beta 0.650 [0.400,0.965]  log-lik -31.9 vs beta 1 -35.3   favourite +6.21c [-7.97,+17.03]
+      Yes    2-10 c    76  price   4.8c  Yes won   0.0%  favourite  +4.31c [+3.71,+5.03]
+      Yes   10-25 c    24  price  18.0c  Yes won   0.0%  favourite +18.79c [+16.15,+22.07]
+      Yes   25-50 c    16  price  35.6c  Yes won  31.2%  favourite  +0.78c [-56.02,+49.82]
+      Yes   50-75 c    13  price  64.4c  Yes won  69.2%  favourite  +9.95c [-57.36,+67.54]
+      Yes   75-90 c    10  price  82.4c  Yes won  80.0%  favourite  -4.47c [-48.16,+20.01]
+      Yes   90-98 c    11  price  94.8c  Yes won 100.0%  favourite  +5.06c [+3.63,+7.56]
+    crowd rule look-alike: 54 bets +4.88c [-0.17,+9.98]  lost 2 (prices say 4.6)
+  traded $10k+ before the cut: 467 markets with looks
+  all labelled, $10k+ before            1143 looks  217 events  beta 0.940 [0.747,1.153]  log-lik -444.2 vs beta 1 -444.8   favourite -0.72c [-7.03,+5.08]
+      Yes    2-10 c   264  price   5.1c  Yes won   1.9%  favourite  +2.90c [+0.15,+4.95]
+      Yes   10-25 c   182  price  16.8c  Yes won  15.4%  favourite  +0.17c [-10.18,+8.73]
+      Yes   25-50 c   199  price  35.2c  Yes won  34.7%  favourite  -1.49c [-16.90,+13.44]
+      Yes   50-75 c   170  price  64.2c  Yes won  61.2%  favourite  -6.05c [-24.34,+12.01]
+      Yes   75-90 c   125  price  83.5c  Yes won  81.6%  favourite  -2.84c [-16.56,+8.81]
+      Yes   90-98 c   203  price  94.8c  Yes won  95.6%  favourite  +0.29c [-5.47,+4.27]
+  Deadline, $10k+ before                 528 looks  111 events  beta 0.800 [0.595,1.005]  log-lik -154.5 vs beta 1 -158.2   favourite +0.57c [-7.40,+7.73]
+      Yes    2-10 c   184  price   4.9c  Yes won   1.1%  favourite  +3.52c [+0.74,+4.98]
+      Yes   10-25 c    85  price  16.7c  Yes won   5.9%  favourite +11.27c [+2.60,+18.02]
+      Yes   25-50 c    65  price  35.2c  Yes won  40.0%  favourite  -7.98c [-34.88,+22.29]
+      Yes   50-75 c    54  price  63.6c  Yes won  48.1%  favourite -20.03c [-53.09,+15.43]
+      Yes   75-90 c    54  price  82.9c  Yes won  83.3%  favourite  +0.20c [-20.47,+15.67]
+      Yes   90-98 c    86  price  95.1c  Yes won  98.8%  favourite  +3.32c [+0.04,+5.01]
+    crowd rule look-alike: 160 bets +4.34c [+0.83,+8.30]  lost 8 (prices say 14.2)
+
+CHECK WINDOW (markets ending Aug 5 - Oct 4 2026): decisions after day 20669
+  traded $50k+ before the cut: 180 markets with looks
+  all labelled, $50k+ before             267 looks   67 events  beta 0.925 [0.592,1.323]  log-lik -82.1 vs beta 1 -82.3   favourite +2.28c [-4.75,+7.97]
+      Yes    2-10 c   137  price   4.2c  Yes won   2.9%  favourite  +1.34c [-5.74,+5.41]
+      Yes   10-25 c    42  price  16.1c  Yes won   4.8%  favourite +11.92c [+1.45,+18.50]
+      Yes   25-50 c    37  price  34.4c  Yes won  21.6%  favourite +17.81c [-4.86,+35.88]
+      Yes   50-75 c    22  price  61.8c  Yes won  54.5%  favourite -11.38c [-45.22,+23.34]
+      Yes   75-90 c    14  price  82.2c  Yes won  64.3%  favourite -24.68c [-65.94,+8.30]
+      Yes   90-98 c    15  price  95.2c  Yes won  86.7%  favourite  -9.25c [-37.46,+5.14]
+  Deadline, $50k+ before                 183 looks   54 events  beta 1.035 [0.670,1.470]  log-lik -55.9 vs beta 1 -56.0   favourite -0.70c [-8.35,+7.28]
+      Yes    2-10 c   111  price   4.1c  Yes won   3.6%  favourite  +0.68c [-7.83,+5.92]
+      Yes   10-25 c    30  price  16.0c  Yes won   6.7%  favourite  +9.09c [-6.28,+17.93]
+      Yes   25-50 c    16  price  31.2c  Yes won  18.8%  favourite +11.49c [-28.92,+36.27]
+      Yes   50-75 c    11  price  63.5c  Yes won  54.5%  favourite -15.48c [-71.08,+45.36]
+      Yes   75-90 c    10  price  81.9c  Yes won  60.0%  favourite -29.90c [-76.40,+13.15]
+      Yes   90-98 c     5  price  95.7c  Yes won  60.0%  favourite -38.30c [-100.00,+2.84]
+    crowd rule look-alike: 86 bets -2.12c [-11.89,+5.53]  lost 6 (prices say 5.3)
+  traded $10k+ before the cut: 403 markets with looks
+  all labelled, $10k+ before             733 looks  176 events  beta 1.020 [0.817,1.220]  log-lik -256.4 vs beta 1 -256.5   favourite +0.31c [-3.93,+4.70]
+      Yes    2-10 c   346  price   4.5c  Yes won   4.6%  favourite  -0.29c [-4.10,+3.26]
+      Yes   10-25 c   120  price  16.5c  Yes won  15.0%  favourite  +0.58c [-10.83,+11.29]
+      Yes   25-50 c    83  price  35.8c  Yes won  20.5%  favourite +18.55c [+4.67,+33.17]
+      Yes   50-75 c    71  price  61.6c  Yes won  60.6%  favourite  -3.83c [-28.63,+18.82]
+      Yes   75-90 c    61  price  83.3c  Yes won  77.0%  favourite  -9.71c [-25.75,+4.83]
+      Yes   90-98 c    52  price  95.1c  Yes won  88.5%  favourite  -8.07c [-22.62,+2.09]
+  Deadline, $10k+ before                 436 looks  126 events  beta 1.150 [0.850,1.480]  log-lik -152.8 vs beta 1 -154.3   favourite -3.68c [-9.06,+2.02]
+      Yes    2-10 c   264  price   4.4c  Yes won   5.7%  favourite  -1.43c [-6.38,+3.23]
+      Yes   10-25 c    71  price  16.2c  Yes won  14.1%  favourite  +0.95c [-11.66,+12.67]
+      Yes   25-50 c    39  price  33.3c  Yes won  17.9%  favourite +15.64c [-4.80,+34.20]
+      Yes   50-75 c    28  price  62.6c  Yes won  42.9%  favourite -36.16c [-63.46,-3.24]
+      Yes   75-90 c    22  price  82.8c  Yes won  63.6%  favourite -23.74c [-55.46,+3.71]
+      Yes   90-98 c    12  price  94.4c  Yes won  66.7%  favourite -30.74c [-68.86,-2.86]
+    crowd rule look-alike: 182 bets -5.62c [-12.57,+1.26]  lost 19 (prices say 11.6)
+
+  Same check-window market-days read with the dataset's day VWAPs instead of the CLOB points
+    $50k+: 238 looks with $100+ traded that day: beta from VWAPs 0.905 [0.600,1.215]  from CLOB points 0.940
+    $10k+: 534 looks with $100+ traded that day: beta from VWAPs 1.040 [0.787,1.310]  from CLOB points 1.120

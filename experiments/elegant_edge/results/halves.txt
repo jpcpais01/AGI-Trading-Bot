@@ -1,0 +1,8 @@
+  2023 H1:   17 bets   -1.75c per $1  lost 2
+  2023 H2:   33 bets   +3.56c per $1  lost 2
+  2024 H1:   93 bets   -0.03c per $1  lost 8
+  2024 H2:  129 bets   +5.32c per $1  lost 4
+  2025 H1:  123 bets   +3.85c per $1  lost 6
+  2025 H2:   88 bets   +8.99c per $1  lost 1
+  2026 H1:   77 bets   +0.35c per $1  lost 6
+  2026 H2:    7 bets   +8.53c per $1  lost 0

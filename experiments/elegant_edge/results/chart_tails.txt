@@ -1,0 +1,25 @@
+beta dev 0.880, Test A 0.775
+dev 4537 looks 1483 events
+  50-65c    798 looks  483 events  price  57.7c  won  59.1%  gap  +1.4 [-2.5,+5.0]  theory +1.0
+  65-80c    930 looks  529 events  price  72.6c  won  71.4%  gap  -1.2 [-4.9,+2.4]  theory +2.6
+  80-90c    902 looks  530 events  price  85.2c  won  86.0%  gap  +0.8 [-2.3,+3.7]  theory +2.8
+  90-95c    853 looks  475 events  price  92.8c  won  96.0%  gap  +3.2 [+1.7,+4.5]  theory +2.0
+  95-98c   1048 looks  510 events  price  96.8c  won  99.0%  gap  +2.1 [+1.4,+2.7]  theory +1.2
+  tail     1901 looks  776 events  price  95.0c  won  97.6%  gap +2.62 [+1.84,+3.38]
+  middle   2630 looks 1088 events  price  72.4c  won  72.7%  gap +0.28 [-1.99,+2.49]
+testA 1558 looks 421 events
+  50-65c    238 looks  124 events  price  58.1c  won  64.7%  gap  +6.6 [+0.2,+13.2]  theory +1.1
+  65-80c    316 looks  164 events  price  73.1c  won  84.5%  gap +11.4 [+6.7,+16.1]  theory +2.6
+  80-90c    321 looks  167 events  price  85.4c  won  86.0%  gap  +0.6 [-4.3,+5.1]  theory +2.8
+  90-95c    270 looks  159 events  price  92.8c  won  96.3%  gap  +3.5 [+0.5,+5.9]  theory +2.0
+  95-98c    413 looks  215 events  price  96.8c  won  99.0%  gap  +2.2 [+0.9,+3.2]  theory +1.2
+  tail      683 looks  289 events  price  95.2c  won  98.0%  gap +2.73 [+1.32,+3.92]
+  middle    875 looks  286 events  price  73.5c  won  79.7%  gap +6.13 [+3.42,+8.89]
+fresh 1143 looks 217 events
+  50-65c    186 looks   64 events  price  59.1c  won  62.9%  gap  +3.8 [-8.4,+14.8]  theory +1.2
+  65-80c    257 looks   82 events  price  72.2c  won  69.6%  gap  -2.5 [-14.1,+7.3]  theory +2.5
+  80-90c    231 looks   80 events  price  85.1c  won  83.1%  gap  -2.0 [-12.0,+6.0]  theory +2.8
+  90-95c    196 looks   87 events  price  92.6c  won  95.9%  gap  +3.3 [-1.7,+6.7]  theory +2.0
+  95-98c    272 looks   99 events  price  96.5c  won  97.8%  gap  +1.3 [-1.7,+3.5]  theory +1.3
+  tail      468 looks  135 events  price  94.8c  won  97.0%  gap +2.16 [-0.93,+4.38]
+  middle    674 looks  134 events  price  73.0c  won  72.4%  gap -0.59 [-7.73,+6.02]

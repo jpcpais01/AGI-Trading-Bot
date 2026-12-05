@@ -1,0 +1,17 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (2s)
+DEV
+  1-3       1457 looks  beta 0.895 [0.820,0.990]  favourite -2.64c [-5.46,+0.21]   favourite 50-85c  -6.10c (765)
+  4-7       1018 looks  beta 0.870 [0.780,0.975]  favourite +0.21c [-3.65,+3.85]   favourite 50-85c  -1.69c (519)
+  8-14      1020 looks  beta 0.845 [0.750,0.945]  favourite +0.89c [-2.17,+3.75]   favourite 50-85c  -1.10c (449)
+  15-30     1139 looks  beta 0.925 [0.815,1.020]  favourite +0.77c [-2.28,+3.88]   favourite 50-85c  +0.28c (562)
+  31-60      698 looks  beta 0.905 [0.780,1.010]  favourite -0.98c [-5.21,+3.97]   favourite 50-85c  -4.39c (325)
+  61-120     678 looks  beta 0.845 [0.715,0.930]  favourite +3.83c [-0.03,+7.77]   favourite 50-85c  +5.73c (299)
+  121-400    724 looks  beta 0.865 [0.745,0.995]  favourite +0.59c [-3.53,+4.24]   favourite 50-85c  -0.67c (386)
+TEST A
+  1-3        389 looks  beta 0.910 [0.670,1.150]  favourite +3.05c [-2.72,+8.40]   favourite 50-85c  +7.99c (179)
+  4-7        307 looks  beta 0.735 [0.570,0.895]  favourite +5.79c [+0.03,+10.70]   favourite 50-85c +10.27c (129)
+  8-14       356 looks  beta 0.785 [0.620,0.975]  favourite +4.80c [+0.25,+9.25]   favourite 50-85c  +9.72c (155)
+  15-30      465 looks  beta 0.815 [0.700,0.950]  favourite +2.77c [-2.17,+7.55]   favourite 50-85c  +3.87c (227)
+  31-60      252 looks  beta 0.695 [0.515,0.865]  favourite +8.59c [+2.85,+14.68]   favourite 50-85c +14.32c (110)
+  61-120     182 looks  beta 0.800 [0.574,1.031]  favourite +6.21c [-0.36,+12.98]   favourite 50-85c +11.66c (78)
+  121-400    108 looks  beta 0.905 [0.535,1.285]  favourite -5.20c [-15.83,+5.86]   favourite 50-85c -13.39c (51)
