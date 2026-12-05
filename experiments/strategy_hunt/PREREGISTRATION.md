@@ -463,3 +463,14 @@ The same checks as round 23, for R24-a, then the two together.
   one point deeper.
 - Verdict: the last-day No becomes a recommended sleeve only if R25-a, R25-b and R25-c all pass; otherwise it stays a
   lead for the paper test, and R25-c's account is the size of the prize if it holds.
+
+## Round 26 (written before running it, 00:17 UTC): where does the last-day "it will happen" premium live?
+
+Rounds 22 and 24 found it in small markets. Two more places, same timing and rule (decide at 21:00 UTC the day before
+the scheduled end's date, fill that evening, No when Yes is 3-30c), same exclusions (word, temperature, asset-price
+and match markets):
+- R26-a, the most liquid markets: the panel's (daily top 300) standalone markets (not legs of a multi-outcome event,
+  not match winners or spreads) on their last day before the scheduled end, the panel's own timing and costs.
+- R26-b, the long tail's multi-outcome legs: markets outside the panel that are legs of a multi-outcome event
+  (neg_risk = 1), as round 24 otherwise.
+- Bar as round 1, per rule. Reported as a map whatever the outcome: no account test unless one passes.
