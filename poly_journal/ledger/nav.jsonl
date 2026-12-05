@@ -1,2 +1,4 @@
 {"cash": 100.0, "invested": 0.0, "mode": "live", "nav": 100.0, "realized": 0.0, "session": "20261204-1914", "ts": "2026-12-04T21:20:32Z"}
 {"cash": 100.0, "invested": 0.0, "mode": "live", "nav": 100.0, "realized": 0.0, "session": "20261204-1914", "ts": "2026-12-04T21:21:46Z"}
+{"cash": 33.3883, "invested": 65.9508, "mode": "live", "nav": 99.3391, "realized": 0.0, "session": "20261204-2308", "ts": "2026-12-05T01:31:01Z"}
+{"cash": 33.3564, "invested": 65.6434, "mode": "live", "nav": 98.9998, "realized": 0.0, "session": "20261204-2308", "ts": "2026-12-05T01:39:45Z"}
