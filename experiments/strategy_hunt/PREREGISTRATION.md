@@ -776,3 +776,24 @@ casual money is the ticket size: the average fill in dollars (the day's volume o
   holdout; the middle third in between. The thirds' cut points are set on the development bets only.
 - The trade (R41-b): I2 bets in the smallest-ticket third (development cut point). The usual bar.
 - Reported for the record: the same split for I9 (97-99.9c) and for the crowd rule's own bets.
+
+Outcome of round 41 (run 01:05 UTC): not supported. I2 by ticket size (development cut points $91 and $171):
+small +1.67c, middle +0.74c, large +0.79c per $1; small minus large +0.88c [-2.5, +4.1], development -0.62c,
+holdout +5.06c. R41-b fails (development +0.70c, range below zero). For the record: I9 small +1.36c / large +1.81c;
+the crowd rule's own bets small +2.84c, middle +5.95c, large +2.59c. Ticket size does not sort the edge.
+
+## Round 42 (written before running it, 01:06 UTC): the deadline effect, on data nobody has seen
+
+Theory: deals, votes and decisions happen at the deadline (the "deadline effect" of bargaining: Roth, Murnighan and
+Schoumaker found agreements pile up in the last moments). A crowd that watches nothing happen for weeks, and prices a
+steady chance per day, underprices an outcome that is on track but due late. So weeks before a deadline the Yes
+favourite should be underpriced more than the No favourite; this would explain why the crowd rule's Yes favourites
+made +9.1c per $1 and its No favourites +2.3c. Tested on markets whose deadlines fell after the dataset ended.
+- Markets: Polymarket's public search for closed events matching "by" (as round 32 did for "say"), Yes/No markets
+  with "by" or "before" in the question, $100k+ traded, not matches, prices or thresholds (round 24's exclusions),
+  resolved, with the scheduled end's UTC date from 2026-10-05 to 2026-12-04.
+- Decision 14 days before the scheduled end's date, at the last price-history point before 21:00 UTC; fill = the
+  mean of that evening's points (21:00-24:00); half a tick and the fee (rate 0.01) on the fill. The crowd's
+  favourite at 80-99c (Yes when Yes is 80-99c, No when Yes is 1-20c).
+- Reported as is, with ranges by event: (1) the favourite's return per $1 (the crowd rule's edge on fresh data);
+  (2) Yes favourites minus No favourites (the deadline effect predicts above zero).
