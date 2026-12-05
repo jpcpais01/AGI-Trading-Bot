@@ -1,0 +1,10 @@
+negRisk markets $1k+: 110,302 (2,988 in sealed-outcome events)
+leaders at 50-95c the day before, filled that evening: sealed 69, control 3,692
+50-70c  sealed   -7.98c (  34, won 56% at 61c)  control   -2.10c (2,449, won 60% at 60c)
+70-85c  sealed  +21.56c (  18, won 94% at 78c)  control   -3.17c (  895, won 76% at 77c)
+85-95c  sealed   +1.43c (  17, won 94% at 92c)  control   +1.00c (  348, won 91% at 90c)
+whole        sealed minus control  +3.66c per $1 [-12.02, +17.94] (69 sealed); sealed leader  +2.04c [-13.40, +16.39]
+development  sealed minus control  -7.54c per $1 [-33.32, +16.37] (34 sealed); sealed leader -13.53c [-37.73, +11.04]
+holdout      sealed minus control +18.46c per $1 [+1.56, +33.93] (35 sealed); sealed leader +17.17c [-0.38, +32.27]
+theory not supported
+   sealed examples: Emmys for Comedy Series | Oscars: Best Actor | Oscars: Best Actress | Oscars: Best Picture |  Ballon d'Or Winner | Golden Globes: Best Supporting Actress - Moti | Golden Globes: Best Screenplay | Golden Globes: Best Actress in a Movie - Dram

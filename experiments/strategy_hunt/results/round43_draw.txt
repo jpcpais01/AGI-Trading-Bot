@@ -1,0 +1,11 @@
+soccer events with a draw market: 22,125; markets $1k+: {'team': 32590, 'draw': 14424}
+filled the evening before at 15-45c: draws 1,524 in 1,524 events, teams 3,467
+    price               draw Yes               team Yes
+15-25c      -6.97c (  649)      -8.72c (1,063)
+25-35c      -2.86c (  854)      -6.84c (1,094)
+35-45c     -25.26c (   21)      +0.44c (1,310)
+ all: draw minus team  +2.62c per $1 [-8.36, +13.72] (1,524 draws); the draw itself  -4.92c [-13.42, +3.87]
+2025: draw minus team  +2.02c per $1 [-20.74, +25.10] (366 draws); the draw itself  -7.91c [-24.76, +10.18]
+2026: draw minus team  +3.97c per $1 [-8.69, +16.69] (1,127 draws); the draw itself  -4.02c [-13.81, +5.95]
+theory not supported
+   draw won 25.3% at 25.5c paid; teams at the same prices won 30.6% at 30.8c

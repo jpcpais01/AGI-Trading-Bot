@@ -805,3 +805,106 @@ one bet per event -4.92c [-14.4, +3.1]. Only 3 were Yes favourites (+4.2c, all w
 -4.27c. Too few Yes favourites to test the deadline effect. Over the two months after the dataset, the crowd's
 favourite in big deadline markets did not pay (a proxy for the crowd rule: one entry 14 days out, $100k+ traded
 instead of the daily top 100, prices from the public price history).
+
+## Round 43 (written before running it, 01:13 UTC): nobody roots for the draw
+
+Theory: sports bettors back the team they like; nobody is a fan of the draw. A draw has no fan money behind it, so it
+should be cheap next to a team priced the same (the "draw bias" reported in European football betting). Round 6 tried
+draws on the few games in the daily top 300 (inconclusive: 234 bets, range -14 to +40); this round uses every game in
+the dataset's metadata and compares the draw with the teams at the same price, which no earlier round did.
+- Universe: every resolved soccer event with a "Will A vs. B end in a draw?" market, its draw market and its team
+  markets ("Will A win ...?"), each with $1k+ traded; decided at 21:00 UTC the day before the kickoff's UTC date (the
+  end date), filled on that evening's VWAP after 21:00 ($100+), as round 6; half a tick plus a fee at rate 0.05.
+- Predictions: (1) Yes on the draw earns more per $1 than Yes on a team at the same price (draw minus team in price
+  bands 15-25c, 25-35c and 35-45c, weighted by the draw bets; range from 2,000 resamples of events above zero);
+  (2) the draw's own return per $1 is above zero after costs. Both must hold in 2025 and in 2026 separately.
+
+Outcome of round 43 (run 01:13 UTC): not supported. 22,125 soccer events with a draw market; filled the evening
+before at 15-45c: 1,524 draws, 3,467 team bets. Draw minus team +2.62c per $1 [-8.4, +13.7] (2025 +2.0c, 2026
++4.0c); the draw itself -4.92c [-13.4, +3.9] after the 0.05 fee. The draw won 25.3% at 25.5c paid; teams at the same
+prices won 30.6% at 30.8c: both priced right before costs. Polymarket's soccer bettors show no draw bias.
+
+## Round 44 (written before running it, 01:14 UTC): the answer is already in the envelope
+
+Theory: for awards and committee decisions, the answer exists before the announcement (votes are counted, the
+envelope is sealed), and a few people know it. Informed traders trade carefully (Kyle's model), so the price leans
+toward the answer but stops short of it. The day before the announcement, the favourite of a sealed outcome should be
+underpriced, more than the favourite of an outcome nobody can know yet (a vote or a game still to happen).
+- Universe: multi-outcome (negRisk) events whose title names a sealed outcome (Oscars, Academy Awards, Grammys,
+  Emmys, Golden Globes, Nobel, Ballon d'Or, Person of the Year, Game Awards, MVP, Rookie of the Year, Cy Young,
+  Heisman, Word of the Year, Year in Search, Best Picture/Actor/Actress/Director, Album/Record/Song of the Year, Tony,
+  BAFTA, SAG, Critics Choice, Pulitzer, Booker, Time 100, most streamed); control: every other negRisk event, minus
+  word markets, temperature, prices and thresholds, matches (round 24's exclusions). Yes/No markets, $1k+ traded.
+- Decided at 21:00 UTC the day before the scheduled end's date (as rounds 21-22), the event's leader = the highest
+  decision price among its priced markets; Yes on the leader when it is at 50-95c, filled that evening ($100+); half
+  a tick and the fee (rate 0.01 from 2026-03-30). One bet per event.
+- Predictions: (1) sealed minus control, in bands 50-70c, 70-85c and 85-95c weighted by the sealed bets, above zero
+  with its range above zero (2,000 resamples of events); (2) the sealed leader's own return above zero; both above
+  zero in development (to 2025-07-31) and the holdout.
+
+Outcome of round 44 (run 01:14 UTC): not supported, too few sealed events priced the day before. Leaders at 50-95c:
+69 sealed, 3,692 control. Sealed minus control +3.66c per $1 [-12.0, +17.9] (development -7.5c, holdout +18.5c);
+the sealed leader +2.04c [-13.4, +16.4]. For the record, the control (every other multi-outcome event) shows the
+leader the day before is priced right or a little rich: 50-70c -2.1c (won 60% at 60c), 70-85c -3.2c, 85-95c +1.0c.
+
+For the record (descriptive, round 42's data split by price after seeing it, not a test): the fresh favourites at
+97-99.9c made +1.43c per $1 on 21 bets with no loss, the sleeve's historical rate; 90-97c -3.73c (44 bets, 4 lost);
+80-90c -20.7c (9 bets, 3 lost).
+
+## Round 45 (written before running it, 01:15 UTC): the certainty rent on data nobody has seen
+
+The one theory that survives tonight: near-certain outcomes pay a rent for the capital they lock (round 39: about
+1.1-1.4c per $1 at 8-90 days, rarely a loss). This tests it on markets that ended after the dataset, with a wider net
+than round 42's "by" search.
+- Markets: Polymarket's gamma /markets listing of closed markets with $100k+ traded and end dates 2026-10-05 to
+  2026-12-04 (fetched week by week), Yes/No, resolved, not matches, prices or thresholds (round 24's exclusions) and
+  not sports by the usual words (win on, O/U, spread, game, match, vs).
+- Decision 14 days before the scheduled end's date at the last price-history point before 21:00 UTC; fill = the mean
+  of that evening's points; the favourite at 97-99.9c; half a tick (0.05c at these prices) and the fee (rate 0.01).
+- Prediction: the return per $1 is above zero with its range (2,000 resamples of events) above zero. Reported as
+  is if fewer than 30 bets.
+
+Outcome of round 45 (run 01:18 UTC): holds. 12,987 closed $100k+ markets listed; 1,287 Yes/No, not sports or
+prices, resolved, ending in the window (384 events); 510 priced 14 days out. Favourites at 97-99.9c: 94 bets in 59
+events, none lost, paid 98.9c: +1.07c per $1 [+0.88, +1.28]; one bet per event +1.30c [+1.06, +1.53]; Yes favourites
++1.81c (10), No +0.98c (84). The certainty rent held on two months nobody had seen, at its historical rate. Its risk
+is the rare total loss (3 in 1,190 historically), which a 94-bet sample cannot show.
+
+## Round 46 (written before running it, 01:20 UTC): the long-shot premium on the same fresh listing
+
+The other pillar of tonight's explanation: people overpay for long shots, so the favourite at 80-97c earns a premium
+(the crowd rule's zone). Round 42 hinted it did not pay on fresh "by" markets. This checks it on round 45's wider
+fresh listing (already fetched; only its 97c+ favourites have been looked at).
+- Same markets, prices and costs as round 45 (half a tick of 0.5c at these prices), the favourite at 80-97c 14 days
+  before the end.
+- Prediction (the favourite-longshot bias): above zero. Reported with its range by event, 80-90c and 90-97c apart,
+  Yes and No favourites apart.
+
+Outcome of round 46 (run 01:21 UTC): fails. Favourites at 80-97c 14 days out: 188 bets in 130 events, lost 25,
+paid 90.1c: -4.54c per $1 [-11.34, +1.58]; 80-90c -10.96c (73), 90-97c -0.46c (115); Yes favourites -3.39c (66), No
+-5.16c (122); one bet per event -6.18c [-13.26, +0.36]. No long-shot premium in these two months. Looked at after the
+fact (not a test): 18 of the 25 losses were elections, mostly two nights (the US midterms' Democratic wave on 3 Nov,
+which flipped the South Carolina Senate seat and TN-04, and Brazil's runoff). Election wording: -6.94c on 111 bets;
+everything else -1.06c [-9.51, +5.64] on 77 bets, about fair. Races decided on one night are one bet, so the event
+ranges above are too narrow. TN-04's Republican lost at 96.8c, 0.2c below the cash sleeve's floor; the sleeve held 5
+midterm-night bets (none lost) and 40 with election wording.
+
+## Round 47 (written before running it, 01:33 UTC): the certainty rent on another venue (Kalshi)
+
+If near-certain outcomes pay a rent because they lock capital up, the rent is not a Polymarket quirk: it should show
+wherever traders' money is limited, including Kalshi, a regulated venue with other traders, a 1c tick and a fee.
+(Kalshi pays some interest on balances, so the theory allows a smaller rent there, not none.) Round 36 is the model:
+Kalshi's own hourly bid and ask, no Polymarket data at all.
+- Markets: every settled event from Kalshi's public API (/events?status=settled, nested markets), categories
+  Politics, Elections, World, Entertainment, Science and Technology, Companies, Health, Social, Transportation,
+  Culture, Education, Business (the analogue of round 45's "not sports or prices"; Sports, Financials, Crypto,
+  Commodities, Climate and Weather, Economics, Mentions and Exotics are reported apart, not part of the test).
+  Binary, settled yes or no, closed 2026-04-15 to 2026-12-04, 10,000+ contracts traded.
+- Decision 14 days before the close date, 21:00 UTC, at the last hourly candle in the 6 hours before it (the market
+  open by then). A market that closed early is anchored on its actual close (conservative: losers are sampled just
+  before their surprise).
+- The favourite: buy Yes when the Yes ask is 97-99c, or No when 1 - Yes bid is 97-99c, at that ask plus the fee
+  0.07p(1-p) (a check rounds it up to the cent); spread at most 10c.
+- Prediction: the return per $1 is above zero with its range (2,000 resamples of events) above zero. Also reported:
+  the range resampling close dates instead of events (round 46: one night is one bet), 100,000+ contracts, and the
+  excluded categories one by one. Fewer than 30 bets: reported as is.
