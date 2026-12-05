@@ -888,3 +888,23 @@ which flipped the South Carolina Senate seat and TN-04, and Brazil's runoff). El
 everything else -1.06c [-9.51, +5.64] on 77 bets, about fair. Races decided on one night are one bet, so the event
 ranges above are too narrow. TN-04's Republican lost at 96.8c, 0.2c below the cash sleeve's floor; the sleeve held 5
 midterm-night bets (none lost) and 40 with election wording.
+
+## Round 47 (written before running it, 01:33 UTC): the certainty rent on another venue (Kalshi)
+
+If near-certain outcomes pay a rent because they lock capital up, the rent is not a Polymarket quirk: it should show
+wherever traders' money is limited, including Kalshi, a regulated venue with other traders, a 1c tick and a fee.
+(Kalshi pays some interest on balances, so the theory allows a smaller rent there, not none.) Round 36 is the model:
+Kalshi's own hourly bid and ask, no Polymarket data at all.
+- Markets: every settled event from Kalshi's public API (/events?status=settled, nested markets), categories
+  Politics, Elections, World, Entertainment, Science and Technology, Companies, Health, Social, Transportation,
+  Culture, Education, Business (the analogue of round 45's "not sports or prices"; Sports, Financials, Crypto,
+  Commodities, Climate and Weather, Economics, Mentions and Exotics are reported apart, not part of the test).
+  Binary, settled yes or no, closed 2026-04-15 to 2026-12-04, 10,000+ contracts traded.
+- Decision 14 days before the close date, 21:00 UTC, at the last hourly candle in the 6 hours before it (the market
+  open by then). A market that closed early is anchored on its actual close (conservative: losers are sampled just
+  before their surprise).
+- The favourite: buy Yes when the Yes ask is 97-99c, or No when 1 - Yes bid is 97-99c, at that ask plus the fee
+  0.07p(1-p) (a check rounds it up to the cent); spread at most 10c.
+- Prediction: the return per $1 is above zero with its range (2,000 resamples of events) above zero. Also reported:
+  the range resampling close dates instead of events (round 46: one night is one bet), 100,000+ contracts, and the
+  excluded categories one by one. Fewer than 30 bets: reported as is.
