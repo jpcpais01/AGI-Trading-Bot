@@ -54,7 +54,7 @@ log(days left) with the band as a fixed effect (95% range by event).
 
 Reported either way, with the crowd rule as the baseline.
 
-## Addendum 1: what ran so far, and one more rule (written 2026-12-05 01:15 UTC, before it runs and before any Test B result)
+## Addendum 1: what ran so far, and one more rule (committed 2026-12-05 01:12 UTC, before it runs and before any Test B result)
 
 What ran (dev and Test A only; Test B untouched):
 - E1 (the test above): the slope of No's return on log(days left) is +2.25c per log-unit, 95% -1.77 to +6.47: it contains
@@ -88,7 +88,7 @@ regex, which catches contests such as "...win the Senate race in 2026?"; the reg
 - B4: the pre-registered T1 rule's bets on Test B's Deadline markets (first day the 2c margin is met).
 Kill: beta's range on Test B includes 1 or sits above it, or the favourite loses money per bet there.
 
-## Addendum 2: a fourth theory, the ignorance prior (written 2026-12-05 01:40 UTC, before it runs anywhere)
+## Addendum 2: a fourth theory, the ignorance prior (committed 2026-12-05 01:15 UTC, before it runs anywhere)
 
 E6 ran first (after addendum 1, before this): the Kelly rule fails, $100 -> $108.5 (worst -48%), +0.1c per bet on 1,542
 bets; its 50-85c bets lose. The one-number squeeze toward 50/50 does not trade.
@@ -103,7 +103,7 @@ bets; its 50-85c bets lose. The one-number squeeze toward 50/50 does not trade.
 - T4 wins only if its likelihood beats T1's on dev and on Test A and the in-between legs' Yes return is above 0 on Test
   A; otherwise T1 stands.
 
-## Addendum 3: rent at the top (written 2026-12-05 01:50 UTC, before it runs)
+## Addendum 3: rent at the top (committed 2026-12-05 01:17 UTC, before it runs)
 
 E7 ran first: T4 loses to T1 on dev (log-likelihood -2.7) and on Test A (-9.1, 95% -21.2 to -3.0); buying Yes on legs
 priced between 1/N and 50c loses (-15.2c dev, -48.6c Test A). The squeeze is toward 50/50, not toward 1/N. T1 stands.
