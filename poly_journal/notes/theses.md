@@ -12,7 +12,9 @@
   do not count.
 - Exit if: Lula or Planalto names a nominee, a Senate hearing is scheduled for December, or credible reports say the
   message is being drafted for December.
-- Our latest number: 3% (blind 5%, informed 3%; Dec 4).
+- Dec 5 review (15:16 UTC): no news of a nominee or a denial dated Dec 3-5; the CCJ chair expects the hearing in
+  2027; the Senate's recess from about Dec 23.
+- Our latest number: 4% (blind 4%, informed 4%; Dec 5 review).
 - Next date: Lula's agenda through Dec 31; the Senate's recess from about Dec 23.
 - Card: Brazil's top court has had an empty seat for over a year. On Dec 2 reports said Lula will wait until 2027 to
   name someone, and on Dec 4 he told reporters "you can't be in a hurry". We bet No: no nominee named by New Year.
@@ -24,7 +26,10 @@
 - Rules: the highest whole-degree body temperature in EFHK's routine METARs on Dec 6 local (EFHK sends no T-group);
   "5" = sensor 4.5-5.4; source: the aviationweather.gov METAR archive.
 - Exit if: nothing to manage; it settles on Sunday's readings.
-- Our latest number: 47.5% (blind 37%, informed 47.5%; Dec 5).
+- Dec 5 review (15:09 UTC facts): every newest run sits in the 05 bucket (MET Norway 4.7, FMI edited 4.76, HARMONIE
+  4.8, MOSMIX 5.0 hourly, 5.1-5.3 12-h max); the sensor ran warm (4.0 at 15:00Z against 3.2-3.6 modelled); the
+  warmest air 20-22Z Dec 5, then 4.4-4.8 until ~06Z, then a WNW wind; fog could cap the night.
+- Our latest number: 47% (blind 49%, informed 47%; Dec 5 review).
 - Next date: Sun Dec 6, local day.
 - Card: Helsinki's high on Sunday sits right between 4, 5 and 6 degrees. We bet it does not land on exactly 5.
 
@@ -34,7 +39,9 @@
   GFS peak at 28°C; only the hourly :00 whole-degree reports count.
 - Rules: the highest of ~24 hourly whole-degree body readings at OEJN on Dec 6 local; "30" = about 29.5-30.4.
 - Exit if: nothing to manage; it settles on Sunday's readings.
-- Our latest number: 32% (blind 27%, informed 32%; Dec 5).
+- Dec 5 review (15:09 UTC facts): Dec 5 printed 30 under a 30.7 overnight forecast (the station ran 0.3-1.2 under
+  the models); MOSMIX 12-h max 30.2, hourly 29.2; MET Norway 29.1; more cloud forecast.
+- Our latest number: 34% (blind 38%, informed 34%; Dec 5 review).
 - Next date: Sun Dec 6, local day.
 - Card: Jeddah's Sunday high: most models peak at 28 or 29 degrees on the hourly readings that count, so we bet
   against exactly 30.
@@ -75,7 +82,8 @@
   notice can bring a vote by Dec 13; an extension (reportedly discussed Friday) pushes it toward Dec 20.
 - Rules: Yes when Netanyahu ceases to be PM (a new government sworn in) or an announced resignation, by Dec 13 ET.
 - Exit if: Eisenkot notifies a coalition on Sunday with UTJ signed.
-- Our latest number: 44.5% (blind 22%, informed 44.5%; Dec 5).
+- Our latest number: 42% (blind 41%, informed 42%; Dec 5 review, 15:21 UTC): "The real risk is timing, not the vote
+  count" (Quant).
 - Next date: Sun Dec 6, Mon Dec 7.
 - Card: Netanyahu stays PM until Eisenkot's coalition is sworn in. The deal isn't signed and an extension is on the
   table, so we bet he is still PM on Dec 13.
@@ -188,6 +196,89 @@
 - Card: Ukraine knocked down part of the Crimean Bridge in November, then went quiet. Russia stopped sending military
   cargo over it, which takes away much of the reason to strike again. We bet no new hit by New Year.
 
+## 7596530 Wellington high exactly 19°C on Dec 7: we hold YES
+- Status: bought at the ask Dec 5, 15:16 UTC (council 20261205-1343).
+- Thesis: three forecasts put Monday's high at 19°C; the airport sensor ran 1.2°C over MET Norway overnight Dec 5-6 in
+  gusty northerlies, which moves some weight to 20; local-day maxima Dec 2-5: 20, 22, 21, 20.
+- Rules: the highest whole-degree body temperature in NZWN's routine METARs (no T-group) on Dec 7 NZDT (Dec 6 11:00Z
+  to Dec 7 10:59Z); SPECI excluded.
+- Exit if: nothing to manage. Dec 6's daytime high tests the warm reading: a 21 there moves weight to 20.
+- Our latest number: 36% (blind 31%, informed 36%; Dec 5).
+- Next date: Mon Dec 7, local day.
+- Card: Wellington's Monday high: three forecasts say exactly 19 degrees. We bet Yes on 19.
+
+## 7598262 Chicago high 42-43°F on Dec 7: we hold NO
+- Status: bought at the ask Dec 5, 15:16 UTC (council 20261205-1343).
+- Thesis: the guidance splits 39/42/45°F (NBM 42), and a split puts less in the middle bin; the hourly :51 readings
+  run a little under the true high, which nudges the outcome toward 40-41.
+- Rules: the highest T-group (tenths °C) in KORD's routine METARs on Dec 7 local, in °F rounded half up; 42-43°F =
+  5.3-6.3°C; SPECI excluded.
+- Exit if: nothing to manage.
+- Our latest number: 24.5% (blind 25%, informed 24.5%; Dec 5).
+- Next date: Mon Dec 7, local day.
+- Card: Chicago's Monday high: the forecasts disagree between 39 and 45°F, so we bet against the narrow 42-43 band.
+
+## 7596470 Paris high exactly 2°C on Dec 7: we hold NO
+- Status: bought at the ask Dec 5, 15:20 UTC (council 20261205-1343).
+- Thesis: DWD MOSMIX gives 3.4°C at Le Bourget; MET Norway ran 1°C warm on Dec 5; the local day starts near 0°C.
+- Rules: the highest whole-degree body temperature in LFPB's routine METARs (no T-group) on Dec 7 local; SPECI
+  excluded; "2" = 1.5-2.4.
+- Exit if: nothing to manage.
+- Our latest number: 17% (blind 13%, informed 17%; Dec 5).
+- Next date: Mon Dec 7, local day.
+- Card: Paris on Monday: the station forecast puts the high above 3 degrees. We bet it does not land on exactly 2.
+
+## 7491736 Avengers: Doomsday opens under $400M: we hold YES
+- Status: bought at the ask Dec 5, 15:20 UTC (council 20261205-1343; group doomsday with 6439064, 7371825, 678445).
+- Thesis: presales of $100-105M by Nov 25 rank third ever, but against the others' final totals with three weeks
+  still to sell; BoxOfficePro $370-400M (Nov 27); no IMAX (Dune 3 holds three weeks of exclusive IMAX from the same
+  day); a December slot (the month's record is $260M). The risk: Brand New Day opened at about 2x its three-weeks-out
+  tracking ($180-190M -> $360.1M).
+- Rules: the 3-day Dec 18-20 domestic final (The Numbers; fallback Box Office Mojo by Jan 20, 2027), Thursday previews
+  included; exactly $400.0M is No here.
+- Exit if: final-week tracking above $420M, or IMAX screens returned to it.
+- Our latest number: 61% (blind 65%, informed 61%; Dec 5).
+- Next date: final tracking (about Dec 10-15); the opening Dec 18-20.
+- Card: The new Avengers film opens Dec 18 with huge presales but no IMAX screens and a December date. We bet it
+  opens below $400M.
+
+## 678445 Spider-Man: Brand New Day keeps 2026's best domestic opening: we hold YES
+- Status: bought at the ask Dec 5, 15:20 UTC (council 20261205-1343; group doomsday).
+- Thesis: Brand New Day's $360.1M is the year's best opening; only Avengers: Doomsday (Dec 18) can beat it; the same
+  no-IMAX, December case as 7491736.
+- Rules: Yes if Brand New Day has 2026's highest domestic opening weekend.
+- Exit if: as 7491736.
+- Our latest number: 50% (blind 55%, informed 50%; Dec 5).
+- Next date: Dec 18-20.
+- Card: Spider-Man opened at $360M this year. We bet the new Avengers film does not beat it.
+
+## 7578113 NVIDIA files its Q3 FY27 10-Q by Dec 23: we hold NO
+- Status: bought at the ask Dec 5, 15:25 UTC (council 20261205-1343; it hedges the huang group).
+- Thesis: the Dec 4 NT 10-Q cites the board's inquiry (with Wachtell; no end date) and a material weakness ("tone at
+  the top"); the WSJ reports an SEC inquiry; a Taiwan shipment review has "accounting ... implications"; Kress (Dec
+  1): "We needed to follow through with more diligence". No auditor change as of Dec 5 15:05 UTC (PwC still in
+  place), but nothing says its review is done. Seats: ~31-35% by Dec 9 plus ~12% for Dec 10-23. Anchors: ADM 2024
+  (filed inside its window), Super Micro 2024 (auditor resigned, six months late), Kraft Heinz 2019 (three months).
+- Rules: an original 10-Q for the quarter ended Oct 25, 2026 with an EDGAR Filing Date by Dec 23, 11:59 PM ET (after
+  5:30 PM ET the next business day's date counts); NT 10-Q, 10-Q/A, 8-K and press releases do not count.
+- Exit if: an 8-K or a statement that the inquiry is done and the filing is imminent (the 10-Q itself settles it).
+- Our latest number: 54% (blind 58%, informed 54%; Dec 5).
+- Next date: Dec 9 (the end of the 12b-25 window); Dec 23.
+- Card: Nvidia missed its quarterly filing deadline while its board investigates the CEO and the SEC asks questions.
+  We bet the report is still not filed by Dec 23.
+
+## 7287077 Jensen Huang resigns or is removed again by Dec 31: we bid NO
+- Status: a NO bid resting from Dec 5, 15:26 UTC for 8 hours (council 20261205-1343; group huang with 6977084); held
+  only if it fills.
+- Thesis: the board reinstated him unanimously on Nov 23 knowing the relationship facts; the NT 10-Q's "includes
+  matters related to violations" describes the inquiry's scope, not a finding; the Dec 2 Form 3 is Huang's own
+  re-filing as President and CEO, not a successor; no Dec 5 news. The NVIDIA 10-Q NO is the other side of the story.
+- Rules: Yes if his resignation or removal is announced by Dec 31.
+- Exit if: the inquiry's findings or the 10-Q name violations by him, or a successor search is reported.
+- Our latest number: 7.5% (blind 7.5%, informed 7.5%; Dec 5).
+- Next date: the 10-Q (about Dec 9).
+- Card: Nvidia's board brought Huang back on Nov 23 while an inquiry continues. We bet he is still CEO at New Year.
+
 ## Watched (not held)
 
 ### 2252540 Tesla-SpaceX merger officially announced by Dec 31 (our latest 40% blind, Dec 5)
@@ -259,11 +350,6 @@
 - Dated facts: Brand New Day $959.1M in calendar 2026; only Avengers: Doomsday (opens Dec 18, 14 days of 2026) can pass
   it; see the two Doomsday theses above. Not traded: it would double the doomsday bet.
 
-### 7287077 Jensen Huang out as Nvidia CEO again by Dec 31 (our latest 11%, Dec 5)
-- Dated facts: Nvidia's Dec 4 NT 10-Q: the board's inquiry covers "violations of NVIDIA's policies by Mr. Huang
-  related to relationships with NVIDIA employees"; a material weakness because "senior management failed to set an
-  appropriate tone at the top"; the 10-Q is due about Dec 9; the board reinstated him unanimously Nov 23.
-
 ### 7343731 Exactly 2 US carriers in CENTCOM on Dec 31 (our latest 89%, Dec 5)
 - Dated facts: Bush families told to plan for 12 months (TWZ, Nov 21); the relief Eisenhower ready only "next year"
   (DVIDS); Roosevelt in since Nov 16. Risk: a holiday port call outside CENTCOM.
@@ -272,7 +358,36 @@
 - Not researched in phase 2 for the clock. The seats asked whether Flight 16 flies before Dec 31 (static fires, FAA
   licence, NOTAMs, date): the next council's first phase-2 question.
 
+### 7472924 / 2750302 Netanyahu out by Dec 20 / the next leader out before 2027 (our latest 62% / 59%, Dec 5)
+- Not traded (chair, Dec 5 15:21 UTC): Shabbat ended ~15:30 UTC and the deciding fact (Eisenkot's notice to Herzog on
+  Sunday Dec 6, or an extension) lands within hours; see 6935423 and 7472925.
+
+### 1144471 Satoshi moves Bitcoin in 2026 (our latest 15%, Dec 5; UNTRADEABLE)
+- Dated facts: Dec 5 ~10:37 UTC a 50 BTC wallet (16pLdM...apjM, dormant since Dec 27, 2009) moved coins while Arkham
+  tagged it "Satoshi"; Arkham called the tag a hack and relabelled it "Miner" by ~11:20 UTC; traders say the tag came
+  off before the transaction confirmed; several Yes proposals disputed on UMA.
+- Rules: Yes on an Outflow from any wallet labelled as Satoshi's on Arkham; no clause on relabelling. The Portwatch
+  precedent resolved on the source's corrected data.
+
+### 4713962 Russia military action against an EU country by Dec 31 (our latest 13%, Dec 5; UNTRADEABLE)
+- Dated facts: a live UMA dispute (7 propose/dispute rounds, a vote due within days), most likely over the Nov 19-20
+  Kh-101s in Poland; Lublin prosecutors confirmed three Kh-101s (Nov 22-23) but have not ruled on intent; the only
+  target claim (Nowa Dęba) is anonymous (Radio ZET); ~72 Kh-101s flew that night; Tusk called it an "intentional
+  provocation" (of July's stray: "no indication Poland was target").
+- Rules: a stray counts only on a "consensus" that it was "directed at a target within" the country. Related: held
+  1090496.
+
+### 7308354 OpenRouter under 260T tokens, week of Nov 30 (our latest 95%, Dec 5)
+- Settles Sun Dec 6: Nov 16 week 210-220T, Nov 23 week 250-260T; on Dec 5 the top 10 ran 17.0T a day against 25.8T
+  over the trailing week.
+
+### 678447 / 7512268 / 6439063 the rest of the Doomsday cluster (our latest 50% / 47% / 25%, Dec 5)
+- Doomsday the best opening of 2026 / under $1B domestic by mid-January / opening $360-400M. Not traded: the doomsday
+  group's cap, not the edge.
+
 ### Also passed on Dec 5 (our latest)
 - 7359730 UMich December final in 53.0-55.9 (42.5%): the preliminary was 55.7 (Dec 4); the final (Dec 18) beat the
   preliminary six months running. 7570321 Warsaw exactly 1°C on Dec 6 (52%). 1105742 Delcy Rodríguez Venezuela's
   leader at year end (13%): still "presidenta encargada"; the Apr 17 clarification says acting powers do not count.
+- 7596455 London exactly 8°C on Dec 7 (35%; chair pass, just over the bar on the night-split weight). 7596788
+  Amsterdam exactly 6°C on Dec 7 (26%; spread too wide).

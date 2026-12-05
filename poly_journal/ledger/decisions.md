@@ -1,3 +1,50 @@
+## 2026-12-05 15:27 UTC DAILY — Seven bets; the cash ran out before the edges did
+Think time: 104m 48s (session start -> decisions) · Stages: 1m 14s before the first · scouts 15m 43s · scan 1m 18s · research 24m 05s · censors 14m 24s · seats 24m 12s · collect 0m 13s · held 13m 07s · trades 10m 31s · 2,100 markets read, 395 eligible and not held, 5 scouts picked 36 of the 50 on the agenda (plus 4 held, 4 busiest, 3 deadline favourites, 3 movers); 50 forecast blind by 25 seats; 18 taken to phase 2 (4 held reviews) and sized one by one · mode LIVE
+| Market | Ours blind → informed | Market | Blend | Action |
+|---|---|---|---|---|
+| Wellington high exactly 19°C on Dec 7, 7596530 | 31% → 36% | 5% | 14.7% | BUY YES 37.89 @ 0.06 at the ask ($2.29), edge 8.6 points after costs |
+| Chicago high 42-43°F on Dec 7, 7598262 | 25% → 24.5% | 47% | 34.9% | BUY NO 9.94 @ 0.55 at the ask ($5.49), edge 9.8 |
+| Paris high exactly 2°C on Dec 7, 7596470 | 13% → 17% | 33% | 24.1% | BUY NO 7.83 @ 0.69 at the ask ($5.42), edge 6.7 |
+| Avengers: Doomsday opens under $400M, 7491736 | 65% → 61% | 15% | 34.4% | BUY YES 27.42 @ 0.18 at the ask ($4.98), edge 16.3 (group doomsday) |
+| Spider-Man: Brand New Day keeps 2026's best opening, 678445 | 55% → 50% | 9.5% | 24.5% | BUY YES 39.63 @ 0.10 at the ask ($4.00), edge 14.4 (group doomsday, now $19.71 of its ~$19.8 cap) |
+| NVIDIA files its Q3 FY27 10-Q by Dec 23, 7578113 | 58% → 54% | 91% | 77.5% | BUY NO 16.09 @ 0.10 at the ask ($1.68), edge 12.0 (hedges the held Huang line) |
+| Jensen Huang resigns or is removed again by Dec 31, 7287077 | 7.5% → 7.5% | 15.4% | 10.8% | BUY NO 6.81 @ 0.842 post-only, resting 8h ($5.73, capped by cash), edge 4.6 (3.4 at the ask; group huang) |
+| Helsinki high exactly 5°C on Dec 6, 7570822 (held NO) | 49% → 47% | 70% | 59.0% | HOLD, edge +11.0 on our side |
+| Jeddah high exactly 30°C on Dec 6, 7570844 (held NO) | 38% → 34% | 52% | 42.8% | HOLD, edge +9.2 |
+| Lula names an STF justice by Dec 31, 2423671 (held NO) | 4% → 4% | 30.9% | 12.0% | HOLD, edge +18.9: the ~31% is the midpoint of an empty 0.135/0.485 book, not news |
+| Netanyahu out by Dec 13, 7472925 (held NO) | 41% → 42% | 59.5% | 50.8% | HOLD, edge +8.7 |
+| Netanyahu out by Dec 20, 7472924 | 58% → 62% | 86% | 76.0% | PASS (chair) on a TRADE NO ($2.65, edge 9.0): Shabbat ends ~15:30 UTC and the deciding fact (a notice to Herzog Sunday, or an extension) lands within hours; Hebrew-press insiders sit on the other side; the group holds $6.06 on the same Sunday outcome |
+| Netanyahu the next leader out before 2027, 2750302 | 58% → 59% | 83% | 72.6% | PASS (chair) on a TRADE NO ($2.86, edge 9.4): the same reason |
+| London high exactly 8°C on Dec 7, 7596455 | 29% → 35% | 47.5% | 41.1% | PASS (chair) on a TRADE NO ($2.70, edge 4.6): just over the bar, it rests on the night-split weight; day-before temperature markets backtest as priced right; three Dec 7 city bets already in |
+| Amsterdam high exactly 6°C on Dec 7, 7596788 | 22% → 26% | 46.5% | 35.6% | PASS: spread 7 points (limit 6) |
+| OpenRouter under 260T tokens, week of Nov 30, 7308354 | 57% → 95% | 94.5% | 94.8% | PASS: no edge; the settled weeks (Nov 16 210-220T, Nov 23 250-260T) and the Dec 5 slump moved the room to the book |
+| Satoshi moves Bitcoin in 2026, 1144471 | 0.5% → 15% | 18.3% | 16.6% | PASS (chair), UNTRADEABLE: a hacked Arkham "Satoshi" tag on a 2009 wallet that moved coins Dec 5; Yes proposals disputed on UMA; a vote on a hacked label is not a forecast |
+| Russia military action against an EU country by Dec 31, 4713962 | 5% → 13% | 34.7% | 22.0% | PASS (chair), UNTRADEABLE: a live UMA dispute (7 rounds) over whether the Nov 19-20 Kh-101s were "directed at a target within" Poland; the cash was gone too |
+Passed:
+- The doomsday group's cap kept out 678447 (Doomsday best opening, the mirror of 678445), 7512268 (<$1B domestic) and
+  6439063 ($360-400M): the cap, not the edge.
+- Ten near misses wait with no cash (Bieber, measles 8,500 and 10,000, Lutnick testifies, Sánchez Jan 15, OpenAI
+  Millennium, the Doomsday trio above, the Iran ceasefire Dec 7). 7489691 and 6831497 (US x Iran ceasefire) carry the
+  Rules lawyer's UNTRADEABLE flag (a live dispute and venue discretion over how strikes are dated) and were not taken
+  to phase 2.
+- The other 22 of the 50: 20 showed no edge at the blind numbers (17 under the bar, 2 gaps under twice the cost, 1
+  spread too wide) and 2 small blind edges found no cash. None is sized on a blind number.
+Stopped because: the cash. 100% deployed, $0.00 free, 20 of 40 positions, 5 of the server's 10 open-order slots; the
+  server's 24-hour limit has $29.62 left. NAV $100.00.
+Process notes:
+- LEAK (structural): notes/theses.md's held and watched entries carry our post-reveal informed numbers; 12 seats
+  reported seeing them on the same or sibling markets and set them aside. Fix on this session's branch: seats read
+  notes.blind.md (dated facts and rules only).
+- Two batch-1 seats re-ran a weather script in their shared role folder that a batch-2 seat had overwritten; it
+  printed KORD/EHAM output (batch 2's markets). Not used. Fix: per-seat folders /tmp/seat_<role>/<s>/b<k>/.
+- The seats' questions for phase 2 (Q lines) were carried by hand; `forecast --collect` now records them and
+  `p2brief` prints them for the researcher.
+- Open-Meteo refused requests from ~15:05 UTC (its daily limit), so the held weather reviews ran without a fresh
+  ensemble (MET Norway, FMI, DWD MOSMIX and the station feeds stood in).
+- Informed asks lived in a price-free folder (/tmp/poly_asks) apart from the priced researcher briefs; no seat
+  reported a price in an ask.
+The sharpest thing said: "Ticking Part II is how a filer gets the extension at all, so nearly every late filer does it." (Short-seller, NVIDIA 10-Q)
+
 ## 2026-12-05 01:20 UTC DAILY — Thirteen No bets; twelve passes after a second look
 Think time: 130m 47s (session start -> decisions; inside the 3-hour box) · Stages: 48m 11s before the first · research 15m 27s · seats 18m 47s · collect 2m 10s · reveal 46m 11s · 2,100 markets read, 441 eligible, 5 scouts picked 34 of the 50 on the agenda; 50 forecast blind by 25 seats; 25 taken to phase 2 and sized one by one · mode LIVE (the first wide council)
 | Market | Ours blind → informed | Market | Blend | Action |

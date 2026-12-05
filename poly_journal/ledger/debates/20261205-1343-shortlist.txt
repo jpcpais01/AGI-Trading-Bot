@@ -1,69 +1,27 @@
-SHORTLIST 20261205-1343 · 50 agenda markets: 4 held (review them first), 0 already decided, 26 trade at our blind number, 0 near misses, 20 no trade
-Ranked by expected return per day the money is locked: these trades need $116.23 and the room is $29.60, so the quickest edges come first
-  1. Will OpenRouter process less than 260T tokens the week of November 30? (id 7308354, tech)
-     ours 57.0% (seats 19 points apart) · market 94.5% (bid 0.930 / ask 0.960) · blend 82.7% · taker NO 36.81 @ 0.07 · $2.70 · worth $+3.68, 86.37% a day for 2 days
-  2. Will the highest temperature in Wellington be 19°C on December 7? (id 7596530, weather)
-     ours 31.0% (seats 6 points apart) · market 5.5% (bid 0.040 / ask 0.070) · blend 13.9% · taker YES 26.09 @ 0.07 · $1.84 · worth $+1.79, 51.81% a day for 2 days
-  3. Will the highest temperature in Amsterdam be 6°C on December 7? (id 7596788, weather)
-     ours 22.0% (seats 4 points apart) · market 47.0% (bid 0.440 / ask 0.500) · blend 33.3% · taker NO 10.58 @ 0.56 · $5.95 · worth $+1.10, 9.89% a day for 2 days
-  4. Will the highest temperature in Chicago be between 42-43°F on December 7? (id 7598262, weather)
-     ours 25.0% (seats 2 points apart) · market 47.0% (bid 0.450 / ask 0.490) · blend 35.2% · taker NO 9.63 @ 0.55 · $5.32 · worth $+0.92, 9.21% a day for 2 days
-  5. Will the highest temperature in London be 8°C on December 7? (id 7596455, weather)
-     ours 29.0% (seats 1 points apart) · market 48.0% (bid 0.470 / ask 0.490) · blend 38.0% · taker NO 8.74 @ 0.53 · $4.65 · worth $+0.76, 8.73% a day for 2 days
-  6. Will the highest temperature in Paris be 2°C on December 7? (id 7596470, weather)
-     ours 13.0% (seats 5 points apart) · market 33.0% (bid 0.310 / ask 0.350) · blend 21.3% · taker NO 11.08 @ 0.69 · $7.67 · worth $+1.05, 7.29% a day for 2 days
-  7. Will "Avengers: Doomsday" Opening Weekend Box Office be less than 400m? (id 7491736, culture)
-     ours 65.0% (seats 14 points apart) · market 15.0% (bid 0.120 / ask 0.180) · blend 36.4% · taker YES 30.72 @ 0.18 · $5.57 · worth $+5.61, 6.76% a day for 15 days
-     linked? Avengers (held 6439064, held 7371825, #14, #15 ...); Box (held 6439064, #16); Doomsday (held 6439064, held 7371825, #14, #15 ...); Office (held 6439064, #16); Opening (held 6439064, #16); Weekend (held 6439064, #16): if one piece of news moves them together, size them with --group <topic>
-  8. Will NVIDIA (NVDA) file its Q3 FY27 10-Q by December 23, 2026? (id 7578113, tech)
-     ours 58.0% (seats 22 points apart) · market 91.0% (bid 0.900 / ask 0.920) · blend 78.9% · taker NO 14.24 @ 0.1 · $1.49 · worth $+1.52, 5.49% a day for 19 days
-  9. Netanyahu out by December 20, 2026? (id 7472924, geopolitics)
-     ours 58.0% (seats 4 points apart) · market 83.0% (bid 0.820 / ask 0.840) · blend 72.2% · taker NO 16.6 @ 0.18 · $2.99 · worth $+1.63, 3.50% a day for 16 days
-     linked? Netanyahu (held 7472925, #18): if one piece of news moves them together, size them with --group <topic>
- 10. US x Iran effective ceasefire continues through December 7, 2026? (id 7489691, geopolitics)
-     ours 75.0% (seats 13 points apart) · market 66.0% (bid 0.650 / ask 0.670) · blend 70.7% · maker YES 5.23 @ 0.66 · $3.45 · worth $+0.25, 3.20% a day for 2 days
+SHORTLIST 20261205-1343 · 50 agenda markets: 6 held (review them first), 12 already decided, 0 trade at our blind number, 10 near misses, 22 no trade
+Ranked by expected profit: the room ($0.00) holds every trade on the list
+Near misses (ours 8+ points from the market, no trade at the blind number: after the trades, only if phase 2 finds a fact that moves us further from the market):
+  1. Will the total domestic gross for "Avengers: Doomsday" be less than $1B by Jan (id 7512268, culture)
+     ours 56.0% (seats 11 points apart) · market 7.5% (bid 0.050 / ask 0.100) · blend 24.3% · the caps (cash) leave $0.00, under the $0.30 minimum order
+  2. Will Avengers: Doomsday have the best domestic opening weekend in 2026? (id 678447, culture)
+     ours 45.0% (seats 7 points apart) · market 89.5% (bid 0.890 / ask 0.900) · blend 72.5% · the caps (cash) leave $0.00, under the $0.50 minimum order
+  3. Will Justin Bieber have the greatest number of monthly Spotify listeners this  (id 7575408, culture)
+     ours 56.0% (seats 6 points apart) · market 89.0% (bid 0.870 / ask 0.910) · blend 76.2% · the caps (cash) leave $0.00, under the $0.50 minimum order
+  4. Will there be at least 8500 measles cases in the U.S. in 2026? (id 7402970, weather)
+     ours 60.0% (seats 42 points apart) · market 84.5% (bid 0.830 / ask 0.860) · blend 74.1% · the caps (cash) leave $0.00, under the $0.75 minimum order
+  5. Howard Lutnick publicly testifies before Congress by December 17? (id 7547386, politics)
+     ours 68.0% (seats 6 points apart) · market 87.0% (bid 0.850 / ask 0.890) · blend 79.0% · the caps (cash) leave $0.00, under the $0.60 minimum order
+  6. Will "Avengers: Doomsday" Opening Weekend Box Office be between 360m and 400m? (id 6439063, culture)
+     ours 25.0% (seats 4 points apart) · market 11.0% (bid 0.100 / ask 0.120) · blend 16.9% · the caps (cash) leave $0.00, under the $0.55 minimum order
+  7. Will there be at least 10000 measles cases in the U.S. in 2026? (id 716942, weather)
+     ours 5.5% (seats 6 points apart) · market 18.2% (bid 0.178 / ask 0.186) · blend 10.2% · the caps (cash) leave $0.00, under the $4.07 minimum order
+  8. Pedro Sánchez out as PM of Spain by January 15, 2027? (id 5730983, geopolitics)
+     ours 24.0% (seats 10 points apart) · market 36.5% (bid 0.360 / ask 0.370) · blend 29.9% · the caps (cash) leave $0.00, under the $3.15 minimum order
+  9. US x Iran effective ceasefire continues through December 7, 2026? (id 7489691, geopolitics)
+     ours 75.0% (seats 13 points apart) · market 66.5% (bid 0.650 / ask 0.680) · blend 70.9% · the caps (cash) leave $0.00, under the $3.30 minimum order
      FLAG UNTRADEABLE (Rules lawyer): Base rate: US strikes on Iranian land were reported roughly weekly in November (about 2% a day in the spring truce); none confirmed and dated from Nov 30 to Dec: the chair passes unless the rules are clear after all
- 11. Will Justin Bieber have the greatest number of monthly Spotify listeners this  (id 7575408, culture)
-     ours 56.0% (seats 6 points apart) · market 89.5% (bid 0.870 / ask 0.920) · blend 76.7% · taker NO 22.33 @ 0.13 · $2.93 · worth $+2.27, 2.98% a day for 26 days
- 12. Will Spider-Man: Brand New Day have the best domestic opening weekend in 2026? (id 678445, culture)
-     ours 55.0% (seats 6 points apart) · market 9.5% (bid 0.090 / ask 0.100) · blend 26.4% · taker YES 44.87 @ 0.1 · $4.53 · worth $+7.31, 2.80% a day for 58 days
- 13. Howard Lutnick publicly testifies before Congress by December 17? (id 7547386, politics)
-     ours 68.0% (seats 6 points apart) · market 87.5% (bid 0.850 / ask 0.900) · blend 79.4% · taker NO 10.63 @ 0.15 · $1.61 · worth $+0.58, 2.66% a day for 14 days
- 14. Will Avengers: Doomsday have the best domestic opening weekend in 2026? (id 678447, culture)
-     ours 45.0% (seats 7 points apart) · market 89.5% (bid 0.890 / ask 0.900) · blend 72.5% · taker NO 41.47 @ 0.11 · $4.60 · worth $+6.79, 2.56% a day for 58 days
-     linked? Avengers (held 6439064, held 7371825, #7, #15 ...); Doomsday (held 6439064, held 7371825, #7, #15 ...): if one piece of news moves them together, size them with --group <topic>
- 15. Will the total domestic gross for "Avengers: Doomsday" be less than $1B by Jan (id 7512268, culture)
-     ours 56.0% (seats 11 points apart) · market 9.5% (bid 0.080 / ask 0.110) · blend 26.8% · taker YES 39.7 @ 0.11 · $4.41 · worth $+6.22, 2.45% a day for 58 days
-     linked? Avengers (held 6439064, held 7371825, #7, #14 ...); Doomsday (held 6439064, held 7371825, #7, #14 ...): if one piece of news moves them together, size them with --group <topic>
- 16. Will "Avengers: Doomsday" Opening Weekend Box Office be between 360m and 400m? (id 6439063, culture)
-     ours 25.0% (seats 4 points apart) · market 10.5% (bid 0.090 / ask 0.120) · blend 16.5% · taker YES 10.34 @ 0.12 · $1.25 · worth $+0.46, 2.45% a day for 15 days
-     linked? Avengers (held 6439064, held 7371825, #7, #14 ...); Box (held 6439064, #7); Doomsday (held 6439064, held 7371825, #7, #14 ...); Office (held 6439064, #7); Opening (held 6439064, #7); Weekend (held 6439064, #7): if one piece of news moves them together, size them with --group <topic>
- 17. Will there be at least 8500 measles cases in the U.S. in 2026? (id 7402970, weather)
-     ours 60.0% (seats 42 points apart) · market 84.5% (bid 0.830 / ask 0.860) · blend 74.1% · taker NO 7.89 @ 0.17 · $1.34 · worth $+0.70, 1.97% a day for 27 days
-     linked? U.S (#22): if one piece of news moves them together, size them with --group <topic>
- 18. Will Benjamin Netanyahu be the next leader out before 2027? (id 2750302, geopolitics)
-     ours 58.0% (seats 20 points apart) · market 82.5% (bid 0.810 / ask 0.840) · blend 71.8% · taker NO 14.87 @ 0.19 · $2.83 · worth $+1.36, 1.81% a day for 27 days
-     linked? Netanyahu (held 7472925, #9): if one piece of news moves them together, size them with --group <topic>
- 19. Russia military action against an EU country by December 31, 2026? (id 4713962, geopolitics)
-     ours 5.0% (seats 7 points apart) · market 35.9% (bid 0.335 / ask 0.383) · blend 14.7% · taker NO 12.03 @ 0.665 (capped by 8% in one market) · $8.00 · worth $+2.27, 1.07% a day for 27 days
-     linked? Russia (held 1090496): if one piece of news moves them together, size them with --group <topic>
- 20. Will Satoshi move any Bitcoin in 2026? (id 1144471, crypto)
-     ours 0.5% (seats 0 points apart) · market 21.8% (bid 0.216 / ask 0.220) · blend 3.6% · taker NO 10.18 @ 0.784 (capped by 8% in one market) · $8.00 · worth $+1.81, 0.85% a day for 27 days
- 21. Government shutdown by December 12? (id 6364436, politics)
-     ours 14.0% (seats 1 points apart) · market 21.5% (bid 0.210 / ask 0.220) · blend 17.4% · maker NO 6.06 @ 0.78 · $4.73 · worth $+0.25, 0.69% a day for 8 days
- 22. Will there be at least 10000 measles cases in the U.S. in 2026? (id 716942, weather)
-     ours 5.5% (seats 6 points apart) · market 18.5% (bid 0.178 / ask 0.192) · blend 10.3% · taker NO 9.73 @ 0.822 (capped by 8% in one market) · $8.00 · worth $+0.73, 0.34% a day for 27 days
-     linked? U.S (#17): if one piece of news moves them together, size them with --group <topic>
- 23. Will it snow in Milwaukee on New Year's Eve 2026? (id 7592449, weather)
-     ours 22.0% (seats 2 points apart) · market 36.0% (bid 0.330 / ask 0.390) · blend 28.5% · taker NO 5 @ 0.67 · $3.36 · worth $+0.21, 0.25% a day for 26 days
- 24. Pedro Sánchez out as PM of Spain by January 15, 2027? (id 5730983, geopolitics)
-     ours 24.0% (seats 10 points apart) · market 36.5% (bid 0.360 / ask 0.370) · blend 29.9% · taker NO 6.64 @ 0.64 · $4.25 · worth $+0.41, 0.23% a day for 42 days
-     linked? Pedro (held 5730984); Spain (held 5730984); Sánchez (held 5730984): if one piece of news moves them together, size them with --group <topic>
- 25. Jensen Huang announced resignation or removal again by December 31, 2026? (id 7287077, tech)
-     ours 7.5% (seats 1 points apart) · market 15.8% (bid 0.157 / ask 0.158) · blend 11.0% · taker NO 7.97 @ 0.843 · $6.77 · worth $+0.32, 0.18% a day for 27 days
-     linked? Huang (held 6977084); Jensen (held 6977084): if one piece of news moves them together, size them with --group <topic>
- 26. Will OpenAI announce another Millennium Prize solution by December 31, 2026? (id 4412200, tech)
-     ours 5.0% (seats 3 points apart) · market 13.3% (bid 0.129 / ask 0.137) · blend 8.2% · taker NO 9.12 @ 0.871 (capped by 8% in one market) · $7.99 · worth $+0.37, 0.18% a day for 27 days
-No trade: edge under the bar 17, gap under twice the cost 2, spread too wide 1
-Room: $29.60 cash free · $70.40 deployed of the 100% cap (NAV $100.00) · 13 of 40 positions · the server's 24-hour limit leaves $59.00 · 0 of the server's 10 open-order slots taken
-Synced 16 live orders against 14 wallet trades: no change
+ 10. Will OpenAI announce another Millennium Prize solution by December 31, 2026? (id 4412200, tech)
+     ours 5.0% (seats 3 points apart) · market 13.3% (bid 0.129 / ask 0.137) · blend 8.2% · the caps (cash) leave $0.00, under the $4.32 minimum order
+No trade: edge under the bar 17, under the minimum order 11, spread too wide 2, gap under twice the cost 2
+Room: $0.00 cash free · $100.00 deployed of the 100% cap (NAV $100.00) · 20 of 40 positions · the server's 24-hour limit leaves $29.62 · 5 of the server's 10 open-order slots taken
+Synced 23 live orders against 16 wallet trades: no change
