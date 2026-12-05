@@ -252,6 +252,12 @@ standalone markets, at the 1.5c cost measured in thin books: +0.8c per $1 on 6,1
 out +0.2c; No favourites +1.9c, Yes favourites -3.0c. Held in the account it lowers it to $274 (vs $472): small bets
 held for three weeks take the cash the crowd rule and the sleeve need. Fails.
 
+**Round 28** (`round28.py`): the same last-day No on 204,317 crypto level markets (a price rule, no model): +0.2c on
+4,701 bets, -1.2c at the 1.5c cost. Crypto levels, like temperatures, are priced right the day before: fails.
+
+**Round 29** (`round29.py`): the "which one?" favourites in the sold sleeve instead of held: $460 / $380 / $196 vs
+$472 / $389 / $195. Keep them held: fails.
+
 **The map** (`scan.py`, for the record, nothing picked from it): 97-99.9c favourites are positive in every area
 8-30 days out (politics +1.4c with no loss in 454, crypto +1.6c, geopolitics +1.5c, sports +1.1c); 80-97c
 favourites swing by area and year (geopolitics and crypto near zero, politics -0.8c in development and +12c held

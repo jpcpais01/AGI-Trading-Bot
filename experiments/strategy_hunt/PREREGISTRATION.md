@@ -530,3 +530,10 @@ sleeve sell to fund them). Variant: put them in the sleeve instead (10% Yes / 5%
 cash, sold highest-priced first with the 97c+ positions when the crowd rule needs cash, at the engine's sale price).
 Passes if it beats crowd rule + which one + cash sleeve ($472 / $389 / $195: whole, from Jan 2024, holdout) in all
 three windows with no deeper worst drop.
+
+Outcome of round 28 (run 00:23 UTC): fails. 204,317 crypto level markets, 9,914 priced with an evening fill the day
+before. R28-a (No when Yes is 3-30c): 4,701 bets, +0.16c [-0.88, +1.22], development -2.21c; at the 1.5c cost
+-1.15c. R28-b (Yes when Yes is 70-97c): -0.79c. Crypto levels are priced right the day before, like temperatures.
+
+Outcome of round 29 (run 00:23 UTC): fails. "Which one?" favourites in the sold sleeve: $460.2 / $379.5 / $196.1
+(worst -18.9% / -19.0% / -14.4%) vs held $471.7 / $388.8 / $195.4 (-18.7% / -18.8% / -14.1%). Keep them held.
