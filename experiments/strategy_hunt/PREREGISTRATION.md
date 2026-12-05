@@ -710,3 +710,24 @@ mispricing where correcting it is nearly riskless (97c+: round 1's sleeve earns 
 - R38-b: the theory is universal, so the same in sports and games. Reported as is.
 - For the record: the bands 55-65c and 65-80c, and the underdog at 20-45c in R38-a's universe (the theory says it
   loses).
+
+Outcome of round 37 (run 01:02 UTC): the theory is not supported. 35,894 markets, but only 1,805 priced 14 days
+before the end with an evening fill (223 disaster, 169 good news, 1,413 other). Disaster minus other: -0.82c per $1
+[-11.5, +11.9] (development -5.3c, holdout +0.5c); good news minus other -7.6c [-19.7, +5.0]. R37-b (No on disasters
+at 50-97c) fails: -2.71c on 146 bets. Too few bets to rule out a modest premium, but nothing points to one.
+
+Outcome of round 38 (run 01:07 UTC): fail. R38-a (favourite at 55-80c) +0.54c per $1 [-4.1, +5.0] on 965 bets,
+development -0.48c, holdout +3.31c: less than I2's +1.06c, not more. 55-65c -0.56c, 65-80c +2.62c; sports and games
++1.16c [-7.4, +9.2]; the underdog at 20-45c -5.91c (holdout -28.4c). In the liquid top 300 the middle is priced about
+right: the "widest in the middle" prediction fails.
+
+## Round 39 (written before running it, 01:02 UTC): does certainty pay rent?
+
+Theory: Polymarket pays no interest, and a near-certain contract ties up a dollar to earn a cent or two, so the people
+who could correct its price ask a return on the capital they lock up: a rent. A rent grows with the time the capital
+is locked, and is zero when no time is left. Predictions for round 1's I9 bets (top 300, not sports, not games, the
+favourite at 97-99.9c), by days left at entry, each entered and held like I9:
+- the return per $1 is not above zero at 2-7 days (range reaching zero or below), above zero with its range above
+  zero at 8-30 and at 31-90 days, and larger at 31-90 than at 8-30;
+- the 31-90 bets earn at least half the 8-30 bets' return per day held.
+All three must hold for the theory to stand; development and holdout reported.
