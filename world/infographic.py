@@ -1,6 +1,6 @@
 """One compact, static infographic of the forecast: world/out/infographic.png (1080 x 1350, drawn at 2x).
 
-Reads world/out/forecast.json, scorecard.json, eras.json and (when present) v2_compare.json, writes an SVG
+Reads world/out/forecast.json, scorecard.json and eras.json, writes an SVG
 inside world/out/infographic.html and screenshots it with Playwright (Node).
 
 python -m world infographic
@@ -71,7 +71,7 @@ def build() -> str:
     fc = json.loads((OUT / "forecast.json").read_text())
     card = json.loads((OUT / "scorecard.json").read_text())
     eras = json.loads((OUT / "eras.json").read_text())
-    cmp_ = json.loads((OUT / "v2_compare.json").read_text()) if (OUT / "v2_compare.json").exists() else None
+    cmp_ = None
     regs = fc["regions"]
     years = fc["years"]
     hi = len(years) - 1
@@ -258,16 +258,13 @@ def card_model(card: dict) -> str:
 
 
 def kpi_texts(card: dict, cmp_: dict | None, sk6) -> list:
-    """Three numbers for the footer: how good the forecaster is, what version 2 changed, the regions."""
+    """Three numbers for the footer: how good the forecaster is, how it was tested, the regions."""
     out = []
-    if cmp_ and "v2 blend" in cmp_["models"]:
-        sk = cmp_["models"]["v2 blend"]["country"][-1]
-        out.append((f"{sk * 100:.0f}% smaller", "squared errors than \"nothing changes\",", "countries, 6 years ahead"))
-        d = cmp_["diffs"].get("v2 blend vs v1 blend") or {}
-        out.append((f"{d.get('better', 0)} of {d.get('n', 0)} years", "where the new version beat the old",
-                    "(sector and market data, new regions)"))
-    elif sk6 is not None:
+    if sk6 is not None:
         out.append((f"{sk6 * 100:.0f}% smaller", "squared errors than \"nothing changes\",", "countries, 6 years ahead"))
+    o = card.get("origins") or []
+    if len(o) == 2:
+        out.append((f"{o[1] - o[0] + 1} years", "of honest backtests, each using", "only what was published by then"))
     out.append(("26 regions", "of similar societies", "(Türkiye no longer with Yemen)"))
     while len(out) < 3:
         out.append(("", "", ""))
