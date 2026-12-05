@@ -660,3 +660,38 @@ outcomes are shared; the crowd and the prices are not.
 - Pass: 100+ bets and the mean per $1 above zero with its whole range by event (2,000 resamples) above zero.
   Reported with one bet per event (the most traded) and by half-year. Checks: no spread limit; 1,000+ contracts
   traded; the fee rounded up to a whole cent per contract (the worst case for small orders).
+
+Outcome of round 36 (run 00:56 UTC): fail. One change from the plan, made before any result was seen: Kalshi's
+historical endpoint (markets closed before about April 2026: 81k of the 89k) serves candles one market per request,
+too slow for tonight, so the run used every market the live endpoint still serves (closed 2026-04-11 to 2026-12-04).
+Of 6,019 eligible markets (327 events), 5,852 had a quote: 1,455 bets in 285 events, lost 221, paid 86.7c: -3.19c
+per $1 [-5.53, -0.81]. One bet per event -7.59c [-13.2, -2.4]; no spread limit -3.17c; 1,000+ contracts -6.01c [-9.0,
+-3.1]; the fee rounded up -3.80c. At the price a taker really pays on Kalshi, the doubted word's No is priced right
+or a little rich: the Polymarket lead does not carry to another venue.
+
+## Round 37 (written before running it, 00:59 UTC): is disaster insurance overpriced?
+
+João's new ask (00:51 UTC): an edge with an elegant reason. This theory comes from finance, not from our data:
+people overpay for insurance against disasters. Index puts are overpriced (the variance risk premium) and catastrophe
+bonds pay several times their expected loss, because people hedge what they fear and overweight vivid, dreadful
+outcomes. "Will <disaster> happen by <date>?" is a catastrophe contract, so its Yes should be overpriced by more than
+other "will X happen" markets at the same price, and the seller of the insurance (the No) should earn the premium.
+- Markets: every resolved Yes/No market with $10k+ traded (the dataset's metadata), minus word markets,
+  temperature, asset prices and thresholds, matches (round 24's exclusions) and elections (win, winner, elect-,
+  nominee, primary, seats).
+- Classes by regex on the question: disaster (war, strike, attack, invade, invasion, bomb, missile, nuclear,
+  recession, default, crash, collapse, shutdown, terror, coup, martial law, assassinat-, killed, die, dies, dead,
+  death, pandemic, outbreak, earthquake, hurricane, famine, blockade, airstrike, troops, military action,
+  hostilities, clash, escalat-); good news (ceasefire, peace, truce, treaty, deal, agreement, accord, release,
+  released, freed, normaliz-, summit, talks, negotiat-); other (neither). Markets in both are dropped.
+- Timing: decided 14 days before the scheduled end's date on that day's VWAP before 21:00 UTC ($100+, else the
+  last $100+ day up to 3 back), filled on that evening's VWAP after 21:00 ($100+), as in rounds 21-27; half a tick
+  and the fee (rate 0.01 from 2026-03-30) on the fill.
+- The test: the No side's return per $1 in disaster markets minus that in "other" markets, in bands of the No
+  price at the decision (5-20c, 20-50c, 50-80c, 80-90c, 90-97c, 97-99.5c), weighted by the disaster bets in each
+  band; its range from 2,000 resamples of events. Both classes pay the same costs at the same price.
+- The theory's predictions: (1) that difference is above zero with its range above zero, and above zero in both
+  development (to 2025-07-31) and the holdout; (2) good news carries no such premium: its difference with "other"
+  is not above zero with its range above zero (an attention or "something happens" bias would make it so).
+- The trade it implies (R37-b): No on disaster markets when the No costs 50-97c at the decision, 14 days out. The
+  usual bar: 50+ development bets, development above zero with its range above zero, holdout above zero.
