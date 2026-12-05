@@ -1014,7 +1014,7 @@ def cmd_briefs(args):
     price and prints counts and a path only). Dec 5: the chair wrote ~40 briefs by hand each council."""
     from . import briefs as BR
     session = _session(args)
-    out = Path(args.out) if args.out else Path("/root/.chair_private") / f"{session}-briefs"
+    out = Path(args.out) if args.out else Path("/tmp/poly_briefs") / session
     calibration = args.calibration or ("no resolved forecasts yet: no buckets; lean against the known leans of "
                                        "model forecasters (overconfident extremes, a Yes for the dramatic outcome).")
     n = BR.write_all(session, out, calibration)
@@ -1441,7 +1441,7 @@ def main(argv=None):
     p = sub.add_parser("briefs", help="phase 1: write the researchers', censors' and seats' briefs from the blind "
                        "sheets (counts only)")
     p.add_argument("--session")
-    p.add_argument("--out", help="where to write them (default /root/.chair_private/<s>-briefs/)")
+    p.add_argument("--out", help="where to write them (default /tmp/poly_briefs/<s>/, beside the phase 2 briefs)")
     p.add_argument("--calibration", help="the Quant's calibration buckets, from `score --blind`")
     p.set_defaults(fn=cmd_briefs)
     p = sub.add_parser("p2brief", help="PHASE 2: write a phase 2 researcher's brief (prices with their time, refused "
