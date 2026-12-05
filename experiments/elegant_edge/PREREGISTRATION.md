@@ -135,3 +135,19 @@ same filter, Haiku labels, CLOB points, next-day fills), where the dataset gives
   range of the difference, resampling events in each window, above 0) or its favourites lose more (range below 0).
 - If the pipeline agrees with the dataset on the check window (beta below 1 there), the pipeline is sound and the
   reversal on Test B stands as measured.
+
+## Addendum 5: a look-ahead-free fresh test (committed before it runs)
+
+What ran after addendum 4: on the check window the pipeline gives beta 1.19 (1.03 to 1.39) and favourites -1.6c, while
+the dataset's own looks at markets ending then give beta 0.81 (0.40 to 1.51, only 78 looks): the pipeline leans toward
+surprises, as feared. Test B against the check window, same pipeline: beta +0.11 (-0.12 to +0.37), favourites -5.0c
+(-9.9 to -0.4). By addendum 4's line T1 dies (the favourites' range sits below 0).
+
+A cleaner universe exists after all: the dataset's daily trades give each market's volume up to its last day, so
+"traded $50k+ by Oct 4" is known before any Test B decision. Test B': Test B's markets (same prices, labels, timing)
+that had traded $50k+ by 2026-10-04 (312 markets), decisions from Oct 5 only; secondary floor $10k (683 markets).
+The same cut on the check window: $50k+ by 2026-08-04 (229 markets), decisions from Aug 5, where the dataset's day
+VWAPs give a second reading of the same market-days to validate the CLOB points.
+- Checks as B1 and B2 (beta by maximum likelihood, the favourite's return per $1 after costs) and the crowd rule's
+  look-alike, on Test B' and on the check window.
+- Kill (addendum 1's line, now on Test B'): beta's range includes 1 or sits above it, or the favourite loses money.
