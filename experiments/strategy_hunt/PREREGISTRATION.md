@@ -695,3 +695,18 @@ other "will X happen" markets at the same price, and the seller of the insurance
   is not above zero with its range above zero (an attention or "something happens" bias would make it so).
 - The trade it implies (R37-b): No on disaster markets when the No costs 50-97c at the decision, 14 days out. The
   usual bar: 50+ development bets, development above zero with its range above zero, holdout above zero.
+
+## Round 38 (written before running it, 01:01 UTC): the favourite in the middle
+
+Theory: people overweight small probabilities and underweight large ones (Kahneman and Tversky's inverse S;
+Snowberg and Wolfers found such misperceived probabilities, not a love of risk, explain the favourite-longshot bias
+at the racetrack), so every favourite is underpriced, not only the 80-99c ones. Arbitrage capital corrects the
+mispricing where correcting it is nearly riskless (97c+: round 1's sleeve earns only +1.4c) but not where it is risky
+(a 65c favourite loses a third of the time), so the gap should be widest in the middle.
+- R38-a: round 1's I2 universe and window (the daily top 300, not sports, not games, 8-30 days left), with the
+  favourite at 55-80c instead of 80-99c, entered and held like I2. Prediction: above zero and more per $1 than I2
+  (+1.06c). The usual bar (50+ development bets, development above zero with its range above zero, holdout above
+  zero).
+- R38-b: the theory is universal, so the same in sports and games. Reported as is.
+- For the record: the bands 55-65c and 65-80c, and the underdog at 20-45c in R38-a's universe (the theory says it
+  loses).
