@@ -65,6 +65,12 @@ short: it changed nothing in 2023 and almost nothing in 2026, and paid in 2024 a
 bets than the account could fund. It is a capital rule, not a new signal, so it needs no edge of its own; it needs a
 real bid at 99c+ (sell with a limit at the bid, like the sleeve).
 
+Stakes (`e29_stakes.py`; the bar written first: change them only if a multiplier wins both before and after Aug 2025
+without a deeper worst drop). The crowd rule's and "which one?" stakes times 0.5 / 0.75 / 1 / 1.25 / 1.5, with the
+sleeve and recycling: $397 (-9%) / $490 (-14%) / $578 (-18%) / $600 (-23%) / $698 (-25%). Bigger stakes buy money
+with deeper drops (and 1.25x loses before Aug 2025), so the stakes stay. Half stakes are the risk dial: $397 with a
+-9% worst drop, still more than the crowd rule's $310 at full stakes (-19%).
+
 The sale price is the sleeve's weak point, as PR 64 found: sell with a limit at the bid (97c+ books usually quote
 0.1-0.3c wide), never into an empty book. The cash sleeve here is a rebuild, not PR 64's code: on this engine it
 takes the crowd rule to $409 where PR 64's own evaluator gets $432.
@@ -234,6 +240,7 @@ silently drops the bets whose market resolved overnight (mostly losers for the s
 | Cells picked on the dev period from a type x side x price x days-left map | +2.3c after Aug 2025, $114 from Aug 2025 (-21%) |
 | A learned model (logistic regression on the dev period: price, side, type, area, days left, liquidity) | +0.3c to -5c per $1 after Aug 2025, worst drops -50% to -68%; games ruin it |
 | Momentum (the favourite rose or fell 5-10c+ in a week) | flips sign between periods; the underdog after a 10c+ rise loses 18c in both, but the favourite then makes only +2c |
+| Short-dated favourites (`e30_short.py`, `e30b_short_half.py`): "by date" and other yes/no markets in the top 100, the 80-97c favourite 1-7 days before the end, on top of the recommended rule | 300 bets, +2.2c per $1 (95% -2.7 to +8.0), 23 lost; by year -0.1c / +4.2c / +1.4c / +0.5c. The account reads $902 but the worst drop deepens to -25% ($702 and -20% at half stakes), so it fails the bar written first, and its edge per bet is not established |
 | Deadline ladders: price "by March" off "by June" with a constant hazard | loses both ways (-17c to -30c): the crowd's near-term premium is information |
 | News jumps (a 10c+ / 20c+ move in a day, on 3x or on light volume): follow / fade | following makes -13c to +2c; fading loses on heavy volume (-10c to -93c), and the few positive cells on light volume are small and noisy |
 | Resolution layer (97c+ in the last 2 days or after the deadline) | +0.4c, 0.0c after Aug 2025 |
@@ -269,6 +276,7 @@ python -I e26d_real_ask.py <dir>/touch_events.jsonl   # after e17 and e20
 python -I e27_live_spreads.py <new dir>; python -I e27b_live_costs.py   # live spreads of the top 300; the rule at them
 python -I e28_recycle.py; python -I e28b_recycle_checks.py; python -I e28c_recycle_luck.py; python -I e28d_recycle_costs.py
 python -I chart_data3.py   # the final chart's curves (then new_chart3.html + shot.js)
+python -I e29_stakes.py; python -I e30_short.py; python -I e30b_short_half.py
 python -I fetch_touch_events.py <dir>/touch_events.jsonl          # the wide test: every crypto price event (~10 min)
 python -I e17_wide.py <dir>/touch_events.jsonl; python -I e19_seasonal.py <dir>/touch_events.jsonl
 python -I fetch_hist.py <dir>/touch_events.jsonl <dir>/hist.jsonl  # hourly prices of the 2026 markets (~12 min)

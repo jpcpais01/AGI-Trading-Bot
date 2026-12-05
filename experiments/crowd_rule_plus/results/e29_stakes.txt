@@ -1,0 +1,6 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+stakes x0.5  before Aug 2025 $235.8 (-9%) | from Aug 2025 $167.7 (-7%) | whole $397.4 (-9%)
+stakes x0.75 before Aug 2025 $257.1 (-14%) | from Aug 2025 $189.4 (-12%) | whole $490.0 (-14%)
+stakes x1.0  before Aug 2025 $273.7 (-18%) | from Aug 2025 $209.1 (-16%) | whole $577.7 (-18%)
+stakes x1.25 before Aug 2025 $261.5 (-23%) | from Aug 2025 $228.2 (-20%) | whole $600.3 (-23%)
+stakes x1.5  before Aug 2025 $282.1 (-21%) | from Aug 2025 $244.6 (-25%) | whole $698.1 (-25%)
