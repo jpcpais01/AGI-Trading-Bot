@@ -415,3 +415,17 @@ R22-a missed the development bar and its costs assume half a tick in thin market
   point deeper.
 - Verdict: R22-a becomes a recommended sleeve only if R23-a and R23-c pass and R23-b's mean is positive; otherwise it
   stays a lead for the paper test.
+
+## Round 24 (written before running it, 00:16 UTC): "nothing ever happens" on the long tail's last day
+
+If the word markets' Yes is overpriced because a crowd likes to bet that something will happen, the same should
+show in other small, short-lived "will X happen" markets. This round looks where nothing so far has looked: markets
+never in the daily top 300.
+- Markets: binary Yes/No markets that are not legs of a multi-outcome event (neg_risk = 0), closed, scheduled to end
+  from 2022-12-01, never in the panel; word markets, temperature, asset prices (above / below / between / price /
+  up or down / a $ amount) and match markets (" vs ", "beat") left out.
+- Timing, costs (fee rate 0.01) and the undecided filter exactly as rounds 21-22: decide at 21:00 UTC the day before
+  the scheduled end's date, fill that evening.
+- R24-a: No when Yes is 3-30c. R24-b (the mirror): Yes when Yes is 70-97c.
+- Development = decided up to 2025-07-31, holdout = after. Bar as round 1. Checks: costs x2; fee rate 0.05; one bet
+  per event; by price band.
