@@ -54,7 +54,7 @@ The sale price is the sleeve's weak point, as PR 64 found: sell with a limit at 
 0.1-0.3c wide), never into an empty book. The cash sleeve here is a rebuild, not PR 64's code: on this engine it
 takes the crowd rule to $409 where PR 64's own evaluator gets $432.
 
-Live book check (`e27_live_spreads.py`, 2026-12-05 00:30 UTC): on that night's top 300 markets, favourites 8-30
+Live book check (`e27_live_spreads.py`, 2026-12-05 00:11 UTC): on that night's top 300 markets, favourites 8-30
 days from the end and outside sports, the ask sat over the midpoint by a median 0.50c at 80-90c (14 markets), 0.45c
 at 90-97c (22) and 0.10c at 97-99.9c (23); bids sat as far under. The backtest assumed 0.5c, 0.5c and 0.05c. Charged
 0.10c at 97c+ (`e27b_live_costs.py`), the recommended rule ends at $478 instead of $487 ($202 from Aug 2025) and the
@@ -101,7 +101,7 @@ Daily "What price will <coin> hit on <date>?" markets (they run from 2026): at 2
 - The capped account gain is not evidence on its own: the "above" favourites, with no edge per bet, also moved the
   capped account to $519 (path and cash-timing effects). The per-bet record is the evidence.
 - **At the real ask it is gone** (`e26_live_books.py`, `e26b_read_books.py`, `e26d_real_ask.py`). The live books of
-  the December 4 daily markets, read at 00:15 UTC on 5 December with ~5 hours left, show two kinds of far strike.
+  the December 4 daily markets, read at 00:09 UTC on 5 December with ~5 hours left, show two kinds of far strike.
   Where the midpoint was 99.2c or more (Bitcoin), the ask sat 0.05-0.15c above it, with $500-$34,000 on offer. Where
   the midpoint was 98-98.6c (Ethereum), the ask was 99.7-99.9c. The recorded prices (midpoints in the hourly history,
   trade VWAPs in the daily one) never see that gap, and the "edge" sits in exactly those thin strikes. Bought at

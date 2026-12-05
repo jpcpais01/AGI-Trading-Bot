@@ -1,4 +1,4 @@
-"""E26d: the overnight lead at the real ask. Tonight's live books (E26: 2026-12-05 00:15 UTC, the December 4 daily
+"""E26d: the overnight lead at the real ask. Tonight's live books (E26: 2026-12-05 00:09 UTC, the December 4 daily
 markets, ~5 hours left) show two kinds of far strike: where the midpoint is 99.2c+ the ask sits 0.05-0.15c above it
 (Bitcoin, with $500-$34,000 there); where the midpoint is 98-98.6c the ask is 99.7-99.9c (Ethereum). Recorded prices
 (the midpoint in the hourly history, trade VWAPs in the daily one) never see that. Three fills for the same bets:
