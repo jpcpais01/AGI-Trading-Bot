@@ -1199,6 +1199,9 @@ def cmd_score(args):
         print(f"  lane {lane}: n {v['n']} · ours {v['brier_ours']:.4f} vs market {v['brier_market']:.4f}")
     for via, v in sorted(s.get("vias", {}).items()):
         print(f"  way in {via}: n {v['n']} · ours {v['brier_ours']:.4f} vs market {v['brier_market']:.4f}")
+    for lean, v in sorted(s.get("leans", {}).items()):
+        print(f"  leaning {lean} (ours {'below' if lean == 'No' else 'above'} the market): n {v['n']} · ours "
+              f"{v['brier_ours']:.4f} vs market {v['brier_market']:.4f}")
     for seat, v in sorted(s.get("seats", {}).items(), key=lambda kv: kv[1]["brier"]):
         print(f"  seat {seat}: Brier {v['brier']:.4f} (n {v['n']})")
     bt = s.get("blend_test", {})
@@ -1221,11 +1224,15 @@ def cmd_score(args):
         later = [mid for ts, mid in mk[str(t["market"])] if ts > t["ts"]]
         if later:
             close = later[-1] if t["side"] == "YES" else 1 - later[-1]
-            trades.append((float(t.get("fill_price") or t["price"]) + float(t.get("fee") or 0), close))
-    c = SC.clv(trades)
+            trades.append(((float(t.get("fill_price") or t["price"]) + float(t.get("fee") or 0), close), t["side"]))
+    c = SC.clv([x for x, _ in trades])
     print(f"Money: cash ${acct['cash']:.2f} · realized ${acct['realized']:+.2f} · {len(acct['positions'])} open")
     if c.get("n"):
         print(f"  closing-line value: {c['mean'] * 100:+.2f} points per share over {c['n']} trades (t {c['t']:.2f})")
+    for side in ("YES", "NO"):
+        cs = SC.clv([x for x, sd in trades if sd == side])
+        if cs.get("n"):
+            print(f"  closing-line value on {side} bets: {cs['mean'] * 100:+.2f} points per share over {cs['n']}")
     pool = []
     for p in sorted(C.SEALED.glob("*.sealed")) if C.SEALED.exists() else []:
         pool += list(sealed.unseal(p).get("markets", {}).values())

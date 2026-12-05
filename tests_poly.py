@@ -251,6 +251,8 @@ def test_scores():
           {"market": "2", "q_blind": 0.8, "p_mid": 0.6, "lane": "esports", "seats": {"A": 0.7, "B": 0.9}}]
     s = SC.summary(fc, {"1": 0.0, "2": 1.0})
     assert s["resolved"] == 2 and s["skill_vs_market"] > 0 and set(s["seats"]) == {"A", "B"}
+    assert s["leans"]["No"]["n"] == 1 and s["leans"]["Yes"]["n"] == 1             # Dec 5: No and Yes leans apart
+    assert s["leans"]["No"]["brier_ours"] < s["leans"]["No"]["brier_market"]
 
 
 # ---- the scanner ----
