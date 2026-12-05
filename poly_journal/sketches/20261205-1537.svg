@@ -315,7 +315,7 @@
   <ellipse cx="1398" cy="656" rx="10" ry="12" fill="#ffffff" stroke="#0a1f66" stroke-width="2.2"/>
   <circle cx="1340" cy="660" r="4.5" fill="#0a1f66"/><circle cx="1400" cy="660" r="4.5" fill="#0a1f66"/>
   <path d="M1324 640 Q1334 634 1348 640 M1388 640 Q1402 634 1412 640" stroke="#0a1f66" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <path d="M1356 684 q6 -6 12 0 q6 6 12 0" stroke="#0a1f66" stroke-width="2.5" fill="none"/>
+  <path d="M1356 676 q6 -6 12 0 q6 6 12 0" stroke="#0a1f66" stroke-width="2.5" fill="none"/>
   <path d="M1424 646 q5 8 0 12 q-5 -4 0 -12 Z" fill="#9db2e3" stroke="#0a1f66" stroke-width="1.5"/>
   <circle cx="1300" cy="626" r="17" fill="none" stroke="#1d3f9e" stroke-width="2"/>
   <!-- Jensen's leather jacket draped on the rail -->
