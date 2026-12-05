@@ -125,8 +125,8 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
    paths only. Note the session id: every later command takes it.
 2. Launch five `poly-scout` agents, `scout-1` to `scout-5`, in parallel. Brief: "Session <s>. Your board:
    `poly_journal/ledger/scout/<s>/board-<k>.md`. Write up to 8 picks to `poly_journal/ledger/scout/<s>/picks-<k>.md`.
-   Time box: 12 minutes, 15 searches." Their reply is a count. At 15 minutes, send each scout still out "write your
-   picks now".
+   Time box: 12 minutes, 15 searches, hard; write the picks file after about 8 searches." Their reply is a count. At
+   12 minutes, send each scout still out "write your picks now"; at 15 minutes run the scan whatever is still out.
 3. `python -m poly scan --session <s> --clarify`. The agenda (50 markets): the held markets due for review (moved 5
    points since a council priced them, not priced for 3 days, ending within 3 days, or a catalyst), then the scouts'
    picks interleaved (each scout's best first), then the busiest markets, the deadline favourites and the day's
@@ -199,14 +199,25 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
    b. **What does the market know that we don't?** A phase 2 researcher (it reads the market's blind-stage raw file
       `ledger/raw/<s>/<id>.md` and, if a scout picked it, the scout's line in `ledger/scout/<s>/picks-*.md` first):
       "phase 2: search freely, odds included, for why the market sits at X% and we sit at Y%; write
-      `ledger/raw/<s>/phase2-<id>.md` and summarize it for the room in five lines". About 8 minutes. **Keep three or four of these working ahead of you** on the next markets of the list, so research
-      never waits for a decision.
+      `ledger/raw/<s>/phase2-<id>.md` and summarize it for the room in five lines".
+      `python -m poly p2brief --name <topic> --market <id> [<id> ...] [--refused <sites>]` writes that brief: the
+      blind numbers and reasons, the shortlist's price with its time, the files to read first, the sites that already
+      refused (skipped, never retried) and **a hard 8 minutes** ("at 8 minutes, write what you have and reply"; Dec 5:
+      phase 2 researchers ran 21-36 minutes, much of it on refused fetches). `size --live` is the only price that
+      decides (Dec 5: a book that moved after the F-16 news looked like a swapped side). **Keep three or four of these working ahead of you** on
+      the next markets of the list, so research never waits for a decision.
    c. **The seats' informed numbers.** SendMessage to the five seats that estimated it (`actuary-k` ... `quant-k`):
-      the market's price and book, the phase 2 summary, the five blind reasons (the market's line in
-      `notes/estimates.jsonl`), and the ask: `INFORMED <id>: <p>% — <the new fact, or "no change">`. Each seat may
-      answer one other seat by name in the same reply. The informed number is their median. No new fact, no change:
-      the informed number equals the blind one. The blend in `size` then shrinks it halfway (in log-odds) toward
-      the market anyway.
+      the researcher's dated facts and rules point, whole (its sections on the facts, the schedule, the rules and the
+      case for our side, with every price, odd and crowd reference taken out), the five blind reasons (the market's
+      line in `notes/estimates.jsonl`), and the ask: `INFORMED <id>: <p>% — <the new fact, or "no change">`. Never the
+      market's price or book (a seat never sees one, `.claude/agents/poly-seat.md`, and the blend in `size` already
+      weighs the market: a seat that saw it would count it twice; Dec 5: four seats flagged the prices as a LEAK and
+      ignored them) and never a ledger path (seats may not open `poly_journal/ledger/`; paste the facts inline). Not
+      the chair's condensation either: on Dec 5 a condensed Lutnick ask left out four dated facts, the seats said
+      62.5% and `size` printed a No; with the facts whole they said 80.5% and the edge was gone. Each seat may answer
+      one other seat by name in the same reply. The informed number is their median. No new fact, no change: the
+      informed number equals the blind one. The blend in `size` then shrinks it halfway (in log-odds) toward the
+      market anyway.
    d. **Size**: `python -m poly size --market <id> --q-informed <q> --live --record`. It blends, measures the edge
       after the fee and the spread, sizes quarter-Kelly inside the caps (8% of NAV a market, 20% a group, 100%
       deployed, 25% in catalyst trades, 40 positions, and the server's own limits: its 24-hour buying limit, one

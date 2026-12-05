@@ -1496,6 +1496,59 @@ def test_briefs_never_ask_for_written_out_thinking():
     assert not hits, hits
 
 
+def test_q_informed_is_never_read_as_100_percent():
+    """Dec 5: the chair typed `--q-informed 1` for 1% on P vs BQP; the old rule (q > 1 is a percent) read it as 100%
+    and `size` printed TRADE YES at the 8% cap. A bare 0, 1 or 100 is refused; 1% and 0.01 both mean one percent."""
+    import argparse
+    from poly.cli import prob_arg
+    assert prob_arg("1%") == prob_arg("0.01") == 0.01
+    assert prob_arg("16.5") == prob_arg("16.5%") == prob_arg("0.165") == 0.165
+    for bad in ("1", "0", "100", "100%", "0%", "150", "-2", "abc", "nan"):
+        try:
+            prob_arg(bad)
+        except argparse.ArgumentTypeError:
+            continue
+        raise AssertionError(f"{bad!r} was accepted")
+    r = subprocess.run([sys.executable, "-m", "poly", "size", "--market", "1", "--q-informed", "1"],
+                       capture_output=True, text=True)
+    assert r.returncode != 0 and "ambiguous" in r.stderr, (r.returncode, r.stderr[-300:])
+
+
+def test_recused_ids_never_reach_the_agenda():
+    """Dec 5: 7562199 (a hearing called over our maker's research; its text never names it) came back onto the
+    agenda and took a research slot it could never trade."""
+    ok, why = S.eligible(mk(7562199, "Will Congress hold a hearing on AI and encryption risk by January 31?",
+                            ["Politics"]))
+    assert not ok and "recused" in why, (ok, why)
+
+
+def test_phase2_asks_carry_no_price_and_no_ledger_path():
+    """Dec 5: the prompt told the chair to send seats "the market's price and book" in phase 2, which the seat brief
+    forbids; four seats flagged a LEAK. The ask carries the researcher's facts whole, never a price or a ledger path."""
+    text = (Path(__file__).resolve().parent / "prompts" / "poly_council.md").read_text()
+    step = text[text.index("c. **The seats' informed numbers.**"):text.index("d. **Size**")]
+    assert "price and book," not in step and "Never the" in step and "never a ledger path" in step, step[:400]
+
+def test_p2brief_prints_the_price_time_refused_sites_and_a_hard_box():
+    """Dec 5: phase 2 briefs were hand-written; researchers overran an 8-minute box by 13-28 minutes on refused
+    sites, and one read a moved book as a swapped side. The brief carries the shortlist's time beside the price."""
+    s = "20991231-0000"
+    (C.DEBATES).mkdir(parents=True, exist_ok=True)
+    (C.DEBATES / f"{s}-shortlist.txt").write_text(
+        f"SHORTLIST {s}\n  1. Will it rain? (id 424242, weather)\n"
+        "     ours 30.0% (seats 4 points apart) · market 60.0% (bid 0.590 / ask 0.610) · blend 45%\n")
+    C.NOTES.mkdir(parents=True, exist_ok=True)
+    with open(C.NOTES / "estimates.jsonl", "a") as fh:
+        fh.write(json.dumps({"id": f"{s}:424242", "session": s, "market": "424242", "question": "Will it rain?",
+                             "seats": {"Actuary": 0.3}, "q_blind": 0.3, "why": "Actuary: dry week"}) + "\n")
+    out = TMP / "p2.md"
+    r = subprocess.run([sys.executable, "-m", "poly", "p2brief", "--session", s, "--name", "rain", "--market",
+                        "424242", "--refused", "example.com", "--out", str(out)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-400:]
+    text = out.read_text()
+    assert "at the shortlist (" in text and "Yes was 60.0%" in text, text[:600]
+    assert "8 minutes, hard" in text and "example.com" in text and "hltv.org" in text, text[-700:]
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0

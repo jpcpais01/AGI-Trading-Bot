@@ -70,6 +70,28 @@ def _pct(x) -> str:
     return "-" if x is None else f"{x * 100:.1f}%"
 
 
+def prob_arg(text) -> float:
+    """A council number on the command line, as a fraction in (0, 1). "16.5", "16.5%" and "1%" are percents, "0.165"
+    and "0.01" fractions. A bare 0, 1 or 100 is refused: on 2026-12-05 the chair typed 1 for 1% on P vs BQP, the old
+    rule read it as 100%, and `size` printed TRADE YES at the 8% cap on a market the room put at 1%."""
+    s = str(text).strip().replace(" ", "")
+    pct = s.endswith("%")
+    try:
+        v = float(s.rstrip("%"))
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a number: {text!r} (write 16.5, 16.5% or 0.165)") from None
+    if not math.isfinite(v):
+        raise argparse.ArgumentTypeError(f"not a number: {text!r}")
+    if not pct and v in (0.0, 1.0, 100.0):
+        raise argparse.ArgumentTypeError(
+            f"{text!r} is ambiguous or impossible: write a percent with its sign (1%, 99%) or a fraction (0.01)")
+    if pct or v > 1:
+        v = v / 100
+    if not 0 < v < 1:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a chance strictly between 0% and 100%")
+    return v
+
+
 def _held() -> dict:
     """The current mode's book: paper from START_CASH, live from the wallet's cash at go-live."""
     st = _state()
@@ -830,8 +852,7 @@ def cmd_size(args):
     m = _market(snap, args.market)
     quote = _live(m, _quote(m)) if args.live else _quote(m)
     f = _forecast_row(session, m["id"])
-    q_inf = args.q_informed if args.q_informed is not None else f["q_blind"]
-    q_inf = q_inf / 100 if q_inf > 1 else q_inf
+    q_inf = args.q_informed if args.q_informed is not None else f["q_blind"]   # a fraction: prob_arg parsed it
     q = B.blend(q_inf, quote.mid)
     st = _state()
     live = st.get("mode") == "live"
@@ -980,6 +1001,61 @@ def cmd_correct(args):
     print(f"{f.get('question')}: informed {_pct(was)} -> {_pct(args.q_informed)} · blend {_pct(f.get('q_blend'))} -> "
           f"{_pct(q)} at the reveal's {_pct(p)}. No ticket written: re-run `size`/`review` without --record to see "
           f"whether the trade still stands, and say so in the decision.")
+
+
+def cmd_p2brief(args):
+    """PHASE 2: write one phase 2 researcher's brief for a few markets (Dec 5: the chair wrote these by hand, the
+    researchers ran 21-36 minutes against an 8-minute box, mostly on sites that had already refused, and one read a
+    book that had moved since the shortlist as a swapped side). The brief prints the shortlist's time beside every
+    price, lists the sites that refused this session, and boxes the work hard."""
+    session = _session(args)
+    short_path = C.DEBATES / f"{session}-shortlist.txt"
+    short = short_path.read_text() if short_path.exists() else ""
+    at = time.strftime("%H:%M UTC", time.gmtime(short_path.stat().st_mtime)) if short else "?"
+    est = {}
+    est_path = C.NOTES / "estimates.jsonl"
+    if est_path.exists():
+        for line in est_path.read_text().splitlines():
+            r = json.loads(line)
+            if r.get("session") == session:
+                est[str(r.get("market"))] = r
+    refused = sorted({h.strip() for h in (args.refused or "").split(",") if h.strip()} | set(C.REFUSED_HOSTS))
+    parts = []
+    for mid in args.market:
+        r = est.get(str(mid), {})
+        m = re.search(rf"\(id {mid},.*?\n\s+ours .*?market ([\d.]+)% \(bid ([\d.]+) / ask ([\d.]+)\)", short)
+        price = (f"at the shortlist ({at}) the market's Yes was {m.group(1)}% (bid {m.group(2)} / ask {m.group(3)}); "
+                 "it may have moved since: read the live book before you call a side swapped" if m else
+                 "not on the shortlist: read the live book")
+        seats = ", ".join(f"{k} {v * 100:.0f}%" for k, v in (r.get("seats") or {}).items())
+        files = [C.RAW / session / f"{mid}.md", C.RAW / session / f"{mid}-q.md"]
+        parts.append(f"## {mid}: {r.get('question', '?')}\n"
+                     f"- The council's blind number: {_pct(r.get('q_blind'))} Yes ({seats or 'seats not found'}); "
+                     f"{price}.\n"
+                     f"- The seats' blind reasons: {r.get('why', '-')}\n"
+                     f"- Earlier councils: run `python -m poly past --market {mid}` and confirm or update each "
+                     "finding, then what changed since.\n"
+                     f"- Read first: {', '.join(str(f) for f in files if f.exists()) or 'no blind-stage notes'}; and "
+                     f"any scout line on {mid} in {C.LEDGER / 'scout' / session}/picks-*.md.\n"
+                     f"- Write: {C.RAW / session}/phase2-{mid}.md\n")
+    brief = (f"# Phase 2 research: {args.name} (session {session})\n\n"
+             "This is PHASE 2: the council's blind numbers are on record and the prices are revealed. Search freely, "
+             "odds and prices included. For each market, find why the market sits where it does and we sit where we "
+             "do: the facts the crowd has that the council lacked (dated, the last 72 hours first), anything that "
+             "makes the crowd wrong, and the exact rules and resolution source as they stand today.\n\n"
+             + "\n".join(parts) +
+             f"\nTime box: {args.minutes:g} minutes, hard, and about 10 searches in all. At {args.minutes:g} minutes "
+             "write what you have and reply. Write each market's file as you go, every fact with its URL and date. "
+             "Sites that already refused this session (skip them, never retry, never chase them through mirrors): "
+             f"{', '.join(refused) or 'none yet'}. A site that refuses you once is skipped.\n\n"
+             "Your reply (phase 2, so reply normally), for each market in five lines for the room: (1) the fact(s) "
+             "that explain the gap, dated and sourced; (2) what is scheduled before the deadline; (3) the rules point "
+             "that matters; (4) the strongest case for the council's side; (5) which side the facts favour and how "
+             "strongly. Under 120 words a market.\n")
+    out = Path(args.out or f"/tmp/poly_briefs/{session}/p2-{args.name}.md")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(brief)
+    print(f"{out} · {len(args.market)} markets · prices as of the shortlist {at} · {len(refused)} refused sites listed")
 
 
 def cmd_past(args):
@@ -1312,7 +1388,8 @@ def main(argv=None):
         p = sub.add_parser(name, help=helptext)
         p.add_argument("--session")
         p.add_argument("--market", required=True)
-        p.add_argument("--q-informed", type=float, help="the council's number after phase 2's research")
+        p.add_argument("--q-informed", type=prob_arg, help="the council's number after phase 2's research: "
+                       "16.5, 16.5%%, 1%% or 0.01 (a bare 1 is refused as ambiguous)")
         p.add_argument("--live", action="store_true")
         p.add_argument("--record", action="store_true", help="write the decision and the ticket")
         p.add_argument("--hours", type=float, default=C.ORDER_HOURS, help="live: how long the order rests")
@@ -1332,10 +1409,19 @@ def main(argv=None):
     p = sub.add_parser("correct", help="PHASE 2: correct a recorded informed number (no ticket)")
     p.add_argument("--session")
     p.add_argument("--market", required=True)
-    p.add_argument("--q-informed", type=float, required=True)
+    p.add_argument("--q-informed", type=prob_arg, required=True, help="16.5, 16.5%%, 1%% or 0.01")
     p.add_argument("--why", required=True, help="what the research missed, dated")
-    p.add_argument("--p-reveal", type=float, help="the price the decision used (default: the recorded one)")
+    p.add_argument("--p-reveal", type=prob_arg, help="the price the decision used (default: the recorded one)")
     p.set_defaults(fn=cmd_correct)
+    p = sub.add_parser("p2brief", help="PHASE 2: write a phase 2 researcher's brief (prices with their time, refused "
+                       "sites, a hard box)")
+    p.add_argument("--session")
+    p.add_argument("--name", required=True, help="the researcher's topic, e.g. iran")
+    p.add_argument("--market", required=True, nargs="+", help="the market ids it covers")
+    p.add_argument("--refused", help="sites that refused this session, comma-separated (added to config's list)")
+    p.add_argument("--minutes", type=float, default=8.0)
+    p.add_argument("--out", help="where to write it (default /tmp/poly_briefs/<s>/p2-<name>.md)")
+    p.set_defaults(fn=cmd_p2brief)
     p = sub.add_parser("past", help="PHASE 2: earlier councils' numbers, decisions and notes on a market")
     p.add_argument("--session")
     p.add_argument("--market", required=True)
