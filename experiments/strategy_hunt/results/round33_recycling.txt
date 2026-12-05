@@ -1,0 +1,7 @@
+today (no recycling)             whole $471.7 (-18.7%; sold 251, recycled 0) | from Jan 2024 $388.8 (-18.8%; sold 247, recycled 0) | holdout $195.4 (-14.1%; sold 83, recycled 0)
+R33-a recycle after the sleeve   whole $592.2 (-18.5%; sold 269, recycled 92) | from Jan 2024 $488.1 (-18.6%; sold 265, recycled 92) | holdout $205.0 (-14.1%; sold 85, recycled 10)
+R33-b one pool                   whole $609.9 (-18.4%; sold 232, recycled 157) | from Jan 2024 $502.9 (-18.5%; sold 228, recycled 155) | holdout $205.7 (-14.2%; sold 75, recycled 34)
+R33-a, held sold 1c under        whole $566.9 (-18.6%; sold 268, recycled 92) | from Jan 2024 $467.2 (-18.8%; sold 264, recycled 92) | holdout $204.1 (-14.1%; sold 85, recycled 10)
+R33-b, held sold 1c under        whole $566.9 (-18.7%; sold 232, recycled 158) | from Jan 2024 $467.8 (-18.8%; sold 228, recycled 156) | holdout $202.4 (-14.3%; sold 75, recycled 35)
+R33-a recycle after the sleeve: PASS
+R33-b one pool: PASS

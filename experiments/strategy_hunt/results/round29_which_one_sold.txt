@@ -1,0 +1,4 @@
+crowd rule bets 567, which-one bets 129, sleeve bets 1190
+held (today)         whole $471.7 (-18.7%, sold 251) | from Jan 2024 $388.8 (-18.8%, sold 247) | holdout $195.4 (-14.1%, sold 83)
+in the sold sleeve   whole $460.2 (-18.9%, sold 257) | from Jan 2024 $379.5 (-19.0%, sold 251) | holdout $196.1 (-14.4%, sold 84)
+R29: fail

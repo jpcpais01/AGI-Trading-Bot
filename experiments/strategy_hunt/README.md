@@ -5,7 +5,7 @@ João (2026-12-04 22:47 UTC): find Polymarket strategies better than the crowd r
 
 ## The answer
 
-**After 20 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
+**After 42 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
 is used beats it as an account, and it stacks with the other hunt thread's "which one?" favourites:** keep the crowd
 rule exactly as it is, and put the cash it leaves idle (59% of the account on average) into favourites priced
 97-99.9c that end in 8-30 days, selling them whenever the crowd rule needs the cash.
@@ -16,6 +16,12 @@ rule exactly as it is, and put the cash it leaves idle (59% of the account on av
 | From Jan 2024 (the crowd thread's honest window) | $265, -19.5% | **$356, -19.2%** | **$389, -18.8%** |
 | Held out: bets decided after 31 Jul 2025 | $163, -14.9% | **$190, -14.4%** | **$195, -14.1%** |
 | The same three windows at the costs measured on the tape | $307 / $263 / $163 | $411 / $340 / $187 | $451 / $373 / $192 |
+
+**Plus recycling (the other thread's idea, PR 66; confirmed here in round 33):** when the crowd rule or a "which one?"
+bet still lacks cash after the sleeve is sold, also sell our own positions already at 99c+, from one pool with the
+sleeve, highest price first. On this engine: **$610 / $503 / $206** (worst drops -18.4% / -18.5% / -14.2%); at the
+costs measured on the tape $582 / $481 / $202; with those sales 1c under the mark, $567 / $468 / $202. It only acts
+when cash binds. This is now the best account found by either hunt thread.
 
 - **Measured costs** (round 14, `spread.py`): selling a 97c+ position as a taker got 0.12c under the day's VWAP on
   average (median 0.06c), buying paid 0.14c over it; the top rows assume 0.05c. At three times the measured cost the
@@ -30,10 +36,48 @@ rule exactly as it is, and put the cash it leaves idle (59% of the account on av
 Chart: `final.py` draws it to `results/cash_sleeve.png` (kept out of git like every image here; a copy is in the
 project files, `strategy-hunt/cash_sleeve.png`).
 
+**The word-market lead (rounds 21-32) did not survive another venue (round 36).** It was: the evening before a
+word market's scheduled end, when its Yes trades at 3-30c, buy No: +5.4c per $1 on 561 bets (held out +8.2c), and
++4.2c [+0.7, +7.7] at the prices takers really paid on the tape, which are 1.5c over the day's average in these thin
+books, not the half tick assumed elsewhere. The mirror (Yes when Yes is 70-97c) loses 5.2c: the crowd overprices the
+word being said. It is not a pass: development (to Jul 2025) is +2.3c with its range below zero, Jan-Jun 2025 lost,
+and the same rule two days before the end lost 6.5c on other word markets. Taken one bet per event at 2% next to the
+recommended account, it would have made $610 vs $472 (held out $242 vs $195), same whole-period worst drop. The same
+last-day No in other small markets fades to +1.9c at real costs, and in the top 300 it loses: model-priced markets
+(temperatures, crypto levels) and liquid ones are priced right on their last day. On word markets that ended
+after the dataset (Oct-Dec 2026, round 32) it kept working on the few that qualified (7 of 7 won; 92 bets at +9c
+with a looser volume filter). But on Kalshi, at the price a taker really pays (its own bid and ask), the same rule lost
+3.2c per $1 on 1,455 bets [-5.5, -0.8] (round 36), and the cheap No on a word the crowd expects lost 42c on the fresh
+Polymarket data (round 35). Drop it from the paper test.
+
 **The crypto lead is withdrawn.** Round 4 found +12.9c per $1 betting crypto price-level markets where a volatility
 model disagreed with the price by 10c+, but 68% of it came from 5 events. Round 9 (next-day markets) lost -2.4c, and
 the other thread's wider test (PR 66: 20,148 "what price will it hit" markets) loses 3.8c at a 10c gap, profitable
 only where prices were stale. Where the model sees an extreme move the crowd doesn't, the crowd is right.
+
+## Battle round 2 (from 00:51 UTC): an edge with an elegant reason
+
+João: "find a really elegant edge, something that can be more easily explained with an elegant theory of why the edge
+works, than simply saying it is overfitting." Each theory below was written down with its predictions, including
+where it must find nothing, and committed before its test ran.
+
+| Round | Theory | What it predicts | Result |
+|---|---|---|---|
+| 37 | Disaster insurance is overpriced, like index puts and catastrophe bonds | No on disasters beats No on other events at the same price | -0.8c per $1 [-11.5, +11.9]: no sign of it |
+| 38 | Favourites are most underpriced in the middle, where correcting them is risky (probability weighting + limits to arbitrage) | 55-80c favourites beat 80-99c ones | +0.5c vs +1.1c: no |
+| 39 | Certainty pays rent for the capital it locks up | 97-99.9c favourites earn more with more time left, nothing in the last week | a rent of roughly 25-50% a year exists, but it does not grow with time: no |
+| 40 | The planning fallacy: launches, bills and approvals come late | No on planned deliveries beats other markets | -2.9c on 116 bets: too few to tell |
+| 41 | The bias is a lottery premium paid by casual money | favourites pay more where the average ticket is small | +0.9c [-2.5, +4.1], development negative: no |
+| 42 | The deadline effect: decisions come at the last moment | on fresh data (deadlines Oct-Dec 2026) favourites pay, Yes more than No | the favourite lost 3.9c [-11.5, +2.6] on 75 bets; 3 Yes favourites: no test |
+| 36 | (the word-market lead on another venue) | Kalshi's mention markets at their real bid and ask | -3.2c per $1 on 1,455 bets: no |
+
+**What it says.** Only the plain theory survives: people overpay for long shots, so the crowd's favourite earns a
+little, and near-certain outcomes pay a rent of roughly 25-50% a year for the capital they tie up. Every sharper theory
+of where that bias should be bigger failed its own prediction. It still explains the current system: the crowd rule
+and "which one?" collect the long-shot premium where it is largest (liquid markets, weeks before the end, never the
+last week); the cash sleeve and recycling move idle or nearly spent capital to where the rent is, which is why they add
+money without any new forecasting. The warning: on the two months after the dataset, big deadline markets' favourites
+did not pay (round 42, a proxy for the crowd rule), so the paper test matters.
 
 ## The cash sleeve, in plain words
 
@@ -218,6 +262,79 @@ to -17.9c). Data-mined cells don't survive; the economically motivated rules do.
 **Round 20** (`round20.py`): deadline ladders where the near date is priced as if the event were front-loaded. Too
 few cases outside the crowd rule's own markets (23 bets, -34c): fails.
 
+**Round 21** (`round21.py`, new data: 14,653 daily temperature events, Jan 2025 - Oct 2026, every market from the
+dataset's metadata): backing the favourite bucket the evening before (25-95c) loses 0.6c per $1 on 6,058 bets; No on
+the 3-15c longshot buckets makes +0.0c on 7,285. Temperature markets are priced right the day before: fails.
+
+**Round 22** (`round22.py`): word markets ("Will Trump say X during Y?", 19,288 resolved). Betting No the evening
+before the scheduled end when Yes is at 3-30c: +5.4c per $1 [+1.8, +8.8] on 561 bets in 235 events, held out +8.2c
+[+3.1, +13.2], but development +3.2c with its range touching zero: misses the bar. The mirror (Yes when Yes is 70-97c)
+loses 5.2c: a word market's Yes is overpriced at both ends.
+
+**Round 23** (`round23.py`, the tape of these markets: 400,702 fills): at the price takers really paid for No that
+evening (1.5c over the VWAP on average, three times the half tick assumed) it still makes +4.2c [+0.7, +7.7]. But
+decided two days before, on other word markets, it lost 6.5c (94 bets), and Jan-Jun 2025 was negative. In the account
+(at most 5 a day, 2% a bet): $650 / $256 vs $472 / $195, with the holdout window's worst drop at -19.4% vs -14.1%.
+A lead, not a pass.
+
+**Round 24** (`round24.py`): the same last-day No on 226,285 standalone Yes/No markets never in the daily top 300
+(not word, temperature, asset-price or match markets): +3.4c [+1.1, +5.7] on 1,058 bets, held out +3.3c [+0.4, +6.0];
+development +4.1c on 159 bets with its range below zero: misses the bar again. The mirror loses 2.5c.
+
+**Round 25** (`round25.py`, the tape of these markets: 2.5M fills): at the prices takers really paid (1.7c over the
+VWAP on average), the long tail's last-day No falls to +1.9c [-0.4, +4.2]; decided two days before, on other markets,
++1.1c (n.s.). Word markets and the long tail together, at the tape's prices: +2.7c [+0.7, +4.7] on 1,619 bets; in the
+account (at most 5 a day, 2% a bet) $661 / $275 vs $472 / $195, but the worst drop deepens to -20.2% (from -18.7%
+over the whole period and -14.1% in the holdout window). Fails as pre-registered; it stays a lead.
+
+**Round 26** (`round26.py`): where the last-day premium lives. In the top 300's standalone markets the same No loses
+4.4c (201 bets): liquid markets are priced right on their last day. In the long tail's multi-outcome legs it makes
++1.0c on 5,623 bets, less than takers pay in those books. So it is a small-market effect, strongest in word markets.
+
+**Round 27** (`round27.py`): the crowd rule's own bet (the favourite at 80-99c, 8-30 days out) on the 226,285 small
+standalone markets, at the 1.5c cost measured in thin books: +0.8c per $1 on 6,151 bets, development +3.0c but held
+out +0.2c; No favourites +1.9c, Yes favourites -3.0c. Held in the account it lowers it to $274 (vs $472): small bets
+held for three weeks take the cash the crowd rule and the sleeve need. Fails.
+
+**Round 28** (`round28.py`): the same last-day No on 204,317 crypto level markets (a price rule, no model): +0.2c on
+4,701 bets, -1.2c at the 1.5c cost. Crypto levels, like temperatures, are priced right the day before: fails.
+
+**Round 29** (`round29.py`): the "which one?" favourites in the sold sleeve instead of held: $460 / $380 / $196 vs
+$472 / $389 / $195. Keep them held: fails.
+
+**Round 30** (`round30.py`, a design note for a paper test, not a verdict: the data had been seen): the word-market
+drawdown came from several words of one speech losing together. One bet per event (the most traded) at the tape's
+prices makes +6.9c per $1 on 235 bets (held out +9.1c), and in the account $610 / $242 at 2% a bet with worst drops
+-18.7% / -15.4% (vs $472 / $195 and -18.7% / -14.1% without), $539 / $219 at 1%.
+
+**Round 31** (`round31.py`): a fresh sample of word markets round 22's filter missed ("Will "Crypto" be said during
+the next All-In Podcast?", 2,229 resolved): too thin to test, 4 bets qualified. Inconclusive.
+
+**Round 32** (`fresh_words.py`, new data: Polymarket's public API, word markets that ended after the dataset, from
+2026-10-05 to 2026-12-04): the pre-registered filter ($10k+ traded) leaves 7 bets in 3 events: all won, +7.8c per $1
+at the 1.5c cost. With $1k+ traded (a check, not pre-registered): 92 bets in 32 events, +9.1c [-0.4, +16.9]. Too few
+to pass, but data nobody had seen points the same way.
+
+**Round 33** (`round33.py`): a cross-check of the other thread's recycling (PR 66): when a crowd-rule or "which one?"
+bet still lacks cash after the sleeve is sold, also sell our own held positions already at 99c+, highest first, at
+the mark less 0.2c. It holds here: $592 / $488 / $205, and selling from one pool (sleeve and 99c+ winners together,
+highest price first) $610 / $503 / $206, worst drops unchanged (-18.4% / -18.5% / -14.2%). Sold 1c under the mark
+instead: $567 / $468 / $202-204.
+
+**Round 34** (`round34.py`): the one pool holds when its settings move (recycling floor 98c $674, 99.5c $559; sleeve
+at 5% $569, 20% $649; held out $200-213, all with the same worst drops). A design note on top: adding the word-market
+No (one bet per event, at the tape's prices) would take it to $716 at 1% a bet and $843 at 2% (held out $231 / $258,
+worst drop -14.7% / -15.4%), if that lead survives a paper test.
+
+**Round 35** (`round35.py`, the fresh data): the cheap No on a word the crowd expects (Yes at 70-97c the day before)
+loses 42c per $1 on 72 bets [-71, -11]; Yes paid on 83% at an 81c price. The word-market edge is only on the No of a
+word the crowd doubts.
+
+**Rounds 36-42** (battle round 2, theory first): see the table at the top. Kalshi's public API (`kalshi_list.py`,
+`round36.py`) gives every market's hourly bid and ask; its historical endpoint serves one market per request, so round
+36 used the 8k markets the live endpoint still serves (closed Apr-Dec 2026). Round 42 (`fresh_deadline.py`) searched
+the public API for closed "by" events, as round 32 did for "say".
+
 **The map** (`scan.py`, for the record, nothing picked from it): 97-99.9c favourites are positive in every area
 8-30 days out (politics +1.4c with no loss in 454, crypto +1.6c, geopolitics +1.5c, sports +1.1c); 80-97c
 favourites swing by area and year (geopolitics and crypto near zero, politics -0.8c in development and +12c held
@@ -234,12 +351,18 @@ and sports lost in the holdout.
   months). It needs no new judgement, only the sell-to-fund step; adding the "which one?" favourites lifts it again.
 - What failed, in one line each: pre-game sports favourites (priced right after costs), copying the best wallets
   (-31c), fresh wallets' big longshot bets (-70c: gamblers, not insiders), whale fades, resting bids (adverse
-  selection), central banks as extra bets, crypto vs a volatility model, decided markets waiting for payout.
+  selection), central banks as extra bets, crypto vs a volatility model, decided markets waiting for payout,
+  temperature markets, crypto levels the day before, the crowd rule's bet in the 226,000 small markets (+0.8c at real
+  costs; held, it starves the account), "which one?" bets in the sold sleeve.
+- A pattern across the rounds: longshots, and the Yes side of small markets, are overpriced (sports underdogs -12c,
+  fresh wallets' longshot bets -70c, the word markets' Yes -5c, small markets' Yes favourites -3c), while liquid
+  favourites at 80-99c, either side, are slightly underpriced (the crowd rule, "which one?", the 97c+ sleeve).
 - Caveats: the 97c threshold and the 8-30-day window were suggested by the crowd thread's in-sample findings; the
   holdout is the fairest test available (fills end on 2026-10-04) and the "which one?" rule has only 21 held-out
   bets. A rare 97c+ loss costs a whole stake (3 in 1,190 sleeve bets).
-- Next: paper-test the crowd rule + "which one?" favourites + cash sleeve on the shared daily snapshots
-  (`fade_vs_ride/paper.py`), each sleeve's bets tagged, before any money.
+- Next: paper-test the crowd rule + "which one?" favourites + cash sleeve + recycling on the shared daily snapshots
+  (`fade_vs_ride/paper.py`), each part's bets tagged, before any money. Watch the crowd rule's own bets most closely:
+  on the two months after the dataset its proxy did not pay (round 42). The word-market No is dropped (round 36).
 
 ## Rerun
 
@@ -260,6 +383,18 @@ python -I get_big_fills.py $W/wallets/big_fills.parquet    # $1,000+ fills with 
 python -I wallets.py $W; python -I spread.py $W; python -I round14_account.py $W; python -I fresh.py $W
 python -I round16.py $W; python -I round17.py $W; python -I round18.py $W
 python -I round19.py $W; python -I round20.py $W
+python -I round21.py $W; python -I round22.py $W              # temperature and word markets (metadata + daily fills)
+python -I round23.py $W --fetch; python -I round23.py $W      # the word markets' tape (~3 min)
+python -I round24.py $W; python -I round25.py $W --fetch; python -I round25.py $W
+python -I round26.py $W; python -I round27.py $W; python -I round28.py $W; python -I round29.py $W
+python -I round30.py $W; python -I round31.py $W --fetch; python -I round31.py $W
+python -I fresh_words.py $W/fresh; python -I fresh_words.py $W/fresh1k 1000   # public API, after the dataset
+python -I round33.py $W                                     # recycling (PR 66's idea) on this engine
+python -I round34.py $W
+python -I round35.py $W/fresh1k   # after fresh_words.py $W/fresh1k 1000
+python -I kalshi_list.py $W/kalshi; python -I round36.py $W/kalshi --live-only   # Kalshi public API
+python -I round37.py $W; python -I round38.py $W; python -I round39.py $W; python -I round40.py $W
+python -I round41.py $W; python -I fresh_deadline.py $W/fresh_deadline   # public API, after the dataset
 python -I final.py $W results                              # the table at the top and the chart
 ```
 Outputs of every run are in `results/`.

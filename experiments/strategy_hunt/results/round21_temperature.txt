@@ -1,0 +1,28 @@
+temperature bucket markets resolved: 155,720; date in the question = scheduled end: 155,043
+events with 3+ buckets: 14,653 (155,034 buckets), target days 2025-01-22..2026-10-04
+buckets priced the day before: 83,608 in 12,607 events; with an evening fill: 30,765
+R21-a favourite bucket 25-95c     6058 bets  6058 ev lost 3128 paid 47.1c -0.64c [-3.54,+2.07] held   2d -9.8%/mo | dev +2.91c [-5.13,+11.16] n=841 | hold -1.21c [-4.29,+1.85] n=5217 | 25: -7.4(147) 26: -0.5(5911)  -> fail
+   won 48.4% at 47.1c paid (cost 0.68c)
+R21-b No on 3-15c buckets         7285 bets  5018 ev lost  562 paid 91.7c +0.04c [-0.62,+0.73] held   2d +0.7%/mo | dev -0.59c [-2.01,+0.78] n=1417 | hold +0.20c [-0.54,+0.95] n=5868 | 25: -2.3(225) 26: +0.1(7060)  -> fail
+   won 92.3% at 91.7c paid (cost 0.43c)
+
+checks (development = target days up to 2026-03-31)
+   R21-a paid 25-40c              1921 bets  1921 ev lost 1271 paid 34.2c -3.40c [-9.39,+2.51] held   2d -51.7%/mo | dev -3.33c [-18.12,+12.59] n=295 | hold -3.41c [-10.20,+3.00] n=1626 | 25:-26.4(32) 26: -3.0(1889)
+   R21-a paid 40-55c              2416 bets  2416 ev lost 1245 paid 46.5c +2.41c [-1.80,+6.56] held   2d +36.7%/mo | dev +4.40c [-7.83,+16.76] n=290 | hold +2.14c [-2.51,+6.55] n=2126 | 25: -0.9(64) 26: +2.5(2352)
+   R21-a paid 55-70c               848 bets   848 ev lost  307 paid 60.8c +3.53c [-1.67,+8.65] held   2d +53.8%/mo | dev +8.03c [-6.44,+22.04] n=118 | hold +2.81c [-2.97,+8.72] n=730 | 25: +0.3(37) 26: +3.7(811)
+   R21-a paid 70-85c               286 bets   286 ev lost   63 paid 76.3c +1.15c [-5.68,+7.33] held   2d +17.4%/mo | dev +4.96c [-8.85,+19.72] n=50 | hold +0.34c [-7.01,+7.48] n=236 | 25:-12.9(9) 26: +1.6(277)
+   R21-a paid 85-96c               210 bets   210 ev lost   13 paid 91.2c +2.20c [-1.76,+5.61] held   2d +33.5%/mo | dev +3.57c [-6.27,+10.20] n=35 | hold +1.93c [-2.13,+5.61] n=175 | 26: +2.2(210)
+   R21-a costs x2                 6058 bets  6058 ev lost 3128 paid 47.1c -2.17c [-5.01,+0.48] held   2d -33.1%/mo | dev +1.71c [-6.20,+9.85] n=841 | hold -2.80c [-5.81,+0.21] n=5217 | 25: -8.4(147) 26: -2.0(5911)
+   R21-a fee rate 0.05            6058 bets  6058 ev lost 3128 paid 47.1c -2.34c [-5.18,+0.32] held   2d -35.7%/mo | dev +2.87c [-5.16,+11.13] n=841 | hold -3.18c [-6.19,-0.19] n=5217 | 25: -7.4(147) 26: -2.2(5911)
+   R21-a without UTC+9 and beyond  5191 bets  5191 ev lost 2736 paid 46.2c -1.10c [-4.17,+2.04] held   2d -16.8%/mo | dev +2.07c [-6.43,+10.53] n=718 | hold -1.61c [-5.00,+1.69] n=4473 | 25: -7.4(147) 26: -0.9(5044)
+   R21-b paid 85-90c              1371 bets  1295 ev lost  139 paid 87.7c +1.79c [-0.11,+3.56] held   2d +27.3%/mo | dev +1.99c [-2.99,+6.51] n=203 | hold +1.76c [-0.23,+3.63] n=1168 | 25: +1.9(20) 26: +1.8(1351)
+   R21-b paid 90-94c              1769 bets  1631 ev lost  140 paid 92.1c -0.59c [-1.93,+0.73] held   2d -8.9%/mo | dev -0.43c [-3.36,+2.50] n=349 | hold -0.62c [-2.23,+0.83] n=1420 | 25: +3.3(45) 26: -0.7(1724)
+   R21-b paid 94-98c              2282 bets  2031 ev lost   65 paid 96.1c +0.82c [+0.05,+1.49] held   2d +12.4%/mo | dev +1.02c [-0.48,+2.29] n=546 | hold +0.75c [-0.14,+1.57] n=1736 | 25: +0.1(86) 26: +0.8(2196)
+   R21-b costs x2                 7285 bets  5018 ev lost  562 paid 91.7c -0.43c [-1.09,+0.25] held   2d -6.6%/mo | dev -0.95c [-2.37,+0.41] n=1417 | hold -0.31c [-1.04,+0.44] n=5868 | 25: -2.6(225) 26: -0.4(7060)
+   R21-b fee rate 0.05            7285 bets  5018 ev lost  562 paid 91.7c -0.23c [-0.89,+0.46] held   2d -3.5%/mo | dev -0.60c [-2.02,+0.78] n=1417 | hold -0.14c [-0.88,+0.61] n=5868 | 25: -2.3(225) 26: -0.2(7060)
+   R21-b without UTC+9 and beyond  6196 bets  4350 ev lost  491 paid 91.7c -0.16c [-0.88,+0.58] held   2d -2.4%/mo | dev -1.38c [-3.00,+0.12] n=1193 | hold +0.14c [-0.69,+0.90] n=5003 | 25: -2.3(225) 26: -0.1(5971)
+
+account (crowd rule + which one + cash sleeve; whole / hunt holdout from Aug 2025)
+   without temperature bets | whole $471.7 (-18.7%) | holdout $195.4 (-14.1%)
+   + R21-a (5 a day, 2% each; failed, for the record) | whole $97.9 (-82.6%) | holdout $44.0 (-83.0%)
+   + R21-b (5 a day, 2% each; failed, for the record) | whole $381.6 (-25.2%) | holdout $177.7 (-25.1%)

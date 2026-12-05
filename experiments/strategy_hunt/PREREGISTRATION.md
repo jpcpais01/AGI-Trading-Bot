@@ -354,3 +354,454 @@ at twice that ratio or more, it is front-loading the event (impatience).
 Outcome of round 20 (run 23:57 UTC): fails on too little: only 108 near deadline markets outside the crowd rule's
 have a priced later sibling; R20-a 23 bets, -34.0c; R20-b 17 bets, all lost (Yes at 1.2c). Ladders mostly live in
 the crowd rule's own markets.
+
+## Round 21 (written before running it, 00:07 UTC): daily temperature markets
+
+New data: "Highest/lowest temperature in <city> on <date>?" events (one market per temperature bucket), almost all
+from Dec 2025 on, so they played no part in anything above; prices from the daily fills, markets from the dataset's
+metadata (every market, not only the top 300).
+- Markets: question names a highest or lowest temperature and a date, the event has 3+ buckets, the market resolved
+  1/0 (closed and 98c/2c counts as paid). Target day = the UTC date of the scheduled end (checked against the
+  question's month and day; mismatches dropped).
+- Timing as everywhere: decide at 21:00 UTC the day before the target day on that day's VWAP before 21:00 ($100+),
+  else the last $100+ day up to 3 days back; fill on that evening's VWAP after 21:00 ($100+), else no bet. Costs: half
+  a tick (0.5c, 0.05c beyond 4-96c) and the taker fee from 2026-03-30 at the weather rate (0.01 x p x (1-p)).
+- R21-a: Yes on the event's favourite bucket (the highest decision price among its priced buckets) if priced 25-95c.
+- R21-b: No on every bucket whose Yes is priced 3-15c (the longshot buckets).
+- Development = target days up to 2026-03-31, holdout = after (the hunt's usual split leaves under 300 events in
+  development). Bar as round 1 (development 50+ bets, mean and range by event above zero; holdout mean above zero).
+- Checks (not the verdict): by price band; costs doubled; fee rate 0.05; cities east of UTC+8 (where the evening fill
+  runs into the local afternoon) left out.
+- If one passes: at most 5 such bets a day (the most-traded events that evening), 2% a bet, held next to the crowd
+  rule + "which one?" + cash sleeve account; passes if the account beats $472 / $195 (whole / holdout) with a worst
+  drop no more than one point deeper.
+
+## Round 22 (written before running it, 00:07 UTC): word-mention markets
+
+"Will <person> say <word> during <event>?" markets (question says say / says / mention), all of them from the
+dataset's metadata (19,471; the panel saw only the most-traded ones in the top 300).
+- Target day = the UTC date of the scheduled end; decide the day before at 21:00 UTC, fill that evening, exactly as
+  round 21, the market undecided at the decision (2-98c). Fee rate 0.01 (mentions).
+- R22-a: No when Yes is priced 3-30c (bet against the word). R22-b (the mirror): Yes when Yes is priced 70-97c.
+- Development = decided up to 2025-07-31, holdout = after. Bar as round 1.
+- Checks: without the markets the panel ever held (fresh markets only); costs doubled; by price band; one bet per
+  event.
+
+Outcome of round 21 (run 00:09 UTC): fails. 14,653 temperature events, 12,607 priced the day before. R21-a
+(favourite bucket, 25-95c): 6,058 bets, -0.64c [-3.54, +2.07], development +2.91c [-5.13, +11.16], holdout -1.21c.
+R21-b (No on 3-15c buckets): 7,285 bets, +0.04c [-0.62, +0.73], development -0.59c. Temperature markets are priced
+right the day before; at 5 a day and 2% each the account falls to $98 (R21-a) and $382 (R21-b) vs $472.
+
+Outcome of round 22 (run 00:10 UTC): R22-a fails the bar narrowly, R22-b fails. R22-a (No when Yes is 3-30c the day
+before): 561 bets in 235 events, +5.38c [+1.81, +8.82], 57 lost; development +3.17c [-1.79, +7.94] on 316 (the range
+touches zero: fail), holdout +8.22c [+3.07, +13.19] on 245; by year 2024 +6.3c, 2025 -0.7c, 2026 +9.7c. Fresh markets
+only +6.53c, costs x2 +4.77c, one bet per event +8.12c [+3.20, +12.61]. R22-b (Yes when Yes is 70-97c): -5.19c
+[-10.87, +0.08]: the Yes side of a word market is overpriced at both ends. The round-21-style account (5 a day, 2%
+each, added to crowd rule + which one + cash sleeve; not pre-registered for this round): $714 / $275.5 vs $472 / $195,
+worst drop -19.1% vs -18.7%. A lead, not a pass: round 23 checks it.
+
+## Round 23 (written before running it, 00:11 UTC): is the word-market No real?
+
+R22-a missed the development bar and its costs assume half a tick in thin markets. Checks, fixed before running:
+- R23-a, costs from the tape: every fill in R22-a's markets (the dataset's quant.parquet). For each bet, the price
+  takers paid for No on the fill evening (taker sells of Yes after 21:00 UTC on the decision day, volume-weighted),
+  plus the fee, replaces VWAP + half a tick; where no such fill exists, VWAP + 1c. Passes if the mean stays above
+  +2c with its range above zero.
+- R23-b, a second decision point: the same rule decided two days before the scheduled end's date (fill that evening),
+  markets not bet in R22-a only. Bar as round 1 on its own bets (development range above zero, or, if under 50
+  development bets, the whole range above zero on 50+ bets).
+- R23-c, the account at the measured costs: crowd rule + which one + cash sleeve + R22-a (at most 5 a day, the most
+  traded first, 2% a bet, held). Passes if it beats $472 / $195 (whole / holdout) with a worst drop no more than one
+  point deeper.
+- Verdict: R22-a becomes a recommended sleeve only if R23-a and R23-c pass and R23-b's mean is positive; otherwise it
+  stays a lead for the paper test.
+
+Outcome of round 23 (run 00:15 UTC): the word-market No stays a lead, not a pass.
+- R23-a passes: 514 of 561 bets had taker No buys that evening; takers paid 1.49c over the evening VWAP on average
+  (median 1.0c, 90% under 4.1c), three times the half tick assumed. At those prices: +4.16c [+0.70, +7.67];
+  development +2.31c [-2.55, +7.02], holdout +6.54c [+1.45, +11.80].
+- R23-b fails: decided two days before, on markets R22-a did not bet: 94 bets, -6.48c [-17.91, +3.36].
+- R23-c: $650 / $256 vs $472 / $195, worst drop -19.4% vs -18.7% over the whole period but -19.4% vs -14.1% in the
+  holdout window: fails on the holdout drop. The first run printed $643 / $253 with a -32.7% drop, an artifact of
+  marking each position at the evening VWAP while it cost the tape's price (6 bets were bought 5c+ under the VWAP
+  when the word was said that evening, so they showed a paper gain of several times their cost for a day); marked at
+  cost, as above. Both lines are in results/round23_word_check.txt.
+- Verdict, as fixed before the run: R23-b's mean is negative, so betting against the word stays a lead for the paper
+  test (with 2025's first half negative and the measured cost at 1.5c), not a recommended sleeve.
+
+## Round 24 (written before running it, 00:13 UTC): "nothing ever happens" on the long tail's last day
+
+If the word markets' Yes is overpriced because a crowd likes to bet that something will happen, the same should
+show in other small, short-lived "will X happen" markets. This round looks where nothing so far has looked: markets
+never in the daily top 300.
+- Markets: binary Yes/No markets that are not legs of a multi-outcome event (neg_risk = 0), closed, scheduled to end
+  from 2022-12-01, never in the panel; word markets, temperature, asset prices (above / below / between / price /
+  up or down / a $ amount) and match markets (" vs ", "beat") left out.
+- Timing, costs (fee rate 0.01) and the undecided filter exactly as rounds 21-22: decide at 21:00 UTC the day before
+  the scheduled end's date, fill that evening.
+- R24-a: No when Yes is 3-30c. R24-b (the mirror): Yes when Yes is 70-97c.
+- Development = decided up to 2025-07-31, holdout = after. Bar as round 1. Checks: costs x2; fee rate 0.05; one bet
+  per event; by price band.
+
+Outcome of round 24 (run 00:16 UTC): R24-a fails the bar narrowly, R24-b fails; the same pattern as the word markets.
+226,285 standalone markets outside the panel, 9,622 priced and undecided the day before, 2,898 with an evening fill.
+R24-a (No when Yes is 3-30c): 1,058 bets in 635 events, +3.38c [+1.05, +5.71], 105 lost; development +4.07c [-1.02,
++8.48] on 159 (range below zero: fail), holdout +3.26c [+0.44, +5.95] on 899; costs x2 +2.82c; one bet per event
++1.52c [-1.46, +4.57]. R24-b (Yes when Yes is 70-97c): -2.50c [-8.07, +3.25]. Outside the top 300, the crowd
+overprices "it will happen" on the last day, in word markets and elsewhere, but development samples are thin.
+
+## Round 25 (written before running it, 00:16 UTC): is the long tail's last-day No real?
+
+The same checks as round 23, for R24-a, then the two together.
+- R25-a: R24-a at the tape's prices (taker No buys that evening, volume-weighted, plus the fee; VWAP + 1c where none).
+  Passes if the mean stays above +2c with its range above zero.
+- R25-b: R24-a's rule decided two days before the scheduled end's date, on markets R24-a did not bet. Bar as round
+  23-b (round 1's, or the whole range above zero on 50+ bets if under 50 in development).
+- R25-c: the account: crowd rule + "which one?" + cash sleeve + the last-day No in word markets and the long tail
+  (R22-a and R24-a at the tape's prices, at most 5 a day together, the most traded first, 2% a bet, marked at cost
+  until the payout). Passes if it beats $472 / $195 (whole / holdout) with worst drops in both windows no more than
+  one point deeper.
+- Verdict: the last-day No becomes a recommended sleeve only if R25-a, R25-b and R25-c all pass; otherwise it stays a
+  lead for the paper test, and R25-c's account is the size of the prize if it holds.
+
+Outcome of round 25 (run 00:20 UTC): fails; the last-day No stays a lead for the paper test.
+- R25-a fails: takers paid 1.67c over the evening VWAP for No (median 0.74c); at the tape's prices R24-a makes +1.91c
+  [-0.41, +4.22] (development +2.88c, holdout +1.74c).
+- R25-b fails: two days before, on markets R24-a did not bet: 365 bets, +1.08c [-2.70, +5.16].
+- R25-c fails: word markets and the long tail together at the tape's prices make +2.69c [+0.74, +4.70] on 1,619 bets
+  (development +2.50c [-0.95, +5.82], holdout +2.77c [+0.38, +4.97]); in the account (1,134 bets at 2%, at most 5 a
+  day) $661 / $275 vs $472 / $195, but the worst drop deepens to -20.2% from -18.7% (whole) and -14.1% (holdout).
+
+## Round 26 (written before running it, 00:17 UTC): where does the last-day "it will happen" premium live?
+
+Rounds 22 and 24 found it in small markets. Two more places, same timing and rule (decide at 21:00 UTC the day before
+the scheduled end's date, fill that evening, No when Yes is 3-30c), same exclusions (word, temperature, asset-price
+and match markets):
+- R26-a, the most liquid markets: the panel's (daily top 300) standalone markets (not legs of a multi-outcome event,
+  not match winners or spreads) on their last day before the scheduled end, the panel's own timing and costs.
+- R26-b, the long tail's multi-outcome legs: markets outside the panel that are legs of a multi-outcome event
+  (neg_risk = 1), as round 24 otherwise.
+- Bar as round 1, per rule. Reported as a map whatever the outcome: no account test unless one passes.
+
+Outcome of round 26 (run 00:20 UTC): both fail; the premium lives in small standalone markets only. R26-a (top 300
+standalone markets on their last day): 201 bets, -4.38c [-9.86, +0.87]: in liquid markets the crowd is right on the
+last day, as the fade-vs-ride study found. R26-b (the long tail's multi-outcome legs): 5,623 bets, +1.00c [+0.02,
++2.04], development +2.83c [-0.42, +5.82], holdout +0.80c: under the 1.5-1.7c that takers really pay in thin books.
+
+## Round 27 (written before running it, 00:21 UTC): the crowd rule's bet in the long tail
+
+Can the crowd rule's own bet (the favourite at 80-99c, a few weeks before the scheduled end) be widened to the
+markets outside the daily top 300, where most markets live?
+- Markets: round 24's (standalone Yes/No markets never in the panel, same exclusions).
+- Each day with 8-30 days left to the scheduled end's date: the decision price as in rounds 21-25 (the VWAP before
+  21:00 UTC, $100+, else the last $100+ day up to 3 days back); the favourite at 80-99c qualifies; the first
+  qualifying day with a fill becomes the bet (that evening's VWAP after 21:00, $100+, else the next day's VWAP,
+  $100+). Held to the end.
+- Costs: the measured cost in thin books, 1.5c over the VWAP (rounds 23 and 25), plus the fee (rate 0.01) from
+  2026-03-30. The half-tick version is printed for reference.
+- R27-a: all such favourites. Checks: Yes and No favourites apart; by price band; one bet per event; 15-30 days left.
+- Bar as round 1 at the 1.5c cost. If it passes: added to crowd rule + "which one?" + cash sleeve at 2% a bet, at
+  most 5 new a day, held; passes if the account beats $472 / $195 with worst drops no more than one point deeper.
+
+Outcome of round 27 (run 00:22 UTC): passes per bet, fails as an account, so it fails. R27-a: 6,151 bets in 3,251
+events at the 1.5c cost, +0.82c [-0.13, +1.74]; development +2.99c [+1.62, +4.37] on 1,351, holdout +0.21c [-0.92,
++1.35] on 4,800 (above zero, barely). At half a tick +2.09c. Yes favourites lose 3.0c, No favourites make +1.9c
+[+0.9, +2.9] (holdout +1.3c). In the account (2,776 bets at 2%, at most 5 a day, held ~22 days) $274 / $113 vs
+$472 / $195: the held long-tail bets lock up the cash the crowd rule and the sleeve earn more on.
+
+## Round 28 (written before running it, 00:23 UTC): crypto longshot levels the day before
+
+The word markets' and the long tail's Yes is overpriced on the last day; round 9 saw a hint of the same in next-day
+crypto levels (the model's No calls +8.8c, n.s., on 70 bets of 557 markets). This round takes every crypto level
+market in the dataset's metadata, with a price rule and no model.
+- Markets: binary Yes/No, resolved, the question names a crypto asset (bitcoin, btc, ethereum, eth, solana, sol, xrp,
+  dogecoin, doge, bnb, cardano, ada, litecoin, ltc, avalanche, avax, polkadot, chainlink, link, sui, pepe, shib,
+  hyperliquid, hype) and a level (above, below, reach, hit, dip, between, or a $ amount); "up or down" left out.
+- Timing as rounds 21-25 (decide at 21:00 UTC the day before the scheduled end's date, fill that evening, 2-98c),
+  half a tick plus the fee at the crypto rate (0.01).
+- R28-a: No when Yes is 3-30c (against the move). R28-b (the mirror): Yes when Yes is 70-97c.
+- Bar as round 1. Checks: at the 1.5c cost; one bet per event; by price band; markets round 9 could see (the panel's)
+  left out.
+
+## Round 29 (written before running it, 00:23 UTC): the "which one?" favourites in the sold sleeve
+
+Account mechanics, no new bets. Today the "which one?" favourites are held like the crowd rule's (they make the cash
+sleeve sell to fund them). Variant: put them in the sleeve instead (10% Yes / 5% No a bet, bought only with idle
+cash, sold highest-priced first with the 97c+ positions when the crowd rule needs cash, at the engine's sale price).
+Passes if it beats crowd rule + which one + cash sleeve ($472 / $389 / $195: whole, from Jan 2024, holdout) in all
+three windows with no deeper worst drop.
+
+Outcome of round 28 (run 00:23 UTC): fails. 204,317 crypto level markets, 9,914 priced with an evening fill the day
+before. R28-a (No when Yes is 3-30c): 4,701 bets, +0.16c [-0.88, +1.22], development -2.21c; at the 1.5c cost
+-1.15c. R28-b (Yes when Yes is 70-97c): -0.79c. Crypto levels are priced right the day before, like temperatures.
+
+Outcome of round 29 (run 00:23 UTC): fails. "Which one?" favourites in the sold sleeve: $460.2 / $379.5 / $196.1
+(worst -18.9% / -19.0% / -14.4%) vs held $471.7 / $388.8 / $195.4 (-18.7% / -18.8% / -14.1%). Keep them held.
+
+## Round 30 (written before running it, 00:24 UTC): sizing the word-market No for a paper test (a design note)
+
+Not a test (all of this data has been seen): how should a paper test size round 22's No bets? Round 23's account
+deepened the holdout drop, plausibly from losses that come together (several words in one speech). At the tape's
+prices, marked at cost, next to crowd rule + which one + cash sleeve: (i) round 23's (at most 5 a day, 2% a bet);
+(ii) at most one bet per event (the most traded), 2%; (iii) one per event, 1%; (iv) one per event, 3%. Reported as
+the whole / holdout accounts with their worst drops, for the paper test's design only.
+
+Outcome of round 30 (run 00:24 UTC; a design note, not a verdict): one bet per event (the most traded) at the tape's
+prices makes +6.94c [+1.99, +11.69] on 235 bets (development +4.48c [-2.53, +10.76], holdout +9.06c). In the account:
+2% a bet $609.7 / $242.2 with worst drops -18.7% / -15.4% (vs $471.7 / $195.4, -18.7% / -14.1% without); 1% $539.2 /
+$218.8 (-18.7% / -14.7%); 3% $678.6 / $268.2 (-18.7% / -16.2%); round 23's five a day at 2% $650.2 / $256.2 (-19.4% /
+-19.4%). A paper test should take one bet per event at 1-2%.
+
+## Round 31 (written before running it, 00:26 UTC): word markets round 22 never saw
+
+Round 22's filter took questions with say / says / mention / mentions, so it missed the passive form: "Will "Crypto"
+be said during the next episode of the All-In Podcast?" (podcasts, esports finals, streams; 2,509 markets, mostly
+2026). They are a fresh sample of word markets that played no part in rounds 22-30.
+- Markets: binary Yes/No, resolved, the question quotes a word ("..." or “...”) and says "said" or "mentioned",
+  and does not match round 22's filter.
+- Rule exactly as R22-a: decide at 21:00 UTC the day before the scheduled end's date, fill that evening, the market
+  undecided (2-98c), No when Yes is 3-30c; fee rate 0.01. The mirror (Yes when Yes is 70-97c) as a check.
+- Costs: the tape's prices as in R23-a (taker No buys that evening plus the fee; VWAP + 1c where none).
+- Bar (almost all of it falls after Jul 2025, so no development split): 50+ bets with the whole range by event above
+  zero at the tape's prices. Under 50 bets: inconclusive.
+
+Outcome of round 31 (run 00:28 UTC): inconclusive. 2,229 such markets resolved, but they are tiny (podcasts, streams,
+esports finals): only 4 qualified with $100+ traded the evening before (2 lost); the mirror had 7.
+
+## Round 32 (written before running it, 00:32 UTC): the word-market No on data nobody has seen
+
+The dataset ends on 2026-10-04. Polymarket's public API still has the word markets that ended since: a test on
+data that played no part in anything above (and no outcome of it has been looked at).
+- Markets: from the public search ("say", closed events), events whose title or questions match round 22's filter
+  (say / says / mention / mentions), binary markets with a scheduled end from 2026-10-05 to 2026-12-04, resolved 1/0
+  (98c/2c when closed), total volume $10k+ (the public API gives no daily volumes, so this stands in for round 22's
+  $100 a day filters).
+- Prices: the CLOB's price history of the Yes token (10-minute points). Decision price = the last point before
+  21:00 UTC the day before the scheduled end's date; fill = the mean of the points from 21:00 to 24:00 that evening.
+- Rule as R22-a: the market undecided (2-98c), No when Yes is 3-30c. Cost: 1.5c over the fill (measured in round 23)
+  plus the fee (rate 0.01).
+- Bar: mean above zero on 30+ bets, reported with its range by event; under 30 bets, reported as is. One bet per
+  event (the most traded) as a check.
+
+Outcome of round 32 (run 00:33 UTC): too few bets to pass, and all of them point the same way. The public search
+found 1,800 word markets that ended between 2026-10-05 and 2026-12-04, all resolved; 39 had $10k+ traded, 26 had
+prices on both sides of 21:00 the day before, and 7 qualified (3 events): all 7 won, +7.77c per $1 at the 1.5c cost.
+A check that was not pre-registered, $1k+ traded instead of $10k+: 92 bets in 32 events, 9 lost, +9.12c [-0.39,
++16.91]; one bet per event +11.34c on 32 [-0.90, +21.36]. CLOB price points are not trade prices, so thin books may
+cost more than the 1.5c assumed.
+
+## Round 33 (written before running it, 00:34 UTC): the other thread's recycling, on this engine
+
+PR 66 reports that selling our own positions already at 99c+ when a bet still lacks cash after the sleeve is sold
+("recycling") takes its account from $487 to $578, and selling from one pool (sleeve and 99c+ winners together,
+highest price first) to $592. A cross-check on this engine, as round 16 was for "which one?":
+- R33-a: crowd rule + which one + cash sleeve; when a crowd-rule or "which one?" bet still lacks cash after every
+  sleeve position is sold, sell held positions marked at 99c+ on our side, highest first, at the mark less 0.2c and
+  the fee (never one bought that day).
+- R33-b: one pool: sleeve positions and held positions at 99c+ sold together, highest price first (the sleeve at its
+  usual price, the held ones at the mark less 0.2c and the fee).
+- Check: the held positions sold 1c under the mark.
+- Passes if it beats $472 / $389 / $195 (whole / from Jan 2024 / holdout) in all three windows with worst drops no
+  more than one point deeper.
+
+Outcome of round 33 (run 00:35 UTC): both pass; PR 66's recycling holds on this engine. Engine first (no recycling):
+$471.7 / $388.8 / $195.4, as before. R33-a (recycle after the sleeve): $592.2 / $488.1 / $205.0, worst drops -18.5% /
+-18.6% / -14.1%, 92 held positions recycled over the whole period. R33-b (one pool): $609.9 / $502.9 / $205.7, worst
+drops -18.4% / -18.5% / -14.2%. With the held positions sold 1c under the mark: $566.9 / $467.2 / $204.1 (R33-a) and
+$566.9 / $467.8 / $202.4 (R33-b).
+
+## Round 34 (written before running it, 00:36 UTC): the recycling floor, and the whole system with the word-market No
+
+- R34-a, robustness of round 33's one pool: the recycling floor at 98c and at 99.5c instead of 99c; the sleeve's
+  stake at 5% and 20%. Passes if every variant still beats $472 / $389 / $195 with worst drops no more than one
+  point deeper.
+- R34-b, a design note (the word-market data has been seen): the one-pool account plus round 30's word-market No (one
+  bet per event, the most traded, 2% and 1% a bet, held, at the tape's prices, marked at cost), to size a paper test.
+
+Outcome of round 34 (run 00:36 UTC):
+- R34-a passes: every variant of the one pool beats $472 / $389 / $195 with no deeper drop: floor 98c $673.5 /
+  $556.2 / $206.0; floor 99.5c $558.8 / $461.0 / $204.2; sleeve 5% $569.3 / $477.6 / $200.0; sleeve 20% $648.7 /
+  $519.1 / $212.6 (99c and 10% as fixed: $609.9 / $502.9 / $205.7).
+- R34-b (design note): plus the word-market No, one bet per event, at the tape's prices: at 2% $843.0 / $695.0 /
+  $257.9 (worst -18.4% / -18.5% / -15.4%); at 1% $715.8 / $590.2 / $231.1 (-18.4% / -18.5% / -14.7%). Only worth
+  anything if the word-market lead survives a paper test.
+
+## Round 35 (written before running it, 00:38 UTC): the other side of the word, on the fresh data
+
+Round 22's mirror (Yes when Yes is 70-97c) lost 5.2c per $1: the crowd overprices a word it expects. Then the cheap
+No on such a word is underpriced, a longshot that should pay. Testing that on round 22's data would only restate
+R22-b, so this round tests it on round 32's fresh markets (ended 2026-10-05 to 2026-12-04), whose outcomes for this
+rule nobody has looked at.
+- Markets and prices: round 32's, with the $1k+ traded filter (the $10k filter left only 26 priced markets in all).
+- Rule: the day before the scheduled end, the market undecided (2-98c), Yes at 70-97c: buy No at the evening fill
+  (1 - the mean of the evening's Yes points), plus 1.5c and the fee (rate 0.01).
+- Reported with its range by event, one bet per event as a check. A pass needs 30+ bets and the whole range above
+  zero; otherwise reported as is.
+
+Outcome of round 35 (run 00:40 UTC): fail. 72 bets in 29 events (of 402 priced fresh markets), lost 60, paid 19.3c:
+-42.3c per $1 [-70.9, -11.1]; one bet per event -33.3c [-81.4, +25.5]. Yes paid on 83% of them against the 80.7c it
+cost: on the fresh data the crowd's expected word was, if anything, under-priced. Only Yes at 70-80c broke even
+(+1.4c on 35 bets, range -48 to +47); 80-90c lost 75c, 90-97c lost every bet. The edge on word markets lives only on
+the No of the word the crowd doubts (Yes 3-30c), not on the No of the word it expects.
+
+## Round 36 (written before running it, 00:44 UTC): the word-market No on another venue (Kalshi), at its real quotes
+
+The lead from rounds 22-23 (No on a word the crowd doubts, the evening before) has only been seen on Polymarket,
+priced from VWAPs plus an estimated 1.5c. Kalshi lists the same kind of market (its Mentions category: speeches,
+earnings calls, broadcasts), and its public API gives every market's Yes bid and ask by the hour, so the rule can be
+tested on another crowd at the price a taker really pays. The same events often trade on both venues, so the
+outcomes are shared; the crowd and the prices are not.
+- Markets: every settled binary market in Kalshi's 502 Mentions series (live and historical endpoints), all dates.
+- Timing, as on Polymarket: an event's end = the latest close among its markets; the decision is at 21:00 UTC on
+  the day before that end's UTC date, at the last hourly quote at or before it (within 6 hours). Only markets open
+  by then and closing after it, in events where no market had closed by then (the event had not begun).
+- Rule: the Yes mid (bid and ask) at 3-30c, a bid above zero and a spread of 10c or less: buy No at the No ask
+  (1 - the Yes bid), plus Kalshi's taker fee 0.07 x p x (1 - p).
+- Pass: 100+ bets and the mean per $1 above zero with its whole range by event (2,000 resamples) above zero.
+  Reported with one bet per event (the most traded) and by half-year. Checks: no spread limit; 1,000+ contracts
+  traded; the fee rounded up to a whole cent per contract (the worst case for small orders).
+
+Outcome of round 36 (run 00:56 UTC): fail. One change from the plan, made before any result was seen: Kalshi's
+historical endpoint (markets closed before about April 2026: 81k of the 89k) serves candles one market per request,
+too slow for tonight, so the run used every market the live endpoint still serves (closed 2026-04-11 to 2026-12-04).
+Of 6,019 eligible markets (327 events), 5,852 had a quote: 1,455 bets in 285 events, lost 221, paid 86.7c: -3.19c
+per $1 [-5.53, -0.81]. One bet per event -7.59c [-13.2, -2.4]; no spread limit -3.17c; 1,000+ contracts -6.01c [-9.0,
+-3.1]; the fee rounded up -3.80c. At the price a taker really pays on Kalshi, the doubted word's No is priced right
+or a little rich: the Polymarket lead does not carry to another venue.
+
+## Round 37 (written before running it, 00:59 UTC): is disaster insurance overpriced?
+
+João's new ask (00:51 UTC): an edge with an elegant reason. This theory comes from finance, not from our data:
+people overpay for insurance against disasters. Index puts are overpriced (the variance risk premium) and catastrophe
+bonds pay several times their expected loss, because people hedge what they fear and overweight vivid, dreadful
+outcomes. "Will <disaster> happen by <date>?" is a catastrophe contract, so its Yes should be overpriced by more than
+other "will X happen" markets at the same price, and the seller of the insurance (the No) should earn the premium.
+- Markets: every resolved Yes/No market with $10k+ traded (the dataset's metadata), minus word markets,
+  temperature, asset prices and thresholds, matches (round 24's exclusions) and elections (win, winner, elect-,
+  nominee, primary, seats).
+- Classes by regex on the question: disaster (war, strike, attack, invade, invasion, bomb, missile, nuclear,
+  recession, default, crash, collapse, shutdown, terror, coup, martial law, assassinat-, killed, die, dies, dead,
+  death, pandemic, outbreak, earthquake, hurricane, famine, blockade, airstrike, troops, military action,
+  hostilities, clash, escalat-); good news (ceasefire, peace, truce, treaty, deal, agreement, accord, release,
+  released, freed, normaliz-, summit, talks, negotiat-); other (neither). Markets in both are dropped.
+- Timing: decided 14 days before the scheduled end's date on that day's VWAP before 21:00 UTC ($100+, else the
+  last $100+ day up to 3 back), filled on that evening's VWAP after 21:00 ($100+), as in rounds 21-27; half a tick
+  and the fee (rate 0.01 from 2026-03-30) on the fill.
+- The test: the No side's return per $1 in disaster markets minus that in "other" markets, in bands of the No
+  price at the decision (5-20c, 20-50c, 50-80c, 80-90c, 90-97c, 97-99.5c), weighted by the disaster bets in each
+  band; its range from 2,000 resamples of events. Both classes pay the same costs at the same price.
+- The theory's predictions: (1) that difference is above zero with its range above zero, and above zero in both
+  development (to 2025-07-31) and the holdout; (2) good news carries no such premium: its difference with "other"
+  is not above zero with its range above zero (an attention or "something happens" bias would make it so).
+- The trade it implies (R37-b): No on disaster markets when the No costs 50-97c at the decision, 14 days out. The
+  usual bar: 50+ development bets, development above zero with its range above zero, holdout above zero.
+
+## Round 38 (written before running it, 01:01 UTC): the favourite in the middle
+
+Theory: people overweight small probabilities and underweight large ones (Kahneman and Tversky's inverse S;
+Snowberg and Wolfers found such misperceived probabilities, not a love of risk, explain the favourite-longshot bias
+at the racetrack), so every favourite is underpriced, not only the 80-99c ones. Arbitrage capital corrects the
+mispricing where correcting it is nearly riskless (97c+: round 1's sleeve earns only +1.4c) but not where it is risky
+(a 65c favourite loses a third of the time), so the gap should be widest in the middle.
+- R38-a: round 1's I2 universe and window (the daily top 300, not sports, not games, 8-30 days left), with the
+  favourite at 55-80c instead of 80-99c, entered and held like I2. Prediction: above zero and more per $1 than I2
+  (+1.06c). The usual bar (50+ development bets, development above zero with its range above zero, holdout above
+  zero).
+- R38-b: the theory is universal, so the same in sports and games. Reported as is.
+- For the record: the bands 55-65c and 65-80c, and the underdog at 20-45c in R38-a's universe (the theory says it
+  loses).
+
+Outcome of round 37 (run 01:02 UTC): the theory is not supported. 35,894 markets, but only 1,805 priced 14 days
+before the end with an evening fill (223 disaster, 169 good news, 1,413 other). Disaster minus other: -0.82c per $1
+[-11.5, +11.9] (development -5.3c, holdout +0.5c); good news minus other -7.6c [-19.7, +5.0]. R37-b (No on disasters
+at 50-97c) fails: -2.71c on 146 bets. Too few bets to rule out a modest premium, but nothing points to one.
+
+Outcome of round 38 (run 01:07 UTC): fail. R38-a (favourite at 55-80c) +0.54c per $1 [-4.1, +5.0] on 965 bets,
+development -0.48c, holdout +3.31c: less than I2's +1.06c, not more. 55-65c -0.56c, 65-80c +2.62c; sports and games
++1.16c [-7.4, +9.2]; the underdog at 20-45c -5.91c (holdout -28.4c). In the liquid top 300 the middle is priced about
+right: the "widest in the middle" prediction fails.
+
+## Round 39 (written before running it, 01:02 UTC): does certainty pay rent?
+
+Theory: Polymarket pays no interest, and a near-certain contract ties up a dollar to earn a cent or two, so the people
+who could correct its price ask a return on the capital they lock up: a rent. A rent grows with the time the capital
+is locked, and is zero when no time is left. Predictions for round 1's I9 bets (top 300, not sports, not games, the
+favourite at 97-99.9c), by days left at entry, each entered and held like I9:
+- the return per $1 is not above zero at 2-7 days (range reaching zero or below), above zero with its range above
+  zero at 8-30 and at 31-90 days, and larger at 31-90 than at 8-30;
+- the 31-90 bets earn at least half the 8-30 bets' return per day held.
+All three must hold for the theory to stand; development and holdout reported.
+
+Outcome of round 39 (run 01:03 UTC): the theory is not supported. 97-99.9c favourites: 2-7 days left +0.74c per $1
+[+0.19, +1.34] (development +1.19c, holdout -0.15c), 8-30 days +1.43c [+1.08, +1.69], 31-90 days +1.10c [+0.26,
++1.72]. Not zero at the end over the whole period, and not larger at 31-90 days than at 8-30. Per day held: 0.07c,
+0.13c and 0.08c (26%, 48% and 28% a year): a rough "rent" of that size exists, but it does not grow with the time
+left, so a pure capital-cost story does not explain it.
+
+## Round 40 (written before running it, 01:04 UTC): things take longer than planned
+
+Theory: the planning fallacy (Kahneman and Tversky; Hofstadter's law: it always takes longer than you expect, even
+when you take Hofstadter's law into account). People judge "will it be done by the deadline?" from the plan, not from
+how often plans slip. So in markets on a planned delivery (a launch, a release, a bill passing, an approval, a
+signing), Yes should be overpriced compared with other "will X happen" markets at the same price, and the No earns the
+gap. Markets where nobody plans the outcome (accidents, prices, wars) have no such bias.
+- Markets: the daily top 300's yes/no markets, not sports, not games, types Deadline and Other yes/no, 8-30 days
+  left, each market's first such day (h.bets, as round 1), the No side.
+- Plan markets by regex on the question: launch, release, ship, deliver, complete, finish, open, unveil, debut,
+  announce, approve, approval, pass, sign, enact, confirm, IPO, list/listing, go public, available, roll out,
+  introduce (with their -s/-ed forms). The rest are "other".
+- The test: the No side's return per $1 in plan markets minus other markets, in bands of the No price at the
+  decision (5-20c, 20-50c, 50-80c, 80-90c, 90-97c, 97-99.5c), weighted by the plan bets; range from 2,000 resamples
+  of events. The theory stands if it is above zero with its range above zero, and above zero in both development
+  and the holdout. Rounds 37's "good news" class shares a few words (release, deal-like signings) on other data; the
+  overlap is small and this universe is different.
+- The trade (R40-b): No on plan markets when the No costs 50-97c. The usual bar.
+
+Outcome of round 40 (run 01:04 UTC): too few plan markets to tell; not supported. 1,635 No bets (116 plan): plan
+minus other -2.92c per $1 [-21.9, +17.4] (development -8.9c, holdout +4.1c). R40-b (No on plan markets at 50-97c)
++6.23c on 57 bets, development -0.58c: fail. The regex also caught some non-plans ("announce bankruptcy", "release
+hostages").
+
+## Round 41 (written before running it, 01:05 UTC): who sells the lottery tickets?
+
+Theory: the favourite-longshot bias is a lottery premium: small, casual bettors buy long shots for the thrill, and the
+favourite's holder collects it. Then the premium should be largest where the casual bettors are, which is the
+opposite of "inefficiency hides in obscure corners": it would explain why the edge is bigger in the most popular
+markets (top 100 vs ranks 101-300) and absent in the long tail and on Kalshi's mention markets. A direct measure of
+casual money is the ticket size: the average fill in dollars (the day's volume over its fill count).
+- Bets: round 1's I2 (top 300, not sports, not games, favourite at 80-99c, 8-30 days left), as built there.
+- Ticket size: the market's dollar volume over its fills in the 7 days before entry (daily table).
+- Prediction: the bets in the smallest-ticket third earn more per $1 than those in the largest-ticket third (the
+  difference above zero with its range above zero, from 2,000 resamples of events), in both development and the
+  holdout; the middle third in between. The thirds' cut points are set on the development bets only.
+- The trade (R41-b): I2 bets in the smallest-ticket third (development cut point). The usual bar.
+- Reported for the record: the same split for I9 (97-99.9c) and for the crowd rule's own bets.
+
+Outcome of round 41 (run 01:05 UTC): not supported. I2 by ticket size (development cut points $91 and $171):
+small +1.67c, middle +0.74c, large +0.79c per $1; small minus large +0.88c [-2.5, +4.1], development -0.62c,
+holdout +5.06c. R41-b fails (development +0.70c, range below zero). For the record: I9 small +1.36c / large +1.81c;
+the crowd rule's own bets small +2.84c, middle +5.95c, large +2.59c. Ticket size does not sort the edge.
+
+## Round 42 (written before running it, 01:06 UTC): the deadline effect, on data nobody has seen
+
+Theory: deals, votes and decisions happen at the deadline (the "deadline effect" of bargaining: Roth, Murnighan and
+Schoumaker found agreements pile up in the last moments). A crowd that watches nothing happen for weeks, and prices a
+steady chance per day, underprices an outcome that is on track but due late. So weeks before a deadline the Yes
+favourite should be underpriced more than the No favourite; this would explain why the crowd rule's Yes favourites
+made +9.1c per $1 and its No favourites +2.3c. Tested on markets whose deadlines fell after the dataset ended.
+- Markets: Polymarket's public search for closed events matching "by" (as round 32 did for "say"), Yes/No markets
+  with "by" or "before" in the question, $100k+ traded, not matches, prices or thresholds (round 24's exclusions),
+  resolved, with the scheduled end's UTC date from 2026-10-05 to 2026-12-04.
+- Decision 14 days before the scheduled end's date, at the last price-history point before 21:00 UTC; fill = the
+  mean of that evening's points (21:00-24:00); half a tick and the fee (rate 0.01) on the fill. The crowd's
+  favourite at 80-99c (Yes when Yes is 80-99c, No when Yes is 1-20c).
+- Reported as is, with ranges by event: (1) the favourite's return per $1 (the crowd rule's edge on fresh data);
+  (2) Yes favourites minus No favourites (the deadline effect predicts above zero).
+
+Outcome of round 42 (run 01:07 UTC): reported as is; it does not support the theory, and it is a warning for the crowd
+rule. 13,026 deadline markets found; 199 resolved with $100k+ traded and deadlines in the window (104 events); 128
+priced 14 days out. The favourite at 80-99c: 75 bets in 50 events, lost 7, paid 93.6c: -3.94c per $1 [-11.5, +2.6];
+one bet per event -4.92c [-14.4, +3.1]. Only 3 were Yes favourites (+4.2c, all won); the 72 No favourites made
+-4.27c. Too few Yes favourites to test the deadline effect. Over the two months after the dataset, the crowd's
+favourite in big deadline markets did not pay (a proxy for the crowd rule: one entry 14 days out, $100k+ traded
+instead of the daily top 100, prices from the public price history).

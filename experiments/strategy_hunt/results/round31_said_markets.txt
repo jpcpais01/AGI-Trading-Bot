@@ -1,0 +1,7 @@
+'be said' word markets resolved: 2,229; R31 bets: 4 (No), mirror 7 (Yes)
+R31 as assumed (VWAP + 0.5c)           4 bets     4 ev lost    2 paid 65.9c -38.91c [-100.00,+22.19] held   2d -592.2%/mo | dev  +nanc [ +nan, +nan] n=0 | hold -38.91c [-100.00,+22.19] n=4 | 26:-38.9(4)
+   3 of 4 measured; paid over the VWAP: mean +0.73c, median +0.38c
+R31 at the tape's prices               4 bets     4 ev lost    2 paid 65.9c -39.42c [-100.00,+21.16] held   2d -600.0%/mo | dev  +nanc [ +nan, +nan] n=0 | hold -39.42c [-100.00,+21.16] n=4 | 26:-39.4(4)  -> inconclusive (under 50 bets)
+   won 50.0% at 65.9c paid
+   one bet per event                   4 bets     4 ev lost    2 paid 65.9c -39.42c [-100.00,+21.16] held   2d -600.0%/mo | dev  +nanc [ +nan, +nan] n=0 | hold -39.42c [-100.00,+21.16] n=4 | 26:-39.4(4)
+mirror: Yes when Yes is 70-97c         7 bets     5 ev lost    4 paid 89.0c -55.48c [-87.04,-13.47] held   2d -844.4%/mo | dev  +nanc [ +nan, +nan] n=0 | hold -55.48c [-87.04,-13.47] n=7 | 26:-55.5(7)
