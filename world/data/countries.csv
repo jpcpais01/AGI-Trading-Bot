@@ -1,188 +1,188 @@
 iso3,name,region
 AFG,Afghanistan,South Asia
-AGO,Angola,Central & Southern Africa
-ALB,Albania,Southern Europe
-ARE,United Arab Emirates,Middle East
-ARG,Argentina,South America
-ARM,Armenia,Central Asia & Caucasus
-AUS,Australia,Oceania
+AGO,Angola,Central Africa
+ALB,Albania,Balkans & Türkiye
+ARE,United Arab Emirates,Gulf states
+ARG,Argentina,Brazil & Southern Cone
+ARM,Armenia,Caucasus & Central Asia
+AUS,Australia,Australia & New Zealand
 AUT,Austria,Western Europe
-AZE,Azerbaijan,Central Asia & Caucasus
+AZE,Azerbaijan,Caucasus & Central Asia
 BDI,Burundi,East Africa
 BEL,Belgium,Western Europe
 BEN,Benin,West Africa
-BFA,Burkina Faso,West Africa
+BFA,Burkina Faso,Sahel & Horn of Africa
 BGD,Bangladesh,South Asia
-BGR,Bulgaria,Eastern Europe
-BHR,Bahrain,Middle East
-BHS,"Bahamas, The",Central America & Caribbean
-BIH,Bosnia and Herzegovina,Southern Europe
-BLR,Belarus,Eastern Europe
-BLZ,Belize,Central America & Caribbean
-BOL,Bolivia,South America
-BRA,Brazil,South America
-BRB,Barbados,Central America & Caribbean
+BGR,Bulgaria,Central Europe & Baltics
+BHR,Bahrain,Gulf states
+BHS,"Bahamas, The",Caribbean
+BIH,Bosnia and Herzegovina,Balkans & Türkiye
+BLR,Belarus,Russia & Eastern Europe
+BLZ,Belize,Mexico & Central America
+BOL,Bolivia,Andes & north of South America
+BRA,Brazil,Brazil & Southern Cone
+BRB,Barbados,Caribbean
 BRN,Brunei Darussalam,Southeast Asia
 BTN,Bhutan,South Asia
-BWA,Botswana,Central & Southern Africa
-CAF,Central African Republic,Central & Southern Africa
+BWA,Botswana,Southern Africa
+CAF,Central African Republic,Central Africa
 CAN,Canada,North America
 CHE,Switzerland,Western Europe
-CHI,Channel Islands,Northern Europe
-CHL,Chile,South America
-CHN,China,East Asia
+CHI,Channel Islands,Western Europe
+CHL,Chile,Brazil & Southern Cone
+CHN,China,"China, Mongolia & N. Korea"
 CIV,Cote d'Ivoire,West Africa
-CMR,Cameroon,Central & Southern Africa
-COD,"Congo, Dem. Rep.",Central & Southern Africa
-COG,"Congo, Rep.",Central & Southern Africa
-COL,Colombia,South America
+CMR,Cameroon,Central Africa
+COD,"Congo, Dem. Rep.",Central Africa
+COG,"Congo, Rep.",Central Africa
+COL,Colombia,Andes & north of South America
 COM,Comoros,East Africa
 CPV,Cabo Verde,West Africa
-CRI,Costa Rica,Central America & Caribbean
-CUB,Cuba,Central America & Caribbean
-CUW,Curacao,Central America & Caribbean
-CYP,Cyprus,Southern Europe
-CZE,Czechia,Eastern Europe
+CRI,Costa Rica,Mexico & Central America
+CUB,Cuba,Caribbean
+CUW,Curacao,Caribbean
+CYP,Cyprus,Southern Europe & Israel
+CZE,Czechia,Central Europe & Baltics
 DEU,Germany,Western Europe
-DJI,Djibouti,East Africa
-DNK,Denmark,Northern Europe
-DOM,Dominican Republic,Central America & Caribbean
+DJI,Djibouti,Sahel & Horn of Africa
+DNK,Denmark,Nordics
+DOM,Dominican Republic,Caribbean
 DZA,Algeria,North Africa
-ECU,Ecuador,South America
+ECU,Ecuador,Andes & north of South America
 EGY,"Egypt, Arab Rep.",North Africa
-ERI,Eritrea,East Africa
-ESP,Spain,Southern Europe
-EST,Estonia,Northern Europe
-ETH,Ethiopia,East Africa
-FIN,Finland,Northern Europe
-FJI,Fiji,Oceania
+ERI,Eritrea,Sahel & Horn of Africa
+ESP,Spain,Southern Europe & Israel
+EST,Estonia,Central Europe & Baltics
+ETH,Ethiopia,Sahel & Horn of Africa
+FIN,Finland,Nordics
+FJI,Fiji,Pacific Islands
 FRA,France,Western Europe
-GAB,Gabon,Central & Southern Africa
-GBR,United Kingdom,Northern Europe
-GEO,Georgia,Central Asia & Caucasus
+GAB,Gabon,Central Africa
+GBR,United Kingdom,Western Europe
+GEO,Georgia,Caucasus & Central Asia
 GHA,Ghana,West Africa
 GIN,Guinea,West Africa
 GMB,"Gambia, The",West Africa
 GNB,Guinea-Bissau,West Africa
-GNQ,Equatorial Guinea,Central & Southern Africa
-GRC,Greece,Southern Europe
-GTM,Guatemala,Central America & Caribbean
-GUM,Guam,Oceania
-GUY,Guyana,South America
-HKG,"Hong Kong SAR, China",East Asia
-HND,Honduras,Central America & Caribbean
-HRV,Croatia,Southern Europe
-HTI,Haiti,Central America & Caribbean
-HUN,Hungary,Eastern Europe
+GNQ,Equatorial Guinea,Central Africa
+GRC,Greece,Southern Europe & Israel
+GTM,Guatemala,Mexico & Central America
+GUM,Guam,Pacific Islands
+GUY,Guyana,Andes & north of South America
+HKG,"Hong Kong SAR, China",Advanced East Asia
+HND,Honduras,Mexico & Central America
+HRV,Croatia,Central Europe & Baltics
+HTI,Haiti,Caribbean
+HUN,Hungary,Central Europe & Baltics
 IDN,Indonesia,Southeast Asia
 IND,India,South Asia
-IRL,Ireland,Northern Europe
+IRL,Ireland,Western Europe
 IRN,"Iran, Islamic Rep.",Middle East
 IRQ,Iraq,Middle East
-ISL,Iceland,Northern Europe
-ISR,Israel,Middle East
-ITA,Italy,Southern Europe
-JAM,Jamaica,Central America & Caribbean
+ISL,Iceland,Nordics
+ISR,Israel,Southern Europe & Israel
+ITA,Italy,Southern Europe & Israel
+JAM,Jamaica,Caribbean
 JOR,Jordan,Middle East
-JPN,Japan,East Asia
-KAZ,Kazakhstan,Central Asia & Caucasus
+JPN,Japan,Advanced East Asia
+KAZ,Kazakhstan,Caucasus & Central Asia
 KEN,Kenya,East Africa
-KGZ,Kyrgyz Republic,Central Asia & Caucasus
+KGZ,Kyrgyz Republic,Caucasus & Central Asia
 KHM,Cambodia,Southeast Asia
-KOR,"Korea, Rep.",East Asia
-KWT,Kuwait,Middle East
+KOR,"Korea, Rep.",Advanced East Asia
+KWT,Kuwait,Gulf states
 LAO,Lao PDR,Southeast Asia
 LBN,Lebanon,Middle East
 LBR,Liberia,West Africa
 LBY,Libya,North Africa
-LCA,St. Lucia,Central America & Caribbean
+LCA,St. Lucia,Caribbean
 LKA,Sri Lanka,South Asia
-LSO,Lesotho,Central & Southern Africa
-LTU,Lithuania,Northern Europe
+LSO,Lesotho,Southern Africa
+LTU,Lithuania,Central Europe & Baltics
 LUX,Luxembourg,Western Europe
-LVA,Latvia,Northern Europe
-MAC,"Macao SAR, China",East Asia
+LVA,Latvia,Central Europe & Baltics
+MAC,"Macao SAR, China",Advanced East Asia
 MAR,Morocco,North Africa
-MDA,Moldova,Eastern Europe
+MDA,Moldova,Russia & Eastern Europe
 MDG,Madagascar,East Africa
 MDV,Maldives,South Asia
-MEX,Mexico,Central America & Caribbean
-MKD,North Macedonia,Southern Europe
-MLI,Mali,West Africa
-MLT,Malta,Southern Europe
+MEX,Mexico,Mexico & Central America
+MKD,North Macedonia,Balkans & Türkiye
+MLI,Mali,Sahel & Horn of Africa
+MLT,Malta,Southern Europe & Israel
 MMR,Myanmar,Southeast Asia
-MNE,Montenegro,Southern Europe
-MNG,Mongolia,East Asia
+MNE,Montenegro,Balkans & Türkiye
+MNG,Mongolia,"China, Mongolia & N. Korea"
 MOZ,Mozambique,East Africa
-MRT,Mauritania,West Africa
+MRT,Mauritania,Sahel & Horn of Africa
 MUS,Mauritius,East Africa
 MWI,Malawi,East Africa
 MYS,Malaysia,Southeast Asia
-NAM,Namibia,Central & Southern Africa
-NCL,New Caledonia,Oceania
-NER,Niger,West Africa
+NAM,Namibia,Southern Africa
+NCL,New Caledonia,Pacific Islands
+NER,Niger,Sahel & Horn of Africa
 NGA,Nigeria,West Africa
-NIC,Nicaragua,Central America & Caribbean
+NIC,Nicaragua,Mexico & Central America
 NLD,Netherlands,Western Europe
-NOR,Norway,Northern Europe
+NOR,Norway,Nordics
 NPL,Nepal,South Asia
-NZL,New Zealand,Oceania
-OMN,Oman,Middle East
+NZL,New Zealand,Australia & New Zealand
+OMN,Oman,Gulf states
 PAK,Pakistan,South Asia
-PAN,Panama,Central America & Caribbean
-PER,Peru,South America
+PAN,Panama,Mexico & Central America
+PER,Peru,Andes & north of South America
 PHL,Philippines,Southeast Asia
-PNG,Papua New Guinea,Oceania
-POL,Poland,Eastern Europe
-PRI,Puerto Rico (US),Central America & Caribbean
-PRK,"Korea, Dem. People's Rep.",East Asia
-PRT,Portugal,Southern Europe
-PRY,Paraguay,South America
+PNG,Papua New Guinea,Pacific Islands
+POL,Poland,Central Europe & Baltics
+PRI,Puerto Rico (US),Caribbean
+PRK,"Korea, Dem. People's Rep.","China, Mongolia & N. Korea"
+PRT,Portugal,Southern Europe & Israel
+PRY,Paraguay,Brazil & Southern Cone
 PSE,West Bank and Gaza,Middle East
-PYF,French Polynesia,Oceania
-QAT,Qatar,Middle East
-ROU,Romania,Eastern Europe
-RUS,Russian Federation,Eastern Europe
+PYF,French Polynesia,Pacific Islands
+QAT,Qatar,Gulf states
+ROU,Romania,Central Europe & Baltics
+RUS,Russian Federation,Russia & Eastern Europe
 RWA,Rwanda,East Africa
-SAU,Saudi Arabia,Middle East
-SDN,Sudan,North Africa
+SAU,Saudi Arabia,Gulf states
+SDN,Sudan,Sahel & Horn of Africa
 SEN,Senegal,West Africa
-SGP,Singapore,Southeast Asia
-SLB,Solomon Islands,Oceania
+SGP,Singapore,Advanced East Asia
+SLB,Solomon Islands,Pacific Islands
 SLE,Sierra Leone,West Africa
-SLV,El Salvador,Central America & Caribbean
-SOM,"Somalia, Fed. Rep.",East Africa
-SRB,Serbia,Southern Europe
-SSD,South Sudan,East Africa
-STP,Sao Tome and Principe,Central & Southern Africa
-SUR,Suriname,South America
-SVK,Slovak Republic,Eastern Europe
-SVN,Slovenia,Southern Europe
-SWE,Sweden,Northern Europe
-SWZ,Eswatini,Central & Southern Africa
+SLV,El Salvador,Mexico & Central America
+SOM,"Somalia, Fed. Rep.",Sahel & Horn of Africa
+SRB,Serbia,Balkans & Türkiye
+SSD,South Sudan,Sahel & Horn of Africa
+STP,Sao Tome and Principe,Central Africa
+SUR,Suriname,Andes & north of South America
+SVK,Slovak Republic,Central Europe & Baltics
+SVN,Slovenia,Central Europe & Baltics
+SWE,Sweden,Nordics
+SWZ,Eswatini,Southern Africa
 SYR,Syrian Arab Republic,Middle East
-TCD,Chad,Central & Southern Africa
+TCD,Chad,Sahel & Horn of Africa
 TGO,Togo,West Africa
 THA,Thailand,Southeast Asia
-TJK,Tajikistan,Central Asia & Caucasus
-TKM,Turkmenistan,Central Asia & Caucasus
+TJK,Tajikistan,Caucasus & Central Asia
+TKM,Turkmenistan,Caucasus & Central Asia
 TLS,Timor-Leste,Southeast Asia
-TTO,Trinidad and Tobago,Central America & Caribbean
+TTO,Trinidad and Tobago,Caribbean
 TUN,Tunisia,North Africa
-TUR,Turkiye,Middle East
+TUR,Turkiye,Balkans & Türkiye
 TZA,Tanzania,East Africa
 UGA,Uganda,East Africa
-UKR,Ukraine,Eastern Europe
-URY,Uruguay,South America
+UKR,Ukraine,Russia & Eastern Europe
+URY,Uruguay,Brazil & Southern Cone
 USA,United States,North America
-UZB,Uzbekistan,Central Asia & Caucasus
-VEN,"Venezuela, RB",South America
+UZB,Uzbekistan,Caucasus & Central Asia
+VEN,"Venezuela, RB",Andes & north of South America
 VNM,Viet Nam,Southeast Asia
-VUT,Vanuatu,Oceania
-WSM,Samoa,Oceania
-XKX,Kosovo,Southern Europe
+VUT,Vanuatu,Pacific Islands
+WSM,Samoa,Pacific Islands
+XKX,Kosovo,Balkans & Türkiye
 YEM,"Yemen, Rep.",Middle East
-ZAF,South Africa,Central & Southern Africa
+ZAF,South Africa,Southern Africa
 ZMB,Zambia,East Africa
 ZWE,Zimbabwe,East Africa
-TWN,Taiwan,East Asia
+TWN,Taiwan,Advanced East Asia

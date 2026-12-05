@@ -1,43 +1,54 @@
-"""17 regions (UN M49 subregions, merged where a subregion is too small to stand alone), keyed by ISO3."""
+"""26 regions: neighbours with similar societies, keyed by ISO3.
+
+Built from the UN M49 subregions, then split where a subregion joined very different societies (the Gulf
+monarchies and Yemen; Japan and North Korea; Australia and the Pacific islands; Poland and Russia), so that a
+region's average describes its members. Israel sits with Southern Europe, Türkiye with the Balkans.
+"""
 from __future__ import annotations
 
 REGIONS: dict[str, list[str]] = {
     "North America": ["USA", "CAN", "BMU", "GRL"],
-    "Central America & Caribbean": [
-        "MEX", "GTM", "BLZ", "SLV", "HND", "NIC", "CRI", "PAN", "CUB", "DOM", "HTI", "JAM", "TTO", "BHS", "BRB",
-        "LCA", "VCT", "GRD", "ATG", "DMA", "KNA", "PRI", "ABW", "CUW", "SXM", "MAF", "TCA", "VGB", "VIR", "CYM"],
-    "South America": ["ARG", "BOL", "BRA", "CHL", "COL", "ECU", "GUY", "PRY", "PER", "SUR", "URY", "VEN"],
-    "Northern Europe": ["DNK", "EST", "FIN", "ISL", "IRL", "LVA", "LTU", "NOR", "SWE", "GBR", "FRO", "IMN", "CHI"],
-    "Western Europe": ["AUT", "BEL", "FRA", "DEU", "LIE", "LUX", "MCO", "NLD", "CHE"],
-    "Southern Europe": ["ALB", "AND", "BIH", "HRV", "GRC", "ITA", "MLT", "MNE", "MKD", "PRT", "SMR", "SRB", "SVN",
-                        "ESP", "XKX", "GIB", "CYP"],
-    "Eastern Europe": ["BLR", "BGR", "CZE", "HUN", "MDA", "POL", "ROU", "RUS", "SVK", "UKR"],
-    "Central Asia & Caucasus": ["KAZ", "KGZ", "TJK", "TKM", "UZB", "ARM", "AZE", "GEO"],
-    "Middle East": ["TUR", "IRN", "IRQ", "SYR", "LBN", "ISR", "PSE", "JOR", "SAU", "YEM", "OMN", "ARE", "QAT", "BHR",
-                    "KWT"],
-    "North Africa": ["EGY", "LBY", "TUN", "DZA", "MAR", "SDN"],
-    "West Africa": ["BEN", "BFA", "CPV", "CIV", "GMB", "GHA", "GIN", "GNB", "LBR", "MLI", "MRT", "NER", "NGA", "SEN",
-                    "SLE", "TGO"],
-    "East Africa": ["BDI", "COM", "DJI", "ERI", "ETH", "KEN", "MDG", "MWI", "MUS", "MOZ", "RWA", "SYC", "SOM", "SSD",
-                    "TZA", "UGA", "ZMB", "ZWE"],
-    "Central & Southern Africa": ["AGO", "CMR", "CAF", "TCD", "COG", "COD", "GNQ", "GAB", "STP", "BWA", "SWZ", "LSO",
-                                  "NAM", "ZAF"],
+    "Mexico & Central America": ["MEX", "GTM", "BLZ", "SLV", "HND", "NIC", "CRI", "PAN"],
+    "Caribbean": ["CUB", "DOM", "HTI", "JAM", "TTO", "BHS", "BRB", "LCA", "VCT", "GRD", "ATG", "DMA", "KNA", "PRI",
+                  "ABW", "CUW", "SXM", "MAF", "TCA", "VGB", "VIR", "CYM"],
+    "Andes & north of South America": ["COL", "VEN", "ECU", "PER", "BOL", "GUY", "SUR"],
+    "Brazil & Southern Cone": ["BRA", "ARG", "CHL", "URY", "PRY"],
+    "Western Europe": ["AUT", "BEL", "FRA", "DEU", "LIE", "LUX", "MCO", "NLD", "CHE", "GBR", "IRL", "IMN", "CHI"],
+    "Nordics": ["DNK", "FIN", "ISL", "NOR", "SWE", "FRO"],
+    "Southern Europe & Israel": ["ITA", "ESP", "PRT", "GRC", "MLT", "CYP", "AND", "SMR", "GIB", "ISR"],
+    "Central Europe & Baltics": ["POL", "CZE", "SVK", "HUN", "SVN", "HRV", "ROU", "BGR", "EST", "LVA", "LTU"],
+    "Balkans & Türkiye": ["ALB", "BIH", "MNE", "MKD", "SRB", "XKX", "TUR"],
+    "Russia & Eastern Europe": ["RUS", "BLR", "UKR", "MDA"],
+    "Caucasus & Central Asia": ["ARM", "AZE", "GEO", "KAZ", "KGZ", "TJK", "TKM", "UZB"],
+    "Gulf states": ["SAU", "ARE", "QAT", "KWT", "BHR", "OMN"],
+    "Middle East": ["IRN", "IRQ", "SYR", "LBN", "JOR", "PSE", "YEM"],
+    "North Africa": ["EGY", "LBY", "TUN", "DZA", "MAR"],
+    "Sahel & Horn of Africa": ["MRT", "MLI", "BFA", "NER", "TCD", "SDN", "SSD", "ERI", "ETH", "DJI", "SOM"],
+    "West Africa": ["SEN", "GMB", "GNB", "GIN", "SLE", "LBR", "CIV", "GHA", "TGO", "BEN", "NGA", "CPV"],
+    "Central Africa": ["CMR", "CAF", "COG", "COD", "GAB", "GNQ", "STP", "AGO"],
+    "East Africa": ["KEN", "UGA", "TZA", "RWA", "BDI", "MWI", "MOZ", "MDG", "COM", "SYC", "MUS", "ZMB", "ZWE"],
+    "Southern Africa": ["ZAF", "BWA", "NAM", "LSO", "SWZ"],
     "South Asia": ["AFG", "BGD", "BTN", "IND", "MDV", "NPL", "PAK", "LKA"],
-    "East Asia": ["CHN", "HKG", "MAC", "JPN", "KOR", "PRK", "MNG", "TWN"],
-    "Southeast Asia": ["BRN", "KHM", "IDN", "LAO", "MYS", "MMR", "PHL", "SGP", "THA", "TLS", "VNM"],
-    "Oceania": ["AUS", "NZL", "PNG", "FJI", "SLB", "VUT", "NCL", "PYF", "WSM", "TON", "KIR", "FSM", "MHL", "PLW",
-                "NRU", "TUV", "GUM", "MNP", "ASM"],
+    "China, Mongolia & N. Korea": ["CHN", "MNG", "PRK"],
+    "Advanced East Asia": ["JPN", "KOR", "TWN", "HKG", "MAC", "SGP"],
+    "Southeast Asia": ["BRN", "KHM", "IDN", "LAO", "MYS", "MMR", "PHL", "THA", "TLS", "VNM"],
+    "Australia & New Zealand": ["AUS", "NZL"],
+    "Pacific Islands": ["PNG", "FJI", "SLB", "VUT", "NCL", "PYF", "WSM", "TON", "KIR", "FSM", "MHL", "PLW", "NRU",
+                        "TUV", "GUM", "MNP", "ASM"],
 }
 
 REGION_OF = {iso: r for r, isos in REGIONS.items() for iso in isos}
 REGION_NAMES = list(REGIONS)
 WORLD = "World"
 
-# Short codes used in compact JSON and the page.
+# Short codes used in compact JSON and the page (a namespace of their own, apart from the ISO3 codes).
 REGION_CODE = {
-    "North America": "NAM", "Central America & Caribbean": "CAC", "South America": "SAM",
-    "Northern Europe": "NEU", "Western Europe": "WEU", "Southern Europe": "SEU", "Eastern Europe": "EEU",
-    "Central Asia & Caucasus": "CAS", "Middle East": "MEA", "North Africa": "NAF", "West Africa": "WAF",
-    "East Africa": "EAF", "Central & Southern Africa": "CSA", "South Asia": "SAS", "East Asia": "EAS",
-    "Southeast Asia": "SEA", "Oceania": "OCE", WORLD: "WLD",
+    "North America": "NAM", "Mexico & Central America": "MCA", "Caribbean": "CAR",
+    "Andes & north of South America": "AND", "Brazil & Southern Cone": "BSC", "Western Europe": "WEU",
+    "Nordics": "NRD", "Southern Europe & Israel": "SEU", "Central Europe & Baltics": "CEU",
+    "Balkans & Türkiye": "BKT", "Russia & Eastern Europe": "REE", "Caucasus & Central Asia": "CAS",
+    "Gulf states": "GLF", "Middle East": "MEA", "North Africa": "NAF", "Sahel & Horn of Africa": "SHA",
+    "West Africa": "WAF", "Central Africa": "CAF", "East Africa": "EAF", "Southern Africa": "SAF",
+    "South Asia": "SAS", "China, Mongolia & N. Korea": "CHM", "Advanced East Asia": "AEA",
+    "Southeast Asia": "SEA", "Australia & New Zealand": "ANZ", "Pacific Islands": "PAC", WORLD: "WLD",
 }

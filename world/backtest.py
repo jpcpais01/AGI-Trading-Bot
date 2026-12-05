@@ -8,6 +8,7 @@ Saved per model: world/out/bt/<model>.npz with the forecasts of every country (o
 from __future__ import annotations
 
 import json
+import os
 import time
 from pathlib import Path
 
@@ -18,20 +19,21 @@ from . import features as F
 from .regions import REGION_NAMES
 
 OUT = Path(__file__).resolve().parent / "out"
-BT = OUT / "bt"
+BT = Path(os.environ.get("WORLD_BT", OUT / "bt"))      # WORLD_BT: keep a variant's backtests apart
 FIRST_TRAIN = 1970
 
 
 def blocks_for(name: str):
-    """Model-name suffixes switch input blocks off: -nomood (neither mood nor news), -nonews."""
-    if "nomood" in name:
-        return ()
-    if "nonews" in name:
-        return ("mood",)
-    return ("mood", "news")
+    """Model-name suffixes switch input blocks off: -nomood (neither mood nor news), -nonews, -nosectors,
+    -nomarkets, -nonew (neither sectors nor markets: the inputs of the first version)."""
+    drop = set()
+    for tag in name.split("-")[1:]:
+        drop |= {"nomood": {"mood", "news"}, "nonews": {"news"}, "nosectors": {"sectors"},
+                 "nomarkets": {"markets"}, "nonew": {"sectors", "markets"}}.get(tag, set())
+    return tuple(b for b in catalog.ALL_BLOCKS if b not in drop)
 
 
-def prepare(blocks=("mood", "news"), region_level: bool = False):
+def prepare(blocks=catalog.ALL_BLOCKS, region_level: bool = False):
     p, pop, cs, ws = panel.load()
     D = F.make_data(p, pop, cs, ws)
     if region_level:

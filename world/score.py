@@ -21,7 +21,8 @@ NAMES = {"persist": "Nothing changes", "trend": "Trend (own 5-year slope)", "rid
          "gbm": "Boosted trees", "latent": "Neural latent state", "blend": "Trees + neural (average)",
          "reg_ridge": "Region-only, linear", "reg_gbm": "Region-only, trees",
          "gbm-nomood": "Boosted trees, no mood/news", "latent-nomood": "Neural latent, no mood/news",
-         "gbm-nonews": "Boosted trees, no news"}
+         "gbm-nonews": "Boosted trees, no news", "gbm-nonew": "Boosted trees, no sector/market data",
+         "gbm-nosectors": "Boosted trees, no sector data", "gbm-nomarkets": "Boosted trees, no market data"}
 
 
 def load_preds(R: F.Rows, region_level: bool = False) -> dict:
@@ -34,10 +35,11 @@ def load_preds(R: F.Rows, region_level: bool = False) -> dict:
             continue
         z = np.load(f)
         P = out.setdefault(name, np.full(R.Y.shape, np.nan, dtype=np.float32))
+        pk = z["pred"].shape[-1]          # older runs had fewer indicators: new ones are appended at the end
         for j, (t, e) in enumerate(zip(z["T"], z["ent"])):
             i = key.get((int(t), int(e)))
             if i is not None:
-                P[i] = z["pred"][j]
+                P[i, :, :pk] = z["pred"][j]
     if "gbm" in out and "latent" in out:
         out["blend"] = np.where(np.isfinite(out["latent"]), 0.5 * (out["gbm"] + out["latent"]), np.nan)
     return out
