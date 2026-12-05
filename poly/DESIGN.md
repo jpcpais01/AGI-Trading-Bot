@@ -32,9 +32,10 @@ Stage 2, FORECAST BLIND (phase 1)      poly scan: an agenda of 50 (held markets 
                                        -> poly lint -> clean cards. 5 seats x 5 batches of 10 -> sealed estimates.
                                        poly forecast --collect: the median of the seats is the blind number.
 Stage 3, TRADE ONE BY ONE (phase 2)    poly shortlist --live: ranked by what buying now is worth. Held reviews
-                                       first, then market by market: past findings, a sighted researcher, the
-                                       seats' informed numbers, poly size --record, push. Until money, caps or
-                                       edge run out, or the clock (blind pass by 75 min, hard stop 180).
+                                       first, then market by market: past findings, a sighted researcher
+                                       (poly p2brief), the seats' informed numbers (facts, never the price),
+                                       poly size --record, push. Until money, caps or edge run out, or the
+                                       clock (blind pass by 75 min, hard stop 180).
 EVENT council (any hour)               the move watcher wakes 3 seats on one held market: HOLD, SELL or EXIT.
 ```
 
@@ -68,7 +69,8 @@ own limits, and refuses tickets older than 3 hours. `poly sync` books fills from
 | Every eligible market is read, with its price, by one of 5 scouts | João (22:32 UTC): "like if a person ... would scroll through the entire thing, see the odds of each market and decide". A blind pass on 50 random markets would waste most of its depth | Dry run on the live list: 2,100 read, 462 eligible, boards ~50 KB each |
 | Up to 8 picks a scout, each with its reason (a fact the price ignores, nothing-ever-happens, the deadline favourite, a rules trap, a model beats a vibe) | Names the kind of edge, so phase 2 can test the scout's claim | The deadline-favourite reason comes from the crowd-rule study (section 4) |
 | Scouts reply with a count; their boards and picks stay in the sealed ledger | The chair and the seats must stay blind until every blind number is recorded | The blind seats never see a scout's reason; the phase 2 researcher reads it first |
-| Skip: markets that follow another market, coin flips, insider-known awards, books under ~4 points wide, more than 2 of one event, "interest is not edge" | The scout's job is edge, not attention | A prior; scored by the way-in record (3.10) |
+| Skip: markets that follow another market, coin flips, insider-known awards, books under ~4 points wide, more than 2 of one event, "interest is not edge" | The scout's job is edge, not attention | A prior; scored by the way-in record (3.9) |
+| A hard box: 12 minutes and 15 searches, the picks file written after about 8 searches; the scan runs at 15 minutes with whatever picks exist | The whole blind pass waits on the slowest scout | Dec 5: scouts ran 19-21 minutes against a 12-minute box (PR 73) |
 
 ### 3.3 The agenda of 50 (`scan.pick`)
 
@@ -83,6 +85,9 @@ a market to a lane that already holds a quarter of the agenda (scout picks count
 | A held market joins only when due: moved 5 points since a council priced it, not priced for 3 days, ending within 3 days, a catalyst, or missing from the scan | At 40 positions, re-estimating every one daily would fill the agenda; the move watcher covers big moves in between | `REVIEW_*` numbers are priors |
 | The queues keep a share (17 of 50 in the dry run) | A control group: scout picks are chosen for disagreement, so they are at risk of the winner's curse (section 5). The queues are not | Each forecast records its way in (held, scout, busiest, deadline favourite, mover); `poly score` prints the Brier of each against the market's |
 | At most 2 per event | One event's outcomes share one story: the 20% group cap binds anyway | |
+
+A market the council recused itself from (`config.RECUSED_IDS`) never reaches the agenda again (Dec 5: a recused
+market came back through a queue, PR 73).
 
 ### 3.4 Stage 2: research, the wall, the seats
 
@@ -103,7 +108,10 @@ a market to a lane that already holds a quarter of the agenda (scout picks count
 |---|---|---|
 | Nothing is revealed until `forecast --collect` has recorded every agenda market's blind number | The record of blind numbers is what the scorecard tests; a price seen first would contaminate it | Enforced by the chair's procedure; a leak is flagged `LEAKED` in the decision |
 | `shortlist` ranks by expected profit (shares × net edge); once the trades need more than the room (cash, deployed cap, the server's day limit), by expected return per day the money is locked | With money to spare, take the biggest edges; when money binds, the quickest edges recycle the cash soonest | |
-| Per market, in order: `past` (earlier councils' findings), a sighted researcher ("why does the market sit at X while we sit at Y?"), the five seats' informed numbers (the price, the phase 2 summary, and "no new fact, no change"), `size --record`, push | The market knows things; the sighted step catches what the blind pass missed, before money moves | Informed numbers are scored apart from blind ones (`score`: blind, informed, blend, market), so whether this step helps is measured |
+| Per market, in order: `past` (earlier councils' findings), a sighted researcher ("why does the market sit at X while we sit at Y?"), the five seats' informed numbers, `size --record`, push | The market knows things; the sighted step catches what the blind pass missed, before money moves | Informed numbers are scored apart from blind ones (`score`: blind, informed, blend, market), so whether this step helps is measured |
+| The sighted researcher's brief comes from `poly p2brief`: the blind numbers and reasons, the shortlist's price with its time, the files to read first, the sites that already refused, and a hard 8 minutes | A fixed brief keeps the box and stops retries; the timestamp stops a moved book being read as a swapped side | Dec 5: researchers ran 21-36 minutes against 8, mostly retrying sites that refuse (PR 73) |
+| The seats' informed ask carries the researcher's facts and rules point **whole**, with every price, odd and crowd reference taken out, plus the five blind reasons; never the price, the book or a ledger path. Ask: `INFORMED <id>: <p>% — <the new fact, or "no change">` | The seats never see a price, in phase 2 either: the blend in `size` already weighs the market, so a seat that saw it would count it twice. Whole, because the chair's summary drops facts | Dec 5: seats sent the price flagged it as a LEAK; a condensed ask that dropped four dated facts gave 62.5% and a No trade, the facts whole gave 80.5% and no edge (PR 73) |
+| A council number on the command line is a percent with its sign or a fraction (16.5, 16.5%, 1%, 0.01); a bare 0, 1 or 100 is refused | One typo should not place a bet | Dec 5: the chair typed 1 for 1%, it was read as 100%, and `size` printed TRADE YES at the cap; caught before `--record` (PR 73) |
 | Push the journal after every order | The server never places a ticket more than 3 hours old | |
 | Stop when `size` passes for a full cap, when nothing left clears the bar, or at the clock's hard stop | João: "until the entire wallet is used up ... or until it exhausts everything and there is no more edge" | |
 
@@ -196,8 +204,10 @@ names markets and sides only, so the seats start blind. An event council only ho
    the blend (section 6).
 3. **The wall leaks.** A fact card can carry the crowd's view in words ("widely expected to win"). *Guards:* the
    censor's brief, the lint's phrase lists and sealed-price search, the quarantine. *Left:* paraphrase.
-4. **Anchoring in phase 2.** Seats who see the price may drift toward it (or dig in against it) without a new fact.
-   *Guards:* "no new fact, no change"; the blend already does the shrinking. *Measured:* informed vs blind Brier.
+4. **Anchoring in phase 2.** The seats never see the price (PR 73), but the sighted researcher does, and its
+   framing of "why the market sits at X" can carry the crowd's view into the facts it reports. *Guards:* prices,
+   odds and crowd references are taken out of the seats' ask; its facts go whole, not condensed by the chair; "no new
+   fact, no change"; the blend does the shrinking. *Measured:* informed vs blind Brier.
 5. **Linked bets.** Bets in different events can ride on one piece of news. *Guards:* the event cap is automatic;
    the shortlist flags `linked?` names shared with held bets, resting bids and other trades; the chair sets
    `--group`. *Left:* the chair's judgement.
@@ -230,6 +240,15 @@ names markets and sides only, so the seats start blind. An event council only ho
 - PR 65: sizing on the wallet's own cash (unclaimed winnings are not cash), the server's order and open-order limits
   mirrored, every open order counted against the slots, the linked-bet flags, each market's way in recorded and
   scored, scout boards out of git.
+- PR 67: the seats' and scouts' lines are read through their markdown (bold, numbered and quoted lines count).
+- PR 68: the 30% drawdown pause is checked before anything is sized, and a data hiccup never trips it; a seat's
+  UNTRADEABLE flag reaches the shortlist and `size`; `poly flow` records João's deposits and withdrawals (not P&L);
+  the clock times each stage.
+- PR 71 (from the first wide council, Dec 5): briefs ask for numbers and evidence, never for written-out thinking
+  (the API's safeguards had stopped 4 of 25 seats); a test guards the wording.
+- PR 73 (the council's own fixes, Dec 5): facts-only informed asks, `poly p2brief` with a hard 8 minutes, the
+  percent guard on council numbers, recusal by id, the scouts' hard box, sighting a post-only bid the book has
+  crossed, and sync stops booking fills on a cancelled ticket.
 
 ## 8. Questions for an independent reviewer
 

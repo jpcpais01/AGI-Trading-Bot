@@ -1,0 +1,14 @@
+fills in the 1,245 markets: 400,702
+R22-a as assumed (VWAP + 0.5c)       561 bets   235 ev lost   57 paid 84.5c +5.38c [+1.81,+8.82] held   2d +81.8%/mo | dev +3.17c [-1.79,+7.94] n=316 | hold +8.22c [+3.07,+13.19] n=245 | 24: +6.3(230) 25: -0.7(158) 26: +9.7(173)
+
+R23-a: 514 of 561 bets have taker No buys that evening; paid over the evening VWAP: mean +1.49c, median +1.00c, p90 +4.06c
+R23-a at the tape's prices           561 bets   235 ev lost   57 paid 84.5c +4.16c [+0.70,+7.67] held   2d +63.3%/mo | dev +2.31c [-2.55,+7.02] n=316 | hold +6.54c [+1.45,+11.80] n=245 | 24: +5.3(230) 25: -1.5(158) 26: +7.8(173)  -> PASS
+   measured bets only                514 bets   222 ev lost   54 paid 84.5c +3.71c [+0.04,+7.43] held   2d +56.5%/mo | dev +1.63c [-3.49,+6.64] n=288 | hold +6.37c [+0.82,+12.08] n=226 | 24: +4.6(211) 25: -2.0(145) 26: +7.8(158)
+
+R23-b two days before, new markets    94 bets    64 ev lost   19 paid 80.1c -6.48c [-17.91,+3.36] held   3d -65.7%/mo | dev -6.89c [-28.02,+9.46] n=36 | hold -6.22c [-19.31,+6.09] n=58 | 24: -4.0(19) 25:-10.1(27) 26: -5.4(48)  -> fail (mean not positive)
+
+R23-c account (crowd rule + which one + cash sleeve; whole / hunt holdout from Aug 2025)
+   without word-market bets | whole $471.7 (-18.7%) | holdout $195.4 (-14.1%)
+   + R22-a at the tape's prices (488 bets, 2% each), as first run | whole $643.1 (-32.7%) | holdout $253.4 (-32.7%)
+   (6 bets paid 5c+ under the evening VWAP; paid minus VWAP ranges -26.1c to +31.6c)
+   + R22-a at the tape's prices (488 bets, 2% each), marked at cost | whole $650.2 (-19.4%) | holdout $256.2 (-19.4%)

@@ -1,0 +1,27 @@
+/home/user/AGI-Trading-Bot/experiments/strategy_hunt/round37.py:78: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  dis, good = m.question.str.contains(DIS), m.question.str.contains(GOOD)
+resolved Yes/No markets, $10k+ traded, after exclusions: 35,894 other 32,129, disaster 2,218, good news 1,547
+priced 14 days before the end and filled that evening: 1,805 other 1,413, disaster 223, good news 169
+
+No side, return per $1 by the No price at the decision (bets):
+      band             disaster            good news                other
+   5-20.0c     +128.26c (    7)     -100.00c (   11)      -33.69c (  135)
+  20-50.0c       -7.60c (   17)      +18.84c (   24)      -14.88c (  183)
+  50-80.0c      -11.31c (   54)       -7.45c (   44)      +15.04c (  291)
+  80-90.0c       +3.88c (   47)      -13.03c (   30)       +0.97c (  192)
+  90-97.0c       +0.72c (   45)       +3.41c (   34)       +2.18c (  312)
+  97-99.5c       -0.34c (   53)       +1.61c (   26)       +1.32c (  300)
+
+disaster minus other   whole         -0.82c per $1 [-11.49, +11.88] (223 bets)
+disaster minus other   development   -5.31c per $1 [-20.10, +7.18] (46 bets)
+disaster minus other   holdout       +0.48c per $1 [-12.83, +16.03] (177 bets)
+good news minus other  whole         -7.58c per $1 [-19.73, +5.04] (169 bets)
+good news minus other  development   +9.14c per $1 [-17.16, +32.56] (48 bets)
+good news minus other  holdout      -13.28c per $1 [-26.95, +1.36] (121 bets)
+
+prediction 1 (disaster premium): fails; prediction 2 (no premium on good news): holds -> theory not supported
+R37-b No on disasters at 50-97c      146 bets   109 ev lost   28 paid 81.7c -2.71c [-10.15,+4.63] held  15d -5.5%/mo | dev +2.60c [-11.77,+15.19] n=38 | hold -4.58c [-13.28,+3.49] n=108 | 23:+46.6(5) 24:-11.3(16) 25: -2.9(49) 26: -4.0(76)  -> fail
+   paid 50-80c                        54 bets    42 ev lost   21 paid 67.3c -11.31c [-28.50,+6.20] held  15d -23.0%/mo | dev -8.36c [-50.58,+32.55] n=11 | hold -12.07c [-30.44,+6.46] n=43 | 23:+60.4(2) 24:-59.4(3) 25: -7.0(16) 26:-13.4(33)
+   paid 80-90c                        47 bets    38 ev lost    5 paid 85.8c +3.88c [-8.04,+13.63] held  15d +7.9%/mo | dev +9.60c [-15.52,+28.65] n=12 | hold +1.92c [-11.27,+12.62] n=35 | 23:+37.3(3) 24: -7.4(5) 25:-10.9(14) 26:+10.4(25)
+   paid 90-97c                        45 bets    44 ev lost    2 paid 94.5c +0.72c [-6.50,+5.83] held  15d +1.5%/mo | dev +5.03c [+4.25,+5.99] n=15 | hold -1.43c [-12.49,+6.08] n=30 | 24: +4.2(8) 25: +6.5(19) 26: -6.9(18)
+   most common disaster words: strike 48, military action 22, strikes 19, shutdown 15, blockade 12, nuclear 7, war 5, attack 3, invade 3, die 3

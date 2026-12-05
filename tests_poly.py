@@ -251,6 +251,8 @@ def test_scores():
           {"market": "2", "q_blind": 0.8, "p_mid": 0.6, "lane": "esports", "seats": {"A": 0.7, "B": 0.9}}]
     s = SC.summary(fc, {"1": 0.0, "2": 1.0})
     assert s["resolved"] == 2 and s["skill_vs_market"] > 0 and set(s["seats"]) == {"A", "B"}
+    assert s["leans"]["No"]["n"] == 1 and s["leans"]["Yes"]["n"] == 1             # Dec 5: No and Yes leans apart
+    assert s["leans"]["No"]["brier_ours"] < s["leans"]["No"]["brier_market"]
 
 
 # ---- the scanner ----
@@ -595,6 +597,13 @@ def test_live_match_books_fills_from_public_trades():
     d = ticket("D", post_only=False, maker=False, fee_rate=0.05, fee_exp=1.0)
     row = LV.match([d], [trade(-0.4, 10, 0.40)], NOW)[0]
     assert abs(row["fee"] - 0.05 * 0.4 * 0.6) < 1e-9
+    gone = ticket("gone", made=-1.0, shares=8.69, cancelled_at=at(-0.30), status="cancel")      # Dec 5, P vs BQP
+    again = ticket("again", made=-0.29, shares=8.66)
+    rows = {r["id"]: r for r in LV.match([gone, again], [trade(-0.28, 8.66, 0.40)], NOW)}
+    assert rows["gone"]["status"] == "canceled" and rows["again"]["status"] == "filled", rows
+    late = ticket("late", made=-1.0, cancelled_at=at(-0.9), status="cancel")      # no replacement: 20 minutes
+    assert LV.match([late], [trade(-0.5, 10, 0.40)], NOW)[0]["status"] == "canceled"
+    assert LV.match([late], [trade(-0.85, 10, 0.40)], NOW)[0]["status"] == "filled"
     old, new = ticket("old", made=-1.0, shares=5), ticket("new", made=-0.5, shares=5)
     rows = {r["id"]: r for r in LV.match([new, old], [trade(-0.2, 5, 0.40)], NOW)}
     assert rows["old"]["filled_shares"] == 5 and "new" not in rows             # one trade fills one ticket
@@ -629,6 +638,8 @@ def test_status_finds_a_live_order_in_the_public_book():
         assert "holds only 4 of its 10" in cli._book_check(ticket("ask", "SELL", price=0.42, token="501"), NOW)
         assert "not in the public book yet (" in cli._book_check(ticket("new", price=0.41, made=-0.1, token="5"), NOW)
         assert "NOT in the public book" in cli._book_check(ticket("old", price=0.41, token="501"), NOW)
+        crossed = cli._book_check(ticket("cross", price=0.42, made=-0.1, token="501"), NOW)  # Dec 5, P vs BQP
+        assert "would cross" in crossed and "re-run `size --live`" in crossed, crossed
         assert cli._book_check({**ticket("paper", token="501"), "mode": "paper"}, NOW) == ""
         taken = ticket("take", price=0.43, token="501", post_only=False, maker=False)
         assert "bought at the ask" in cli._book_check(taken, NOW)               # filled at once: look in the wallet
@@ -1385,7 +1396,8 @@ def test_wide_council_end_to_end():
     out = sh("forecast", "--collect", str(seats_root))
     assert "11 markets recorded now" in out and "MISSING: market 110: 2 seats (Actuary, Beat reporter)" in out, out
     assert "1 agenda markets have no blind number yet" in out and "unreadable" in out, out
-    assert "70" not in out and "42" not in out                            # counts only, no numbers
+    bare = out.replace(str(TMP), "")                                      # the random temp dir can hold digits
+    assert "70" not in bare and "42" not in bare                          # counts only, no numbers
     with open(seats_root / "seat_quant" / session / "finals-1.txt", "a") as f:
         f.write("ESTIMATE 110: 40% | quant reason\n")
     out = sh("forecast", "--collect", str(seats_root))
@@ -1495,6 +1507,75 @@ def test_briefs_never_ask_for_written_out_thinking():
             for i, line in enumerate(f.read_text().splitlines(), 1) if banned.search(line)]
     assert not hits, hits
 
+
+def test_q_informed_is_never_read_as_100_percent():
+    """Dec 5: the chair typed `--q-informed 1` for 1% on P vs BQP; the old rule (q > 1 is a percent) read it as 100%
+    and `size` printed TRADE YES at the 8% cap. A bare 0, 1 or 100 is refused; 1% and 0.01 both mean one percent."""
+    import argparse
+    from poly.cli import prob_arg
+    assert prob_arg("1%") == prob_arg("0.01") == 0.01
+    assert prob_arg("16.5") == prob_arg("16.5%") == prob_arg("0.165") == 0.165
+    for bad in ("1", "0", "100", "100%", "0%", "150", "-2", "abc", "nan"):
+        try:
+            prob_arg(bad)
+        except argparse.ArgumentTypeError:
+            continue
+        raise AssertionError(f"{bad!r} was accepted")
+    r = subprocess.run([sys.executable, "-m", "poly", "size", "--market", "1", "--q-informed", "1"],
+                       capture_output=True, text=True)
+    assert r.returncode != 0 and "ambiguous" in r.stderr, (r.returncode, r.stderr[-300:])
+
+
+def test_recused_ids_never_reach_the_agenda():
+    """Dec 5: 7562199 (a hearing called over our maker's research; its text never names it) came back onto the
+    agenda and took a research slot it could never trade."""
+    ok, why = S.eligible(mk(7562199, "Will Congress hold a hearing on AI and encryption risk by January 31?",
+                            ["Politics"]))
+    assert not ok and "recused" in why, (ok, why)
+
+
+def test_phase2_asks_carry_no_price_and_no_ledger_path():
+    """Dec 5: the prompt told the chair to send seats "the market's price and book" in phase 2, which the seat brief
+    forbids; four seats flagged a LEAK. The ask carries the researcher's facts whole, never a price or a ledger path."""
+    text = (Path(__file__).resolve().parent / "prompts" / "poly_council.md").read_text()
+    step = text[text.index("c. **The seats' informed numbers.**"):text.index("d. **Size**")]
+    assert "price and book," not in step and "Never the" in step and "never a ledger path" in step, step[:400]
+
+def test_p2brief_prints_the_price_time_refused_sites_and_a_hard_box():
+    """Dec 5: phase 2 briefs were hand-written; researchers overran an 8-minute box by 13-28 minutes on refused
+    sites, and one read a moved book as a swapped side. The brief carries the shortlist's time beside the price."""
+    s = "20991231-0000"
+    (C.DEBATES).mkdir(parents=True, exist_ok=True)
+    (C.DEBATES / f"{s}-shortlist.txt").write_text(
+        f"SHORTLIST {s}\n  1. Will it rain? (id 424242, weather)\n"
+        "     ours 30.0% (seats 4 points apart) · market 60.0% (bid 0.590 / ask 0.610) · blend 45%\n")
+    C.NOTES.mkdir(parents=True, exist_ok=True)
+    with open(C.NOTES / "estimates.jsonl", "a") as fh:
+        fh.write(json.dumps({"id": f"{s}:424242", "session": s, "market": "424242", "question": "Will it rain?",
+                             "seats": {"Actuary": 0.3}, "q_blind": 0.3, "why": "Actuary: dry week"}) + "\n")
+    out = TMP / "p2.md"
+    r = subprocess.run([sys.executable, "-m", "poly", "p2brief", "--session", s, "--name", "rain", "--market",
+                        "424242", "--refused", "example.com", "--out", str(out)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-400:]
+    text = out.read_text()
+    assert "at the shortlist (" in text and "Yes was 60.0%" in text, text[:600]
+    assert "8 minutes, hard" in text and "example.com" in text and "hltv.org" in text, text[-700:]
+
+def test_card_reads_the_whole_wrapped_story():
+    """Dec 5: the theses file wraps a long `- Card:` line, and the card showed only its first line, cutting every
+    story before "We bet ..."."""
+    from poly import card as K
+    C.NOTES.mkdir(parents=True, exist_ok=True)
+    keep = C.THESES.read_text() if C.THESES.exists() else None
+    try:
+        C.THESES.write_text("# Theses\n\n## 515151 Will it snow: we hold NO\n- Card: A long story that the file\n"
+                            "  wraps onto a second line. We bet No.\n- Next date: none.\n\n## Watched (not held)\n")
+        assert K._stories()["515151"] == "A long story that the file wraps onto a second line. We bet No."
+    finally:
+        if keep is None:
+            C.THESES.unlink()
+        else:
+            C.THESES.write_text(keep)
 
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]

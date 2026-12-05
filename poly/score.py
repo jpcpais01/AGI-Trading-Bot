@@ -161,6 +161,13 @@ def summary(forecasts: list[dict], outcomes: dict) -> dict:
     out["vias"] = {via: {"n": len(v), "brier_ours": brier([a for a, _, _ in v], [c for _, _, c in v]),
                          "brier_market": brier([b for _, b, _ in v], [c for _, _, c in v])}
                    for via, v in vias.items()}
+    leans: dict = {}     # Dec 5: 24 of 29 blind edges leaned No. Skill, or a blind room's status-quo bias? Score apart.
+    for r, y in zip(rows, ys):
+        if r.get("q_blind") is not None and r.get("p_mid") is not None and r["q_blind"] != r["p_mid"]:
+            leans.setdefault("No" if r["q_blind"] < r["p_mid"] else "Yes", []).append((r["q_blind"], r["p_mid"], y))
+    out["leans"] = {k: {"n": len(v), "brier_ours": brier([a for a, _, _ in v], [c for _, _, c in v]),
+                        "brier_market": brier([b for _, b, _ in v], [c for _, _, c in v])}
+                    for k, v in leans.items()}
     with_both = [(r["q_blind"], r["p_mid"], y) for r, y in zip(rows, ys)
                  if r.get("q_blind") is not None and r.get("p_mid") is not None]
     out["blend_test"] = blend_test(*zip(*with_both)) if with_both else {"n": 0, "ok": False}
