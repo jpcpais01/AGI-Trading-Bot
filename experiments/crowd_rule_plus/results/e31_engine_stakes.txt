@@ -1,0 +1,5 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+as recommended     before Aug 2025 $273.7 (-18%) | from Aug 2025 $209.1 (-16%) | whole $577.7 (-18%)
+which-one x1.5     before Aug 2025 $285.5 (-18%) | from Aug 2025 $215.7 (-17%) | whole $621.6 (-18%)
+which-one x2       before Aug 2025 $302.2 (-18%) | from Aug 2025 $224.7 (-18%) | whole $685.4 (-18%)
+crowd rule x0.75   before Aug 2025 $276.8 (-14%) | from Aug 2025 $195.3 (-12%) | whole $543.9 (-14%)

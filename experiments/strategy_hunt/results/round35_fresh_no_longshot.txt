@@ -1,0 +1,7 @@
+fresh word markets, $1k+ traded, priced the day before: 402 in 50 events
+R35 No when Yes is 70-97c, Oct-Dec 2026 (1.5c cost): 72 bets in 29 events, lost 60, paid 19.3c, -42.31c per $1 [-70.90, -11.12]  -> fail
+   one bet per event: 29 bets in 29 events, lost 24, paid 17.8c, -33.34c per $1 [-81.41, +25.47]
+   Yes paid on 60 of 72; the crowd's Yes at the fill averaged 80.7c, so No should win 19.3% if priced right; it won 16.7%
+   Yes at 70-80c the day before: 35 bets in 19 events, lost 24, paid 28.5c, +1.38c per $1 [-47.83, +47.39]
+   Yes at 80-90c the day before: 24 bets in 16 events, lost 23, paid 13.3c, -74.79c per $1 [-100.00, -13.56]
+   Yes at 90-97c the day before: 11 bets in 9 events, lost 11, paid 6.3c, -100.00c per $1 [-100.00, -100.00]

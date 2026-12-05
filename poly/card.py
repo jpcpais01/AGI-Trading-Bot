@@ -62,15 +62,20 @@ def _names() -> dict:
 
 def _stories() -> dict:
     """Each market's `- Card: ...` line in the theses: the real-life situation and why we bet, in plain words."""
-    out, current = {}, None
+    out, current, card = {}, None, None
     path = C.NOTES / "theses.md"
     if path.exists():
         for line in path.read_text().splitlines():
             m = re.match(r"#{2,3}\s+(\d+)\s", line)
             if m:
-                current = m.group(1)
+                current, card = m.group(1), None
             elif current and line.strip().startswith("- Card:"):
                 out[current] = line.strip()[len("- Card:"):].strip()
+                card = current
+            elif card and line.startswith("  ") and line.strip() and not line.strip().startswith("- "):
+                out[card] += " " + line.strip()   # the file wraps at ~118 characters: the story goes on (Dec 5: cut)
+            else:
+                card = None
     return out
 
 

@@ -1,0 +1,32 @@
+event                                      market                                           side  mid    ask    ask-mid  $ at ask  $ within 0.5c  bid
+What price will Bitcoin hit on December 4? Will Bitcoin reach $59,000 on December 4?        (one side empty)
+What price will Bitcoin hit on December 4? Will Bitcoin reach $58,000 on December 4?        (one side empty)
+What price will Bitcoin hit on December 4? Will Bitcoin reach $57,000 on December 4?        (one side empty)
+What price will Ethereum hit on December 4 Will Ethereum reach $1,900 on December 4?        (one side empty)
+What price will Ethereum hit on December 4 Will Ethereum reach $1,850 on December 4?        (one side empty)
+What price will Solana hit on December 4?  Will Solana reach $90 on December 4?             (one side empty)
+What price will Solana hit on December 4?  Will Solana reach $85 on December 4?             (one side empty)
+What price will Solana hit on December 4?  Will Solana reach $80 on December 4?             (one side empty)
+What price will Solana hit on December 4?  Will Solana reach $75 on December 4?             (one side empty)
+What price will XRP hit on December 4?     Will XRP reach $1.05 on December 4?              (one side empty)
+What price will XRP hit on December 4?     Will XRP reach $1.00 on December 4?              (one side empty)
+What price will XRP hit on December 4?     Will XRP reach $0.95 on December 4?              (one side empty)
+What price will Bitcoin hit on December 4? Will Bitcoin reach $56,000 on December 4?        NO   99.65c 99.80c  +0.15c       732         1248  99.50c
+What price will Bitcoin hit on December 4? Will Bitcoin reach $55,000 on December 4?        NO   99.55c 99.70c  +0.15c       498          517  99.40c
+What price will Bitcoin hit on December 4? Will Bitcoin reach $54,000 on December 4?        NO   99.50c 99.60c  +0.10c      1472        34218  99.40c
+What price will Bitcoin hit on December 4? Will Bitcoin reach $53,000 on December 4?        NO   99.25c 99.30c  +0.05c       883        14568  99.20c
+What price will Ethereum hit on December 4 Will Ethereum reach $1,800 on December 4?        NO   99.35c 99.40c  +0.05c        83           97  99.30c
+What price will Ethereum hit on December 4 Will Ethereum reach $1,650 on December 4?        NO   98.55c 99.70c  +1.15c        10          553  97.40c
+What price will Ethereum hit on December 4 Will Ethereum reach $1,750 on December 4?        NO   98.45c 99.90c  +1.45c       514          514  97.00c
+What price will Ethereum hit on December 4 Will Ethereum reach $1,600 on December 4?        NO   98.30c 99.70c  +1.40c       265         1079  96.90c
+What price will Ethereum hit on December 4 Will Ethereum reach $1,700 on December 4?        NO   98.20c 99.70c  +1.50c        10          629  96.70c
+What price will Ethereum hit on December 4 Will Ethereum dip to $1,250 on December 4?       NO   94.65c 98.70c  +4.05c        10          153  90.60c
+What price will Solana hit on December 4?  Will Solana dip to $50 on December 4?            NO   69.50c 99.40c +29.90c       194         6477  39.60c
+What price will Solana hit on December 4?  Will Solana dip to $45 on December 4?            NO   68.95c 99.80c +30.85c       618         2657  38.10c
+What price will Solana hit on December 4?  Will Solana reach $70 on December 4?             NO   59.70c 99.80c +40.10c         7         1563  19.60c
+What price will XRP hit on December 4?     Will XRP reach $0.90 on December 4?              NO   94.95c 99.90c  +4.95c        15           15  90.00c
+What price will XRP hit on December 4?     Will XRP dip to $0.60 on December 4?             NO   73.40c 99.70c +26.30c      1662         2580  47.10c
+
+favourites at 97-99.9c by mid: 9
+  ask over mid: median 0.15c, mean 0.67c, max 1.50c
+  $ at the best ask: median 498; within 0.5c: median 629

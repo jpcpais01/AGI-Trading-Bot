@@ -1,0 +1,79 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root{--surface:#ffffff;--text:#191919;--soft:#666666;--grid:#ececec;--axis:#bdbdbd;--new:#257de0;--rule:#9a9a9a;--tint:#f5f8fc}
+  body{margin:0;background:var(--surface);font-family:Inter,system-ui,sans-serif;color:var(--text)}
+  .card{width:1080px;padding:32px 40px 24px;box-sizing:border-box}
+  h1{font-size:30px;line-height:1.15;margin:0 0 8px;font-weight:750;letter-spacing:-.01em}
+  .sub{font-size:16px;line-height:1.45;color:var(--soft);margin:0 0 14px;max-width:1000px}
+  .legend{display:flex;gap:26px;font-size:15px;margin:0 0 4px}
+  .legend span{display:inline-flex;align-items:center;gap:8px}
+  .legend i{display:inline-block;width:26px;border-top:3px solid}
+  svg text{font-family:Inter,system-ui,sans-serif}
+  .row{display:flex;gap:18px;align-items:flex-start}
+  .ptitle{font-size:15px;font-weight:650;margin:6px 0 0 0}
+  table{border-collapse:collapse;font-size:14px;margin-top:10px}
+  td,th{padding:5px 12px 5px 0;text-align:left;vertical-align:top}
+  th{color:var(--soft);font-weight:600}
+  td.n{font-variant-numeric:tabular-nums}
+  .foot{font-size:13px;line-height:1.45;color:var(--soft);margin-top:8px;max-width:1000px}
+</style></head>
+<body><div class="card">
+  <h1>$100 → $487: the crowd rule plus two add-ons that hold up</h1>
+  <p class="sub">Same crowd rule as before (567 bets, $100 → $310), plus two add-ons: the crowd's 90–97¢ favourite in "which one?" markets (this thread), and the other thread's cash sleeve: spare cash parked in 97¢+ favourites and sold when the rule needs it. Backtest on Polymarket's busiest markets, Jan 2023 to Oct 2026, after spread and fees.</p>
+  <div class="legend"><span><i style="border-color:var(--new)"></i>Stacked rule (crowd rule + "which one?" favourites + cash sleeve)</span><span><i style="border-color:var(--rule)"></i>Crowd rule alone</span></div>
+  <div class="row">
+    <div><div class="ptitle">Whole period</div><svg id="a" width="640" height="420"></svg></div>
+    <div><div class="ptitle">Only the months since Aug 2025, starting again at $100</div><svg id="b" width="340" height="420"></svg></div>
+  </div>
+  <table id="t"></table>
+  <div class="foot" id="foot"></div>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const dayMs = 86400000;
+function panel(id, W, H, key, x0, x1, y0, y1, ticks, years, tint) {
+  const m = {l: 52, r: 64, t: 12, b: 40};
+  const X = d => m.l + (d - x0) / (x1 - x0) * (W - m.l - m.r);
+  const Y = v => m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b);
+  let s = '';
+  for (const [a, b, lab, shade] of years) {
+    const xa = X(Math.max(a, x0)), xb = X(Math.min(b, x1));
+    if (shade) s += `<rect x="${xa}" y="${m.t}" width="${xb - xa}" height="${H - m.t - m.b}" fill="var(--tint)"/>`;
+    s += `<text x="${(xa + xb) / 2}" y="${H - m.b + 22}" text-anchor="middle" font-size="13" fill="var(--soft)">${lab}</text>`;
+  }
+  for (const v of ticks) {
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 100 ? 'var(--axis)' : 'var(--grid)'}" stroke-width="1" ${v === 100 ? 'stroke-dasharray="4 4"' : ''}/>`;
+    s += `<text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="13" fill="var(--soft)">$${v}</text>`;
+  }
+  if (tint) {
+    s += `<line x1="${X(tint)}" x2="${X(tint)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)" stroke-dasharray="3 3"/>`;
+    s += `<text x="${X(tint) - 6}" y="${m.t + 14}" text-anchor="end" font-size="12" fill="var(--soft)">Aug 2025 →</text>`;
+  }
+  const de = D.last_data_day;
+  for (const [k, col, w] of [['rule', 'var(--rule)', 2], ['new', 'var(--new)', 2.5]]) {
+    const pts = D[k][key].filter(p => p[0] <= x1);
+    s += `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"/>`;
+    const last = pts[pts.length - 1];
+    s += `<circle cx="${X(last[0])}" cy="${Y(last[1])}" r="4" fill="${col}" stroke="var(--surface)" stroke-width="2"/>`;
+    s += `<text x="${X(last[0]) + 9}" y="${Y(last[1]) + 5}" font-size="15" font-weight="700" fill="var(--text)">$${Math.round(last[1])}</text>`;
+  }
+  document.getElementById(id).innerHTML = s;
+}
+const yr = y => Date.UTC(y, 0, 1) / dayMs;
+const end = Date.UTC(2026, 11, 5) / dayMs;
+panel('a', 640, 420, 'whole', yr(2023), end, 60, 540, [100, 200, 300, 400, 500],
+      [[yr(2023), yr(2024), '2023', false], [yr(2024), yr(2025), '2024', true], [yr(2025), yr(2026), '2025', false], [yr(2026), end, '2026', true]], D.split);
+panel('b', 340, 420, 'test', D.split, end, 80, 260, [100, 150, 200, 250],
+      [[D.split, yr(2026), '2025', false], [yr(2026), end, '2026', true]], null);
+const f = v => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(0) + '%';
+const f1 = v => '−' + Math.abs(v * 100).toFixed(1) + '%';
+const R = D.rule, N = D.new;
+document.getElementById('t').innerHTML =
+  `<tr><th></th><th>2023</th><th>2024</th><th>2025</th><th>2026 (to Dec)</th><th>Worst drop</th><th>Bets</th></tr>` +
+  `<tr><td><b style="color:var(--new)">Stacked rule</b></td>${[2023, 2024, 2025, 2026].map(y => `<td class="n">${f(N.years[y])}</td>`).join('')}<td class="n">${f1(N.m_whole.dd)}</td><td class="n">${N.n}</td></tr>` +
+  `<tr><td><b style="color:var(--rule)">Crowd rule</b></td>${[2023, 2024, 2025, 2026].map(y => `<td class="n">${f(R.years[y])}</td>`).join('')}<td class="n">${f1(R.m_whole.dd)}</td><td class="n">${R.n}</td></tr>`;
+document.getElementById('foot').innerHTML = `Stakes: 10% of the account on a Yes favourite, 5% on a No one (the crowd rule and the "which one?" favourites); 10% on each sleeve bet, from spare cash only, sold 0.2¢ under the market when the rule needs the cash. Left out: the crypto volatility model from earlier tonight; on all 9,551 crypto price markets it lost money in 2026. Bets counts the sleeve's candidates; it buys only when cash is spare. Prices after 4 Oct 2026 are not in the data: open bets count at their last price.`;
+</script>
+</body></html>

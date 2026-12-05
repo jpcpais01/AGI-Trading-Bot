@@ -1,0 +1,31 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+  A + B (reference)                         1704 bets lost  112  all  +4.4c [ +2.1, +6.6]  dev  +3.8c (1185)  TEST  +5.6c [ +0.8,+10.4] (519)  held   21d | 23: +3.2(79) 24: +2.6(666) 25: +7.5(684) 26: +1.3(275)
+                                           $100 at st: $359.6 (worst -16%); from Aug 2025 only: $203.8 (worst -12%)
+  L1 resolution 97-99.9c, -30..+2d alone, 5%  1799 bets lost    6  all  +0.4c [ +0.1, +0.7]  dev  +0.7c (1224)  TEST  -0.0c [ -0.8, +0.6] (575)  held    4d | 23: +0.8(41) 24: +0.5(591) 25: +0.7(845) 26: -0.5(322)
+                                           $100 at st: $132.6 (worst -12%); from Aug 2025 only: $96.8 (worst -12%)
+                                           A + B + this at 5%: $339.8 (worst -18%); from Aug 2025 $176.0 (worst -18%); new bets 1215
+  L1 resolution 97-99.9c, -30..+2d alone, 10%  1799 bets lost    6  all  +0.4c [ +0.1, +0.7]  dev  +0.7c (1224)  TEST  -0.0c [ -0.8, +0.6] (575)  held    4d | 23: +0.8(41) 24: +0.5(591) 25: +0.7(845) 26: -0.5(322)
+                                           $100 at st: $144.4 (worst -26%); from Aug 2025 only: $86.6 (worst -26%)
+                                           A + B + this at 10%: $320.9 (worst -27%); from Aug 2025 $143.4 (worst -26%); new bets 1215
+                                           median hold 2d, mean pnl per day held 0.28c
+  L1b same, non-sports only alone, 5%       1775 bets lost    6  all  +0.4c [ +0.1, +0.7]  dev  +0.7c (1205)  TEST  -0.1c [ -0.9, +0.5] (570)  held    4d | 23: +0.8(39) 24: +0.5(577) 25: +0.7(838) 26: -0.5(321)
+                                           $100 at st: $131.8 (worst -12%); from Aug 2025 only: $96.8 (worst -12%)
+                                           A + B + this at 5%: $349.6 (worst -18%); from Aug 2025 $178.1 (worst -18%); new bets 1191
+  L1b same, non-sports only alone, 10%      1775 bets lost    6  all  +0.4c [ +0.1, +0.7]  dev  +0.7c (1205)  TEST  -0.1c [ -0.9, +0.5] (570)  held    4d | 23: +0.8(39) 24: +0.5(577) 25: +0.7(838) 26: -0.5(321)
+                                           $100 at st: $143.3 (worst -26%); from Aug 2025 only: $86.4 (worst -26%)
+                                           A + B + this at 10%: $318.4 (worst -27%); from Aug 2025 $158.4 (worst -26%); new bets 1191
+                                           median hold 2d, mean pnl per day held 0.28c
+  L2 new markets 90-99.9c alone, 5%          279 bets lost    5  all  +2.5c [ +0.6, +4.0]  dev  +2.3c (235)  TEST  +3.6c [ +2.4, +5.0] (44)  held   38d | 23: +0.0(26) 24: +2.7(123) 25: +2.9(118) 26: +2.9(12)
+                                           $100 at st: $125.2 (worst -11%); from Aug 2025 only: $108.1 (worst -1%)
+                                           A + B + this at 5%: $303.9 (worst -21%); from Aug 2025 $194.3 (worst -12%); new bets 217
+  L2 new markets 90-99.9c alone, 10%         279 bets lost    5  all  +2.5c [ +0.6, +4.0]  dev  +2.3c (235)  TEST  +3.6c [ +2.4, +5.0] (44)  held   38d | 23: +0.0(26) 24: +2.7(123) 25: +2.9(118) 26: +2.9(12)
+                                           $100 at st: $148.8 (worst -15%); from Aug 2025 only: $116.8 (worst -2%)
+                                           A + B + this at 10%: $231.3 (worst -32%); from Aug 2025 $198.5 (worst -12%); new bets 217
+                                           median hold 13d, mean pnl per day held 0.24c
+  L3 Multi No 65-97c, 31-90d alone, 5%       353 bets lost   29  all  +3.7c [ +0.6, +6.4]  dev  +4.1c (282)  TEST  +2.2c [ -6.1, +9.5] (71)  held   56d | 24: +4.7(197) 25: +4.7(109) 26: -2.5(47)
+                                           $100 at st: $139.4 (worst -12%); from Aug 2025 only: $104.9 (worst -12%)
+                                           A + B + this at 5%: $295.9 (worst -16%); from Aug 2025 $172.6 (worst -11%); new bets 353
+  L3 Multi No 65-97c, 31-90d alone, 10%      353 bets lost   29  all  +3.7c [ +0.6, +6.4]  dev  +4.1c (282)  TEST  +2.2c [ -6.1, +9.5] (71)  held   56d | 24: +4.7(197) 25: +4.7(109) 26: -2.5(47)
+                                           $100 at st: $194.4 (worst -20%); from Aug 2025 only: $125.9 (worst -20%)
+                                           A + B + this at 10%: $198.0 (worst -18%); from Aug 2025 $119.9 (worst -18%); new bets 353
+                                           median hold 53d, mean pnl per day held 0.20c

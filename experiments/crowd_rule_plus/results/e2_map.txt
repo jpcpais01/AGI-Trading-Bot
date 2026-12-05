@@ -1,0 +1,61 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+
+TOP 100
+  Deadline       80-90c  0- 7d  n   122 lost   12 ( 9.8%)  all  +2.2c  dev  +2.7c (77)  test  +1.3c (45)  held    6d
+  Deadline       80-90c  8-30d  n   245 lost   26 (10.6%)  all  +3.9c  dev  +2.8c (174)  test  +6.6c (71)  held   20d
+  Deadline       80-90c 31-90d  n    68 lost    9 (13.2%)  all  +0.7c  dev  -2.4c (48)  test  +8.1c (20)  held   47d
+  Deadline       90-97c  0- 7d  n   240 lost    8 ( 3.3%)  all  +1.4c  dev  +2.2c (155)  test  -0.1c (85)  held    9d
+  Deadline       90-97c  8-30d  n   285 lost   12 ( 4.2%)  all  +2.1c  dev  +2.1c (195)  test  +2.2c (90)  held   20d
+  Deadline       90-97c 31-90d  n   106 lost    3 ( 2.8%)  all  +3.2c  dev  +3.4c (70)  test  +2.7c (36)  held   48d
+  Deadline       97-100c  0- 7d  n   442 lost    3 ( 0.7%)  all  +0.4c  dev  +1.1c (269)  test  -0.7c (173)  held    7d
+  Deadline       97-100c  8-30d  n   288 lost    0 ( 0.0%)  all  +1.7c  dev  +1.9c (169)  test  +1.5c (119)  held   16d
+  Deadline       97-100c 31-90d  n    59 lost    0 ( 0.0%)  all  +1.9c  dev  +1.8c (29)  test  +2.1c (30)  held   38d
+  Other yes/no   80-90c  0- 7d  n   117 lost   13 (11.1%)  all  +4.6c  dev  +4.3c (114)  test +17.8c (3)  held    5d
+  Other yes/no   80-90c  8-30d  n    48 lost    6 (12.5%)  all  +2.8c  dev  +2.0c (46)  test +22.1c (2)  held   18d
+  Other yes/no   80-90c 31-90d  n    40 lost    7 (17.5%)  all  -3.3c  dev  -5.3c (35)  test +10.5c (5)  held   48d
+  Other yes/no   90-97c  0- 7d  n   150 lost    4 ( 2.7%)  all  +1.9c  dev  +1.9c (145)  test  +3.1c (5)  held    4d
+  Other yes/no   90-97c  8-30d  n    59 lost    1 ( 1.7%)  all  +4.9c  dev  +4.9c (58)  test  +4.8c (1)  held   20d
+  Other yes/no   90-97c 31-90d  n    51 lost    1 ( 2.0%)  all  +3.9c  dev  +3.9c (48)  test  +2.4c (3)  held   56d
+  Other yes/no   97-100c  0- 7d  n   194 lost    0 ( 0.0%)  all  +1.0c  dev  +1.1c (176)  test  +0.3c (18)  held    3d
+  Other yes/no   97-100c  8-30d  n    70 lost    0 ( 0.0%)  all  +1.5c  dev  +1.5c (68)  test  +1.3c (2)  held   18d
+  Other yes/no   97-100c 31-90d  n    43 lost    0 ( 0.0%)  all  +1.9c  dev  +1.9c (42)  test  +0.5c (1)  held   43d
+  Multi-outcome  80-90c  0- 7d  n   103 lost   16 (15.5%)  all  -3.1c  dev  -7.9c (82)  test +15.4c (21)  held    8d
+  Multi-outcome  80-90c  8-30d  n   117 lost   16 (13.7%)  all  +0.3c  dev  -2.6c (94)  test +12.3c (23)  held   21d
+  Multi-outcome  80-90c 31-90d  n   111 lost   13 (11.7%)  all  +2.5c  dev  +0.5c (89)  test +10.8c (22)  held   47d
+  Multi-outcome  90-97c  0- 7d  n   147 lost    5 ( 3.4%)  all  +1.5c  dev  +0.7c (115)  test  +4.3c (32)  held    8d
+  Multi-outcome  90-97c  8-30d  n   144 lost    1 ( 0.7%)  all  +5.2c  dev  +4.9c (118)  test  +6.8c (26)  held   20d
+  Multi-outcome  90-97c 31-90d  n   150 lost    5 ( 3.3%)  all  +2.1c  dev  +1.0c (119)  test  +6.0c (31)  held   47d
+  Multi-outcome  97-100c  0- 7d  n   174 lost    0 ( 0.0%)  all  +1.0c  dev  +1.0c (132)  test  +0.9c (42)  held    8d
+  Multi-outcome  97-100c  8-30d  n   204 lost    0 ( 0.0%)  all  +1.4c  dev  +1.4c (169)  test  +1.5c (35)  held   20d
+  Multi-outcome  97-100c 31-90d  n   204 lost    2 ( 1.0%)  all  +0.4c  dev  +0.2c (175)  test  +1.8c (29)  held   44d
+
+TOP 300
+  Deadline       80-90c  0- 7d  n   223 lost   23 (10.3%)  all  +2.2c  dev  +2.9c (123)  test  +1.2c (100)  held    6d
+  Deadline       80-90c  8-30d  n   566 lost   76 (13.4%)  all  +0.8c  dev  +1.3c (357)  test  -0.1c (209)  held   19d
+  Deadline       80-90c 31-90d  n   180 lost   25 (13.9%)  all  +1.1c  dev  -2.3c (112)  test  +6.8c (68)  held   49d
+  Deadline       90-97c  0- 7d  n   429 lost   12 ( 2.8%)  all  +2.2c  dev  +3.1c (241)  test  +1.0c (188)  held    8d
+  Deadline       90-97c  8-30d  n   653 lost   35 ( 5.4%)  all  +1.0c  dev  +1.7c (397)  test  +0.0c (256)  held   19d
+  Deadline       90-97c 31-90d  n   222 lost    5 ( 2.3%)  all  +4.1c  dev  +3.4c (130)  test  +5.1c (92)  held   51d
+  Deadline       97-100c  0- 7d  n   922 lost    6 ( 0.7%)  all  +0.4c  dev  +0.9c (486)  test  -0.2c (436)  held    6d
+  Deadline       97-100c  8-30d  n   644 lost    2 ( 0.3%)  all  +1.5c  dev  +1.6c (357)  test  +1.4c (287)  held   17d
+  Deadline       97-100c 31-90d  n   141 lost    0 ( 0.0%)  all  +2.1c  dev  +2.1c (60)  test  +2.0c (81)  held   42d
+  Other yes/no   80-90c  0- 7d  n   270 lost   30 (11.1%)  all  +3.0c  dev  +3.8c (245)  test  -4.1c (25)  held    4d
+  Other yes/no   80-90c  8-30d  n    89 lost   14 (15.7%)  all  -0.9c  dev  -1.3c (81)  test  +3.6c (8)  held   17d
+  Other yes/no   80-90c 31-90d  n    84 lost   11 (13.1%)  all  +3.6c  dev  +3.5c (70)  test  +3.8c (14)  held   51d
+  Other yes/no   90-97c  0- 7d  n   315 lost   12 ( 3.8%)  all  +0.7c  dev  +1.8c (282)  test  -8.6c (33)  held    3d
+  Other yes/no   90-97c  8-30d  n   119 lost    4 ( 3.4%)  all  +3.3c  dev  +3.1c (108)  test  +5.5c (11)  held   19d
+  Other yes/no   90-97c 31-90d  n   104 lost    2 ( 1.9%)  all  +3.9c  dev  +3.9c (93)  test  +4.1c (11)  held   52d
+  Other yes/no   97-100c  0- 7d  n   361 lost    1 ( 0.3%)  all  +0.7c  dev  +0.8c (308)  test  +0.7c (53)  held    3d
+  Other yes/no   97-100c  8-30d  n   135 lost    0 ( 0.0%)  all  +1.6c  dev  +1.7c (118)  test  +1.6c (17)  held   17d
+  Other yes/no   97-100c 31-90d  n    91 lost    0 ( 0.0%)  all  +1.7c  dev  +1.8c (76)  test  +1.1c (15)  held   39d
+  Multi-outcome  80-90c  0- 7d  n   329 lost   46 (14.0%)  all  -2.7c  dev  -3.3c (270)  test  -0.3c (59)  held    6d
+  Multi-outcome  80-90c  8-30d  n   255 lost   33 (12.9%)  all  +1.4c  dev  -1.6c (201)  test +12.4c (54)  held   21d
+  Multi-outcome  80-90c 31-90d  n   204 lost   23 (11.3%)  all  +2.8c  dev  +2.0c (160)  test  +5.9c (44)  held   54d
+  Multi-outcome  90-97c  0- 7d  n   403 lost   15 ( 3.7%)  all  +1.4c  dev  +0.7c (337)  test  +4.8c (66)  held    6d
+  Multi-outcome  90-97c  8-30d  n   316 lost    9 ( 2.8%)  all  +2.9c  dev  +2.1c (250)  test  +6.0c (66)  held   20d
+  Multi-outcome  90-97c 31-90d  n   289 lost    8 ( 2.8%)  all  +3.0c  dev  +2.8c (230)  test  +4.0c (59)  held   54d
+  Multi-outcome  97-100c  0- 7d  n   502 lost    0 ( 0.0%)  all  +1.7c  dev  +1.8c (405)  test  +0.9c (97)  held    7d
+  Multi-outcome  97-100c  8-30d  n   467 lost    1 ( 0.2%)  all  +1.0c  dev  +0.9c (368)  test  +1.4c (99)  held   19d
+  Multi-outcome  97-100c 31-90d  n   429 lost    4 ( 0.9%)  all  +0.4c  dev  +0.4c (340)  test  +0.3c (89)  held   46d
+  Match winner   80-90c  0- 7d  n    39 lost    8 (20.5%)  all  -8.0c  dev  -3.0c (30)  test -24.8c (9)  held    3d
+  Match winner   80-90c  8-30d  n    31 lost    5 (16.1%)  all  -1.1c  dev  -1.5c (30)  test +11.5c (1)  held    8d

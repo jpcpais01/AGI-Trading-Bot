@@ -1,0 +1,8 @@
+search pages read 56; deadline markets found 13,026
+resolved, deadline 2026-10-05..2026-12-04, $100,000+ traded: 199 in 104 events
+priced 14 days before the deadline (a point before 21:00 and points that evening): 128
+R42 the favourite at 80-99c, 14 days out: 75 bets in 50 events, lost 7, paid 93.6c, -3.94c per $1 [-11.48, +2.59]
+   YES favourites: 3 bets in 2 events, lost 0, paid 95.6c, +4.17c per $1 [+nan, +nan]
+   NO favourites: 72 bets in 49 events, lost 7, paid 93.6c, -4.27c per $1 [-11.86, +2.37]
+   Yes minus No favourites: +8.44c per $1
+   one bet per event: 50 bets in 50 events, lost 5, paid 93.7c, -4.92c per $1 [-14.41, +3.08]

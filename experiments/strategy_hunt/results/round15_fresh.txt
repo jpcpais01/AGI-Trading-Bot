@@ -1,0 +1,8 @@
+wallets 503,563; first big fills of $5,000+: 72,325
+R15 fresh money into longshots        3296 bets  1989 ev lost 2997 paid  5.6c -69.79c [-76.53,-62.43] held  34d -62.9%/mo | dev -59.76c [-73.73,-43.43] n=1015 | hold -74.25c [-81.99,-65.64] n=2281 | 23:-84.9(25) 24:-66.8(527) 25:-70.3(1030) 26:-70.2(1714)
+   signals 42,789; bets 3,296; won 4.5% at 5.6c paid; still open 158
+   best: US x Iran ceasefire by April 7? (2c); Will the Indiana Pacers win the Eastern Conference (2c); Will Paris Saint-Germain win the UEFA Champions Le (2c); US x Iran permanent peace deal by June 15, 2026? (3c); Will Bitcoin dip to $80,000 in January? (3c)
+mirror: fresh money into favourites   1519 bets   877 ev lost  103 paid 91.5c -0.50c [-1.95,+1.12] held  50d -0.3%/mo | dev +0.31c [-2.08,+2.48] n=573 | hold -0.98c [-3.17,+1.05] n=946 | 23:+11.1(10) 24: +0.6(329) 25: -1.4(534) 26: -0.5(646)
+   signals 22,897; bets 1,519; won 92.7% at 91.5c paid; still open 115
+   best: Will Bitcoin hit $100k today? (35c); Will Rory McIlroy win the 2026 Masters tournament? (43c); NATO downs another Russian drone by September 15? (47c); Will Bitcoin reach $100,000 in January? (48c); Spread: BYU Cougars (-5.5) (50c)
+   crowd rule + R15 copies at 2% | whole $3.6 (-96.5%) | from Jan 2024 $4.3 (-95.8%) | holdout $0.4 (-99.6%)

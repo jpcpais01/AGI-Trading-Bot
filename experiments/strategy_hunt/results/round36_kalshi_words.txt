@@ -1,0 +1,13 @@
+settled binary mention markets: 88,340 in 4,408 events (2025-01-30 to 2026-12-04)
+open by 21:00 UTC the day before, the event not begun: 59,108 in 3,189 events
+live endpoint's markets only: 6,019 in 327 events
+candle requests: 149 (6,019 live markets, 0 historical)
+quoted at the decision: 5,852
+R36 Kalshi word No, Yes mid 3-30c, at the No ask + fee: 1455 bets in 285 events, lost 221, paid 86.7c, -3.19c per $1 [-5.53, -0.81]  -> fail
+   one bet per event: 285 bets in 285 events, lost 57, paid 85.7c, -7.59c per $1 [-13.20, -2.37]
+   2026 H2: 1455 bets in 285 events, lost 221, paid 86.7c, -3.19c per $1 [-5.53, -0.81]
+   check: no spread limit: 1764 bets in 296 events, lost 257, paid 87.5c, -3.17c per $1 [-5.38, -1.01]
+   check: 1,000+ contracts traded: 1082 bets in 246 events, lost 199, paid 85.8c, -6.01c per $1 [-9.04, -3.13]
+   check: fee rounded up to a cent: 1455 bets in 285 events, lost 221, paid 86.7c, -3.80c per $1 [-6.13, -1.45]
+   check added after pre-registration (conservative): events where a word was said after the decision: 1455 bets in 285 events, lost 221, paid 86.7c, -3.19c per $1 [-5.53, -0.81]
+   most bets by series: KXTRUMPMENTION 271.0 (-1.0c); KXWORLDNEWSMENTION 115.0 (+1.8c); KXBERNIEMENTION 90.0 (-3.0c); KXVANCEMENTION 55.0 (-6.1c); KXTRUMPMENTIONB 51.0 (+2.2c); KXLASTWORDMENTION 24.0 (-6.4c); KXTHEWEEKNIGHTMENTION 23.0 (-8.6c); KXFEDMENTION 22.0 (-1.2c)

@@ -1,0 +1,25 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+  crowd rule (replica)                           464 bets lost   27  all  +3.2c [ +0.6, +5.5]  dev  +2.7c (318)  TEST  +4.1c [ +0.2, +7.4] (146)  held   20d | 23: -0.8(37) 24: +2.0(162) 25: +6.1(187) 26: +0.5(78)
+                                               $100 at st: $234.1 (worst -21%); from Aug 2025 only: $146.4 (worst -15%)
+  V2                                            1573 bets lost   37  all  +2.1c [ +1.2, +2.9]  dev  +1.9c (1102)  TEST  +2.7c [ +1.3, +3.8] (471)  held   19d | 23: +3.0(79) 24: +1.8(631) 25: +2.7(606) 26: +1.4(257)
+                                               $100 at st: $291.9 (worst -17%); from Aug 2025 only: $164.1 (worst -10%)
+  A favourites+ (V2, model filter)              1544 bets lost   33  all  +2.1c [ +1.4, +3.0]  dev  +1.9c (1080)  TEST  +2.6c [ +1.3, +3.7] (464)  held   19d | 23: +3.0(79) 24: +2.1(627) 25: +2.5(583) 26: +1.3(255)
+                                               $100 at st: $293.7 (worst -16%); from Aug 2025 only: $154.7 (worst -10%)
+  B crypto model                                 257 bets lost   86  all +17.7c [ +4.7,+33.1]  dev +15.7c (169)  TEST +21.7c [ -4.5,+46.9] (88)  held   28d | 23:+32.3(2) 24: +9.2(66) 25:+23.3(164) 26: +3.1(25)
+                                               $100 at st: $212.7 (worst -22%); from Aug 2025 only: $140.0 (worst -20%)
+  A + B (B at 2%)                               1704 bets lost  112  all  +4.4c [ +2.1, +6.6]  dev  +3.8c (1185)  TEST  +5.6c [ +0.8,+10.4] (519)  held   21d | 23: +3.2(79) 24: +2.6(666) 25: +7.5(684) 26: +1.3(275)
+                                               $100 at st: $359.6 (worst -16%); from Aug 2025 only: $203.8 (worst -12%)
+  A + B (B at quarter Kelly)                    1704 bets lost  112  all  +4.4c [ +2.1, +6.6]  dev  +3.8c (1185)  TEST  +5.6c [ +0.8,+10.4] (519)  held   21d | 23: +3.2(79) 24: +2.6(666) 25: +7.5(684) 26: +1.3(275)
+                                               $100 at st: $357.0 (worst -42%); from Aug 2025 only: $246.4 (worst -19%)
+
+RISK-ADJUSTED (whole period and from Aug 2025)
+  crowd rule (replica)           $234.1 worst -21% daily Sharpe x sqrt(365) 1.21 | from Aug 2025 $146.4 worst -15% daily Sharpe x sqrt(365) 1.69
+  V2                             $291.9 worst -17% daily Sharpe x sqrt(365) 1.57 | from Aug 2025 $164.1 worst -10% daily Sharpe x sqrt(365) 2.40
+  A + B (B at 2%)                $359.6 worst -16% daily Sharpe x sqrt(365) 1.49 | from Aug 2025 $203.8 worst -12% daily Sharpe x sqrt(365) 2.27
+  A + B (B at quarter Kelly)     $357.0 worst -42% daily Sharpe x sqrt(365) 0.89 | from Aug 2025 $246.4 worst -19% daily Sharpe x sqrt(365) 1.60
+
+COSTS DOUBLED (half-spread and fee x2)
+  crowd rule (replica)                           464 bets lost   27  all  +2.7c [ +0.2, +5.1]  dev  +2.3c (318)  TEST  +3.7c [ -0.2, +6.9] (146)  held   20d | 23: -1.2(37) 24: +1.6(162) 25: +5.6(187) 26: +0.1(78)
+                                               $100 at st: $209.9 (worst -21%); from Aug 2025 only: $141.4 (worst -15%)
+  A + B (B at 2%)                               1704 bets lost  112  all  +4.0c [ +1.8, +6.2]  dev  +3.5c (1185)  TEST  +5.2c [ +0.5, +9.9] (519)  held   21d | 23: +2.8(79) 24: +2.3(666) 25: +7.0(684) 26: +1.0(275)
+                                               $100 at st: $314.1 (worst -16%); from Aug 2025 only: $194.8 (worst -12%)

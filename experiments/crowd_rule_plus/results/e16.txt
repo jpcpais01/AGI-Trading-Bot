@@ -1,0 +1,32 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+the rule                                             567 bets  +3.7c | whole $309.7 (-19%) | Jan 2024 $264.8 (-20%) | Aug 2025 $163.1 (-15%)
+the new rule                                         949 bets  +7.8c | whole $622.8 (-22%) | Jan 2024 $526.8 (-22%) | Aug 2025 $226.1 (-22%)
+
+COSTS DOUBLED (spread and fee x2 on every bet)
+the rule, costs x2                                   567 bets  +3.3c | whole $272.8 (-20%) | Jan 2024 $236.7 (-20%) | Aug 2025 $156.9 (-15%)
+the new rule, costs x2                               949 bets  +7.1c | whole $514.2 (-22%) | Jan 2024 $441.6 (-22%) | Aug 2025 $211.6 (-22%)
+
+CRYPTO BETS FILLED A DAY LATE (decided on day d, bought at day d+1's fill)
+  crypto model, a day late                             238 bets lost   81  all +30.1c [ +7.8,+63.3]  dev +11.6c (158)  TEST +66.7c [ +4.8,+172.1] (80)  held   28d | 23:+39.7(2) 24: +4.7(59) 25:+28.9(155) 26:+105.9(22)
+the new rule, crypto a day late                      930 bets +10.7c | whole $1089.0 (-22%) | Jan 2024 $918.7 (-22%) | Aug 2025 $397.7 (-22%)
+
+OTHER SPECS OF THE CRYPTO MODEL (decided like-for-like, same 10c gap, 2%)
+  crypto: 90-day volatility                            259 bets lost   84  all +15.5c [ +2.4,+29.7]  dev +12.9c (166)  TEST +20.2c [ +1.1,+41.8] (93)  held   28d | 23:+78.6(3) 24:+18.2(63) 25:+13.2(166) 26:+16.4(27)
+the new rule with it                                 951 bets  +7.2c | whole $673.5 (-23%) | Jan 2024 $549.7 (-23%) | Aug 2025 $227.6 (-17%)
+  crypto: spot = the day's average before 21:00        218 bets lost   82  all +11.0c [ -3.9,+27.2]  dev  +8.9c (145)  TEST +15.2c [ -9.1,+39.5] (73)  held   30d | 23:+32.6(2) 24: +2.9(49) 25:+17.6(150) 26:-26.1(17)
+the new rule with it                                 910 bets  +5.7c | whole $406.6 (-24%) | Jan 2024 $344.0 (-24%) | Aug 2025 $194.8 (-21%)
+  crypto: spot and price both 21:00-24:00 (like a live run)   167 bets lost   69  all +20.0c [ -2.1,+42.8]  dev +15.1c (120)  TEST +32.6c [-11.1,+90.0] (47)  held   31d | 23:+46.8(2) 24:+21.1(43) 25:+22.7(113) 26:-24.4(9)
+the new rule with it                                 859 bets  +7.2c | whole $455.5 (-22%) | Jan 2024 $383.1 (-22%) | Aug 2025 $215.6 (-18%)
+
+THE 5 BIGGEST CRYPTO WINS REMOVED
+the new rule without them                            944 bets  +4.7c | whole $429.1 (-23%) | Jan 2024 $363.0 (-23%) | Aug 2025 $191.8 (-22%)
+
+EACH YEAR'S ENTRIES ALONE ($100 on 1 January, that year's bets, held to the end)
+  2023: rule $116.9 (-13%) | new $118.1 (-13%)
+  2024: rule $120.5 (-20%) | new $125.8 (-22%)
+  2025: rule $212.5 (-9%) | new $364.2 (-11%)
+  2026: rule $107.6 (-15%) | new $115.7 (-22%)
+
+LUCK: 200 resamples of whole events (the $100 account's end)
+  the rule       5% $153, median $290, 95% $482; below $100 in 1% of resamples
+  the new rule   5% $283, median $632, 95% $1097; below $100 in 0% of resamples

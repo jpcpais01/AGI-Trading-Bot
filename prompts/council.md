@@ -117,7 +117,7 @@ what THEY think is worth owning, from the facts, the book and their own knowledg
 - Each turn is short: <= 150 words, numbers and levels over adjectives. Say PASS if you have nothing new; silence
   beats repetition.
 - Say what an idea can MAKE, not only where its stop goes. A name is not good because its stop is safe.
-- Change your mind out loud when you hear a better argument ("CONCEDE: ..."). Holding a position you no longer
+- Concede openly when you hear a better argument ("CONCEDE: ..."). Holding a position you no longer
   believe wastes the fund's money; so does folding to a louder voice. If you concede, say which argument did it.
 - New ideas are welcome at any turn, especially ones the conversation reveals (a hedge, a pair, a better
   expression of a theme under attack, a short, a diversifier, a frontier name nobody has priced yet).

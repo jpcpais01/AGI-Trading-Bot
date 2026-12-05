@@ -40,7 +40,8 @@ never runs `python -m desk` trading commands.
    every agenda market's blind number and says when the reveal may start.
 5. **The trades, phase 2** (stage 3): `python -m poly shortlist --live` ranks the new markets by what buying now is
    worth; the held markets due for review first (`review --record`); then one market at a time, best first: `past`,
-   what the market knows, the seats' informed numbers, `size --live --record`, and a push of the journal after
+   what the market knows (`p2brief` writes the researcher's brief), the seats' informed numbers (facts only, never a
+   price or a ledger path), `size --live --record`, and a push of the journal after
    every order (the server never places a ticket decided more than 3 hours earlier); until `size` says the caps are
    full, nothing left clears the bar, or the clock says STOP. `correct` records a fixed informed number without a
    ticket. In LIVE mode tickets are orders, not fills: `size` buys at the ask when the edge there clears the bar,
