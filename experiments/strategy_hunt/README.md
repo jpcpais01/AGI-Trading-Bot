@@ -5,7 +5,7 @@ João (2026-12-04 22:47 UTC): find Polymarket strategies better than the crowd r
 
 ## The answer
 
-**After 46 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
+**After 47 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
 is used beats it as an account, and it stacks with the other hunt thread's "which one?" favourites:** keep the crowd
 rule exactly as it is, and put the cash it leaves idle (59% of the account on average) into favourites priced
 97-99.9c that end in 8-30 days, selling them whenever the crowd rule needs the cash.
@@ -72,19 +72,28 @@ where it must find nothing, and committed before its test ran.
 | 43 | Nobody roots for the draw (fans back teams) | soccer draws beat teams at the same price | +2.6c [-8.4, +13.7]; both priced right before costs: no |
 | 44 | The answer is already in the envelope (awards, committee decisions) | the day before, sealed favourites beat other favourites | 69 bets, +3.7c [-12, +18]: too few to tell |
 | 45 | The survivor, near-certain outcomes pay rent, on fresh data | 97-99.9c favourites 14 days out, markets that ended Oct-Dec 2026 | **+1.07c per $1 [+0.88, +1.28] on 94 bets, none lost: holds** |
-| 46 | The other pillar, the long-shot premium, on the same fresh markets | 80-97c favourites 14 days out pay | -4.5c per $1 [-11.3, +1.6] on 188 bets: no. Most losses were two election nights (the US midterms' wave, Brazil's runoff); the rest -1.1c, about fair |
+| 46 | The other pillar, the long-shot premium, on the same fresh markets | 80-97c favourites 14 days out pay | -4.5c per $1 [-11.3, +1.6] on 188 bets, but the sample over-holds upsets (markets picked by lifetime volume, see below): no test |
+| 47 | The rent is a law of locked capital, so it shows on another venue | Kalshi's 97-99c favourites 14 days out, at its own ask + fee | -0.7c per $1 [-2.3, +0.8] on 355 bets: no. At the mid +0.5c; Kalshi's 1c tick and ~2c spreads cost more than the rent |
 | 36 | (the word-market lead on another venue) | Kalshi's mention markets at their real bid and ask | -3.2c per $1 on 1,455 bets: no |
 
 **What it says.** Only the plain theory survives: people overpay for long shots, so the crowd's favourite earns a
-little, and near-certain outcomes pay a rent of roughly 25-50% a year for the capital they tie up. Every sharper theory
+little, most reliably in the tails, where near-certain outcomes trade about a cent cheap. Calling that cent a rent for
+locked capital does not fit the details: it does not grow with the time locked up (round 39) and does not show on
+Kalshi at its ask (round 47); it reads better as the same long-shot bias at the far tail (the other run's conclusion
+too, experiments/elegant_edge/). Every sharper theory
 of where that bias should be bigger failed its own prediction. It still explains the current system: the crowd rule
 and "which one?" collect the long-shot premium where it is largest (liquid markets, weeks before the end, never the
 last week); the cash sleeve and recycling move idle or nearly spent capital to where the rent is, which is why they add
 money without any new forecasting. On the two months after the dataset (markets nobody had seen), the rent held at
-its historical rate (round 45: +1.07c per $1, 94 bets, none lost), while favourites at 80-97c did not pay, neither in
-big deadline markets (round 42, a proxy for the crowd rule's zone) nor across the same fresh listing (round 46: -4.5c,
-mostly election upsets; the rest about fair). So the most robust piece of the system is the most elegant
-one, the cash sleeve, and the crowd rule's own bets are the ones to watch in the paper test.
+its historical rate (round 45: +1.07c per $1, 94 bets, none lost). Favourites at 80-97c seemed not to pay (round 42:
+-3.9c, round 46: -4.5c), but both picked closed markets by their lifetime volume, which counts the trading after the
+bet, and an upset draws heavy trading, so those samples over-hold upsets (in round 46 the $1M+ markets' 80-97c
+favourites lost 8 where their prices expected 3.8). The other run caught it (experiments/elegant_edge/): picked by the
+volume traded before the bet, the crowd rule's look-alike on the same two months made +4.3c [+0.8, +8.3] on 160
+bets. The same bias works against the sleeve, so round 45 is if anything conservative. The most robust piece of the
+system is still the most elegant one, the cash sleeve, with one limit found on Kalshi (round 47): the rent is about
+a cent, so it pays only where buying costs less than that. Polymarket quotes 96c+ in 0.1c ticks; Kalshi's 1c tick
+and ~2c spreads at 97-99c ate it (-0.7c at the ask, +0.5c at the mid).
 
 ## The cash sleeve, in plain words
 
@@ -337,7 +346,7 @@ worst drop -14.7% / -15.4%), if that lead survives a paper test.
 loses 42c per $1 on 72 bets [-71, -11]; Yes paid on 83% at an 81c price. The word-market edge is only on the No of a
 word the crowd doubts.
 
-**Rounds 36-46** (battle round 2, theory first): see the table at the top. Kalshi's public API (`kalshi_list.py`,
+**Rounds 36-47** (battle round 2, theory first): see the table at the top. Kalshi's public API (`kalshi_list.py`,
 `round36.py`) gives every market's hourly bid and ask; its historical endpoint serves one market per request, so round
 36 used the 8k markets the live endpoint still serves (closed Apr-Dec 2026). Round 42 (`fresh_deadline.py`) searched
 the public API for closed "by" events, as round 32 did for "say". Rounds 45-46 (`fresh_sleeve.py`, `round46.py`) list
@@ -373,7 +382,9 @@ and sports lost in the holdout.
   bet, not several (round 46).
 - Next: paper-test the crowd rule + "which one?" favourites + cash sleeve + recycling on the shared daily snapshots
   (`fade_vs_ride/paper.py`), each part's bets tagged, before any money. Watch the crowd rule's own bets most closely:
-  on the two months after the dataset its proxy did not pay (rounds 42 and 46). The word-market No is dropped (round 36).
+  rounds 42 and 46 said its proxy did not pay on the two months after the dataset, but both samples were picked by
+  lifetime volume and over-hold upsets; picked by earlier volume it paid (the other run). Never select backtest
+  markets by lifetime volume. The word-market No is dropped (round 36).
 
 ## Rerun
 
@@ -408,6 +419,7 @@ python -I round37.py $W; python -I round38.py $W; python -I round39.py $W; pytho
 python -I round41.py $W; python -I fresh_deadline.py $W/fresh_deadline   # public API, after the dataset
 python -I round43.py $W; python -I round44.py $W; python -I fresh_sleeve.py $W/fresh_sleeve
 python -I round46.py $W/fresh_sleeve   # after fresh_sleeve.py
+python -I round47.py $W/kalshi47 series; python -I round47.py $W/kalshi47 run   # Kalshi public API, ~1 hour
 python -I final.py $W results                              # the table at the top and the chart
 ```
 Outputs of every run are in `results/`.
