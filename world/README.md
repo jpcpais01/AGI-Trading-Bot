@@ -84,18 +84,27 @@ counts every value by source.
 
 ## Version 2 (2026-12-05): sector and market inputs, 26 regions
 
-On the same six test years (origins 1995, 2000, ..., 2020) and the same 1,122 country forecasts, version 2
-(trees + neural) beat version 1 in all six years. Skill vs "nothing changes":
+The full backtest (every year 1995–2024, run on GitHub in 20 minutes) is sobering. Version 2 (trees + neural)
+ties version 1 for single countries, is about even for the 26 regions, and forecasts the world clearly better.
+Skill vs "nothing changes":
 
 | | nowcast | +1 yr | +3 yrs | +6 yrs |
 |---|---|---|---|---|
-| Countries, v1 → v2 | 16.1 → 17.5% | 18.1 → 19.1% | 20.6 → 21.1% | 20.6 → 21.2% |
-| Regions (26), v1 → v2 | 25.3 → 25.9% | 26.7 → 29.4% | 23.2 → 25.4% | 14.3 → 17.8% |
-| World, v1 → v2 | 23.7 → 24.9% | 24.4 → 30.1% | 16.4 → 25.4% | 12.4 → 20.6% |
-| Countries, trees without → with the new inputs | 16.2 → 16.9% | 16.8 → 17.8% | 16.7 → 18.2% | 15.0 → 15.7% |
+| Countries, v1 → v2 | 19.6 → 19.7% | 20.7 → 20.8% | 22.6 → 22.6% | 22.5 → 22.4% |
+| Regions (26), v1 → v2 | 26.2 → 26.3% | 26.4 → 26.5% | 25.3 → 26.1% | 17.0 → 18.6% |
+| World, v1 → v2 | 28.4 → 31.3% | 25.3 → 29.2% | 17.6 → 24.6% | 8.9 → 14.9% |
+| Countries, trees without → with the new inputs | 17.7 → 18.4% | 18.5 → 19.0% | 18.8 → 20.0% | 16.3 → 17.5% |
+| Countries, neural without → with the new inputs | 12.9 → 12.2% | 14.3 → 13.8% | 15.8 → 15.1% | 15.6 → 15.1% |
 
-* The new inputs help the trees about one point, in all six years; most on civil liberties, trade and
-  unemployment, a little worse on women in work, population growth and CO2.
+* Countries: v2 beat v1 in 20 of 30 years, +0.2 points on average (t 0.7: chance). The first comparison, on six
+  of those years (1995, 2000, ..., 2020), had shown +0.9: a kind sample.
+* The new inputs help the trees in 27 of 30 years (+0.9 points, t 5.7), most on trade, civil liberties,
+  unemployment and democracy, but the neural model (8 numbers per country) does slightly better without them.
+  Trees with all inputs averaged with a neural model without them was no better (+0.1, 18 of 30 years), so the
+  forecast keeps one input set for both.
+* Regions: v2 better in 12 of 26 (most in the Caribbean, the Pacific Islands, China, Russia & Eastern Europe;
+  worst in North Africa, the Balkans & Türkiye, the Gulf). World: +3 to +7 points, one series, 30 overlapping
+  years: a hint that the world-wide inputs (sector shares, yields, oil, copper) carry the global cycle.
 * Is a booming industry a new era (`eras.py`)? Not on its own: in 1929–2024 the biggest booms in one
   industry's share of the US market were followed by slower US growth for one to three years (0.0% vs 2.6%
   the next year, t −1.9) and no change in world growth. Tech booms came before slightly faster productivity
@@ -103,16 +112,14 @@ On the same six test years (origins 1995, 2000, ..., 2020) and the same 1,122 co
   market in three years) is the largest on record, ahead of software in 2000 (+7.9).
 * Fixed: chain-linking weighted each year's change by the year before's populations, so a spike while a
   population collapsed did not cancel (world war deaths before 1994 came out negative); rates and shares
-  are floored at zero.
-* The forecast: the world score goes from 59.7 (2025) to 62.4 in 2032 (8 in 10: 60.5 to 64.7), led by safety
+  are floored at zero, and forecast bands stay inside each indicator's natural range.
+* The forecast: the world score goes from 59.7 (2025) to 62.4 in 2032 (8 in 10: 60.4 to 64.9), led by safety
   (+8.5: war deaths falling) and knowledge (+8.2: internet, schooling); freedom (−1.4) and the planet (−1.4) slip.
-* Known lean of the world forecasts (version 1's 30-year backtest): war deaths came in too low 8 times in 10, by
-  about 0.9 per 100,000 at 3 and 6 years (each country's most likely path is peace, but new wars start somewhere
-  every few years; without that bias the 2032 world score reads ~62.1); democracy was too hopeful every time;
-  poverty, child deaths and life expectancy were too cautious. Next fix: forecast each country's expected war
-  deaths, the chance of a new war included, not its most likely path.
-* The full 30-year backtest of version 2 is the first job for the GitHub workflow; until then the page's
-  bands and skill table come from version 1's backtest, rolled up into the 26 regions.
+* Known lean of the world forecasts (30-year backtest, v1 and v2 alike): war deaths came in too low 8 times in
+  10, by about 0.9 per 100,000 at 3 and 6 years (each country's most likely path is peace, but new wars start
+  somewhere every few years; without that bias the 2032 world score reads ~62.1); democracy was too hopeful
+  almost every time; poverty fell faster than forecast every time. Next fix: forecast each country's expected
+  war deaths, the chance of a new war included, not its most likely path.
 
 ## What the backtest says, version 1 (origins 1995–2024, 17 regions)
 
