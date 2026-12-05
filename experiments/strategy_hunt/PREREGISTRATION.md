@@ -545,3 +545,9 @@ deepened the holdout drop, plausibly from losses that come together (several wor
 prices, marked at cost, next to crowd rule + which one + cash sleeve: (i) round 23's (at most 5 a day, 2% a bet);
 (ii) at most one bet per event (the most traded), 2%; (iii) one per event, 1%; (iv) one per event, 3%. Reported as
 the whole / holdout accounts with their worst drops, for the paper test's design only.
+
+Outcome of round 30 (run 00:24 UTC; a design note, not a verdict): one bet per event (the most traded) at the tape's
+prices makes +6.94c [+1.99, +11.69] on 235 bets (development +4.48c [-2.53, +10.76], holdout +9.06c). In the account:
+2% a bet $609.7 / $242.2 with worst drops -18.7% / -15.4% (vs $471.7 / $195.4, -18.7% / -14.1% without); 1% $539.2 /
+$218.8 (-18.7% / -14.7%); 3% $678.6 / $268.2 (-18.7% / -16.2%); round 23's five a day at 2% $650.2 / $256.2 (-19.4% /
+-19.4%). A paper test should take one bet per event at 1-2%.
