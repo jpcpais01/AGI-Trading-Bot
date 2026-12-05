@@ -731,3 +731,28 @@ favourite at 97-99.9c), by days left at entry, each entered and held like I9:
   zero at 8-30 and at 31-90 days, and larger at 31-90 than at 8-30;
 - the 31-90 bets earn at least half the 8-30 bets' return per day held.
 All three must hold for the theory to stand; development and holdout reported.
+
+Outcome of round 39 (run 01:03 UTC): the theory is not supported. 97-99.9c favourites: 2-7 days left +0.74c per $1
+[+0.19, +1.34] (development +1.19c, holdout -0.15c), 8-30 days +1.43c [+1.08, +1.69], 31-90 days +1.10c [+0.26,
++1.72]. Not zero at the end over the whole period, and not larger at 31-90 days than at 8-30. Per day held: 0.07c,
+0.13c and 0.08c (26%, 48% and 28% a year): a rough "rent" of that size exists, but it does not grow with the time
+left, so a pure capital-cost story does not explain it.
+
+## Round 40 (written before running it, 01:04 UTC): things take longer than planned
+
+Theory: the planning fallacy (Kahneman and Tversky; Hofstadter's law: it always takes longer than you expect, even
+when you take Hofstadter's law into account). People judge "will it be done by the deadline?" from the plan, not from
+how often plans slip. So in markets on a planned delivery (a launch, a release, a bill passing, an approval, a
+signing), Yes should be overpriced compared with other "will X happen" markets at the same price, and the No earns the
+gap. Markets where nobody plans the outcome (accidents, prices, wars) have no such bias.
+- Markets: the daily top 300's yes/no markets, not sports, not games, types Deadline and Other yes/no, 8-30 days
+  left, each market's first such day (h.bets, as round 1), the No side.
+- Plan markets by regex on the question: launch, release, ship, deliver, complete, finish, open, unveil, debut,
+  announce, approve, approval, pass, sign, enact, confirm, IPO, list/listing, go public, available, roll out,
+  introduce (with their -s/-ed forms). The rest are "other".
+- The test: the No side's return per $1 in plan markets minus other markets, in bands of the No price at the
+  decision (5-20c, 20-50c, 50-80c, 80-90c, 90-97c, 97-99.5c), weighted by the plan bets; range from 2,000 resamples
+  of events. The theory stands if it is above zero with its range above zero, and above zero in both development
+  and the holdout. Rounds 37's "good news" class shares a few words (release, deal-like signings) on other data; the
+  overlap is small and this universe is different.
+- The trade (R40-b): No on plan markets when the No costs 50-97c. The usual bar.
