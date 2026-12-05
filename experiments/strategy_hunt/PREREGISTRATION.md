@@ -609,3 +609,11 @@ $471.7 / $388.8 / $195.4, as before. R33-a (recycle after the sleeve): $592.2 / 
 -18.6% / -14.1%, 92 held positions recycled over the whole period. R33-b (one pool): $609.9 / $502.9 / $205.7, worst
 drops -18.4% / -18.5% / -14.2%. With the held positions sold 1c under the mark: $566.9 / $467.2 / $204.1 (R33-a) and
 $566.9 / $467.8 / $202.4 (R33-b).
+
+## Round 34 (written before running it, 00:36 UTC): the recycling floor, and the whole system with the word-market No
+
+- R34-a, robustness of round 33's one pool: the recycling floor at 98c and at 99.5c instead of 99c; the sleeve's
+  stake at 5% and 20%. Passes if every variant still beats $472 / $389 / $195 with worst drops no more than one
+  point deeper.
+- R34-b, a design note (the word-market data has been seen): the one-pool account plus round 30's word-market No (one
+  bet per event, the most traded, 2% and 1% a bet, held, at the tape's prices, marked at cost), to size a paper test.
