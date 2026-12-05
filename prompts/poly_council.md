@@ -224,7 +224,10 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
       line in `notes/estimates.jsonl`), and the ask: `INFORMED <id>: <p>% — <the new fact, or "no change">`. Never the
       market's price or book (a seat never sees one, `.claude/agents/poly-seat.md`, and the blend in `size` already
       weighs the market: a seat that saw it would count it twice; Dec 5: four seats flagged the prices as a LEAK and
-      ignored them) and never a ledger path (seats may not open `poly_journal/ledger/`; paste the facts inline). Not
+      ignored them) and never a ledger path (seats may not open `poly_journal/ledger/`; paste the facts inline, or,
+      for a long ask, write it to a price-free file in its own folder, `/tmp/poly_asks/<s>/`, never beside the priced
+      phase 2 briefs in `/tmp/poly_briefs/`, and tell the seat "open only that file there"; Dec 5 ran every ask this
+      way and no seat reported a price). Not
       the chair's condensation either: on Dec 5 a condensed Lutnick ask left out four dated facts, the seats said
       62.5% and `size` printed a No; with the facts whole they said 80.5% and the edge was gone. Each seat may answer
       one other seat by name in the same reply. The informed number is their median. No new fact, no change: the
