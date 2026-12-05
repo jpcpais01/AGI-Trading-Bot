@@ -908,3 +908,12 @@ Kalshi's own hourly bid and ask, no Polymarket data at all.
 - Prediction: the return per $1 is above zero with its range (2,000 resamples of events) above zero. Also reported:
   the range resampling close dates instead of events (round 46: one night is one bet), 100,000+ contracts, and the
   excluded categories one by one. Fewer than 30 bets: reported as is.
+
+Addendum to rounds 42, 45 and 46 (01:55 UTC, after the other run's note): all three picked closed markets by their
+lifetime volume ($100k+), which counts trading after the decision; an upset draws heavy trading, so the samples
+over-hold upsets. In round 46's listing, the 80-97c favourites lost 10 where their prices expected 7.0 at
+$100-250k lifetime, 7 vs 7.7 at $250k-1M, 8 vs 3.8 at $1M+. Rounds 42 and 46 are therefore biased against the
+favourite and are no test of the long-shot premium; the other run's look-ahead-free version (markets chosen by volume
+before 2026-10-04, decisions from 10-05) found the crowd rule's look-alike +4.3c [+0.8, +8.3] on 160 bets. Round 45's
++1.07c is biased the same way, against the favourite, so it stands. Round 47 uses lifetime volume too (10,000+
+contracts): for a favourite it can only understate the rent.

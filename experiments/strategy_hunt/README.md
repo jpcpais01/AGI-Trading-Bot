@@ -72,7 +72,7 @@ where it must find nothing, and committed before its test ran.
 | 43 | Nobody roots for the draw (fans back teams) | soccer draws beat teams at the same price | +2.6c [-8.4, +13.7]; both priced right before costs: no |
 | 44 | The answer is already in the envelope (awards, committee decisions) | the day before, sealed favourites beat other favourites | 69 bets, +3.7c [-12, +18]: too few to tell |
 | 45 | The survivor, near-certain outcomes pay rent, on fresh data | 97-99.9c favourites 14 days out, markets that ended Oct-Dec 2026 | **+1.07c per $1 [+0.88, +1.28] on 94 bets, none lost: holds** |
-| 46 | The other pillar, the long-shot premium, on the same fresh markets | 80-97c favourites 14 days out pay | -4.5c per $1 [-11.3, +1.6] on 188 bets: no. Most losses were two election nights (the US midterms' wave, Brazil's runoff); the rest -1.1c, about fair |
+| 46 | The other pillar, the long-shot premium, on the same fresh markets | 80-97c favourites 14 days out pay | -4.5c per $1 [-11.3, +1.6] on 188 bets, but the sample over-holds upsets (markets picked by lifetime volume, see below): no test |
 | 36 | (the word-market lead on another venue) | Kalshi's mention markets at their real bid and ask | -3.2c per $1 on 1,455 bets: no |
 
 **What it says.** Only the plain theory survives: people overpay for long shots, so the crowd's favourite earns a
@@ -81,10 +81,13 @@ of where that bias should be bigger failed its own prediction. It still explains
 and "which one?" collect the long-shot premium where it is largest (liquid markets, weeks before the end, never the
 last week); the cash sleeve and recycling move idle or nearly spent capital to where the rent is, which is why they add
 money without any new forecasting. On the two months after the dataset (markets nobody had seen), the rent held at
-its historical rate (round 45: +1.07c per $1, 94 bets, none lost), while favourites at 80-97c did not pay, neither in
-big deadline markets (round 42, a proxy for the crowd rule's zone) nor across the same fresh listing (round 46: -4.5c,
-mostly election upsets; the rest about fair). So the most robust piece of the system is the most elegant
-one, the cash sleeve, and the crowd rule's own bets are the ones to watch in the paper test.
+its historical rate (round 45: +1.07c per $1, 94 bets, none lost). Favourites at 80-97c seemed not to pay (round 42:
+-3.9c, round 46: -4.5c), but both picked closed markets by their lifetime volume, which counts the trading after the
+bet, and an upset draws heavy trading, so those samples over-hold upsets (in round 46 the $1M+ markets' 80-97c
+favourites lost 8 where their prices expected 3.8). The other run caught it (experiments/elegant_edge/): picked by the
+volume traded before the bet, the crowd rule's look-alike on the same two months made +4.3c [+0.8, +8.3] on 160
+bets. The same bias works against the sleeve, so round 45 is if anything conservative. The most robust piece of the
+system is still the most elegant one, the cash sleeve.
 
 ## The cash sleeve, in plain words
 
@@ -373,7 +376,9 @@ and sports lost in the holdout.
   bet, not several (round 46).
 - Next: paper-test the crowd rule + "which one?" favourites + cash sleeve + recycling on the shared daily snapshots
   (`fade_vs_ride/paper.py`), each part's bets tagged, before any money. Watch the crowd rule's own bets most closely:
-  on the two months after the dataset its proxy did not pay (rounds 42 and 46). The word-market No is dropped (round 36).
+  rounds 42 and 46 said its proxy did not pay on the two months after the dataset, but both samples were picked by
+  lifetime volume and over-hold upsets; picked by earlier volume it paid (the other run). Never select backtest
+  markets by lifetime volume. The word-market No is dropped (round 36).
 
 ## Rerun
 
