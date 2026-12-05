@@ -247,6 +247,11 @@ over the whole period and -14.1% in the holdout window). Fails as pre-registered
 4.4c (201 bets): liquid markets are priced right on their last day. In the long tail's multi-outcome legs it makes
 +1.0c on 5,623 bets, less than takers pay in those books. So it is a small-market effect, strongest in word markets.
 
+**Round 27** (`round27.py`): the crowd rule's own bet (the favourite at 80-99c, 8-30 days out) on the 226,285 small
+standalone markets, at the 1.5c cost measured in thin books: +0.8c per $1 on 6,151 bets, development +3.0c but held
+out +0.2c; No favourites +1.9c, Yes favourites -3.0c. Held in the account it lowers it to $274 (vs $472): small bets
+held for three weeks take the cash the crowd rule and the sleeve need. Fails.
+
 **The map** (`scan.py`, for the record, nothing picked from it): 97-99.9c favourites are positive in every area
 8-30 days out (politics +1.4c with no loss in 454, crypto +1.6c, geopolitics +1.5c, sports +1.1c); 80-97c
 favourites swing by area and year (geopolitics and crypto near zero, politics -0.8c in development and +12c held

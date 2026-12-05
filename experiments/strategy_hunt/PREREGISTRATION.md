@@ -502,3 +502,9 @@ markets outside the daily top 300, where most markets live?
 - R27-a: all such favourites. Checks: Yes and No favourites apart; by price band; one bet per event; 15-30 days left.
 - Bar as round 1 at the 1.5c cost. If it passes: added to crowd rule + "which one?" + cash sleeve at 2% a bet, at
   most 5 new a day, held; passes if the account beats $472 / $195 with worst drops no more than one point deeper.
+
+Outcome of round 27 (run 00:22 UTC): passes per bet, fails as an account, so it fails. R27-a: 6,151 bets in 3,251
+events at the 1.5c cost, +0.82c [-0.13, +1.74]; development +2.99c [+1.62, +4.37] on 1,351, holdout +0.21c [-0.92,
++1.35] on 4,800 (above zero, barely). At half a tick +2.09c. Yes favourites lose 3.0c, No favourites make +1.9c
+[+0.9, +2.9] (holdout +1.3c). In the account (2,776 bets at 2%, at most 5 a day, held ~22 days) $274 / $113 vs
+$472 / $195: the held long-tail bets lock up the cash the crowd rule and the sleeve earn more on.
