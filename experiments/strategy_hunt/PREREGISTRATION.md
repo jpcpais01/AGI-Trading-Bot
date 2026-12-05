@@ -464,6 +464,14 @@ The same checks as round 23, for R24-a, then the two together.
 - Verdict: the last-day No becomes a recommended sleeve only if R25-a, R25-b and R25-c all pass; otherwise it stays a
   lead for the paper test, and R25-c's account is the size of the prize if it holds.
 
+Outcome of round 25 (run 00:20 UTC): fails; the last-day No stays a lead for the paper test.
+- R25-a fails: takers paid 1.67c over the evening VWAP for No (median 0.74c); at the tape's prices R24-a makes +1.91c
+  [-0.41, +4.22] (development +2.88c, holdout +1.74c).
+- R25-b fails: two days before, on markets R24-a did not bet: 365 bets, +1.08c [-2.70, +5.16].
+- R25-c fails: word markets and the long tail together at the tape's prices make +2.69c [+0.74, +4.70] on 1,619 bets
+  (development +2.50c [-0.95, +5.82], holdout +2.77c [+0.38, +4.97]); in the account (1,134 bets at 2%, at most 5 a
+  day) $661 / $275 vs $472 / $195, but the worst drop deepens to -20.2% from -18.7% (whole) and -14.1% (holdout).
+
 ## Round 26 (written before running it, 00:17 UTC): where does the last-day "it will happen" premium live?
 
 Rounds 22 and 24 found it in small markets. Two more places, same timing and rule (decide at 21:00 UTC the day before

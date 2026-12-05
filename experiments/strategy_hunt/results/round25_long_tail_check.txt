@@ -1,0 +1,14 @@
+fills in the 3,555 markets: 2,469,156
+R24-a as assumed (VWAP + 0.5c)      1058 bets   635 ev lost  105 paid 86.5c +3.38c [+1.05,+5.71] held   2d +51.5%/mo | dev +4.07c [-1.02,+8.48] n=159 | hold +3.26c [+0.44,+5.95] n=899 | 23: +6.4(2) 24: +6.9(34) 25: +6.0(245) 26: +2.4(777)
+
+R25-a: 911 of 1058 bets have taker No buys that evening; paid over the evening VWAP: mean +1.67c, median +0.74c, p90 +4.39c
+R25-a at the tape's prices          1058 bets   635 ev lost  105 paid 86.5c +1.91c [-0.41,+4.22] held   2d +29.1%/mo | dev +2.88c [-2.13,+7.04] n=159 | hold +1.74c [-1.07,+4.35] n=899 | 23: +5.9(2) 24: +4.9(34) 25: +4.7(245) 26: +0.9(777)  -> fail
+   measured bets only                911 bets   579 ev lost   86 paid 87.0c +1.76c [-0.74,+4.10] held   2d +26.7%/mo | dev +0.93c [-3.85,+5.37] n=138 | hold +1.90c [-0.88,+4.70] n=773 | 24: +0.9(29) 25: +4.2(226) 26: +1.0(656)
+
+R25-b two days before, new markets   365 bets   308 ev lost   33 paid 88.1c +1.08c [-2.70,+5.16] held   3d +10.9%/mo | dev +2.26c [-3.43,+6.99] n=90 | hold +0.69c [-4.39,+5.84] n=275 | 23: +8.2(2) 24: +4.3(24) 25: +1.8(128) 26: +0.2(211)  -> fail
+
+word + long tail at the tape's prices  1619 bets   865 ev lost  162 paid 85.8c +2.69c [+0.74,+4.70] held   2d +41.0%/mo | dev +2.50c [-0.95,+5.82] n=475 | hold +2.77c [+0.38,+4.97] n=1144 | 23: +5.9(2) 24: +5.3(264) 25: +2.3(403) 26: +2.1(950)
+
+R25-c account (crowd rule + which one + cash sleeve; whole / hunt holdout from Aug 2025)
+   without last-day No bets | whole $471.7 (-18.7%) | holdout $195.4 (-14.1%)
+   + last-day No (1134 bets: {'long tail': 696, 'word': 438}; 2% each) | whole $660.8 (-20.2%) | holdout $275.3 (-20.2%)

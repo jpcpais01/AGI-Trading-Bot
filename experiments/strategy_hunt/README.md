@@ -218,6 +218,31 @@ to -17.9c). Data-mined cells don't survive; the economically motivated rules do.
 **Round 20** (`round20.py`): deadline ladders where the near date is priced as if the event were front-loaded. Too
 few cases outside the crowd rule's own markets (23 bets, -34c): fails.
 
+**Round 21** (`round21.py`, new data: 14,653 daily temperature events, Jan 2025 - Oct 2026, every market from the
+dataset's metadata): backing the favourite bucket the evening before (25-95c) loses 0.6c per $1 on 6,058 bets; No on
+the 3-15c longshot buckets makes +0.0c on 7,285. Temperature markets are priced right the day before: fails.
+
+**Round 22** (`round22.py`): word markets ("Will Trump say X during Y?", 19,288 resolved). Betting No the evening
+before the scheduled end when Yes is at 3-30c: +5.4c per $1 [+1.8, +8.8] on 561 bets in 235 events, held out +8.2c
+[+3.1, +13.2], but development +3.2c with its range touching zero: misses the bar. The mirror (Yes when Yes is 70-97c)
+loses 5.2c: a word market's Yes is overpriced at both ends.
+
+**Round 23** (`round23.py`, the tape of these markets: 400,702 fills): at the price takers really paid for No that
+evening (1.5c over the VWAP on average, three times the half tick assumed) it still makes +4.2c [+0.7, +7.7]. But
+decided two days before, on other word markets, it lost 6.5c (94 bets), and Jan-Jun 2025 was negative. In the account
+(at most 5 a day, 2% a bet): $650 / $256 vs $472 / $195, with the holdout window's worst drop at -19.4% vs -14.1%.
+A lead, not a pass.
+
+**Round 24** (`round24.py`): the same last-day No on 226,285 standalone Yes/No markets never in the daily top 300
+(not word, temperature, asset-price or match markets): +3.4c [+1.1, +5.7] on 1,058 bets, held out +3.3c [+0.4, +6.0];
+development +4.1c on 159 bets with its range below zero: misses the bar again. The mirror loses 2.5c.
+
+**Round 25** (`round25.py`, the tape of these markets: 2.5M fills): at the prices takers really paid (1.7c over the
+VWAP on average), the long tail's last-day No falls to +1.9c [-0.4, +4.2]; decided two days before, on other markets,
++1.1c (n.s.). Word markets and the long tail together, at the tape's prices: +2.7c [+0.7, +4.7] on 1,619 bets; in the
+account (at most 5 a day, 2% a bet) $661 / $275 vs $472 / $195, but the worst drop deepens to -20.2% (from -18.7%
+over the whole period and -14.1% in the holdout window). Fails as pre-registered; it stays a lead.
+
 **The map** (`scan.py`, for the record, nothing picked from it): 97-99.9c favourites are positive in every area
 8-30 days out (politics +1.4c with no loss in 454, crypto +1.6c, geopolitics +1.5c, sports +1.1c); 80-97c
 favourites swing by area and year (geopolitics and crypto near zero, politics -0.8c in development and +12c held
