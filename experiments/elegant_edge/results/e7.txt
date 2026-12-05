@@ -1,0 +1,22 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (2s)
+looks 2415 (events 514), N median 10, N >= 10: 51%
+
+DEV: 1957 looks, 399 events
+  T1 (anchor 1/2): beta 0.86, log-lik -691.0    T4 (anchor 1/N): beta 0.925, log-lik -693.6    no bias: -697.1
+  T4 - T1: -2.7 (95% by event -11.2 to +2.1)
+  below 1/N      663 looks  Yes price   6.7c  Yes won   5.1%  buy Yes  -33.9c [-68.6,+6.2]  T1 says   4.8%  T4 says   6.3%
+  1/N to 50c     773 looks  Yes price  24.2c  Yes won  22.0%  buy Yes  -15.2c [-28.7,+0.2]  T1 says  21.8%  T4 says  26.1%
+  50c and up     521 looks  Yes price  77.5c  Yes won  83.3%  buy Yes   +7.7c [+1.0,+14.5]  T1 says  79.6%  T4 says  80.6%
+    in-between, N 3-5     115 looks  Yes  36.8c won  32.2%  buy Yes  -13.0c [-37.8,+14.0]
+    in-between, N 6-12    201 looks  Yes  28.9c won  21.4%  buy Yes  -34.1c [-53.5,-13.7]
+    in-between, N 13+     457 looks  Yes  19.0c won  19.7%  buy Yes   -7.5c [-27.6,+15.1]
+
+TEST A: 458 looks, 117 events
+  T1 (anchor 1/2): beta 0.655, log-lik -128.0    T4 (anchor 1/N): beta 0.965, log-lik -137.1    no bias: -137.4
+  T4 - T1: -9.1 (95% by event -21.2 to -3.0)
+  below 1/N       69 looks  Yes price   6.8c  Yes won   1.4%  buy Yes  -93.8c [-100.0,-78.0]  T1 says   2.7%  T4 says   6.6%
+  1/N to 50c     253 looks  Yes price  17.6c  Yes won  12.3%  buy Yes  -48.6c [-72.5,-15.1]  T1 says  12.0%  T4 says  18.6%
+  50c and up     136 looks  Yes price  77.0c  Yes won  85.3%  buy Yes  +10.1c [+0.3,+18.6]  T1 says  83.2%  T4 says  79.1%
+    in-between, N 3-5      12 looks  Yes  34.0c won  25.0%  buy Yes  -17.8c [-100.0,+66.9]
+    in-between, N 6-12      6 looks  Yes  24.8c won  16.7%  buy Yes  -63.0c [-100.0,-26.1]
+    in-between, N 13+     235 looks  Yes  16.6c won  11.5%  buy Yes  -49.8c [-77.7,-17.5]

@@ -1,0 +1,85 @@
+1. Quarter by quarter (dataset, non-sports, favourite, one look per market per days-left bucket 4-112)
+  2023Q4    122 looks  beta 0.785 [0.481,1.146]  favourite  +5.49c [-3.69,+13.44]
+  2024Q1    241 looks  beta 0.845 [0.667,1.078]  favourite  +4.49c [-1.18,+10.43]
+  2024Q2    339 looks  beta 1.030 [0.790,1.335]  favourite  +0.16c [-8.28,+7.73]
+  2024Q3    871 looks  beta 0.875 [0.747,1.010]  favourite  +0.28c [-4.06,+4.44]
+  2024Q4    989 looks  beta 0.780 [0.686,0.879]  favourite  +2.74c [-1.14,+6.69]
+  2025Q1    818 looks  beta 0.985 [0.835,1.131]  favourite  -2.38c [-6.83,+2.12]
+  2025Q2    869 looks  beta 0.885 [0.730,1.013]  favourite  +1.96c [-3.22,+6.97]
+  2025Q3    458 looks  beta 0.625 [0.502,0.745]  favourite  +6.87c [+3.20,+10.35]
+  2025Q4    449 looks  beta 0.730 [0.584,0.868]  favourite  +2.08c [-2.85,+6.25]
+  2026Q1    289 looks  beta 0.950 [0.726,1.257]  favourite  +2.19c [-4.48,+8.14]
+  2026Q2    362 looks  beta 0.890 [0.687,1.096]  favourite  +5.03c [-0.45,+11.56]
+  2026Q3    154 looks  beta 0.770 [0.420,1.073]  favourite  +9.94c [-0.10,+19.83]
+
+2. A shared month-to-month factor?
+  official crowd rule: 567 bets, 45 months, +3.74c; 95% by event [+1.60,+5.82], by whole months [+1.41,+5.76]; monthly variance 1.15x independent (p 0.256)
+  favourite map, non-sports: 6095 bets, 46 months, +2.04c; 95% by event [+0.45,+3.63], by whole months [+0.74,+3.44]; monthly variance 1.05x independent (p 0.364)
+
+3. CLOB daily points vs the dataset's traded prices (Test B markets, days both cover, $100+ traded that day)
+  20,862 market-days; CLOB minus last trade: median +0.00c, mean -0.08c
+    CLOB (0.0, 0.1]      6998  minus last trade -0.21c  minus VWAP -0.29c
+    CLOB (0.1, 0.25]     3592  minus last trade -0.44c  minus VWAP -0.51c
+    CLOB (0.25, 0.5]     4095  minus last trade -0.16c  minus VWAP -0.29c
+    CLOB (0.5, 0.75]     3381  minus last trade +0.24c  minus VWAP +0.23c
+    CLOB (0.75, 0.9]     1750  minus last trade +0.46c  minus VWAP +0.36c
+    CLOB (0.9, 1.0]      1046  minus last trade +0.34c  minus VWAP +0.44c
+
+4. Test B sliced
+  lifetime volume $0k-$200k             2410 looks  416 events  beta 1.285 [1.090,1.488]  log-lik -1198.0 vs beta 1 -1218.7   favourite -6.45c [-10.71,-1.86]
+      Yes    2-10 c   584  price   5.0c  Yes won   8.7%  favourite  -4.35c [-7.67,-1.42]
+      Yes   10-25 c   434  price  17.1c  Yes won  25.8%  favourite -11.35c [-19.29,-4.15]
+      Yes   25-50 c   501  price  36.1c  Yes won  39.5%  favourite  -8.02c [-19.16,+1.67]
+      Yes   50-75 c   395  price  62.3c  Yes won  57.7%  favourite  -5.57c [-18.04,+6.85]
+      Yes   75-90 c   220  price  83.2c  Yes won  76.4%  favourite  -9.02c [-18.60,+1.16]
+      Yes   90-98 c   276  price  94.6c  Yes won  95.3%  favourite  +0.47c [-3.92,+3.98]
+  lifetime volume $200k-$1000k          1226 looks  168 events  beta 1.265 [0.955,1.600]  log-lik -592.7 vs beta 1 -602.6   favourite -6.73c [-13.36,-1.08]
+      Yes    2-10 c   380  price   5.2c  Yes won   6.8%  favourite  -2.43c [-6.26,+0.64]
+      Yes   10-25 c   235  price  16.7c  Yes won  23.8%  favourite -10.40c [-21.07,-0.55]
+      Yes   25-50 c   256  price  35.8c  Yes won  24.2%  favourite  +3.94c [-8.40,+12.96]
+      Yes   50-75 c   139  price  62.5c  Yes won  48.9%  favourite -18.74c [-37.50,+0.06]
+      Yes   75-90 c   125  price  82.6c  Yes won  66.4%  favourite -20.42c [-35.95,-4.26]
+      Yes   90-98 c    91  price  93.8c  Yes won  86.8%  favourite  -8.03c [-20.13,+1.48]
+  lifetime volume $1000k-                586 looks   70 events  beta 1.490 [1.044,1.600]  log-lik -322.1 vs beta 1 -333.9   favourite -6.60c [-18.00,+3.41]
+      Yes    2-10 c   143  price   5.1c  Yes won   9.8%  favourite  -5.72c [-15.07,+0.42]
+      Yes   10-25 c   103  price  16.8c  Yes won  27.2%  favourite -12.54c [-28.11,+1.06]
+      Yes   25-50 c   133  price  35.3c  Yes won  31.6%  favourite  +3.56c [-15.48,+20.92]
+      Yes   50-75 c   117  price  63.9c  Yes won  62.4%  favourite  -2.67c [-26.28,+19.65]
+      Yes   75-90 c    60  price  83.3c  Yes won  68.3%  favourite -19.49c [-50.52,+2.69]
+      Yes   90-98 c    30  price  92.7c  Yes won  70.0%  favourite -25.03c [-64.20,-3.11]
+  price-level (reach/dip/hit)            561 looks   36 events  beta 1.335 [1.070,1.600]  log-lik -265.3 vs beta 1 -272.4   favourite -10.98c [-16.78,-4.87]
+      Yes    2-10 c   247  price   4.8c  Yes won   6.1%  favourite  -1.88c [-6.82,+2.50]
+      Yes   10-25 c   129  price  17.0c  Yes won  21.7%  favourite  -8.25c [-17.48,+2.12]
+      Yes   25-50 c    91  price  37.7c  Yes won  39.6%  favourite  -8.96c [-21.36,+4.92]
+      Yes   50-75 c    68  price  61.6c  Yes won  29.4%  favourite -41.98c [-61.56,-19.11]
+      Yes   75-90 c    23  price  80.7c  Yes won  47.8%  favourite -34.20c [-61.21,-9.64]
+  elections                             2058 looks  260 events  beta 1.290 [1.060,1.580]  log-lik -1044.6 vs beta 1 -1063.3   favourite -6.10c [-12.24,-0.09]
+      Yes    2-10 c   388  price   5.3c  Yes won   8.2%  favourite  -3.26c [-7.46,+0.42]
+      Yes   10-25 c   357  price  17.0c  Yes won  30.0%  favourite -16.12c [-26.66,-6.58]
+      Yes   25-50 c   414  price  35.4c  Yes won  37.4%  favourite  -3.48c [-15.17,+8.84]
+      Yes   50-75 c   357  price  63.5c  Yes won  61.6%  favourite  -2.52c [-17.10,+11.53]
+      Yes   75-90 c   250  price  83.2c  Yes won  73.2%  favourite -12.98c [-24.38,-0.79]
+      Yes   90-98 c   292  price  94.3c  Yes won  94.9%  favourite  +0.19c [-4.43,+3.87]
+  everything else                       1603 looks  253 events  beta 1.305 [1.037,1.598]  log-lik -804.2 vs beta 1 -819.6   favourite -5.58c [-10.66,-1.59]
+      Yes    2-10 c   472  price   5.1c  Yes won   9.3%  favourite  -5.41c [-9.76,-2.04]
+      Yes   10-25 c   286  price  16.8c  Yes won  21.3%  favourite  -6.44c [-14.36,+0.65]
+      Yes   25-50 c   385  price  35.9c  Yes won  28.8%  favourite  -0.73c [-10.08,+7.98]
+      Yes   50-75 c   226  price  61.5c  Yes won  57.1%  favourite  -6.03c [-22.86,+8.81]
+      Yes   75-90 c   132  price  83.0c  Yes won  74.2%  favourite -12.69c [-28.15,-1.48]
+      Yes   90-98 c   102  price  94.3c  Yes won  83.3%  favourite -12.06c [-25.98,-1.40]
+  one market per event (most traded)    1920 looks  530 events  beta 1.530 [1.292,1.600]  log-lik -1037.5 vs beta 1 -1085.8   favourite -10.28c [-15.26,-5.99]
+      Yes    2-10 c   389  price   5.2c  Yes won  11.1%  favourite  -6.70c [-11.03,-3.11]
+      Yes   10-25 c   293  price  17.2c  Yes won  35.8%  favourite -22.47c [-31.95,-13.04]
+      Yes   25-50 c   373  price  36.3c  Yes won  43.2%  favourite -13.99c [-25.93,-1.87]
+      Yes   50-75 c   331  price  62.9c  Yes won  60.7%  favourite  -2.27c [-18.02,+11.66]
+      Yes   75-90 c   238  price  83.4c  Yes won  74.4%  favourite -12.01c [-23.62,-1.95]
+      Yes   90-98 c   296  price  94.2c  Yes won  89.2%  favourite  -5.78c [-11.51,-0.67]
+
+5. The crowd rule's look-alike on the dataset, markets ending in two-month windows
+universe 212,725 market-days, 19,888 markets, 422,002 price days (2s)
+  ending 2025-10-05..2025-12-05:  69 bets  -8.30c [-19.20,+0.38]  lost 11 (prices say 7)
+  ending 2025-12-05..2026-02-05:  70 bets  +0.29c [-4.83,+6.55]  lost 5 (prices say 6)
+  ending 2026-02-05..2026-04-05:  51 bets  +2.52c [-7.83,+8.77]  lost 3 (prices say 5)
+  ending 2026-04-05..2026-06-05:  82 bets  +0.21c [-9.31,+7.86]  lost 7 (prices say 8)
+  ending 2026-06-05..2026-08-05:  33 bets  -4.11c [-19.19,+8.21]  lost 4 (prices say 3)
+  ending 2026-08-05..2026-10-05:  25 bets  +3.30c [-8.28,+10.53]  lost 1 (prices say 2)

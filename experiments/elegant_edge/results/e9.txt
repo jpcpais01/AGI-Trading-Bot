@@ -1,0 +1,62 @@
+Test B market-days 179,936, markets 1,827; labels: {'deadline': 969, 'contest': 762, 'persistence': 51, 'decision': 31, 'mention': 11}
+
+B1/B2: the squeeze and the favourite's return (one look per market per days-left bucket, Yes 2-98c)
+  all labelled non-sports               4222 looks  544 events  beta 1.300 [1.122,1.460]  log-lik -2114.1 vs beta 1 -2155.2   favourite -6.55c [-10.12,-2.94]
+      Yes    2-10 c  1107  price   5.1c  Yes won   8.2%  favourite  -3.87c [-6.30,-1.75]
+      Yes   10-25 c   772  price  16.9c  Yes won  25.4%  favourite -11.22c [-17.32,-6.40]
+      Yes   25-50 c   890  price  35.9c  Yes won  33.9%  favourite  -2.85c [-9.87,+4.39]
+      Yes   50-75 c   651  price  62.6c  Yes won  56.7%  favourite  -7.86c [-17.83,+2.78]
+      Yes   75-90 c   405  price  83.0c  Yes won  72.1%  favourite -14.09c [-23.22,-5.83]
+      Yes   90-98 c   397  price  94.3c  Yes won  91.4%  favourite  -3.41c [-8.52,+0.62]
+  Deadline (Haiku, as dev)              2178 looks  306 events  beta 1.285 [1.120,1.473]  log-lik -1061.6 vs beta 1 -1081.2   favourite -7.52c [-12.09,-3.34]
+      Yes    2-10 c   653  price   5.1c  Yes won   7.2%  favourite  -2.86c [-5.93,+0.03]
+      Yes   10-25 c   405  price  16.9c  Yes won  22.5%  favourite  -7.25c [-14.56,-0.40]
+      Yes   25-50 c   426  price  36.2c  Yes won  38.0%  favourite  -8.15c [-18.75,+2.23]
+      Yes   50-75 c   313  price  61.9c  Yes won  49.8%  favourite -15.64c [-29.66,-1.20]
+      Yes   75-90 c   196  price  82.9c  Yes won  72.4%  favourite -13.06c [-25.26,-2.62]
+      Yes   90-98 c   185  price  94.4c  Yes won  91.4%  favourite  -3.50c [-10.47,+1.68]
+  not Deadline                          2044 looks  248 events  beta 1.325 [1.090,1.600]  log-lik -1052.4 vs beta 1 -1074.0   favourite -5.52c [-11.25,+0.04]
+      Yes    2-10 c   454  price   5.1c  Yes won   9.7%  favourite  -5.32c [-9.51,-1.76]
+      Yes   10-25 c   367  price  16.9c  Yes won  28.6%  favourite -15.60c [-24.08,-7.51]
+      Yes   25-50 c   464  price  35.6c  Yes won  30.2%  favourite  +2.02c [-8.27,+10.95]
+      Yes   50-75 c   338  price  63.3c  Yes won  63.0%  favourite  -0.66c [-13.76,+12.45]
+      Yes   75-90 c   209  price  83.2c  Yes won  71.8%  favourite -15.06c [-28.24,-3.12]
+      Yes   90-98 c   212  price  94.1c  Yes won  91.5%  favourite  -3.32c [-10.37,+2.29]
+  regex universe (pre-registered)       1743 looks  222 events  beta 1.350 [1.150,1.600]  log-lik -852.2 vs beta 1 -875.8   favourite -7.91c [-12.71,-3.87]
+      Yes    2-10 c   583  price   5.2c  Yes won   8.6%  favourite  -4.02c [-7.45,-0.73]
+      Yes   10-25 c   349  price  16.7c  Yes won  25.8%  favourite -11.18c [-19.85,-3.26]
+      Yes   25-50 c   313  price  36.4c  Yes won  34.2%  favourite  -1.90c [-11.86,+8.80]
+      Yes   50-75 c   224  price  62.1c  Yes won  50.0%  favourite -17.96c [-33.32,-2.24]
+      Yes   75-90 c   122  price  82.7c  Yes won  68.9%  favourite -17.37c [-30.56,-3.83]
+      Yes   90-98 c   152  price  94.2c  Yes won  89.5%  favourite  -5.24c [-13.95,+2.01]
+
+B3: E1's slope (Deadline, No, Yes 2-50c)
+  1628 looks, No -4.61c [-9.28,-0.50]; slope on log(days left) +2.25c (95% -1.12 to +5.55)  [T1: contains 0]
+    Yes 2-10c    656  No  -2.99c [-6.15,-0.10]  Yes won 7.3% at 5.1c
+    Yes 10-25c   422  No  -6.62c [-13.45,-0.18]  Yes won 22.5% at 17.0c
+    Yes 25-50c   550  No  -5.01c [-14.81,+3.61]  Yes won 37.3% at 37.4c
+
+B4: the pre-registered T1 rule (beta 0.815, 2c margin, first day it qualifies) on Deadline markets
+  all        831 bets  -10.94c [-16.41,-5.23]  lost 254
+  Yes bets   230 bets  -24.27c [-35.24,-12.61]  lost 107
+  No bets    601 bets   -5.84c [-11.28,-0.66]  lost 147
+
+Baseline: the crowd rule (Deadline, favourite 80-99c, 8-30 days, first day it qualifies)
+  all        477 bets   -9.45c [-13.78,-5.39]  lost 86
+  Yes bets   129 bets  -16.20c [-25.85,-6.89]  lost 33
+  No bets    348 bets   -6.95c [-11.52,-2.48]  lost 53
+
+Addendum 2 on Test B: T1 (1/2) vs T4 (1/N), negRisk events with N >= 3, Yes looks at 2-98c
+  2855 looks 352 events  T1 beta 1.335 log-lik -1466.8   T4 beta 1.1 log-lik -1485.1   T4 - T1 -18.3
+    below 1/N    467  Yes   6.1c won  10.5%  buy Yes +58.15c [-4.09,+128.84]
+    1/N to 50c  1318  Yes  24.2c won  27.5%  buy Yes +26.57c [-1.28,+56.92]
+    50c and up  1070  Yes  78.2c won  73.3%  buy Yes  -6.24c [-12.92,+0.66]
+
+Addendum 3 on Test B: favourites at 97-99.9c by days left (all labelled)
+    1-3      553  price 98.79c  return -0.18c [-1.58,+0.68]  lost 6
+    4-7      456  price 98.58c  return -0.85c [-2.83,+0.67]  lost 10
+    8-14     281  price 98.44c  return -0.49c [-2.89,+1.25]  lost 6
+    15-28    324  price 98.37c  return -1.96c [-4.31,+0.18]  lost 12
+    29-56    310  price 98.63c  return -2.17c [-4.51,-0.07]  lost 11
+    57-112   302  price 98.74c  return -3.07c [-5.84,-0.92]  lost 13
+    with an intercept: -0.832c + -0.0167c per day
