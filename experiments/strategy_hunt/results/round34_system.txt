@@ -1,0 +1,11 @@
+R34-a (one pool; reference without recycling $471.7 / $388.8 / $195.4)
+   floor 99c, sleeve 10% (round 33)             whole $609.9 (-18.4%) | from Jan 2024 $502.9 (-18.5%) | holdout $205.7 (-14.2%)
+   floor 98c                                    whole $673.5 (-18.1%) | from Jan 2024 $556.2 (-18.2%) | holdout $206.0 (-14.2%)
+   floor 99.5c                                  whole $558.8 (-18.4%) | from Jan 2024 $461.0 (-18.4%) | holdout $204.2 (-14.2%)
+   sleeve 5%                                    whole $569.3 (-18.3%) | from Jan 2024 $477.6 (-18.4%) | holdout $200.0 (-14.3%)
+   sleeve 20%                                   whole $648.7 (-18.7%) | from Jan 2024 $519.1 (-18.7%) | holdout $212.6 (-14.1%)
+R34-a: PASS
+
+R34-b (design note): one pool + word-market No, one bet per event, at the tape's prices
+   + word-market No at 2% (235 bets)            whole $843.0 (-18.4%) | from Jan 2024 $695.0 (-18.5%) | holdout $257.9 (-15.4%)
+   + word-market No at 1% (235 bets)            whole $715.8 (-18.4%) | from Jan 2024 $590.2 (-18.5%) | holdout $231.1 (-14.7%)

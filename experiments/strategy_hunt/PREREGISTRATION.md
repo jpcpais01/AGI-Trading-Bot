@@ -617,3 +617,11 @@ $566.9 / $467.8 / $202.4 (R33-b).
   point deeper.
 - R34-b, a design note (the word-market data has been seen): the one-pool account plus round 30's word-market No (one
   bet per event, the most traded, 2% and 1% a bet, held, at the tape's prices, marked at cost), to size a paper test.
+
+Outcome of round 34 (run 00:36 UTC):
+- R34-a passes: every variant of the one pool beats $472 / $389 / $195 with no deeper drop: floor 98c $673.5 /
+  $556.2 / $206.0; floor 99.5c $558.8 / $461.0 / $204.2; sleeve 5% $569.3 / $477.6 / $200.0; sleeve 20% $648.7 /
+  $519.1 / $212.6 (99c and 10% as fixed: $609.9 / $502.9 / $205.7).
+- R34-b (design note): plus the word-market No, one bet per event, at the tape's prices: at 2% $843.0 / $695.0 /
+  $257.9 (worst -18.4% / -18.5% / -15.4%); at 1% $715.8 / $590.2 / $231.1 (-18.4% / -18.5% / -14.7%). Only worth
+  anything if the word-market lead survives a paper test.
