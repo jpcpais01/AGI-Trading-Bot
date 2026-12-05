@@ -508,3 +508,25 @@ events at the 1.5c cost, +0.82c [-0.13, +1.74]; development +2.99c [+1.62, +4.37
 +1.35] on 4,800 (above zero, barely). At half a tick +2.09c. Yes favourites lose 3.0c, No favourites make +1.9c
 [+0.9, +2.9] (holdout +1.3c). In the account (2,776 bets at 2%, at most 5 a day, held ~22 days) $274 / $113 vs
 $472 / $195: the held long-tail bets lock up the cash the crowd rule and the sleeve earn more on.
+
+## Round 28 (written before running it, 00:23 UTC): crypto longshot levels the day before
+
+The word markets' and the long tail's Yes is overpriced on the last day; round 9 saw a hint of the same in next-day
+crypto levels (the model's No calls +8.8c, n.s., on 70 bets of 557 markets). This round takes every crypto level
+market in the dataset's metadata, with a price rule and no model.
+- Markets: binary Yes/No, resolved, the question names a crypto asset (bitcoin, btc, ethereum, eth, solana, sol, xrp,
+  dogecoin, doge, bnb, cardano, ada, litecoin, ltc, avalanche, avax, polkadot, chainlink, link, sui, pepe, shib,
+  hyperliquid, hype) and a level (above, below, reach, hit, dip, between, or a $ amount); "up or down" left out.
+- Timing as rounds 21-25 (decide at 21:00 UTC the day before the scheduled end's date, fill that evening, 2-98c),
+  half a tick plus the fee at the crypto rate (0.01).
+- R28-a: No when Yes is 3-30c (against the move). R28-b (the mirror): Yes when Yes is 70-97c.
+- Bar as round 1. Checks: at the 1.5c cost; one bet per event; by price band; markets round 9 could see (the panel's)
+  left out.
+
+## Round 29 (written before running it, 00:23 UTC): the "which one?" favourites in the sold sleeve
+
+Account mechanics, no new bets. Today the "which one?" favourites are held like the crowd rule's (they make the cash
+sleeve sell to fund them). Variant: put them in the sleeve instead (10% Yes / 5% No a bet, bought only with idle
+cash, sold highest-priced first with the 97c+ positions when the crowd rule needs cash, at the engine's sale price).
+Passes if it beats crowd rule + which one + cash sleeve ($472 / $389 / $195: whole, from Jan 2024, holdout) in all
+three windows with no deeper worst drop.
