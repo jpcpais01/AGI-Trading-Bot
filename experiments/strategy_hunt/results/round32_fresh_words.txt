@@ -1,0 +1,10 @@
+search pages read 5; word markets found 2,898
+  in the window: 1,800; resolved there: 1,800
+resolved, scheduled to end 2026-10-05..2026-12-04, $10,000+ traded: 39 in 16 events
+priced the day before (a point before 21:00 and points that evening): 26
+R32 word-market No, Oct-Dec 2026 (1.5c cost): 7 bets in 3 events, lost 0, paid 91.8c, +7.77c per $1 [+2.30, +30.10]  (under 30 bets: as is)
+   one bet per event: 3 bets in 3 events, lost 0, paid 87.2c, +13.81c per $1 [+2.06, +30.10]
+   paid 70-80c: 1 bets in 1 events, lost 0, paid 75.2c, +30.10c per $1 [+nan, +nan]
+   paid 80-90c: 1 bets in 1 events, lost 0, paid 89.9c, +9.28c per $1 [+nan, +nan]
+   paid 90-95c: 1 bets in 1 events, lost 0, paid 93.0c, +5.78c per $1 [+nan, +nan]
+   paid 95-99c: 4 bets in 1 events, lost 0, paid 96.2c, +2.30c per $1 [+nan, +nan]

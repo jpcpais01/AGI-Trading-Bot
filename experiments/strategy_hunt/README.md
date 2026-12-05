@@ -5,7 +5,7 @@ João (2026-12-04 22:47 UTC): find Polymarket strategies better than the crowd r
 
 ## The answer
 
-**After 31 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
+**After 32 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
 is used beats it as an account, and it stacks with the other hunt thread's "which one?" favourites:** keep the crowd
 rule exactly as it is, and put the cash it leaves idle (59% of the account on average) into favourites priced
 97-99.9c that end in 8-30 days, selling them whenever the crowd rule needs the cash.
@@ -38,7 +38,9 @@ word being said. It is not a pass: development (to Jul 2025) is +2.3c with its r
 and the same rule two days before the end lost 6.5c on other word markets. Taken one bet per event at 2% next to the
 recommended account, it would have made $610 vs $472 (held out $242 vs $195), same whole-period worst drop. The same
 last-day No in other small markets fades to +1.9c at real costs, and in the top 300 it loses: model-priced markets
-(temperatures, crypto levels) and liquid ones are priced right on their last day. Worth a paper test, small.
+(temperatures, crypto levels) and liquid ones are priced right on their last day. On word markets that ended
+after the dataset (Oct-Dec 2026, round 32) it kept working on the few that qualified (7 of 7 won; 92 bets at +9c
+with a looser volume filter). Worth a paper test, small.
 
 **The crypto lead is withdrawn.** Round 4 found +12.9c per $1 betting crypto price-level markets where a volatility
 model disagreed with the price by 10c+, but 68% of it came from 5 events. Round 9 (next-day markets) lost -2.4c, and
@@ -276,6 +278,11 @@ prices makes +6.9c per $1 on 235 bets (held out +9.1c), and in the account $610 
 **Round 31** (`round31.py`): a fresh sample of word markets round 22's filter missed ("Will "Crypto" be said during
 the next All-In Podcast?", 2,229 resolved): too thin to test, 4 bets qualified. Inconclusive.
 
+**Round 32** (`fresh_words.py`, new data: Polymarket's public API, word markets that ended after the dataset, from
+2026-10-05 to 2026-12-04): the pre-registered filter ($10k+ traded) leaves 7 bets in 3 events: all won, +7.8c per $1
+at the 1.5c cost. With $1k+ traded (a check, not pre-registered): 92 bets in 32 events, +9.1c [-0.4, +16.9]. Too few
+to pass, but data nobody had seen points the same way.
+
 **The map** (`scan.py`, for the record, nothing picked from it): 97-99.9c favourites are positive in every area
 8-30 days out (politics +1.4c with no loss in 454, crypto +1.6c, geopolitics +1.5c, sports +1.1c); 80-97c
 favourites swing by area and year (geopolitics and crypto near zero, politics -0.8c in development and +12c held
@@ -329,6 +336,7 @@ python -I round23.py $W --fetch; python -I round23.py $W      # the word markets
 python -I round24.py $W; python -I round25.py $W --fetch; python -I round25.py $W
 python -I round26.py $W; python -I round27.py $W; python -I round28.py $W; python -I round29.py $W
 python -I round30.py $W; python -I round31.py $W --fetch; python -I round31.py $W
+python -I fresh_words.py $W/fresh; python -I fresh_words.py $W/fresh1k 1000   # public API, after the dataset
 python -I final.py $W results                              # the table at the top and the chart
 ```
 Outputs of every run are in `results/`.

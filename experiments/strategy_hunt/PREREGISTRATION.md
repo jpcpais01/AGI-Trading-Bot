@@ -582,3 +582,10 @@ data that played no part in anything above (and no outcome of it has been looked
   plus the fee (rate 0.01).
 - Bar: mean above zero on 30+ bets, reported with its range by event; under 30 bets, reported as is. One bet per
   event (the most traded) as a check.
+
+Outcome of round 32 (run 00:33 UTC): too few bets to pass, and all of them point the same way. The public search
+found 1,800 word markets that ended between 2026-10-05 and 2026-12-04, all resolved; 39 had $10k+ traded, 26 had
+prices on both sides of 21:00 the day before, and 7 qualified (3 events): all 7 won, +7.77c per $1 at the 1.5c cost.
+A check that was not pre-registered, $1k+ traded instead of $10k+: 92 bets in 32 events, 9 lost, +9.12c [-0.39,
++16.91]; one bet per event +11.34c on 32 [-0.90, +21.36]. CLOB price points are not trade prices, so thin books may
+cost more than the 1.5c assumed.
