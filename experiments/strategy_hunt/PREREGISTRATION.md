@@ -354,3 +354,35 @@ at twice that ratio or more, it is front-loading the event (impatience).
 Outcome of round 20 (run 23:57 UTC): fails on too little: only 108 near deadline markets outside the crowd rule's
 have a priced later sibling; R20-a 23 bets, -34.0c; R20-b 17 bets, all lost (Yes at 1.2c). Ladders mostly live in
 the crowd rule's own markets.
+
+## Round 21 (written before running it, 00:20 UTC): daily temperature markets
+
+New data: "Highest/lowest temperature in <city> on <date>?" events (one market per temperature bucket), almost all
+from Dec 2025 on, so they played no part in anything above; prices from the daily fills, markets from the dataset's
+metadata (every market, not only the top 300).
+- Markets: question names a highest or lowest temperature and a date, the event has 3+ buckets, the market resolved
+  1/0 (closed and 98c/2c counts as paid). Target day = the UTC date of the scheduled end (checked against the
+  question's month and day; mismatches dropped).
+- Timing as everywhere: decide at 21:00 UTC the day before the target day on that day's VWAP before 21:00 ($100+),
+  else the last $100+ day up to 3 days back; fill on that evening's VWAP after 21:00 ($100+), else no bet. Costs: half
+  a tick (0.5c, 0.05c beyond 4-96c) and the taker fee from 2026-03-30 at the weather rate (0.01 x p x (1-p)).
+- R21-a: Yes on the event's favourite bucket (the highest decision price among its priced buckets) if priced 25-95c.
+- R21-b: No on every bucket whose Yes is priced 3-15c (the longshot buckets).
+- Development = target days up to 2026-03-31, holdout = after (the hunt's usual split leaves under 300 events in
+  development). Bar as round 1 (development 50+ bets, mean and range by event above zero; holdout mean above zero).
+- Checks (not the verdict): by price band; costs doubled; fee rate 0.05; cities east of UTC+8 (where the evening fill
+  runs into the local afternoon) left out.
+- If one passes: at most 5 such bets a day (the most-traded events that evening), 2% a bet, held next to the crowd
+  rule + "which one?" + cash sleeve account; passes if the account beats $472 / $195 (whole / holdout) with a worst
+  drop no more than one point deeper.
+
+## Round 22 (written before running it, 00:20 UTC): word-mention markets
+
+"Will <person> say <word> during <event>?" markets (question says say / says / mention), all of them from the
+dataset's metadata (19,471; the panel saw only the most-traded ones in the top 300).
+- Target day = the UTC date of the scheduled end; decide the day before at 21:00 UTC, fill that evening, exactly as
+  round 21, the market undecided at the decision (2-98c). Fee rate 0.01 (mentions).
+- R22-a: No when Yes is priced 3-30c (bet against the word). R22-b (the mirror): Yes when Yes is priced 70-97c.
+- Development = decided up to 2025-07-31, holdout = after. Bar as round 1.
+- Checks: without the markets the panel ever held (fresh markets only); costs doubled; by price band; one bet per
+  event.
