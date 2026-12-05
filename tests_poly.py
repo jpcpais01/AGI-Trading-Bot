@@ -441,6 +441,9 @@ def test_stats_card():
         C.DECISIONS.unlink()
     else:
         C.DECISIONS.write_text(keep)
+    # Leave no live order resting behind: the end-to-end live test counts the orders resting in this same journal.
+    for path in (C.TICKETS, C.FORECASTS):
+        path.unlink()
 
 
 # ---- the clock and its lock ----
