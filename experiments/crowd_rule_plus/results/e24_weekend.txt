@@ -1,0 +1,13 @@
+wide universe: 20,148 markets, 132,472 market-days, 11,249 markets with $100+ days
+  0.90-0.970 Friday or Saturday (only the weekend left)   569 bets -0.59c (-2.42 to +1.07) lost 20 avg 96.4c held 2.0d
+      touch_down                             292 bets -1.11c (-3.95 to +1.46) lost 12 avg 96.1c held 2.0d
+      touch_up                               277 bets -0.03c (-2.49 to +2.01) lost 8 avg 96.8c held 2.1d
+  0.90-0.970 Monday to Thursday             1078 bets -1.45c (-3.72 to +0.62) lost 67 avg 94.3c held 4.7d
+      touch_down                             515 bets -3.73c (-7.93 to -0.28) lost 44 avg 94.2c held 4.7d
+      touch_up                               563 bets +0.64c (-2.06 to +2.92) lost 23 avg 94.4c held 4.7d
+  0.97-0.999 Friday or Saturday (only the weekend left)  1210 bets +0.42c (-0.02 to +0.75) lost 4 avg 99.2c held 2.0d
+      touch_down                             545 bets +0.30c (-0.68 to +0.97) lost 3 avg 99.0c held 1.9d
+      touch_up                               665 bets +0.51c (+0.17 to +0.71) lost 1 avg 99.3c held 2.0d
+  0.97-0.999 Monday to Thursday              993 bets -1.25c (-3.24 to +0.33) lost 28 avg 98.3c held 4.3d
+      touch_down                             467 bets -1.88c (-4.97 to +0.57) lost 17 avg 98.2c held 4.3d
+      touch_up                               526 bets -0.70c (-3.07 to +1.13) lost 11 avg 98.4c held 4.4d
