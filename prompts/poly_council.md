@@ -155,9 +155,12 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
 2. **Censors.** One `poly-censor` per two researchers (`censor-1` to `censor-5`), launched as each pair finishes:
    their ten markets' raw files → `poly_journal/ledger/censor/<s>/cards-<k>.jsonl`, card ids from k×1000 (censor 2
    numbers its cards 2000, 2001, ...). Replies are counts.
-3. **Lint.** `python -m poly lint` once every censor has replied. It prints card ids and hit kinds only. If cards were
-   held, send each censor one rewrite request for its own cards (it reads the quarantine and appends clean
-   replacements), then lint again. Only `research/<s>/cards.clean.jsonl` ever reaches the seats.
+3. **Lint, batch by batch.** `python -m poly lint` as each censor replies: it rebuilds the clean file and the quarantine
+   from every censor file each time, so a rerun loses nothing. It prints card ids and hit kinds only. When none of
+   that censor's cards (ids k×1000 and up) were held, launch batch k's five seats at once; if some were held, send the
+   censor one rewrite request for its own cards (it reads the quarantine and appends clean replacements), lint again,
+   then launch. (Dec 5: waiting for the last censor before any seat cost about ten minutes of the blind pass.) Only
+   `research/<s>/cards.clean.jsonl` ever reaches the seats.
 4. **The seats.** Five seats for each batch file (`actuary-k`, `beat-k`, `rules-k`, `short-k`, `quant-k` for batch k),
    in parallel. Brief: the persona and the oath; the batch file `research/<s>/batch-<k>.md`; the cards
    (`research/<s>/cards.clean.jsonl`: the lines whose "market" is one of the batch's ids); our past estimates and
