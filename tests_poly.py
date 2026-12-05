@@ -3,6 +3,7 @@ Run: python tests_poly.py"""
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -1373,6 +1374,23 @@ def test_wide_council_end_to_end():
     research = journal / "research" / session
     assert (research / "batch-1.md").exists() and (research / "batch-2.md").exists()
     assert (research / "batch-1.md").read_text().count("\n## ") == 10 and "0.4200" not in (research / "batch-2.md").read_text()
+    # The phase 1 briefs, written from the blind sheets: every agenda market dealt once, every batch has its censor
+    # and five seats, each seat in its own folder; no price, and no ask for thinking written out.
+    briefs = TMP / "wide-briefs"
+    out = sh("briefs", "--session", session, "--out", str(briefs))
+    assert "3 researchers, 2 censors, 10 seats" in out, out
+    texts = {f.name: f.read_text() for f in briefs.glob("*.txt")}
+    dealt = [i for k in (1, 2, 3) for i in re.search(r"Your markets: ([\d, ]+)\.", texts[f"research-{k}.txt"]).group(1).split(", ")]
+    assert dealt == snap["agenda"], (dealt, snap["agenda"])
+    assert "/tmp/seat_quant/" + session + "/finals-2.txt" in texts["seat-quant-2.txt"]
+    assert "calibration record" in texts["seat-quant-1.txt"] and "calibration record" not in texts["seat-rules-1.txt"]
+    assert "cards-2.jsonl" in texts["censor-2.txt"] and "from 2000" in texts["censor-2.txt"]
+    banned = re.compile(r"think (it|this|each \w+) through|out loud|private draft|(your|its|their) (reasoning|thinking)\b"
+                        r"|chain[- ]of[- ]thought|thought process|<thinking>|scratchpad section|show your work", re.I)
+    for name, text in texts.items():
+        assert not banned.search(text), name
+        for price in ("0.4200", "42%", "42.0%", "0.3300"):
+            assert price not in text, (name, price)
     # The seats: one line a market in their own folders. Market 104 sits at 42%; the seats say 70%.
     agenda = snap["agenda"]
     roles = ("actuary", "beat", "rules", "short", "quant")
@@ -1576,6 +1594,15 @@ def test_card_reads_the_whole_wrapped_story():
             C.THESES.unlink()
         else:
             C.THESES.write_text(keep)
+
+
+def test_clarifications_render_as_date_and_words():
+    """Dec 5: the sheets printed each clarification as Gamma's whole row (adapter address, tx hash, queue times)."""
+    row = {"adapterAddress": "0x157C", "content": "This market's language has been updated for clarity.",
+           "createdAt": "2026-03-18T23:56:30Z", "scheduledFor": "2026-03-18T23:56:00Z", "txHash": "0xeb35"}
+    assert S.clarification_text(row) == "2026-03-18: This market's language has been updated for clarity."
+    assert S.clarification_text({"txHash": "0x1"}) == ""
+    assert S.clarification_text("plain words") == "plain words"
 
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
