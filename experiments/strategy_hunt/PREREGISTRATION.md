@@ -416,6 +416,19 @@ R22-a missed the development bar and its costs assume half a tick in thin market
 - Verdict: R22-a becomes a recommended sleeve only if R23-a and R23-c pass and R23-b's mean is positive; otherwise it
   stays a lead for the paper test.
 
+Outcome of round 23 (run 00:15 UTC): the word-market No stays a lead, not a pass.
+- R23-a passes: 514 of 561 bets had taker No buys that evening; takers paid 1.49c over the evening VWAP on average
+  (median 1.0c, 90% under 4.1c), three times the half tick assumed. At those prices: +4.16c [+0.70, +7.67];
+  development +2.31c [-2.55, +7.02], holdout +6.54c [+1.45, +11.80].
+- R23-b fails: decided two days before, on markets R22-a did not bet: 94 bets, -6.48c [-17.91, +3.36].
+- R23-c: $650 / $256 vs $472 / $195, worst drop -19.4% vs -18.7% over the whole period but -19.4% vs -14.1% in the
+  holdout window: fails on the holdout drop. The first run printed $643 / $253 with a -32.7% drop, an artifact of
+  marking each position at the evening VWAP while it cost the tape's price (6 bets were bought 5c+ under the VWAP
+  when the word was said that evening, so they showed a paper gain of several times their cost for a day); marked at
+  cost, as above. Both lines are in results/round23_word_check.txt.
+- Verdict, as fixed before the run: R23-b's mean is negative, so betting against the word stays a lead for the paper
+  test (with 2025's first half negative and the measured cost at 1.5c), not a recommended sleeve.
+
 ## Round 24 (written before running it, 00:13 UTC): "nothing ever happens" on the long tail's last day
 
 If the word markets' Yes is overpriced because a crowd likes to bet that something will happen, the same should
