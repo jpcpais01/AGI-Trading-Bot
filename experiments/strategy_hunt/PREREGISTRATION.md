@@ -818,3 +818,26 @@ the dataset's metadata and compares the draw with the teams at the same price, w
 - Predictions: (1) Yes on the draw earns more per $1 than Yes on a team at the same price (draw minus team in price
   bands 15-25c, 25-35c and 35-45c, weighted by the draw bets; range from 2,000 resamples of events above zero);
   (2) the draw's own return per $1 is above zero after costs. Both must hold in 2025 and in 2026 separately.
+
+Outcome of round 43 (run 01:13 UTC): not supported. 22,125 soccer events with a draw market; filled the evening
+before at 15-45c: 1,524 draws, 3,467 team bets. Draw minus team +2.62c per $1 [-8.4, +13.7] (2025 +2.0c, 2026
++4.0c); the draw itself -4.92c [-13.4, +3.9] after the 0.05 fee. The draw won 25.3% at 25.5c paid; teams at the same
+prices won 30.6% at 30.8c: both priced right before costs. Polymarket's soccer bettors show no draw bias.
+
+## Round 44 (written before running it, 01:14 UTC): the answer is already in the envelope
+
+Theory: for awards and committee decisions, the answer exists before the announcement (votes are counted, the
+envelope is sealed), and a few people know it. Informed traders trade carefully (Kyle's model), so the price leans
+toward the answer but stops short of it. The day before the announcement, the favourite of a sealed outcome should be
+underpriced, more than the favourite of an outcome nobody can know yet (a vote or a game still to happen).
+- Universe: multi-outcome (negRisk) events whose title names a sealed outcome (Oscars, Academy Awards, Grammys,
+  Emmys, Golden Globes, Nobel, Ballon d'Or, Person of the Year, Game Awards, MVP, Rookie of the Year, Cy Young,
+  Heisman, Word of the Year, Year in Search, Best Picture/Actor/Actress/Director, Album/Record/Song of the Year, Tony,
+  BAFTA, SAG, Critics Choice, Pulitzer, Booker, Time 100, most streamed); control: every other negRisk event, minus
+  word markets, temperature, prices and thresholds, matches (round 24's exclusions). Yes/No markets, $1k+ traded.
+- Decided at 21:00 UTC the day before the scheduled end's date (as rounds 21-22), the event's leader = the highest
+  decision price among its priced markets; Yes on the leader when it is at 50-95c, filled that evening ($100+); half
+  a tick and the fee (rate 0.01 from 2026-03-30). One bet per event.
+- Predictions: (1) sealed minus control, in bands 50-70c, 70-85c and 85-95c weighted by the sealed bets, above zero
+  with its range above zero (2,000 resamples of events); (2) the sealed leader's own return above zero; both above
+  zero in development (to 2025-07-31) and the holdout.
