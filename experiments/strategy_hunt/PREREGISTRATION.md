@@ -450,7 +450,7 @@ R24-a (No when Yes is 3-30c): 1,058 bets in 635 events, +3.38c [+1.05, +5.71], 1
 +1.52c [-1.46, +4.57]. R24-b (Yes when Yes is 70-97c): -2.50c [-8.07, +3.25]. Outside the top 300, the crowd
 overprices "it will happen" on the last day, in word markets and elsewhere, but development samples are thin.
 
-## Round 25 (written before running it, 00:18 UTC): is the long tail's last-day No real?
+## Round 25 (written before running it, 00:16 UTC): is the long tail's last-day No real?
 
 The same checks as round 23, for R24-a, then the two together.
 - R25-a: R24-a at the tape's prices (taker No buys that evening, volume-weighted, plus the fee; VWAP + 1c where none).
