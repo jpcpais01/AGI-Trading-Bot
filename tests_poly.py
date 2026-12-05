@@ -595,6 +595,13 @@ def test_live_match_books_fills_from_public_trades():
     d = ticket("D", post_only=False, maker=False, fee_rate=0.05, fee_exp=1.0)
     row = LV.match([d], [trade(-0.4, 10, 0.40)], NOW)[0]
     assert abs(row["fee"] - 0.05 * 0.4 * 0.6) < 1e-9
+    gone = ticket("gone", made=-1.0, shares=8.69, cancelled_at=at(-0.30), status="cancel")      # Dec 5, P vs BQP
+    again = ticket("again", made=-0.29, shares=8.66)
+    rows = {r["id"]: r for r in LV.match([gone, again], [trade(-0.28, 8.66, 0.40)], NOW)}
+    assert rows["gone"]["status"] == "canceled" and rows["again"]["status"] == "filled", rows
+    late = ticket("late", made=-1.0, cancelled_at=at(-0.9), status="cancel")      # no replacement: 20 minutes
+    assert LV.match([late], [trade(-0.5, 10, 0.40)], NOW)[0]["status"] == "canceled"
+    assert LV.match([late], [trade(-0.85, 10, 0.40)], NOW)[0]["status"] == "filled"
     old, new = ticket("old", made=-1.0, shares=5), ticket("new", made=-0.5, shares=5)
     rows = {r["id"]: r for r in LV.match([new, old], [trade(-0.2, 5, 0.40)], NOW)}
     assert rows["old"]["filled_shares"] == 5 and "new" not in rows             # one trade fills one ticket
