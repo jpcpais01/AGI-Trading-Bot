@@ -48,7 +48,7 @@
 - 2026-12-05: Anthropic's safeguards stopped four seats whose brief asked them to write their "reasoning" into a draft
   (PR 71 fixed the wording). A flagged seat is never messaged again; its batch runs on the other seats.
 - Open (for João's review, needs evidence): when phase 2 finds the blind cards missed the deciding fact, informed
-  numbers may stay anchored near the blind number (Iran Dec 22: 84.5 -> 44 against a crowd near 25). Idea: mark such
+  numbers may stay anchored near the blind number (Iran Dec 22: 84.5 -> 44). Idea: mark such
   markets `gap`, ask for a fresh number from the full dated facts, and score gap markets' informed numbers separately
   before changing the blend. Also open: a `data` lane for counts (measles, earthquakes) and generators for the phase 1
   research and seat briefs.
