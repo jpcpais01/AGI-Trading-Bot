@@ -31,7 +31,7 @@ WORLD_COLS = list(catalog.WORLD_SERIES)
 class Data:
     """A panel as arrays. Entities are countries (or regions, for the region-only model)."""
     ents: list            # entity ids
-    region: np.ndarray    # region index per entity (0..16), -1 for none
+    region: np.ndarray    # region index per entity (0..25), -1 for none
     years: np.ndarray     # FIRST_YEAR..LAST_YEAR
     keys: list            # indicator keys
     V: np.ndarray         # (E, Y, K) model-scale values, NaN = unpublished
@@ -41,8 +41,9 @@ class Data:
 
     @property
     def targets(self):
-        """Indices of the forecast targets (everything except the real-time mood inputs)."""
-        return [i for i, k in enumerate(self.keys) if not catalog.BY_KEY[k].realtime]
+        """Indices of the forecast targets (everything except the real-time mood inputs and the input-only
+        sector and market data)."""
+        return [i for i, k in enumerate(self.keys) if not catalog.BY_KEY[k].realtime and catalog.BY_KEY[k].target]
 
     def t(self, year: int) -> int:
         return int(year - self.years[0])
@@ -161,7 +162,7 @@ class Rows:
     region: np.ndarray     # (n,)
 
 
-def build_rows(D: Data, origins, blocks=("mood", "news"), use_world: bool = True) -> Rows:
+def build_rows(D: Data, origins, blocks=catalog.ALL_BLOCKS, use_world: bool = True) -> Rows:
     """Features and targets for every entity at every origin. `blocks`: optional input blocks to keep."""
     A = AsOf(D)
     K = len(D.keys)

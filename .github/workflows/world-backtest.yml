@@ -1,0 +1,64 @@
+name: world backtest
+# Long runs of the world model (python -m world backtest) on GitHub's runners instead of a chat session.
+# Start it from the Actions tab or: gh api -X POST repos/<owner>/<repo>/actions/workflows/world-backtest.yml/dispatches
+#   -f ref=<branch> -f inputs[models]=gbm,latent
+# It runs from the committed panel snapshot (world/data/), so no raw downloads are needed. Each model's origin
+# years are split over parallel runners; a last job scores everything and uploads world-scorecard.
+on:
+  workflow_dispatch:
+    inputs:
+      models: { description: "comma list, e.g. gbm,latent,gbm-nonew,reg_gbm,reg_ridge", default: "gbm,latent" }
+      first: { description: "first origin year", default: "1995" }
+      last: { description: "last origin year", default: "2024" }
+      every: { description: "every n-th origin", default: "1" }
+      parts: { description: "runners per model", default: "5" }
+permissions: { contents: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { matrix: "${{ steps.m.outputs.matrix }}" }
+    steps:
+      - id: m
+        env: { MODELS: "${{ inputs.models }}", FIRST: "${{ inputs.first }}", LAST: "${{ inputs.last }}",
+               EVERY: "${{ inputs.every }}", PARTS: "${{ inputs.parts }}" }
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          f, l, e, n = (int(os.environ[k]) for k in ("FIRST", "LAST", "EVERY", "PARTS"))
+          years = list(range(f, l + 1, e))
+          size = -(-len(years) // n)
+          chunks = [years[i:i + size] for i in range(0, len(years), size)]
+          inc = [{"model": m.strip(), "first": c[0], "last": c[-1]}
+                 for m in os.environ["MODELS"].split(",") if m.strip() for c in chunks]
+          print("matrix=" + json.dumps({"include": inc}))
+          PY
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy: { fail-fast: false, matrix: "${{ fromJson(needs.plan.outputs.matrix) }}" }
+    env: { WORLD_BT: world/out/bt_ci }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q -r world/requirements.txt
+      - run: WORLD_THREADS=$(nproc) python -m world backtest --models "${{ matrix.model }}" --first ${{ matrix.first }} --last ${{ matrix.last }} --every ${{ inputs.every }} --part
+      - uses: actions/upload-artifact@v4
+        with: { name: "bt-${{ matrix.model }}-${{ matrix.first }}", path: world/out/bt_ci/*.npz }
+  score:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { WORLD_BT: world/out/bt_ci }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q -r world/requirements.txt
+      - uses: actions/download-artifact@v4
+        with: { pattern: "bt-*", path: world/out/bt_ci, merge-multiple: true }
+      - run: python -m world score
+      - uses: actions/upload-artifact@v4
+        with: { name: world-scorecard, path: "world/out/scorecard.json\nworld/out/agg_backtest.npz\nworld/out/bt_ci/*.npz" }

@@ -317,5 +317,93 @@
   "country_years": 8423,
   "first": 1979,
   "last": 2026
+ },
+ "manufacturing": {
+  "sources": {
+   "wb:NV.IND.MANF.ZS": 7549
+  },
+  "country_years": 7549,
+  "first": 1960,
+  "last": 2025
+ },
+ "services": {
+  "sources": {
+   "wb:NV.SRV.TOTL.ZS": 7956
+  },
+  "country_years": 7956,
+  "first": 1960,
+  "last": 2025
+ },
+ "hitech_manuf": {
+  "sources": {
+   "wb:NV.MNF.TECH.ZS.UN": 5282
+  },
+  "country_years": 5282,
+  "first": 1990,
+  "last": 2024
+ },
+ "ict_exports": {
+  "sources": {
+   "wb:TX.VAL.ICTG.ZS.UN": 3694
+  },
+  "country_years": 3694,
+  "first": 2000,
+  "last": 2024
+ },
+ "rnd": {
+  "sources": {
+   "wb:GB.XPD.RSDV.GD.ZS": 2426
+  },
+  "country_years": 2426,
+  "first": 1996,
+  "last": 2024
+ },
+ "patents": {
+  "sources": {
+   "wbpc:IP.PAT.RESD": 4158
+  },
+  "country_years": 4158,
+  "first": 1980,
+  "last": 2024
+ },
+ "stock_return": {
+  "sources": {
+   "wb:CM.MKT.INDX.ZG": 2436
+  },
+  "country_years": 2436,
+  "first": 1990,
+  "last": 2025
+ },
+ "market_cap": {
+  "sources": {
+   "wb:CM.MKT.LCAP.GD.ZS": 2718
+  },
+  "country_years": 2718,
+  "first": 1975,
+  "last": 2025
+ },
+ "credit": {
+  "sources": {
+   "wb:FS.AST.PRVT.GD.ZS": 7267
+  },
+  "country_years": 7267,
+  "first": 1960,
+  "last": 2025
+ },
+ "real_rate": {
+  "sources": {
+   "wb:FR.INR.RINR": 4419
+  },
+  "country_years": 4419,
+  "first": 1961,
+  "last": 2025
+ },
+ "fdi": {
+  "sources": {
+   "wb:BX.KLT.DINV.WD.GD.ZS": 8799
+  },
+  "country_years": 8799,
+  "first": 1970,
+  "last": 2025
  }
 }

@@ -1,0 +1,664 @@
+{
+ "origins": [
+  1995,
+  2000,
+  2005,
+  2010,
+  2015,
+  2020
+ ],
+ "rows": 1122,
+ "models": {
+  "v1 gbm": {
+   "country": [
+    0.1614,
+    0.1648,
+    0.1736,
+    0.1501
+   ],
+   "region": [
+    0.1424,
+    0.1841,
+    0.1567,
+    0.0528
+   ],
+   "world": [
+    0.104,
+    0.1482,
+    0.0974,
+    0.0221
+   ]
+  },
+  "v1 latent": {
+   "country": [
+    0.0854,
+    0.0875,
+    0.1147,
+    0.1294
+   ],
+   "region": [
+    0.1882,
+    0.19,
+    0.1416,
+    0.0902
+   ],
+   "world": [
+    0.2483,
+    0.1996,
+    0.1283,
+    0.1586
+   ]
+  },
+  "persist": {
+   "country": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "region": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "world": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "v1 blend": {
+   "country": [
+    0.1609,
+    0.1809,
+    0.2063,
+    0.2063
+   ],
+   "region": [
+    0.2533,
+    0.2673,
+    0.2317,
+    0.1432
+   ],
+   "world": [
+    0.2368,
+    0.2437,
+    0.1636,
+    0.1244
+   ]
+  },
+  "v2 gbm no new": {
+   "country": [
+    0.1625,
+    0.1678,
+    0.1671,
+    0.1496
+   ],
+   "region": [
+    0.1629,
+    0.2137,
+    0.1514,
+    0.0732
+   ],
+   "world": [
+    0.1942,
+    0.213,
+    0.1009,
+    0.0123
+   ]
+  },
+  "v2 gbm": {
+   "country": [
+    0.1692,
+    0.1784,
+    0.1816,
+    0.157
+   ],
+   "region": [
+    0.1634,
+    0.2349,
+    0.1796,
+    0.0659
+   ],
+   "world": [
+    0.2127,
+    0.1863,
+    0.103,
+    0.0971
+   ]
+  },
+  "v2 latent": {
+   "country": [
+    0.0847,
+    0.1086,
+    0.1284,
+    0.1446
+   ],
+   "region": [
+    0.197,
+    0.2219,
+    0.1816,
+    0.1256
+   ],
+   "world": [
+    0.2272,
+    0.2508,
+    0.2778,
+    0.1979
+   ]
+  },
+  "v2 blend": {
+   "country": [
+    0.1749,
+    0.1912,
+    0.2109,
+    0.2117
+   ],
+   "region": [
+    0.2588,
+    0.294,
+    0.2541,
+    0.1776
+   ],
+   "world": [
+    0.2485,
+    0.3009,
+    0.2543,
+    0.2063
+   ]
+  }
+ },
+ "per_origin": {
+  "v1 gbm": [
+   0.09308649134074934,
+   0.1456569372337696,
+   0.14205698698142175,
+   0.19613944859442892,
+   0.15998101277426635,
+   0.13883216887254993
+  ],
+  "v1 latent": [
+   0.1179260257607074,
+   0.1045566227617751,
+   0.11960385392063834,
+   0.10439103042444751,
+   0.20146512667402103,
+   0.09593345675288063
+  ],
+  "v1 blend": [
+   0.1795834722026407,
+   0.2168902793050611,
+   0.1889700382947857,
+   0.2077800623885606,
+   0.24521224863547142,
+   0.15303072628307188
+  ],
+  "v2 gbm no new": [
+   0.10408580369063848,
+   0.14767346294374747,
+   0.15375630560980505,
+   0.1954229439606017,
+   0.1577581383323231,
+   0.1308817904966423
+  ],
+  "v2 gbm": [
+   0.10551201038097388,
+   0.16994387190954202,
+   0.16748492791910105,
+   0.20726974024886663,
+   0.16687642998216945,
+   0.14033757516779555
+  ],
+  "v2 latent": [
+   0.1108364757909581,
+   0.13367128180808086,
+   0.12819859653726937,
+   0.10024874135669441,
+   0.2002124451934154,
+   0.10318402597210721
+  ],
+  "v2 blend": [
+   0.18100958145705218,
+   0.22204749990497052,
+   0.20715305721293667,
+   0.2112693711773656,
+   0.24569741348790247,
+   0.1589242292090555
+  ]
+ },
+ "diffs": {
+  "v2 gbm vs v2 gbm no new": {
+   "per_origin": [
+    0.14,
+    2.23,
+    1.37,
+    1.18,
+    0.91,
+    0.95
+   ],
+   "mean": 1.13,
+   "better": 6,
+   "n": 6
+  },
+  "v2 blend vs v1 blend": {
+   "per_origin": [
+    0.14,
+    0.52,
+    1.82,
+    0.35,
+    0.05,
+    0.59
+   ],
+   "mean": 0.58,
+   "better": 6,
+   "n": 6
+  },
+  "v2 gbm vs v1 gbm": {
+   "per_origin": [
+    1.24,
+    2.43,
+    2.54,
+    1.11,
+    0.69,
+    0.15
+   ],
+   "mean": 1.36,
+   "better": 6,
+   "n": 6
+  },
+  "v2 latent vs v1 latent": {
+   "per_origin": [
+    -0.71,
+    2.91,
+    0.86,
+    -0.41,
+    -0.13,
+    0.73
+   ],
+   "mean": 0.54,
+   "better": 3,
+   "n": 6
+  },
+  "v2 gbm no new vs v1 gbm": {
+   "per_origin": [
+    1.1,
+    0.2,
+    1.17,
+    -0.07,
+    -0.22,
+    -0.8
+   ],
+   "mean": 0.23,
+   "better": 3,
+   "n": 6
+  }
+ },
+ "gain_by_target": [
+  [
+   "civil_liberties",
+   11.5
+  ],
+  [
+   "trade",
+   8.1
+  ],
+  [
+   "unemployment",
+   7.0
+  ],
+  [
+   "democracy",
+   3.6
+  ],
+  [
+   "rule_of_law",
+   3.3
+  ],
+  [
+   "urban",
+   3.1
+  ],
+  [
+   "gdp_pc",
+   2.4
+  ],
+  [
+   "refugees",
+   1.9
+  ],
+  [
+   "inflation",
+   1.3
+  ],
+  [
+   "life_exp",
+   1.2
+  ],
+  [
+   "poverty",
+   1.0
+  ],
+  [
+   "gender_ineq",
+   0.6
+  ],
+  [
+   "investment",
+   0.3
+  ],
+  [
+   "fertility",
+   0.3
+  ],
+  [
+   "homicide",
+   0.2
+  ],
+  [
+   "undernourishment",
+   0.0
+  ],
+  [
+   "gov_debt",
+   -0.1
+  ],
+  [
+   "old_age",
+   -0.2
+  ],
+  [
+   "electricity",
+   -0.3
+  ],
+  [
+   "conflict_deaths",
+   -0.4
+  ],
+  [
+   "schooling",
+   -0.5
+  ],
+  [
+   "corruption",
+   -0.5
+  ],
+  [
+   "child_mort",
+   -0.6
+  ],
+  [
+   "military",
+   -0.6
+  ],
+  [
+   "science",
+   -0.9
+  ],
+  [
+   "renewables",
+   -1.0
+  ],
+  [
+   "current_account",
+   -1.1
+  ],
+  [
+   "life_sat",
+   -1.2
+  ],
+  [
+   "internet",
+   -1.3
+  ],
+  [
+   "co2_pc",
+   -1.6
+  ],
+  [
+   "pop_growth",
+   -1.8
+  ],
+  [
+   "female_lfp",
+   -2.2
+  ]
+ ],
+ "blend_gain_by_target": [
+  [
+   "urban",
+   17.2
+  ],
+  [
+   "civil_liberties",
+   5.3
+  ],
+  [
+   "rule_of_law",
+   4.9
+  ],
+  [
+   "renewables",
+   3.7
+  ],
+  [
+   "unemployment",
+   3.4
+  ],
+  [
+   "gov_debt",
+   2.1
+  ],
+  [
+   "democracy",
+   1.5
+  ],
+  [
+   "life_exp",
+   1.1
+  ],
+  [
+   "trade",
+   1.0
+  ],
+  [
+   "gender_ineq",
+   0.9
+  ],
+  [
+   "child_mort",
+   0.7
+  ],
+  [
+   "science",
+   0.6
+  ],
+  [
+   "old_age",
+   0.5
+  ],
+  [
+   "undernourishment",
+   0.5
+  ],
+  [
+   "inflation",
+   0.3
+  ],
+  [
+   "corruption",
+   0.3
+  ],
+  [
+   "internet",
+   0.2
+  ],
+  [
+   "military",
+   0.1
+  ],
+  [
+   "co2_pc",
+   -0.1
+  ],
+  [
+   "current_account",
+   -0.2
+  ],
+  [
+   "schooling",
+   -0.4
+  ],
+  [
+   "poverty",
+   -0.5
+  ],
+  [
+   "conflict_deaths",
+   -0.6
+  ],
+  [
+   "life_sat",
+   -0.7
+  ],
+  [
+   "investment",
+   -0.9
+  ],
+  [
+   "gdp_pc",
+   -1.0
+  ],
+  [
+   "homicide",
+   -1.7
+  ],
+  [
+   "refugees",
+   -1.7
+  ],
+  [
+   "electricity",
+   -1.8
+  ],
+  [
+   "fertility",
+   -1.9
+  ],
+  [
+   "pop_growth",
+   -2.2
+  ],
+  [
+   "female_lfp",
+   -2.9
+  ]
+ ],
+ "by_region": {
+  "North America": {
+   "v1 blend": -13.7,
+   "v2 blend": -14.0
+  },
+  "Mexico & Central America": {
+   "v1 blend": 16.4,
+   "v2 blend": 16.8
+  },
+  "Caribbean": {
+   "v1 blend": 10.5,
+   "v2 blend": 18.5
+  },
+  "Andes & north of South America": {
+   "v1 blend": 21.6,
+   "v2 blend": 26.6
+  },
+  "Brazil & Southern Cone": {
+   "v1 blend": 14.0,
+   "v2 blend": 11.0
+  },
+  "Western Europe": {
+   "v1 blend": -0.7,
+   "v2 blend": 2.4
+  },
+  "Nordics": {
+   "v1 blend": -5.7,
+   "v2 blend": 4.0
+  },
+  "Southern Europe & Israel": {
+   "v1 blend": 2.2,
+   "v2 blend": 3.2
+  },
+  "Central Europe & Baltics": {
+   "v1 blend": 10.9,
+   "v2 blend": 8.0
+  },
+  "Balkans & T\u00fcrkiye": {
+   "v1 blend": 24.3,
+   "v2 blend": 24.8
+  },
+  "Russia & Eastern Europe": {
+   "v1 blend": 5.6,
+   "v2 blend": 16.6
+  },
+  "Caucasus & Central Asia": {
+   "v1 blend": 11.6,
+   "v2 blend": 13.6
+  },
+  "Gulf states": {
+   "v1 blend": 3.6,
+   "v2 blend": 1.6
+  },
+  "Middle East": {
+   "v1 blend": 9.9,
+   "v2 blend": 9.4
+  },
+  "North Africa": {
+   "v1 blend": 20.8,
+   "v2 blend": 16.2
+  },
+  "Sahel & Horn of Africa": {
+   "v1 blend": 26.9,
+   "v2 blend": 26.2
+  },
+  "West Africa": {
+   "v1 blend": 15.0,
+   "v2 blend": 14.0
+  },
+  "Central Africa": {
+   "v1 blend": 7.2,
+   "v2 blend": 12.8
+  },
+  "East Africa": {
+   "v1 blend": 14.5,
+   "v2 blend": 18.0
+  },
+  "Southern Africa": {
+   "v1 blend": 5.4,
+   "v2 blend": 3.4
+  },
+  "South Asia": {
+   "v1 blend": 36.9,
+   "v2 blend": 37.4
+  },
+  "China, Mongolia & N. Korea": {
+   "v1 blend": 10.4,
+   "v2 blend": 11.3
+  },
+  "Advanced East Asia": {
+   "v1 blend": 0.3,
+   "v2 blend": 9.5
+  },
+  "Southeast Asia": {
+   "v1 blend": 41.8,
+   "v2 blend": 37.7
+  },
+  "Australia & New Zealand": {
+   "v1 blend": -4.9,
+   "v2 blend": -4.3
+  },
+  "Pacific Islands": {
+   "v1 blend": 2.6,
+   "v2 blend": 8.9
+  }
+ }
+}

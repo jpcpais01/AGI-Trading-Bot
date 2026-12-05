@@ -59,8 +59,12 @@ def chain_link(D: Data, k: int, mem: np.ndarray, min_cov: float = MIN_COV) -> np
     for t in range(1, Y):
         s = have[:, t] & have[:, t - 1]
         if s.any():
-            w = pop[s, t - 1]
-            chg[t] = np.sum(w * (g[s, t] - g[s, t - 1])) / w.sum()
+            # the same countries, each year with its own population weights: a spike that comes and goes
+            # cancels even when the country's population changes in between (Rwanda 1994: with last year's
+            # weights the way up and the way down did not cancel, and world war deaths before 1994 went
+            # negative), and a shift of people between countries counts, as it does in the plain average
+            w0, w1 = pop[s, t - 1], pop[s, t]
+            chg[t] = np.sum(w1 * g[s, t]) / w1.sum() - np.sum(w0 * g[s, t - 1]) / w0.sum()
     ok = cov >= min_cov
     out = np.full(Y, np.nan)
     if not ok.any():
@@ -76,6 +80,8 @@ def chain_link(D: Data, k: int, mem: np.ndarray, min_cov: float = MIN_COV) -> np
         if not ok[t] or not np.isfinite(chg[t + 1]):
             break
         out[t] = out[t + 1] - chg[t + 1]
+    if catalog.BY_KEY[key].agg == "mean" and np.nanmin(nat) >= 0:     # rates and shares cannot go below 0
+        out = np.where(np.isfinite(out), np.maximum(out, 0.0), np.nan)
     return g_inv(key, out)
 
 
