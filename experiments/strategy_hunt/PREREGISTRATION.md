@@ -879,3 +879,12 @@ fresh listing (already fetched; only its 97c+ favourites have been looked at).
   before the end.
 - Prediction (the favourite-longshot bias): above zero. Reported with its range by event, 80-90c and 90-97c apart,
   Yes and No favourites apart.
+
+Outcome of round 46 (run 01:21 UTC): fails. Favourites at 80-97c 14 days out: 188 bets in 130 events, lost 25,
+paid 90.1c: -4.54c per $1 [-11.34, +1.58]; 80-90c -10.96c (73), 90-97c -0.46c (115); Yes favourites -3.39c (66), No
+-5.16c (122); one bet per event -6.18c [-13.26, +0.36]. No long-shot premium in these two months. Looked at after the
+fact (not a test): 18 of the 25 losses were elections, mostly two nights (the US midterms' Democratic wave on 3 Nov,
+which flipped the South Carolina Senate seat and TN-04, and Brazil's runoff). Election wording: -6.94c on 111 bets;
+everything else -1.06c [-9.51, +5.64] on 77 bets, about fair. Races decided on one night are one bet, so the event
+ranges above are too narrow. TN-04's Republican lost at 96.8c, 0.2c below the cash sleeve's floor; the sleeve held 5
+midterm-night bets (none lost) and 40 with election wording.
