@@ -1,0 +1,456 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="Georgia, 'Times New Roman', serif">
+<defs>
+  <linearGradient id="storm" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#06164d"/><stop offset="0.55" stop-color="#173a96"/><stop offset="1" stop-color="#3d62bd"/>
+  </linearGradient>
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#8ea6dd"/><stop offset="0.5" stop-color="#c9d6f1"/><stop offset="1" stop-color="#eef1f8"/>
+  </linearGradient>
+  <linearGradient id="benchg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3a5cb8"/><stop offset="1" stop-color="#9cb1e2"/>
+  </linearGradient>
+  <radialGradient id="flash" cx="0.5" cy="0.3" r="0.6">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="brush" x="-3%" y="-3%" width="106%" height="106%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="5" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="wash" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="3" seed="11" result="t"/>
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 0.04  0 0 0 0 0.12  0 0 0 0 0.42  0 0 0 -1.1 0.75" result="m"/>
+    <feComposite in="m" in2="SourceGraphic" operator="in"/>
+  </filter>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+  <pattern id="tilegrid" x="50" y="50" width="100" height="100" patternUnits="userSpaceOnUse">
+    <rect x="0" y="0" width="100" height="100" fill="none" stroke="#9aa6c2" stroke-width="2.2"/>
+    <rect x="2.5" y="2.5" width="95" height="95" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.6"/>
+    <path d="M8 9 Q34 3 64 8" stroke="#ffffff" stroke-width="3" opacity="0.35" fill="none"/>
+  </pattern>
+  <pattern id="rain" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+    <path d="M10 0 L10 16 M30 18 L30 36" stroke="#9db2e3" stroke-width="1.2" opacity="0.55"/>
+  </pattern>
+  <pattern id="brd" width="100" height="50" patternUnits="userSpaceOnUse">
+    <rect width="100" height="50" fill="#f6f4ec"/>
+    <path d="M0 25 C12 2 38 2 50 25 C62 48 88 48 100 25" stroke="#1d3f9e" stroke-width="6" fill="none"/>
+    <path d="M25 12 c-8 0 -10 10 -3 12 c6 1 7 -6 2 -6" stroke="#0a1f66" stroke-width="2.5" fill="none"/>
+    <path d="M75 38 c8 0 10 -10 3 -12 c-6 -1 -7 6 -2 6" stroke="#0a1f66" stroke-width="2.5" fill="none"/>
+    <circle cx="50" cy="25" r="5" fill="#0a1f66"/><circle cx="0" cy="25" r="5" fill="#0a1f66"/><circle cx="100" cy="25" r="5" fill="#0a1f66"/>
+    <path d="M12 44 q13 -9 26 0 M62 6 q13 9 26 0" stroke="#4a6cc4" stroke-width="2.5" fill="none"/>
+    <rect width="50" height="50" fill="none" stroke="#9aa6c2" stroke-width="1.5"/><rect x="50" width="50" height="50" fill="none" stroke="#9aa6c2" stroke-width="1.5"/>
+  </pattern>
+  <pattern id="brdv" width="50" height="100" patternUnits="userSpaceOnUse">
+    <rect width="50" height="100" fill="#f6f4ec"/>
+    <path d="M25 0 C2 12 2 38 25 50 C48 62 48 88 25 100" stroke="#1d3f9e" stroke-width="6" fill="none"/>
+    <circle cx="25" cy="50" r="5" fill="#0a1f66"/><circle cx="25" cy="0" r="5" fill="#0a1f66"/><circle cx="25" cy="100" r="5" fill="#0a1f66"/>
+    <path d="M44 12 q-9 13 0 26 M6 62 q9 13 0 26" stroke="#4a6cc4" stroke-width="2.5" fill="none"/>
+    <rect width="50" height="50" fill="none" stroke="#9aa6c2" stroke-width="1.5"/><rect y="50" width="50" height="50" fill="none" stroke="#9aa6c2" stroke-width="1.5"/>
+  </pattern>
+  <symbol id="therm" viewBox="0 0 30 70">
+    <rect x="10" y="3" width="10" height="48" rx="5" fill="#ffffff" stroke="#111" stroke-width="2.5"/>
+    <rect x="13" y="22" width="4" height="32" fill="#ff7fb0"/>
+    <circle cx="15" cy="56" r="10" fill="#ff7fb0" stroke="#111" stroke-width="2.5"/>
+    <path d="M21 12 h5 M21 20 h4 M21 28 h5 M21 36 h4" stroke="#111" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="reel" viewBox="0 0 60 60">
+    <circle cx="30" cy="30" r="26" fill="#ffffff" stroke="#111" stroke-width="3"/>
+    <circle cx="30" cy="30" r="5" fill="#111"/>
+    <circle cx="30" cy="14" r="7" fill="#c9b6ff" stroke="#111" stroke-width="2"/><circle cx="45" cy="25" r="7" fill="#c9b6ff" stroke="#111" stroke-width="2"/>
+    <circle cx="39" cy="43" r="7" fill="#c9b6ff" stroke="#111" stroke-width="2"/><circle cx="21" cy="43" r="7" fill="#c9b6ff" stroke="#111" stroke-width="2"/>
+    <circle cx="15" cy="25" r="7" fill="#c9b6ff" stroke="#111" stroke-width="2"/>
+  </symbol>
+  <symbol id="token" viewBox="0 0 60 60">
+    <circle cx="30" cy="30" r="27" fill="#f6f4ec" stroke="#0a1f66" stroke-width="4"/>
+    <circle cx="30" cy="30" r="21" fill="none" stroke="#4a6cc4" stroke-width="2" stroke-dasharray="3 3"/>
+    <text x="30" y="49" font-size="9" font-weight="bold" fill="#0a1f66" text-anchor="middle">UMA</text>
+  </symbol>
+  <symbol id="bolt" viewBox="0 0 100 300">
+    <path d="M58 0 L30 120 L55 118 L22 300 L82 100 L56 104 L78 0 Z" fill="#ffffff"/>
+  </symbol>
+</defs>
+
+<!-- ===== glaze ground & back wall ===== -->
+<rect width="1600" height="1000" fill="#f6f4ec"/>
+<rect x="50" y="50" width="1500" height="900" fill="url(#wall)"/>
+<rect x="50" y="50" width="1500" height="900" fill="#2a4fb0" filter="url(#wash)" opacity="0.35"/>
+
+<!-- converging pilasters (low angle) -->
+<g filter="url(#brush)">
+  <path d="M500 330 L530 50 L585 50 L570 330 Z" fill="#2a4fb0"/>
+  <path d="M1100 330 L1070 50 L1015 50 L1030 330 Z" fill="#2a4fb0"/>
+  <path d="M512 330 L538 50 M1088 330 L1062 50" stroke="#d4def4" stroke-width="3"/>
+  <path d="M60 760 L20 50 M380 760 L420 50" stroke="#4a6cc4" stroke-width="14" opacity="0.6"/>
+</g>
+
+<!-- ===== windows with lightning ===== -->
+<g filter="url(#brush)">
+  <!-- centre window -->
+  <path d="M630 330 L645 125 Q800 15 955 125 L970 330 Z" fill="url(#storm)" stroke="#0a1f66" stroke-width="10"/>
+  <ellipse cx="740" cy="140" rx="90" ry="28" fill="#4a6cc4" opacity="0.55" filter="url(#soft)"/>
+  <ellipse cx="880" cy="190" rx="80" ry="22" fill="#4a6cc4" opacity="0.5" filter="url(#soft)"/>
+  <ellipse cx="830" cy="120" rx="70" ry="40" fill="url(#flash)" opacity="0.8"/>
+  <use href="#bolt" x="820" y="58" width="70" height="210" filter="url(#glow)" opacity="0.9"/>
+  <use href="#bolt" x="820" y="58" width="70" height="210"/>
+  <use href="#bolt" x="660" y="110" width="40" height="120" opacity="0.85"/>
+  <path d="M630 330 L645 125 Q800 15 955 125 L970 330 Z" fill="url(#rain)"/>
+  <path d="M800 40 L800 330 M640 215 L962 215" stroke="#0a1f66" stroke-width="8"/>
+  <path d="M800 40 L800 330 M640 215 L962 215" stroke="#d4def4" stroke-width="2"/>
+  <!-- left window -->
+  <path d="M105 372 L122 150 Q220 62 318 150 L335 372 Z" fill="url(#storm)" stroke="#0a1f66" stroke-width="9"/>
+  <ellipse cx="200" cy="190" rx="70" ry="22" fill="#4a6cc4" opacity="0.55" filter="url(#soft)"/>
+  <use href="#bolt" x="170" y="100" width="70" height="230" filter="url(#glow)"/>
+  <use href="#bolt" x="170" y="100" width="70" height="230"/>
+  <path d="M105 372 L122 150 Q220 62 318 150 L335 372 Z" fill="url(#rain)"/>
+  <path d="M220 80 L220 372 M115 260 L330 260" stroke="#0a1f66" stroke-width="7"/>
+  <!-- right small window -->
+  <path d="M1172 560 L1180 372 Q1250 318 1320 372 L1328 560 Z" fill="url(#storm)" stroke="#0a1f66" stroke-width="8"/>
+  <use href="#bolt" x="1215" y="365" width="50" height="160" opacity="0.95"/>
+  <path d="M1172 560 L1180 372 Q1250 318 1320 372 L1328 560 Z" fill="url(#rain)"/>
+  <path d="M1250 335 L1250 560 M1176 460 L1325 460" stroke="#0a1f66" stroke-width="6"/>
+</g>
+
+<!-- light rays from the storm -->
+<path d="M105 372 L335 372 L700 950 L250 950 Z" fill="#ffffff" opacity="0.22"/>
+<path d="M630 330 L970 330 L1120 720 L480 720 Z" fill="#ffffff" opacity="0.12"/>
+
+<!-- ===== the Chair, high on the bench ===== -->
+<g filter="url(#brush)">
+  <!-- robe body -->
+  <path d="M690 345 L702 300 Q740 276 784 283 L816 283 Q860 276 898 300 L912 345 Z" fill="#0a1f66"/>
+  <path d="M884 296 Q902 306 910 340" stroke="#ffffff" stroke-width="3" fill="none" opacity="0.8"/>
+  <path d="M787 285 L813 285 L817 336 L800 330 L783 336 Z" fill="#f6f4ec" stroke="#0a1f66" stroke-width="2"/>
+  <path d="M792 292 L796 328 M808 292 L804 328" stroke="#9db2e3" stroke-width="1.5"/>
+  <!-- gavel arm raised (viewer's left) -->
+  <path d="M708 305 Q676 255 660 196 L690 186 Q704 242 742 298 Z" fill="#0a1f66"/>
+  <path d="M656 196 Q652 178 668 172 Q684 168 692 182 Q694 196 680 200 Q664 204 656 196 Z" fill="#eef1f8" stroke="#0a1f66" stroke-width="2.5"/>
+  <path d="M664 180 L648 104" stroke="#0a1f66" stroke-width="7" stroke-linecap="round"/>
+  <path d="M618 96 L676 82 L684 112 L626 126 Z" fill="#1d3f9e" stroke="#0a1f66" stroke-width="3"/>
+  <path d="M622 103 L680 89" stroke="#9db2e3" stroke-width="2"/>
+  <path d="M600 140 Q590 110 602 80 M592 160 Q575 115 590 72" stroke="#0a1f66" stroke-width="2.5" fill="none" opacity="0.7"/>
+  <!-- purse arm (viewer's right) -->
+  <path d="M892 300 Q935 280 968 268 L976 292 Q940 306 905 326 Z" fill="#0a1f66"/>
+  <path d="M966 262 Q982 254 992 264 Q996 280 984 288 Q970 292 964 282 Z" fill="#eef1f8" stroke="#0a1f66" stroke-width="2.5"/>
+  <!-- upside-down purse -->
+  <path d="M972 222 Q1012 196 1052 222 Q1066 268 1036 300 L992 300 Q962 268 972 222 Z" fill="#4a6cc4" stroke="#0a1f66" stroke-width="3"/>
+  <path d="M985 235 Q1010 222 1040 236" stroke="#d4def4" stroke-width="3" fill="none"/>
+  <ellipse cx="1014" cy="300" rx="24" ry="6" fill="#0a1f66"/>
+  <path d="M994 300 q-6 10 2 14 M1034 300 q6 10 -2 14" stroke="#0a1f66" stroke-width="2" fill="none"/>
+  <!-- moth escaping -->
+  <path d="M1020 318 q-12 -9 -16 2 q8 5 16 -2 q12 -9 16 2 q-8 5 -16 -2 Z" fill="#f6f4ec" stroke="#0a1f66" stroke-width="1.8"/>
+  <path d="M1004 328 q-3 6 2 8 M1040 312 q5 -2 7 3" stroke="#0a1f66" stroke-width="1.2" fill="none"/>
+</g>
+<g class="face" data-face="the Chair" filter="url(#brush)">
+  <path d="M782 262 L780 292 Q800 300 820 292 L818 262 Z" fill="#c9d6f1" stroke="#0a1f66" stroke-width="2"/>
+  <path d="M746 200 Q738 206 742 222 Q746 234 756 232 Z" fill="#dfe6f5" stroke="#0a1f66" stroke-width="2"/>
+  <path d="M854 200 Q862 206 858 222 Q854 234 844 232 Z" fill="#dfe6f5" stroke="#0a1f66" stroke-width="2"/>
+  <path d="M752 188 C752 150 848 150 848 188 C851 222 843 250 829 263 C816 276 784 276 771 263 C757 250 749 222 752 188 Z" fill="#f4f2ea" stroke="#0a1f66" stroke-width="2.6"/>
+  <!-- modelling washes -->
+  <path d="M756 205 C756 235 766 255 782 266 C770 252 762 232 764 206 Z" fill="#9db2e3" opacity="0.7"/>
+  <path d="M844 205 C844 235 834 255 818 266 C830 252 838 232 836 206 Z" fill="#9db2e3" opacity="0.55"/>
+  <path d="M782 266 Q800 278 818 266 Q800 272 782 266 Z" fill="#4a6cc4" opacity="0.6"/>
+  <!-- grey hair at temples -->
+  <path d="M752 186 Q746 200 750 214 M756 184 Q752 198 755 210 M848 186 Q854 200 850 214 M844 184 Q848 198 845 210" stroke="#4a6cc4" stroke-width="2.2" fill="none"/>
+  <!-- brows, heavy and stern -->
+  <path d="M765 201 Q779 191 795 200" stroke="#0a1f66" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+  <path d="M805 200 Q821 191 835 201" stroke="#0a1f66" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+  <path d="M796 196 L798 204 M804 196 L802 204" stroke="#4a6cc4" stroke-width="1.5"/>
+  <!-- eyes looking down at the room -->
+  <path d="M768 213 Q780 206 793 213 Q780 219 768 213 Z" fill="#ffffff" stroke="#0a1f66" stroke-width="1.6"/>
+  <circle cx="781" cy="215" r="3.8" fill="#0a1f66"/><circle cx="782" cy="214" r="1" fill="#fff"/>
+  <path d="M767 212 Q780 204 794 212" stroke="#0a1f66" stroke-width="3" fill="none"/>
+  <path d="M807 213 Q820 206 832 213 Q820 219 807 213 Z" fill="#ffffff" stroke="#0a1f66" stroke-width="1.6"/>
+  <circle cx="820" cy="215" r="3.8" fill="#0a1f66"/><circle cx="821" cy="214" r="1" fill="#fff"/>
+  <path d="M806 212 Q820 204 833 212" stroke="#0a1f66" stroke-width="3" fill="none"/>
+  <path d="M770 221 Q780 225 790 221 M810 221 Q820 225 830 221" stroke="#4a6cc4" stroke-width="1.3" fill="none"/>
+  <!-- nose -->
+  <path d="M797 214 Q795 228 791 236 Q795 242 800 240 Q805 242 809 236" stroke="#0a1f66" stroke-width="2" fill="none"/>
+  <path d="M797 214 Q795 228 791 236 L797 238 Z" fill="#9db2e3" opacity="0.7"/>
+  <!-- mouth: a verdict line -->
+  <path d="M786 253 Q800 248 814 253" stroke="#0a1f66" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+  <path d="M791 259 Q800 262 809 259" stroke="#4a6cc4" stroke-width="1.8" fill="none"/>
+  <path d="M789 241 Q783 248 785 256 M811 241 Q817 248 815 256" stroke="#4a6cc4" stroke-width="1.6" fill="none"/>
+  <!-- grey moustache -->
+  <path d="M784 249 Q792 242 800 246 Q808 242 816 249 Q808 247 800 250 Q792 247 784 249 Z" fill="#4a6cc4"/>
+</g>
+<g filter="url(#brush)">
+  <!-- magistrate's cap -->
+  <path d="M742 184 L750 140 Q800 120 850 140 L858 184 Q800 170 742 184 Z" fill="#0a1f66"/>
+  <path d="M750 150 Q800 134 850 150" stroke="#4a6cc4" stroke-width="2" fill="none"/>
+  <circle cx="800" cy="124" r="8" fill="#1d3f9e" stroke="#0a1f66" stroke-width="2"/>
+  <path d="M846 142 Q854 160 852 178" stroke="#ffffff" stroke-width="2" fill="none" opacity="0.8"/>
+</g>
+
+<!-- ===== the bench ===== -->
+<g filter="url(#brush)">
+  <path d="M440 350 L1160 350 L1242 706 L358 706 Z" fill="url(#benchg)" stroke="#0a1f66" stroke-width="5"/>
+  <path d="M458 362 L1142 362 L1220 694 L380 694 Z" fill="none" stroke="#f6f4ec" stroke-width="2.5"/>
+  <path d="M440 350 L1160 350 L1242 706 L358 706 Z" fill="#0a1f66" filter="url(#wash)" opacity="0.35"/>
+  <path d="M410 322 L1190 322 L1182 352 L418 352 Z" fill="#0a1f66"/>
+  <path d="M418 325 L1182 325" stroke="#9db2e3" stroke-width="2"/>
+  <path d="M338 706 L1262 706 L1274 738 L326 738 Z" fill="#0a1f66"/>
+  <!-- carved scrolls on the bench flanks -->
+  <path d="M400 640 c-20 -40 20 -70 40 -40 c12 20 -10 34 -20 20 M1200 640 c20 -40 -20 -70 -40 -40 c-12 20 10 34 20 20" stroke="#f6f4ec" stroke-width="4" fill="none"/>
+  <path d="M430 470 c-16 -30 18 -52 32 -28 M1170 470 c16 -30 -18 -52 -32 -28" stroke="#d4def4" stroke-width="3" fill="none"/>
+</g>
+<text x="800" y="342" font-size="13" font-weight="bold" fill="#f6f4ec" text-anchor="middle" letter-spacing="2">2,100 MARKETS READ · 50 FORECAST BLIND · 18 RE-HEARD · $0 LEFT</text>
+
+<!-- held and kept, plain cobalt-on-white -->
+<g>
+  <rect x="700" y="638" width="360" height="46" rx="4" fill="#f6f4ec" stroke="#0a1f66" stroke-width="2"/>
+  <text x="880" y="656" font-size="12.5" fill="#0a1f66" text-anchor="middle">HELD AND KEPT: Helsinki 5°C No · Jeddah 30°C No</text>
+  <text x="880" y="675" font-size="12.5" fill="#0a1f66" text-anchor="middle">Lula names a justice No · Netanyahu out by Dec 13 No</text>
+</g>
+
+<!-- ===== the seven verdicts: candy tiles outlined in black ===== -->
+<g>
+  <rect x="468" y="372" width="214" height="98" rx="7" fill="#ffd2ad" filter="url(#glow)" opacity="0.9"/>
+  <rect x="468" y="372" width="214" height="98" rx="7" fill="#ffd2ad" stroke="#111" stroke-width="3"/>
+  <path d="M476 380 Q560 372 670 382" stroke="#fff" stroke-width="4" opacity="0.7" fill="none"/>
+  <use href="#therm" x="474" y="386" width="30" height="70"/>
+  <text x="510" y="396" font-size="15" font-weight="bold" fill="#111">WELLINGTON</text>
+  <text x="510" y="417" font-size="13" fill="#111">Mon. high exactly 19°C</text>
+  <text x="510" y="445" font-size="14" font-weight="bold" fill="#111">bought YES at 6¢</text>
+
+  <rect x="693" y="372" width="214" height="98" rx="7" fill="#b8f2d4" filter="url(#glow)" opacity="0.9"/>
+  <rect x="693" y="372" width="214" height="98" rx="7" fill="#b8f2d4" stroke="#111" stroke-width="3"/>
+  <path d="M701 380 Q785 372 895 382" stroke="#fff" stroke-width="4" opacity="0.7" fill="none"/>
+  <use href="#therm" x="699" y="386" width="30" height="70"/>
+  <text x="735" y="396" font-size="15" font-weight="bold" fill="#111">CHICAGO</text>
+  <text x="735" y="417" font-size="13" fill="#111">Mon. high 42–43°F</text>
+  <text x="735" y="445" font-size="14" font-weight="bold" fill="#111">bought NO at 55¢</text>
+
+  <rect x="918" y="372" width="214" height="98" rx="7" fill="#fff3a6" filter="url(#glow)" opacity="0.9"/>
+  <rect x="918" y="372" width="214" height="98" rx="7" fill="#fff3a6" stroke="#111" stroke-width="3"/>
+  <path d="M926 380 Q1010 372 1120 382" stroke="#fff" stroke-width="4" opacity="0.7" fill="none"/>
+  <use href="#therm" x="924" y="386" width="30" height="70"/>
+  <text x="960" y="396" font-size="15" font-weight="bold" fill="#111">PARIS</text>
+  <text x="960" y="417" font-size="13" fill="#111">Mon. high exactly 2°C</text>
+  <text x="960" y="445" font-size="14" font-weight="bold" fill="#111">bought NO at 69¢</text>
+
+  <rect x="468" y="484" width="326" height="100" rx="7" fill="#ffb6d5" filter="url(#glow)" opacity="0.9"/>
+  <rect x="468" y="484" width="326" height="100" rx="7" fill="#ffb6d5" stroke="#111" stroke-width="3"/>
+  <path d="M476 492 Q620 484 782 494" stroke="#fff" stroke-width="4" opacity="0.7" fill="none"/>
+  <use href="#reel" x="476" y="508" width="52" height="52"/>
+  <text x="538" y="509" font-size="15" font-weight="bold" fill="#111">AVENGERS: DOOMSDAY</text>
+  <text x="538" y="531" font-size="13" fill="#111">opens under $400M</text>
+  <text x="538" y="561" font-size="14" font-weight="bold" fill="#111">bought YES at 18¢</text>
+
+  <rect x="806" y="484" width="326" height="100" rx="7" fill="#d9c8ff" filter="url(#glow)" opacity="0.9"/>
+  <rect x="806" y="484" width="326" height="100" rx="7" fill="#d9c8ff" stroke="#111" stroke-width="3"/>
+  <path d="M814 492 Q958 484 1120 494" stroke="#fff" stroke-width="4" opacity="0.7" fill="none"/>
+  <use href="#reel" x="814" y="508" width="52" height="52"/>
+  <text x="876" y="509" font-size="15" font-weight="bold" fill="#111">SPIDER-MAN: BRAND NEW DAY</text>
+  <text x="876" y="531" font-size="13" fill="#111">keeps 2026's best opening ($360M)</text>
+  <text x="876" y="561" font-size="14" font-weight="bold" fill="#111">bought YES at 10¢</text>
+</g>
+
+<!-- ===== UMA jury box (upper right): untradeable ===== -->
+<g filter="url(#brush)">
+  <path d="M1168 300 L1172 70 L1548 70 L1548 300 Z" fill="#d4def4"/>
+  <path d="M1168 300 L1172 70 L1548 70 L1548 300 Z" fill="#1d3f9e" filter="url(#wash)" opacity="0.4"/>
+  <use href="#token" x="1190" y="102" width="56" height="56"/>
+  <use href="#token" x="1250" y="88" width="56" height="56"/>
+  <use href="#token" x="1310" y="104" width="56" height="56"/>
+  <use href="#token" x="1370" y="90" width="56" height="56"/>
+  <use href="#token" x="1430" y="104" width="56" height="56"/>
+  <use href="#token" x="1488" y="92" width="54" height="54"/>
+  <!-- token faces: arguing -->
+  <path d="M1206 120 l9 4 M1230 120 l-9 4 M1266 106 l9 4 M1290 106 l-9 4 M1326 122 l9 4 M1350 122 l-9 4 M1386 108 l9 4 M1410 108 l-9 4 M1446 122 l9 4 M1470 122 l-9 4 M1503 110 l9 4 M1527 110 l-9 4" stroke="#0a1f66" stroke-width="2.5"/>
+  <circle cx="1213" cy="128" r="2.4" fill="#0a1f66"/><circle cx="1223" cy="128" r="2.4" fill="#0a1f66"/>
+  <circle cx="1273" cy="114" r="2.4" fill="#0a1f66"/><circle cx="1283" cy="114" r="2.4" fill="#0a1f66"/>
+  <circle cx="1333" cy="130" r="2.4" fill="#0a1f66"/><circle cx="1343" cy="130" r="2.4" fill="#0a1f66"/>
+  <circle cx="1393" cy="116" r="2.4" fill="#0a1f66"/><circle cx="1403" cy="116" r="2.4" fill="#0a1f66"/>
+  <circle cx="1453" cy="130" r="2.4" fill="#0a1f66"/><circle cx="1463" cy="130" r="2.4" fill="#0a1f66"/>
+  <circle cx="1510" cy="118" r="2.4" fill="#0a1f66"/><circle cx="1520" cy="118" r="2.4" fill="#0a1f66"/>
+  <ellipse cx="1218" cy="139" rx="5" ry="4" fill="#0a1f66"/><ellipse cx="1278" cy="125" rx="6" ry="3" fill="#0a1f66"/>
+  <ellipse cx="1338" cy="141" rx="5" ry="5" fill="#0a1f66"/><ellipse cx="1398" cy="127" rx="6" ry="3" fill="#0a1f66"/>
+  <ellipse cx="1458" cy="141" rx="5" ry="4" fill="#0a1f66"/><ellipse cx="1515" cy="129" rx="5" ry="3" fill="#0a1f66"/>
+  <!-- railing -->
+  <path d="M1168 168 L1548 168 L1548 300 L1168 300 Z" fill="#1d3f9e" stroke="#0a1f66" stroke-width="4"/>
+  <path d="M1178 178 L1538 178 L1538 290 L1178 290 Z" fill="none" stroke="#9db2e3" stroke-width="2"/>
+  <!-- the 2009 wallet in the dock of the jury with its relabelled tag -->
+  <path d="M1192 236 Q1190 206 1222 204 L1262 204 Q1286 206 1284 236 L1284 278 L1192 278 Z" fill="#f6f4ec" stroke="#0a1f66" stroke-width="3"/>
+  <circle cx="1225" cy="226" r="3" fill="#0a1f66"/><circle cx="1252" cy="226" r="3" fill="#0a1f66"/>
+  <path d="M1218 218 l12 3 M1259 218 l-12 3" stroke="#0a1f66" stroke-width="2"/>
+  <path d="M1230 242 q8 -5 16 0" stroke="#0a1f66" stroke-width="2" fill="none"/>
+  <rect x="1200" y="250" width="76" height="22" fill="#ffffff" stroke="#0a1f66" stroke-width="1.6"/>
+</g>
+<text x="1238" y="260" font-size="9.5" font-weight="bold" fill="#0a1f66" text-anchor="middle">SATOSHI</text>
+<path d="M1212 257 L1264 257" stroke="#c0003c" stroke-width="2.2"/>
+<text x="1238" y="270" font-size="9.5" font-style="italic" fill="#0a1f66" text-anchor="middle">“Miner”</text>
+<text x="1412" y="200" font-size="14" font-weight="bold" fill="#f6f4ec" text-anchor="middle">UMA JURY STILL ARGUING</text>
+<text x="1412" y="222" font-size="12" fill="#f6f4ec" text-anchor="middle">Satoshi's coins · Russia vs EU</text>
+<text x="1412" y="241" font-size="12" fill="#f6f4ec" text-anchor="middle">hacked label, stray missiles</text>
+<g transform="rotate(-8 1412 272)">
+  <rect x="1338" y="256" width="148" height="30" fill="none" stroke="#f6f4ec" stroke-width="2.5"/>
+  <text x="1412" y="277" font-size="15" font-weight="bold" fill="#f6f4ec" text-anchor="middle" letter-spacing="1">UNTRADEABLE</text>
+</g>
+
+<!-- ===== the hallway docket: passed and adjourned ===== -->
+<g filter="url(#brush)">
+  <path d="M1342 318 L1546 318 L1546 552 L1342 552 Z" fill="#f6f4ec" stroke="#0a1f66" stroke-width="3"/>
+  <path d="M1338 312 q-10 6 0 12 L1550 324 q10 -6 0 -12 Z M1338 546 q-10 6 0 12 L1550 558 q10 -6 0 -12 Z" fill="#1d3f9e" stroke="#0a1f66" stroke-width="2"/>
+</g>
+<text x="1444" y="346" font-size="12.5" font-weight="bold" fill="#0a1f66" text-anchor="middle">STILL IN THE HALLWAY</text>
+<text x="1444" y="362" font-size="10.5" font-style="italic" fill="#1d3f9e" text-anchor="middle">(the cash ran out first)</text>
+<text x="1352" y="386" font-size="11.5" fill="#0a1f66">Netanyahu out by Dec 20:</text>
+<text x="1362" y="401" font-size="11" font-style="italic" fill="#1d3f9e">adjourned till the Sabbath ends</text>
+<text x="1352" y="424" font-size="11.5" fill="#0a1f66">London 8°C:</text>
+<text x="1362" y="439" font-size="11" font-style="italic" fill="#1d3f9e">just over the bar, passed</text>
+<text x="1352" y="462" font-size="11.5" fill="#0a1f66">Amsterdam 6°C:</text>
+<text x="1362" y="477" font-size="11" font-style="italic" fill="#1d3f9e">spread too wide</text>
+<text x="1352" y="500" font-size="11.5" fill="#0a1f66">OpenRouter tokens:</text>
+<text x="1362" y="515" font-size="11" font-style="italic" fill="#1d3f9e">room went 57% to 95%;</text>
+<text x="1362" y="530" font-size="11" font-style="italic" fill="#1d3f9e">agreed with the crowd</text>
+
+<!-- ===== the dock: NVIDIA's empty 10-Q ===== -->
+<g filter="url(#brush)">
+  <path d="M1268 588 L1368 536 L1468 588 Z" fill="#9db2e3" stroke="#0a1f66" stroke-width="3"/>
+  <rect x="1268" y="588" width="200" height="110" fill="#f6f4ec" stroke="#0a1f66" stroke-width="3.5"/>
+  <path d="M1278 594 L1458 594 L1368 640 Z" fill="#4a6cc4" opacity="0.55"/>
+  <path d="M1268 588 L1368 640 L1468 588" fill="none" stroke="#0a1f66" stroke-width="2.5"/>
+  <!-- worried face -->
+  <ellipse cx="1338" cy="656" rx="10" ry="12" fill="#ffffff" stroke="#0a1f66" stroke-width="2.2"/>
+  <ellipse cx="1398" cy="656" rx="10" ry="12" fill="#ffffff" stroke="#0a1f66" stroke-width="2.2"/>
+  <circle cx="1340" cy="660" r="4.5" fill="#0a1f66"/><circle cx="1400" cy="660" r="4.5" fill="#0a1f66"/>
+  <path d="M1324 640 Q1334 634 1348 640 M1388 640 Q1402 634 1412 640" stroke="#0a1f66" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M1356 684 q6 -6 12 0 q6 6 12 0" stroke="#0a1f66" stroke-width="2.5" fill="none"/>
+  <path d="M1424 646 q5 8 0 12 q-5 -4 0 -12 Z" fill="#9db2e3" stroke="#0a1f66" stroke-width="1.5"/>
+  <circle cx="1300" cy="626" r="17" fill="none" stroke="#1d3f9e" stroke-width="2"/>
+  <!-- Jensen's leather jacket draped on the rail -->
+  <path d="M1478 640 L1500 628 L1522 640 L1536 700 L1464 700 Z" fill="#0a1f66" stroke="#06164d" stroke-width="2"/>
+  <path d="M1500 630 L1494 700 M1500 630 L1508 700" stroke="#9db2e3" stroke-width="1.5"/>
+  <!-- dock box -->
+  <path d="M1196 690 L1548 690 L1548 948 L1188 948 Z" fill="#1d3f9e" stroke="#0a1f66" stroke-width="4"/>
+  <path d="M1190 684 L1550 684 L1550 702 L1188 702 Z" fill="#0a1f66"/>
+  <path d="M1196 690 L1548 690 L1548 948 L1188 948 Z" fill="#06164d" filter="url(#wash)" opacity="0.35"/>
+</g>
+<text x="1368" y="580" font-size="15" font-weight="bold" fill="#0a1f66" text-anchor="middle">NVIDIA 10-Q</text>
+<text x="1300" y="630" font-size="8.5" font-weight="bold" fill="#1d3f9e" text-anchor="middle">LATE</text>
+<g>
+  <rect x="1212" y="716" width="318" height="104" rx="7" fill="#aee6ff" filter="url(#glow)" opacity="0.9"/>
+  <rect x="1212" y="716" width="318" height="104" rx="7" fill="#aee6ff" stroke="#111" stroke-width="3"/>
+  <path d="M1220 724 Q1360 716 1518 726" stroke="#fff" stroke-width="4" opacity="0.7" fill="none"/>
+  <text x="1371" y="742" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">NVIDIA 10-Q by Dec 23</text>
+  <text x="1371" y="768" font-size="17" font-weight="bold" fill="#111" text-anchor="middle">bought NO at 10¢</text>
+  <text x="1371" y="792" font-size="12.5" fill="#111" text-anchor="middle">crowd: 91% it files · room: about 54%</text>
+  <text x="1371" y="810" font-size="11" font-style="italic" fill="#111" text-anchor="middle">SEC asking; CEO inquiry has no end date</text>
+
+  <rect x="1212" y="834" width="318" height="96" rx="7" fill="#fff7c9" stroke="#111" stroke-width="3" stroke-dasharray="10 6"/>
+  <text x="1371" y="860" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">Jensen Huang out again by Dec 31</text>
+  <text x="1371" y="886" font-size="16" font-weight="bold" fill="#111" text-anchor="middle">NO bid resting at 84¢</text>
+  <text x="1371" y="910" font-size="12" font-style="italic" fill="#111" text-anchor="middle">reinstated by the board on Nov 23</text>
+</g>
+
+<!-- ===== the Short-seller, prosecuting (left foreground) ===== -->
+<g filter="url(#brush)">
+  <!-- gown -->
+  <path d="M150 950 L168 708 Q186 652 250 640 L334 640 Q398 650 414 696 L440 950 Z" fill="#0a1f66"/>
+  <path d="M168 708 Q186 652 250 640" stroke="#ffffff" stroke-width="3" fill="none" opacity="0.8"/>
+  <path d="M206 680 Q214 800 200 950 M380 690 Q392 820 404 950" stroke="#1d3f9e" stroke-width="5" fill="none"/>
+  <path d="M298 640 L311 640 L313 682 L300 682 Z M314 640 L327 640 L330 680 L317 680 Z" fill="#f6f4ec" stroke="#0a1f66" stroke-width="1.6"/>
+  <!-- pointing arm -->
+  <path d="M376 666 Q468 626 560 598 L570 624 Q482 652 404 714 Z" fill="#0a1f66"/>
+  <path d="M378 664 Q470 624 560 598" stroke="#ffffff" stroke-width="2.5" fill="none" opacity="0.8"/>
+  <path d="M556 596 Q572 588 590 594 L620 589 Q628 593 621 599 L594 605 Q592 619 576 622 Q560 622 557 610 Z" fill="#f4f2ea" stroke="#0a1f66" stroke-width="2.5"/>
+  <path d="M576 606 q8 0 12 -3 M570 614 q8 0 13 -3" stroke="#4a6cc4" stroke-width="1.5" fill="none"/>
+  <!-- other arm holding the late-filing notice -->
+  <path d="M190 690 Q160 730 138 770 L160 784 Q182 748 214 712 Z" fill="#0a1f66"/>
+  <g transform="rotate(-12 120 790)">
+    <rect x="58" y="740" width="124" height="104" fill="#f6f4ec" stroke="#0a1f66" stroke-width="2.5"/>
+    <path d="M66 748 L174 748" stroke="#9db2e3" stroke-width="2"/>
+    <rect x="70" y="808" width="16" height="16" fill="#ffffff" stroke="#0a1f66" stroke-width="2"/>
+    <path d="M72 815 L78 822 L90 804" stroke="#c0003c" stroke-width="3" fill="none"/>
+  </g>
+  <path d="M136 768 Q128 778 136 788 Q148 794 158 784 Q162 772 152 766 Z" fill="#f4f2ea" stroke="#0a1f66" stroke-width="2.2"/>
+</g>
+<g transform="rotate(-12 120 790)">
+  <text x="120" y="764" font-size="12" font-weight="bold" fill="#0a1f66" text-anchor="middle">FORM 12b-25</text>
+  <text x="66" y="792" font-size="11" fill="#0a1f66">late 10-Q</text>
+  <text x="94" y="821" font-size="12" font-weight="bold" fill="#0a1f66">Part II</text>
+</g>
+<g class="face" data-face="the Short-seller" filter="url(#brush)">
+  <path d="M276 604 L272 646 Q300 656 324 644 L318 610 Z" fill="#c9d6f1" stroke="#0a1f66" stroke-width="2"/>
+  <!-- skull, three-quarter view facing right -->
+  <path d="M240 560 C228 518 256 488 296 488 C334 488 354 512 352 542 L350 552 C354 562 356 572 352 584 C350 600 340 614 326 622 C314 628 300 628 290 622 C276 614 264 602 258 590 C246 584 240 574 240 560 Z" fill="#f4f2ea" stroke="#0a1f66" stroke-width="2.8"/>
+  <!-- ear at the back -->
+  <path d="M258 550 C244 550 242 582 258 588 C266 580 266 560 258 550 Z" fill="#dfe6f5" stroke="#0a1f66" stroke-width="2"/>
+  <path d="M256 560 q-6 6 0 16" stroke="#4a6cc4" stroke-width="1.6" fill="none"/>
+  <!-- modelling: shadow on the near jaw and under cheekbone -->
+  <path d="M262 590 C272 606 284 618 300 624 C288 612 280 600 278 584 Z" fill="#9db2e3" opacity="0.75"/>
+  <path d="M296 576 Q306 590 300 600 Q292 588 296 576 Z" fill="#9db2e3" opacity="0.6"/>
+  <path d="M342 566 Q350 580 344 596" stroke="#9db2e3" stroke-width="5" fill="none" opacity="0.7"/>
+  <!-- hair, slicked back -->
+  <path d="M238 556 C228 508 262 482 302 484 C334 486 354 504 354 532 C340 514 312 508 288 513 C268 518 256 532 252 556 Z" fill="#0a1f66"/>
+  <path d="M252 528 C268 504 300 494 336 500 M246 540 C258 516 288 504 322 504 M262 512 C286 496 316 494 344 508" stroke="#4a6cc4" stroke-width="1.8" fill="none"/>
+  <!-- brows furrowed hard -->
+  <path d="M283 541 Q296 532 314 546" stroke="#0a1f66" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <path d="M325 546 Q336 536 347 540" stroke="#0a1f66" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M316 538 L318 546" stroke="#4a6cc4" stroke-width="1.6"/>
+  <!-- near eye (larger) and far eye (narrower, nearer the nose) -->
+  <path d="M288 558 Q300 550 313 557 Q301 563 288 558 Z" fill="#ffffff" stroke="#0a1f66" stroke-width="1.6"/>
+  <circle cx="305" cy="557" r="3.8" fill="#0a1f66"/><circle cx="306" cy="556" r="1" fill="#fff"/>
+  <path d="M287 556 Q300 548 314 555" stroke="#0a1f66" stroke-width="2.8" fill="none"/>
+  <path d="M328 556 Q337 551 345 555 Q337 560 328 556 Z" fill="#ffffff" stroke="#0a1f66" stroke-width="1.5"/>
+  <circle cx="339" cy="555" r="3" fill="#0a1f66"/>
+  <path d="M327 554 Q337 548 346 553" stroke="#0a1f66" stroke-width="2.5" fill="none"/>
+  <!-- nose: between the eyes, tip toward the far cheek, inside the outline -->
+  <path d="M318 552 Q324 568 334 584 Q330 590 322 589" stroke="#0a1f66" stroke-width="2.2" fill="none"/>
+  <path d="M318 552 Q324 568 334 584 L326 586 Q318 572 318 552 Z" fill="#9db2e3" opacity="0.6"/>
+  <path d="M318 588 q-4 -4 -2 -8" stroke="#0a1f66" stroke-width="1.6" fill="none"/>
+  <!-- mouth open mid-argument, centred under the nose -->
+  <path d="M304 600 Q320 595 336 599 Q328 616 310 608 Z" fill="#0a1f66"/>
+  <path d="M307 601 Q320 598 333 600" stroke="#ffffff" stroke-width="2" fill="none"/>
+  <path d="M300 597 Q296 590 302 584" stroke="#4a6cc4" stroke-width="1.6" fill="none"/>
+  <path d="M312 614 Q320 618 328 613" stroke="#4a6cc4" stroke-width="1.6" fill="none"/>
+</g>
+
+<!-- the prosecutor's line on a banderole -->
+<g filter="url(#brush)">
+  <path d="M66 384 L440 384 L454 428 L440 472 L66 472 L52 428 Z" fill="#f6f4ec" stroke="#0a1f66" stroke-width="3"/>
+  <path d="M66 384 q-14 -10 -6 -18 q10 -4 14 8 M440 472 q14 10 6 18 q-10 4 -14 -8" stroke="#0a1f66" stroke-width="3" fill="none"/>
+</g>
+<text x="253" y="408" font-size="14" font-style="italic" fill="#0a1f66" text-anchor="middle">“Ticking Part II is how a filer gets</text>
+<text x="253" y="429" font-size="14" font-style="italic" fill="#0a1f66" text-anchor="middle">the extension at all, so nearly every</text>
+<text x="253" y="450" font-size="14" font-style="italic" fill="#0a1f66" text-anchor="middle">late filer does it.” — the Short-seller</text>
+
+<!-- $0 tag on the purse -->
+<g transform="rotate(8 1080 250)">
+  <path d="M1052 258 L1062 240 L1124 240 L1124 276 L1062 276 Z" fill="#f6f4ec" stroke="#0a1f66" stroke-width="2.2"/>
+  <circle cx="1066" cy="258" r="3" fill="#0a1f66"/>
+  <text x="1094" y="263" font-size="14" font-weight="bold" fill="#0a1f66" text-anchor="middle">$0 free</text>
+</g>
+
+<!-- ===== tile grid over everything, cracked and missing tiles ===== -->
+<rect x="50" y="50" width="1500" height="900" fill="url(#tilegrid)" opacity="0.5"/>
+<path d="M450 150 l-30 -100 M450 150 l22 24 l18 -10 M1050 850 l40 30 l-12 20 M150 250 l30 40 l-10 30" stroke="#6b7895" stroke-width="1.6" fill="none"/>
+<g>
+  <rect x="50" y="850" width="100" height="100" fill="#e8dcc4"/>
+  <rect x="50" y="850" width="100" height="100" fill="#b9a27a" filter="url(#wash)" opacity="0.5"/>
+  <path d="M50 850 h100 v100 h-100 Z" fill="none" stroke="#8a7a5a" stroke-width="2"/>
+  <rect x="50" y="50" width="100" height="100" fill="#e8dcc4"/>
+  <path d="M50 50 h100 v100 h-100 Z" fill="none" stroke="#8a7a5a" stroke-width="2"/>
+</g>
+
+<!-- ===== baroque tile border ===== -->
+<rect x="0" y="0" width="1600" height="50" fill="url(#brd)"/>
+<rect x="0" y="950" width="1600" height="50" fill="url(#brd)"/>
+<rect x="0" y="0" width="50" height="1000" fill="url(#brdv)"/>
+<rect x="1550" y="0" width="50" height="1000" fill="url(#brdv)"/>
+<rect x="46" y="46" width="1508" height="908" fill="none" stroke="#0a1f66" stroke-width="5"/>
+<g fill="#0a1f66">
+  <circle cx="25" cy="25" r="20"/><circle cx="1575" cy="25" r="20"/><circle cx="25" cy="975" r="20"/><circle cx="1575" cy="975" r="20"/>
+</g>
+<g fill="#f6f4ec"><circle cx="25" cy="25" r="8"/><circle cx="1575" cy="25" r="8"/><circle cx="25" cy="975" r="8"/><circle cx="1575" cy="975" r="8"/></g>
+
+<!-- ===== wall label plaque ===== -->
+<g>
+  <rect x="478" y="790" width="686" height="148" rx="10" fill="#fffaf0" stroke="#111" stroke-width="3"/>
+  <rect x="488" y="800" width="666" height="128" rx="6" fill="none" stroke="#1d3f9e" stroke-width="1.6"/>
+  <text x="821" y="834" font-size="25" font-weight="bold" fill="#0a1f66" text-anchor="middle">Seven Bets Sentenced; the Purse Ran Dry</text>
+  <text x="821" y="864" font-size="15" fill="#111" text-anchor="middle">Under a lightning storm the Short-seller prosecutes NVIDIA's empty 10-Q,</text>
+  <text x="821" y="884" font-size="15" fill="#111" text-anchor="middle">and the Chair rules seven bets before turning out an empty purse.</text>
+  <text x="821" y="914" font-size="13" font-style="italic" fill="#1d3f9e" text-anchor="middle">Prediction-market council · decision 15:27 UTC · 5 December 2026</text>
+</g>
+</svg>
