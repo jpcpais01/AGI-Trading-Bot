@@ -551,3 +551,16 @@ prices makes +6.94c [+1.99, +11.69] on 235 bets (development +4.48c [-2.53, +10.
 2% a bet $609.7 / $242.2 with worst drops -18.7% / -15.4% (vs $471.7 / $195.4, -18.7% / -14.1% without); 1% $539.2 /
 $218.8 (-18.7% / -14.7%); 3% $678.6 / $268.2 (-18.7% / -16.2%); round 23's five a day at 2% $650.2 / $256.2 (-19.4% /
 -19.4%). A paper test should take one bet per event at 1-2%.
+
+## Round 31 (written before running it, 00:26 UTC): word markets round 22 never saw
+
+Round 22's filter took questions with say / says / mention / mentions, so it missed the passive form: "Will "Crypto"
+be said during the next episode of the All-In Podcast?" (podcasts, esports finals, streams; 2,509 markets, mostly
+2026). They are a fresh sample of word markets that played no part in rounds 22-30.
+- Markets: binary Yes/No, resolved, the question quotes a word ("..." or “...”) and says "said" or "mentioned",
+  and does not match round 22's filter.
+- Rule exactly as R22-a: decide at 21:00 UTC the day before the scheduled end's date, fill that evening, the market
+  undecided (2-98c), No when Yes is 3-30c; fee rate 0.01. The mirror (Yes when Yes is 70-97c) as a check.
+- Costs: the tape's prices as in R23-a (taker No buys that evening plus the fee; VWAP + 1c where none).
+- Bar (almost all of it falls after Jul 2025, so no development split): 50+ bets with the whole range by event above
+  zero at the tape's prices. Under 50 bets: inconclusive.
