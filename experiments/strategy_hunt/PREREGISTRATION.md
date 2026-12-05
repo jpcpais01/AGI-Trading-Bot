@@ -487,3 +487,18 @@ Outcome of round 26 (run 00:20 UTC): both fail; the premium lives in small stand
 standalone markets on their last day): 201 bets, -4.38c [-9.86, +0.87]: in liquid markets the crowd is right on the
 last day, as the fade-vs-ride study found. R26-b (the long tail's multi-outcome legs): 5,623 bets, +1.00c [+0.02,
 +2.04], development +2.83c [-0.42, +5.82], holdout +0.80c: under the 1.5-1.7c that takers really pay in thin books.
+
+## Round 27 (written before running it, 00:21 UTC): the crowd rule's bet in the long tail
+
+Can the crowd rule's own bet (the favourite at 80-99c, a few weeks before the scheduled end) be widened to the
+markets outside the daily top 300, where most markets live?
+- Markets: round 24's (standalone Yes/No markets never in the panel, same exclusions).
+- Each day with 8-30 days left to the scheduled end's date: the decision price as in rounds 21-25 (the VWAP before
+  21:00 UTC, $100+, else the last $100+ day up to 3 days back); the favourite at 80-99c qualifies; the first
+  qualifying day with a fill becomes the bet (that evening's VWAP after 21:00, $100+, else the next day's VWAP,
+  $100+). Held to the end.
+- Costs: the measured cost in thin books, 1.5c over the VWAP (rounds 23 and 25), plus the fee (rate 0.01) from
+  2026-03-30. The half-tick version is printed for reference.
+- R27-a: all such favourites. Checks: Yes and No favourites apart; by price band; one bet per event; 15-30 days left.
+- Bar as round 1 at the 1.5c cost. If it passes: added to crowd rule + "which one?" + cash sleeve at 2% a bet, at
+  most 5 new a day, held; passes if the account beats $472 / $195 with worst drops no more than one point deeper.
