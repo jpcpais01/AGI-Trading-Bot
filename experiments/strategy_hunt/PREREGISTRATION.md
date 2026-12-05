@@ -805,3 +805,16 @@ one bet per event -4.92c [-14.4, +3.1]. Only 3 were Yes favourites (+4.2c, all w
 -4.27c. Too few Yes favourites to test the deadline effect. Over the two months after the dataset, the crowd's
 favourite in big deadline markets did not pay (a proxy for the crowd rule: one entry 14 days out, $100k+ traded
 instead of the daily top 100, prices from the public price history).
+
+## Round 43 (written before running it, 01:13 UTC): nobody roots for the draw
+
+Theory: sports bettors back the team they like; nobody is a fan of the draw. A draw has no fan money behind it, so it
+should be cheap next to a team priced the same (the "draw bias" reported in European football betting). Round 6 tried
+draws on the few games in the daily top 300 (inconclusive: 234 bets, range -14 to +40); this round uses every game in
+the dataset's metadata and compares the draw with the teams at the same price, which no earlier round did.
+- Universe: every resolved soccer event with a "Will A vs. B end in a draw?" market, its draw market and its team
+  markets ("Will A win ...?"), each with $1k+ traded; decided at 21:00 UTC the day before the kickoff's UTC date (the
+  end date), filled on that evening's VWAP after 21:00 ($100+), as round 6; half a tick plus a fee at rate 0.05.
+- Predictions: (1) Yes on the draw earns more per $1 than Yes on a team at the same price (draw minus team in price
+  bands 15-25c, 25-35c and 35-45c, weighted by the draw bets; range from 2,000 resamples of events above zero);
+  (2) the draw's own return per $1 is above zero after costs. Both must hold in 2025 and in 2026 separately.
