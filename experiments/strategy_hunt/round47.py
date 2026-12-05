@@ -56,13 +56,14 @@ def listing(k: Path) -> None:
     print(f"pages {n:,}, markets kept {kept:,}")
 
 
-def by_series(k: Path) -> None:
+def by_series(k: Path, start: int = 0) -> None:
     """The same markets by another route: each series of the test's categories, settled markets closed in the window
     (the full /events listing serves 15,000+ settled markets a day: too slow for one night)."""
     import round36
     d = get(f"{B}/series?limit=1000") or {}
     ser = [(x["ticker"], x.get("category")) for x in d.get("series") or [] if x.get("category") in KEEP]
-    print(f"{len(ser):,} series in the test's categories", flush=True)
+    print(f"{len(ser):,} series in the test's categories, from {start:,}", flush=True)
+    ser = ser[start:]   # resume after a stopped run (the file is appended to; tickers are de-duplicated on reading)
 
     def one(sc):
         s, cat = sc
@@ -86,13 +87,13 @@ def by_series(k: Path) -> None:
         return rows
 
     n = 0
-    with open(k / "events.jsonl", "w") as out, ThreadPoolExecutor(6) as ex:
+    with open(k / "events.jsonl", "a" if start else "w") as out, ThreadPoolExecutor(6) as ex:
         for i, rows in enumerate(ex.map(one, ser), 1):
             for x in rows:
                 out.write(json.dumps(x) + "\n")
             n += len(rows)
             if i % 500 == 0:
-                print(f"  series {i:,} / {len(ser):,}, markets {n:,}", flush=True)
+                print(f"  series {start + i:,}, markets {n:,} in this run", flush=True)
     print(f"series done: {len(ser):,}, markets kept {n:,}", flush=True)
 
 
@@ -146,7 +147,7 @@ def main() -> int:
         listing(k)
         return 0
     if sys.argv[2] == "series":
-        by_series(k)
+        by_series(k, int(sys.argv[3]) if len(sys.argv) > 3 else 0)
         return 0
     m = pd.read_json(k / "events.jsonl", lines=True, dtype={"ticker": str, "event": str}).drop_duplicates("ticker")
     m = m[m.open.notna() & m.close.notna()].copy()
