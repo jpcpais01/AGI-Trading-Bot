@@ -5,7 +5,7 @@ João (2026-12-04 22:47 UTC): find Polymarket strategies better than the crowd r
 
 ## The answer
 
-**After 20 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
+**After 31 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
 is used beats it as an account, and it stacks with the other hunt thread's "which one?" favourites:** keep the crowd
 rule exactly as it is, and put the cash it leaves idle (59% of the account on average) into favourites priced
 97-99.9c that end in 8-30 days, selling them whenever the crowd rule needs the cash.
@@ -29,6 +29,16 @@ rule exactly as it is, and put the cash it leaves idle (59% of the account on av
 
 Chart: `final.py` draws it to `results/cash_sleeve.png` (kept out of git like every image here; a copy is in the
 project files, `strategy-hunt/cash_sleeve.png`).
+
+**The new lead (rounds 21-31, not a pass): bet against the word in "Will X say Y?" markets.** The evening before a
+word market's scheduled end, when its Yes trades at 3-30c, buy No: +5.4c per $1 on 561 bets (held out +8.2c), and
++4.2c [+0.7, +7.7] at the prices takers really paid on the tape, which are 1.5c over the day's average in these thin
+books, not the half tick assumed elsewhere. The mirror (Yes when Yes is 70-97c) loses 5.2c: the crowd overprices the
+word being said. It is not a pass: development (to Jul 2025) is +2.3c with its range below zero, Jan-Jun 2025 lost,
+and the same rule two days before the end lost 6.5c on other word markets. Taken one bet per event at 2% next to the
+recommended account, it would have made $610 vs $472 (held out $242 vs $195), same whole-period worst drop. The same
+last-day No in other small markets fades to +1.9c at real costs, and in the top 300 it loses: model-priced markets
+(temperatures, crypto levels) and liquid ones are priced right on their last day. Worth a paper test, small.
 
 **The crypto lead is withdrawn.** Round 4 found +12.9c per $1 betting crypto price-level markets where a volatility
 model disagreed with the price by 10c+, but 68% of it came from 5 events. Round 9 (next-day markets) lost -2.4c, and
@@ -282,12 +292,18 @@ and sports lost in the holdout.
   months). It needs no new judgement, only the sell-to-fund step; adding the "which one?" favourites lifts it again.
 - What failed, in one line each: pre-game sports favourites (priced right after costs), copying the best wallets
   (-31c), fresh wallets' big longshot bets (-70c: gamblers, not insiders), whale fades, resting bids (adverse
-  selection), central banks as extra bets, crypto vs a volatility model, decided markets waiting for payout.
+  selection), central banks as extra bets, crypto vs a volatility model, decided markets waiting for payout,
+  temperature markets, crypto levels the day before, the crowd rule's bet in the 226,000 small markets (+0.8c at real
+  costs; held, it starves the account), "which one?" bets in the sold sleeve.
+- A pattern across the rounds: longshots, and the Yes side of small markets, are overpriced (sports underdogs -12c,
+  fresh wallets' longshot bets -70c, the word markets' Yes -5c, small markets' Yes favourites -3c), while liquid
+  favourites at 80-99c, either side, are slightly underpriced (the crowd rule, "which one?", the 97c+ sleeve).
 - Caveats: the 97c threshold and the 8-30-day window were suggested by the crowd thread's in-sample findings; the
   holdout is the fairest test available (fills end on 2026-10-04) and the "which one?" rule has only 21 held-out
   bets. A rare 97c+ loss costs a whole stake (3 in 1,190 sleeve bets).
 - Next: paper-test the crowd rule + "which one?" favourites + cash sleeve on the shared daily snapshots
-  (`fade_vs_ride/paper.py`), each sleeve's bets tagged, before any money.
+  (`fade_vs_ride/paper.py`), each sleeve's bets tagged, before any money; the word-market No (one bet per event, 1-2%)
+  can ride along as a tagged test of its own.
 
 ## Rerun
 
@@ -308,6 +324,11 @@ python -I get_big_fills.py $W/wallets/big_fills.parquet    # $1,000+ fills with 
 python -I wallets.py $W; python -I spread.py $W; python -I round14_account.py $W; python -I fresh.py $W
 python -I round16.py $W; python -I round17.py $W; python -I round18.py $W
 python -I round19.py $W; python -I round20.py $W
+python -I round21.py $W; python -I round22.py $W              # temperature and word markets (metadata + daily fills)
+python -I round23.py $W --fetch; python -I round23.py $W      # the word markets' tape (~3 min)
+python -I round24.py $W; python -I round25.py $W --fetch; python -I round25.py $W
+python -I round26.py $W; python -I round27.py $W; python -I round28.py $W; python -I round29.py $W
+python -I round30.py $W; python -I round31.py $W --fetch; python -I round31.py $W
 python -I final.py $W results                              # the table at the top and the chart
 ```
 Outputs of every run are in `results/`.
