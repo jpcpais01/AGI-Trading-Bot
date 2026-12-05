@@ -1,3 +1,51 @@
+## 2026-12-05 01:20 UTC DAILY — Thirteen No bets; twelve passes after a second look
+Think time: 130m 47s (session start -> decisions; inside the 3-hour box) · Stages: 48m 11s before the first · research 15m 27s · seats 18m 47s · collect 2m 10s · reveal 46m 11s · 2,100 markets read, 441 eligible, 5 scouts picked 34 of the 50 on the agenda; 50 forecast blind by 25 seats; 25 taken to phase 2 and sized one by one · mode LIVE (the first wide council)
+| Market | Ours blind → informed | Market | Blend | Action |
+|---|---|---|---|---|
+| Helsinki high exactly 5°C on Dec 6, 7570822 | 37% → 47.5% | 71.5% | 60.1% | BUY NO 11.48 @ 0.30 at the ask ($3.47), edge 9.7 points after costs; filled |
+| Jeddah high exactly 30°C on Dec 6, 7570844 | 27% → 32% | 49.5% | 40.4% | BUY NO 7.31 @ 0.52 at the ask ($3.82), edge 7.3; filled |
+| Sánchez out as Spain's PM by Jan 31, 5730984 | 25% → 55% | 75% | 65.7% | BUY NO 5.39 @ 0.26 at the ask ($1.40), edge 8.3; filled |
+| Next Israeli government sworn in by Dec 15, 6935423 | 42% → 54.5% | 69% | 61.7% | BUY NO 7.18 @ 0.32 at the ask ($2.30), edge 6.3; filled (group israel-government) |
+| Netanyahu out by Dec 13, 7472925 | 22% → 44.5% | 65.5% | 55.2% | BUY NO 10.73 @ 0.35 at the ask ($3.76), edge 9.8; filled (group israel-government, $6.06 on one question) |
+| Avengers: Doomsday opens at $400M+, 6439064 | 27% → 45.5% | 86.5% | 69.8% | BUY NO 33.11 @ 0.14 at the ask ($4.68), edge 16.1; filled (group doomsday) |
+| Doomsday $1B domestic by Jan 15, 7371825 | 23.5% → 34% | 85.5% | 63.5% | BUY NO 41.53 @ 0.15 at the ask ($6.28), edge 21.3; part filled, the rest rests (group doomsday, $10.96) |
+| AI-chip export licensing becomes law in 2026, 1426260 | 3% → 29% | 58.5% | 43.1% | BUY NO 13.86 @ 0.43 at the ask ($5.99), edge 13.6; part filled |
+| NATO x Russia military clash by Dec 31, 1090496 | 4.5% → 4% | 12.5% | 7.2% | BUY NO 9.09 @ 0.88 at the ask ($8.00, the 8% cap), edge 4.8 |
+| P vs BQP solved by Dec 31, 7588117 | 1% → 1% | 7.5% | 2.8% | BUY NO 8.69 @ 0.92 post-only, resting 8h ($7.99), edge 4.7 (3.9 at the ask) |
+| Jensen Huang arrested by Dec 31, 6977084 | 1% → 1% | 7.8% | 2.8% | BUY NO 8.62 @ 0.927 at the ask ($8.00, the cap), edge 4.4 (group huang) |
+| US government shutdown by Dec 31, 6364437 | 15% → 17.5% | 26% | 21.4% | BUY NO 5.91 @ 0.74 post-only, resting 8h ($4.37), edge 4.6 (3.4 at the ask; group shutdown) |
+| Military action against the Crimean Bridge by Dec 31, 7337258 | 15% → 11.5% | 28.5% | 18.5% | BUY NO 9.69 @ 0.74 at the ask ($7.17), edge 7.5 |
+| Warsaw high exactly 1°C on Dec 6, 7570321 | 35% → 52% | 62% | 57.1% | PASS (chair): 4.7 only at a resting NO bid, 2.9 at the ask; a bid in a 36-hour market fills when new runs firm up 1°C |
+| UMich December final in 53.0-55.9, 7359730 | 17.5% → 42.5% | 51.5% | 47.0% | PASS (chair): on the 4-point floor only at a resting bid (1.3 at the ask), on revision figures read from snippets |
+| Lutnick out as Commerce Secretary by Dec 31, 1796706 | 8% → 12% | 15.5% | 13.7% | PASS: edge 1.2 at the ask, 1.8 at a bid |
+| US x Iran ceasefire through Dec 7, 7489691 | 93% → 54.5% | 52% | 53.5% | PASS: spread 10 points (limit 6); the blend sits on the crowd |
+| Netanyahu out by end of 2026, 567688 | 55% → 76.5% | 84% | 80.5% | PASS: edge 2.5 at the ask, 3.5 at a bid |
+| US x Iran ceasefire through Dec 22, 7503886 | 84.5% → 44% | 25.5% | 34.1% | PASS: spread 7 points (limit 6) |
+| Exactly 2 carriers in CENTCOM on Dec 31, 7343731 | 72% → 89% | 93.8% | 91.8% | PASS: edge 2.0 at the ask, 2.1 at a bid |
+| Lutnick testifies publicly by Dec 17, 7547386 | 11% → 80.5% | 81.5% | 81.0% | PASS: edge 0.5 at a bid (a first ask that left out four facts gave 62.5 and a TRADE NO; caught) |
+| Spider-Man: Brand New Day 2026's top domestic grosser, 678414 | 90.5% → 85% | 76% | 80.9% | PASS (chair) on a TRADE (maker YES $5.10): 4.9 only at a resting bid; it would double the doomsday bet |
+| Delcy Rodríguez Venezuela's leader at the end of 2026, 1105742 | 22% → 13% | 5.5% | 8.5% | PASS: edge 2.5 at the ask, 3.0 at a bid |
+| Jensen Huang out as Nvidia CEO again by Dec 31, 7287077 | 6.5% → 11% | 18% | 14.1% | PASS: edge 2.6 at the ask, 3.9 at a bid |
+| US government shutdown by Dec 12, 6364436 | 13.5% → 16.5% | 22% | 19.1% | PASS: edge 1.7 at the ask, 2.9 at a bid |
+Held: Lula names no STF justice by Dec 31 (2423671): HOLD, not due for review (priced Dec 4, within 5 points since).
+Passed:
+- The other 25 of the 50: 21 showed no edge even at the blind numbers; 4 with a blind edge were not taken to phase 2
+  for the clock (7402971 measles, 2252540 Tesla-SpaceX, 7288071 NiP, 7105278 Germany GDP) and 916715 (Starship
+  launches) had no phase-2 research. None is sized on a blind number.
+- The big blind gaps were research gaps: the room's 93% and 84.5% on the Iran ceasefire lacked November's near-weekly
+  US strikes; its 11% on Lutnick lacked the Dec 2 "See you on the 17th"; its 3% on the chip law lacked the NDAA ride.
+  Phase 2 moved every one toward the crowd and sized only what survived.
+- Lutnick testifies: the chair's first ask carried a condensed version of the research and left out four dated facts;
+  the seats' 62.5 printed a TRADE NO; with the full facts they gave 80.5 and the edge vanished. Fix filed: the ask
+  carries the researcher's sections whole.
+Stopped because: the clock (130 minutes): phase 2 sized every shortlisted market it had researched, and the rest had
+  the smallest worth. After the orders: wallet cash $41.36, $16.36 of it reserved by 4 resting orders; NAV $99.76.
+Process notes: Anthropic's safeguards stopped four seats (beat-1, beat-2, quant-4, rules-5) mid-brief on wording that
+asked for "reasoning" in a draft file; their batches ran with four seats. PR 71 fixed the seat wording mid-session.
+The chair's first `size` on P vs BQP passed `--q-informed 1` (read as 100%) and printed TRADE YES $8; nothing was
+recorded; the parser fix is in this session's PR.
+The sharpest thing said: "Putin has banned military equipment and munitions from crossing the bridge, which takes away much of Ukraine's reason to come back." (Short-seller, Crimean Bridge)
+
 ## 2026-12-04 22:05 UTC ORDER — Lula: the waiting bid swapped for a buy at the ask (João's instruction)
 João, 21:57 UTC: "stop waiting for things to fill. If the market order possible right now still has a very good edge
 from what we think the real odd is, then just put it." The council's numbers stand; only the order changed.
