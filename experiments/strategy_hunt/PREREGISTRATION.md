@@ -589,3 +589,17 @@ prices on both sides of 21:00 the day before, and 7 qualified (3 events): all 7 
 A check that was not pre-registered, $1k+ traded instead of $10k+: 92 bets in 32 events, 9 lost, +9.12c [-0.39,
 +16.91]; one bet per event +11.34c on 32 [-0.90, +21.36]. CLOB price points are not trade prices, so thin books may
 cost more than the 1.5c assumed.
+
+## Round 33 (written before running it, 00:34 UTC): the other thread's recycling, on this engine
+
+PR 66 reports that selling our own positions already at 99c+ when a bet still lacks cash after the sleeve is sold
+("recycling") takes its account from $487 to $578, and selling from one pool (sleeve and 99c+ winners together,
+highest price first) to $592. A cross-check on this engine, as round 16 was for "which one?":
+- R33-a: crowd rule + which one + cash sleeve; when a crowd-rule or "which one?" bet still lacks cash after every
+  sleeve position is sold, sell held positions marked at 99c+ on our side, highest first, at the mark less 0.2c and
+  the fee (never one bought that day).
+- R33-b: one pool: sleeve positions and held positions at 99c+ sold together, highest price first (the sleeve at its
+  usual price, the held ones at the mark less 0.2c and the fee).
+- Check: the held positions sold 1c under the mark.
+- Passes if it beats $472 / $389 / $195 (whole / from Jan 2024 / holdout) in all three windows with worst drops no
+  more than one point deeper.
