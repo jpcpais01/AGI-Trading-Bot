@@ -537,3 +537,11 @@ before. R28-a (No when Yes is 3-30c): 4,701 bets, +0.16c [-0.88, +1.22], develop
 
 Outcome of round 29 (run 00:23 UTC): fails. "Which one?" favourites in the sold sleeve: $460.2 / $379.5 / $196.1
 (worst -18.9% / -19.0% / -14.4%) vs held $471.7 / $388.8 / $195.4 (-18.7% / -18.8% / -14.1%). Keep them held.
+
+## Round 30 (written before running it, 00:24 UTC): sizing the word-market No for a paper test (a design note)
+
+Not a test (all of this data has been seen): how should a paper test size round 22's No bets? Round 23's account
+deepened the holdout drop, plausibly from losses that come together (several words in one speech). At the tape's
+prices, marked at cost, next to crowd rule + which one + cash sleeve: (i) round 23's (at most 5 a day, 2% a bet);
+(ii) at most one bet per event (the most traded), 2%; (iii) one per event, 1%; (iv) one per event, 3%. Reported as
+the whole / holdout accounts with their worst drops, for the paper test's design only.
