@@ -637,3 +637,9 @@ rule nobody has looked at.
   (1 - the mean of the evening's Yes points), plus 1.5c and the fee (rate 0.01).
 - Reported with its range by event, one bet per event as a check. A pass needs 30+ bets and the whole range above
   zero; otherwise reported as is.
+
+Outcome of round 35 (run 00:40 UTC): fail. 72 bets in 29 events (of 402 priced fresh markets), lost 60, paid 19.3c:
+-42.3c per $1 [-70.9, -11.1]; one bet per event -33.3c [-81.4, +25.5]. Yes paid on 83% of them against the 80.7c it
+cost: on the fresh data the crowd's expected word was, if anything, under-priced. Only Yes at 70-80c broke even
+(+1.4c on 35 bets, range -48 to +47); 80-90c lost 75c, 90-97c lost every bet. The edge on word markets lives only on
+the No of the word the crowd doubts (Yes 3-30c), not on the No of the word it expects.

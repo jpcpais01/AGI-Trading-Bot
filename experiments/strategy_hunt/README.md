@@ -5,7 +5,7 @@ João (2026-12-04 22:47 UTC): find Polymarket strategies better than the crowd r
 
 ## The answer
 
-**After 34 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
+**After 35 pre-registered rounds, no new idea earns more per bet than the crowd rule, but one change to how the money
 is used beats it as an account, and it stacks with the other hunt thread's "which one?" favourites:** keep the crowd
 rule exactly as it is, and put the cash it leaves idle (59% of the account on average) into favourites priced
 97-99.9c that end in 8-30 days, selling them whenever the crowd rule needs the cash.
@@ -300,6 +300,10 @@ at 5% $569, 20% $649; held out $200-213, all with the same worst drops). A desig
 No (one bet per event, at the tape's prices) would take it to $716 at 1% a bet and $843 at 2% (held out $231 / $258,
 worst drop -14.7% / -15.4%), if that lead survives a paper test.
 
+**Round 35** (`round35.py`, the fresh data): the cheap No on a word the crowd expects (Yes at 70-97c the day before)
+loses 42c per $1 on 72 bets [-71, -11]; Yes paid on 83% at an 81c price. The word-market edge is only on the No of a
+word the crowd doubts.
+
 **The map** (`scan.py`, for the record, nothing picked from it): 97-99.9c favourites are positive in every area
 8-30 days out (politics +1.4c with no loss in 454, crypto +1.6c, geopolitics +1.5c, sports +1.1c); 80-97c
 favourites swing by area and year (geopolitics and crypto near zero, politics -0.8c in development and +12c held
@@ -356,6 +360,7 @@ python -I round30.py $W; python -I round31.py $W --fetch; python -I round31.py $
 python -I fresh_words.py $W/fresh; python -I fresh_words.py $W/fresh1k 1000   # public API, after the dataset
 python -I round33.py $W                                     # recycling (PR 66's idea) on this engine
 python -I round34.py $W
+python -I round35.py $W/fresh1k   # after fresh_words.py $W/fresh1k 1000
 python -I final.py $W results                              # the table at the top and the chart
 ```
 Outputs of every run are in `results/`.
