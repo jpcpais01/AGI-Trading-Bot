@@ -11,7 +11,7 @@ Think time: 130m 47s (session start -> decisions; inside the 3-hour box) · Stag
 | Doomsday $1B domestic by Jan 15, 7371825 | 23.5% → 34% | 85.5% | 63.5% | BUY NO 41.53 @ 0.15 at the ask ($6.28), edge 21.3; part filled, the rest rests (group doomsday, $10.96) |
 | AI-chip export licensing becomes law in 2026, 1426260 | 3% → 29% | 58.5% | 43.1% | BUY NO 13.86 @ 0.43 at the ask ($5.99), edge 13.6; part filled |
 | NATO x Russia military clash by Dec 31, 1090496 | 4.5% → 4% | 12.5% | 7.2% | BUY NO 9.09 @ 0.88 at the ask ($8.00, the 8% cap), edge 4.8 |
-| P vs BQP solved by Dec 31, 7588117 | 1% → 1% | 7.5% | 2.8% | BUY NO 8.69 @ 0.92 post-only, resting 8h ($7.99), edge 4.7 (3.9 at the ask) |
+| P vs BQP solved by Dec 31, 7588117 | 1% → 1% | 7.5% | 2.8% | BUY NO 8.69 @ 0.92 post-only ($7.99), edge 4.7 (3.9 at the ask); never reached the book (the ask fell to 0.92), cancelled 01:31 and bought 8.66 @ 0.92 at the ask ($8.00, edge 4.7) |
 | Jensen Huang arrested by Dec 31, 6977084 | 1% → 1% | 7.8% | 2.8% | BUY NO 8.62 @ 0.927 at the ask ($8.00, the cap), edge 4.4 (group huang) |
 | US government shutdown by Dec 31, 6364437 | 15% → 17.5% | 26% | 21.4% | BUY NO 5.91 @ 0.74 post-only, resting 8h ($4.37), edge 4.6 (3.4 at the ask; group shutdown) |
 | Military action against the Crimean Bridge by Dec 31, 7337258 | 15% → 11.5% | 28.5% | 18.5% | BUY NO 9.69 @ 0.74 at the ask ($7.17), edge 7.5 |

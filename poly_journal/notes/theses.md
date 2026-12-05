@@ -132,8 +132,8 @@
 - Card: Drones keep straying into NATO airspace, but in 11 months none of it met the market's bar for a real
   NATO-Russia clash. We bet the year ends the same way.
 
-## 7588117 P vs BQP solved by Dec 31: we bid NO
-- Status: a NO bid resting from Dec 5, 01:12 UTC for 8 hours (council 20261204-2308); held only if it fills.
+## 7588117 P vs BQP solved by Dec 31: we hold NO
+- Status: bought at the ask Dec 5, 01:31 UTC (council 20261204-2308), after the resting bid never reached the book.
 - Thesis: the market opened Dec 4 on Martin Shkreli's second-hand claim about OpenAI; OpenAI's Dan Roberts the same
   day: "We can confirm that we have not achieved this result." No paper or preprint exists.
 - Rules: an accepted peer-reviewed paper, an academy or society statement, or two listed outlets calling it solved.
