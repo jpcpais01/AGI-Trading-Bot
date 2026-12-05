@@ -87,3 +87,18 @@ regex, which catches contests such as "...win the Senate race in 2026?"; the reg
 - B3: E1's slope on Test B. T1 predicts its range contains 0.
 - B4: the pre-registered T1 rule's bets on Test B's Deadline markets (first day the 2c margin is met).
 Kill: beta's range on Test B includes 1 or sits above it, or the favourite loses money per bet there.
+
+## Addendum 2: a fourth theory, the ignorance prior (written 2026-12-05 01:40 UTC, before it runs anywhere)
+
+E6 ran first (after addendum 1, before this): the Kelly rule fails, $100 -> $108.5 (worst -48%), +0.1c per bet on 1,542
+bets; its 50-85c bets lose. The one-number squeeze toward 50/50 does not trade.
+
+- T4 (partition dependence; Fox and Clemen 2005): in an event with N outcomes, people start from "all equally likely",
+  1/N, and adjust too little. True log-odds = logit(1/N) + (logit(price) - logit(1/N)) / beta. For N = 2 it is T1.
+- Data: multi-outcome events (N >= 3 markets in the event), top 300, one look per market per days-left bucket (4-112
+  days), legs at 2-98c, decision price and outcome only.
+- Test: maximum likelihood of T1 (anchor 1/2) against T4 (anchor 1/N), each with its one beta, on dev, then Test A.
+- The sharp split: legs priced between 1/N and 50c. T1 says they are dear, T4 says they are cheap. The return per $1 of
+  buying Yes on those legs, after costs, dev and Test A (Test B too if the events' sizes can be fetched).
+- T4 wins only if its likelihood beats T1's on dev and on Test A and the in-between legs' Yes return is above 0 on Test
+  A; otherwise T1 stands.
