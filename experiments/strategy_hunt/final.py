@@ -123,7 +123,8 @@ def main() -> int:
         ax.grid(alpha=0.25)
         ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=(1, 7) if wname == "whole period" else (1, 4, 7, 10)))
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
-        ax.legend(fontsize=9, loc="upper left" if wname == "whole period" else "lower right", frameon=False)
+        ax.legend(fontsize=9 if wname == "whole period" else 8, loc="upper left" if wname == "whole period" else "lower right",
+                  frameon=False)
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
     fig.suptitle("Polymarket, $100 accounts: the crowd rule, plus a 97c+ cash sleeve sold whenever the rules need cash",
