@@ -48,10 +48,17 @@ Checks of the recommended rule (`e21_stack.py`, `e21b_stack_checks.py`, `e21c_co
 | Luck, 120 resamples of whole events: 5% / median / 95% | $234 / $429 / $733 | $153 / $290 / $482 |
 | Sleeve sales 1c / 2c under the market | $424 / $353 | |
 | Spread, fees and sale cost all doubled: whole / from Aug 2025 | $398 / $190 | $273 / $157 |
+| Tonight's live spreads (E27b): whole / from Aug 2025 | $478 / $202 | $308 / $163 |
 
 The sale price is the sleeve's weak point, as PR 64 found: sell with a limit at the bid (97c+ books usually quote
 0.1-0.3c wide), never into an empty book. The cash sleeve here is a rebuild, not PR 64's code: on this engine it
 takes the crowd rule to $409 where PR 64's own evaluator gets $432.
+
+Live book check (`e27_live_spreads.py`, 2026-12-05 00:30 UTC): on that night's top 300 markets, favourites 8-30
+days from the end and outside sports, the ask sat over the midpoint by a median 0.50c at 80-90c (14 markets), 0.45c
+at 90-97c (22) and 0.10c at 97-99.9c (23); bids sat as far under. The backtest assumed 0.5c, 0.5c and 0.05c. Charged
+0.10c at 97c+ (`e27b_live_costs.py`), the recommended rule ends at $478 instead of $487 ($202 from Aug 2025) and the
+crowd rule at $308. One night's books, but they agree with the cost model; the doubled-cost row above covers worse.
 
 Independent check: PR 64 ran the "which one?" favourites through its own engine, pre-registered
 (`experiments/strategy_hunt/round16.py`): 129 bets, +4.96c per $1 (+3.11 to +6.17), held out +6.19c (21 bets), 1
@@ -63,15 +70,15 @@ at 0.05c) and the doubled-cost check.
 Chart: `/mnt/project-files/crowd-rule/stacked_rule_pnl.png` (built by `chart_data2.py` + `new_chart2.html` +
 `shot.js`).
 
-## A lead, not added: overnight crypto favourites
+## Dropped: overnight crypto favourites (it is the spread)
 
 Daily "What price will <coin> hit on <date>?" markets (they run from 2026): at 21:00 UTC buy the side priced
 97-99.9c, once per market; it resolves by the next morning, so the cash comes back every day (`e22_night.py`).
 
 - 767 bets, +0.72c per $1 (+0.38 to +1.02), 1 lost, about 4 a night; by quarter of 2026 +0.68c / +0.69c / +0.77c.
   On the hourly prices (`e22b_night_hourly.py`) every month from March to October 2026 is positive (+0.47c to
-  +0.93c), and the five weeks after the daily data ends give +0.36c on 1,149 bets (5 lost). It is the longshot
-  bias again: the 1-3c side of a far strike is overpriced.
+  +0.93c), and the five weeks after the daily data ends give +0.36c on 1,149 bets (5 lost). It looked like the
+  longshot bias again (the 1-3c side of a far strike overpriced); the live books below say otherwise.
 - On top of the recommended rule at 5% a bet (selling sleeve positions to fund it when needed): $598 (-19%) instead
   of $487; 2026's entries alone $154 instead of $125.
 - The catch is the tail: the busiest night held 12 such bets on correlated crypto strikes. Had they all lost, the
@@ -86,12 +93,29 @@ Daily "What price will <coin> hit on <date>?" markets (they run from 2026): at 2
   Monday 00:00 ET) should show the same thing when only the weekend is left. They do, a little: the 97-99.9c side
   bought on Friday or Saturday evening made +0.42c per $1 (1,210 bets, 4 lost; 95% -0.02 to +0.75), against -1.25c
   bought Monday to Thursday (993 bets, 28 lost).
+- A second prediction, also written down first (`e25_hours.py`, hourly prices), did NOT hold. If quiet hours were
+  the reason, the same 97-99.9c side bought at 12:00-18:00 UTC, with the busy US session still ahead, should make
+  nothing. It made money too: +0.5c per $1 (8,824 bets, 55 lost; +0.7c bought an hour later), against +0.7c at
+  21:00-02:00 UTC (8,703 bets, 20 lost; +0.9c an hour later). The night is better and loses far less often, but the
+  plainer reading was the longshot bias at any hour (and then the live books explained it away).
 - The capped account gain is not evidence on its own: the "above" favourites, with no edge per bet, also moved the
   capped account to $519 (path and cash-timing effects). The per-bet record is the evidence.
-- Verdict: a possible story (the crowd may price a far strike as if every hour were a busy weekday, so when only
-  quiet hours are left the 97c+ side is underpriced), steady per bet, and the one prediction written down first came
-  out the right way, if weakly. But it is nine months of data with a fat crash tail. Paper-trade it with a 10%
-  nightly cap before any money.
+- **At the real ask it is gone** (`e26_live_books.py`, `e26b_read_books.py`, `e26d_real_ask.py`). The live books of
+  the December 4 daily markets, read at 00:15 UTC on 5 December with ~5 hours left, show two kinds of far strike.
+  Where the midpoint was 99.2c or more (Bitcoin), the ask sat 0.05-0.15c above it, with $500-$34,000 on offer. Where
+  the midpoint was 98-98.6c (Ethereum), the ask was 99.7-99.9c. The recorded prices (midpoints in the hourly history,
+  trade VWAPs in the daily one) never see that gap, and the "edge" sits in exactly those thin strikes. Bought at
+  tonight's books (0.15c over the recorded price at 99.2c+, at least 99.7c below it):
+
+  | Same bets, filled at | As recorded | Tight books (+0.15c) | Tonight's books |
+  |---|---|---|---|
+  | E22, daily prices, 21:00 UTC (767 bets) | +0.72c per $1 | +0.70c | +0.07c (95% -0.20 to +0.21) |
+  | Hourly prices, 21:00-02:00 UTC (8,267 bets) | +0.93c | +0.86c | -0.00c (95% -0.12 to +0.10) |
+  | Hourly prices, 12:00-18:00 UTC (8,407 bets) | +0.67c | +0.59c | -0.37c (95% -0.64 to -0.16) |
+
+- Verdict: dropped. What looked like a steady overnight edge is, on the one night of real books we have, the gap
+  between the recorded price and the price you can actually buy at. One snapshot is not proof, and a far strike with
+  a tight book (Bitcoin's, tonight) might still pay a little, but nothing here is worth money or a paper run.
 
 ## The wide test: the crypto model on every crypto price market
 
@@ -190,7 +214,7 @@ silently drops the bets whose market resolved overnight (mostly losers for the s
 | The crypto volatility model on every crypto price market | -3.8c per $1 (2,311 bets), 2026 -10.4c; see the wide test |
 | The rule on the top 300 instead of the top 100 | +0.9c vs +3.2c per $1, 0.0c after Aug 2025, $68 at the same stakes |
 | More favourites on top of rule + crypto (one bet per market: $506) | other yes/no 80-97c $378 (they take crypto markets before the model can), 97c+ top 100 $494, 97c+ rank 101-300 $376 (but the drop since Aug 2025 falls to -11%), all of them $359; brand-new markets 90c+ and multi-outcome No 65-97c 31-90 days out also cost money (`e11_layers.py`). Kept: "which one?" favourites. Left out: "by date" markets the rule's labels missed ($532, no gain after Aug 2025; it would change the rule itself). Bought and held, 97c+ favourites hog cash; as PR 64's sleeve (sold when the rule needs cash) they pay |
-| Favourites in crypto price markets (daily, weekly, monthly), 80-99.9c | -0.6c to +0.1c per $1 by price band; only daily markets at 97c+ make anything (+0.5c to +0.9c, 767 bets): the overnight lead above |
+| Favourites in crypto price markets (daily, weekly, monthly), 80-99.9c | -0.6c to +0.1c per $1 by price band; only daily markets at 97c+ make anything (+0.5c to +0.9c, 767 bets), and that is the spread: the dropped overnight lead above |
 | Cells picked on the dev period from a type x side x price x days-left map | +2.3c after Aug 2025, $114 from Aug 2025 (-21%) |
 | A learned model (logistic regression on the dev period: price, side, type, area, days left, liquidity) | +0.3c to -5c per $1 after Aug 2025, worst drops -50% to -68%; games ruin it |
 | Momentum (the favourite rose or fell 5-10c+ in a week) | flips sign between periods; the underdog after a 10c+ rise loses 18c in both, but the favourite then makes only +2c |
@@ -223,6 +247,10 @@ python -I e21_stack.py; python -I e21b_stack_checks.py; python -I e21c_costs.py;
 python -I e22_night.py <dir>/touch_events.jsonl; python -I e22b_night_hourly.py   # the overnight lead (after e17 and e20)
 python -I fetch_above_events.py <dir>/above_events.jsonl; python -I e23_above.py <dir>/above_events.jsonl <dir>/touch_events.jsonl
 python -I e24_weekend.py <dir>/touch_events.jsonl
+python -I e25_hours.py   # after e20
+python -I e26_live_books.py <new dir>; python -I e26b_read_books.py <that dir>   # live books, the night you run it
+python -I e26d_real_ask.py <dir>/touch_events.jsonl   # after e17 and e20
+python -I e27_live_spreads.py <new dir>; python -I e27b_live_costs.py   # live spreads of the top 300; the rule at them
 python -I fetch_touch_events.py <dir>/touch_events.jsonl          # the wide test: every crypto price event (~10 min)
 python -I e17_wide.py <dir>/touch_events.jsonl; python -I e19_seasonal.py <dir>/touch_events.jsonl
 python -I fetch_hist.py <dir>/touch_events.jsonl <dir>/hist.jsonl  # hourly prices of the 2026 markets (~12 min)
