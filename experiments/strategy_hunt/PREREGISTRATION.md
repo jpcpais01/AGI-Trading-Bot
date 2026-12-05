@@ -841,3 +841,25 @@ underpriced, more than the favourite of an outcome nobody can know yet (a vote o
 - Predictions: (1) sealed minus control, in bands 50-70c, 70-85c and 85-95c weighted by the sealed bets, above zero
   with its range above zero (2,000 resamples of events); (2) the sealed leader's own return above zero; both above
   zero in development (to 2025-07-31) and the holdout.
+
+Outcome of round 44 (run 01:14 UTC): not supported, too few sealed events priced the day before. Leaders at 50-95c:
+69 sealed, 3,692 control. Sealed minus control +3.66c per $1 [-12.0, +17.9] (development -7.5c, holdout +18.5c);
+the sealed leader +2.04c [-13.4, +16.4]. For the record, the control (every other multi-outcome event) shows the
+leader the day before is priced right or a little rich: 50-70c -2.1c (won 60% at 60c), 70-85c -3.2c, 85-95c +1.0c.
+
+For the record (descriptive, round 42's data split by price after seeing it, not a test): the fresh favourites at
+97-99.9c made +1.43c per $1 on 21 bets with no loss, the sleeve's historical rate; 90-97c -3.73c (44 bets, 4 lost);
+80-90c -20.7c (9 bets, 3 lost).
+
+## Round 45 (written before running it, 01:15 UTC): the certainty rent on data nobody has seen
+
+The one theory that survives tonight: near-certain outcomes pay a rent for the capital they lock (round 39: about
+1.1-1.4c per $1 at 8-90 days, rarely a loss). This tests it on markets that ended after the dataset, with a wider net
+than round 42's "by" search.
+- Markets: Polymarket's gamma /markets listing of closed markets with $100k+ traded and end dates 2026-10-05 to
+  2026-12-04 (fetched week by week), Yes/No, resolved, not matches, prices or thresholds (round 24's exclusions) and
+  not sports by the usual words (win on, O/U, spread, game, match, vs).
+- Decision 14 days before the scheduled end's date at the last price-history point before 21:00 UTC; fill = the mean
+  of that evening's points; the favourite at 97-99.9c; half a tick (0.05c at these prices) and the fee (rate 0.01).
+- Prediction: the return per $1 is above zero with its range (2,000 resamples of events) above zero. Reported as
+  is if fewer than 30 bets.
