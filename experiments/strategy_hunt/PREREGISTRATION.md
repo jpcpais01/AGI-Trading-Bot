@@ -567,3 +567,18 @@ be said during the next episode of the All-In Podcast?" (podcasts, esports final
 
 Outcome of round 31 (run 00:28 UTC): inconclusive. 2,229 such markets resolved, but they are tiny (podcasts, streams,
 esports finals): only 4 qualified with $100+ traded the evening before (2 lost); the mirror had 7.
+
+## Round 32 (written before running it, 00:32 UTC): the word-market No on data nobody has seen
+
+The dataset ends on 2026-10-04. Polymarket's public API still has the word markets that ended since: a test on
+data that played no part in anything above (and no outcome of it has been looked at).
+- Markets: from the public search ("say", closed events), events whose title or questions match round 22's filter
+  (say / says / mention / mentions), binary markets with a scheduled end from 2026-10-05 to 2026-12-04, resolved 1/0
+  (98c/2c when closed), total volume $10k+ (the public API gives no daily volumes, so this stands in for round 22's
+  $100 a day filters).
+- Prices: the CLOB's price history of the Yes token (10-minute points). Decision price = the last point before
+  21:00 UTC the day before the scheduled end's date; fill = the mean of the points from 21:00 to 24:00 that evening.
+- Rule as R22-a: the market undecided (2-98c), No when Yes is 3-30c. Cost: 1.5c over the fill (measured in round 23)
+  plus the fee (rate 0.01).
+- Bar: mean above zero on 30+ bets, reported with its range by event; under 30 bets, reported as is. One bet per
+  event (the most traded) as a check.
