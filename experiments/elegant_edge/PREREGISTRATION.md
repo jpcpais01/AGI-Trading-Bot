@@ -102,3 +102,18 @@ bets; its 50-85c bets lose. The one-number squeeze toward 50/50 does not trade.
   buying Yes on those legs, after costs, dev and Test A (Test B too if the events' sizes can be fetched).
 - T4 wins only if its likelihood beats T1's on dev and on Test A and the in-between legs' Yes return is above 0 on Test
   A; otherwise T1 stands.
+
+## Addendum 3: rent at the top (written 2026-12-05 01:50 UTC, before it runs)
+
+E7 ran first: T4 loses to T1 on dev (log-likelihood -2.7) and on Test A (-9.1, 95% -21.2 to -3.0); buying Yes on legs
+priced between 1/N and 50c loses (-15.2c dev, -48.6c Test A). The squeeze is toward 50/50, not toward 1/N. T1 stands.
+
+E1 tested time only in the middle (No at 50-98c). T2, the rent for locked cash, has its natural home at the top, where
+an outcome is all but settled and the only reason left for a discount is the wait.
+- Data: non-sports, non-game favourites at 97-99.9c (decision price), top 300, one look per market per days-left
+  bucket: 1-3, 4-7, 8-14, 15-28, 29-56, 57-112 days.
+- T2 predicts the favourite's return per $1 rises with days left, close to in proportion (r x days), so the return per
+  day is about flat. T1 predicts the return does not depend on days left.
+- Test: slope of the return on days left (no intercept for T2's r; with an intercept for the shape), 95% by event, dev,
+  then Test A; the return per day by bucket.
+- T2 holds at the top if the slope's range sits above 0 on dev and on Test A.
