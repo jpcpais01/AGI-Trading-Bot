@@ -1,0 +1,36 @@
+
+4,922 markets in 448 events; closed with an outcome: 4,845
+wide universe: 4,922 markets, 29,088 market-days, 4,186 markets with $100+ days
+candidates 22,321 (0s)
+FAVOURITE, FIRST DAY PER MARKET IN THE BAND (decided at 21:00 UTC, held to 12 PM ET)
+  0.80-0.90                                 1816 bets  -0.53c (95% -2.60 to +1.52)  lost 235  avg 86.4c  held 3.7d
+  0.90-0.95                                 1849 bets  +0.55c (95% -0.76 to +1.84)  lost 98  avg 93.7c  held 3.4d
+  0.95-0.97                                 1441 bets  -1.12c (95% -2.43 to +0.18)  lost 57  avg 96.8c  held 3.0d
+  0.97-0.99                                 1995 bets  -0.19c (95% -1.02 to +0.52)  lost 33  avg 98.4c  held 2.4d
+      2025Q3                                 104 bets  +0.34c (95% -1.92 to +1.53)  lost 1  avg 98.6c  held 1.6d
+      2025Q4                                 360 bets  +0.81c (95% -0.11 to +1.53)  lost 2  avg 98.5c  held 1.7d
+      2026Q1                                 452 bets  -0.06c (95% -2.06 to +1.38)  lost 7  avg 98.4c  held 2.6d
+      2026Q2                                 570 bets  -0.49c (95% -2.29 to +1.06)  lost 11  avg 98.4c  held 2.8d
+      2026Q3                                 482 bets  -0.93c (95% -3.02 to +0.72)  lost 12  avg 98.2c  held 2.5d
+      2026Q4                                  27 bets  +1.41c (95% +1.24 to +1.63)  lost 0  avg 98.6c  held 3.0d
+      held under 1 day                       362 bets  +0.14c (95% -0.85 to +0.98)  lost 3  avg 99.0c  held 1.0d
+  0.99-1.00                                 1439 bets  +0.10c (95% -0.20 to +0.33)  lost 4  avg 99.6c  held 1.5d
+      2025Q3                                  48 bets  +0.52c (95% +0.36 to +0.70)  lost 0  avg 99.4c  held 1.2d
+      2025Q4                                 239 bets  +0.37c (95% +0.25 to +0.52)  lost 0  avg 99.6c  held 1.2d
+      2026Q1                                 290 bets  +0.35c (95% +0.30 to +0.40)  lost 0  avg 99.6c  held 1.5d
+      2026Q2                                 441 bets  +0.14c (95% -0.36 to +0.41)  lost 1  avg 99.6c  held 1.6d
+      2026Q3                                 398 bets  -0.37c (95% -1.38 to +0.38)  lost 3  avg 99.6c  held 1.6d
+      2026Q4                                  23 bets  +0.62c (95% +0.47 to +0.80)  lost 0  avg 99.3c  held 1.7d
+      held under 1 day                       626 bets  +0.26c (95% +0.22 to +0.31)  lost 0  avg 99.7c  held 1.0d
+  97-99.9c together                         3434 bets  -0.07c (95% -0.56 to +0.38)  lost 37  avg 98.9c  held 2.0d
+wide universe: 20,148 markets, 132,472 market-days, 11,249 markets with $100+ days
+universe 212,725 market-days, 19,888 markets, 422,002 price days (2s)
+
+$100 ACCOUNT on top of the recommended rule: whole period | entries from 1 Jan 2026
+  recommended                                  $487.4 (-19%) | $124.8 (-16%)
+  + touch overnight, 5%, cap 10% a night       $513.5 (-19%) | $131.2 (-18%)
+  + above overnight, 5%, cap 10% a night       $518.8 (-19%) | $134.1 (-18%)
+  + both, 5%, cap 10% a night                  $520.1 (-19%) | $134.3 (-18%)
+  + both, 5%, cap 15% a night                  $552.4 (-19%) | $137.0 (-17%)
+  + both, 2%, cap 10% a night                  $517.4 (-19%) | $128.8 (-16%)
+

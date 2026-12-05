@@ -77,8 +77,15 @@ Daily "What price will <coin> hit on <date>?" markets (they run from 2026): at 2
 - The catch is the tail: the busiest night held 12 such bets on correlated crypto strikes. Had they all lost, the
   account would end at $206 (-66%). Capped at 10% of the account a night: $514 (-19%), and $459 (-20%) with that
   crash night.
-- Verdict: plausible and steady, but nine months of one market type with a fat crash tail. Paper-trade it with a
-  10% nightly cap before any money.
+- A second family of daily crypto markets shows nothing (`fetch_above_events.py`, `e23_above.py`): in Bitcoin's
+  "above $K at 12 PM ET on <date>?" markets (448 events; the search API failed after 100 pages, so no other coins),
+  the 97-99.9c favourite made -0.07c per $1 on 3,434 bets (37 lost). Their window runs through the busy US morning,
+  while the touch markets' last hours (21:00 UTC to midnight ET) are the quiet night: maybe the whole story, maybe
+  chance.
+- The capped account gain is not evidence on its own: the "above" favourites, with no edge per bet, also moved the
+  capped account to $519 (path and cash-timing effects). The per-bet record is the evidence.
+- Verdict: plausible and steady per bet, but nine months of one market type with a fat crash tail, and it does not
+  carry over to the "above" markets. Paper-trade it with a 10% nightly cap before any money.
 
 ## The wide test: the crypto model on every crypto price market
 
@@ -208,6 +215,7 @@ python -I official_bets.py $W official_bets.parquet   # the crowd rule's 567 bet
 python -I e15_final.py; python -I e16_stress.py       # the parts and the withdrawn rule (e15_variants.pkl)
 python -I e21_stack.py; python -I e21b_stack_checks.py; python -I e21c_costs.py; python -I chart_data2.py   # the recommended rule
 python -I e22_night.py <dir>/touch_events.jsonl; python -I e22b_night_hourly.py   # the overnight lead (after e17 and e20)
+python -I fetch_above_events.py <dir>/above_events.jsonl; python -I e23_above.py <dir>/above_events.jsonl <dir>/touch_events.jsonl
 python -I fetch_touch_events.py <dir>/touch_events.jsonl          # the wide test: every crypto price event (~10 min)
 python -I e17_wide.py <dir>/touch_events.jsonl; python -I e19_seasonal.py <dir>/touch_events.jsonl
 python -I fetch_hist.py <dir>/touch_events.jsonl <dir>/hist.jsonl  # hourly prices of the 2026 markets (~12 min)
