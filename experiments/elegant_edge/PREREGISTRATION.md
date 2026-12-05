@@ -53,3 +53,37 @@ log(days left) with the band as a fixed effect (95% range by event).
 - The rule loses money per bet in Test B, or Test B's 95% range sits entirely below the dev estimate.
 
 Reported either way, with the crowd rule as the baseline.
+
+## Addendum 1: what ran so far, and one more rule (written 2026-12-05 01:15 UTC, before it runs and before any Test B result)
+
+What ran (dev and Test A only; Test B untouched):
+- E1 (the test above): the slope of No's return on log(days left) is +2.25c per log-unit, 95% -1.77 to +6.47: it contains
+  0, so T1 (long-shot bias) is the theory. Test A: -2.37c (-6.10 to +0.84), also containing 0.
+- E2: the pre-registered least-squares fit of beta on bet returns ran to the edge of its grid (1.30): a few bets filled
+  far from their decision price (No bought at 4-10c after a jump between the 21:00 decision and the late fill) dominate
+  squared errors. Deviation: beta is fitted by maximum likelihood on the outcomes, from the decision price only (E3).
+- E3: beta = 0.815 (95% 0.72 to 0.905) on dev; refitted on Test A 0.795. True log-odds = market log-odds / 0.8.
+- E4, the pre-registered T1 rule: +1.0c per $1 [-2.1, +3.8] on 1,475 bets; $100 -> $141 (worst -28%) against the crowd
+  rule's $310. It fails. Its No bets make +4.5c [+1.6, +7.5]; its Yes bets lose 9.2c, almost all in 2024-25 at 50-75c.
+- E5 (exploratory): the squeeze is not special to "by <date>" markets. On every non-sports type, one look per market
+  per days-left bucket, beta = 0.88 (0.815 to 0.95) on dev and 0.775 (0.66 to 0.865) on Test A.
+
+One more rule, from the same one number and the Kelly criterion, with no price bands and no day windows:
+- Markets: every non-sports, non-game market in the daily top 300 (the hunt engine; sports games are left out because
+  their prices are tied to bookmakers' lines, and the hunt found their favourites priced right: +0.0c on 3,583 bets).
+- Each day at the 21:00 UTC decision, for the favourite of every market not yet bet: its chance q =
+  sigmoid(logit(price) / 0.88), its cost-loaded price pe (hunt.py's half-spread and fee), the Kelly fraction
+  f = (q - pe) / (1 - pe), and a quarter of it, s = f / 4, as the stake (a share of the account). Only f > 0.
+- Cash goes to the bets with the highest expected log-growth per day, [q ln(1 + s(1 - pe)/pe) + (1 - q) ln(1 - s)] / days
+  left, best first, until the cash runs out. One bet per market, held to the end, filled at the late VWAP as always.
+- Reported against the crowd rule ($310) and the recommended stack ($578), whole period, from Jan 2024, from Aug 2025.
+
+Test B, checked once the fresh data are labelled (Haiku with PR 53's rubric, the same labels as dev, instead of the
+regex, which catches contests such as "...win the Senate race in 2026?"; the regex's universe is reported too):
+- B1: beta by maximum likelihood on every labelled non-sports market (one look per market per days-left bucket, Yes at
+  2-98c), and on Deadline markets alone. T1 predicts below 1 with its range excluding 1.
+- B2: the favourite's return per $1 after costs (decide on a day's last price, fill at the next day's plus the
+  half-spread). T1 predicts above 0.
+- B3: E1's slope on Test B. T1 predicts its range contains 0.
+- B4: the pre-registered T1 rule's bets on Test B's Deadline markets (first day the 2c margin is met).
+Kill: beta's range on Test B includes 1 or sits above it, or the favourite loses money per bet there.
