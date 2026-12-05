@@ -7,8 +7,9 @@ here touches the desk, the Polymarket council or their journals.
 ## The result
 
 **Recommended: the crowd rule, unchanged, plus "which one?" favourites, plus the other hunt thread's cash sleeve
-(PR 64): $100 -> $487 (worst drop -19%) against the crowd rule's $310; entries from Aug 2025 only: $203 against
-$163.** It beats the rule in every calendar year, with the same worst drop.
+(PR 64), plus recycling 99c winners: $100 -> $578 (worst drop -18%) against the crowd rule's $310; entries from Aug
+2025 only: $209 against $163.** Without the last part (the night's final find, `e28_recycle.py`) it is $487 / $203.
+It beats the rule in every calendar year, with the same worst drop.
 
 **Withdrawn: the crypto volatility model.** It was this thread's headline find at midnight ($100 -> $623 with it).
 The wide test below says it does not hold: on every crypto price market Polymarket listed, not just the daily top
@@ -27,6 +28,11 @@ not trade it.
    two leave idle: in a non-sports market of the daily top 300, buy the favourite once at 97-99.9c when it ends in
    8-30 days, 10% of the account a bet, never borrowing from the other two. When a crowd-rule or "which one?" bet
    lacks cash, sell sleeve positions, the highest-priced first, at 0.2c under the market.
+4. **Recycling 99c winners** (this thread, the last find of the night). When a crowd-rule or "which one?" bet still
+   lacks cash after the sleeve is sold, also sell our own crowd-rule and "which one?" positions that already trade at
+   99c or more, the highest-priced first, at 0.2c under the market. The last cent of a near-certain winner is worth
+   less than a fresh rule bet (+3.7c per $1 over ~20 days). In the stacked account 150 of 692 main bets went
+   unfunded or part-funded for lack of cash; with recycling, 78.
 
 One $100 account (daily marks, cash-limited, as in crowd_search); each engine keeps its own first bet per market and
 the sleeve skips the other two's markets.
@@ -36,19 +42,28 @@ the sleeve skips the other two's markets.
 | Crowd rule | $310 (worst drop -19%) | $265 (-20%) | $163 (-15%) |
 | + "which one?" favourites | $392 (-19%) | $335 (-19%) | $177 (-17%) |
 | + cash sleeve | $409 (-19%) | $347 (-19%) | $192 (-14%) |
-| **+ both (recommended)** | **$487 (-19%)** | **$413 (-19%)** | **$203 (-16%)** |
+| + both | $487 (-19%) | $413 (-19%) | $203 (-16%) |
+| **+ both + recycling 99c winners (recommended)** | **$578 (-18%)** | **$489 (-18%)** | **$209 (-16%)** |
 | + both + the crypto model (withdrawn) | $729 (-22%) | $612 (-22%) | $258 (-19%) |
+| Crowd rule + recycling alone (for scale) | $382 (-19%) | $326 (-20%) | $165 (-15%) |
 
-Checks of the recommended rule (`e21_stack.py`, `e21b_stack_checks.py`, `e21c_costs.py`):
+Checks (`e21_stack.py`, `e21b_stack_checks.py`, `e21c_costs.py`, `e27b_live_costs.py`; for recycling
+`e28b_recycle_checks.py`, `e28c_recycle_luck.py`, `e28d_recycle_costs.py`):
 
-| | Recommended | Crowd rule |
-|---|---|---|
-| Calendar years 2023 / 2024 / 2025 / 2026 | +13% / +46% / +137% / +26% | +12% / +26% / +102% / +9% |
-| Each year's entries alone ($100 each 1 January) | $118 / $139 / $245 / $125 | $117 / $121 / $213 / $108 |
-| Luck, 120 resamples of whole events: 5% / median / 95% | $234 / $429 / $733 | $153 / $290 / $482 |
-| Sleeve sales 1c / 2c under the market | $424 / $353 | |
-| Spread, fees and sale cost all doubled: whole / from Aug 2025 | $398 / $190 | $273 / $157 |
-| Tonight's live spreads (E27b): whole / from Aug 2025 | $478 / $202 | $308 / $163 |
+| | Recommended (with recycling) | Stacked rule ($487) | Crowd rule |
+|---|---|---|---|
+| Calendar years 2023 / 2024 / 2025 / 2026 | +13% / +52% / +167% / +26% | +13% / +46% / +137% / +26% | +12% / +26% / +102% / +9% |
+| Each year's entries alone ($100 each 1 January) | $118 / $146 / $273 / $125 | $118 / $139 / $245 / $125 | $117 / $121 / $213 / $108 |
+| Luck, 120 resamples of whole events: 5% / median / 95% | $266 / $506 / $841 | $234 / $429 / $733 | $153 / $290 / $482 |
+| Sales 0.5c / 1c / 2c under the market | $539 / $478 / $376 | $463 / $424 / $353 | |
+| Spread, fees and sale cost all doubled: whole / from Aug 2025 | $460 / $195 | $398 / $190 | $273 / $157 |
+| Tonight's live spreads (see below): whole / from Aug 2025 | $566 / $207 | $478 / $202 | $308 / $163 |
+| Recycling line at 98.5c / 99.5c instead of 99c (fixed at 99c before the run) | $618 / $542 | | |
+
+Recycling ran ahead of the stacked rule in 100 of the 120 luck resamples (median +19%). It only acts when cash is
+short: it changed nothing in 2023 and almost nothing in 2026, and paid in 2024 and 2025, when the rule found more
+bets than the account could fund. It is a capital rule, not a new signal, so it needs no edge of its own; it needs a
+real bid at 99c+ (sell with a limit at the bid, like the sleeve).
 
 The sale price is the sleeve's weak point, as PR 64 found: sell with a limit at the bid (97c+ books usually quote
 0.1-0.3c wide), never into an empty book. The cash sleeve here is a rebuild, not PR 64's code: on this engine it
@@ -57,8 +72,9 @@ takes the crowd rule to $409 where PR 64's own evaluator gets $432.
 Live book check (`e27_live_spreads.py`, 2026-12-05 00:11 UTC): on that night's top 300 markets, favourites 8-30
 days from the end and outside sports, the ask sat over the midpoint by a median 0.50c at 80-90c (14 markets), 0.45c
 at 90-97c (22) and 0.10c at 97-99.9c (23); bids sat as far under. The backtest assumed 0.5c, 0.5c and 0.05c. Charged
-0.10c at 97c+ (`e27b_live_costs.py`), the recommended rule ends at $478 instead of $487 ($202 from Aug 2025) and the
-crowd rule at $308. One night's books, but they agree with the cost model; the doubled-cost row above covers worse.
+0.10c at 97c+ (`e27b_live_costs.py`, `e28b_recycle_checks.py`), the stacked rule ends at $478 instead of $487 ($202
+from Aug 2025), the recommended one with recycling at $566 ($207) and the crowd rule at $308. One night's books, but
+they agree with the cost model; the doubled-cost row above covers worse.
 
 Independent check: PR 64 ran the "which one?" favourites through its own engine, pre-registered
 (`experiments/strategy_hunt/round16.py`): 129 bets, +4.96c per $1 (+3.11 to +6.17), held out +6.19c (21 bets), 1
@@ -67,8 +83,8 @@ crowd rule + sleeve $432 / $356 / $190.5. So the two finds stack on both engines
 tape (sales 0.12c under the day's VWAP, buys 0.14c over) sit between this README's base case (sales 0.2c under, buys
 at 0.05c) and the doubled-cost check.
 
-Chart: `/mnt/project-files/crowd-rule/stacked_rule_pnl.png` (built by `chart_data2.py` + `new_chart2.html` +
-`shot.js`).
+Chart: `/mnt/project-files/crowd-rule/recommended_rule_pnl.png` (built by `chart_data3.py` + `new_chart3.html` +
+`shot.js`; the earlier one without recycling, `stacked_rule_pnl.png`, by `chart_data2.py` + `new_chart2.html`).
 
 ## Dropped: overnight crypto favourites (it is the spread)
 
@@ -251,6 +267,8 @@ python -I e25_hours.py   # after e20
 python -I e26_live_books.py <new dir>; python -I e26b_read_books.py <that dir>   # live books, the night you run it
 python -I e26d_real_ask.py <dir>/touch_events.jsonl   # after e17 and e20
 python -I e27_live_spreads.py <new dir>; python -I e27b_live_costs.py   # live spreads of the top 300; the rule at them
+python -I e28_recycle.py; python -I e28b_recycle_checks.py; python -I e28c_recycle_luck.py; python -I e28d_recycle_costs.py
+python -I chart_data3.py   # the final chart's curves (then new_chart3.html + shot.js)
 python -I fetch_touch_events.py <dir>/touch_events.jsonl          # the wide test: every crypto price event (~10 min)
 python -I e17_wide.py <dir>/touch_events.jsonl; python -I e19_seasonal.py <dir>/touch_events.jsonl
 python -I fetch_hist.py <dir>/touch_events.jsonl <dir>/hist.jsonl  # hourly prices of the 2026 markets (~12 min)
@@ -262,4 +280,4 @@ python -I e20b_hybrid.py <dir>/touch_events.jsonl; python -I e20c_stale.py   # f
 (poly-history's `markets.parquet` and `event_markets.parquet`) and `labels/` (poly-history's `neh_labels/*.jsonl`).
 Each `e*.py` prints one experiment; its output is in `results/`. `hunt.py` is the engine (same timing and costs as the
 crowd rule), `crypto_model.py` the model, `layers.py` the parts of the rule, `sleeve.py` the account with a cash
-sleeve (and overnight bets), `wide.py` the wide test's markets and windows.
+sleeve (and overnight bets), `recycle.py` the same account with recycling, `wide.py` the wide test's markets and windows.

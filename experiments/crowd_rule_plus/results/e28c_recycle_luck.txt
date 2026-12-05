@@ -1,0 +1,5 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+LUCK (120 resamples of whole events): 5% / median / 95%
+  no recycling    [234. 429. 733.]
+  recycle at 99c  [266. 506. 841.]
+  recycling ahead in 100 of 120; median gain +19%

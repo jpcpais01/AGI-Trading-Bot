@@ -1,0 +1,3 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (2s)
+no recycling     costs doubled: whole $398.4 (-19%) | Aug 2025 $189.7 (-16%)   sales 2c under: $353.4 (-19%)
+recycle at 99c   costs doubled: whole $460.1 (-19%) | Aug 2025 $194.6 (-16%)   sales 2c under: $375.6 (-20%)

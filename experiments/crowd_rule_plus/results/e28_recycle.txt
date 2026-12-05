@@ -1,0 +1,13 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (2s)
+crowd rule               no recycling       whole $309.7 (-19%) | Jan 2024 $264.8 (-20%) | Aug 2025 $163.1 (-15%)  [main bets 567, short of cash 70, still short 70, winners sold 0]
+crowd rule               recycle at 99.0c   whole $381.6 (-19%) | Jan 2024 $326.3 (-20%) | Aug 2025 $165.2 (-15%)  [main bets 567, short of cash 61, still short 25, winners sold 45]
+crowd rule               recycle at 98.5c   whole $409.8 (-19%) | Jan 2024 $350.4 (-20%) | Aug 2025 $165.2 (-15%)  [main bets 567, short of cash 59, still short 9, winners sold 63]
+crowd rule               recycle at 99.5c   whole $344.6 (-19%) | Jan 2024 $294.7 (-20%) | Aug 2025 $165.2 (-15%)  [main bets 567, short of cash 68, still short 42, winners sold 29]
+rule + which-one         no recycling       whole $391.8 (-19%) | Jan 2024 $335.0 (-19%) | Aug 2025 $177.2 (-17%)  [main bets 692, short of cash 150, still short 150, winners sold 0]
+rule + which-one         recycle at 99.0c   whole $468.1 (-18%) | Jan 2024 $400.3 (-18%) | Aug 2025 $183.1 (-17%)  [main bets 692, short of cash 148, still short 78, winners sold 90]
+rule + which-one         recycle at 98.5c   whole $505.4 (-18%) | Jan 2024 $432.2 (-19%) | Aug 2025 $184.6 (-17%)  [main bets 692, short of cash 149, still short 61, winners sold 113]
+rule + which-one         recycle at 99.5c   whole $438.6 (-18%) | Jan 2024 $375.1 (-18%) | Aug 2025 $183.2 (-17%)  [main bets 692, short of cash 150, still short 104, winners sold 56]
+recommended (+ sleeve)   no recycling       whole $487.4 (-19%) | Jan 2024 $412.9 (-19%) | Aug 2025 $203.3 (-16%)  [main bets 692, short of cash 314, still short 150, winners sold 0]
+recommended (+ sleeve)   recycle at 99.0c   whole $577.7 (-18%) | Jan 2024 $489.4 (-18%) | Aug 2025 $209.1 (-16%)  [main bets 692, short of cash 324, still short 78, winners sold 90]
+recommended (+ sleeve)   recycle at 98.5c   whole $618.3 (-18%) | Jan 2024 $523.8 (-18%) | Aug 2025 $211.1 (-16%)  [main bets 692, short of cash 329, still short 61, winners sold 113]
+recommended (+ sleeve)   recycle at 99.5c   whole $542.3 (-18%) | Jan 2024 $459.4 (-18%) | Aug 2025 $209.2 (-16%)  [main bets 692, short of cash 319, still short 104, winners sold 56]

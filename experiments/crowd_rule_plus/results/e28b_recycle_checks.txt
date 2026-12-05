@@ -1,0 +1,6 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+no recycling     calendar years: 2023 +13% / 2024 +45% / 2025 +137% / 2026 +26% | each year alone: 2023 $118.0 / 2024 $138.9 / 2025 $244.5 / 2026 $124.8
+recycle at 99c   calendar years: 2023 +13% / 2024 +52% / 2025 +167% / 2026 +26% | each year alone: 2023 $118.0 / 2024 $145.9 / 2025 $272.7 / 2026 $124.8
+sales 0.5c under the mark: no recycling $462.5 | recycle at 99c $538.6
+sales 1.0c under the mark: no recycling $423.5 | recycle at 99c $478.4
+tonight's live spreads: no recycling: whole $478.3 (-19%), Aug 2025 $201.6 (-16%) | recycle at 99c: whole $566.4 (-18%), Aug 2025 $207.3 (-16%)
