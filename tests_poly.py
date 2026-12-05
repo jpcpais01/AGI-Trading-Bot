@@ -1385,7 +1385,8 @@ def test_wide_council_end_to_end():
     out = sh("forecast", "--collect", str(seats_root))
     assert "11 markets recorded now" in out and "MISSING: market 110: 2 seats (Actuary, Beat reporter)" in out, out
     assert "1 agenda markets have no blind number yet" in out and "unreadable" in out, out
-    assert "70" not in out and "42" not in out                            # counts only, no numbers
+    bare = out.replace(str(TMP), "")                                      # the random temp dir can hold digits
+    assert "70" not in bare and "42" not in bare                          # counts only, no numbers
     with open(seats_root / "seat_quant" / session / "finals-1.txt", "a") as f:
         f.write("ESTIMATE 110: 40% | quant reason\n")
     out = sh("forecast", "--collect", str(seats_root))
