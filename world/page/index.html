@@ -178,7 +178,7 @@ table.sc td.best{background:color-mix(in srgb,var(--teal) 16%,transparent);font-
     <div class="verdict" id="verdict"></div>
     <div class="cols3" style="margin-top:22px">
       <div><h3>Against the IMF</h3><p class="small">Skill vs "nothing changes", on the same countries and years, against the forecasts the IMF published in October of the same year. The IMF's "now" column already holds three quarters of that year's data; the model only sees the news and mood.</p><div class="scroll" id="imf"></div></div>
-      <div><h3>Does the news help?</h3><p class="small">The same boosted trees with and without the mood (uncertainty, geopolitical risk, market fear) and news (GDELT) inputs, for countries, scored on the same years.</p><div class="scroll" id="abl"></div></div>
+      <div><h3>Do the extra inputs help?</h3><p class="small">The same boosted trees with and without a block of inputs (the sector and market data, or the news and mood), for countries, scored on the same years.</p><div class="scroll" id="abl"></div></div>
       <div><h3>Countries or regions?</h3><p class="small">Trained on 187 countries and rolled up, vs trained on the 17 regions directly. Scored on the same regional truth.</p><div class="scroll" id="cvr"></div></div>
     </div>
   </div>
@@ -436,7 +436,7 @@ function buildLatent(){
   $('#lseg').onclick = e => { const b = e.target.closest('button'); if(!b) return; S.hl = S.hl===b.dataset.c ? null : b.dataset.c; [...$('#lseg').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.c===S.hl)); drawLatent(); };
   drawLatent();
 }
-const RCOL = ['#4fc1c6','#3b4fd8','#f7e463','#e8452c','#9f8cff','#7fe0a0','#ff9fd0','#f39a47','#69a7ff','#c3e86d','#ff7a7a','#5fe3e8','#d6b4ff','#ffd27a','#8ee6c4','#ffb3a3','#a9c1ff','#ffffff'];
+const RCOL = ['#4fc1c6','#3b4fd8','#f7e463','#e8452c','#9f8cff','#7fe0a0','#ff9fd0','#f39a47','#69a7ff','#c3e86d','#ff7a7a','#5fe3e8','#d6b4ff','#ffd27a','#8ee6c4','#ffb3a3','#a9c1ff','#e0a8ff','#b6f07a','#ff6fa8','#79d2ff','#ffb15e','#a3ffd6','#c98bff','#ffe9a6','#7c8cff','#ffffff'];   // 26 regions, then the world
 function drawLatent(){
   const el = $('#lmap'), L = D.latent;
   const smooth = t => { const past = t.filter(p => p[0] <= D.now), fut = t.filter(p => p[0] > D.now);

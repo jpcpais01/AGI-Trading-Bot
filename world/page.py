@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -52,7 +53,7 @@ def build() -> Path:
             ind["bands"] = _round(ind["bands"], 4)
         r.pop("countries", None)
     data = {
-        "made": "2026-12-04", "now": fc["now"], "years": fc["years"], "labels": fc["horizon_labels"],
+        "made": date.today().isoformat(), "now": fc["now"], "years": fc["years"], "labels": fc["horizon_labels"],
         "dims": fc["dims"], "indicators": fc["indicators"], "regions": fc["regions"], "latent": fc["latent"],
         "model": fc.get("model", "blend"), "n_countries": int(len(cs)),
         "card": card, "head": head,

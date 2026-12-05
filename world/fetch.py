@@ -31,8 +31,11 @@ FILES = {
     "wb_countries.json": "https://api.worldbank.org/v2/country?format=json&per_page=400",
     "world_atlas_110m.json": "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json",
     "iso3166.csv": "https://raw.githubusercontent.com/lukes/ISO-3166-Countries-with-Regional-Codes/master/all/all.csv",
+    "french/49_Industry_Portfolios_CSV.zip":
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_CSV.zip",
 }
-FRED_SERIES = ["VIXCLS", "BAA10Y", "NASDAQCOM"]
+FRED_SERIES = ["VIXCLS", "BAA10Y", "NASDAQCOM", "GS10", "T10Y2Y", "WTISPLC", "PCOPPUSDM",
+               "GDPCA", "B230RC0A052NBEA", "RTFPNAUSA632NRUG"]     # the last three: the eras test only
 WB_EXTRA = ["SP.POP.TOTL", "NY.GDP.MKTP.KD.ZG"]
 IMF_EXTRA = ["NGDP_RPCH", "PCPIPCH", "LUR", "GGXWDG_NGDP", "BCA_NGDPD"]
 

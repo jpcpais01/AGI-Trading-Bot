@@ -239,6 +239,62 @@ def build() -> None:
     print(f"world series: {list(ws.columns)} {ws.index.min()}-{ws.index.max()}")
 
 
+def _fred_year(sid: str) -> pd.Series:
+    """A FRED series as one value per year: its Jan-Oct average (known when the forecast is made)."""
+    f = pd.read_csv(RAW / "fred" / f"{sid}.csv")
+    f.columns = ["date", "v"]
+    f["date"] = pd.to_datetime(f["date"])
+    f["v"] = pd.to_numeric(f["v"], errors="coerce")
+    f = f[f["date"].dt.month <= REALTIME_MONTHS].dropna()
+    return f.groupby(f["date"].dt.year)["v"].mean()
+
+
+SECTORS = {   # Kenneth French's 49 industries, grouped
+    "tech": ["Hardw", "Softw", "Chips", "LabEq"],
+    "chips": ["Chips"],
+    "health": ["Hlth", "MedEq", "Drugs"],
+    "industrial": ["BldMt", "Cnstr", "Steel", "FabPr", "Mach", "ElcEq", "Aero", "Ships", "Guns", "Trans"],
+    "energy": ["Oil", "Coal"],
+    "finance": ["Banks", "Insur", "RlEst", "Fin"],
+}
+
+
+def french_shares(month: int = 9) -> pd.DataFrame:
+    """Each of the 49 US industries' share of the whole US stock market (%), in `month` of every year since
+    1926: number of firms x average firm size (CRSP, Kenneth French's data library). September, so the
+    value for the year a forecast is made is known by then."""
+    import io
+    import zipfile
+    z = zipfile.ZipFile(RAW / "french" / "49_Industry_Portfolios_CSV.zip")
+    lines = z.read(z.namelist()[0]).decode("latin-1").splitlines()
+
+    def section(title: str) -> pd.DataFrame:
+        i = next(j for j, l in enumerate(lines) if l.strip() == title)
+        body = [lines[i + 1]]
+        for l in lines[i + 2:]:
+            if not l.strip() or not l.strip()[0].isdigit():
+                break
+            body.append(l)
+        d = pd.read_csv(io.StringIO("\n".join(body)), index_col=0)
+        d.columns = [c.strip() for c in d.columns]
+        return d.replace([-99.99, -999], np.nan)
+
+    cap = section("Number of Firms in Portfolios") * section("Average Firm Size")
+    cap = cap[cap.index % 100 == month]
+    cap.index = cap.index // 100
+    return cap.div(cap.sum(1), axis=0) * 100
+
+
+def _sector_series() -> dict:
+    sh = french_shares()
+    out = {f"us_{k}_share": sh[v].sum(1) for k, v in SECTORS.items()}
+    d3 = sh - sh.shift(3)
+    out["tech_boom"] = out["us_tech_share"] - out["us_tech_share"].shift(3)
+    out["top_boom"] = d3.max(1)
+    out["rotation"] = d3.abs().sum(1) / 2
+    return out
+
+
 def world_series() -> pd.DataFrame:
     """One value per year: the global mood, and the market series the heads use."""
     out = {}
@@ -251,13 +307,15 @@ def world_series() -> pd.DataFrame:
     w = _wui_quarterly("T1")
     w = w[w["qn"] <= 3]
     out["wui_global"] = w.groupby("year")["Global (GDP weighted average)"].mean().astype(float) / 1000
-    for name, sid in (("vix", "VIXCLS"), ("credit_spread", "BAA10Y")):
-        f = pd.read_csv(RAW / "fred" / f"{sid}.csv")
-        f.columns = ["date", "v"]
-        f["date"] = pd.to_datetime(f["date"])
-        f["v"] = pd.to_numeric(f["v"], errors="coerce")
-        f = f[f["date"].dt.month <= REALTIME_MONTHS]
-        out[name] = f.groupby(f["date"].dt.year)["v"].mean()
+    for name, sid in (("vix", "VIXCLS"), ("credit_spread", "BAA10Y"), ("us_10y", "GS10"), ("term_spread", "T10Y2Y")):
+        out[name] = _fred_year(sid)
+    for name, sid in (("oil_change", "WTISPLC"), ("copper_change", "PCOPPUSDM")):
+        y = _fred_year(sid)
+        out[name] = np.log(y / y.shift(1).where(y.index.to_series().diff() == 1))
+    try:
+        out.update(_sector_series())
+    except FileNotFoundError:
+        print("  no French industry file yet: run python -m world fetch")
     sh = pd.read_excel(RAW / "shiller.xls", sheet_name="Data", skiprows=7)
     sh = sh.rename(columns={sh.columns[0]: "date"})
     sh = sh[pd.to_numeric(sh["date"], errors="coerce").notna()].copy()

@@ -1,4 +1,4 @@
-"""python -m world <fetch|panel|backtest|score|forecast|heads|markets|page> [options]"""
+"""python -m world <fetch|panel|backtest|score|forecast|heads|markets|eras|page|infographic> [options]"""
 from __future__ import annotations
 
 import argparse
@@ -26,7 +26,9 @@ def main(argv=None) -> None:
     sub.add_parser("heads", help="downstream heads on the latent state (Nasdaq)")
     mk = sub.add_parser("markets", help="invest in the countries the model rates best (no hindsight)")
     mk.add_argument("--refresh", action="store_true", help="download the stock returns again")
+    sub.add_parser("eras", help="does a booming industry signal a new era of growth? (direct test)")
     sub.add_parser("page", help="build the world view page")
+    sub.add_parser("infographic", help="one static image of the forecast: world/out/infographic.png")
     a = ap.parse_args(argv)
     t = time.time()
     if a.cmd == "fetch":
@@ -50,9 +52,15 @@ def main(argv=None) -> None:
     elif a.cmd == "markets":
         from . import markets
         markets.run(refresh=a.refresh)
+    elif a.cmd == "eras":
+        from . import eras
+        eras.run()
     elif a.cmd == "page":
         from . import page
         page.build()
+    elif a.cmd == "infographic":
+        from . import infographic
+        infographic.run()
     print(f"[{a.cmd}] done in {time.time() - t:.0f}s")
 
 

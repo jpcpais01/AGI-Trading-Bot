@@ -1,0 +1,66 @@
+PART 1 (pre-registered sample, No bets at Yes 2-50c, resolved 1498 dev / 912 Test A)
+beta by maximum likelihood on dev: 0.815 (95% 0.720 to 0.905); below 1 = the crowd squeezes the odds toward 50/50
+  log-likelihood dev: beta 0.815: -491.0  beta 1: -499.4
+  Test A refit (record only): 0.795; Test A log-lik at dev beta -277.8 vs beta 1 -284.3
+
+DEV: 1498 bets; actual vs predicted (beta 0.815) vs no bias (beta 1)
+  Yes band    bets  Yes price  Yes won                   actual  predicted   no bias
+  2-10c        672       4.9c     1.9%     +2.7c [ +1.5, +3.7]      +2.0c     -0.4c
+  10-25c       404      16.4c    15.8%     -0.8c [ -5.8, +4.6]      +6.4c     +1.1c
+  25-50c       422      37.3c    31.3%     +7.5c [ -2.5,+17.7]      +8.4c     +4.5c
+  all         1498      17.1c    14.0%     +3.1c [ -0.7, +6.8]      +5.0c     +1.4c
+
+TEST A: 912 bets; actual vs predicted (beta 0.815) vs no bias (beta 1)
+  Yes band    bets  Yes price  Yes won                   actual  predicted   no bias
+  2-10c        428       4.8c     2.8%     +1.5c [ -0.8, +3.2]      +1.8c     -0.6c
+  10-25c       253      16.4c    13.4%     +2.3c [ -4.4, +8.4]      +4.1c     -1.0c
+  25-50c       231      36.7c    26.0%    +11.1c [ +0.2,+21.8]      +1.2c     -2.7c
+  all          912      16.1c    11.6%     +4.1c [ -0.1, +7.9]      +2.3c     -1.2c
+
+
+PART 2 (exploratory): both sides, the favourite, Yes 2-98c, one bet per market per days-left bucket
+universe 212,725 market-days, 19,888 markets, 422,002 price days (2s)
+beta on both sides, dev: 0.855 (95% 0.780 to 0.945)
+two numbers on dev: beta 0.91, delta 0.2 (delta > 0 = Yes priced too high everywhere); log-lik -603.6 vs one number -606.9
+
+DEV both sides: 1726 bets; actual vs predicted (beta 0.855) vs no bias (beta 1)
+  Yes band    bets  Yes price  Yes won                   actual  predicted   no bias
+  2-10c        670       4.9c     1.8%     +2.8c [ +1.7, +3.9]      +1.5c     -0.4c
+  10-25c       401      16.4c    16.0%     -0.8c [ -5.9, +4.3]      +4.7c     +0.7c
+  25-50c       304      35.1c    30.9%     +6.5c [ -4.6,+18.6]      +8.4c     +5.0c
+  50-75c       209      61.4c    49.8%    -18.6c [-32.7, -5.9]      +6.3c     +3.5c
+  75-90c        84      83.0c    86.9%     +2.9c [ -7.2,+11.3]      +3.1c     -0.9c
+  90-98c        58      94.6c    94.8%     -1.0c [-10.2, +4.6]      +1.1c     -0.9c
+  all         1726      26.5c    23.3%     -0.1c [ -3.3, +2.7]      +4.1c     +1.2c
+
+TEST A both sides: 1019 bets; actual vs predicted (beta 0.855) vs no bias (beta 1)
+  Yes band    bets  Yes price  Yes won                   actual  predicted   no bias
+  2-10c        428       4.8c     2.8%     +1.5c [ -0.8, +3.2]      +1.3c     -0.6c
+  10-25c       248      16.2c    13.7%     +1.5c [ -5.7, +7.6]      +2.7c     -1.2c
+  25-50c       180      34.7c    21.1%    +15.9c [ +5.8,+26.3]      +1.2c     -2.1c
+  50-75c        90      60.7c    65.6%     +7.9c [-11.0,+26.7]      +5.3c     +2.7c
+  75-90c        52      82.6c    75.0%     -9.3c [-28.1, +6.6]     +10.1c     +5.8c
+  90-98c        21      94.4c    95.2%     +1.5c [-11.6, +8.8]      +2.7c     +0.6c
+  all         1019      23.6c    19.8%     +4.1c [ +1.0, +7.1]      +2.5c     -0.3c
+
+DEV both sides, two numbers: 1726 bets; actual vs predicted (beta 0.91, delta 0.2) vs no bias (beta 1)
+  Yes band    bets  Yes price  Yes won                   actual  predicted   no bias
+  2-10c        670       4.9c     1.8%     +2.8c [ +1.7, +3.9]      +1.6c     -0.4c
+  10-25c       401      16.4c    16.0%     -0.8c [ -5.9, +4.3]      +6.1c     +0.7c
+  25-50c       304      35.1c    30.9%     +6.5c [ -4.6,+18.6]     +14.8c     +5.0c
+  50-75c       209      61.4c    49.8%    -18.6c [-32.7, -5.9]      -3.7c     +3.5c
+  75-90c        84      83.0c    86.9%     +2.9c [ -7.2,+11.3]      -2.0c     -0.9c
+  90-98c        58      94.6c    94.8%     -1.0c [-10.2, +4.6]      -0.6c     -0.9c
+  all         1726      26.5c    23.3%     -0.1c [ -3.3, +2.7]      +4.1c     +1.2c
+
+TEST A both sides, two numbers: 1019 bets; actual vs predicted (beta 0.91, delta 0.2) vs no bias (beta 1)
+  Yes band    bets  Yes price  Yes won                   actual  predicted   no bias
+  2-10c        428       4.8c     2.8%     +1.5c [ -0.8, +3.2]      +1.4c     -0.6c
+  10-25c       248      16.2c    13.7%     +1.5c [ -5.7, +7.6]      +4.1c     -1.2c
+  25-50c       180      34.7c    21.1%    +15.9c [ +5.8,+26.3]      +6.9c     -2.1c
+  50-75c        90      60.7c    65.6%     +7.9c [-11.0,+26.7]      -4.7c     +2.7c
+  75-90c        52      82.6c    75.0%     -9.3c [-28.1, +6.6]      +4.4c     +5.8c
+  90-98c        21      94.4c    95.2%     +1.5c [-11.6, +8.8]      +0.8c     +0.6c
+  all         1019      23.6c    19.8%     +4.1c [ +1.0, +7.1]      +2.6c     -0.3c
+  DEV: Yes favourites 351 bets -10.6c [-20.2,-2.1];  No favourites 1375 bets +2.6c [-0.6,+5.7]
+  TEST A: Yes favourites 163 bets +1.6c [-11.2,+13.6];  No favourites 856 bets +4.5c [+0.7,+8.0]

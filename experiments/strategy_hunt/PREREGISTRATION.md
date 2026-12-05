@@ -908,3 +908,22 @@ Kalshi's own hourly bid and ask, no Polymarket data at all.
 - Prediction: the return per $1 is above zero with its range (2,000 resamples of events) above zero. Also reported:
   the range resampling close dates instead of events (round 46: one night is one bet), 100,000+ contracts, and the
   excluded categories one by one. Fewer than 30 bets: reported as is.
+
+Addendum to rounds 42, 45 and 46 (01:55 UTC, after the other run's note): all three picked closed markets by their
+lifetime volume ($100k+), which counts trading after the decision; an upset draws heavy trading, so the samples
+over-hold upsets. In round 46's listing, the 80-97c favourites lost 10 where their prices expected 7.0 at
+$100-250k lifetime, 7 vs 7.7 at $250k-1M, 8 vs 3.8 at $1M+. Rounds 42 and 46 are therefore biased against the
+favourite and are no test of the long-shot premium; the other run's look-ahead-free version (markets chosen by volume
+before 2026-10-04, decisions from 10-05) found the crowd rule's look-alike +4.3c [+0.8, +8.3] on 160 bets. Round 45's
++1.07c is biased the same way, against the favourite, so it stands. Round 47 uses lifetime volume too (10,000+
+contracts): for a favourite it can only understate the rent.
+
+Outcome of round 47 (run 02:24 UTC): fails. Listing by series (the full /events listing serves 15,000+ settled
+markets a day; the series route covers the same markets: 8,953 series, 7 requests failed after retries) gave 4,131
+markets with 10,000+ contracts (the live endpoint holds markets closed from 2026-09-28), 2,573 open at the decision,
+2,272 quoted. Favourites at 97-99c at the ask + fee: 355 bets in 214 events, lost 8 (6.1 expected at the prices),
+paid 98.3c: -0.67c per $1 [-2.32, +0.76]; by close date [-2.96, +0.92]; fee rounded up -1.55c; 100,000+ contracts
+-1.50c (64); Yes favourites +0.84c (126), No -1.50c (229); one bet per event +0.31c. Looked at after the fact, not
+tradable: at the mid + fee +0.45c [-1.19, +1.89]; the spread at the decision averaged 2.4c (median 1c, Kalshi's
+tick). So on Kalshi the rent, if any, is smaller than the cost of crossing a 1c-tick spread; Polymarket quotes these
+prices in 0.1c ticks. The listing ran in two parts (a time limit stopped the first at series 5,500; resumed there).

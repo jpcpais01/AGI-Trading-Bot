@@ -1,0 +1,38 @@
+API method, markets ending 2026-08-05..10-04: 1288 markets, labels {'deadline': 877, 'contest': 356, 'decision': 28, 'persistence': 22, 'mention': 5}
+  API: all labelled non-sports          2941 looks  453 events  beta 1.190 [1.032,1.385]  log-lik -1343.9 vs beta 1 -1356.7   favourite -1.58c [-4.76,+1.74]
+      Yes    2-10 c  1055  price   4.6c  Yes won   7.5%  favourite  -3.23c [-5.95,-0.27]
+      Yes   10-25 c   578  price  16.4c  Yes won  19.7%  favourite  -3.78c [-9.08,+1.04]
+      Yes   25-50 c   615  price  38.3c  Yes won  30.6%  favourite  +6.68c [-1.55,+14.38]
+      Yes   50-75 c   347  price  60.1c  Yes won  55.9%  favourite  -1.73c [-15.52,+13.00]
+      Yes   75-90 c   216  price  82.6c  Yes won  75.9%  favourite  -9.39c [-19.10,+0.56]
+      Yes   90-98 c   130  price  93.9c  Yes won  89.2%  favourite  -3.99c [-12.82,+3.94]
+  API: Deadline                         1833 looks  315 events  beta 1.215 [1.015,1.458]  log-lik -818.6 vs beta 1 -829.1   favourite -2.42c [-6.58,+1.65]
+      Yes    2-10 c   755  price   4.6c  Yes won   7.8%  favourite  -3.76c [-7.61,-0.08]
+      Yes   10-25 c   365  price  16.2c  Yes won  16.7%  favourite  -1.35c [-7.45,+4.69]
+      Yes   25-50 c   347  price  38.1c  Yes won  28.2%  favourite  +8.75c [-1.30,+19.50]
+      Yes   50-75 c   193  price  60.9c  Yes won  52.3%  favourite -10.83c [-28.14,+6.33]
+      Yes   75-90 c   123  price  82.1c  Yes won  71.5%  favourite -13.20c [-28.16,+0.16]
+      Yes   90-98 c    50  price  93.6c  Yes won  84.0%  favourite  -8.66c [-28.38,+5.98]
+  API: crowd rule approximation             482 bets   -5.66c [-9.60,-1.65]  lost 69 (prices say 44)
+
+Dataset (hunt engine, top 300 by 7-day volume, VWAP fills), markets ending in the same window
+  dataset favourite map: 78 looks  beta 0.810 [0.400,1.513]  favourite +7.92c [-6.30,+20.24]
+  official crowd rule bets ending in the window: 4  +5.91c  lost 0
+
+Same markets both ways (API markets that the dataset's top-300 map also looked at)
+  43 markets in both
+  API method on the common markets       131 looks   24 events  beta 1.085 [0.682,1.600]  log-lik -58.3 vs beta 1 -58.4   favourite +0.49c [-14.90,+14.45]
+      Yes    2-10 c    42  price   4.3c  Yes won   2.4%  favourite  +2.02c [-3.25,+5.22]
+      Yes   10-25 c    27  price  16.2c  Yes won  14.8%  favourite  +6.31c [-27.72,+24.03]
+      Yes   25-50 c    26  price  37.8c  Yes won  30.8%  favourite  +5.74c [-33.36,+36.45]
+      Yes   50-75 c    22  price  61.5c  Yes won  50.0%  favourite  -9.83c [-80.60,+50.36]
+      Yes   75-90 c     8  price  81.5c  Yes won  75.0%  favourite  -7.37c [-58.96,+23.76]
+      Yes   90-98 c     6  price  93.4c  Yes won  83.3%  favourite -10.74c [-100.00,+13.64]
+  dataset method on the common markets: 76 looks  beta 0.825 [0.400,1.588]  favourite +7.71c
+  API method, markets the dataset never looked at  2810 looks  448 events  beta 1.195 [1.035,1.365]  log-lik -1285.4 vs beta 1 -1298.3   favourite -1.67c [-4.94,+1.98]
+      Yes    2-10 c  1013  price   4.7c  Yes won   7.7%  favourite  -3.45c [-6.58,-0.52]
+      Yes   10-25 c   551  price  16.4c  Yes won  20.0%  favourite  -4.27c [-9.19,+0.36]
+      Yes   25-50 c   589  price  38.3c  Yes won  30.6%  favourite  +6.72c [-0.88,+14.63]
+      Yes   50-75 c   325  price  60.0c  Yes won  56.3%  favourite  -1.18c [-13.92,+13.05]
+      Yes   75-90 c   208  price  82.7c  Yes won  76.0%  favourite  -9.47c [-18.96,+1.12]
+      Yes   90-98 c   124  price  93.9c  Yes won  89.5%  favourite  -3.66c [-13.19,+4.25]

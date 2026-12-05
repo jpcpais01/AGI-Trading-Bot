@@ -33,6 +33,17 @@ def _sub(R, m):
 FIT = OUT / "final_fit.pkl"
 
 
+def _natural_bounds(D, k: int) -> tuple:
+    """The range an indicator can take in natural units: rates and counts never go below 0, and shares measured
+    in % never pass 100 (bands added to a forecast near a bound must not cross it)."""
+    key = D.keys[k]
+    nat = catalog.inv(key, D.V[:, :, k])
+    lo = 0.0 if np.nanmin(nat) >= 0 else -np.inf
+    unit = catalog.BY_KEY[key].unit
+    hi = 100.0 if unit.startswith("%") and np.nanmax(nat) <= 100 else np.inf
+    return lo, hi
+
+
 def fit_final(D, R, model_names=("gbm", "latent"), refit: bool = False):
     """Fit on everything published by late 2026; cached in world/out/final_fit.pkl (refit=True to redo)."""
     import os
@@ -121,10 +132,10 @@ def run(model: str | None = None, refit: bool = False, fit_only: bool = False):
     regions = REGION_NAMES + ["World"]
     w_now = D.pop[Rte.ent, D.t(NOW)]
     bt = np.load(OUT / "agg_backtest.npz")
-    bt_truth = bt["truth"]                                                  # (O, 18, H, K)
+    bt_truth = bt["truth"]                                                  # (O, regions + world, H, K)
     bt_fc = bt[f"fc_{model}"] if f"fc_{model}" in bt.files else bt["fc_gbm"]
     resid = bt_truth - bt_fc                                                # what happened minus what we said
-    scale = np.sqrt(np.nanmean(bt_truth ** 2, axis=0))                      # (18, H, K) typical move
+    scale = np.sqrt(np.nanmean(bt_truth ** 2, axis=0))                      # (regions + world, H, K) typical move
     z = resid / np.where(scale > 0, scale, np.nan)[None]
     with np.errstate(all="ignore"):                                         # spread, not past bias: the bands
         z = z - np.nanmedian(z, axis=(0, 1), keepdims=True)                 # centre on today's forecast
@@ -158,6 +169,7 @@ def run(model: str | None = None, refit: bool = False, fit_only: bool = False):
             li = last_i[-1]
             base_level = h_series[li]
             g_base = aggregate.g_scale(key, np.array([base_level]))[0]
+            lo_b, hi_b = _natural_bounds(D, k)
             med, bands, samp = [], [], []
             for hi in range(len(F.H)):
                 ch = aggregate.rollup_change(key, Rte.base[inr, k], P[inr, hi, k], w_now[inr])
@@ -171,7 +183,7 @@ def run(model: str | None = None, refit: bool = False, fit_only: bool = False):
                     zz = np.zeros(1)
                     s = 0.0
                 qz = np.quantile(zz, QS)
-                lv = aggregate.g_inv(key, g_base + ch + qz * s)
+                lv = np.clip(aggregate.g_inv(key, g_base + ch + qz * s), lo_b, hi_b)   # no band below 0 or past 100%
                 center = float(aggregate.g_inv(key, np.array([g_base + ch]))[0])
                 med.append(center)
                 bands.append([float(x) for x in lv])
@@ -180,7 +192,7 @@ def run(model: str | None = None, refit: bool = False, fit_only: bool = False):
                     zs = np.where(np.isfinite(zs), zs, rng.choice(zz, N_SAMPLES))
                 else:
                     zs = rng.choice(zz, N_SAMPLES)
-                samp.append(aggregate.g_inv(key, g_base + ch + zs * s))
+                samp.append(np.clip(aggregate.g_inv(key, g_base + ch + zs * s), lo_b, hi_b))
             reg["ind"][key] = {
                 "hist": [[int(y), float(v)] for y, v in zip(yrs[hsel], h_series[hsel]) if np.isfinite(v)],
                 "base_year": int(yrs[li]), "base": float(base_level), "fc": med, "bands": bands}

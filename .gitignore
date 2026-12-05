@@ -6,6 +6,11 @@ __pycache__/
 .desk_sketch*
 world/data/raw/
 world/out/bt/
+world/out/bt1/
+world/out/bt2/
+world/out/bt_ci/
+world/out/infographic.html
+world/out/infographic.png
 world/out/logs/
 world/out/final_fit.pkl
 world/out/agg_backtest.npz

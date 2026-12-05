@@ -21,7 +21,9 @@ NAMES = {"persist": "Nothing changes", "trend": "Trend (own 5-year slope)", "rid
          "gbm": "Boosted trees", "latent": "Neural latent state", "blend": "Trees + neural (average)",
          "reg_ridge": "Region-only, linear", "reg_gbm": "Region-only, trees",
          "gbm-nomood": "Boosted trees, no mood/news", "latent-nomood": "Neural latent, no mood/news",
-         "gbm-nonews": "Boosted trees, no news"}
+         "gbm-nonews": "Boosted trees, no news", "gbm-nonew": "Boosted trees, no sector/market data",
+         "gbm-nosectors": "Boosted trees, no sector data", "gbm-nomarkets": "Boosted trees, no market data",
+         "latent-nonew": "Neural latent, no sector/market data"}
 
 
 def load_preds(R: F.Rows, region_level: bool = False) -> dict:
@@ -34,10 +36,11 @@ def load_preds(R: F.Rows, region_level: bool = False) -> dict:
             continue
         z = np.load(f)
         P = out.setdefault(name, np.full(R.Y.shape, np.nan, dtype=np.float32))
+        pk = z["pred"].shape[-1]          # older runs had fewer indicators: new ones are appended at the end
         for j, (t, e) in enumerate(zip(z["T"], z["ent"])):
             i = key.get((int(t), int(e)))
             if i is not None:
-                P[i] = z["pred"][j]
+                P[i, :, :pk] = z["pred"][j]
     if "gbm" in out and "latent" in out:
         out["blend"] = np.where(np.isfinite(out["latent"]), 0.5 * (out["gbm"] + out["latent"]), np.nan)
     return out
@@ -149,8 +152,9 @@ def _avg(sk: np.ndarray) -> list:
 
 
 def ablation(R, D, preds, origins):
-    """Do the news and mood blocks help? Trees with and without them, on the rows all three were run on."""
-    names = [m for m in ("gbm", "gbm-nonews", "gbm-nomood") if m in preds]
+    """Does a block of inputs help? Trees with and without it (the sector and market data, or the news and mood),
+    on the rows every variant was run on."""
+    names = [m for m in ("gbm", "gbm-nonew", "gbm-nonews", "gbm-nomood") if m in preds]
     if len(names) < 2:
         return None
     sel = np.isin(R.T, origins)
@@ -161,15 +165,17 @@ def ablation(R, D, preds, origins):
     sub = {m: preds[m] for m in names}
     Rs = np.where(sel)[0]
     cs = country_skill(R, D, sub, sorted(set(R.T[Rs].tolist())))
-    label = {"gbm": "With news + mood", "gbm-nonews": "Mood only (no news)", "gbm-nomood": "Neither"}
+    label = {"gbm": "All inputs", "gbm-nonew": "No sector or market data", "gbm-nonews": "No news",
+             "gbm-nomood": "No news, no mood"}
+    block = {"gbm-nonew": "the sector and market data", "gbm-nonews": "the news", "gbm-nomood": "the news and mood"}
     tg = D.targets
     # which indicators gain most from the two blocks (mean over horizons)
     gain = np.nanmean(cs["gbm"] - cs[names[-1]], 0)
     top = sorted(((D.keys[k], float(gain[i])) for i, k in enumerate(tg) if np.isfinite(gain[i])), key=lambda x: -x[1])
     lab = lambda k: catalog.BY_KEY[k].label
     org = sorted(set(int(t) for t in R.T[Rs]))
-    note = (f"Same {len(org)} origin years ({org[0]}-{org[-1]}), same countries. Helped most: "
-            + ", ".join(f"{lab(k)} ({g * 100:+.0f} pts)" for k, g in top[:4])
+    note = (f"Same {len(org)} origin years ({org[0]}-{org[-1]}), same countries. {block[names[-1]].capitalize()} "
+            f"helped most: " + ", ".join(f"{lab(k)} ({g * 100:+.0f} pts)" for k, g in top[:4])
             + ". Hurt most: " + ", ".join(f"{lab(k)} ({g * 100:+.0f} pts)" for k, g in top[-2:][::-1]) + ".")
     return {"origins": org,
             "rows": [{"model": m, "name": label[m], "skill": _avg(cs[m])} for m in names],

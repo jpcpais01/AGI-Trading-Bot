@@ -4,6 +4,8 @@ Every indicator has a model transform `tf` (the scale the model forecasts on: ch
 comparable across countries and decades) and, when it counts in the world score, goalposts `lo`/`hi`
 (natural units scoring 0 and 100 on the score scale `stf`). `good` is +1 when higher is better, -1 when
 lower is better, 0 for state inputs that are not "good" or "bad" in themselves (debt, fertility, mood).
+Indicators with `target=False` (what the economy makes, money and markets) are inputs only: the model reads
+them but never forecasts them.
 """
 from __future__ import annotations
 
@@ -26,7 +28,8 @@ class Ind:
     stf: str = "lin"    # score transform
     agg: str = "mean"   # region aggregation: mean of natural values (pop-weighted), gmean (logs), or model (tf scale)
     realtime: bool = False   # published with no lag (text/market indices): known for the forecast year itself
-    block: str = ""          # "mood" or "news": optional input blocks the backtest can switch off
+    block: str = ""          # "mood", "news", "sectors" or "markets": optional input blocks the backtest can switch off
+    target: bool = True      # False: an input only (read by the model, never forecast or scored)
     floor: float = 1e-3      # log transforms clip here (a WUI quarter with no mention of "uncertain" is 0)
     fmt: str = "{:.1f}"
     blurb: str = ""
@@ -120,6 +123,31 @@ C = [
         realtime=True, block="news", blurb="Share of its coverage that is aid, deals and material help"),
     Ind("news_tone", "News tone", "Goldstein -10..+10", "", ("news:news_tone",), "lin", realtime=True,
         block="news", fmt="{:.2f}", blurb="Article-weighted Goldstein score: + towards peace, - towards conflict"),
+    # --- What the economy makes (inputs only) ---------------------------------------------------------
+    Ind("manufacturing", "Manufacturing", "% of GDP", "", ("wb:NV.IND.MANF.ZS",), "logit_pct", block="sectors",
+        target=False, blurb="Manufacturing value added"),
+    Ind("services", "Services", "% of GDP", "", ("wb:NV.SRV.TOTL.ZS",), "logit_pct", block="sectors",
+        target=False, blurb="Services value added"),
+    Ind("hitech_manuf", "High-tech industry", "% of manufacturing", "", ("wb:NV.MNF.TECH.ZS.UN",), "logit_pct",
+        block="sectors", target=False,
+        blurb="Medium and high-tech industry (chemicals, machinery, electronics, vehicles, pharma) in manufacturing (UNIDO)"),
+    Ind("ict_exports", "Tech goods exports", "% of goods exports", "", ("wb:TX.VAL.ICTG.ZS.UN",), "logit_pct",
+        block="sectors", target=False, blurb="Computers, chips, phones and telecom equipment in goods exports (UNCTAD)"),
+    Ind("rnd", "R&D spending", "% of GDP", "", ("wb:GB.XPD.RSDV.GD.ZS",), "log", block="sectors", target=False,
+        floor=0.01, fmt="{:.2f}", blurb="Gross domestic spending on research and development (UNESCO)"),
+    Ind("patents", "Patent filings", "per million people", "", ("wbpc:IP.PAT.RESD",), "log1p", block="sectors",
+        target=False, fmt="{:.0f}", blurb="Patent applications by residents (WIPO)"),
+    # --- Money and markets (inputs only) ------------------------------------------------------------------
+    Ind("stock_return", "Stock market return", "% a year, US$", "", ("wb:CM.MKT.INDX.ZG",), "lr", block="markets",
+        target=False, blurb="S&P country equity index, price change in US dollars"),
+    Ind("market_cap", "Stock market size", "% of GDP", "", ("wb:CM.MKT.LCAP.GD.ZS",), "log", block="markets",
+        target=False, floor=0.1, fmt="{:.0f}", blurb="Market value of listed domestic companies"),
+    Ind("credit", "Private credit", "% of GDP", "", ("wb:FS.AST.PRVT.GD.ZS",), "log", block="markets",
+        target=False, floor=0.1, fmt="{:.0f}", blurb="Domestic credit to the private sector (credit booms often precede busts)"),
+    Ind("real_rate", "Real interest rate", "%", "", ("wb:FR.INR.RINR",), "slog", block="markets", target=False,
+        blurb="Lending rate minus GDP-deflator inflation"),
+    Ind("fdi", "Foreign investment in", "% of GDP", "", ("wb:BX.KLT.DINV.WD.GD.ZS",), "slog", block="markets",
+        target=False, blurb="Net inflows of foreign direct investment"),
 ]
 
 BY_KEY = {c.key: c for c in C}
@@ -127,6 +155,7 @@ KEYS = [c.key for c in C]
 SCORED = [c.key for c in C if c.dim]
 DIMS = ["Economy", "Health", "Knowledge", "Happiness", "Safety", "Freedom", "Governance", "Equality", "Planet"]
 MOOD_KEYS = [c.key for c in C if c.realtime]
+ALL_BLOCKS = ("mood", "news", "sectors", "markets")
 
 # World-level context series (one value per year, the same for every country), all real-time:
 # name -> (description, block, transform)
@@ -139,6 +168,21 @@ WORLD_SERIES = {
     "news_conflict_world": ("Share of the world's event coverage that is material conflict (GDELT)", "news", "log"),
     "news_protest_world": ("Share of the world's event coverage that is protest (GDELT)", "news", "log"),
     "news_tone_world": ("Article-weighted Goldstein score of all events (GDELT)", "news", "lin"),
+    # what is booming: the US stock market by industry (Kenneth French's 49 industries, CRSP, September values)
+    "us_tech_share": ("Tech's share of the US stock market: computers, software, chips, lab equipment (%)", "sectors", "lin"),
+    "us_chips_share": ("Semiconductors' share of the US stock market (%)", "sectors", "lin"),
+    "us_health_share": ("Health's share: drugs, medical equipment, health services (%)", "sectors", "lin"),
+    "us_industrial_share": ("Industrials' share: machinery, electrical, aerospace, transport, construction (%)", "sectors", "lin"),
+    "us_energy_share": ("Energy's share: oil, gas and coal (%)", "sectors", "lin"),
+    "us_finance_share": ("Finance's share: banks, insurance, real estate, other finance (%)", "sectors", "lin"),
+    "tech_boom": ("3-year change in tech's share of the US market (points)", "sectors", "lin"),
+    "top_boom": ("Largest 3-year share gain of any of 49 US industries (points): something is booming", "sectors", "lin"),
+    "rotation": ("How much the US market's industry mix changed in 3 years (half the sum of share moves, points)", "sectors", "lin"),
+    # money: rates and raw materials (FRED, Jan-Oct averages)
+    "us_10y": ("US 10-year Treasury yield (%)", "markets", "lin"),
+    "term_spread": ("US 10-year minus 2-year yield (points; negative = inverted, from 1976)", "markets", "lin"),
+    "oil_change": ("Oil price (WTI) change on the year before (log)", "markets", "lin"),
+    "copper_change": ("Copper price change on the year before (log, from 1990)", "markets", "lin"),
 }
 
 EPS = 1e-6
@@ -160,6 +204,8 @@ def fwd(key: str, x):
         return np.log(p / (1 - p))
     if tf == "slog":
         return np.sign(x) * np.log1p(np.abs(x))
+    if tf == "lr":   # a % return as a log return
+        return np.log(np.maximum(1 + x / 100.0, 0.05))
     return x
 
 
@@ -177,6 +223,8 @@ def inv(key: str, y):
         return 1.0 / (1 + np.exp(-y))
     if tf == "slog":
         return np.sign(y) * np.expm1(np.abs(y))
+    if tf == "lr":
+        return (np.exp(y) - 1) * 100.0
     return y
 
 

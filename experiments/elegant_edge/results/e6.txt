@@ -1,0 +1,26 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+candidate market-days 86,983
+THE RULE (addendum 1): beta 0.88, a quarter of Kelly
+  Kelly rule                         $100 -> whole $108.5 (worst -48%)  from Jan 2024 $107.6 (-46%)  from Aug 2025 $146.8 (-24%)   bets 1542: +0.10c [-1.85,+2.01]  dev -0.61c (1105)  test +1.91c (437)  median days left 7  median price 90.3c
+
+  its bets by price of the side bought:
+    50-70c    107 bets   -5.04c [-19.10,+8.93]  stake 0.9%  days left 5
+    70-85c    370 bets   -1.58c [-6.68,+3.66]  stake 2.9%  days left 6
+    85-95c    546 bets   +0.96c [-1.70,+3.48]  stake 5.0%  days left 9
+    95-98c    333 bets   +1.79c [+0.54,+2.69]  stake 8.6%  days left 7
+    98-100c    186 bets   +0.84c [+0.74,+0.94]  stake 10.6%  days left 2
+  by days left:
+    1-3 days    593 bets   -0.94c [-4.28,+2.07]
+    4-7 days    202 bets   +2.18c [-3.08,+7.30]
+    8-30 days    541 bets   +0.52c [-2.55,+3.60]
+    31-999 days    206 bets   -0.04c [-4.98,+4.86]
+  by type:
+    Deadline         557 bets   +1.37c [-1.47,+3.96]
+    Multi-outcome    596 bets   -0.95c [-4.17,+2.16]
+    Other yes/no     389 bets   -0.11c [-3.89,+3.56]
+
+ROBUSTNESS (reported, not chosen from): beta and Kelly share
+  beta 0.815, 0.25 Kelly             $100 -> whole $132.4 (worst -66%)  from Jan 2024 $57.5 (-76%)  from Aug 2025 $182.4 (-20%)   bets 1333: +0.40c [-1.75,+2.45]  dev -0.57c (968)  test +2.96c (365)  median days left 5  median price 89.0c
+  beta 0.95, 0.25 Kelly              $100 -> whole $155.1 (worst -11%)  from Jan 2024 $147.4 (-10%)  from Aug 2025 $125.4 (-8%)   bets 1963: +1.14c [-0.64,+2.80]  dev +0.31c (1348)  test +2.96c (615)  median days left 14  median price 93.1c
+  beta 0.88, 0.125 Kelly             $100 -> whole $155.2 (worst -25%)  from Jan 2024 $147.5 (-27%)  from Aug 2025 $139.6 (-8%)   bets 1962: +0.75c [-1.11,+2.41]  dev +0.30c (1404)  test +1.90c (558)  median days left 9  median price 89.9c
+  beta 0.88, 0.5 Kelly               $100 -> whole $154.9 (worst -61%)  from Jan 2024 $115.9 (-63%)  from Aug 2025 $203.8 (-30%)   bets 1121: +0.37c [-1.83,+2.45]  dev -0.98c (805)  test +3.81c (316)  median days left 4  median price 90.9c
