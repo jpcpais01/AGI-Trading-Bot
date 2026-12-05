@@ -77,6 +77,12 @@ first (whatever has the least left to give), instead of the sleeve first. $592 (
 $279 instead of $274, from Aug 2025 $211 instead of $209. A small gain, inside the noise, but it is also the simpler
 rule to state, so the paper run can use it.
 
+Independent check of recycling: the other hunt thread ran it on its own engine, pre-registered
+(`experiments/strategy_hunt/round33.py`). Crowd rule + "which one?" + its sleeve: $472 / $389 / $195 (whole / from Jan
+2024 / after Jul 2025). With recycling after the sleeve (its fee included): $592 / $488 / $205, worst drops -18.5% /
+-18.6% / -14.1%; from one pool: $610 / $503 / $206; recycled positions sold 1c under the market: $567 / $467 / $202.
+So it holds on both engines.
+
 The sale price is the sleeve's weak point, as PR 64 found: sell with a limit at the bid (97c+ books usually quote
 0.1-0.3c wide), never into an empty book. The cash sleeve here is a rebuild, not PR 64's code: on this engine it
 takes the crowd rule to $409 where PR 64's own evaluator gets $432.
