@@ -355,7 +355,7 @@ Outcome of round 20 (run 23:57 UTC): fails on too little: only 108 near deadline
 have a priced later sibling; R20-a 23 bets, -34.0c; R20-b 17 bets, all lost (Yes at 1.2c). Ladders mostly live in
 the crowd rule's own markets.
 
-## Round 21 (written before running it, 00:20 UTC): daily temperature markets
+## Round 21 (written before running it, 00:07 UTC): daily temperature markets
 
 New data: "Highest/lowest temperature in <city> on <date>?" events (one market per temperature bucket), almost all
 from Dec 2025 on, so they played no part in anything above; prices from the daily fills, markets from the dataset's
@@ -376,7 +376,7 @@ metadata (every market, not only the top 300).
   rule + "which one?" + cash sleeve account; passes if the account beats $472 / $195 (whole / holdout) with a worst
   drop no more than one point deeper.
 
-## Round 22 (written before running it, 00:20 UTC): word-mention markets
+## Round 22 (written before running it, 00:07 UTC): word-mention markets
 
 "Will <person> say <word> during <event>?" markets (question says say / says / mention), all of them from the
 dataset's metadata (19,471; the panel saw only the most-traded ones in the top 300).
@@ -387,12 +387,12 @@ dataset's metadata (19,471; the panel saw only the most-traded ones in the top 3
 - Checks: without the markets the panel ever held (fresh markets only); costs doubled; by price band; one bet per
   event.
 
-Outcome of round 21 (run 00:31 UTC): fails. 14,653 temperature events, 12,607 priced the day before. R21-a
+Outcome of round 21 (run 00:09 UTC): fails. 14,653 temperature events, 12,607 priced the day before. R21-a
 (favourite bucket, 25-95c): 6,058 bets, -0.64c [-3.54, +2.07], development +2.91c [-5.13, +11.16], holdout -1.21c.
 R21-b (No on 3-15c buckets): 7,285 bets, +0.04c [-0.62, +0.73], development -0.59c. Temperature markets are priced
 right the day before; at 5 a day and 2% each the account falls to $98 (R21-a) and $382 (R21-b) vs $472.
 
-Outcome of round 22 (run 00:33 UTC): R22-a fails the bar narrowly, R22-b fails. R22-a (No when Yes is 3-30c the day
+Outcome of round 22 (run 00:10 UTC): R22-a fails the bar narrowly, R22-b fails. R22-a (No when Yes is 3-30c the day
 before): 561 bets in 235 events, +5.38c [+1.81, +8.82], 57 lost; development +3.17c [-1.79, +7.94] on 316 (the range
 touches zero: fail), holdout +8.22c [+3.07, +13.19] on 245; by year 2024 +6.3c, 2025 -0.7c, 2026 +9.7c. Fresh markets
 only +6.53c, costs x2 +4.77c, one bet per event +8.12c [+3.20, +12.61]. R22-b (Yes when Yes is 70-97c): -5.19c
@@ -400,7 +400,7 @@ only +6.53c, costs x2 +4.77c, one bet per event +8.12c [+3.20, +12.61]. R22-b (Y
 each, added to crowd rule + which one + cash sleeve; not pre-registered for this round): $714 / $275.5 vs $472 / $195,
 worst drop -19.1% vs -18.7%. A lead, not a pass: round 23 checks it.
 
-## Round 23 (written before running it, 00:38 UTC): is the word-market No real?
+## Round 23 (written before running it, 00:11 UTC): is the word-market No real?
 
 R22-a missed the development bar and its costs assume half a tick in thin markets. Checks, fixed before running:
 - R23-a, costs from the tape: every fill in R22-a's markets (the dataset's quant.parquet). For each bet, the price
