@@ -9,7 +9,8 @@ from __future__ import annotations
 import math
 from statistics import mean
 
-from .book import clamp, logit, taker_fee
+from .book import blend, clamp, logit, taker_fee
+from .ledger import filled
 
 
 def brier(qs, ys) -> float:
@@ -173,4 +174,116 @@ def summary(forecasts: list[dict], outcomes: dict) -> dict:
     out["blend_test"] = blend_test(*zip(*with_both)) if with_both else {"n": 0, "ok": False}
     blind = [(r["q_blind"], y) for r, y in zip(rows, ys) if r.get("q_blind") is not None]
     out["calibration"] = calibration(*zip(*blind)) if blind else []
+    return out
+
+
+# ---- by how sure we were (João, 2026-12-06: the 75% floor is judged on real results, not on a backtest) ----
+
+SIDE_BANDS = (0.60, 0.75, 0.90)   # under 60%, 60-75%, 75-90%, 90%+: the floor (config.MIN_SIDE_PROB) is an edge
+
+
+def band_of(p: float, edges: tuple = SIDE_BANDS) -> str:
+    """The band of our number for a side: 'under 60%', '60-75%', '75-90%' or '90%+'."""
+    if p < edges[0] - 1e-9:
+        return f"under {edges[0] * 100:.0f}%"
+    for lo, hi in zip(edges, edges[1:]):
+        if p < hi - 1e-9:
+            return f"{lo * 100:.0f}-{hi * 100:.0f}%"
+    return f"{edges[-1] * 100:.0f}%+"
+
+
+def band_order(edges: tuple = SIDE_BANDS) -> list[str]:
+    return ([f"under {edges[0] * 100:.0f}%"] + [f"{lo * 100:.0f}-{hi * 100:.0f}%" for lo, hi in zip(edges, edges[1:])]
+            + [f"{edges[-1] * 100:.0f}%+"])
+
+
+def forecast_bands(forecasts: list[dict], outcomes: dict, edges: tuple = SIDE_BANDS) -> dict:
+    """Every resolved forecast (each market's latest before it resolved), on the side our final number favours
+    against the crowd's price, in the band of our number for that side. Our final number is the blend: recorded by
+    `size` or `review`, else the informed (or blind) number blended with the price the council saw. Per band: how
+    often the side happened against what we and the crowd said, each one's Brier, and $1 a call on our side at the
+    crowd's price, before costs. Bets or not, so the bands under the floor keep being scored after it."""
+    latest: dict = {}
+    for f in forecasts:
+        if str(f.get("market")) in outcomes:
+            latest[str(f["market"])] = f
+    rows: dict = {}
+    for r in latest.values():
+        y = outcomes[str(r["market"])]
+        p = r.get("p_reveal") if r.get("p_reveal") is not None else r.get("p_mid")
+        ours = r.get("q_informed") if r.get("q_informed") is not None else r.get("q_blind")
+        if y not in (0.0, 1.0) or p is None or ours is None:
+            continue                  # a 50/50 resolution says nothing about a side
+        q = float(r["q_blend"]) if r.get("q_blend") is not None else blend(float(ours), float(p))
+        p = float(p)
+        if abs(q - p) < 1e-9:
+            continue
+        q_s, p_s, hit = (q, p, y) if q > p else (1 - q, 1 - p, 1 - y)
+        rows.setdefault(band_of(q_s, edges), []).append((q_s, p_s, hit))
+    return {b: {"n": len(v), "ours": mean(q for q, _, _ in v), "crowd": mean(p for _, p, _ in v),
+                "happened": mean(h for _, _, h in v), "brier_ours": brier([q for q, _, _ in v], [h for _, _, h in v]),
+                "brier_crowd": brier([p for _, p, _ in v], [h for _, _, h in v]),
+                "paper": mean(h / max(p, 0.01) - 1 for _, p, h in v)}
+            for b, v in rows.items()}
+
+
+def bet_bands(tickets: list[dict], outcomes: dict, marks: dict | None = None, mode: str | None = None,
+              edges: tuple = SIDE_BANDS) -> dict:
+    """Our bets by how sure we were when we bought. A bet is a position (market and side) of one mode's filled
+    tickets, in the band of its buys' share-weighted blend for that side (each BUY ticket's `q`); the crowd's number
+    is the side's mid at those buys. Per band: the bets and the dollars in; the settled ones (resolved, or sold out)
+    with their P&L after fees, and the resolved ones' wins against what we and the crowd expected; the open ones'
+    closing-line value (the side's latest mark since the first buy, minus what we paid a share)."""
+    pos: dict = {}
+    for t in tickets:
+        if mode is not None and (t.get("mode") or "paper") != mode:
+            continue
+        n = filled(t)
+        if n <= 1e-9:
+            continue
+        p = pos.setdefault((str(t["market"]), t["side"]), {"bought": 0.0, "cost": 0.0, "sold": 0.0, "proceeds": 0.0,
+                                                            "qw": 0.0, "mw": 0.0, "qn": 0.0, "ts": None})
+        price, fee = float(t.get("fill_price") or t["price"]), float(t.get("fee") or 0.0)
+        if t.get("action") == "BUY":
+            p["bought"] += n
+            p["cost"] += n * (price + fee)
+            p["ts"] = min(p["ts"] or str(t.get("ts")), str(t.get("ts")))
+            if t.get("q") is not None:
+                p["qw"] += n * float(t["q"])
+                p["mw"] += n * float(t["mid"] if t.get("mid") is not None else price)
+                p["qn"] += n
+        else:
+            p["sold"] += n
+            p["proceeds"] += n * (price - fee)
+    out: dict = {}
+    for (market, side), p in pos.items():
+        if p["qn"] <= 0 or p["bought"] <= 0:
+            continue                  # bought without a recorded number: no band
+        q, crowd = p["qw"] / p["qn"], p["mw"] / p["qn"]
+        b = out.setdefault(band_of(q, edges), {"bets": 0, "staked": 0.0, "settled": 0, "settled_staked": 0.0,
+                                               "pnl": 0.0, "resolved": 0, "won": 0.0, "we_expected": 0.0,
+                                               "crowd_expected": 0.0, "open": 0, "clv": []})
+        b["bets"] += 1
+        b["staked"] += p["cost"]
+        y = outcomes.get(market)
+        left = max(0.0, p["bought"] - p["sold"])
+        if y is not None or left <= 1e-9:
+            pay = (y if side == "YES" else 1 - y) if y is not None else 0.0
+            b["settled"] += 1
+            b["settled_staked"] += p["cost"]
+            b["pnl"] += p["proceeds"] + left * pay - p["cost"]
+            if y is not None and left > 1e-9:
+                b["resolved"] += 1
+                b["won"] += pay
+                b["we_expected"] += q
+                b["crowd_expected"] += crowd
+            continue
+        b["open"] += 1
+        later = [mid for ts, mid in (marks or {}).get(market, []) if p["ts"] is None or str(ts) > p["ts"]]
+        if later:
+            b["clv"].append((later[-1] if side == "YES" else 1 - later[-1]) - p["cost"] / p["bought"])
+    for b in out.values():
+        clv = b.pop("clv")
+        b["clv_n"], b["clv"] = len(clv), (mean(clv) if clv else None)
+        b["pnl_per_dollar"] = b["pnl"] / b["settled_staked"] if b["settled_staked"] > 0 else None
     return out

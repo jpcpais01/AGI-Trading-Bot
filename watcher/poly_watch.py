@@ -9,6 +9,8 @@ fresh EVENT council session, through the "Polymarket event council" scheduled ta
   * PASSED: the crowd reached our own number on our side (the edge the bet was made on is gone: sell, or find out
     what the crowd knows), or
   * SETTLED: the market resolved (the session books it with `poly resolve` and tells João the result).
+A held weather market wakes a council only when it settles: no council re-estimates or trades one (João, 2026-12-06:
+"from now on dont trade weather markets"), so its moves are logged and nothing more.
 The alert is blind-safe: an EVENT council's phase 1 never sees a price (poly/MANUAL.md), so the alert names the
 market, our side and MOVE (both MOVE and PASSED) or SETTLED: never a price, a direction or our number. The numbers
 go to the run log only.
@@ -107,6 +109,9 @@ def scan_book(state: dict, fetch=None) -> list[dict]:
             continue
         ref = reference(fc, market)
         hits = due(side, ref, m)
+        weather = S.weather(m) or S.weather_row(p)
+        if weather:            # it rides to its settlement: only SETTLED wakes a council for it
+            hits = [h for h in hits if h[0] == "settled"]
         quote = S.quote(m)
         q = quote["mid"] if not m.get("closed") else None
         hollow = q is not None and quote["spread"] is not None and quote["spread"] > HOLLOW_BOOK + EPS
@@ -114,6 +119,7 @@ def scan_book(state: dict, fetch=None) -> list[dict]:
               + (f" · book too thin to read (spread {quote['spread'] * 100:.0f} points): waiting for it to refill"
                  if hollow else "")
               + (" · no council revealed it yet" if ref is None else f" · at the {ref['session']} reveal {ref['p']:.1%}")
+              + (" · weather: it rides to its settlement, no MOVE alert" if weather else "")
               + "".join(f" · {rule.upper()}: {why}" for rule, why in hits))
         if hits:
             found.append({"market": str(market), "side": side, "question": p.get("question") or m.get("question"),

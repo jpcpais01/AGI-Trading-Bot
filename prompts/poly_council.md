@@ -7,9 +7,22 @@ no more edge"; "I'm not saying it should have 50 things open"). Three stages:
 
 1. **Scroll** (sighted, sealed): scouts read every eligible market with its price and pick the ones worth a deep look.
 2. **Forecast blind** (phase 1): 50 markets are researched and estimated by five seats who never see a price.
-3. **Trade one by one** (phase 2): the chair reveals the prices, ranks the markets by what buying now is worth, and
-   works down the list one market at a time (what does the market know, the informed number, `size`, the order)
-   until the money, the server's daily limit or the edge runs out.
+3. **Trade one by one** (phase 2): the chair reveals the prices, lists the markets worth buying now, the soonest-ending
+   first, and works down the list one market at a time (what does the market know, the informed number, `size`, the
+   order) until the money, the server's daily limit or the edge runs out.
+
+**What we buy (João, 2026-12-06), enforced by `size` and `shortlist`:**
+- **Only a side we rate 75%+**: "we only bet on like ones where have big probabilities like 60% and up but we think its
+  even more ... so we dont bet in ones that are very low chance, even for our thinking", then "maybe even 75% and up".
+  Our number is the blend (the council's informed number shrunk halfway toward the market), so the council must rate
+  the side higher still: with the market at 60%, about 86%. A long shot we like is never bought, however big its
+  edge. The seats never hear of the floor: their numbers stay their honest ones, and the blend decides.
+- **Only markets ending within 1.5 months** ("only bet in markets whose resolution is at most in 1.5months away"): the
+  scan reads 1-45 days, and `size` refuses a market further out.
+- **The soonest-ending first** ("when analyzing start from the closest to end markets, and if we find edge there, we
+  take position there"): the scouts' boards, the agenda and the shortlist all run from the market that ends first.
+  Why it fits the evidence: favourites at 75c+ paid about 4c per $1 in their last 1-7 days in the history check
+  (`experiments/side_floor/`), so short bets turn the money over fastest, while sides under 75c lost 19-22c per $1.
 
 Design: https://claude.ai/artifact/HTSezkDj5G186S8S3eWGiE (sections 3–5, 8). Why each rule exists is written beside
 it; a rule that no longer serves its reason is fixed in a PR, never ignored.
@@ -23,7 +36,7 @@ search the web yourself. Scouts and researchers reply with a count only. If a pr
 transcript and flag the market `LEAKED` in the decision.
 
 **Private folders (Dec 4: the seats shared the session scratchpad, one read another's draft, and the chair's sealed
-tallies sat there for a minute).** Each seat works only in its own `/tmp/seat_<role>/<session>/`
+tallies sat there for a minute).** Each seat works only in its own `/tmp/seat_<role>/<session>/b<k>/`
 (`seat_actuary`, `seat_beat`, `seat_rules`, `seat_short`, `seat_quant`), named in every brief; never in the session
 scratchpad, the repo or another seat's folder. The chair keeps the agent names and every raw reply in
 `/root/.chair_private/`, which no brief names. A seat's number never goes into any file another seat reads before
@@ -32,14 +45,15 @@ scratchpad, the repo or another seat's folder. The chair keeps the agent names a
 ```
 poly scout   every eligible market (~500), prices in view, dealt into 5 sealed boards            scripted, 1 min
   │  5 scouts, in parallel, each picks up to 8 (PICK <id>: <why>), reply = a count               ~12 min
-poly scan    the agenda of 50: held markets due for review, the scouts' picks, then the busiest,
-  │          the deadline favourites and the movers; blind sheets, seat batches of 10           ~3 min
+poly scan    the agenda of 50: held markets due for review, the scouts' picks, then the soonest-ending,
+  │          the busiest, the deadline favourites and the movers; soonest-ending first; blind
+  │          sheets, seat batches of 10                                                         ~3 min
 Research     10 researchers × 5 markets, the standard questions, raw notes (sealed)               ~15 min
 Censor       5 censors × 10 markets → fact cards → `poly lint` → cards.clean.jsonl               ~10 min
 Seats        5 roles × 5 batches: sealed estimates, one line a market, no floor                  ~15 min
   │  `poly forecast --collect`: every agenda market's blind number on record                     by 75 min
   ▼
-REVEAL       `poly shortlist --live`: the new markets ranked by what buying now is worth
+REVEAL       `poly shortlist --live`: the new markets worth buying now, soonest-ending first
 Held         each held market due for review: `past`, phase 2, `review --record`
 One by one   top of the list first: `past` → phase 2 research → the seats' informed numbers →
              `size --record` → push the journal → the next market                               ~5 min a market
@@ -113,15 +127,19 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
 - **Mentions** ("will X say Y"): the event's format and length, transcripts of the person's comparable speeches and
   how often the word appeared, the topic of the day.
 - **Tech**: release cadences, filing rules (an 8-K within 4 business days), leaderboards' update rules, launch windows.
-- **Weather and other data markets**: the physics forecast (Open-Meteo ensembles, the national weather service), the
-  resolution station's history, and how the market's bucket edges compare with the forecast's spread.
+- **Science and health counts** (measles cases, an outbreak declared): the agency's counting rules and schedule, the
+  count's history and weekly growth, reporting lags and revisions; who declares an outbreak and by what criteria.
+- **Weather: never** (João, 2026-12-06: "from now on dont trade weather markets"). No temperature, rain, snow,
+  storm, heat or climate-record market is scouted, forecast or bought: the scan drops them (`scan.weather`), `size`
+  and the executor refuse them, and one held from before rides to its settlement with no review and no MOVE alert.
 - **Finance and crypto** (only events: the scan drops prices, rates and anything that follows another market):
   the company's or the regulator's calendar, filing rules, the listing or approval procedure and its usual timing.
 
 ## Stage 1: the scouts (sealed)
 
-1. `python -m poly scout`: it fetches every open market, keeps the eligible ones you do not hold, and deals them,
-   busiest first, into 5 boards of the same mix under `poly_journal/ledger/scout/<session>/`. It prints counts and
+1. `python -m poly scout`: it fetches every open market ending within 45 days, keeps the eligible ones you do not
+   hold, and deals them, soonest-ending first, into 5 boards of the same mix under
+   `poly_journal/ledger/scout/<session>/`; each board runs from the market that ends first. It prints counts and
    paths only. Note the session id: every later command takes it.
 2. Launch five `poly-scout` agents, `scout-1` to `scout-5`, in parallel. Brief: "Session <s>. Your board:
    `poly_journal/ledger/scout/<s>/board-<k>.md`. Write up to 8 picks to `poly_journal/ledger/scout/<s>/picks-<k>.md`.
@@ -129,12 +147,20 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
    12 minutes, send each scout still out "write your picks now"; at 15 minutes run the scan whatever is still out.
 3. `python -m poly scan --session <s> --clarify`. The agenda (50 markets): the held markets due for review (moved 5
    points since a council priced them, not priced for 3 days, ending within 3 days, or a catalyst), then the scouts'
-   picks interleaved (each scout's best first), then the busiest markets, the deadline favourites and the day's
-   movers in turn, at most two of one event. It seals every price and writes the blind sheets: the whole agenda in
-   `research/<s>/markets.md` and seat batches of 10 in `research/<s>/batch-<k>.md`. It prints counts only.
+   picks interleaved (each scout's best first), then the markets ending soonest, the busiest markets, the deadline
+   favourites and the day's movers in turn, at most two of one event. The agenda is then ordered soonest-ending
+   first, so the first researchers and seat batches take the markets that end first. It seals every price and writes
+   the blind sheets: the whole agenda in `research/<s>/markets.md` and seat batches of 10 in
+   `research/<s>/batch-<k>.md`. It prints counts only.
 
 ## Stage 2: the blind pass (phase 1)
 
+0. **The briefs.** `python -m poly briefs --session <s>` writes every brief of this stage from the blind sheets into
+   `/tmp/poly_briefs/<s>/` (`research-<k>.txt`, `censor-<k>.txt`, `seat-<role>-<k>.txt`), exactly as the steps below
+   describe them: launch each member with its name, the date and "your brief is the file ...: read it first and
+   follow it exactly" (Dec 5: the chair wrote ~40 briefs by hand each council; a generated brief cannot drop a
+   standard question, a held market's earlier findings or a seat's folder rule). Paste the Quant's calibration
+   buckets with `--calibration "<the buckets of score --blind>"` once forecasts have resolved.
 1. **Researchers.** Deal the agenda, in order, five markets to a researcher (`researcher-1` to `researcher-10`). Brief:
    the session id; its market ids ("their sheets are in `research/<s>/markets.md`; search the sheet for each id");
    its output, one file a market: `poly_journal/ledger/raw/<s>/<market id>.md`; the time box: about 15 minutes and
@@ -149,16 +175,21 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
 2. **Censors.** One `poly-censor` per two researchers (`censor-1` to `censor-5`), launched as each pair finishes:
    their ten markets' raw files → `poly_journal/ledger/censor/<s>/cards-<k>.jsonl`, card ids from k×1000 (censor 2
    numbers its cards 2000, 2001, ...). Replies are counts.
-3. **Lint.** `python -m poly lint` once every censor has replied. It prints card ids and hit kinds only. If cards were
-   held, send each censor one rewrite request for its own cards (it reads the quarantine and appends clean
-   replacements), then lint again. Only `research/<s>/cards.clean.jsonl` ever reaches the seats.
+3. **Lint, batch by batch.** `python -m poly lint` as each censor replies: it rebuilds the clean file and the quarantine
+   from every censor file each time, so a rerun loses nothing. It prints card ids and hit kinds only. When none of
+   that censor's cards (ids k×1000 and up) were held, launch batch k's five seats at once; if some were held, send the
+   censor one rewrite request for its own cards (it reads the quarantine and appends clean replacements), lint again,
+   then launch. (Dec 5: waiting for the last censor before any seat cost about ten minutes of the blind pass.) Only
+   `research/<s>/cards.clean.jsonl` ever reaches the seats.
 4. **The seats.** Five seats for each batch file (`actuary-k`, `beat-k`, `rules-k`, `short-k`, `quant-k` for batch k),
    in parallel. Brief: the persona and the oath; the batch file `research/<s>/batch-<k>.md`; the cards
    (`research/<s>/cards.clean.jsonl`: the lines whose "market" is one of the batch's ids); our past estimates and
-   theses (`notes/estimates.jsonl`, the lines for its ids; `notes/theses.md`, held AND watched markets: the dated facts
-   earlier councils found); the Quant's calibration buckets; its folder `/tmp/seat_<role>/<s>/`. The task: "Estimate each
+   theses (`notes/estimates.jsonl`, the lines for its ids; `research/<s>/notes.blind.md`, which `poly briefs` writes
+   from `notes/theses.md` without our side or numbers (Dec 5: three seats flagged those as a leak): held AND watched
+   markets, the dated facts earlier councils found); the Quant's calibration buckets; its folder
+   `/tmp/seat_<role>/<s>/b<k>/`. The task: "Estimate each
    market (any arithmetic or small model you run stays in your folder), then write exactly one line per market to
-   `/tmp/seat_<role>/<s>/finals-<k>.txt`:
+   `/tmp/seat_<role>/<s>/b<k>/finals-<k>.txt`:
    `ESTIMATE <id>: <p>% | <the evidence in one line: the base rate, the fact that moved you, the rule>`. Then reply
    `Done: <n> estimates.` Never write a number anywhere else, never read another seat's folder."
    **Briefs ask for numbers and evidence, never for written-out thinking** (Dec 5: the API's safeguards cut off 4
@@ -168,9 +199,10 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
    informed median from the seats that answer). `tests_poly.py` fails on the phrases that did it. There is no floor in
    the wide pass: the seats estimate independently, which is what the median needs (independent errors cancel), and
    the debate happens in phase 2, market by market, where it can change money.
-   A seat that cannot estimate a market without one fact may ask for it in its reply (`Q <id>: ...`): when time
-   allows, the chair sends those to one researcher (raw → censor → lint) and the seat finishes; otherwise the seat
-   estimates without it and says so in its line.
+   A seat that cannot estimate a market without one fact may ask for it (`Q <id>: ...`, in its reply and below its
+   ESTIMATE lines in its finals file): when time allows, the chair sends those to one researcher (raw → censor → lint)
+   and the seat finishes; otherwise the seat estimates without it and says so in its line. `forecast --collect` keeps
+   the questions with the market's blind number and `p2brief` hands them to the phase 2 researcher.
 5. **Record.** `python -m poly forecast --collect` reads every seat's finals file and records each agenda market's
    blind number (the median; the spread is kept, and seats more than 20 points apart halve the stake). It prints counts
    only. A market listed MISSING needs the missing seats' lines (SendMessage to them by name), then collect again; a
@@ -179,13 +211,15 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
 
 ## Stage 3: the reveal and the trades (phase 2)
 
-1. `python -m poly shortlist --live`: every new agenda market, re-quoted from the live book and ranked by what buying
-   now is worth at our blind number (`size`'s own arithmetic: blend, fee, quarter-Kelly, caps). While the money and
-   the server's 24-hour limit hold every trade on the list, the ranking is by expected profit; once they cannot, by
-   expected return per day the money is locked, so the quickest edges come first. Below the trades come the near
-   misses (ours 8 points or more from the market, no trade at the blind number), then the counts of the rest and the
-   room left. It is saved to `ledger/debates/<s>-shortlist.txt`. Write the phase 2 transcript to
-   `poly_journal/ledger/debates/<s>.md` (it holds prices: never in research/).
+1. `python -m poly shortlist --live`: every new agenda market that our blind number would buy now, re-quoted from the
+   live book (`size`'s own arithmetic: blend, the 75% floor, the 45-day limit, fee, quarter-Kelly, caps), the
+   soonest-ending first by whole days left and the best return per day first within a day (João, 2026-12-06: "when
+   analyzing start from the closest to end markets, and if we find edge there, we take position there"). Below the
+   trades come the near misses (ours 8 points or more from the market, no trade at the blind number; one under the
+   floor only when the room itself rates the side 75%+, so a phase 2 fact could still lift the blend), then the
+   counts of the rest (`our side under the 75% floor` among them) and the room left. It is saved to
+   `ledger/debates/<s>-shortlist.txt`. Write the phase 2 transcript to `poly_journal/ledger/debates/<s>.md` (it holds
+   prices: never in research/).
 2. **Held markets due for review** first, each with the same steps as a new one (a, b, c below), then
    `python -m poly review --market <id> --q-informed <q> --live --record`: HOLD (the edge is still there), SELL as a
    maker at our number (the market came to us), or EXIT (the edge flipped). A catalyst past its written exit is
@@ -212,14 +246,18 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
       line in `notes/estimates.jsonl`), and the ask: `INFORMED <id>: <p>% — <the new fact, or "no change">`. Never the
       market's price or book (a seat never sees one, `.claude/agents/poly-seat.md`, and the blend in `size` already
       weighs the market: a seat that saw it would count it twice; Dec 5: four seats flagged the prices as a LEAK and
-      ignored them) and never a ledger path (seats may not open `poly_journal/ledger/`; paste the facts inline). Not
+      ignored them) and never a ledger path (seats may not open `poly_journal/ledger/`; paste the facts inline, or,
+      for a long ask, write it to a price-free file in its own folder, `/tmp/poly_asks/<s>/`, never beside the priced
+      phase 2 briefs in `/tmp/poly_briefs/`, and tell the seat "open only that file there"; Dec 5 ran every ask this
+      way and no seat reported a price). Not
       the chair's condensation either: on Dec 5 a condensed Lutnick ask left out four dated facts, the seats said
       62.5% and `size` printed a No; with the facts whole they said 80.5% and the edge was gone. Each seat may answer
       one other seat by name in the same reply. The informed number is their median. No new fact, no change: the
       informed number equals the blind one. The blend in `size` then shrinks it halfway (in log-odds) toward the
       market anyway.
-   d. **Size**: `python -m poly size --market <id> --q-informed <q> --live --record`. It blends, measures the edge
-      after the fee and the spread, sizes quarter-Kelly inside the caps (8% of NAV a market, 20% a group, 100%
+   d. **Size**: `python -m poly size --market <id> --q-informed <q> --live --record`. It blends, refuses a side the
+      blend rates under 75% (`PASS: our NO 70.0%: under the 75% floor`) and a market ending more than 45 days out,
+      measures the edge after the fee and the spread, sizes quarter-Kelly inside the caps (8% of NAV a market, 20% a group, 100%
       deployed, 25% in catalyst trades, 40 positions, and the server's own limits: its 24-hour buying limit, one
       order's dollars, the orders resting at once) and prints TRADE or PASS with the reason. It books the latest
       fills first and spends only the wallet's own pUSD less the resting orders: when that is less than the ledger's

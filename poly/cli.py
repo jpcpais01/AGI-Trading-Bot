@@ -127,7 +127,8 @@ def _event_agenda(args, keep: set) -> tuple[list[dict], list[dict], dict, dict]:
     for i in ids:
         m = found.get(i)
         why = ("closed or not found" if m is None or m.get("closed") or not m.get("active") else
-               "not held" if i not in keep else "")
+               "not held" if i not in keep else
+               "a weather market: it rides to its settlement (João, 2026-12-06)" if S.weather(m) else "")
         counts[why or "held"] = counts.get(why or "held", 0) + 1
         if why:
             print(f"  dropped market {i}: {why}" + (" (`poly resolve` books a settled one)" if m is None else ""))
@@ -179,14 +180,27 @@ def _session_time(session: str) -> float | None:
         return None
 
 
+def _held_weather(acct: dict, markets: list[dict]) -> set:
+    """The held weather markets: no council re-estimates them, they ride to their settlement (João, 2026-12-06: "from
+    now on dont trade weather markets"). Read from the market when the scan has it, else from the position."""
+    by_id = {str(m.get("id")): m for m in markets}
+    return {mid_id for (mid_id, _side), pos in acct["positions"].items()
+            if (S.weather(by_id[mid_id]) if mid_id in by_id else S.weather_row(pos))}
+
+
 def _held_due(acct: dict, markets: list[dict], now: float) -> tuple[set, dict]:
     """The held markets the daily council re-estimates today, and counts by reason (sealed: it reads prices and
     prints only counts). Due: it moved C.REVIEW_MOVE since a council last priced it, no council priced it for
-    C.REVIEW_EVERY_DAYS, it ends within C.REVIEW_ENDING_DAYS, it is a catalyst trade, or it is missing from the scan."""
+    C.REVIEW_EVERY_DAYS, it ends within C.REVIEW_ENDING_DAYS, it is a catalyst trade, or it is missing from the scan.
+    A weather market never is (`_held_weather`)."""
     fc = L.forecasts()
     by_id = {str(m.get("id")): m for m in markets}
+    weather = _held_weather(acct, markets)
     due, why = set(), {}
     for (mid_id, _side), pos in acct["positions"].items():
+        if mid_id in weather:
+            why["weather"] = why.get("weather", 0) + 1
+            continue
         seen = [f for f in fc if str(f.get("market")) == mid_id and f.get("p_reveal") is not None]
         last = max(seen, key=lambda f: str(f.get("session") or "")) if seen else None
         m = by_id.get(mid_id)
@@ -222,20 +236,23 @@ def cmd_scan(args):
         have = {str(m.get("id")) for m in markets}
         wanted = [i for i in list(keep) + picks if i not in have]
         if wanted and not args.from_file:
-            try:              # held markets outside the 1-60 day window, and picks that fell out of the busiest 2,000
+            try:              # held markets outside the 1-45 day window, and picks that fell out of the busiest 2,000
                 markets += S.fetch_markets_by_id(wanted)
             except Exception:
                 pass
         due, review = _held_due(acct, markets, now)
+        weather = _held_weather(acct, markets)
         if getattr(args, "all_held", False):
-            due = set(keep)
+            due = set(keep) - weather
         agenda, counts = S.pick(markets, n=args.n, now=now, keep=tuple(due), first=tuple(picks),
                                 skip=tuple(keep - due))
         if keep:
             print(f"Held {len(keep)}: {len(due)} due for review today ("
-                  + ", ".join(f"{k} {v}" for k, v in sorted(review.items()) if k != "not due")
-                  + f"), {len(keep - due)} not due (a council priced it within {C.REVIEW_EVERY_DAYS:g} days and it "
-                    f"sits within {C.REVIEW_MOVE * 100:.0f} points of that)"
+                  + ", ".join(f"{k} {v}" for k, v in sorted(review.items()) if k not in ("not due", "weather"))
+                  + f"), {len(keep - due - weather)} not due (a council priced it within {C.REVIEW_EVERY_DAYS:g} days "
+                    f"and it sits within {C.REVIEW_MOVE * 100:.0f} points of that)"
+                  + (f", {len(weather)} weather: no council re-estimates them, they ride to their settlement (João, "
+                     f"2026-12-06: no weather trades)" if weather else "")
                   + (" · --all-held: every one" if getattr(args, "all_held", False) else ""))
         pool = [m for m in markets if S.eligible(m, now)[0] or str(m.get("id")) in keep]
         sibs = S.siblings_of(markets)
@@ -278,7 +295,7 @@ def cmd_scan(args):
         scouted = counts.get("scout pick", 0)
         print(f"Session {session} · read {len(markets)} markets · eligible {counts.get('eligible', 0)}"
               f" · agenda {len(agenda)}: {held} held, {scouted} scout picks, {len(agenda) - held - scouted} from the "
-              f"busiest / deadline-favourite / movers queues ({mix})")
+              f"soonest / busiest / deadline-favourite / movers queues ({mix}), soonest-ending first")
         if not picks:
             print(f"WARNING: no scout picks in {C.LEDGER / 'scout' / session}/ (run `poly scout` and the scouts "
                   f"first, then scan with the same --session)")
@@ -329,47 +346,62 @@ ESTIMATE = re.compile(r"^ESTIMATE\b\s*(?:market|id)?\s*#?\s*(\d+)\b(?:\s*[:=\u20
                       r"(\d+(?:\.\d+)?)\s*(%|percent\b|pct\b)?\s*(?:[|\u2014\u2013:;,.()-]+\s*)?(.*?)\s*\)?$", re.I)
 
 
-def _record_forecast(session: str, m: dict, seats: dict, why: str, flags: list | None = None) -> tuple[float, float]:
+def _record_forecast(session: str, m: dict, seats: dict, why: str, flags: list | None = None,
+                     asks: list | None = None) -> tuple[float, float]:
     q_blind = statistics.median(seats.values())
     spread = max(seats.values()) - min(seats.values())
     fid = f"{session}:{m['id']}"
     L.append(C.FORECASTS, {"id": fid, "session": session, "market": m["id"], "question": m.get("question"),
                            "lane": m.get("lane"), "end": m.get("end"), "seats": seats, "q_blind": q_blind,
                            "spread": spread, "p_mid": m.get("mid"), "why": why, "via": m.get("via"),
-                           **({"flags": flags} if flags else {})})
+                           **({"flags": flags} if flags else {}), **({"asks": asks} if asks else {})})
     L.append(C.NOTES / "estimates.jsonl", {"id": fid, "session": session, "market": m["id"],
                                            "question": m.get("question"), "seats": seats, "q_blind": q_blind,
-                                           "spread": spread, "why": why})
+                                           "spread": spread, "why": why, **({"asks": asks} if asks else {})})
     return q_blind, spread
 
 
-def _collect(root: Path, session: str) -> tuple[dict, list]:
-    """The seats' sealed finals, from their private folders: <root>/seat_<role>/<session>/finals*.txt, one line a
-    market: `ESTIMATE <id>: <p>% | <the reason in a line>`. Returns ({market: {seat: (p, why)}}, unreadable lines)."""
+def _collect(root: Path, session: str) -> tuple[dict, list, dict]:
+    """The seats' sealed finals, from their private folders: <root>/seat_<role>/<session>/b<k>/finals-<k>.txt (one
+    folder per seat instance; Dec 5: the five batches of one role shared <root>/seat_<role>/<session>/, overwrote one
+    another's oath and could see one another's models) or, for older sessions, <root>/seat_<role>/<session>/finals*.txt;
+    one line a market: `ESTIMATE <id>: <p>% | <the reason in a line>`, then the seat's questions for phase 2,
+    `Q <id>: <the fact it lacked>` (Dec 5: 25 seats asked ~130 questions in their replies and the chair copied them into
+    the phase 2 briefs by hand). Returns ({market: {seat: (p, why)}}, unreadable lines,
+    {market: ["<seat>: <question>", ...]})."""
     out: dict = {}
     problems = []
-    for f in sorted(Path(root).glob(f"seat_*/{session}/finals*.txt")):
-        role = f.parts[-3][len("seat_"):]
+    asks: dict = {}
+    files = sorted(set(Path(root).glob(f"seat_*/{session}/finals*.txt")) |
+                   set(Path(root).glob(f"seat_*/{session}/*/finals*.txt")))
+    for f in files:
+        role = next(p for p in reversed(f.parts) if p.startswith("seat_"))[len("seat_"):]
         seat = SEAT_FOLDERS.get(role, role.replace("_", " ").capitalize())
         for line in f.read_text().splitlines():
             core = S.line_core(line)
+            qa = re.match(r"Q\s+(\d+)\s*:\s*(.+)", core)
+            if qa:
+                ask = f"{seat}: {qa.group(2).strip()[:300]}"
+                if ask not in asks.setdefault(qa.group(1), []):
+                    asks[qa.group(1)].append(ask)
+                continue
             mt = ESTIMATE.match(core)
             if not mt:
                 if re.match(r"ESTIMATE\b", core, re.I):
-                    problems.append(f"{f.parent.parent.name}/{f.name}: {core[:50]}")
+                    problems.append(f"seat_{role}/{f.name}: {core[:50]}")
                 continue
             v = float(mt.group(2))
             v = v / 100 if mt.group(3) or v > 1 else v
             if not 0 < v < 1:
-                problems.append(f"{f.parent.parent.name}/{f.name}: market {mt.group(1)} (not between 0% and 100%)")
+                problems.append(f"seat_{role}/{f.name}: market {mt.group(1)} (not between 0% and 100%)")
                 continue
             out.setdefault(mt.group(1), {})[seat] = (v, (mt.group(4) or "").strip())
-    return out, problems
+    return out, problems, asks
 
 
 def _forecast_collect(args, session: str, snap: dict) -> None:
     """The wide council's blind pass: every agenda market's seats, in one go. Prints counts, never a number."""
-    found, problems = _collect(Path(args.collect), session)
+    found, problems, asks = _collect(Path(args.collect), session)
     agenda = [str(i) for i in snap.get("agenda", [])]
     done = {str(f["market"]) for f in L.forecasts() if f.get("session") == session}
     recorded, short = [], []
@@ -382,7 +414,8 @@ def _forecast_collect(args, session: str, snap: dict) -> None:
             continue
         why = "; ".join(f"{k}: {w[:110]}" for k, (_, w) in sorted(got.items()) if w)
         flags = [f"UNTRADEABLE ({k}): {w[:160]}" for k, (_, w) in sorted(got.items()) if re.search(r"\buntradeable\b", w, re.I)]
-        _record_forecast(session, snap["markets"][mid_id], {k: v for k, (v, _) in got.items()}, why, flags)
+        _record_forecast(session, snap["markets"][mid_id], {k: v for k, (v, _) in got.items()}, why, flags,
+                         asks.get(mid_id))
         recorded.append(mid_id)
     print(f"Collected the seats' sealed finals ({args.collect}/seat_*/{session}/finals*.txt): {len(recorded)} markets "
           f"recorded now, {len(done & set(agenda))} already on record, {len(agenda)} on the agenda")
@@ -407,6 +440,9 @@ def cmd_forecast(args):
     if not args.market or not args.seats:
         sys.exit("forecast takes --market and --seats (one market), or --collect (the seats' files, every market)")
     m = _market(snap, args.market)
+    if S.weather_row(m):
+        sys.exit(f"{m.get('question')}: a weather market, never forecast or traded (João, 2026-12-06: \"from now on "
+                 f"dont trade weather markets\"). A held one rides to its settlement.")
     seats = _parse_seats(args.seats)
     q_blind, spread = _record_forecast(session, m, seats, args.why)
     print(f"Recorded the blind number for {m.get('question')}: {_pct(q_blind)} "
@@ -712,9 +748,20 @@ def cmd_server(args):
           f"{_resting_orders()} are open now.")
 
 
+FLOOR_WHY = f"our side under the {C.MIN_SIDE_PROB * 100:.0f}% floor"
+DAYS_WHY = f"ends past {C.DAYS_BAND[1]:g} days"
+
+
+def _days_left(m: dict, now: float | None = None) -> float | None:
+    """Days to a snapshot market's scheduled end, or None when it has none."""
+    end = S._time(m.get("end"))
+    return (end - (time.time() if now is None else now)) / 86400 if end else None
+
+
 def _why_not(reason: str) -> str:
     """A PASS reason, bucketed for the shortlist's count line."""
-    for key, label in (("edge", "edge under the bar"), ("gap", "gap under twice the cost"), ("spread", "spread too wide"),
+    for key, label in (("% floor", FLOOR_WHY), ("-day limit", DAYS_WHY),
+                       ("edge", "edge under the bar"), ("gap", "gap under twice the cost"), ("spread", "spread too wide"),
                        ("no gap", "no gap"), ("no two-sided", "no two-sided book"), ("positions", "positions cap"),
                        ("minimum", "under the minimum order")):
         if key in reason:
@@ -723,9 +770,11 @@ def _why_not(reason: str) -> str:
 
 
 def cmd_shortlist(args):
-    """PHASE 2: the agenda's new markets, ranked by what buying now is worth at the council's blind number: the
-    expected profit after costs at the size `size` would give (blend, fee, quarter-Kelly, caps). The chair works down
-    it one market at a time; re-run it after every few orders, since the prices and the room move."""
+    """PHASE 2: the agenda's new markets that are worth buying now at the council's blind number (`size`'s own
+    arithmetic: blend, the 75% floor, the 45-day limit, fee, quarter-Kelly, caps), the soonest-ending first (João,
+    2026-12-06: "when analyzing start from the closest to end markets, and if we find edge there, we take position
+    there"). The chair works down it one market at a time; re-run it after every few orders, since the prices and the
+    room move."""
     session = _session(args)
     snap = _snapshot(session)
     fc = {str(f["market"]): f for f in L.forecasts() if f.get("session") == session}
@@ -740,14 +789,18 @@ def cmd_shortlist(args):
     decided = {str(f["market"]) for f in L.forecasts() if f.get("session") == session and f.get("decision")}
     agenda = [str(i) for i in snap.get("agenda", [])]
     trades, near, passes, missing, stale = [], [], {}, [], 0
+    now = time.time()
     for mid_id in agenda:
         if mid_id in held or mid_id in decided:
+            continue
+        m = snap["markets"][mid_id]
+        if S.weather_row(m):          # never on an agenda since 2026-12-06; an older snapshot may still hold one
+            passes[S.WEATHER_WHY] = passes.get(S.WEATHER_WHY, 0) + 1
             continue
         f = fc.get(mid_id)
         if f is None:
             missing.append(mid_id)
             continue
-        m = snap["markets"][mid_id]
         quote = _quote(m)
         if args.live:
             try:
@@ -758,20 +811,26 @@ def cmd_shortlist(args):
             passes["no two-sided book"] = passes.get("no two-sided book", 0) + 1
             continue
         q = B.blend(f["q_blind"], quote.mid)
-        plan = B.entry(q, quote, bk, mid_id, group=m.get("event") or None, seat_spread=f.get("spread", 0.0))
+        plan = B.entry(q, quote, bk, mid_id, group=m.get("event") or None, seat_spread=f.get("spread", 0.0),
+                       days=_days_left(m, now))
         row = (m, f, quote, q, plan)
         if plan.ok:
             trades.append(row)
         else:
             why = _why_not(plan.reason)
             passes[why] = passes.get(why, 0) + 1
-            if abs(f["q_blind"] - quote.mid) >= C.NEAR_GAP and why != "spread too wide":
+            # A near miss is one a phase 2 fact could still turn into a trade: never a wide book or a market past
+            # the 45 days, and under the floor only when the room itself rates the side 75%+ (the blend's pull toward
+            # the market is what holds it under)
+            ours = f["q_blind"] if plan.side == "YES" else 1 - f["q_blind"]
+            fixable = (why not in ("spread too wide", DAYS_WHY)
+                       and (why != FLOOR_WHY or ours >= C.MIN_SIDE_PROB - 1e-9))
+            if abs(f["q_blind"] - quote.mid) >= C.NEAR_GAP and fixable:
                 near.append(row)
-    now = time.time()
 
     def days(m: dict) -> float:
-        end = S._time(m.get("end"))
-        return max(1.0, (end - now) / 86400) if end else 30.0
+        left = _days_left(m, now)
+        return max(1.0, left) if left is not None else 30.0
 
     def per_day(r) -> float:          # expected profit per dollar per day the money is locked
         plan = r[4]
@@ -780,8 +839,10 @@ def cmd_shortlist(args):
     room_left = min(bk.cash, C.CAP_DEPLOYED * bk.nav - bk.deployed,
                     bk.day_left if bk.day_left is not None else float("inf"))
     binds = sum(r[4].notional for r in trades) > room_left + 1e-9
-    trades.sort(key=(lambda r: -per_day(r)) if binds else (lambda r: -r[4].shares * r[4].net))
-    near.sort(key=lambda r: -abs(r[1]["q_blind"] - r[2].mid))
+    # The soonest-ending first, by whole days left (João, 2026-12-06), and within a day the best return per day the
+    # money is locked: the money goes to the quickest edges, and it comes back soonest
+    trades.sort(key=lambda r: (math.floor(days(r[0])), -per_day(r)))
+    near.sort(key=lambda r: (math.floor(days(r[0])), -abs(r[1]["q_blind"] - r[2].mid)))
     # Linked bets: a name this market rides on that a held bet, a resting bid or another trade on the list shares
     # (three Iran markets, two ministers of one government: one piece of news can move them all).
     owned: dict = {}
@@ -809,10 +870,11 @@ def cmd_shortlist(args):
     lines = [f"SHORTLIST {session} · {len(agenda)} agenda markets: {len(held & set(agenda))} held (review them "
              f"first), {len(decided & set(agenda) - held)} already decided, {len(trades)} trade at our blind number, "
              f"{len(near)} near misses, {sum(passes.values()) - len(near)} no trade",
-             (f"Ranked by expected return per day the money is locked: these trades need "
-              f"${sum(r[4].notional for r in trades):.2f} and the room is ${room_left:.2f}, so the quickest edges "
-              f"come first" if binds else
-              f"Ranked by expected profit: the room (${room_left:.2f}) holds every trade on the list")]
+             f"Ranked soonest-ending first (João, 2026-12-06), the best return per day first within a day; only "
+             f"sides our blend rates {C.MIN_SIDE_PROB * 100:.0f}%+ in markets ending within {C.DAYS_BAND[1]:g} days: "
+             + (f"these trades need ${sum(r[4].notional for r in trades):.2f} and the room is ${room_left:.2f}, so "
+                f"the money runs out before the list does" if binds else
+                f"the room (${room_left:.2f}) holds every trade on the list")]
 
     def show(i, r, tag=""):
         m, f, quote, q, plan = r
@@ -856,6 +918,9 @@ def cmd_size(args):
     session = _session(args)
     snap = _snapshot(session)
     m = _market(snap, args.market)
+    if S.weather_row(m):
+        sys.exit(f"{m.get('question')}: a weather market. Nothing is sized or bought in one (João, 2026-12-06: \"from "
+                 f"now on dont trade weather markets\").")
     quote = _live(m, _quote(m)) if args.live else _quote(m)
     f = _forecast_row(session, m["id"])
     q_inf = args.q_informed if args.q_informed is not None else f["q_blind"]   # a fraction: prob_arg parsed it
@@ -879,7 +944,7 @@ def cmd_size(args):
     group = args.group or m.get("event") or None
     how = "make" if args.maker else "take" if args.taker else "best"
     plan = B.entry(q, quote, bk, str(m["id"]), group=group, kind=args.kind, seat_spread=f.get("spread", 0.0),
-                   how=how)
+                   how=how, days=_days_left(m))
     if live and plan.ok and _no_slot(plan.maker):
         plan = B.Plan(False, _no_slot(plan.maker), side=plan.side, take_why=plan.take_why)
     print(f"{m.get('question')}: blind {_pct(f['q_blind'])} · informed {_pct(q_inf)} · market {_pct(quote.mid)} "
@@ -909,7 +974,7 @@ def cmd_size(args):
             base = {"id": f"{session}:{m['id']}:{n}", "session": session, "market": str(m["id"]),
                     "question": m.get("question"), "group": group, "lane": m.get("lane"), "side": plan.side,
                     "action": "BUY", "kind": args.kind, "price": plan.price, "fee": plan.fee, "maker": plan.maker,
-                    "exit": args.exit, "q": plan.q, "mid": plan.mid}
+                    "exit": args.exit, "q": plan.q, "mid": plan.mid, "market_end": m.get("end")}
             if live:
                 t = L.append(C.TICKETS, {**base, **_order_fields(m, plan.side, plan.maker, quote, args.hours),
                                          "shares": _cents_down(plan.shares)})
@@ -1009,6 +1074,18 @@ def cmd_correct(args):
           f"whether the trade still stands, and say so in the decision.")
 
 
+def cmd_briefs(args):
+    """Phase 1: write every researcher's, censor's and seat's brief from the blind sheets (blind-safe: it reads no
+    price and prints counts and a path only). Dec 5: the chair wrote ~40 briefs by hand each council."""
+    from . import briefs as BR
+    session = _session(args)
+    out = Path(args.out) if args.out else Path("/tmp/poly_briefs") / session
+    calibration = args.calibration or ("no resolved forecasts yet: no buckets; lean against the known leans of "
+                                       "model forecasters (overconfident extremes, a Yes for the dramatic outcome).")
+    n = BR.write_all(session, out, calibration)
+    print(f"Briefs for {session}: {n['research']} researchers, {n['censor']} censors, {n['seat']} seats -> {out}/")
+
+
 def cmd_p2brief(args):
     """PHASE 2: write one phase 2 researcher's brief for a few markets (Dec 5: the chair wrote these by hand, the
     researchers ran 21-36 minutes against an 8-minute box, mostly on sites that had already refused, and one read a
@@ -1041,6 +1118,8 @@ def cmd_p2brief(args):
                      f"- The seats' blind reasons: {r.get('why', '-')}\n"
                      f"- Earlier councils: run `python -m poly past --market {mid}` and confirm or update each "
                      "finding, then what changed since.\n"
+                     + ("- The blind seats asked for (answer these first, dated and sourced):\n"
+                        + "".join(f"  - {a}\n" for a in r["asks"]) if r.get("asks") else "") +
                      f"- Read first: {', '.join(str(f) for f in files if f.exists()) or 'no blind-stage notes'}; and "
                      f"any scout line on {mid} in {C.LEDGER / 'scout' / session}/picks-*.md.\n"
                      f"- Write: {C.RAW / session}/phase2-{mid}.md\n")
@@ -1239,6 +1318,34 @@ def cmd_score(args):
     base = SC.baseline(pool, outs)
     print(f"  dumb baseline (No on every 5-15c long shot, $2 each): {base['bets']} settled, {base['open']} open, "
           f"P&L ${base['pnl']:+.2f}")
+    # By how sure we were (João, 2026-12-06: the 75% floor is judged on real results): our number for the side, the
+    # blend, in bands; forecasts bet or not, so the bands under the floor keep being scored after it
+    print(f"By how sure we were (our number for the side, the blend; since 2026-12-06 only sides at "
+          f"{C.MIN_SIDE_PROB * 100:.0f}%+ are bought):")
+    fb = SC.forecast_bands(fc, outs)
+    for b in SC.band_order():
+        v = fb.get(b)
+        if v:
+            print(f"  forecasts {b}: n {v['n']} · we said {v['ours']:.0%} · the crowd {v['crowd']:.0%} · happened "
+                  f"{v['happened']:.0%} · Brier ours {v['brier_ours']:.3f} vs the crowd {v['brier_crowd']:.3f} · $1 a "
+                  f"call on our side at the crowd's price {v['paper'] * 100:+.1f}c (before costs)")
+    bb = SC.bet_bands(tix, outs, mk, mode=_state().get("mode", "paper"))
+    for b in SC.band_order():
+        v = bb.get(b)
+        if not v:
+            continue
+        line = f"  bets {b}: {v['bets']} for ${v['staked']:.2f}"
+        if v["settled"]:
+            line += f" · {v['settled']} settled, P&L ${v['pnl']:+.2f} ({v['pnl_per_dollar'] * 100:+.0f}c per $1)"
+        if v["resolved"]:
+            line += (f" · won {v['won']:g} of {v['resolved']} (we expected {v['we_expected']:.1f}, the crowd "
+                     f"{v['crowd_expected']:.1f})")
+        if v["open"]:
+            line += f" · {v['open']} open" + (f", closing-line value {v['clv'] * 100:+.1f} points ({v['clv_n']} "
+                                              f"marked)" if v["clv_n"] else "")
+        print(line)
+    if not fb and not bb:
+        print("  nothing resolved or bought yet")
 
 
 # ---- housekeeping: network, counts only ----
@@ -1385,7 +1492,7 @@ def main(argv=None):
     p.add_argument("--sighted", action="store_true")
     p.set_defaults(fn=cmd_status)
 
-    p = sub.add_parser("shortlist", help="PHASE 2: the new markets ranked by what buying now is worth at our number")
+    p = sub.add_parser("shortlist", help="PHASE 2: the new markets worth buying now at our number, soonest-ending first")
     p.add_argument("--session")
     p.add_argument("--live", action="store_true", help="re-quote every market from the live order book")
     p.set_defaults(fn=cmd_shortlist)
@@ -1426,6 +1533,12 @@ def main(argv=None):
     p.add_argument("--why", required=True, help="what the research missed, dated")
     p.add_argument("--p-reveal", type=prob_arg, help="the price the decision used (default: the recorded one)")
     p.set_defaults(fn=cmd_correct)
+    p = sub.add_parser("briefs", help="phase 1: write the researchers', censors' and seats' briefs from the blind "
+                       "sheets (counts only)")
+    p.add_argument("--session")
+    p.add_argument("--out", help="where to write them (default /tmp/poly_briefs/<s>/, beside the phase 2 briefs)")
+    p.add_argument("--calibration", help="the Quant's calibration buckets, from `score --blind`")
+    p.set_defaults(fn=cmd_briefs)
     p = sub.add_parser("p2brief", help="PHASE 2: write a phase 2 researcher's brief (prices with their time, refused "
                        "sites, a hard box)")
     p.add_argument("--session")

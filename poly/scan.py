@@ -21,10 +21,11 @@ BLIND_FIELDS = ("id", "slug", "question", "description", "resolutionSource", "st
 
 # The lane comes from Polymarket's own fee category (feeType), which also sets the fee; esports sit inside the
 # sports category and are found by their tags. Fee-free markets (geopolitics has no fee category, nor do a few
-# zero-fee data markets) are read from their tags, first match wins.
+# zero-fee data markets) are read from their tags, first match wins. A weather market (`weather`) is the weather lane
+# whatever its category, and never traded; the rest of Polymarket's weather category (disease counts) is science.
 ESPORTS = (r"esport|counter-strike|\bcs2\b|\bcsgo\b|cs-go|league-of-legends|\blol\b|dota|valorant|\blck\b|"
            r"\blec\b|\blpl\b|\bhltv\b|\bblast\b|\biem\b|\bpgl\b")
-FEE_LANES = (("crypto", "crypto"), ("sports", "sports"), ("weather", "weather"), ("mentions", "mentions"),
+FEE_LANES = (("crypto", "crypto"), ("sports", "sports"), ("weather", "science"), ("mentions", "mentions"),
              ("economics", "finance"), ("finance", "finance"), ("culture", "culture"), ("tech", "tech"),
              ("politics", "politics"), ("general", "other"))
 TAG_LANES = (
@@ -36,7 +37,7 @@ TAG_LANES = (
     ("finance", r"econom|\bfed\b|inflation|\bcpi\b|interest-rate|stocks?|finance|business|earnings|\bipo\b|"
                 r"\bgdp\b|recession|tariff"),
     ("politics", r"politic|election|congress|senate|trump|president|parliament|government|supreme-court|\bus-"),
-    ("weather", r"weather|temperature|hurricane|\bsnow\b|\brain\b|rainfall|precipitation"),
+    ("science", r"weather|pandemic|epidemic|measles|disease|outbreak|vaccin|virus|h5n1|covid|mpox|ebola"),
     ("mentions", r"mention"),
     ("tech", r"\btech|\bai\b|artificial-intelligence|openai|science|\bspace\b|spacex|apple|google|nvidia|\bmeta\b"),
     ("culture", r"culture|music|movie|film|oscar|grammy|award|\btv\b|television|celebrit|box-office|spotify|youtube|"
@@ -90,13 +91,41 @@ def lane(m: dict) -> str:
     if re.search(ESPORTS, text):
         return "esports"
     fee_type = str(m.get("feeType") or "").lower()
-    for prefix, name in FEE_LANES:
-        if fee_type.startswith(prefix):
-            return name
-    for name, pattern in TAG_LANES:
-        if re.search(pattern, text):
-            return name
-    return "other"
+    base = (next((name for prefix, name in FEE_LANES if fee_type.startswith(prefix)), None)
+            or next((name for name, pattern in TAG_LANES if re.search(pattern, text)), "other"))
+    return "weather" if base != "sports" and weather(m) else base     # the Miami Hurricanes stay a sports market
+
+
+WEATHER_WHY = "weather (never traded)"
+
+
+def weather_text(text) -> bool:
+    """Words that make a market a weather market (config.WEATHER)."""
+    return bool(re.search(C.WEATHER, str(text or ""), re.I))
+
+
+def weather(m: dict) -> bool:
+    """A weather market (João, 2026-12-06: "from now on dont trade weather markets"): never scouted, forecast or
+    bought, and a held one rides to its settlement. Its question, outcome, event title, slug and specific tags, or a
+    weather service as its resolution source, decide; failing those, Polymarket's weather fee category does (or, for
+    a market with no fee category, its weather tag), unless the market is a disease count (config.HEALTH)."""
+    tg = tags(m)
+    words = " ".join([str(m.get(k) or "") for k in ("question", "groupItemTitle", "slug")]
+                     + [str(event_of(m).get("title") or "")] + [t for t in tg if t not in C.WEATHER_GENERIC_TAGS])
+    if weather_text(words) or re.search(C.WEATHER_SOURCES, str(m.get("resolutionSource") or ""), re.I):
+        return True
+    fee = str(m.get("feeType") or "").lower()
+    if fee.startswith("weather") or (not fee and C.WEATHER_CATEGORY_TAGS & set(tg)):
+        return not re.search(C.HEALTH, f"{words} {' '.join(tg)}", re.I)
+    return False
+
+
+def weather_row(row: dict) -> bool:
+    """A sealed snapshot's row, a ticket or a position: its recorded `weather` flag when it has one, else its lane
+    and its words (rows sealed before 2026-12-06 carry no flag)."""
+    if "weather" in row:
+        return bool(row["weather"])
+    return row.get("lane") == "weather" or weather_text(f"{row.get('question') or ''} {row.get('slug') or ''}")
 
 
 def event_of(m: dict) -> dict:
@@ -137,6 +166,8 @@ def eligible(m: dict, now: float | None = None) -> tuple[bool, str]:
     if len(_json_list(m.get("outcomes"))) != 2 or len(tokens(m)) != 2:
         return False, "not binary"
     ln = lane(m)
+    if ln == "weather":
+        return False, WEATHER_WHY
     if ln not in C.LANES:
         return False, f"lane {ln}"
     if ln in C.FOLLOWS_A_MARKET and re.search(C.FINANCE_SKIP, str(m.get("question") or ""), re.I):
@@ -150,7 +181,7 @@ def eligible(m: dict, now: float | None = None) -> tuple[bool, str]:
         return False, "no end date"
     days = (end - now) / 86400
     if not C.DAYS_BAND[0] <= days <= C.DAYS_BAND[1]:
-        return False, "outside 1-60 days"
+        return False, f"outside {C.DAYS_BAND[0]:g}-{C.DAYS_BAND[1]:g} days"
     if len((m.get("description") or "").strip()) < 40:
         return False, "no written rules"
     q = quote(m)
@@ -205,7 +236,7 @@ def deadline_favourite(m: dict, now: float | None = None) -> bool:
     return 0.80 <= max(q["mid"], 1 - q["mid"]) <= 0.95 and 7 <= days <= 30
 
 
-WAYS_IN = ("busiest", "deadline favourite", "mover")   # the queues' names, in ways_in's order (scored by `score`)
+WAYS_IN = ("soonest", "busiest", "deadline favourite", "mover")   # the queues, in ways_in's order (`score` scores them)
 
 # Capitalized words that are not what a bet rides on: question words, the calendar, titles and generic nouns.
 NOT_NAMES = frozenset("""
@@ -237,25 +268,38 @@ def names(question: str) -> set[str]:
     return out
 
 
+def soonest_key(m: dict) -> tuple:
+    """The soonest-ending first (João, 2026-12-06: "when analyzing start from the closest to end markets"), the
+    busiest first among markets that end at the same time; a market with no end date last."""
+    end = _time(m.get("endDate"))
+    return (end if end is not None else float("inf"), -(quote(m)["volume24h"] or 0.0))
+
+
 def ways_in(ok: list[dict], now: float | None = None) -> list[list[dict]]:
-    """The three queues the agenda draws from in turn (sealed: prices choose, the sheets never show them): the busiest
-    markets (cheap to trade), the deadline favourites, and the day's biggest movers (fresh news, often thin)."""
+    """The four queues the agenda draws from in turn (sealed: prices choose, the sheets never show them): the markets
+    ending soonest (João, 2026-12-06), the busiest markets (cheap to trade), the deadline favourites, and the day's
+    biggest movers (fresh news, often thin)."""
     busy = sorted(ok, key=lambda m: -(quote(m)["volume24h"] or 0.0))
-    return [busy, [m for m in busy if deadline_favourite(m, now)], sorted(ok, key=rank_key)]
+    return [sorted(ok, key=soonest_key), busy, [m for m in busy if deadline_favourite(m, now)],
+            sorted(ok, key=rank_key)]
 
 
 def pick(markets: list[dict], n: int = C.AGENDA_N, per_event: int = 2, now: float | None = None,
          keep: tuple = (), first: tuple = (), skip: tuple = ()) -> tuple[list[dict], dict]:
     """The agenda: held markets due for review first (`keep`), then the scouts' picks in their order (`first`), then
-    the three ways in, taken in turn, until `n`. Markets in `skip` (held, not due) never join. At most `per_event`
-    markets of one event, and outside the scouts' picks no lane takes more than a quarter of the day. Returns
-    (agenda, counts by reason)."""
+    the four ways in, taken in turn, until `n`. Markets in `skip` (held, not due) never join, nor does a weather
+    market, held or not (a held one rides to its settlement). At most `per_event` markets of one event, and outside
+    the scouts' picks no lane takes more than a quarter of the day. The agenda is returned soonest-ending first (João,
+    2026-12-06: "when analyzing start from the closest to end markets"), so the first researchers and seat batches
+    take the markets that end first. Returns (agenda, counts by reason)."""
     counts: dict = {}
     ok = []
     keep, skip = tuple(str(k) for k in keep), tuple(str(k) for k in skip)
     for m in markets:
         good, why = eligible(m, now)
-        if str(m.get("id")) in skip:
+        if why == WEATHER_WHY or (str(m.get("id")) in keep + skip and weather(m)):
+            good, why = False, WEATHER_WHY
+        elif str(m.get("id")) in skip:
             good, why = False, "held, not due for review"
         elif str(m.get("id")) in keep and m.get("active") and not m.get("closed"):
             good, why = True, "held"
@@ -302,12 +346,13 @@ def pick(markets: list[dict], n: int = C.AGENDA_N, per_event: int = 2, now: floa
                     break
             if len(agenda) >= n:
                 break
-    return agenda, counts
+    return sorted(agenda, key=soonest_key), counts
 
 
 def scout_batches(markets: list[dict], k: int = C.SCOUTS) -> list[list[dict]]:
-    """Deal the eligible markets into k batches of the same mix: the busiest first, dealt in turn."""
-    ms = sorted(markets, key=lambda m: -(quote(m)["volume24h"] or 0.0))
+    """Deal the eligible markets into k batches of the same mix, the soonest-ending first, dealt in turn: every board
+    runs from the markets that end first (João, 2026-12-06: "when analyzing start from the closest to end markets")."""
+    ms = sorted(markets, key=soonest_key)
     return [b for b in (ms[i::k] for i in range(max(1, k))) if b]
 
 
@@ -317,8 +362,10 @@ def render_scout(batch: list[dict], k: int, of: int, session: str, picks: int = 
     now = now or time.time()
     lines = [f"# Scout board {k} of {of} · session {session} · {len(batch)} markets", "",
              f"Pick the {picks} markets that most deserve the council's deep, blind look, best first, as "
-             f"`PICK <id>: <one line why>` in picks-{k}.md next to this file. Brief: .claude/agents/poly-scout.md.", ""]
-    for m in batch:
+             f"`PICK <id>: <one line why>` in picks-{k}.md next to this file. Brief: .claude/agents/poly-scout.md.",
+             f"The markets run from the soonest-ending: start at the top. Only a side we would rate "
+             f"{C.MIN_SIDE_PROB * 100:.0f}%+ can be bought, in a market ending within {C.DAYS_BAND[1]:g} days.", ""]
+    for m in sorted(batch, key=soonest_key):
         q, end, ev = quote(m), _time(m.get("endDate")), event_of(m)
         days = f"{(end - now) / 86400:.0f}" if end else "?"
         rules = " ".join(str(m.get("description") or "").split())[:280]
@@ -367,7 +414,7 @@ def snapshot(markets: list[dict], agenda: list[dict], session: str) -> dict:
             "id": str(m.get("id")), "slug": m.get("slug"), "question": m.get("question"), "lane": lane(m),
             "event": str(ev.get("id") or ""), "end": m.get("endDate"), "tokens": tokens(m),
             "condition_id": m.get("conditionId"), "via": m.get("_via") if str(m.get("id")) in on_agenda else None,
-            "neg_risk": bool(m.get("negRisk")), **quote(m)}
+            "neg_risk": bool(m.get("negRisk")), "weather": weather(m), **quote(m)}
     return out
 
 
@@ -452,12 +499,25 @@ def fetch_event_outcomes(event_id: str) -> list[str]:
             if m.get("active") and not m.get("closed")]
 
 
+def clarification_text(r) -> str:
+    """One clarification as the sheet shows it: its date and its words. Gamma's rows carry the words in `content`
+    next to chain bookkeeping (adapter address, tx hash, queue times) that only cluttered the seats' sheets (Dec 5:
+    a whole row dict was printed)."""
+    if not isinstance(r, dict):
+        return str(r)
+    text = r.get("content") or r.get("text") or r.get("clarification")
+    if not text:
+        return ""
+    date = str(r.get("scheduledFor") or r.get("createdAt") or "")[:10]
+    return f"{date}: {str(text).strip()}" if date else str(text).strip()
+
+
 def fetch_clarifications(market_id: str) -> list[str]:
     try:
         rows = _get(f"{C.GAMMA}/market-clarifications", {"market_id": market_id})
     except Exception:
         return []
-    return [str(r.get("text") or r.get("clarification") or r) for r in rows or []]
+    return [t for t in (clarification_text(r) for r in rows or []) if t]
 
 
 def fetch_book(token_id: str) -> dict:

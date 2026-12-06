@@ -62,6 +62,23 @@ GEOBLOCK = "https://polymarket.com/api/geoblock"   # Polymarket's answer to "may
 # under "rpc" in config.json replaces this one.
 RPCS = ("https://polygon-bor-rpc.publicnode.com", "https://polygon.drpc.org", "https://1rpc.io/matic")
 RECUSE = re.compile(r"\b(?:anthropic|claude)\b", re.I)    # never trade markets about our own maker
+# Never buy a weather market (João, 2026-12-06: "from now on dont trade weather markets"): a copy of the council's
+# poly/config.py WEATHER, which a test holds equal. A held one may still be sold.
+WEATHER = re.compile(
+    r"temperature|[°º]\s*[cf]\b|\bweather\b|hurricanes?\b|"
+    r"(?<!eurofighter )typhoons?\b(?![- ](?:jets?|fighters?))|cyclones?\b|tornado(?:es|s)?\b(?![- ]cash)|"
+    r"(?:tropical|named|winter|ice)[- ]storms?\b|storm[- ]surge|blizzards?\b|"
+    r"(?<!jon )\bsnow(?:fall|storms?|s|y|ing)?\b(?![- ](?:white|patrol))|\brain(?:fall|s|y|ing)?\b|"
+    r"precipitation|heat[- ]?waves?\b|cold[- ]?(?:snaps?|waves?)\b|hottest(?![- ]100)|warmest|coldest|"
+    r"\bel[- ]ni[nñ]o\b|\bla[- ]ni[nñ]a\b|sea[- ]ice|white[- ]christmas|monsoons?\b|"
+    r"wind[- ]?(?:speeds?|chill|gusts?)\b|humidity", re.I)
+# Never buy a side the council rates under 75%, nor in a market that ends more than 45 days out (João, 2026-12-06:
+# "maybe even 75% and up", "only bet in markets whose resolution is at most in 1.5months away"): copies of the
+# council's poly/config.py MIN_SIDE_PROB and DAYS_BAND, which a test holds equal. A buy ticket's `q` is the council's
+# number for its side and `market_end` its market's scheduled end; a ticket without them (written before 2026-12-06) is not
+# refused for them, and a sale never is.
+MIN_SIDE_PROB = 0.75
+MAX_DAYS = 45.0
 OPEN = {"LIVE", "DELAYED"}                    # an order in any other state is done
 CENT = Decimal("0.01")
 DEFAULTS = {
@@ -91,6 +108,14 @@ def epoch(value) -> float | None:
         return datetime.fromisoformat(str(value).replace("Z", "+00:00")).timestamp()
     except ValueError:
         return None
+
+
+def number(value) -> float | None:
+    try:
+        x = float(value)
+    except (TypeError, ValueError):
+        return None
+    return x if x == x else None
 
 
 def load(name: str, default):
@@ -180,8 +205,16 @@ def refuse(t: dict, state: dict, now: float, cfg: dict, day: float, open_n: int)
         return "not a BUY or SELL of YES or NO", True
     if act == "BUY" and state.get("paused"):
         return f"the council is paused ({state['paused']})", False
-    if RECUSE.search(f"{t.get('question') or ''} {t.get('slug') or ''}"):
+    words = f"{t.get('question') or ''} {t.get('slug') or ''}"
+    if RECUSE.search(words):
         return "a market about our own maker", True
+    if act == "BUY" and (t.get("lane") == "weather" or WEATHER.search(words)):
+        return "a weather market (João: no weather markets)", True
+    q, end = number(t.get("q")), epoch(t.get("market_end"))
+    if act == "BUY" and q is not None and q < MIN_SIDE_PROB - 1e-9:
+        return f"the council rates this side {q * 100:.1f}%: under the {MIN_SIDE_PROB * 100:.0f}% floor (João)", True
+    if act == "BUY" and end is not None and end - now > MAX_DAYS * 86400:
+        return f"the market ends in {(end - now) / 86400:.0f} days: past the {MAX_DAYS:g}-day limit (João)", True
     made, ends = epoch(t.get("ts")), epoch(t.get("expires"))
     if made is None or now - made > float(cfg["max_ticket_age_hours"]) * 3600:
         return f"stale: decided more than {cfg['max_ticket_age_hours']:g} hours ago", True
@@ -492,6 +525,8 @@ def place(t: dict, ex: Exchange, orders: dict, live: bool, now: float) -> None:
         final = "the market's condition id does not match the ticket"
     elif RECUSE.search(f"{m['question']} {m['slug']}"):
         final = "a market about our own maker"
+    elif t["action"] == "BUY" and WEATHER.search(f"{m['question']} {m['slug']}"):
+        final = "a weather market (João: no weather markets)"
     elif not m["open"]:
         final = "the market is not accepting orders"
     if final:

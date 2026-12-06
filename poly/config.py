@@ -46,6 +46,14 @@ BLEND_W = 0.5            # weight on the council's informed estimate, in log-odd
 KELLY_FRACTION = 0.25    # quarter-Kelly during the trial; half-Kelly only after the win condition (section 10)
 MIN_EDGE = 0.04          # expected profit of at least 4 cents a share after costs...
 COST_MULTIPLE = 2.0      # ...and a gap at least twice what getting in (and out, for catalysts) costs
+# The floor (João, 2026-12-06: only bet "on ones where have big probabilities like 60% and up but we think its even
+# more ... so we dont bet in ones that are very low chance, even for our thinking", then "maybe even 75% and up"): a
+# side is bought only when our final number for it, the blend, gives it at least 75%. The blend sits between the
+# council's number and the market's, so the council then rates the side higher still and the market lower: with the
+# market at 60% the council needs about 86%. Adds to a held bet obey it too; a bet held from before is reviewed as
+# always (HOLD, SELL, EXIT on its edge), never sold because of it. History (experiments/side_floor/, the crowd's price
+# standing in for our number): sides at 75c+ made +2.3 to +2.8c per $1 after costs, sides under 75c lost 19-22c.
+MIN_SIDE_PROB = 0.75
 WIDE_SPREAD = 0.20       # seats more than 20 points apart: the stake is halved
 CAP_MARKET = 0.08        # of NAV, at cost
 CAP_GROUP = 0.20         # one event, tournament or person
@@ -62,10 +70,40 @@ PAUSE_DRAWDOWN = 0.30    # NAV 30% under the start pauses the desk for João
 
 # Selection (section 7)
 PRICE_BAND = (0.05, 0.95)
-DAYS_BAND = (1.0, 60.0)
+# Days to the scheduled end: at most 1.5 months (João, 2026-12-06: "only bet in markets whose resolution is at most in
+# 1.5months away"; it was 60). The scan reads only this band, and `size` refuses to buy past it (a held bet past it
+# is still reviewed). History: favourites at 75c+ paid about +4c per $1 in 1-7 days (22-26c a month on the money locked),
+# +0.2 to +4.4c over 22-45 days, -1 to +3c over 46-60 (experiments/side_floor/).
+DAYS_BAND = (1.0, 45.0)
 MAX_SPREAD_TAKE = 0.03   # an EXIT sells at the bid only in a book this tight; wider, it rests a tick inside
 MAX_SPREAD_MAKE = 0.06   # no entry, bought at the ask or rested, in a book wider than this (the scan skips them)
-LANES = ("culture", "mentions", "politics", "geopolitics", "esports", "tech", "weather", "finance", "crypto")
+LANES = ("culture", "mentions", "politics", "geopolitics", "esports", "tech", "science", "finance", "crypto")
+# No weather markets (João, 2026-12-06: "from now on dont trade weather markets"). A weather market asks about the
+# weather itself: a temperature, rain or snow, a storm, heat or cold, a climate record (the hottest year, El Niño, sea
+# ice). It is never scouted, researched, forecast or bought (`scan.weather`, `size`, and the executor on João's
+# server), and one held from before rides to its settlement: no council re-estimates it and the watcher wakes none
+# for its moves. Polymarket's weather fee category also holds disease counts (measles, a pandemic): not weather, so
+# they stay in, as the science lane. WEATHER is matched against the question, the event's title, the slug and the
+# specific tags; the executor keeps a copy (a test holds the two equal). Its exceptions are names: Snow White, Jon
+# Snow, Snow Patrol, Tornado Cash, the Eurofighter Typhoon, triple j's Hottest 100.
+WEATHER = (r"temperature|[°º]\s*[cf]\b|\bweather\b|hurricanes?\b|"
+           r"(?<!eurofighter )typhoons?\b(?![- ](?:jets?|fighters?))|cyclones?\b|tornado(?:es|s)?\b(?![- ]cash)|"
+           r"(?:tropical|named|winter|ice)[- ]storms?\b|storm[- ]surge|blizzards?\b|"
+           r"(?<!jon )\bsnow(?:fall|storms?|s|y|ing)?\b(?![- ](?:white|patrol))|\brain(?:fall|s|y|ing)?\b|"
+           r"precipitation|heat[- ]?waves?\b|cold[- ]?(?:snaps?|waves?)\b|hottest(?![- ]100)|warmest|coldest|"
+           r"\bel[- ]ni[nñ]o\b|\bla[- ]ni[nñ]a\b|sea[- ]ice|white[- ]christmas|monsoons?\b|"
+           r"wind[- ]?(?:speeds?|chill|gusts?)\b|humidity")
+# Where weather markets resolve (temperature buckets: the airport's METAR on aviationweather.gov, the NWS, Wunderground)
+WEATHER_SOURCES = (r"weather\.(?:gov|com)|wunderground|noaa\.gov|metoffice|meteo(?!r)|jma\.go\.jp|bom\.gov\.au|"
+                   r"weather\.gc\.ca|hko\.gov\.hk|knmi\.nl|dwd\.de|aemet\.es|smhi\.se|met\.no|imd\.gov\.in")
+# Polymarket's own broad tags, on weather and disease markets alike (and on a few tech ones): their words never decide.
+WEATHER_GENERIC_TAGS = frozenset({"weather", "weather-&-science", "weather-science", "climate-&-science",
+                                  "climate-science", "science"})
+# Polymarket's weather tags: on a market with no fee category they decide as the weather fee category does.
+WEATHER_CATEGORY_TAGS = frozenset({"weather", "weather-&-science", "weather-science"})
+# A market in the weather fee category is weather unless it is a disease count: the science lane.
+HEALTH = (r"pandemic|epidemic|measles|virus|disease|outbreak|vaccin|\bflu\b|h5n1|covid|mpox|monkeypox|ebola|polio|"
+          r"cholera|dengue")
 # Finance and crypto markets that follow a professional market stay out: Fed decisions track rate futures, and price
 # targets (stocks, indices, coins, GPU rental prices, market caps) track their own market. Company events, listings,
 # approvals and data releases stay in.
@@ -79,7 +117,7 @@ FINANCE_SKIP = (r"\bfed\b|federal reserve|\bfomc\b|interest rates?|\bbps\b|rate 
 # a person was saying like it would scroll through the entire thing, see the odds of each market and decide")
 AGENDA_N = 50            # markets researched in depth a day; 100 once a day fits in about three hours
 SCOUTS = 5               # scouts skim every eligible market, prices in view, on the sealed side
-SCOUT_PICKS = 8          # each scout's picks for the deep, blind pass; the three queues fill the rest of the 50
+SCOUT_PICKS = 8          # each scout's picks for the deep, blind pass; the four queues fill the rest of the 50
 SEAT_BATCH = 10          # markets per seat instance in the blind pass, so no forecaster juggles 50 at once
 # A held market joins the daily agenda only when it is due: it moved REVIEW_MOVE since a council last priced it, no
 # council priced it for REVIEW_EVERY_DAYS, it ends within REVIEW_ENDING_DAYS, or it is a catalyst trade (its exit
