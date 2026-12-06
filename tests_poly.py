@@ -595,6 +595,21 @@ def test_paper_sell_above_the_mid_rests_then_fills_at_its_limit():
     assert "1 expired" in cli._paper_fills() and L.tickets()[-1]["status"] == "expired"
 
 
+def test_the_scorecard_scores_our_last_number_against_the_crowd_on_the_same_markets():
+    """Dec 6: the card printed "our Brier score nan": the one resolved market never reached phase 2, so it had a blind
+    number and no blend. Each resolved market is scored on our last number for it (blend, else informed, else blind)
+    beside the crowd's price on the same markets."""
+    from poly import score as SC
+    fc = [{"market": "1", "q_blind": 0.7, "p_mid": 0.6},                                   # blind only: resolved Yes
+          {"market": "2", "q_blind": 0.2, "q_informed": 0.3, "q_blend": 0.35, "p_mid": 0.4},  # sized: resolved No
+          {"market": "3", "q_blind": 0.5, "p_mid": 0.5}]                                   # still open
+    s = SC.summary(fc, {"1": 1, "2": 0})
+    v = s["ours_vs_crowd"]
+    assert v["n"] == 2, v
+    assert abs(v["ours"] - ((0.7 - 1) ** 2 + 0.35 ** 2) / 2) < 1e-9, v
+    assert abs(v["crowd"] - ((0.6 - 1) ** 2 + 0.4 ** 2) / 2) < 1e-9, v
+
+
 def test_stats_card():
     from poly import card as K
     for path in (C.TICKETS, C.MARKS, C.FORECASTS, K.NAV):
