@@ -64,7 +64,7 @@ own limits, and refuses tickets older than 3 hours. `poly sync` books fills from
 | Binary, order book on, written rules (40+ characters), 1-45 days left (`DAYS_BAND`; `size` refuses a market further out, a held one is still reviewed) | We hold to resolution or sell; long-dated money is locked too long (João, 2026-12-06: "only bet in markets whose resolution is at most in 1.5months away"; it was 60 days); no rules means the Rules lawyer cannot work | His call. The history check (`experiments/side_floor/`, section 4): favourites at 75c+ paid +3.8 to +4.4c per $1 over their last 1-7 days (22-26c a month on the money locked), +0.2 to +4.4c over 22-45 days, -1.1 to +3.0c over 46-60: the far end was the weakest and slowest. Wide ranges: 120-470 bets a cell |
 | Price 5-95% at the scan | Outside it the edge after costs and the tick is tiny, and resolution risk dominates | A prior |
 | Spread at most 6 points | A wider book is not a price: a blend toward its mid is noise, and a fill is adverse | A prior (`MAX_SPREAD_MAKE`) |
-| Markets about Anthropic or Claude are never traded | We cannot be neutral about our own maker | A rule, not a number |
+| Markets about Anthropic or Claude are never traded, nor any outcome of an event that lists them | We cannot be neutral about our own maker, nor about the field it competes in | A rule, not a number |
 
 ### 3.2 Stage 1: the scouts (`poly scout`, `.claude/agents/poly-scout.md`)
 
@@ -94,7 +94,9 @@ seat batches take the markets that end first (João: "when analyzing start from 
 | At most 2 per event | One event's outcomes share one story: the 20% group cap binds anyway | |
 
 A market the council recused itself from (`config.RECUSED_IDS`) never reaches the agenda again (Dec 5: a recused
-market came back through a queue, PR 73).
+market came back through a queue, PR 73), nor does any outcome of an event whose field lists our maker
+(`scan.maker_events`; the scan also reads each agenda event's own outcome list and picks again without such a field:
+Dec 6, two "best AI model" markets took ten seats' work they could never trade).
 
 ### 3.4 Stage 2: research, the wall, the seats
 

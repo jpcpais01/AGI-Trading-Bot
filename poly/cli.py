@@ -147,10 +147,13 @@ def cmd_scout(args):
     markets = json.loads(Path(args.from_file).read_text()) if args.from_file else S.fetch_markets(now=now)
     counts: dict = {}
     ok = []
+    maker = S.maker_events(markets)   # a field that lists our maker is about it in substance (Dec 6)
     for m in markets:
         good, why = S.eligible(m, now)
         if good and str(m.get("id")) in keep:
             good, why = False, "held (reviewed anyway)"
+        elif good and str(S.event_of(m).get("id")) in maker:
+            good, why = False, "recused (our maker)"
         counts[why or "eligible"] = counts.get(why or "eligible", 0) + 1
         if good:
             ok.append(m)
@@ -289,6 +292,23 @@ def cmd_scan(args):
             due = set(keep) - weather
         agenda, counts = S.pick(markets, n=args.n, now=now, keep=tuple(due), first=tuple(picks),
                                 skip=tuple(keep - due))
+        fields: dict = {}     # event id -> its open outcomes, read once from the event itself
+        if not args.from_file:
+            # An event's quieter outcomes are missing from the busiest-2,000 fetch, so `pick` can miss that a field
+            # names our maker (Dec 6: two "best AI model" markets of fields that list Anthropic took research slots
+            # they could never trade). Each agenda event's own outcomes are read; a field that names our maker leaves
+            # the agenda, and the pick runs again without it.
+            recused: set = set()
+            for _ in range(3):
+                for ev in {S.event_of(m).get("id") for m in agenda} - {None} - set(fields):
+                    fields[ev] = S.fetch_event_outcomes(str(ev))
+                late = {str(ev) for ev in {S.event_of(m).get("id") for m in agenda} - {None}
+                        if str(ev) not in recused and S.names_our_maker(fields.get(ev))}
+                if not late:
+                    break
+                recused |= late
+                agenda, counts = S.pick(markets, n=args.n, now=now, keep=tuple(due), first=tuple(picks),
+                                        skip=tuple(keep - due), recused=tuple(recused))
         if keep:
             print(f"Held {len(keep)}: {len(due)} due for review today ("
                   + ", ".join(f"{k} {v}" for k, v in sorted(review.items()) if k not in ("not due", "weather"))
@@ -304,7 +324,8 @@ def cmd_scan(args):
             # sheets (Dec 4 19:14: Dust II's sheet named one other map of six, NiP's five other teams of eleven).
             # Each agenda event's full list of open outcomes comes from the event itself: names only, no prices.
             for ev in {S.event_of(m).get("id") for m in agenda} - {None}:
-                sibs[ev] = S.fetch_event_outcomes(str(ev)) or sibs.get(ev, [])
+                got = fields[ev] if ev in fields else S.fetch_event_outcomes(str(ev))
+                sibs[ev] = got or sibs.get(ev, [])
     snap = S.snapshot(pool, agenda, session)
     path = sealed.seal(snap, session)
     sheets = []

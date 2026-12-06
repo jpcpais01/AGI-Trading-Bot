@@ -1906,6 +1906,31 @@ def test_recused_ids_never_reach_the_agenda():
     assert not ok and "recused" in why, (ok, why)
 
 
+def test_a_field_that_names_our_maker_is_recused_whole():
+    """Dec 6: "Will Google have the best AI model on December 15?" and its end-of-year twin took two research slots and
+    ten seats' work; each is one outcome of an event whose field lists Anthropic, so neither could ever be traded. A
+    market whose event's outcomes name our maker is recused like one whose own text names it, also when only the
+    event's own outcome list (read after the pick) shows it."""
+    google = mk(31, "Will Google have the best AI model on December 15, 2026?", ["Tech"], event="ai15",
+                groupItemTitle="Google")
+    ours = mk(32, "Will Anthropic have the best AI model on December 15, 2026?", ["Tech"], event="ai15",
+              groupItemTitle="Anthropic")
+    other = mk(33, "Will the Senate pass the stopgap by December 12?", ["Politics"])
+    late = mk(34, "Will OpenAI have the best AI model at the end of 2026?", ["Tech"], event="ai31",
+              groupItemTitle="OpenAI")
+    assert S.maker_events([google, ours, other, late]) == {"ai15"}
+    assert S.names_our_maker(["Google", "Anthropic"]) and not S.names_our_maker(["Google", "OpenAI", None])
+    agenda, counts = S.pick([google, ours, other, late], n=10, now=NOW)
+    assert {m["id"] for m in agenda} == {"33", "34"}, [m["id"] for m in agenda]
+    assert counts.get("recused (our maker)") == 2, counts
+    # The fetch held only the busiest markets: "ai31"'s Anthropic outcome shows only in the event's own list.
+    agenda, counts = S.pick([google, ours, other, late], n=10, now=NOW, recused=("ai31",))
+    assert {m["id"] for m in agenda} == {"33"}, [m["id"] for m in agenda]
+    # A held market in such a field still gets its review (it was bought before the rule; it is never added to).
+    agenda, _ = S.pick([google, ours, other], n=10, now=NOW, keep=("31",))
+    assert "31" in {m["id"] for m in agenda}
+
+
 def test_phase2_asks_carry_no_price_and_no_ledger_path():
     """Dec 5: the prompt told the chair to send seats "the market's price and book" in phase 2, which the seat brief
     forbids; four seats flagged a LEAK. The ask carries the researcher's facts whole, never a price or a ledger path."""

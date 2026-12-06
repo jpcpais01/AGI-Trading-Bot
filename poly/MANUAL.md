@@ -149,7 +149,8 @@ chair starts blind.
 - Phase 1 never sees a price: not the chair, not a seat. A leak is reported in the decision, never hidden.
 - Nothing here places an order. In live mode `size --record` writes a ticket; the executor on João's server places
   it with a session key that cannot withdraw. Never ask for, print or store a key.
-- Markets about Anthropic or Claude are never traded (the scan drops them).
+- Markets about Anthropic or Claude are never traded (the scan drops them), nor any market of an event whose outcomes list them
+  ("Which company has the best AI model?": Google's market is one outcome of a field that lists Anthropic).
 - The caps, the quarter-Kelly fraction and the pause change only if João asks.
 
 ## Going live (once)
