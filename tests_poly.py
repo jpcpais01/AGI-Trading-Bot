@@ -1977,16 +1977,26 @@ def test_blind_notes_drop_our_side_and_numbers():
               "## 939393 A bridge hit by Dec 31: we hold NO\n- Thesis: no strike since Nov 19. Against us: the rail "
               "span still runs.\n"
               "## 929292 Helsinki high exactly 5°C on Dec 6: we hold NO\n- Thesis: pooled ensembles give 5°C about "
-              "56%.\n- Rules: the highest whole-degree reading.\n")
+              "56%.\n- Rules: the highest whole-degree reading.\n"
+              "## 949494 A CEO out by Dec 31\n- Thesis: the board reinstated him on Nov 23. The 10-Q NO is the other "
+              "side of the story.\n- Next date: the 10-Q.\n"
+              "### 959595 Film A the year's top grosser\n- Dated facts: Film A $959.1M; only Film B can pass it.\n"
+              "  it; see the Film B theses above. Not traded: it would double the film bet.\n"
+              "### 969696 A leader out by Dec 20\n- Not traded (chair, Dec 5 15:21 UTC): the deciding fact lands\n"
+              "  within hours.\n- Rules: Yes if he leaves office by Dec 20.\n")
     out = BR.blind_notes(theses)
     for gone in ("we hold", "Status", "Exit if", "Our latest", "Card", "we bet", "12%", "15%", "40%", "42.5%",
                  "our latest", "35%", "chair pass", "31-35%", "Seats:", "929292", "56%", "whole-degree",
-                 "Against us"):
+                 "Against us", "10-Q NO", "other side", "Not traded", "film bet",
+                 "within hours"):
         assert gone not in out, (gone, out)
     for kept in ("## 515151 Thing happens by Dec 31", "the vote is set for Jan 9", "Yes needs a signed law",
                  "Next date: Jan 9", "### 626262 Other thing by Dec 15", "the summit is Dec 20",
                  "717171 A count above 9: the data post on Fridays", "818181 London exactly 8 on Dec 7.",
-                 "the NT 10-Q cites an inquiry. Anchors: ADM 2024.", "Against this reading: the rail span still runs"):
+                 "the NT 10-Q cites an inquiry. Anchors: ADM 2024.", "Against this reading: the rail span still runs",
+                 "- Thesis: the board reinstated him on Nov 23.", "Film A $959.1M; only Film B can pass it.",
+                 "  it; see the Film B theses above.", "### 969696 A leader out by Dec 20",
+                 "- Rules: Yes if he leaves office by Dec 20."):
         assert kept in out, (kept, out)
 
 if __name__ == "__main__":
