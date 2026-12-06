@@ -92,6 +92,10 @@
   plenum notice ends Mon Dec 14, a few hours after "Netanyahu out by Dec 13" closes and inside "government by Dec 15".
   For a deadline market, map the procedure's calendar (sitting days, notice rules, time zones) against the cutoff
   before anything else. Score both on Dec 14-16.
+- 2026-12-06: the painting's "9 near misses in sight" ran through three padlocks and the preview's text check said
+  OK (it only compared text with text, on element boxes); the chair moved the label by hand before posting, and
+  previewing the filed SVG left a `.good.svg` copy in the journal. PR 83: the check flags a label across a `<use>`
+  icon and confirms overlaps on glyph cells; a filed sketch's preview leaves no copy.
 - Open (for João's review, needs evidence): when phase 2 finds the blind cards missed the deciding fact, informed
   numbers may stay anchored near the blind number (Iran Dec 22: 84.5 -> 44). Idea: mark such
   markets `gap`, ask for a fresh number from the full dated facts, and score gap markets' informed numbers separately
