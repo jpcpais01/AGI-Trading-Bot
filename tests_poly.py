@@ -1973,10 +1973,12 @@ def test_blind_notes_drop_our_side_and_numbers():
               "### Also passed on Dec 5 (our latest)\n- 717171 A count above 9 (42.5%): the data post on Fridays.\n"
               "- 818181 London exactly 8 on Dec 7 (35%; chair pass, just over the bar on the night-split weight).\n"
               "## 919191 A filing by Dec 23: we hold NO\n- Thesis: the NT 10-Q cites an inquiry. Seats: ~31-35% by "
-              "Dec 9 plus ~12% for Dec 10-23. Anchors: ADM 2024.\n")
+              "Dec 9 plus ~12% for Dec 10-23. Anchors: ADM 2024.\n"
+              "## 929292 Helsinki high exactly 5°C on Dec 6: we hold NO\n- Thesis: pooled ensembles give 5°C about "
+              "56%.\n- Rules: the highest whole-degree reading.\n")
     out = BR.blind_notes(theses)
     for gone in ("we hold", "Status", "Exit if", "Our latest", "Card", "we bet", "12%", "15%", "40%", "42.5%",
-                 "our latest", "35%", "chair pass", "31-35%", "Seats:"):
+                 "our latest", "35%", "chair pass", "31-35%", "Seats:", "929292", "56%", "whole-degree"):
         assert gone not in out, (gone, out)
     for kept in ("## 515151 Thing happens by Dec 31", "the vote is set for Jan 9", "Yes needs a signed law",
                  "Next date: Jan 9", "### 626262 Other thing by Dec 15", "the summit is Dec 20",

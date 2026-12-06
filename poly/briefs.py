@@ -83,15 +83,22 @@ def blind_notes(theses: str) -> str:
     """The seats' copy of notes/theses.md: the dated facts and rules of held and watched markets, without our side, our
     numbers or the card (Dec 5: a seat flagged that a held market's side plus our informed number bounds the price the
     council bet against, and set both aside; the seats read this extract instead)."""
-    out, skip = [], False
+    out, skip, weather = [], False, False
     for line in theses.splitlines():
         if line.startswith("#"):
+            # A weather entry is left out whole: no council forecasts weather again (João, 2026-12-06), and its model
+            # odds ("pooled ensembles give 5°C about 56%") read like a forecaster's number (Dec 6: a seat flagged one).
+            weather = bool(re.match(r"#{2,3}\s+\d+\b", line)) and bool(re.search(C.WEATHER, line, re.I))
+            if weather:
+                continue
             skip = False
             line = re.sub(r":\s*we (?:hold|bid|held|sold)\b.*$", "", line, flags=re.I)
             line = re.sub(r"\s*\((?:our|blind|informed)[^)]*\)", "", line, flags=re.I)
             if re.match(r"#+\s*Theses\b", line):
                 line = "# Earlier councils' dated facts (the seats' copy: no side, no numbers of ours)"
             out.append(line)
+            continue
+        if weather:
             continue
         m = re.match(r"^- ([A-Za-z' ]+):", line)
         if m:
