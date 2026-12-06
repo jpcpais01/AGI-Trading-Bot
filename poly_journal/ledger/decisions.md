@@ -9,8 +9,8 @@ Think time: 91m 16s (session start -> decisions) · Stages: 2m 20s before the fi
 | Military action against the Crimean Bridge by Dec 31, 7337258 (held NO) | 11% → 9% (spread 3) | 21.0% | 14.0% | HOLD, edge +7.0: no strike or even an intercepted attempt since Nov 19; the book is falling toward us |
 | US x Iran ceasefire continues through Dec 7, 7489691 | 91% (blind; spread 5) | 83.5% | 87.7% | PASS: the caps leave $0.70, under the $4.15 minimum order (and 3.7 points at the ask, under the bar) |
 Held: the five reviewed above HOLD. The other 15 rode without review (not due); 5 of them are weather bets that ride to
-  settlement (João, 2026-12-06): Helsinki 5°C and Jeddah 30°C (NO) settled against us today; Wellington, Chicago and
-  Paris settle Dec 7.
+  settlement (João, 2026-12-06): Helsinki 5°C and Jeddah 30°C (NO) came in against us today (their markets are
+  settling); Wellington, Chicago and Paris settle Dec 7.
 Passed: nine near misses at the blind number, every one capped by cash ($0.70 free): 7489691 (above), Grok 4.8+ by
   Dec 9 (7319585), shutdown by Dec 12 (6364436) and by Dec 31 (6364437), Trump and Xi hug at the G20 (7549986), Russia
   military action against an EU country (4713962, the Rules lawyer's UNTRADEABLE flag: a live UMA vote), Satoshi's
@@ -22,7 +22,7 @@ Passed: nine near misses at the blind number, every one capped by cash ($0.70 fr
 Stopped because: the cash. 100% deployed before the council began ($99.30 of $100 cost in 20 bets, $0.70 free), so
   only an EXIT or a SELL could have funded a trade, and all five reviews held. 20 of 40 positions; the server's 24-hour
   limit leaves $120.62; 0 of its 10 open-order slots taken. NAV $89.09 (-10.9% since the start; the two weather bets
-  that settled today cost $7.25).
+  that lost today cost $7.25).
 Process notes:
 - LEAK (our own numbers and side, not prices) in notes.blind.md: (a) "(35%; chair pass ...)" and "(26%; spread too
   wide)" on two passed weather markets; (b) a thesis's "Seats:" line with earlier seats' percentages (7578113); (c) our
@@ -40,7 +40,8 @@ Process notes:
 - arena.ai refused every fetch (HTTP 403): added to the refused sites. Phase 1 research ran 24 minutes against the
   15-minute box (one researcher wrote nothing for 22 minutes until "write what you have now").
 - Cash-starved: the wide pass (50 markets, 25 seats, ~70 minutes) could only feed the five held reviews. Cash frees as
-  bets settle (three weather bets on Dec 7, the shutdown and Grok clusters from Dec 9) or with a deposit.
+  bets settle (three weather bets on Dec 7, the two Israel bets Dec 13-15, the Doomsday opening bets after Dec 20)
+  or with a deposit.
 The sharpest thing said: "28% needs a reason the vote comes by Sunday Dec 13 (a special session), and I have not seen one." (Quant, Netanyahu out by Dec 13)
 
 ## 2026-12-05 15:27 UTC DAILY — Seven bets; the cash ran out before the edges did
