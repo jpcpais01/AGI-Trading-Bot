@@ -127,14 +127,16 @@ def room(book: Book, market: str, group: str | None, catalyst: bool) -> tuple[fl
 
 
 def plan(q: float, quote: Quote, book: Book, market: str, group: str | None = None, kind: str = "hold",
-         seat_spread: float = 0.0, taker: bool = False) -> Plan:
-    """Size one entry. `q` is the blended probability of YES (for a catalyst: the expected exit price of YES).
+         seat_spread: float = 0.0, taker: bool = False, days: float | None = None) -> Plan:
+    """Size one entry. `q` is the blended probability of YES (for a catalyst: the expected exit price of YES);
+    `days` the days left to the market's scheduled end (None: not checked).
 
     A maker rests one tick inside the spread (or joins the bid when the spread is one tick); a taker lifts the ask.
     The edge is measured from the mid for a maker (no credit for the spread it earns: fills come when the price
     moves against us) and from the ask plus the fee for a taker. A catalyst also pays to get out: half the spread
-    and the taker fee. We trade only if the expected profit is at least MIN_EDGE a share and the gap to the mid is
-    at least COST_MULTIPLE times the cost.
+    and the taker fee. We buy only a market that ends within DAYS_BAND's 45 days and a side the blend gives at least
+    MIN_SIDE_PROB (João, 2026-12-06), and trade only if the expected profit is at least MIN_EDGE a share and the gap
+    to the mid is at least COST_MULTIPLE times the cost.
     """
     if not (0 < quote.bid < quote.ask < 1):
         return Plan(False, "no two-sided book")
@@ -147,6 +149,11 @@ def plan(q: float, quote: Quote, book: Book, market: str, group: str | None = No
     if quote.spread > C.MAX_SPREAD_MAKE + EPS:          # a book this wide is not a price, to buy at or to rest in
         return Plan(False, f"spread {quote.spread * 100:.1f} points: over the {C.MAX_SPREAD_MAKE * 100:.0f}-point "
                            f"limit", side=side)
+    if days is not None and days > C.DAYS_BAND[1] + EPS:  # João, 2026-12-06: resolution 1.5 months away at most
+        return Plan(False, f"ends in {days:.0f} days: past the {C.DAYS_BAND[1]:g}-day limit", side=side)
+    if q_s < C.MIN_SIDE_PROB - EPS:                     # the floor: never a side we rate under 75% (João, 2026-12-06)
+        return Plan(False, f"our {side} {q_s * 100:.1f}%: under the {C.MIN_SIDE_PROB * 100:.0f}% floor", side=side,
+                    q=q_s, mid=mid, gap=q_s - mid)
     if taker:
         price, fee = ask, taker_fee(ask, quote.fee_rate, quote.fee_exp)
     else:
@@ -194,7 +201,7 @@ def plan(q: float, quote: Quote, book: Book, market: str, group: str | None = No
 
 
 def entry(q: float, quote: Quote, book: Book, market: str, group: str | None = None, kind: str = "hold",
-          seat_spread: float = 0.0, how: str = "best") -> Plan:
+          seat_spread: float = 0.0, how: str = "best", days: float | None = None) -> Plan:
     """The order for a new or added position (João, 2026-12-04: "stop waiting for things to fill. If the market
     order possible right now still has a very good edge from what we think the real odd is, then just put it").
 
@@ -202,7 +209,7 @@ def entry(q: float, quote: Quote, book: Book, market: str, group: str | None = N
     not, a maker bid one tick inside the spread may still clear it (measured from the mid) and rests instead.
     "take" buys at the ask or passes; "make" only rests a bid (the design before 2026-12-04).
     """
-    args = dict(group=group, kind=kind, seat_spread=seat_spread)
+    args = dict(group=group, kind=kind, seat_spread=seat_spread, days=days)
     if how == "make":
         return plan(q, quote, book, market, taker=False, **args)
     take = plan(q, quote, book, market, taker=True, **args)

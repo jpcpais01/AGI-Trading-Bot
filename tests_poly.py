@@ -144,22 +144,74 @@ def test_lint_reads_every_censor_batch_on_the_sealed_side():
 
 # ---- the book ----
 
+class floor_off:
+    """The sizing arithmetic alone, the 75% floor off: the design's examples are long shots, which the floor (João,
+    2026-12-06) now refuses before any arithmetic. test_the_floor_and_the_day_limit covers the floor itself."""
+
+    def __enter__(self):
+        self.saved, C.MIN_SIDE_PROB = C.MIN_SIDE_PROB, 0.0
+
+    def __exit__(self, *exc):
+        C.MIN_SIDE_PROB = self.saved
+
+
 def test_blend_and_the_design_example():
     assert abs(B.blend(0.30, 0.20) - 0.2466) < 1e-4
     assert abs(B.blend(0.30, 0.30) - 0.30) < 1e-9
     q = B.blend(0.30, 0.20)
-    plan = B.plan(q, B.Quote(0.19, 0.21, 0.01, 5, 0.05, 1), B.Book(100, 100), "m1")
-    assert plan.ok and plan.side == "YES" and plan.maker and plan.price == 0.20
-    assert abs(plan.kelly - 0.0583) < 1e-3 and abs(plan.stake - 1.457) < 0.01 and plan.shares == 7.28
-    taker = B.plan(q, B.Quote(0.19, 0.21, 0.01, 5, 0.05, 1), B.Book(100, 100), "m1", taker=True)
-    assert not taker.ok and "under the 4-point minimum" in taker.reason      # the ask and the fee eat the edge
+    no = B.plan(q, B.Quote(0.19, 0.21, 0.01, 5, 0.05, 1), B.Book(100, 100), "m1")
+    assert not no.ok and no.reason == "our YES 24.7%: under the 75% floor" and no.side == "YES", no.reason
+    with floor_off():
+        plan = B.plan(q, B.Quote(0.19, 0.21, 0.01, 5, 0.05, 1), B.Book(100, 100), "m1")
+        assert plan.ok and plan.side == "YES" and plan.maker and plan.price == 0.20
+        assert abs(plan.kelly - 0.0583) < 1e-3 and abs(plan.stake - 1.457) < 0.01 and plan.shares == 7.28
+        taker = B.plan(q, B.Quote(0.19, 0.21, 0.01, 5, 0.05, 1), B.Book(100, 100), "m1", taker=True)
+        assert not taker.ok and "under the 4-point minimum" in taker.reason      # the ask and the fee eat the edge
+
+
+def test_the_floor_and_the_day_limit():
+    """João, 2026-12-06: buy only a side we rate 75%+ ("so we dont bet in ones that are very low chance, even for our
+    thinking") in a market that ends within 1.5 months. Our number is the blend, so the council must rate the side
+    higher still: with the market at 60%, about 86%."""
+    assert C.MIN_SIDE_PROB == 0.75 and C.DAYS_BAND == (1.0, 45.0)
+    quote = B.Quote(0.59, 0.61)
+    assert B.blend(0.85, 0.60) < 0.75 < B.blend(0.86, 0.60)
+    low = B.plan(B.blend(0.85, 0.60), quote, B.Book(100, 100), "m1")
+    assert not low.ok and "under the 75% floor" in low.reason and low.side == "YES", low.reason
+    high = B.plan(B.blend(0.86, 0.60), quote, B.Book(100, 100), "m1")
+    assert high.ok and high.side == "YES" and high.q >= 0.75, high.reason
+    # The side the blend favours is the one judged: our NO at 70% is under the floor, at 80% it is bought
+    assert "our NO 70.0%: under the 75% floor" == B.plan(0.30, quote, B.Book(100, 100), "m1").reason
+    assert B.plan(0.20, quote, B.Book(100, 100), "m1").ok
+    edge = B.plan(0.75, B.Quote(0.59, 0.61), B.Book(100, 100), "m1")          # exactly 75%: the floor allows it
+    assert edge.ok and abs(edge.q - 0.75) < 1e-9, edge.reason
+    # Every way in obeys it: the ask, a resting bid, an add to a held market, a catalyst
+    for how in ("best", "take", "make"):
+        assert "floor" in B.entry(0.30, quote, B.Book(100, 100), "m1", how=how).reason
+    held = B.Book(100, 90, exposure={"m1": 5.0}, positions=1)
+    assert "floor" in B.plan(0.30, quote, held, "m1").reason
+    assert "floor" in B.plan(0.30, quote, B.Book(100, 100), "m1", kind="catalyst").reason
+    # 1.5 months at most to the scheduled end (João, 2026-12-06); unknown days are not checked here (the scan is)
+    far = B.entry(0.20, quote, B.Book(100, 100), "m1", days=46)
+    assert not far.ok and far.reason == "ends in 46 days: past the 45-day limit", far.reason
+    assert B.entry(0.20, quote, B.Book(100, 100), "m1", days=45).ok and B.entry(0.20, quote, B.Book(100, 100), "m1").ok
+    # The shortlist's count line buckets them
+    from poly import cli
+    assert cli._why_not(low.reason) == "our side under the 75% floor" == cli.FLOOR_WHY
+    assert cli._why_not(far.reason) == "ends past 45 days" == cli.DAYS_WHY
 
 
 def test_no_side_spread_and_caps():
     quote = B.Quote(0.59, 0.61)
-    plan = B.plan(0.30, quote, B.Book(100, 100), "m1")
-    assert plan.ok and plan.side == "NO" and abs(plan.price - 0.40) < 1e-9 and abs(plan.q - 0.70) < 1e-9
+    plan = B.plan(0.20, quote, B.Book(100, 100), "m1")
+    assert plan.ok and plan.side == "NO" and abs(plan.price - 0.40) < 1e-9 and abs(plan.q - 0.80) < 1e-9
     assert plan.notional <= 8.0 + 1e-9 and "8% in one market" in plan.reason   # Kelly wants more: the cap binds
+    with floor_off():
+        _caps_and_books(quote)
+
+
+def _caps_and_books(quote):
+    """The spread limit, the ask in a tight book and every cap, on a NO the floor would refuse (our 55%)."""
     wide = B.plan(0.45, B.Quote(0.55, 0.65), B.Book(100, 100), "m1")
     assert not wide.ok and "spread" in wide.reason
     take = B.plan(0.45, B.Quote(0.58, 0.62), B.Book(100, 100), "m1", taker=True)
@@ -188,15 +240,21 @@ def test_entry_buys_at_the_ask_when_the_edge_there_clears():
     assert lula.ok and not lula.maker and lula.side == "NO" and abs(lula.price - 0.85) < 1e-9 and not lula.take_why
     assert lula.net > C.MIN_EDGE and lula.notional <= 8.0 + 1e-9              # the 8%-a-market cap still binds
     q, quote = B.blend(0.30, 0.20), B.Quote(0.19, 0.21, 0.01, 5, 0.05, 1)      # the design example: the fee eats it
-    rest = B.entry(q, quote, B.Book(100, 100), "m1")
-    assert rest.ok and rest.maker and rest.price == 0.20 and "under the 4-point minimum" in rest.take_why
-    assert not B.entry(q, quote, B.Book(100, 100), "m1", how="take").ok           # --taker: the ask or nothing
+    with floor_off():
+        rest = B.entry(q, quote, B.Book(100, 100), "m1")
+        assert rest.ok and rest.maker and rest.price == 0.20 and "under the 4-point minimum" in rest.take_why
+        assert not B.entry(q, quote, B.Book(100, 100), "m1", how="take").ok       # --taker: the ask or nothing
     made = B.entry(B.blend(0.03, 0.1735), B.Quote(0.15, 0.197, 0.001, 5, 0.01, 1), B.Book(100, 100), "m1",
                    how="make")
     assert made.ok and made.maker and abs(made.price - 0.804) < 1e-9          # --maker: a tick over the bid
 
 
 def test_minimum_order_rounding():
+    with floor_off():
+        _minimum_order_rounding()
+
+
+def _minimum_order_rounding():
     quote = B.Quote(0.19, 0.21, min_size=5)                                    # 5 shares at 0.20 = $1.00
     up = B.plan(0.245, quote, B.Book(50, 50), "m1")                            # quarter-Kelly $0.70: round up
     assert up.ok and up.shares == 5 and abs(up.notional - 1.0) < 1e-9, up.as_dict()
@@ -256,6 +314,51 @@ def test_scores():
     assert s["leans"]["No"]["brier_ours"] < s["leans"]["No"]["brier_market"]
 
 
+def test_score_by_how_sure_we_were():
+    """João, 2026-12-06: the 75% floor is judged on real results. Forecasts (bet or not) and bets, by our number for
+    the side (the blend), against the crowd's."""
+    fc = [{"market": "1", "q_blind": 0.10, "p_mid": 0.30},                       # blend 18%: our No 82%
+          {"market": "2", "q_blind": 0.90, "q_informed": 0.97, "q_blend": 0.95, "p_mid": 0.70, "p_reveal": 0.80},
+          {"market": "3", "q_blind": 0.30, "q_informed": 0.40, "p_mid": 0.20},   # blend 29%: our Yes 29%
+          {"market": "4", "q_blind": 0.10, "p_mid": 0.30},                       # a 50/50 resolution: no side
+          {"market": "5", "q_blind": 0.10, "p_mid": 0.30}]                       # not resolved
+    outs = {"1": 0.0, "2": 1.0, "3": 0.0, "4": 0.5}
+    fb = SC.forecast_bands(fc, outs)
+    assert set(fb) == {"75-90%", "90%+", "under 60%"}, fb
+    assert fb["75-90%"]["n"] == 1 and fb["75-90%"]["happened"] == 1 and abs(fb["75-90%"]["crowd"] - 0.70) < 1e-9
+    assert abs(fb["75-90%"]["ours"] - (1 - B.blend(0.10, 0.30))) < 1e-9
+    assert abs(fb["75-90%"]["paper"] - (1 / 0.70 - 1)) < 1e-9 and fb["under 60%"]["paper"] == -1
+    assert abs(fb["90%+"]["ours"] - 0.95) < 1e-9 and abs(fb["90%+"]["crowd"] - 0.80) < 1e-9   # the price it was sized at
+    assert fb["90%+"]["brier_ours"] < fb["90%+"]["brier_crowd"]
+    assert SC.band_order() == ["under 60%", "60-75%", "75-90%", "90%+"] and SC.band_of(0.75) == "75-90%"
+    tix = [{"id": "a", "ts": "2026-12-05T10:00:00Z", "market": "1", "side": "NO", "action": "BUY", "mode": "live",
+            "status": "filled", "shares": 10, "fill_price": 0.70, "fee": 0.0, "q": 0.82, "mid": 0.70},
+           {"id": "b", "ts": "2026-12-05T10:00:00Z", "market": "3", "side": "YES", "action": "BUY", "mode": "live",
+            "status": "filled", "shares": 10, "fill_price": 0.20, "fee": 0.0, "q": 0.29, "mid": 0.20},
+           {"id": "c", "ts": "2026-12-05T10:00:00Z", "market": "6", "side": "YES", "action": "BUY", "mode": "live",
+            "status": "filled", "shares": 5, "fill_price": 0.80, "fee": 0.0, "q": 0.92, "mid": 0.80},
+           {"id": "d", "ts": "2026-12-05T10:00:00Z", "market": "7", "side": "YES", "action": "BUY", "mode": "live",
+            "status": "filled", "shares": 4, "fill_price": 0.75, "fee": 0.0, "q": 0.80, "mid": 0.75},
+           {"id": "e", "ts": "2026-12-05T11:00:00Z", "market": "7", "side": "YES", "action": "SELL", "mode": "live",
+            "status": "filled", "shares": 4, "fill_price": 0.85, "fee": 0.0},
+           {"id": "f", "ts": "2026-12-05T10:00:00Z", "market": "8", "side": "YES", "action": "BUY", "mode": "paper",
+            "status": "filled", "shares": 4, "fill_price": 0.75, "fee": 0.0, "q": 0.80, "mid": 0.75},
+           {"id": "g", "ts": "2026-12-05T10:00:00Z", "market": "9", "side": "YES", "action": "BUY", "mode": "live",
+            "status": "filled", "shares": 4, "fill_price": 0.75, "fee": 0.0},
+           {"id": "h", "ts": "2026-12-05T10:00:00Z", "market": "10", "side": "YES", "action": "BUY", "mode": "live",
+            "status": "open", "shares": 4, "price": 0.75, "fee": 0.0, "q": 0.80, "mid": 0.75}]
+    marks = {"6": [("2026-12-05T09:00:00Z", 0.70), ("2026-12-05T12:00:00Z", 0.85)]}
+    bb = SC.bet_bands(tix, outs, marks, mode="live")
+    assert set(bb) == {"75-90%", "under 60%", "90%+"}, bb                       # no paper, no unfilled, no q: no band
+    hi = bb["75-90%"]                                                           # market 1 resolved, market 7 sold
+    assert hi["bets"] == 2 and hi["settled"] == 2 and hi["resolved"] == 1 and hi["won"] == 1 and hi["open"] == 0
+    assert abs(hi["pnl"] - (3.0 + 0.4)) < 1e-9 and abs(hi["staked"] - 10.0) < 1e-9
+    assert abs(hi["we_expected"] - 0.82) < 1e-9 and abs(hi["crowd_expected"] - 0.70) < 1e-9
+    assert abs(bb["under 60%"]["pnl"] + 2.0) < 1e-9 and bb["under 60%"]["pnl_per_dollar"] == -1
+    top = bb["90%+"]
+    assert top["open"] == 1 and top["clv_n"] == 1 and abs(top["clv"] - 0.05) < 1e-9 and top["pnl_per_dollar"] is None
+
+
 # ---- the scanner ----
 
 def test_lanes_and_eligibility():
@@ -271,7 +374,9 @@ def test_lanes_and_eligibility():
     assert S.eligible(mk(1, "Will X win?", ["Politics"]), NOW) == (True, "")
     assert S.eligible(mk(1, "Lakers vs Celtics", ["NBA"]), NOW)[1] == "lane sports"
     assert S.eligible(mk(1, "Will Anthropic release a model?", ["Tech"]), NOW)[1] == "recused (our maker)"
-    assert S.eligible(mk(1, "q", ["Politics"], days=90), NOW)[1] == "outside 1-60 days"
+    assert S.eligible(mk(1, "q", ["Politics"], days=90), NOW)[1] == "outside 1-45 days"
+    assert S.eligible(mk(1, "q", ["Politics"], days=46), NOW)[1] == "outside 1-45 days"         # 1.5 months at most
+    assert S.eligible(mk(1, "q", ["Politics"], days=44), NOW) == (True, "")
     assert S.eligible(mk(1, "q", ["Politics"], mid=0.97), NOW)[1] == "price outside 5-95"
     assert S.eligible(mk(1, "q", ["Politics"], spread=0.08), NOW)[1] == "spread too wide"
     assert S.eligible(mk(1, "q", ["Politics"], desc="short"), NOW)[1] == "no written rules"
@@ -338,7 +443,7 @@ def test_no_weather_market_is_scouted_forecast_or_bought():
     # Never on an agenda, held or not: a held weather market rides to its settlement (no review, no new money)
     politics = [mk(40 + i, f"Will bill {i} pass by December 31?", ["Politics"]) for i in range(3)]
     agenda, counts = S.pick(politics + weather, n=10, now=NOW, keep=("1", "40"), skip=("2",))
-    assert [m["id"] for m in agenda][:1] == ["40"] and not {m["id"] for m in agenda} & {m["id"] for m in weather}
+    assert "40" in [m["id"] for m in agenda] and not {m["id"] for m in agenda} & {m["id"] for m in weather}
     assert counts[S.WEATHER_WHY] == len(weather) and counts["held"] == 1, counts
     # The snapshot records the flag; a row sealed before it (no flag) is read from its lane and words
     snap = S.snapshot(politics + weather + not_weather, agenda, "s")
@@ -413,19 +518,27 @@ def test_sheet_is_a_whitelist_and_pick_spreads_lanes():
     lanes = [S.lane(m) for m in agenda]
     assert len(agenda) == 6 and lanes.count("politics") == 2                   # two per event at most
     assert {"politics", "esports", "culture"} <= set(lanes) and counts["lane sports"] == 1
-    held, _ = S.pick(ms, n=3, now=NOW, keep=("30",))
-    assert held[0]["id"] == "30"                                                # held markets come first
+    held, _ = S.pick(ms, n=1, now=NOW, keep=("30",))
+    assert [m["id"] for m in held] == ["30"]                                    # held markets are chosen first
     # The scouts' picks come next, in their order, past the lane cap; a held market not due never joins
+    agenda, counts = S.pick(ms, n=3, now=NOW, first=("11", "10", "12", "999"), skip=("20",))
+    assert {m["id"] for m in agenda} == {"11", "10", "12"} and counts["scout pick"] == 3
     agenda, counts = S.pick(ms, n=4, now=NOW, first=("11", "10", "12", "999"), skip=("20",))
-    assert [m["id"] for m in agenda[:3]] == ["11", "10", "12"] and counts["scout pick"] == 3
     assert "20" not in [m["id"] for m in agenda] and counts["held, not due for review"] == 1
+    # João, 2026-12-06: "when analyzing start from the closest to end markets". The first queue takes the market
+    # that ends soonest, and the agenda comes back soonest-ending first, whatever chose each market
+    soon = [mk(60 + i, f"Will vote {i} pass by December 31?", ["Politics"], days=d) for i, d in enumerate((30, 3, 12))]
+    agenda, counts = S.pick(soon, n=1, now=NOW)
+    assert [m["id"] for m in agenda] == ["61"] and agenda[0]["_via"] == "soonest" and S.WAYS_IN[0] == "soonest"
+    agenda, _ = S.pick(soon, n=3, now=NOW, keep=("60",), first=("62",))
+    assert [m["id"] for m in agenda] == ["61", "62", "60"], [m["id"] for m in agenda]
     # The deadline favourites' queue: a "by <date>" question, favourite 80-95%, 7-30 days left
     fav = mk(40, "Will the minister resign by December 31?", ["Politics"], mid=0.12, days=20)
     assert S.deadline_favourite(fav, NOW) and not S.deadline_favourite(mk(41, "Will X win?", ["Politics"], mid=0.12,
                                                                           days=20), NOW)
     assert not S.deadline_favourite(mk(42, "Will he resign by December 31?", ["Politics"], mid=0.12, days=45), NOW)
-    agenda, _ = S.pick(ms + [fav], n=2, now=NOW)
-    assert "40" in [m["id"] for m in agenda]                                    # the second queue's first market
+    agenda, _ = S.pick(ms + [fav], n=3, now=NOW)
+    assert "40" in [m["id"] for m in agenda]                                    # the third queue's first market
     snap = S.snapshot(ms, agenda, "s")
     assert snap["markets"]["1"]["mid"] == 0.4321 and snap["markets"]["1"]["fee_rate"] == 0.01
     resolved = mk(5, "q", ["Politics"], closed=True, outcomePrices='["0", "1"]')
@@ -623,16 +736,18 @@ def test_cli_session_end_to_end():
     out = run("lint")
     assert "2 cards, 1 clean, 1 held (card 2: sealed-price)" in out and "25c" not in out
     assert "blind folder" not in out and (TMP / "cli" / "research" / "20261204-1400" / "cards.clean.jsonl").exists()
-    out = run("forecast", "--market", "2", "--seats", "Actuary=0.38,Beat reporter=40,Rules lawyer=0.36,"
-              "Short-seller=0.33,Quant=0.37", "--why", "form and map pool")
-    assert "37.0%" in out and "0.2468" not in out
+    out = run("forecast", "--market", "2", "--seats", "Actuary=0.05,Beat reporter=4,Rules lawyer=0.06,"
+              "Short-seller=0.03,Quant=0.05", "--why", "form and map pool")
+    assert "Will Vitality win the Major?: 5.0%" in out and "0.2468" not in out, out
     out = run("status")
     assert "cash $100.00" in out and "0.24" not in out
     out = run("reveal", "--market", "2")
-    assert "mid 0.247" in out and "ours 37.0%" in out
-    assert "TRADE maker YES" in run("size", "--market", "2", "--maker"), "--maker rests a bid"
+    assert "mid 0.247" in out and "ours 5.0%" in out
+    # Our 5% on Yes is a No we rate 88% after the blend: over the 75% floor (a Yes we rated 30% would not be)
+    assert "TRADE maker NO" in run("size", "--market", "2", "--maker"), "--maker rests a bid"
+    assert "under the 75% floor" in run("size", "--market", "2", "--q-informed", "0.37")
     out = run("size", "--market", "2", "--record")
-    assert "TRADE taker YES" in out, out                    # the edge clears at the ask: bought now
+    assert "TRADE taker NO" in out, out                     # the edge clears at the ask: bought now
     run("forecast", "--market", "3", "--seats", "Actuary=0.9,Beat reporter=0.9,Rules lawyer=0.88,Short-seller=0.9,"
         "Quant=0.9", "--why", "chart data")
     out = run("size", "--market", "3", "--record", "--chair-pass", "a rules flag the tool cannot see")
@@ -643,19 +758,20 @@ def test_cli_session_end_to_end():
     assert any(str(r.get("decision", "")).startswith("PASS (chair): a rules flag") for r in rows)
     assert "needs the reason" in run("size", "--market", "3", "--chair-pass", " ", ok=False)
     out = run("status", "--sighted")
-    assert "2 YES" in out
+    assert "2 NO" in out, out
     out = run("review", "--market", "2", "--q-informed", "0.24")
     assert "SELL" in out or "EXIT" in out, out
-    out = run("review", "--market", "2", "--q-informed", "0.60", "--record")
+    out = run("review", "--market", "2", "--q-informed", "0.02", "--record")
     assert "HOLD" in out, out
-    out = run("correct", "--market", "2", "--q-informed", "0.40", "--why", "a fact the research missed")
-    assert "informed 60.0% -> 40.0%" in out and "No ticket written" in out, out
+    out = run("correct", "--market", "2", "--q-informed", "0.10", "--why", "a fact the research missed")
+    assert "informed 2.0% -> 10.0%" in out and "No ticket written" in out, out
     out = run("past", "--market", "2")
     assert "No earlier council saw market 2" in out, out
     out = run("size", "--market", "1", ok=False)
     assert "phase 1 comes first" in out
     out = run("score")                                      # markets 2 and 3 (the chair's pass is still scored)
     assert "Forecasts: 2" in out and "dumb baseline" in out, out
+    assert "By how sure we were" in out and "bets 75-90%: 1 for $" in out and "1 open" in out, out
     out = run("score", "--blind")
     assert "Forecasts: 2" in out and "Money" not in out and "baseline" not in out
     run("pause", "--reason", "test")
@@ -806,6 +922,23 @@ def test_executor_never_buys_a_weather_market():
     X.place(ticket("out", action="SELL", side="NO", price=0.55, shares=6), ex, orders, live=True, now=NOW)
     assert ex.placed and ex.placed[-1][1] == "SELL"                             # a held one may still be sold
     (X.HOME / "orders.json").unlink(missing_ok=True)
+
+
+def test_executor_keeps_the_floor_and_the_day_limit():
+    """The last line for João's two rules of 2026-12-06: his server never buys a side the council rated under 75%, nor
+    in a market ending more than 45 days out. A sale always passes, and so does an older ticket without the fields."""
+    assert X.MIN_SIDE_PROB == C.MIN_SIDE_PROB and X.MAX_DAYS == C.DAYS_BAND[1]
+    cfg = {**X.DEFAULTS, "wallet": "0xW"}
+    live = {"mode": "live", "wallet": "0xw"}
+    day = 24                                            # hours; `market_end` is the market's scheduled end
+    tix = [ticket("low", q=0.60), ticket("sure", q=0.80), ticket("edge", q=0.75), ticket("old"),
+           ticket("junk", q="n/a"), {**ticket("far", q=0.9), "market_end": at(46 * day)},
+           {**ticket("near", q=0.9), "market_end": at(44 * day)},
+           {**ticket("out", action="SELL", side="NO", q=0.30), "market_end": at(46 * day)}]
+    acts = {t["id"]: (k, why) for k, t, why in X.plan(tix, live, {}, NOW, cfg)}
+    assert acts["low"] == ("skip", "the council rates this side 60.0%: under the 75% floor (João)"), acts["low"]
+    assert acts["far"] == ("skip", "the market ends in 46 days: past the 45-day limit (João)"), acts["far"]
+    assert all(acts[k][0] == "place" for k in ("sure", "edge", "old", "junk", "near", "out")), acts
 
 
 class FakeExchange:
@@ -1213,8 +1346,8 @@ def test_cli_live_mode_end_to_end():
     fixture.write_text(json.dumps([mk(5, "Will Vitality win the Major?", ["Esports"], mid=0.2468,
                                       conditionId="0xC5")]))
     sh("scan", "--from", str(fixture), "--session", "20261205-1341", "--n", "1")
-    sh("forecast", "--market", "5", "--seats", "Actuary=0.38,Beat reporter=0.40,Rules lawyer=0.36,"
-       "Short-seller=0.33,Quant=0.37")
+    sh("forecast", "--market", "5", "--seats", "Actuary=0.97,Beat reporter=0.98,Rules lawyer=0.96,"
+       "Short-seller=0.95,Quant=0.97")                    # the blend gives Yes 76%: over the 75% floor
     assert "LIVE: wallet 0x" in sh("live", "--wallet", "0x" + "ab" * 20, "--start-cash", "100")
     out = sh("size", "--market", "5", "--record")
     assert "Recorded LIVE order 20261205-1341:5:1" in out and "bought at the ask" in out, out
@@ -1222,6 +1355,7 @@ def test_cli_live_mode_end_to_end():
     assert (t["mode"], t["status"], t["post_only"], t["condition_id"], t["token"]) == ("live", "open", False, "0xc5",
                                                                                       "501")
     assert 7.9 < (LV.ts(t["expires"]) - time.time()) / 3600 < 8.1 and t["shares"] == round(t["shares"], 2)
+    assert t["q"] >= C.MIN_SIDE_PROB and LV.ts(t["market_end"]) > time.time()   # what the server's copy of the rules reads
     assert "Mode: LIVE" in sh("status") and "1 orders resting" in sh("status")
     assert "still resting" in sh("size", "--market", "5", "--record", ok=False)
     LV.trades = lambda wallet, since: [{"ts": time.time() - 5, "condition_id": "0xc5", "outcome_index": 0,
@@ -1476,13 +1610,16 @@ def test_daily_scan_lists_every_open_outcome_of_an_agenda_event():
 # ---- the wide council (João, 2026-12-04: "investigate deeply 50 or even like 100 markets ... one by one") ----
 
 def test_scout_boards_deal_every_market_and_picks_interleave():
-    ms = [mk(i, f"Will event {i} happen by December 31?", ["Politics"], mid=0.3 + i / 100) for i in range(1, 12)]
+    ms = [mk(i, f"Will event {i} happen by December 31?", ["Politics"], mid=0.3 + i / 100, days=40 - 3 * i)
+          for i in range(1, 12)]
     boards = S.scout_batches(ms, 3)
     assert [len(b) for b in boards] == [4, 4, 3] and sorted(m["id"] for b in boards for m in b) == sorted(
         m["id"] for m in ms)
-    assert boards[0][0]["id"] == "11"                                   # the busiest first, dealt in turn
-    page = S.render_scout(boards[0], 1, 3, "s1", picks=8, now=NOW)
+    assert [m["id"] for m in boards[0]] == ["11", "8", "5", "2"]       # the soonest-ending first, dealt in turn
+    page = S.render_scout(list(reversed(boards[0])), 1, 3, "s1", picks=8, now=NOW)
     assert "Yes 41.0%" in page and "bid 0.400 / ask 0.420" in page and "picks-1.md" in page   # sealed: prices shown
+    assert page.index("- 11 ") < page.index("- 8 ") < page.index("- 2 ") and "start at the top" in page
+    assert "rate 75%+" in page and "within 45 days" in page
     folder = TMP / "scoutpicks"
     folder.mkdir(exist_ok=True)
     (folder / "picks-1.md").write_text("PICK 5: a fact\nPICK 7: the rules\nnot a pick 9\n- PICK 3: base rate\n")
@@ -1528,7 +1665,7 @@ def test_wide_council_end_to_end():
 
     lanes = (["Politics"], ["Esports"], ["Pop Culture"], ["Ukraine"], ["Tech"], ["Measles"])
     ms = [mk(100 + i, f"Will thing {i} happen by December 31?", lanes[i % 6], mid=0.3 + i * 0.03, event=f"w{i}",
-             conditionId=f"0xc{i}") for i in range(14)]
+             conditionId=f"0xc{i}", days=20 if i == 4 else 5 if i == 7 else 10) for i in range(14)]
     ms.append(mk(200, "Lakers vs Celtics", ["NBA"], mid=0.5))
     fixture = TMP / "gamma-wide.json"
     fixture.write_text(json.dumps(ms))
@@ -1541,9 +1678,10 @@ def test_wide_council_end_to_end():
     (journal / "ledger" / "scout" / session / "picks-1.md").write_text("PICK 104: a fact\nPICK 999: gone\n")
     (journal / "ledger" / "scout" / session / "picks-2.md").write_text("PICK 107: a rule\nPICK 104: same\n")
     out = sh("scan", "--from", str(fixture), "--session", session, "--n", "12")
-    assert "agenda 12: 0 held, 2 scout picks, 10 from the busiest" in out, out
+    assert "agenda 12: 0 held, 2 scout picks, 10 from the soonest / busiest" in out, out
     snap = sealed.unseal(journal / "ledger" / "sealed" / f"{session}.sealed")
-    assert snap["agenda"][:2] == ["104", "107"] and len(snap["agenda"]) == 12
+    # Soonest-ending first (João, 2026-12-06): 107 ends in 5 days, 104 in 20, the rest in 10
+    assert snap["agenda"][0] == "107" and snap["agenda"][-1] == "104" and len(snap["agenda"]) == 12, snap["agenda"]
     research = journal / "research" / session
     assert (research / "batch-1.md").exists() and (research / "batch-2.md").exists()
     assert (research / "batch-1.md").read_text().count("\n## ") == 10 and "0.4200" not in (research / "batch-2.md").read_text()
@@ -1564,7 +1702,8 @@ def test_wide_council_end_to_end():
         assert not banned.search(text), name
         for price in ("0.4200", "42%", "42.0%", "0.3300"):
             assert price not in text, (name, price)
-    # The seats: one line a market in their own folders. Market 104 sits at 42%; the seats say 70%.
+    # The seats: one line a market in their own folders. Market 104 sits at 42%, the seats say 95%; 107 sits at 51%,
+    # they say 94% (the blend gives each a Yes near 80%: over the 75% floor).
     agenda = snap["agenda"]
     roles = ("actuary", "beat", "rules", "short", "quant")
     for n, role in enumerate(roles):
@@ -1576,7 +1715,7 @@ def test_wide_council_end_to_end():
         for i in agenda:
             if i == "110" and role in ("rules", "short", "quant"):
                 continue                                                  # three seats have not done 110 yet
-            p = 0.70 + n / 100 if i == "104" else snap["markets"][i]["mid"]
+            p = 0.93 + n / 100 if i == "104" else 0.92 + n / 100 if i == "107" else snap["markets"][i]["mid"]
             if role == "beat":                                            # models write markdown: it still reads
                 lines.append(f"**ESTIMATE {i}: {p * 100:.1f}%** \u2014 {role} reason for {i}")
             elif role == "rules":
@@ -1592,22 +1731,23 @@ def test_wide_council_end_to_end():
     assert "11 markets recorded now" in out and "MISSING: market 110: 2 seats (Actuary, Beat reporter)" in out, out
     assert "1 agenda markets have no blind number yet" in out and "unreadable" in out, out
     bare = out.replace(str(TMP), "")                                      # the random temp dir can hold digits
-    assert "70" not in bare and "42" not in bare                          # counts only, no numbers
+    assert "95" not in bare and "94" not in bare and "42" not in bare    # counts only, no numbers
     with open(seats_root / "seat_quant" / session / "b1" / "finals-1.txt", "a") as f:
         f.write("ESTIMATE 110: 40% | quant reason\n")
     out = sh("forecast", "--collect", str(seats_root))
     assert "1 markets recorded now, 11 already on record" in out and "Every agenda market has its blind number" in out
     rows = {r["market"]: r for r in L.latest(L.rows(journal / "ledger" / "forecasts.jsonl"))}
-    assert abs(rows["104"]["q_blind"] - 0.72) < 1e-9 and rows["110"]["seats"].keys() == {"Actuary", "Beat reporter",
+    assert abs(rows["104"]["q_blind"] - 0.95) < 1e-9 and rows["110"]["seats"].keys() == {"Actuary", "Beat reporter",
                                                                                             "Quant"}
     assert "Actuary: actuary reason for 104" in rows["104"]["why"] and "Beat reporter: beat reason for 104" in \
         rows["104"]["why"] and "Rules lawyer: rules reason for 104" in rows["104"]["why"], rows["104"]["why"]
     assert rows["104"]["asks"] == ["Actuary: when is the vote? (actuary)", "Quant: when is the vote? (quant)"], rows["104"]
     assert "asks" not in rows["105"]
-    # Phase 2: the shortlist ranks what buying now is worth; only 104 has an edge
+    # Phase 2: the shortlist lists what is worth buying now, the soonest-ending first: 107 (5 days), then 104 (20)
     assert "LIVE" in sh("live", "--wallet", "0x" + "cd" * 20, "--start-cash", "100")
     out = sh("shortlist")
-    assert "1 trade at our blind number" in out and "  1. Will thing 4 happen" in out and "worth $+" in out, out
+    assert "2 trade at our blind number" in out and "worth $+" in out and "Ranked soonest-ending first" in out, out
+    assert out.index("  1. Will thing 7 happen") < out.index("  2. Will thing 4 happen"), out
     assert "FLAG UNTRADEABLE (Rules lawyer): rules reason for 104. UNTRADEABLE: the venue decides" in out, out
     assert (journal / "ledger" / "debates" / f"{session}-shortlist.txt").exists()
     sh("p2brief", "--name", "thing", "--market", "104", "--out", str(TMP / "p2-thing.md"))
@@ -1675,7 +1815,7 @@ def test_live_sizing_uses_the_wallet_and_the_servers_limits():
     finally:
         LV.cash, LV.positions, cli._save_state = saved[0], saved[1], saved[2]
         os.environ["POLY_OFFLINE"] = saved[3]
-    big = B.plan(0.30, B.Quote(0.59, 0.61), B.Book(1000, 1000, order_max=15.0), "m1")
+    big = B.plan(0.20, B.Quote(0.59, 0.61), B.Book(1000, 1000, order_max=15.0), "m1")
     assert big.ok and big.notional <= 15.0 + 1e-9 and "server's order limit" in big.reason, big.reason
 
 

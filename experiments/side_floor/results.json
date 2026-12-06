@@ -1,0 +1,1043 @@
+{
+ "note": "Jo\u00e3o (01:26-01:36 UTC): only bet \"on ones where have big probabilities like 60% and up but we think its even more ...\nmaybe even 75% and up\", so the council never buys a side that is a long shot \"even for our thinking\". Then (01:42 UTC):\nonly markets ending within 1.5 months, the soonest first.",
+ "seeds": {
+  "7": {
+   "zones": {
+    "5-25c": {
+     "n": 1196,
+     "events": 887,
+     "cents_per_dollar": -34.52,
+     "ci95": [
+      -48.59,
+      -18.5
+     ],
+     "won_minus_price_pts": -2.55,
+     "price": 0.117,
+     "held_days": 17.7,
+     "cents_per_dollar_per_30_days": -58.61,
+     "lost_share": 0.908
+    },
+    "25-50c": {
+     "n": 672,
+     "events": 529,
+     "cents_per_dollar": -4.52,
+     "ci95": [
+      -14.81,
+      6.92
+     ],
+     "won_minus_price_pts": -0.38,
+     "price": 0.37,
+     "held_days": 14.4,
+     "cents_per_dollar_per_30_days": -9.39,
+     "lost_share": 0.629
+    },
+    "50-60c": {
+     "n": 245,
+     "events": 213,
+     "cents_per_dollar": -6.64,
+     "ci95": [
+      -17.51,
+      3.89
+     ],
+     "won_minus_price_pts": -0.82,
+     "price": 0.551,
+     "held_days": 13.7,
+     "cents_per_dollar_per_30_days": -14.58,
+     "lost_share": 0.453
+    },
+    "60-75c": {
+     "n": 425,
+     "events": 359,
+     "cents_per_dollar": -2.66,
+     "ci95": [
+      -8.68,
+      3.68
+     ],
+     "won_minus_price_pts": 0.48,
+     "price": 0.675,
+     "held_days": 14.7,
+     "cents_per_dollar_per_30_days": -5.41,
+     "lost_share": 0.318
+    },
+    "75-85c": {
+     "n": 337,
+     "events": 294,
+     "cents_per_dollar": -0.52,
+     "ci95": [
+      -6.96,
+      6.16
+     ],
+     "won_minus_price_pts": 0.61,
+     "price": 0.804,
+     "held_days": 16.8,
+     "cents_per_dollar_per_30_days": -0.93,
+     "lost_share": 0.19
+    },
+    "85-90c": {
+     "n": 269,
+     "events": 235,
+     "cents_per_dollar": 4.49,
+     "ci95": [
+      -1.62,
+      12.59
+     ],
+     "won_minus_price_pts": 2.72,
+     "price": 0.876,
+     "held_days": 15.6,
+     "cents_per_dollar_per_30_days": 8.64,
+     "lost_share": 0.097
+    },
+    "90-95c": {
+     "n": 590,
+     "events": 489,
+     "cents_per_dollar": 2.84,
+     "ci95": [
+      0.97,
+      4.61
+     ],
+     "won_minus_price_pts": 3.62,
+     "price": 0.93,
+     "held_days": 19.2,
+     "cents_per_dollar_per_30_days": 4.43,
+     "lost_share": 0.034
+    }
+   },
+   "groups": {
+    "every side (5-95c)": {
+     "n": 3734,
+     "events": 1274,
+     "cents_per_dollar": -11.88,
+     "ci95": [
+      -16.63,
+      -6.87
+     ],
+     "won_minus_price_pts": -0.06,
+     "price": 0.5,
+     "held_days": 16.5,
+     "cents_per_dollar_per_30_days": -21.59,
+     "lost_share": 0.499
+    },
+    "sides under 75c": {
+     "n": 2538,
+     "events": 1274,
+     "cents_per_dollar": -18.55,
+     "ci95": [
+      -26.58,
+      -10.28
+     ],
+     "won_minus_price_pts": -1.3,
+     "price": 0.32,
+     "held_days": 15.9,
+     "cents_per_dollar_per_30_days": -34.92,
+     "lost_share": 0.691
+    },
+    "sides 60-75c": {
+     "n": 425,
+     "events": 359,
+     "cents_per_dollar": -2.66,
+     "ci95": [
+      -8.68,
+      3.68
+     ],
+     "won_minus_price_pts": 0.48,
+     "price": 0.675,
+     "held_days": 14.7,
+     "cents_per_dollar_per_30_days": -5.41,
+     "lost_share": 0.318
+    },
+    "sides 75c+ (the floor)": {
+     "n": 1196,
+     "events": 887,
+     "cents_per_dollar": 2.26,
+     "ci95": [
+      -0.25,
+      5.01
+     ],
+     "won_minus_price_pts": 2.57,
+     "price": 0.882,
+     "held_days": 17.7,
+     "cents_per_dollar_per_30_days": 3.83,
+     "lost_share": 0.092
+    },
+    "sides 75c+, 45 days or less": {
+     "n": 1061,
+     "events": 799,
+     "cents_per_dollar": 2.16,
+     "ci95": [
+      -0.72,
+      5.37
+     ],
+     "won_minus_price_pts": 2.43,
+     "price": 0.881,
+     "held_days": 14.3,
+     "cents_per_dollar_per_30_days": 4.54,
+     "lost_share": 0.094
+    }
+   },
+   "days": {
+    "75c+ 1-7d": {
+     "n": 462,
+     "events": 367,
+     "cents_per_dollar": 4.39,
+     "ci95": [
+      -0.89,
+      10.93
+     ],
+     "won_minus_price_pts": 3.51,
+     "price": 0.878,
+     "held_days": 5.3,
+     "cents_per_dollar_per_30_days": 24.97,
+     "lost_share": 0.087
+    },
+    "under 75c 1-7d": {
+     "n": 1072,
+     "events": 549,
+     "cents_per_dollar": -22.28,
+     "ci95": [
+      -31.16,
+      -12.58
+     ],
+     "won_minus_price_pts": -1.63,
+     "price": 0.336,
+     "held_days": 5.1,
+     "cents_per_dollar_per_30_days": -131.14,
+     "lost_share": 0.678
+    },
+    "75c+ 8-21d": {
+     "n": 310,
+     "events": 266,
+     "cents_per_dollar": 0.67,
+     "ci95": [
+      -3.57,
+      4.39
+     ],
+     "won_minus_price_pts": 2.08,
+     "price": 0.886,
+     "held_days": 14.8,
+     "cents_per_dollar_per_30_days": 1.35,
+     "lost_share": 0.094
+    },
+    "under 75c 8-21d": {
+     "n": 656,
+     "events": 397,
+     "cents_per_dollar": -18.17,
+     "ci95": [
+      -29.89,
+      -5.29
+     ],
+     "won_minus_price_pts": -0.98,
+     "price": 0.318,
+     "held_days": 13.9,
+     "cents_per_dollar_per_30_days": -39.17,
+     "lost_share": 0.692
+    },
+    "75c+ 22-45d": {
+     "n": 289,
+     "events": 246,
+     "cents_per_dollar": 0.21,
+     "ci95": [
+      -3.93,
+      4.68
+     ],
+     "won_minus_price_pts": 1.06,
+     "price": 0.882,
+     "held_days": 28.1,
+     "cents_per_dollar_per_30_days": 0.22,
+     "lost_share": 0.107
+    },
+    "under 75c 22-45d": {
+     "n": 569,
+     "events": 355,
+     "cents_per_dollar": -9.29,
+     "ci95": [
+      -27.24,
+      13.76
+     ],
+     "won_minus_price_pts": -0.71,
+     "price": 0.306,
+     "held_days": 28.1,
+     "cents_per_dollar_per_30_days": -9.93,
+     "lost_share": 0.696
+    },
+    "75c+ 46-60d": {
+     "n": 135,
+     "events": 116,
+     "cents_per_dollar": 3.04,
+     "ci95": [
+      -2.25,
+      7.87
+     ],
+     "won_minus_price_pts": 3.67,
+     "price": 0.889,
+     "held_days": 44.8,
+     "cents_per_dollar_per_30_days": 2.03,
+     "lost_share": 0.074
+    },
+    "under 75c 46-60d": {
+     "n": 241,
+     "events": 155,
+     "cents_per_dollar": -24.87,
+     "ci95": [
+      -43.62,
+      -4.15
+     ],
+     "won_minus_price_pts": -2.06,
+     "price": 0.282,
+     "held_days": 41.0,
+     "cents_per_dollar_per_30_days": -18.19,
+     "lost_share": 0.739
+    }
+   },
+   "periods": {
+    "75c+ before Aug 2025": {
+     "n": 906,
+     "events": 695,
+     "cents_per_dollar": 1.05,
+     "ci95": [
+      -1.57,
+      3.98
+     ],
+     "won_minus_price_pts": 1.91,
+     "price": 0.883,
+     "held_days": 18.0,
+     "cents_per_dollar_per_30_days": 1.76,
+     "lost_share": 0.098
+    },
+    "75c+ from Aug 2025": {
+     "n": 290,
+     "events": 192,
+     "cents_per_dollar": 6.04,
+     "ci95": [
+      0.07,
+      12.86
+     ],
+     "won_minus_price_pts": 4.61,
+     "price": 0.882,
+     "held_days": 17.1,
+     "cents_per_dollar_per_30_days": 10.62,
+     "lost_share": 0.072
+    },
+    "under 75c before Aug 2025": {
+     "n": 1980,
+     "events": 1023,
+     "cents_per_dollar": -15.64,
+     "ci95": [
+      -23.65,
+      -6.74
+     ],
+     "won_minus_price_pts": -0.94,
+     "price": 0.325,
+     "held_days": 15.8,
+     "cents_per_dollar_per_30_days": -29.61,
+     "lost_share": 0.684
+    },
+    "under 75c from Aug 2025": {
+     "n": 558,
+     "events": 251,
+     "cents_per_dollar": -28.88,
+     "ci95": [
+      -42.65,
+      -12.92
+     ],
+     "won_minus_price_pts": -2.58,
+     "price": 0.302,
+     "held_days": 16.3,
+     "cents_per_dollar_per_30_days": -53.23,
+     "lost_share": 0.719
+    }
+   }
+  },
+  "11": {
+   "zones": {
+    "5-25c": {
+     "n": 1213,
+     "events": 900,
+     "cents_per_dollar": -37.02,
+     "ci95": [
+      -51.4,
+      -20.37
+     ],
+     "won_minus_price_pts": -3.37,
+     "price": 0.118,
+     "held_days": 17.0,
+     "cents_per_dollar_per_30_days": -65.49,
+     "lost_share": 0.916
+    },
+    "25-50c": {
+     "n": 657,
+     "events": 518,
+     "cents_per_dollar": -3.1,
+     "ci95": [
+      -13.89,
+      7.98
+     ],
+     "won_minus_price_pts": -0.99,
+     "price": 0.373,
+     "held_days": 16.0,
+     "cents_per_dollar_per_30_days": -5.8,
+     "lost_share": 0.633
+    },
+    "50-60c": {
+     "n": 258,
+     "events": 223,
+     "cents_per_dollar": -0.08,
+     "ci95": [
+      -11.66,
+      10.61
+     ],
+     "won_minus_price_pts": 1.71,
+     "price": 0.553,
+     "held_days": 15.8,
+     "cents_per_dollar_per_30_days": -0.16,
+     "lost_share": 0.426
+    },
+    "60-75c": {
+     "n": 399,
+     "events": 342,
+     "cents_per_dollar": -2.07,
+     "ci95": [
+      -9.38,
+      4.96
+     ],
+     "won_minus_price_pts": 0.02,
+     "price": 0.676,
+     "held_days": 16.1,
+     "cents_per_dollar_per_30_days": -3.85,
+     "lost_share": 0.321
+    },
+    "75-85c": {
+     "n": 339,
+     "events": 299,
+     "cents_per_dollar": 3.82,
+     "ci95": [
+      -2.32,
+      9.86
+     ],
+     "won_minus_price_pts": 3.72,
+     "price": 0.803,
+     "held_days": 16.0,
+     "cents_per_dollar_per_30_days": 7.17,
+     "lost_share": 0.159
+    },
+    "85-90c": {
+     "n": 275,
+     "events": 249,
+     "cents_per_dollar": 0.21,
+     "ci95": [
+      -4.19,
+      4.09
+     ],
+     "won_minus_price_pts": 2.15,
+     "price": 0.877,
+     "held_days": 14.3,
+     "cents_per_dollar_per_30_days": 0.44,
+     "lost_share": 0.102
+    },
+    "90-95c": {
+     "n": 596,
+     "events": 478,
+     "cents_per_dollar": 2.95,
+     "ci95": [
+      1.35,
+      4.84
+     ],
+     "won_minus_price_pts": 3.69,
+     "price": 0.93,
+     "held_days": 18.8,
+     "cents_per_dollar_per_30_days": 4.7,
+     "lost_share": 0.034
+    }
+   },
+   "groups": {
+    "every side (5-95c)": {
+     "n": 3737,
+     "events": 1276,
+     "cents_per_dollar": -11.96,
+     "ci95": [
+      -16.34,
+      -6.77
+     ],
+     "won_minus_price_pts": -0.06,
+     "price": 0.5,
+     "held_days": 16.6,
+     "cents_per_dollar_per_30_days": -21.56,
+     "lost_share": 0.5
+    },
+    "sides under 75c": {
+     "n": 2527,
+     "events": 1276,
+     "cents_per_dollar": -18.91,
+     "ci95": [
+      -26.0,
+      -10.47
+     ],
+     "won_minus_price_pts": -1.7,
+     "price": 0.317,
+     "held_days": 16.5,
+     "cents_per_dollar_per_30_days": -34.47,
+     "lost_share": 0.698
+    },
+    "sides 60-75c": {
+     "n": 399,
+     "events": 342,
+     "cents_per_dollar": -2.07,
+     "ci95": [
+      -9.38,
+      4.96
+     ],
+     "won_minus_price_pts": 0.02,
+     "price": 0.676,
+     "held_days": 16.1,
+     "cents_per_dollar_per_30_days": -3.85,
+     "lost_share": 0.321
+    },
+    "sides 75c+ (the floor)": {
+     "n": 1210,
+     "events": 897,
+     "cents_per_dollar": 2.57,
+     "ci95": [
+      0.43,
+      4.84
+     ],
+     "won_minus_price_pts": 3.35,
+     "price": 0.882,
+     "held_days": 17.0,
+     "cents_per_dollar_per_30_days": 4.54,
+     "lost_share": 0.084
+    },
+    "sides 75c+, 45 days or less": {
+     "n": 1093,
+     "events": 815,
+     "cents_per_dollar": 2.88,
+     "ci95": [
+      0.52,
+      5.31
+     ],
+     "won_minus_price_pts": 3.55,
+     "price": 0.881,
+     "held_days": 14.2,
+     "cents_per_dollar_per_30_days": 6.08,
+     "lost_share": 0.083
+    }
+   },
+   "days": {
+    "75c+ 1-7d": {
+     "n": 472,
+     "events": 371,
+     "cents_per_dollar": 3.81,
+     "ci95": [
+      -0.27,
+      8.75
+     ],
+     "won_minus_price_pts": 4.44,
+     "price": 0.877,
+     "held_days": 5.3,
+     "cents_per_dollar_per_30_days": 21.6,
+     "lost_share": 0.078
+    },
+    "under 75c 1-7d": {
+     "n": 1037,
+     "events": 539,
+     "cents_per_dollar": -25.11,
+     "ci95": [
+      -35.22,
+      -14.33
+     ],
+     "won_minus_price_pts": -2.16,
+     "price": 0.327,
+     "held_days": 5.1,
+     "cents_per_dollar_per_30_days": -146.37,
+     "lost_share": 0.692
+    },
+    "75c+ 8-21d": {
+     "n": 325,
+     "events": 282,
+     "cents_per_dollar": 0.2,
+     "ci95": [
+      -3.84,
+      3.69
+     ],
+     "won_minus_price_pts": 1.49,
+     "price": 0.884,
+     "held_days": 14.6,
+     "cents_per_dollar_per_30_days": 0.42,
+     "lost_share": 0.102
+    },
+    "under 75c 8-21d": {
+     "n": 643,
+     "events": 398,
+     "cents_per_dollar": -12.57,
+     "ci95": [
+      -27.58,
+      3.33
+     ],
+     "won_minus_price_pts": -0.75,
+     "price": 0.306,
+     "held_days": 14.5,
+     "cents_per_dollar_per_30_days": -26.0,
+     "lost_share": 0.701
+    },
+    "75c+ 22-45d": {
+     "n": 296,
+     "events": 247,
+     "cents_per_dollar": 4.36,
+     "ci95": [
+      0.35,
+      7.95
+     ],
+     "won_minus_price_pts": 4.4,
+     "price": 0.885,
+     "held_days": 28.1,
+     "cents_per_dollar_per_30_days": 4.66,
+     "lost_share": 0.071
+    },
+    "under 75c 22-45d": {
+     "n": 592,
+     "events": 365,
+     "cents_per_dollar": -18.9,
+     "ci95": [
+      -34.73,
+      2.89
+     ],
+     "won_minus_price_pts": -2.38,
+     "price": 0.307,
+     "held_days": 27.1,
+     "cents_per_dollar_per_30_days": -20.96,
+     "lost_share": 0.711
+    },
+    "75c+ 46-60d": {
+     "n": 117,
+     "events": 102,
+     "cents_per_dollar": -0.36,
+     "ci95": [
+      -6.34,
+      5.65
+     ],
+     "won_minus_price_pts": 1.43,
+     "price": 0.892,
+     "held_days": 42.9,
+     "cents_per_dollar_per_30_days": -0.25,
+     "lost_share": 0.094
+    },
+    "under 75c 46-60d": {
+     "n": 255,
+     "events": 150,
+     "cents_per_dollar": -9.71,
+     "ci95": [
+      -29.15,
+      12.17
+     ],
+     "won_minus_price_pts": -0.66,
+     "price": 0.32,
+     "held_days": 42.8,
+     "cents_per_dollar_per_30_days": -6.81,
+     "lost_share": 0.686
+    }
+   },
+   "periods": {
+    "75c+ before Aug 2025": {
+     "n": 918,
+     "events": 706,
+     "cents_per_dollar": 2.25,
+     "ci95": [
+      -0.31,
+      5.04
+     ],
+     "won_minus_price_pts": 2.84,
+     "price": 0.882,
+     "held_days": 17.0,
+     "cents_per_dollar_per_30_days": 3.96,
+     "lost_share": 0.089
+    },
+    "75c+ from Aug 2025": {
+     "n": 292,
+     "events": 191,
+     "cents_per_dollar": 3.59,
+     "ci95": [
+      -0.59,
+      6.94
+     ],
+     "won_minus_price_pts": 4.95,
+     "price": 0.882,
+     "held_days": 16.9,
+     "cents_per_dollar_per_30_days": 6.38,
+     "lost_share": 0.068
+    },
+    "under 75c before Aug 2025": {
+     "n": 1975,
+     "events": 1027,
+     "cents_per_dollar": -16.3,
+     "ci95": [
+      -24.47,
+      -7.27
+     ],
+     "won_minus_price_pts": -1.39,
+     "price": 0.322,
+     "held_days": 16.4,
+     "cents_per_dollar_per_30_days": -29.75,
+     "lost_share": 0.691
+    },
+    "under 75c from Aug 2025": {
+     "n": 552,
+     "events": 249,
+     "cents_per_dollar": -28.26,
+     "ci95": [
+      -41.64,
+      -11.77
+     ],
+     "won_minus_price_pts": -2.81,
+     "price": 0.298,
+     "held_days": 16.5,
+     "cents_per_dollar_per_30_days": -51.24,
+     "lost_share": 0.725
+    }
+   }
+  },
+  "23": {
+   "zones": {
+    "5-25c": {
+     "n": 1193,
+     "events": 888,
+     "cents_per_dollar": -46.01,
+     "ci95": [
+      -58.86,
+      -32.98
+     ],
+     "won_minus_price_pts": -3.85,
+     "price": 0.118,
+     "held_days": 17.5,
+     "cents_per_dollar_per_30_days": -78.76,
+     "lost_share": 0.92
+    },
+    "25-50c": {
+     "n": 684,
+     "events": 534,
+     "cents_per_dollar": 3.07,
+     "ci95": [
+      -9.53,
+      17.92
+     ],
+     "won_minus_price_pts": 0.6,
+     "price": 0.369,
+     "held_days": 14.9,
+     "cents_per_dollar_per_30_days": 6.19,
+     "lost_share": 0.621
+    },
+    "50-60c": {
+     "n": 247,
+     "events": 211,
+     "cents_per_dollar": -2.96,
+     "ci95": [
+      -14.66,
+      9.28
+     ],
+     "won_minus_price_pts": 0.08,
+     "price": 0.55,
+     "held_days": 14.3,
+     "cents_per_dollar_per_30_days": -6.21,
+     "lost_share": 0.445
+    },
+    "60-75c": {
+     "n": 437,
+     "events": 366,
+     "cents_per_dollar": -5.24,
+     "ci95": [
+      -12.67,
+      1.87
+     ],
+     "won_minus_price_pts": -1.45,
+     "price": 0.677,
+     "held_days": 15.2,
+     "cents_per_dollar_per_30_days": -10.35,
+     "lost_share": 0.334
+    },
+    "75-85c": {
+     "n": 344,
+     "events": 309,
+     "cents_per_dollar": 2.95,
+     "ci95": [
+      -3.04,
+      9.97
+     ],
+     "won_minus_price_pts": 3.19,
+     "price": 0.805,
+     "held_days": 16.5,
+     "cents_per_dollar_per_30_days": 5.36,
+     "lost_share": 0.163
+    },
+    "85-90c": {
+     "n": 268,
+     "events": 241,
+     "cents_per_dollar": 2.52,
+     "ci95": [
+      -1.41,
+      6.16
+     ],
+     "won_minus_price_pts": 4.51,
+     "price": 0.877,
+     "held_days": 17.1,
+     "cents_per_dollar_per_30_days": 4.43,
+     "lost_share": 0.078
+    },
+    "90-95c": {
+     "n": 578,
+     "events": 469,
+     "cents_per_dollar": 2.91,
+     "ci95": [
+      1.28,
+      4.51
+     ],
+     "won_minus_price_pts": 3.89,
+     "price": 0.93,
+     "held_days": 18.4,
+     "cents_per_dollar_per_30_days": 4.74,
+     "lost_share": 0.031
+    }
+   },
+   "groups": {
+    "every side (5-95c)": {
+     "n": 3751,
+     "events": 1279,
+     "cents_per_dollar": -13.98,
+     "ci95": [
+      -18.22,
+      -9.81
+     ],
+     "won_minus_price_pts": -0.06,
+     "price": 0.5,
+     "held_days": 16.6,
+     "cents_per_dollar_per_30_days": -25.31,
+     "lost_share": 0.5
+    },
+    "sides under 75c": {
+     "n": 2561,
+     "events": 1279,
+     "cents_per_dollar": -21.79,
+     "ci95": [
+      -28.61,
+      -14.96
+     ],
+     "won_minus_price_pts": -1.87,
+     "price": 0.322,
+     "held_days": 16.1,
+     "cents_per_dollar_per_30_days": -40.59,
+     "lost_share": 0.695
+    },
+    "sides 60-75c": {
+     "n": 437,
+     "events": 366,
+     "cents_per_dollar": -5.24,
+     "ci95": [
+      -12.67,
+      1.87
+     ],
+     "won_minus_price_pts": -1.45,
+     "price": 0.677,
+     "held_days": 15.2,
+     "cents_per_dollar_per_30_days": -10.35,
+     "lost_share": 0.334
+    },
+    "sides 75c+ (the floor)": {
+     "n": 1190,
+     "events": 885,
+     "cents_per_dollar": 2.83,
+     "ci95": [
+      0.68,
+      5.17
+     ],
+     "won_minus_price_pts": 3.83,
+     "price": 0.882,
+     "held_days": 17.6,
+     "cents_per_dollar_per_30_days": 4.84,
+     "lost_share": 0.08
+    },
+    "sides 75c+, 45 days or less": {
+     "n": 1063,
+     "events": 801,
+     "cents_per_dollar": 3.3,
+     "ci95": [
+      1.03,
+      5.69
+     ],
+     "won_minus_price_pts": 4.22,
+     "price": 0.881,
+     "held_days": 14.3,
+     "cents_per_dollar_per_30_days": 6.94,
+     "lost_share": 0.077
+    }
+   },
+   "days": {
+    "75c+ 1-7d": {
+     "n": 459,
+     "events": 368,
+     "cents_per_dollar": 4.38,
+     "ci95": [
+      0.74,
+      9.01
+     ],
+     "won_minus_price_pts": 5.29,
+     "price": 0.877,
+     "held_days": 5.1,
+     "cents_per_dollar_per_30_days": 25.64,
+     "lost_share": 0.07
+    },
+    "under 75c 1-7d": {
+     "n": 1068,
+     "events": 545,
+     "cents_per_dollar": -24.6,
+     "ci95": [
+      -34.81,
+      -13.66
+     ],
+     "won_minus_price_pts": -2.4,
+     "price": 0.337,
+     "held_days": 5.3,
+     "cents_per_dollar_per_30_days": -139.09,
+     "lost_share": 0.685
+    },
+    "75c+ 8-21d": {
+     "n": 317,
+     "events": 270,
+     "cents_per_dollar": 2.64,
+     "ci95": [
+      -0.96,
+      5.84
+     ],
+     "won_minus_price_pts": 4.03,
+     "price": 0.884,
+     "held_days": 15.1,
+     "cents_per_dollar_per_30_days": 5.25,
+     "lost_share": 0.076
+    },
+    "under 75c 8-21d": {
+     "n": 667,
+     "events": 404,
+     "cents_per_dollar": -26.03,
+     "ci95": [
+      -36.25,
+      -14.79
+     ],
+     "won_minus_price_pts": -1.92,
+     "price": 0.318,
+     "held_days": 14.2,
+     "cents_per_dollar_per_30_days": -55.17,
+     "lost_share": 0.702
+    },
+    "75c+ 22-45d": {
+     "n": 287,
+     "events": 237,
+     "cents_per_dollar": 2.32,
+     "ci95": [
+      -1.74,
+      6.19
+     ],
+     "won_minus_price_pts": 2.71,
+     "price": 0.882,
+     "held_days": 28.1,
+     "cents_per_dollar_per_30_days": 2.48,
+     "lost_share": 0.091
+    },
+    "under 75c 22-45d": {
+     "n": 587,
+     "events": 358,
+     "cents_per_dollar": -17.17,
+     "ci95": [
+      -30.96,
+      -1.96
+     ],
+     "won_minus_price_pts": -1.5,
+     "price": 0.313,
+     "held_days": 27.1,
+     "cents_per_dollar_per_30_days": -18.98,
+     "lost_share": 0.697
+    },
+    "75c+ 46-60d": {
+     "n": 127,
+     "events": 113,
+     "cents_per_dollar": -1.07,
+     "ci95": [
+      -7.54,
+      4.45
+     ],
+     "won_minus_price_pts": 0.58,
+     "price": 0.892,
+     "held_days": 45.1,
+     "cents_per_dollar_per_30_days": -0.71,
+     "lost_share": 0.102
+    },
+    "under 75c 46-60d": {
+     "n": 239,
+     "events": 154,
+     "cents_per_dollar": -8.79,
+     "ci95": [
+      -31.22,
+      19.35
+     ],
+     "won_minus_price_pts": -0.31,
+     "price": 0.292,
+     "held_days": 42.8,
+     "cents_per_dollar_per_30_days": -6.16,
+     "lost_share": 0.711
+    }
+   },
+   "periods": {
+    "75c+ before Aug 2025": {
+     "n": 912,
+     "events": 708,
+     "cents_per_dollar": 2.36,
+     "ci95": [
+      -0.34,
+      5.16
+     ],
+     "won_minus_price_pts": 3.3,
+     "price": 0.881,
+     "held_days": 17.7,
+     "cents_per_dollar_per_30_days": 4.0,
+     "lost_share": 0.086
+    },
+    "75c+ from Aug 2025": {
+     "n": 278,
+     "events": 178,
+     "cents_per_dollar": 4.39,
+     "ci95": [
+      -0.27,
+      8.24
+     ],
+     "won_minus_price_pts": 5.56,
+     "price": 0.883,
+     "held_days": 17.2,
+     "cents_per_dollar_per_30_days": 7.67,
+     "lost_share": 0.061
+    },
+    "under 75c before Aug 2025": {
+     "n": 1993,
+     "events": 1029,
+     "cents_per_dollar": -18.36,
+     "ci95": [
+      -25.92,
+      -10.3
+     ],
+     "won_minus_price_pts": -1.58,
+     "price": 0.325,
+     "held_days": 16.0,
+     "cents_per_dollar_per_30_days": -34.41,
+     "lost_share": 0.69
+    },
+    "under 75c from Aug 2025": {
+     "n": 568,
+     "events": 251,
+     "cents_per_dollar": -33.83,
+     "ci95": [
+      -47.99,
+      -17.77
+     ],
+     "won_minus_price_pts": -2.91,
+     "price": 0.312,
+     "held_days": 16.5,
+     "cents_per_dollar_per_30_days": -61.65,
+     "lost_share": 0.711
+    }
+   }
+  }
+ }
+}
