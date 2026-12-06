@@ -172,7 +172,8 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
    4. The rules: what the resolution source shows now; the edge cases (time zone, what counts, ties, delays).
    5. The other side: the strongest evidence against the obvious answer.
    Add the lane's playbook questions, and for a held market: "what changed since <the date of its last thesis>"
-   (`notes/theses.md`). Replies are counts. At 18 minutes send each researcher still out "write what you have now".
+   (`notes/theses.md`). Replies are counts. At 12 minutes send each researcher still out "write what you have now"
+   (it reaches a researcher only at its next tool call: Dec 6, the nudge at 18 minutes left research at 24).
 2. **Censors.** One `poly-censor` per two researchers (`censor-1` to `censor-5`), launched as each pair finishes:
    their ten markets' raw files → `poly_journal/ledger/censor/<s>/cards-<k>.jsonl`, card ids from k×1000 (censor 2
    numbers its cards 2000, 2001, ...). Replies are counts.
