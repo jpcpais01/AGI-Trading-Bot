@@ -21,7 +21,7 @@ never runs `python -m desk` trading commands.
    the blind pass by 75 minutes, the hard stop at 180). If it prints **LOCKED**, another council is mid-run: a
    scheduled session replies only `**Skipped: another council is in session**` and commits nothing.
 1. **Setup:** `pip install -q -r requirements.txt`, then the journal branch:
-   `git fetch origin claude/poly-journal && git checkout -B claude/poly-journal origin/claude/poly-journal && git merge --no-edit origin/main`
+   `git fetch origin claude/poly-journal main && git checkout -B claude/poly-journal origin/claude/poly-journal && git merge --no-edit origin/main`
    (if the branch does not exist yet: `git checkout -B claude/poly-journal`).
 2. **Status (blind):** `python -m poly status`. If it prints **PAUSED**, reply only
    `**Skipped: the council is paused (<reason>)**`, run `python -m poly clock done`, commit nothing. Then the

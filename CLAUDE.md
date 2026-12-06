@@ -167,7 +167,7 @@ Sessions run at max effort (João, 2026-12-03): `CLAUDE_CODE_EFFORT_LEVEL=max` i
    session is mid-run: a scheduled session stops right there (its whole reply is the Skipped line it prints;
    commit nothing); a watcher-fired session handles only its event (the book), not new ideas.
 1. Setup: `pip install -q -r requirements.txt`; switch to the journal branch:
-   `git fetch origin claude/desk-journal && git checkout -B claude/desk-journal origin/claude/desk-journal && git merge --no-edit origin/main`
+   `git fetch origin claude/desk-journal main && git checkout -B claude/desk-journal origin/claude/desk-journal && git merge --no-edit origin/main`
    (if the branch does not exist yet: `git checkout -B claude/desk-journal`).
 2. `python -m desk status`: syncs exchange-closed trades and cash flows into the journal, turns filled limit entries
    into trades, cancels expired ones, puts a stop on any position that lacks one, and prints NAV, the PORTFOLIO line

@@ -146,7 +146,8 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
    Time box: 12 minutes, 15 searches, hard; write the picks file after about 8 searches." Their reply is a count. At
    12 minutes, send each scout still out "write your picks now"; at 15 minutes run the scan whatever is still out.
 3. `python -m poly scan --session <s> --clarify`. The agenda (50 markets): the held markets due for review (moved 5
-   points since a council priced them, not priced for 3 days, ending within 3 days, or a catalyst), then the scouts'
+   points since a council priced them, not priced for 3 days, ending within 3 days, a catalyst, or a date their
+   thesis names as the next one that matters falling today or tomorrow: write it as `Dec 6`), then the scouts'
    picks interleaved (each scout's best first), then the markets ending soonest, the busiest markets, the deadline
    favourites and the day's movers in turn, at most two of one event. The agenda is then ordered soonest-ending
    first, so the first researchers and seat batches take the markets that end first. It seals every price and writes
@@ -318,7 +319,8 @@ Stopped because: <the cap that filled, the list ran out of edge, or the clock>
 The sharpest thing said: "<quote>" (<seat>)
 ```
 Then update the blind-safe notes: `notes/theses.md`, one entry per held market (our side, the thesis, what would make
-us exit, our latest blind number, the next date that matters, and its `- Card:` story), with **no price, no P&L, no
+us exit, our latest blind number, the next date that matters on a `- Next date:` line written like `Dec 6` (the
+scan puts the bet on the agenda that day and the day before), and its `- Card:` story), with **no price, no P&L, no
 entry level**, and under `## Watched (not held)` one entry per market phase 2 looked at and passed on (or sold) that a
 later council may see again: the dated facts phase 2 found (no price, no move, no odds, nothing about the crowd), so
 the next blind room starts from them. Drop a watched entry once its market has resolved.

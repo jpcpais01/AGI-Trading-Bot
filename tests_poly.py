@@ -1649,6 +1649,38 @@ def test_held_markets_join_the_agenda_only_when_due():
                    "never priced": 1}, why
 
 
+def test_a_held_bet_is_due_on_the_dates_its_thesis_names():
+    """Dec 6: Eisenkot's mandate ran out that day and the AI-chip law's text was due, both on their theses' `- Next
+    date:` lines, and neither held bet reached the agenda: neither price had moved 5 points yet."""
+    import calendar
+    from poly import cli
+    now = float(calendar.timegm((2026, 12, 6, 14, 0, 0)))
+    theses = ("# Theses\n\n## 11 Israel by Dec 15: we hold NO\n- Thesis: the mandate.\n"
+              "- Next date: Saturday night (UTJ), Sun Dec 6 (mandate ends), Mon Dec 7 (his target).\n"
+              "- Card: x.\n\n## 12 a law: we hold NO\n- Next date: the text; votes the week of Dec 7;\n"
+              "  recess Dec 18.\n\n## 13 a film: we hold YES\n- Next date: reviews Dec 15; opens Dec 18.\n\n"
+              "## 14 no date: we hold NO\n- Next date: none scheduled.\n\n## Watched (not held)\n\n"
+              "### 15 watched\n- Next date: Dec 6.\n")
+    dates = cli._next_dates(theses, now)
+    day = lambda d: float(calendar.timegm((2026, 12, d, 0, 0, 0)))
+    assert dates == {"11": [day(6), day(7)], "12": [day(7), day(18)], "13": [day(15), day(18)]}, dates
+    assert cli._next_dates("## 16 x: we hold NO\n- Next date: Jan 4.\n", now) == {
+        "16": [float(calendar.timegm((2027, 1, 4, 0, 0, 0)))]}               # the year nearest to now
+    priced = sealed.session_id(now - 20 * 3600)                              # Dec 5, 18:00 UTC
+    fc = [{"market": str(i), "session": priced, "p_reveal": 0.40} for i in (11, 12, 13, 14)]
+    fc.append({"market": "17", "session": sealed.session_id(now - 3600), "p_reveal": 0.40})   # priced today
+    markets = [mk(i, "q", ["Politics"], mid=0.41) for i in (11, 12, 13, 14, 17)]
+    acct = {"positions": {(str(i), "NO"): {"kind": "hold"} for i in (11, 12, 13, 14, 17)}}
+    saved = L.forecasts
+    L.forecasts = lambda path=None: fc
+    try:
+        due, why = cli._held_due(acct, markets, now, theses=theses + "## 17 again: we hold NO\n- Next date: Dec 5.\n")
+    finally:
+        L.forecasts = saved
+    assert due == {"11", "12"}, due                  # today and tomorrow; Dec 15 waits; priced after Dec 5 ended
+    assert why == {"dated": 2, "not due": 3}, why
+
+
 def test_wide_council_end_to_end():
     """scout → picks → scan of the agenda → the seats' files → forecast --collect → shortlist → size one by one."""
     journal = TMP / "wide"
