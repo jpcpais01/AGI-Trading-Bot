@@ -24,8 +24,9 @@ What makes a good pick (name the reason in the line):
   project's backtest (experiments/nothing_ever_happens/) the crowd's favourite there won more often than its price.
 - **A rules trap.** The wording, the resolution source, the time zone or what counts as "announced" differs from
   what the crowd seems to be betting on.
-- **A model beats a vibe.** Data the council can model: weather against the ensemble forecast, a count against its
-  history, mentions against past transcripts, a schedule against a calendar.
+- **A model beats a vibe.** Data the council can model: a count against its history (a disease count against its
+  weekly growth), mentions against past transcripts, a schedule against a calendar. Never the weather: no weather
+  market reaches your board (João, 2026-12-06).
 
 What makes a bad pick (skip it):
 - A market that follows another market (a price, an index, a rate decision): its own market prices it better.

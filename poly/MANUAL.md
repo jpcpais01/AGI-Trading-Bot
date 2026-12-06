@@ -7,7 +7,7 @@ never runs `python -m desk` trading commands.
 
 | | |
 |---|---|
-| Edge we test | odds bent by emotion, fandom and trolling, and facts the crowd has not priced yet: culture, mentions, politics, geopolitics, esports, tech, weather, and finance and crypto events (never sports, and never a market that follows another market's price) |
+| Edge we test | odds bent by emotion, fandom and trolling, and facts the crowd has not priced yet: culture, mentions, politics, geopolitics, esports, tech, science and health counts, and finance and crypto events (never sports, never a market that follows another market's price, and never a weather market: João, 2026-12-06, "from now on dont trade weather markets"; a held one rides to its settlement) |
 | Breadth | every eligible market is scouted with its price; 50 a day are researched and forecast blind; phase 2 trades them one at a time, best first, until the money or the edge runs out (João, 2026-12-04 22:28-22:32 UTC). 100 a day once a council finishes the blind pass inside an hour |
 | Blind | the council's number is recorded before anyone (the chair too) sees a price; the scouts see prices but reply with a count |
 | Sizing | log-odds blend with the market (w = 0.5), quarter-Kelly; buy at the ask when the edge there clears the bar, else rest a bid inside the spread (João, 2026-12-04: "stop waiting for things to fill"); caps 8% a market, 20% a group, 100% deployed ("until the entire wallet is used up"), 25% catalysts, 40 positions (a ceiling, not a target), and the server's own limits: its 24-hour buying limit, $15 an order, 10 orders resting (`python -m poly server`). Live, `size` and `shortlist` book the latest fills first and spend only the wallet's own pUSD: a win counts once João claims it on polymarket.com |
@@ -116,8 +116,9 @@ chair starts blind.
    `clock done`, commit nothing), housekeeping included: `resolve` books the SETTLED markets (it prints counts only,
    so the chair stays blind) and `mark` fills a paper sell that the move reached. Read `notes/theses.md`.
 3. **Scan:** `python -m poly scan --markets <the MOVE ids, comma-separated> --clarify`. It seals those markets'
-   prices and writes their sheets, and drops a market that is no longer held or open. If nothing is left (a SETTLED
-   alert, or the sell filled), go to step 6.
+   prices and writes their sheets, and drops a market that is no longer held or open, and a weather market (it rides
+   to its settlement; the watcher sends no MOVE for one). If nothing is left (a SETTLED alert, or the sell filled), go
+   to step 6.
 4. **Phase 1** (`prompts/poly_council.md`, "The EVENT council"): three seats re-estimate each market blind, from its
    sheet, the theses and fresh fact cards: questions → Researcher → Censor → `poly lint` → sealed numbers →
    `poly forecast --market <id> --seats "..."`. About 15 minutes (`poly clock lap`).

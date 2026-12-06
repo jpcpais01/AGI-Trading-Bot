@@ -62,6 +62,16 @@ GEOBLOCK = "https://polymarket.com/api/geoblock"   # Polymarket's answer to "may
 # under "rpc" in config.json replaces this one.
 RPCS = ("https://polygon-bor-rpc.publicnode.com", "https://polygon.drpc.org", "https://1rpc.io/matic")
 RECUSE = re.compile(r"\b(?:anthropic|claude)\b", re.I)    # never trade markets about our own maker
+# Never buy a weather market (João, 2026-12-06: "from now on dont trade weather markets"): a copy of the council's
+# poly/config.py WEATHER, which a test holds equal. A held one may still be sold.
+WEATHER = re.compile(
+    r"temperature|[°º]\s*[cf]\b|\bweather\b|hurricanes?\b|"
+    r"(?<!eurofighter )typhoons?\b(?![- ](?:jets?|fighters?))|cyclones?\b|tornado(?:es|s)?\b(?![- ]cash)|"
+    r"(?:tropical|named|winter|ice)[- ]storms?\b|storm[- ]surge|blizzards?\b|"
+    r"(?<!jon )\bsnow(?:fall|storms?|s|y|ing)?\b(?![- ](?:white|patrol))|\brain(?:fall|s|y|ing)?\b|"
+    r"precipitation|heat[- ]?waves?\b|cold[- ]?(?:snaps?|waves?)\b|hottest(?![- ]100)|warmest|coldest|"
+    r"\bel[- ]ni[nñ]o\b|\bla[- ]ni[nñ]a\b|sea[- ]ice|white[- ]christmas|monsoons?\b|"
+    r"wind[- ]?(?:speeds?|chill|gusts?)\b|humidity", re.I)
 OPEN = {"LIVE", "DELAYED"}                    # an order in any other state is done
 CENT = Decimal("0.01")
 DEFAULTS = {
@@ -180,8 +190,11 @@ def refuse(t: dict, state: dict, now: float, cfg: dict, day: float, open_n: int)
         return "not a BUY or SELL of YES or NO", True
     if act == "BUY" and state.get("paused"):
         return f"the council is paused ({state['paused']})", False
-    if RECUSE.search(f"{t.get('question') or ''} {t.get('slug') or ''}"):
+    words = f"{t.get('question') or ''} {t.get('slug') or ''}"
+    if RECUSE.search(words):
         return "a market about our own maker", True
+    if act == "BUY" and (t.get("lane") == "weather" or WEATHER.search(words)):
+        return "a weather market (João: no weather markets)", True
     made, ends = epoch(t.get("ts")), epoch(t.get("expires"))
     if made is None or now - made > float(cfg["max_ticket_age_hours"]) * 3600:
         return f"stale: decided more than {cfg['max_ticket_age_hours']:g} hours ago", True
@@ -492,6 +505,8 @@ def place(t: dict, ex: Exchange, orders: dict, live: bool, now: float) -> None:
         final = "the market's condition id does not match the ticket"
     elif RECUSE.search(f"{m['question']} {m['slug']}"):
         final = "a market about our own maker"
+    elif t["action"] == "BUY" and WEATHER.search(f"{m['question']} {m['slug']}"):
+        final = "a weather market (João: no weather markets)"
     elif not m["open"]:
         final = "the market is not accepting orders"
     if final:
