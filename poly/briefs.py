@@ -111,6 +111,9 @@ def blind_notes(theses: str) -> str:
         # Our number in brackets, alone or with a note: "(42.5%)", "(35%; chair pass, just over the bar ...)" (Dec 6:
         # a seat flagged the second kind, which also bounds the price we passed at).
         line = re.sub(r"\s*\(~?\d+(?:\.\d+)?%[^)]*\)", "", line)
+        # Our side in a thesis's own words: "Against us: the rail span still runs" (Dec 6: a seat flagged it).
+        line = re.sub(r"\b(?:against|for) us\b", lambda m: m.group(0).split()[0] + " this reading", line, flags=re.I)
+        line = re.sub(r"\bour (side|bet|position)\b", r"this \1", line, flags=re.I)
         # The seats' numbers a chair wrote into a thesis: "Seats: ~31-35% by Dec 9 plus ~12% for Dec 10-23." (Dec 6).
         line = re.sub(r"\s*\b(?:Seats?|The room|Council|Ours?)\b(?:[^.;:]*):[^.;]*\d+(?:\.\d+)?%[^.;]*[.;]?", "",
                       line, flags=re.I)
