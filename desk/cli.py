@@ -918,6 +918,14 @@ def cmd_mark(a):
     print(f"P&L since the start: closed trades ${closed:+.2f} (net of fees) · open positions ${upnl:+.2f}")
 
 
+def cmd_chart(a):
+    """The daily chart (read-only): the PNG to the project files, the numbers to stdout."""
+    from pathlib import Path
+    from . import chart
+    _, lines = chart.run(Path(a.out) if a.out else None)
+    print("\n".join(lines))
+
+
 def cmd_brief(a):
     from . import brief
     if a.coin:
@@ -1279,6 +1287,10 @@ def main(argv=None):
                    help="for lap: the council in session (QUICK / DEEP / BUILD: the daily council; EVENT: a watcher "
                         "event)")
     p.set_defaults(f=cmd_clock)
+    p = sp.add_parser("chart", help="the daily chart: NAV since the start vs XYZ100, SP500, DRAM, XLE and XBI perps "
+                                    "(read-only; PNG to the project files)")
+    p.add_argument("--out", help="folder for the PNG (default: /mnt/project-files/desk-charts, or DESK_CHART_DIR)")
+    p.set_defaults(f=cmd_chart)
     p = sp.add_parser("sketch", help="file the artist's SVG (SVG to journal/sketches, JPEG to the project files), or --brief / --preview")
     p.add_argument("svg", nargs="?", default=".desk_sketch.svg")
     p.add_argument("--brief", action="store_true", help="print a fresh art direction for the artist (never repeats recent ones)")
