@@ -14,3 +14,4 @@ data/broad/universe.csv
 data/broad/monthly_adjclose.csv
 data/broad/monthly_volume.csv
 data/broad/*.npy
+data/broad/run.log
