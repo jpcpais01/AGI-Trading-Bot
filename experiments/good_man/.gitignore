@@ -1,0 +1,6 @@
+data/accounts.csv
+data/shares.csv
+data/splits.csv
+data/*.log
+data/*.npy
+*.png

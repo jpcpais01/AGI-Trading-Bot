@@ -9,3 +9,8 @@ data/placebo_paths.npy
 data/irx.csv
 data/tickers_with_prices.json
 *.png
+data/broad/members.json
+data/broad/universe.csv
+data/broad/monthly_adjclose.csv
+data/broad/monthly_volume.csv
+data/broad/*.npy
