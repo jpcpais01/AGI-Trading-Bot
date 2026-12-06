@@ -1285,6 +1285,60 @@ def test_preview_shows_tagged_faces_up_close():
     assert "none tagged" in out and not sheet.exists(), out  # never an earlier draft's faces
 
 
+def test_preview_text_check_flags_a_label_across_an_icon_but_not_under_an_arc():
+    # Dec 6: "9 near misses in sight" ran through three padlocks (<use> stamps) and the check said OK; a ring
+    # inscription (text on a path) has a box as big as its arc, so box overlaps flagged labels it never touched.
+    import tempfile
+    from pathlib import Path
+    from desk import session as S
+    svg = Path(tempfile.mkdtemp()) / "t.svg"
+    svg.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000"'
+        ' viewBox="0 0 1600 1000" font-family="Georgia, serif"><defs>'
+        '<g id="lock"><rect x="-7" y="-2" width="14" height="11" fill="#ee0"/></g>'
+        '<g id="banner"><rect x="-100" y="-30" width="200" height="60" fill="#eee"/></g>'
+        '<path id="arc" d="M500,400 A300,300 0 0 1 1100,400"/></defs>'
+        '<rect width="1600" height="1000" fill="#222"/>'
+        '<use xlink:href="#lock" x="800" y="200"/>'
+        '<text x="800" y="205" font-size="14" text-anchor="middle" fill="#fff">nine near misses in sight</text>'
+        '<text font-size="12" fill="#fff"><textPath xlink:href="#arc" startOffset="50%" text-anchor="middle">'
+        'A RING INSCRIPTION ALONG THE ARC</textPath></text>'
+        '<text x="800" y="128" font-size="13" text-anchor="middle" fill="#fff">a label under the arc</text>'
+        '<use xlink:href="#banner" x="400" y="800"/>'
+        '<text x="400" y="805" font-size="14" text-anchor="middle">a flag on its banner</text>'
+        '<text x="1200" y="700" font-size="14">overlap one</text><text x="1210" y="703" font-size="14">overlap two</text>'
+        '</svg>')
+    out = S._preview_render(str(svg))
+    if "no headless browser" in out:
+        return  # CI has no browser: the render path cannot run there
+    assert 'text "nine near misses in sight" runs across a drawn icon (lock' in out, out
+    assert 'text "overlap one" overlaps text "overlap two"' in out, out
+    assert "a label under the arc" not in out and "a flag on its banner" not in out, out
+
+
+def test_preview_of_a_filed_sketch_leaves_no_copy_in_the_journal():
+    # Dec 6: the chair previewed the filed painting (sketches/<stamp>.svg) to look at its faces, and the preview's
+    # fallback copy (<stamp>.good.svg) landed next to it in the journal, one `git add` away from being committed.
+    import tempfile
+    from pathlib import Path
+    from desk import session as S
+    keep = S.SKETCHES, S._preview_render
+    try:
+        d = Path(tempfile.mkdtemp())
+        S.SKETCHES = d / "sketches"
+        S.SKETCHES.mkdir()
+        S._preview_render = lambda src: "Preview: rendered"
+        filed = S.SKETCHES / "20261206-1526.svg"
+        filed.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>')
+        assert "Preview: rendered" in S.preview(str(filed)) and not S._good(str(filed)).exists()
+        draft = d / "w.svg"  # the painter's draft still keeps its fallback copy
+        draft.write_text(filed.read_text())
+        S.preview(str(draft))
+        assert S._good(str(draft)).exists()
+    finally:
+        S.SKETCHES, S._preview_render = keep
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

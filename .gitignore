@@ -17,3 +17,4 @@ world/out/agg_backtest.npz
 world/out/markets/
 poly_journal/ledger/scout/*/board-*.md
 experiments/strategy_hunt/results/*.png
+*.good.svg
