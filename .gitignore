@@ -18,3 +18,19 @@ world/out/markets/
 poly_journal/ledger/scout/*/board-*.md
 experiments/strategy_hunt/results/*.png
 *.good.svg
+# cosmic patterns: derived features and the Yahoo side series (they download on first use)
+experiments/cosmic/data/features.pkl
+experiments/cosmic/data/spy.csv
+experiments/cosmic/data/vix.csv
+experiments/cosmic/data/vix9d.csv
+experiments/cosmic/data/vix3m.csv
+experiments/cosmic/data/btc.csv
+experiments/cosmic/data/tlt.csv
+experiments/cosmic/data/gld.csv
+experiments/cosmic/data/n225.csv
+experiments/cosmic/data/hsi.csv
+experiments/cosmic/data/kospi.csv
+experiments/cosmic/data/usdjpy.csv
+experiments/cosmic/data/copper.csv
+experiments/cosmic/data/gold.csv
+experiments/cosmic/data/tnx.csv
