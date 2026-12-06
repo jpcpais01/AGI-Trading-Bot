@@ -1,8 +1,8 @@
 """The daily chart: the desk's NAV since the period's start against index and sector perps on trade.xyz.
 
-João, 2026-12-06: "every day send here the graph pnl of our portfolio, compared with sp500, xyz100, dram, energy etf
-and medicine etf (all from hyperliquid)". `python -m desk chart` draws it as a PNG in the project files and prints the
-numbers; the daily chart task posts both.
+João, 2026-12-06: "every day send here the graph pnl of our portfolio, compared with sp500, xyz100 ... (all from
+hyperliquid)"; at 17:56 UTC he dropped the sector lines ("remove dram xbi and xle"). `python -m desk chart` draws it as
+a PNG in the project files and prints the numbers; the daily chart task posts both.
 
 Read-only by construction: it reads journal/state.json and Hyperliquid's public /info endpoint (account value
 history, the cash-flow ledger, candles, marks) and nothing else. It never writes the journal and never trades.
@@ -17,15 +17,13 @@ from zoneinfo import ZoneInfo
 
 from . import core as K
 
-# What the book is measured against, all perps on trade.xyz. Hyperliquid lists no broad health-care ETF (no XLV on
-# any of its dexes, checked 2026-12-06): XBI, the SPDR S&P Biotech ETF, is the closest to "medicine". DRAM is the
-# Roundhill Memory ETF; XLE the Energy Select Sector SPDR.
-BENCHMARKS = [("XYZ100", "XYZ100", "Nasdaq-100"), ("SP500", "SP500", ""), ("DRAM", "DRAM", "memory ETF"),
-              ("XLE", "XLE", "energy ETF"), ("XBI", "XBI", "biotech ETF")]
+# What the book is measured against: the two index perps on trade.xyz, (symbol, label, descriptor). A sector line is
+# one more tuple here (DRAM, XLE and XBI were tried on 2026-12-06 and dropped by João the same hour).
+BENCHMARKS = [("XYZ100", "XYZ100", "Nasdaq-100"), ("SP500", "SP500", "S&P 500")]
 OUT_DIR = Path(os.environ.get("DESK_CHART_DIR") or "/mnt/project-files/desk-charts")
 
-# The look (the dataviz skill's validated categorical order: adjacent CVD dE >= 11.8 on white; the four light slots
-# under 3:1 contrast are relieved by the direct labels).
+# The look (the dataviz skill's validated categorical order: its first three slots pass every colour-blindness check
+# in any pairing; those under 3:1 contrast on white are relieved by the direct labels).
 INK, INK2, GRID, BASE, SHADE = "#191919", "#666666", "#e7e7e7", "#c2c2c2", "#f4f4f4"
 COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]  # the portfolio first, then BENCHMARKS
 _IV_MS = {"1m": 60_000, "5m": 300_000, "15m": 900_000, "1h": 3_600_000, "4h": 14_400_000, "1d": 86_400_000}
@@ -185,7 +183,7 @@ def render(data: dict, path: Path) -> Path:
     t0, t1 = (datetime.fromtimestamp(x / 1000, utc) for x in (data["start"], data["now"]))
     series = data["series"]
     fig = plt.figure(figsize=(8, 5), dpi=dpi, facecolor="white")
-    ax = fig.add_axes((0.075, 0.15, 0.58, 0.65))
+    ax = fig.add_axes((0.075, 0.13, 0.6, 0.67))
 
     for a, b in _weekends(data["start"], data["now"]):
         if b > t0 and a < t1:
@@ -260,11 +258,8 @@ def render(data: dict, path: Path) -> Path:
                           f"{t1:%H:%M} UTC{eq}", fontsize=9, color=INK2, ha="left", va="baseline")
     fig.text(left, 0.845, "Every price is a Hyperliquid trade.xyz perp \u00b7 shaded: US market closed for the "
                           "weekend", fontsize=9, color=INK2, ha="left", va="baseline")
-    fig.text(left, 0.05, "Portfolio = the desk's NAV: account value net of deposits and withdrawals, after fees and "
-                         "funding.", fontsize=7, color=INK2, ha="left", va="baseline")
-    fig.text(left, 0.022, "DRAM = Roundhill Memory ETF \u00b7 XLE = Energy Select Sector SPDR \u00b7 XBI = SPDR S&P "
-                          "Biotech (Hyperliquid lists no broad health-care ETF)", fontsize=7, color=INK2, ha="left",
-             va="baseline")
+    fig.text(left, 0.035, "Portfolio = the desk's NAV: account value net of deposits and withdrawals, after fees and "
+                          "funding.", fontsize=7.5, color=INK2, ha="left", va="baseline")
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=dpi, facecolor="white")
     plt.close(fig)

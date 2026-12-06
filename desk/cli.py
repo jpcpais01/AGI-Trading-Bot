@@ -1287,8 +1287,8 @@ def main(argv=None):
                    help="for lap: the council in session (QUICK / DEEP / BUILD: the daily council; EVENT: a watcher "
                         "event)")
     p.set_defaults(f=cmd_clock)
-    p = sp.add_parser("chart", help="the daily chart: NAV since the start vs XYZ100, SP500, DRAM, XLE and XBI perps "
-                                    "(read-only; PNG to the project files)")
+    p = sp.add_parser("chart", help="the daily chart: NAV since the start vs the XYZ100 and SP500 perps (read-only; "
+                                    "PNG to the project files)")
     p.add_argument("--out", help="folder for the PNG (default: /mnt/project-files/desk-charts, or DESK_CHART_DIR)")
     p.set_defaults(f=cmd_chart)
     p = sp.add_parser("sketch", help="file the artist's SVG (SVG to journal/sketches, JPEG to the project files), or --brief / --preview")
