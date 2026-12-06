@@ -4,3 +4,4 @@ data/splits.csv
 data/*.log
 data/*.npy
 *.png
+data/grades.csv
