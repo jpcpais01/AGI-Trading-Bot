@@ -14,6 +14,7 @@ excluded), and the watcher that wakes it up.
 | How the desk works and why (start here for a review) | `docs/DESIGN.md` |
 | Venue reality check | `MARKETS.md` |
 | Journal (trades, equity vs QQQ, notes) | `journal/` on branch `claude/desk-journal` |
+| Daily chart: NAV since the start vs the XYZ100, SP500, DRAM, XLE and XBI perps (read-only; a scheduled task posts it every day) | `python -m desk chart` (`desk/chart.py`) |
 | Event watchers (every 10 min on João's server; GitHub Actions by hand) | `watcher/watch.py`, `watcher/poly_watch.py`, `watcher/server.py` (setup: `poly/AWS.md` Part D), `.github/workflows/watcher.yml` |
 | The Polymarket council (separate project, paper mode) and its move watcher | `poly/README.md`, `watcher/poly_watch.py` |
 | The council (members, how they talk, the decision format) | `prompts/council.md` |
