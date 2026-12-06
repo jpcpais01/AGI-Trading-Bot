@@ -1,0 +1,161 @@
+ticker,common,valid_until,listed
+AAPL,Apple,,Apple
+ABBV,AbbVie,,AbbVie
+ABNB,Airbnb,,Airbnb
+ABT,Abbott,,Abbott Laboratories
+ACN,Accenture,,Accenture
+ADBE,Adobe,,Adobe
+ADI,Analog Devices,,Analog Devices
+ADP,ADP,,Automatic Data Processing
+AMAT,Applied Materials,,Applied Materials
+AMD,AMD,,Advanced Micro Devices
+AMGN,Amgen,,Amgen
+AMT,American Tower,,American Tower
+AMZN,Amazon,,Amazon
+ANET,Arista,,Arista Networks
+ANT,Anthropic,,Anthropic
+APH,Amphenol,,Amphenol
+APP,AppLovin,,AppLovin
+AVGO,Broadcom,,Broadcom
+AXP,American Express,,American Express
+BA,Boeing,,Boeing
+BAC,Bank of America,,Bank of America
+BKNG,Booking,,Booking
+BLK,BlackRock,,BlackRock
+BMY,Bristol Myers Squibb,,Bristol Myers Squibb
+BRK-B,Berkshire Hathaway,,Berkshire Hathaway
+BSX,Boston Scientific,,Boston Scientific
+BX,Blackstone,,Blackstone
+C,Citigroup,,Citigroup
+CAT,Caterpillar,,Caterpillar
+CB,Chubb,,Chubb
+CCI,Crown Castle,,Crown Castle
+CEG,Constellation Energy,,Constellation Energy
+CHTR,Charter,,Charter Communications
+CI,Cigna,,Cigna
+CMCSA,Comcast,,Comcast
+CME,CME,,CME
+COF,Capital One,,Capital One
+COP,ConocoPhillips,,ConocoPhillips
+COST,Costco,,Costco
+CRM,Salesforce,,Salesforce
+CRWD,CrowdStrike,,CrowdStrike
+CSCO,Cisco,,Cisco
+CVS,CVS,,CVS Health
+CVX,Chevron,,Chevron
+DE,Deere,,Deere
+DELL,Dell,,Dell Technologies
+DHR,Danaher,,Danaher
+DIS,Disney,,Walt Disney
+DUK,Duke Energy,,Duke Energy
+EL,Estee Lauder,,Estee Lauder
+ELV,Anthem,2022-06-27,Anthem
+ELV,Elevance,,Elevance Health
+EOG,EOG,,EOG Resources
+ETN,Eaton,,Eaton
+FISV,Fiserv,,Fiserv
+FTNT,Fortinet,,Fortinet
+GE,General Electric,2024-04-01,General Electric
+GE,GE Aerospace,,GE Aerospace
+GEV,GE Vernova,,GE Vernova
+GILD,Gilead,,Gilead Sciences
+GLW,Corning,,Corning
+GOOGL,Alphabet,,Alphabet
+GS,Goldman Sachs,,Goldman Sachs
+HCA,HCA,,HCA Healthcare
+HD,Home Depot,,Home Depot
+HON,Honeywell,,Honeywell
+HOOD,Robinhood,,Robinhood Markets
+IBKR,Interactive Brokers,,Interactive Brokers
+IBM,IBM,,IBM
+ICE,Intercontinental Exchange,,Intercontinental Exchange
+INTC,Intel,,Intel
+INTU,Intuit,,Intuit
+ISRG,Intuitive Surgical,,Intuitive Surgical
+JNJ,Johnson & Johnson,,Johnson & Johnson
+JPM,JP Morgan,,JPMorgan Chase
+KKR,KKR,,KKR
+KLAC,KLA,,KLA
+KO,Coca-Cola,,Coca-Cola
+LIN,Linde,,Linde
+LLY,Eli Lilly,,Eli Lilly
+LMT,Lockheed Martin,,Lockheed Martin
+LOW,Lowe's,,Lowe's
+LRCX,Lam Research,,Lam Research
+MA,Mastercard,,Mastercard
+MCD,McDonald's,,McDonald's
+MCK,McKesson,,McKesson
+MDLZ,Mondelez,,Mondelez International
+MDT,Medtronic,,Medtronic
+META,Meta,,Meta Platforms
+MMM,3M,,3M
+MO,Altria,,Altria
+MPC,Marathon Petroleum,,Marathon Petroleum
+MRK,Merck,,Merck
+MRNA,Moderna,,Moderna
+MRSH,Marsh McLennan,,Marsh McLennan
+MRVL,Marvell,,Marvell Technology
+MS,Morgan Stanley,,Morgan Stanley
+MSFT,Microsoft,,Microsoft
+MSTR,MicroStrategy,2025-02-04,MicroStrategy
+MSTR,Strategy,,Strategy
+MU,Micron,,Micron Technology
+NEE,NextEra,,NextEra Energy
+NEM,Newmont,,Newmont
+NET,Cloudflare,,Cloudflare
+NFLX,Netflix,,Netflix
+NKE,Nike,,Nike
+NOC,Northrop Grumman,,Northrop Grumman
+NOW,ServiceNow,,ServiceNow
+NVDA,Nvidia,,Nvidia
+ORCL,Oracle,,Oracle
+PANW,Palo Alto Networks,,Palo Alto Networks
+PEP,PepsiCo,,PepsiCo
+PFE,Pfizer,,Pfizer
+PG,Procter & Gamble,,Procter & Gamble
+PGR,Progressive,,Progressive
+PH,Parker Hannifin,,Parker Hannifin
+PLD,Prologis,,Prologis
+PLTR,Palantir,,Palantir Technologies
+PM,Philip Morris,,Philip Morris International
+PNC,PNC,,PNC Financial Services
+PYPL,PayPal,,PayPal
+QCOM,Qualcomm,,Qualcomm
+REGN,Regeneron,,Regeneron Pharmaceuticals
+RTX,Raytheon,2023-07-16,Raytheon Technologies
+RTX,RTX,,RTX
+SBUX,Starbucks,,Starbucks
+SCHW,Charles Schwab,,Charles Schwab
+SHW,Sherwin-Williams,,Sherwin-Williams
+SLB,Schlumberger,2022-10-23,Schlumberger
+SLB,SLB,,SLB
+SNDK,Sandisk,,Sandisk
+SNOW,Snowflake,,Snowflake
+SNPS,Synopsys,,Synopsys
+SO,Southern Company,,Southern
+SPCX,SpaceX,,Space Exploration Technologies
+SPGI,S&P Global,,S&P Global
+STX,Seagate,,Seagate Technology
+SYK,Stryker,,Stryker
+T,AT&T,,AT&T
+TGT,Target,,Target
+TJX,TJX,,TJX
+TMO,Thermo Fisher,,Thermo Fisher Scientific
+TMUS,T-Mobile,,T-Mobile US
+TSLA,Tesla,,Tesla
+TXN,Texas Instruments,,Texas Instruments
+UBER,Uber,,Uber
+UNH,UnitedHealth,,UnitedHealth
+UNP,Union Pacific,,Union Pacific
+UPS,UPS,,United Parcel Service
+USB,US Bancorp,,US Bancorp
+V,Visa,,Visa
+VRT,Vertiv,,Vertiv
+VRTX,Vertex,,Vertex Pharmaceuticals
+VZ,Verizon,,Verizon
+WDC,Western Digital,,Western Digital
+WELL,Welltower,,Welltower
+WFC,Wells Fargo,,Wells Fargo
+WMT,Walmart,,Walmart
+XOM,Exxon Mobil,,Exxon Mobil
+ZTS,Zoetis,,Zoetis

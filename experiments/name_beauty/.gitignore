@@ -1,0 +1,11 @@
+data/close.csv
+data/adjclose.csv
+data/shares.csv
+data/splits.csv
+data/sp500_history.csv
+data/sp500_current.csv
+data/monthly_caps.csv
+data/placebo_paths.npy
+data/irx.csv
+data/tickers_with_prices.json
+*.png
