@@ -101,7 +101,12 @@ def blind_notes(theses: str) -> str:
         if skip:
             continue
         line = re.sub(r"\s*\((?:our|blind|informed)[^)]*\)", "", line, flags=re.I)
-        line = re.sub(r"\s*\(\d+(?:\.\d+)?%\)", "", line)
+        # Our number in brackets, alone or with a note: "(42.5%)", "(35%; chair pass, just over the bar ...)" (Dec 6:
+        # a seat flagged the second kind, which also bounds the price we passed at).
+        line = re.sub(r"\s*\(~?\d+(?:\.\d+)?%[^)]*\)", "", line)
+        # The seats' numbers a chair wrote into a thesis: "Seats: ~31-35% by Dec 9 plus ~12% for Dec 10-23." (Dec 6).
+        line = re.sub(r"\s*\b(?:Seats?|The room|Council|Ours?)\b(?:[^.;:]*):[^.;]*\d+(?:\.\d+)?%[^.;]*[.;]?", "",
+                      line, flags=re.I)
         out.append(line)
     return "\n".join(out) + "\n"
 

@@ -1970,14 +1970,18 @@ def test_blind_notes_drop_our_side_and_numbers():
               "- Our latest number: 12% (blind 15%, informed 12%; Dec 5).\n- Next date: Jan 9.\n"
               "- Card: A law needs a vote that is set for January,\n  so we bet No.\n\n## Watched (not held)\n\n"
               "### 626262 Other thing by Dec 15 (our latest 40% blind, Dec 5)\n- Dated facts: the summit is Dec 20.\n\n"
-              "### Also passed on Dec 5 (our latest)\n- 717171 A count above 9 (42.5%): the data post on Fridays.\n")
+              "### Also passed on Dec 5 (our latest)\n- 717171 A count above 9 (42.5%): the data post on Fridays.\n"
+              "- 818181 London exactly 8 on Dec 7 (35%; chair pass, just over the bar on the night-split weight).\n"
+              "## 919191 A filing by Dec 23: we hold NO\n- Thesis: the NT 10-Q cites an inquiry. Seats: ~31-35% by "
+              "Dec 9 plus ~12% for Dec 10-23. Anchors: ADM 2024.\n")
     out = BR.blind_notes(theses)
     for gone in ("we hold", "Status", "Exit if", "Our latest", "Card", "we bet", "12%", "15%", "40%", "42.5%",
-                 "our latest"):
+                 "our latest", "35%", "chair pass", "31-35%", "Seats:"):
         assert gone not in out, (gone, out)
     for kept in ("## 515151 Thing happens by Dec 31", "the vote is set for Jan 9", "Yes needs a signed law",
                  "Next date: Jan 9", "### 626262 Other thing by Dec 15", "the summit is Dec 20",
-                 "717171 A count above 9: the data post on Fridays"):
+                 "717171 A count above 9: the data post on Fridays", "818181 London exactly 8 on Dec 7.",
+                 "the NT 10-Q cites an inquiry. Anchors: ADM 2024."):
         assert kept in out, (kept, out)
 
 if __name__ == "__main__":
