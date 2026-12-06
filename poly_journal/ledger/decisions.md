@@ -1,3 +1,48 @@
+## 2026-12-06 15:14 UTC DAILY — Held all five reviews; no cash for nine near misses
+Think time: 91m 16s (session start -> decisions) · Stages: 2m 20s before the first · scouts 15m 39s · scan 1m 59s · research 23m 58s · censors 9m 34s · seats 15m 43s · check 3m 06s · collect 0m 09s · held 17m 55s · trades 0m 53s · 2,100 markets read, 326 eligible and not held, 5 scouts picked 35 of the 50 on the agenda (plus 3 held, 3 soonest, 3 busiest, 3 deadline favourites, 3 movers); 50 forecast blind by 25 seats, and a side review of 2 held bets with dated catalysts today (5 more seats, session 20261206-1408); 5 held bets reviewed in phase 2; 1 near miss sized (PASS, cash) · lanes geopolitics 15, politics 14, tech 8, culture 4, finance 4, esports 2, science 2, crypto 1 · mode LIVE
+| Market | Ours blind → informed | Market | Blend | Action |
+|---|---|---|---|---|
+| Netanyahu out by Dec 13, 7472925 (held NO) | 24% → 21% (spread 6) | 65.0% | 41.3% | HOLD, edge +23.7 points on our side: the 7-day clock from a Monday plenum notice ends Mon Dec 14, hours after this market's 06:59 Israel cutoff |
+| Next Israeli government sworn in by Dec 15, 6935423 (held NO; side review) | 56% → 62% (spread 15) | 71.5% | 66.9% | HOLD, edge +4.6: Ra'am "prepared to vote in favor" closes the tie; the timing (no deadline on the Speaker's plenum notice) is the path to No |
+| AI-chip export licensing becomes law in 2026, 1426260 (held NO; side review) | 20% → 15% (spread 9) | 59.0% | 33.5% | HOLD, edge +25.5: no NDAA text five days before the Dec 11 deadline, chip controls one of four open hangups, the stopgap fallback drops the NDAA, and the Senate text has no blocking period |
+| Lula names an STF justice by Dec 31, 2423671 (held NO) | 3% → 2.5% (spread 0.5) | 18.7% | 7.1% | HOLD, edge +11.6: Lula's own "não podem ter pressa" (Dec 4) now confirmed; the ~19% is the midpoint of an empty 0.125/0.249 book |
+| Military action against the Crimean Bridge by Dec 31, 7337258 (held NO) | 11% → 9% (spread 3) | 21.0% | 14.0% | HOLD, edge +7.0: no strike or even an intercepted attempt since Nov 19; the book is falling toward us |
+| US x Iran ceasefire continues through Dec 7, 7489691 | 91% (blind; spread 5) | 83.5% | 87.7% | PASS: the caps leave $0.70, under the $4.15 minimum order (and 3.7 points at the ask, under the bar) |
+Held: the five reviewed above HOLD. The other 15 rode without review (not due); 5 of them are weather bets that ride to
+  settlement (João, 2026-12-06): Helsinki 5°C and Jeddah 30°C (NO) settled against us today; Wellington, Chicago and
+  Paris settle Dec 7.
+Passed: nine near misses at the blind number, every one capped by cash ($0.70 free): 7489691 (above), Grok 4.8+ by
+  Dec 9 (7319585), shutdown by Dec 12 (6364436) and by Dec 31 (6364437), Trump and Xi hug at the G20 (7549986), Russia
+  military action against an EU country (4713962, the Rules lawyer's UNTRADEABLE flag: a live UMA vote), Satoshi's
+  identity revealed (1927582), Kimberly Powell out (6975336), Sánchez out by Jan 15 (5730983, our No under the 75%
+  floor). Two "best AI model" markets (6949183 Dec 15, 2431412 end of December) were forecast blind and are never
+  traded: Anthropic is one of their events' outcomes (recused; the scan now drops such fields). The 47 new markets by
+  reason (the shortlist's counts): our side under the 75% floor 21, edge under the bar 14, under the minimum order 9,
+  spread too wide 3.
+Stopped because: the cash. 100% deployed before the council began ($99.30 of $100 cost in 20 bets, $0.70 free), so
+  only an EXIT or a SELL could have funded a trade, and all five reviews held. 20 of 40 positions; the server's 24-hour
+  limit leaves $120.62; 0 of its 10 open-order slots taken. NAV $89.09 (-10.9% since the start; the two weather bets
+  that settled today cost $7.25).
+Process notes:
+- LEAK (our own numbers and side, not prices) in notes.blind.md: (a) "(35%; chair pass ...)" and "(26%; spread too
+  wide)" on two passed weather markets; (b) a thesis's "Seats:" line with earlier seats' percentages (7578113); (c) our
+  side in prose ("The NVIDIA 10-Q NO is the other side of the story", "it would double the doomsday bet", "Against
+  us"); (d) a weather model's 56% in a weather thesis. Seats in every batch flagged them and every one set them aside. Fixed on
+  this session's branch: blind_notes drops each form, weather entries whole.
+- Stale main: the setup fetched only the journal branch, so `git merge origin/main` merged PR 61's main and the council
+  started without PRs 62-81's rules until the chair fetched main (2 minutes). Fixed: step 1 fetches main too.
+- Two held bets had catalysts dated today (Eisenkot's deadline tonight for 6935423; the NDAA/stopgap path for 1426260)
+  but were "not due" by the scan's rules (moved 5 points, 3 days unpriced, ending in 3 days). A side review (EVENT
+  path, session 20261206-1408, its own researcher, censor and five seats) ran them. Fixed: a held bet whose thesis's
+  `- Next date:` falls within a day is due ("dated").
+- Two "best AI model" markets took two research slots and ten seats' work although they could never be traded. Fixed:
+  an event whose outcomes name our maker is recused at the scout boards and the scan.
+- arena.ai refused every fetch (HTTP 403): added to the refused sites. Phase 1 research ran 24 minutes against the
+  15-minute box (one researcher wrote nothing for 22 minutes until "write what you have now").
+- Cash-starved: the wide pass (50 markets, 25 seats, ~70 minutes) could only feed the five held reviews. Cash frees as
+  bets settle (three weather bets on Dec 7, the shutdown and Grok clusters from Dec 9) or with a deposit.
+The sharpest thing said: "28% needs a reason the vote comes by Sunday Dec 13 (a special session), and I have not seen one." (Quant, Netanyahu out by Dec 13)
+
 ## 2026-12-05 15:27 UTC DAILY — Seven bets; the cash ran out before the edges did
 Think time: 104m 48s (session start -> decisions) · Stages: 1m 14s before the first · scouts 15m 43s · scan 1m 18s · research 24m 05s · censors 14m 24s · seats 24m 12s · collect 0m 13s · held 13m 07s · trades 10m 31s · 2,100 markets read, 395 eligible and not held, 5 scouts picked 36 of the 50 on the agenda (plus 4 held, 4 busiest, 3 deadline favourites, 3 movers); 50 forecast blind by 25 seats; 18 taken to phase 2 (4 held reviews) and sized one by one · mode LIVE
 | Market | Ours blind → informed | Market | Blend | Action |

@@ -50,3 +50,5 @@
 {"fee": 0.001476, "fill_price": 0.18, "filled_shares": 27.42, "id": "20261205-1343:7491736:1", "status": "filled", "synced": "2026-12-05T15:31:04Z", "ts": "2026-12-05T15:31:04Z"}
 {"fee": 0.0009, "fill_price": 0.1, "filled_shares": 39.63, "id": "20261205-1343:678445:1", "status": "filled", "synced": "2026-12-05T15:31:04Z", "ts": "2026-12-05T15:31:04Z"}
 {"fee": 0.0045, "fill_price": 0.1, "filled_shares": 16.09, "id": "20261205-1343:7578113:1", "status": "filled", "synced": "2026-12-05T15:31:04Z", "ts": "2026-12-05T15:31:04Z"}
+{"fee": 0.002139, "fill_price": 0.69, "filled_shares": 6.83, "id": "20261205-1343:7596470:1", "status": "filled", "synced": "2026-12-06T13:42:37Z", "ts": "2026-12-06T13:42:38Z"}
+{"fee": 0.0, "fill_price": 0.842, "filled_shares": 6.81, "id": "20261205-1343:7287077:1", "status": "filled", "synced": "2026-12-06T13:42:37Z", "ts": "2026-12-06T13:42:38Z"}

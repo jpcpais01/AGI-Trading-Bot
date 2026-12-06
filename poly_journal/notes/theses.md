@@ -14,10 +14,14 @@
   message is being drafted for December.
 - Dec 5 review (15:16 UTC): no news of a nominee or a denial dated Dec 3-5; the CCJ chair expects the hearing in
   2027; the Senate's recess from about Dec 23.
-- Our latest number: 4% (blind 4%, informed 4%; Dec 5 review).
-- Next date: Lula's agenda through Dec 31; the Senate's recess from about Dec 23.
-- Card: Brazil's top court has had an empty seat for over a year. On Dec 2 reports said Lula will wait until 2027 to
-  name someone, and on Dec 4 he told reporters "you can't be in a hurry". We bet No: no nominee named by New Year.
+- Dec 6 review (15:05 UTC facts): nothing dated Dec 5-6; Lula's Dec 4 "Vocês não podem ter pressa" (Montevideo),
+  with four nominations "no próximo mandato", now confirmed by Estadão Conteúdo (O Liberal), SBT News and Gazeta do
+  Povo; Metrópoles (Dec 3): six names still in play, the pick to suit the Senate seated in February 2027; no other seat
+  open (next compulsory retirements 2028-2030).
+- Our latest number: 2.5% (blind 3%, informed 2.5%; Dec 6 review).
+- Next date: the Senate's recess from about Dec 23; Dec 31.
+- Card: Brazil's top court has had an empty seat for over a year. Lula agreed to leave the pick to 2027 and told
+  supporters on Dec 4 "you can't be in a hurry". We bet No: no nominee named by New Year.
 
 ## 7570822 Helsinki high exactly 5°C on Dec 6: we hold NO
 - Status: bought at the ask Dec 5, 00:41 UTC (council 20261204-2308).
@@ -70,23 +74,37 @@
   Herzog; Yashar MKs object to the draft; the margin is 48-46. With the extension, a deal near Dec 20 misses the date.
   The Speaker (Kahana) is from his party; a sitting must follow a notice within 7 days.
 - Rules: the ministers sworn in before the Knesset by Dec 15, 11:59 PM ET; a minority government counts.
-- Exit if: Eisenkot notifies a coalition on Sunday with UTJ signed.
-- Our latest number: 54.5% (blind 42%, informed 54.5%; Dec 5).
-- Next date: Saturday night (UTJ), Sun Dec 6 (mandate ends), Mon Dec 7 (his target).
-- Card: Eisenkot hopes to swear in Israel's new government on Monday, but the religious party's rabbis haven't signed
-  and he has asked about two more weeks. We bet it is not sworn in by Dec 15.
+- Exit if: the Speaker sets the confidence sitting for Dec 15 or earlier (Israel time) with Ra'am's yes on record, or
+  UTJ signs.
+- Dec 6 review (15:10 UTC facts; side review 20261206-1408): the notice to Herzog was not delivered at ~15:00 UTC;
+  Ynet (via JFeed, ~14:00 UTC): the declaration slipped to "Sunday evening" to secure all his MKs, no extension sought;
+  the mandate ends 21:59 UTC Dec 6. Then the Speaker (Kahana, Yashar) informs the plenum (no legal deadline; 2022: 5
+  days) and the Knesset has up to 7 days to vote; no date set. Ra'am and the Joint List "prepared to vote in favor ...
+  if necessary" (ToI/Channel 12, 13:54 UTC) closes the 47-47 tie; UTJ unsigned, its rabbis split; Bennett against;
+  Channel 12: "at least another week" to win confidence. A sitting on Mon Dec 14 or Tue Dec 15 Israel time counts here.
+- Our latest number: 62% (blind 56%, informed 62%; Dec 6 side review).
+- Next date: Dec 6 (the notice, 21:59 UTC), Dec 7 (the plenum notice, at the soonest), Dec 14, Dec 15.
+- Card: Eisenkot must tell Israel's president tonight that he has a government; then the Knesset votes within about
+  a week, with the Arab parties ready to back him. We bet No: the vote slips past Dec 15 while he courts the
+  religious party.
 
 ## 7472925 Netanyahu out by Dec 13: we hold NO
 - Status: bought at the ask Dec 5, 01:03 UTC (council 20261204-2308; group israel-government with 6935423).
 - Thesis: the same Eisenkot timetable: Netanyahu leaves only when a new government wins its confidence vote. A Sunday
   notice can bring a vote by Dec 13; an extension (reportedly discussed Friday) pushes it toward Dec 20.
 - Rules: Yes when Netanyahu ceases to be PM (a new government sworn in) or an announced resignation, by Dec 13 ET.
-- Exit if: Eisenkot notifies a coalition on Sunday with UTJ signed.
-- Our latest number: 42% (blind 41%, informed 42%; Dec 5 review, 15:21 UTC): "The real risk is timing, not the vote
-  count" (Quant).
-- Next date: Sun Dec 6, Mon Dec 7.
-- Card: Netanyahu stays PM until Eisenkot's coalition is sworn in. The deal isn't signed and an extension is on the
-  table, so we bet he is still PM on Dec 13.
+- Exit if: the Speaker sets the sitting for Sun Dec 13 or earlier (Israel time), or UTJ signs and a quick vote is
+  announced.
+- Dec 6 review (15:10 UTC facts): the notice slipped to Sunday evening, not delivered at ~15:00 UTC, no extension
+  sought; the 7-day clock starts only at the Speaker's plenum notice (Mon Dec 7 at the soonest), so its last day is
+  Mon Dec 14, hours after this market's cutoff (Dec 14, 06:59 Israel). Yes needs a vote by Sun Dec 13: a Sunday special
+  sitting (as on Jun 13, 2021 and May 17, 2020) or a fast UTJ deal. Ra'am "prepared to vote in favor" keeps a held
+  vote likely to pass (~0.87). A scheduled vote or the notice is not an "announced removal".
+- Our latest number: 21% (blind 24%, informed 21%; Dec 6 review): "28% needs a reason the vote comes by Sunday Dec 13
+  (a special session), and I have not seen one" (Quant).
+- Next date: Dec 6 (the notice, 21:59 UTC), Dec 7 (the plenum notice), Dec 13.
+- Card: Netanyahu stays PM until Eisenkot's government wins a Knesset vote. The vote's deadline falls on Monday Dec 14,
+  a few hours after this bet closes. We bet No: he is still PM on Dec 13.
 
 ## 6439064 Avengers: Doomsday opens at $400M+: we hold NO
 - Status: bought at the ask Dec 5, 01:07 UTC (council 20261204-2308; group doomsday with 7371825).
@@ -123,10 +141,16 @@
 - Rules: legislation subjecting covered AI-chip exports to mandatory congressional review with a statutory blocking
   period, passed by both chambers and enacted by Dec 31.
 - Exit if: the final NDAA text keeps the blocking period and both chambers set floor votes before Dec 18.
-- Our latest number: 29% (blind 3%, informed 29%; Dec 5).
-- Next date: NDAA text (targeted Dec 5-6); votes the week of Dec 7; recess Dec 18.
-- Card: A chip-export law is riding the big defense bill, but that bill has no final text yet and Congress leaves on
-  Dec 18. We bet it isn't law this year in the strict form the market needs.
+- Dec 6 review (15:04 UTC facts; side review 20261206-1408): Bloomberg Tax Dec 4 (Scott cleared AI Overwatch, Chip
+  Security and MATCH for the final bill) is still the latest chip news; ndaa.ai Dec 6: no compromise text, no joint
+  statement, no floor dates; The Hill Dec 6: chip export limits one of four open hangups (with the topline, $1.5T vs
+  $1T, Iran and base names), still "a plan"; CNN Dec 6: the NDAA may ride a stopgap "megadeal", and if the talks
+  collapse a plain stopgap leaves it out. The Senate voted down even the motion to proceed to its own NDAA (Jul 14).
+  No White House statement on the chip language found.
+- Our latest number: 15% (blind 20%, informed 15%; Dec 6 side review).
+- Next date: Dec 11 (funding ends: megadeal or plain stopgap), Dec 18 (recess).
+- Card: A chip-export law is riding the big defense bill, which has no final text five days before the funding
+  deadline and may be dropped for a plain stopgap. We bet No: not law this year in the strict form the market needs.
 
 ## 1090496 NATO x Russia military clash by Dec 31: we hold NO
 - Status: bought at the ask Dec 5, 01:12 UTC (council 20261204-2308).
@@ -162,39 +186,25 @@
 - Card: Senators accuse Nvidia's CEO of misleading Congress, but no referral has even been sent, and an arrest needs
   charges and custody within four weeks. We bet No.
 
-## 6364437 US government shutdown by Dec 31: we bid NO
-- Status: a NO bid resting from Dec 5, 01:16 UTC for 8 hours (council 20261204-2308; group shutdown); held only if it
-  fills.
-- Thesis: funding ends Fri Dec 11 at midnight. "Many" Senate Democrats are reluctant to force a shutdown over the Iran
-  war (NYT, Dec 2: Welch, Gallego, Shaheen; DeLauro: "shutting the government down doesn't stop the war"); Kaine is
-  open to a clean stopgap (Dec 3) and expects a 90-120 day patch; DeLauro files a clean CR this weekend; Jeffries
-  called his Dec 3 talk with Trump "positive"; Republicans are open to barring offensive Iran action. The risks: no
-  text or whip count, a vote planned on the deadline day itself, Van Hollen's bloc vowing no, a week-long patch that
-  would set a second December deadline, and this would be the fourth lapse of Trump's second term.
-- Rules: Yes if a lapse leads agencies to suspend non-excepted operations by Dec 31 ET (an OMB order to execute
-  shutdown plans, or an OPM status citing a lapse); a technical lapse with substantially normal operations does not
-  count.
-- Exit if: no stopgap text by Dec 9 with the Iran language unresolved, or a week-long patch that leaves the fight open.
-- Our latest number: 17.5% (blind 15%, informed 17.5%; Dec 5). Dec 12 market: 16.5%, not traded.
-- Next date: bill text (targeted Dec 5-6); the Senate vote Fri Dec 11; funding ends that midnight.
-- Card: Congress must pass a funding bill by Dec 11. Democrats are split on forcing a shutdown over the Iran war and
-  most are looking for a patch. We bet the government stays open through New Year.
-
 ## 7337258 Military action against the Crimean Bridge by Dec 31: we hold NO
 - Status: bought at the ask Dec 5, 01:18 UTC (council 20261204-2308).
 - Thesis: no strike since the Nov 16-19 campaign (the road arch dropped Nov 17, Neptunes hit the rail section Nov 19),
   and none after the market opened Nov 25 through Dec 4. Zelensky called it the "seventh phase" of a weeks-long
   operation, which the Kyiv Independent reads as its last stage; Putin banned military equipment and munitions from
   the bridge, which cuts the rail span's military value; Colby (US) said the strikes were not helping end the war.
-  Against us: the rail span still runs (20-25 km/h, Bloomberg Dec 1) and TWZ calls removing it a priority.
+  Against this reading: the rail span still runs (20-25 km/h, Bloomberg Dec 1) and TWZ calls removing it a priority.
 - Rules: an unintercepted air, missile, one-way drone or naval drone impact on the structure (road or rail sections,
   spans, arches, piers) between Nov 25 and Dec 31, 11:59 PM Moscow time; debris, approaches, FPV and artillery do not
   count.
 - Exit if: a new strike wave on Crimea's logistics, or reports that Russia resumed military rail traffic over it.
-- Our latest number: 11.5% (blind 15%, informed 11.5%; Dec 5).
-- Next date: none scheduled.
-- Card: Ukraine knocked down part of the Crimean Bridge in November, then went quiet. Russia stopped sending military
-  cargo over it, which takes away much of the reason to strike again. We bet no new hit by New Year.
+- Dec 6 review (15:05 UTC facts): no strike, attempted strike or intercepted attack on the bridge from Nov 20 to Dec
+  6 (ISW Dec 1-3; a "Dec 6" Kyiv Independent item is from 2024); Ukraine's MoD says the bridge "no longer functions" as
+  Russia's transport artery; no pause in long-range strikes (Hudson, Dec 2); nothing scheduled. Campaigns on the bridge
+  began Oct 2022, Jul 2023, Jun 2025 and Nov 2026 (gaps of about 9, 22 and 17 months).
+- Our latest number: 9% (blind 11%, informed 9%; Dec 6 review).
+- Next date: none scheduled; Dec 31.
+- Card: Ukraine knocked down part of the Crimean Bridge in November, then went quiet: not even an attempt in 17 days.
+  Russia stopped sending military cargo over it. We bet No: no new hit by New Year.
 
 ## 7596530 Wellington high exactly 19°C on Dec 7: we hold YES
 - Status: bought at the ask Dec 5, 15:16 UTC (council 20261205-1343).
@@ -267,17 +277,18 @@
 - Card: Nvidia missed its quarterly filing deadline while its board investigates the CEO and the SEC asks questions.
   We bet the report is still not filed by Dec 23.
 
-## 7287077 Jensen Huang resigns or is removed again by Dec 31: we bid NO
-- Status: a NO bid resting from Dec 5, 15:26 UTC for 8 hours (council 20261205-1343; group huang with 6977084); held
-  only if it fills.
+## 7287077 Jensen Huang resigns or is removed again by Dec 31: we hold NO
+- Status: the post-only NO bid from Dec 5, 15:26 UTC filled whole (synced Dec 6, 13:42 UTC; council 20261205-1343;
+  group huang with 6977084).
 - Thesis: the board reinstated him unanimously on Nov 23 knowing the relationship facts; the NT 10-Q's "includes
   matters related to violations" describes the inquiry's scope, not a finding; the Dec 2 Form 3 is Huang's own
-  re-filing as President and CEO, not a successor; no Dec 5 news. The NVIDIA 10-Q NO is the other side of the story.
+  re-filing as President and CEO, not a successor; no Dec 5 news.
 - Rules: Yes if his resignation or removal is announced by Dec 31.
 - Exit if: the inquiry's findings or the 10-Q name violations by him, or a successor search is reported.
 - Our latest number: 7.5% (blind 7.5%, informed 7.5%; Dec 5).
 - Next date: the 10-Q (about Dec 9).
-- Card: Nvidia's board brought Huang back on Nov 23 while an inquiry continues. We bet he is still CEO at New Year.
+- Card: Nvidia's board brought Huang back on Nov 23 while an inquiry continues. We bet he is still CEO at New Year
+  (the other side of the same story as the 10-Q bet).
 
 ## Watched (not held)
 
@@ -334,6 +345,17 @@
   hearing; Trump Dec 4: "he said he was going to be there". No hearing notice on the committee site as of Dec 5.
 - Rules: live public testimony by Dec 17, 11:59 PM ET; closed-door or transcribed interviews do not count; the
   hearing day is the deadline. Related: 1796706 Lutnick out by Dec 31 (our latest 12%).
+
+### 6364437 / 6364436 US government shutdown by Dec 31 / by Dec 12 (our blind 16% / 13%, Dec 6; never held: the Dec 5 NO
+  bid expired unfilled)
+- Dated facts (Dec 5): funding ends Fri Dec 11 at midnight; "many" Senate Democrats reluctant to force a shutdown over
+  the Iran war (NYT, Dec 2: Welch, Gallego, Shaheen; DeLauro: "shutting the government down doesn't stop the war");
+  Kaine open to a clean stopgap (Dec 3), expecting a 90-120 day patch; Jeffries called his Dec 3 talk with Trump
+  "positive". Dec 6 (CNN, The Hill via ndaa.ai): leaders weigh a stopgap "megadeal" carrying the NDAA; if the talks
+  collapse, a plain stopgap; no text, no vote date.
+- Rules: Yes if a lapse leads agencies to suspend non-excepted operations (an OMB order to execute shutdown plans, or
+  an OPM status citing a lapse); a technical lapse with substantially normal operations does not count.
+- Next date: Dec 11.
 
 ### 7489691 / 7503886 US x Iran ceasefire through Dec 7 / Dec 22 (our latest 54.5% / 44%, Dec 5)
 - Dated facts: Dec 4 a US F-16 went down in Hormuz (Pentagon working view: an Iranian SAM, WaPo); Trump: "Otherwise,

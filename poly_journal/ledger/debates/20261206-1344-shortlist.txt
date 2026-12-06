@@ -1,0 +1,25 @@
+SHORTLIST 20261206-1344 · 50 agenda markets: 3 held (review them first), 0 already decided, 0 trade at our blind number, 9 near misses, 38 no trade
+Ranked soonest-ending first (João, 2026-12-06), the best return per day first within a day; only sides our blend rates 75%+ in markets ending within 45 days: the room ($0.70) holds every trade on the list
+Near misses (ours 8+ points from the market, no trade at the blind number: after the trades, only if phase 2 finds a fact that moves us further from the market):
+  1. US x Iran effective ceasefire continues through December 7, 2026? (id 7489691, geopolitics)
+     ours 91.0% (seats 5 points apart) · market 83.0% (bid 0.820 / ask 0.840) · blend 87.5% · the caps (100% deployed) leave $0.70, under the $4.15 minimum order
+  2. Next Grok Model (4.8+) released by December 9, 2026? (id 7319585, tech)
+     ours 11.0% (seats 4 points apart) · market 30.0% (bid 0.290 / ask 0.310) · blend 18.7% · the caps (100% deployed) leave $0.70, under the $3.50 minimum order
+  3. Government shutdown by December 12? (id 6364436, politics)
+     ours 13.0% (seats 1 points apart) · market 22.5% (bid 0.220 / ask 0.230) · blend 17.2% · the caps (100% deployed) leave $0.70, under the $3.85 minimum order
+  4. Will Trump and Xi hug at the G20? (id 7549986, politics)
+     ours 2.0% (seats 2 points apart) · market 15.5% (bid 0.150 / ask 0.160) · blend 5.8% · the caps (100% deployed) leave $0.70, under the $4.20 minimum order
+  5. Russia military action against an EU country by December 31, 2026? (id 4713962, geopolitics)
+     ours 9.0% (seats 20 points apart) · market 43.5% (bid 0.433 / ask 0.437) · blend 21.6% · the caps (100% deployed) leave $0.70, under the $2.82 minimum order
+     FLAG UNTRADEABLE (Rules lawyer): UNTRADEABLE while the UMA vote is live (the outcome rests on voters judging a "consensus" of intent). Base: since 2022 no Russian munition on EU soil has been e: the chair passes unless the rules are clear after all
+  6. Government shutdown by December 31? (id 6364437, politics)
+     ours 16.0% (seats 4 points apart) · market 26.0% (bid 0.250 / ask 0.270) · blend 20.6% · the caps (100% deployed) leave $0.70, under the $3.70 minimum order
+  7. Will Satoshi's identity be revealed by December 31? (id 1927582, crypto)
+     ours 0.5% (seats 0 points apart) · market 9.4% (bid 0.081 / ask 0.108) · blend 2.2% · the caps (100% deployed) leave $0.70, under the $4.46 minimum order
+  8. Kimberly Powell announced resignation or removal by December 31, 2026? (id 6975336, tech)
+     ours 8.0% (seats 4 points apart) · market 16.0% (bid 0.150 / ask 0.170) · blend 11.4% · the caps (100% deployed) leave $0.70, under the $4.20 minimum order
+  9. Pedro Sánchez out as PM of Spain by January 15, 2027? (id 5730983, geopolitics)
+     ours 22.0% (seats 5 points apart) · market 36.0% (bid 0.350 / ask 0.370) · blend 28.5% · our NO 71.5%: under the 75% floor
+No trade: our side under the 75% floor 21, edge under the bar 14, under the minimum order 9, spread too wide 3
+Room: $0.70 cash free · $99.30 deployed of the 100% cap (NAV $100.00) · 20 of 40 positions · the server's 24-hour limit leaves $120.62 · 0 of the server's 10 open-order slots taken
+Synced 23 live orders against 21 wallet trades: no change

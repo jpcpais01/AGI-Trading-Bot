@@ -63,6 +63,32 @@
   in Poland) showed 8-30 point gaps to the crowd; the Rules lawyer flagged both UNTRADEABLE and the chair passed. When
   the outcome rests on a token-holder vote over a judgement-call clause, the crowd may be pricing the vote, which no
   fact card can forecast.
+- 2026-12-06 (20261206-1344): the setup fetched only `claude/poly-journal`, so `git merge origin/main` merged a stale
+  main (PR 61) and the council briefly ran without PRs 62-81's rules (the 75% floor, the 45-day limit, no weather).
+  The chair caught it at the scan. The fix PR: step 1 fetches main too (desk and Polymarket setups).
+- 2026-12-06: two held bets had catalysts dated that day (Eisenkot's notice deadline; the NDAA/stopgap path) but were
+  "not due" by the scan's rules, which only see prices (moved 5 points), age (3 days) and the end date (3 days). A side
+  review on the EVENT path (its own session, researcher, censor and five seats) ran them. The fix PR: a held bet whose
+  thesis's `- Next date:` names a date within a day is due ("dated"); write those dates like `Dec 7`.
+- 2026-12-06: the blind notes still leaked our own numbers and side in four forms: a bracketed number with a note
+  ("35%; chair pass"), a "Seats:" line written into a thesis, a weather model's percentage, and our side in prose
+  ("the 10-Q NO is the other side", "it would double the doomsday bet", "Against us"). Seats in every batch flagged
+  them and set them aside. The fix PR drops each form; rule for the chair: a thesis's prose carries dated facts only,
+  and our side, numbers and passes live in Status / Our latest number / Exit if / Card, which the seats never see.
+- 2026-12-06: two "best AI model" markets (Google on Dec 15, Google at the end of December) took two research slots
+  and ten seats' work though they could never be traded: Anthropic is one of their events' outcomes. The fix PR
+  recuses every outcome of a field that names our maker, at the scout boards and the scan.
+- 2026-12-06, cash-starved: the account was 99.3% deployed when the council began, so the wide pass (50 markets, 25
+  seats, ~70 minutes) could only feed five held reviews; nine near misses waited for cash that never came. Cash
+  frees only as bets settle or wins are claimed. Open for João: whether a council with less than the smallest
+  minimum order free should run the held reviews and a smaller blind pass.
+- 2026-12-06: arena.ai refused every fetch (HTTP 403); it joins the refused sites. Phase 1 research again overran its
+  box (24 minutes against 15): one researcher wrote nothing for 22 minutes until "write what you have now". Send the
+  nudge at 12 minutes, not 18.
+- 2026-12-06, Israel: the room and the crowd split on WHEN, not whether: the Knesset's 7-day clock from a Monday
+  plenum notice ends Mon Dec 14, a few hours after "Netanyahu out by Dec 13" closes and inside "government by Dec 15".
+  For a deadline market, map the procedure's calendar (sitting days, notice rules, time zones) against the cutoff
+  before anything else. Score both on Dec 14-16.
 - Open (for João's review, needs evidence): when phase 2 finds the blind cards missed the deciding fact, informed
   numbers may stay anchored near the blind number (Iran Dec 22: 84.5 -> 44). Idea: mark such
   markets `gap`, ask for a fresh number from the full dated facts, and score gap markets' informed numbers separately
