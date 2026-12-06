@@ -505,23 +505,60 @@ const { chromium } = require('playwright');
   await pz.goto('file://' + svg);
   for (let i = 0; i < 4; i++)
     await pz.screenshot({ path: `${out}-zoom${i + 1}.png`, clip: { x: q[i][0], y: q[i][1], width: 900, height: 550 } });
-  // text check: clipped by the canvas, or overlapping other text
+  // text check: clipped by the canvas, overlapping other text, or drawn across an icon. Overlaps are confirmed on
+  // each glyph's cell (getExtentOfChar), not only the element's box: text on a path (a ring inscription) has a box as
+  // big as its arc, which flagged labels the arc never touched.
   const issues = await p.evaluate(() => {
     const root = document.querySelector('svg'); const vb = root.viewBox.baseVal;
     const W = vb && vb.width ? vb.width : 1600, H = vb && vb.height ? vb.height : 1000;
-    const out = [], boxes = [];
+    const sx = 1600 / W, sy = 1000 / H;
+    const box = (r) => ({ x: r.x / sx, y: r.y / sy, w: r.width / sx, h: r.height / sy });
+    // how far two boxes overlap: the smaller of the two overlaps (x and y); > 4 means both are past 4
+    const ov = (a, c) => Math.min(Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x),
+                                  Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y));
+    const cells = (it) => {  // each glyph's cell on the canvas (its whole box when the browser gives none)
+      if (it.cells) return it.cells;
+      const out = []; const m = it.t.getScreenCTM(); let n = 0;
+      try { n = it.t.getNumberOfChars(); } catch (_) { n = 0; }
+      for (let i = 0; i < n && m; i++) {
+        let e; try { e = it.t.getExtentOfChar(i); } catch (_) { continue; }
+        const xs = [], ys = [];
+        for (const [x, y] of [[e.x, e.y], [e.x + e.width, e.y], [e.x, e.y + e.height], [e.x + e.width, e.y + e.height]]) {
+          xs.push(m.a * x + m.c * y + m.e); ys.push(m.b * x + m.d * y + m.f);
+        }
+        out.push(box({ x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) }));
+      }
+      return (it.cells = out.length ? out : [it.bx]);
+    };
+    const touches = (it, c) => cells(it).some(g => ov(g, c) > 4);
+    const out = [], texts = [];
     for (const t of root.querySelectorAll('text')) {
       const s = (t.textContent || '').trim(); if (!s) continue;
-      const r = t.getBoundingClientRect(); const sx = 1600 / W, sy = 1000 / H;
-      const bx = { x: r.x / sx, y: r.y / sy, w: r.width / sx, h: r.height / sy, s };
+      const bx = box(t.getBoundingClientRect());
       if (bx.w === 0) out.push(`text "${s}" renders empty (font/visibility?)`);
       if (bx.x < 0 || bx.y < 0 || bx.x + bx.w > W || bx.y + bx.h > H) out.push(`text "${s}" is clipped by the canvas edge`);
-      boxes.push(bx);
+      texts.push({ t, s, bx });
     }
-    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
-      const a = boxes[i], c = boxes[j];
-      const ox = Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x), oy = Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y);
-      if (ox > 4 && oy > 4) out.push(`text "${a.s}" overlaps text "${c.s}"`);
+    for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
+      const a = texts[i], c = texts[j];
+      if (ov(a.bx, c.bx) > 4 && cells(c).some(g => touches(a, g))) out.push(`text "${a.s}" overlaps text "${c.s}"`);
+    }
+    // a label drawn across an icon stamped with <use> (a padlock, a coin, a candle) is a fault too (Dec 6: "9 near
+    // misses in sight" ran through three padlocks and this check said OK). A stamp the label sits inside (a banner)
+    // or one far bigger than the label (a background) is not.
+    const icons = [];
+    for (const u of root.querySelectorAll('use')) {
+      const r = u.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) icons.push({ ...box(r), id: ((u.href && u.href.baseVal) || '').replace(/^#/, '') });
+    }
+    for (const a of texts) for (const c of icons) {
+      const b = a.bx;
+      if (c.w * c.h > 6 * b.w * b.h) continue;
+      if (c.x <= b.x + 2 && c.y <= b.y + 2 && c.x + c.w >= b.x + b.w - 2 && c.y + c.h >= b.y + b.h - 2) continue;
+      if (ov(b, c) > 4 && touches(a, c)) {
+        out.push(`text "${a.s}" runs across a drawn icon (${c.id || 'a <use>'} at ${Math.round(c.x)},${Math.round(c.y)}): move one`);
+        break;
+      }
     }
     return out;
   });
@@ -565,10 +602,11 @@ def preview(src: str) -> str:
         ET.parse(src)
     except Exception as e:  # noqa: BLE001
         return f"Preview: SVG does not parse ({type(e).__name__}: {e}); fix it and retry\n{sketch_time()}"
-    try:
-        shutil.copyfile(src, _good(src))
-    except OSError:
-        pass
+    if Path(src).resolve().parent != SKETCHES.resolve():  # a filed sketch needs no fallback copy (none in the journal)
+        try:
+            shutil.copyfile(src, _good(src))
+        except OSError:
+            pass
     return _preview_render(src) + "\n" + sketch_time()
 
 
