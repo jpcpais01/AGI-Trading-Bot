@@ -64,7 +64,7 @@ own limits, and refuses tickets older than 3 hours. `poly sync` books fills from
 | Binary, order book on, written rules (40+ characters), 1-45 days left (`DAYS_BAND`; `size` refuses a market further out, a held one is still reviewed) | We hold to resolution or sell; long-dated money is locked too long (João, 2026-12-06: "only bet in markets whose resolution is at most in 1.5months away"; it was 60 days); no rules means the Rules lawyer cannot work | His call. The history check (`experiments/side_floor/`, section 4): favourites at 75c+ paid +3.8 to +4.4c per $1 over their last 1-7 days (22-26c a month on the money locked), +0.2 to +4.4c over 22-45 days, -1.1 to +3.0c over 46-60: the far end was the weakest and slowest. Wide ranges: 120-470 bets a cell |
 | Price 5-95% at the scan | Outside it the edge after costs and the tick is tiny, and resolution risk dominates | A prior |
 | Spread at most 6 points | A wider book is not a price: a blend toward its mid is noise, and a fill is adverse | A prior (`MAX_SPREAD_MAKE`) |
-| Markets about Anthropic or Claude are never traded | We cannot be neutral about our own maker | A rule, not a number |
+| Markets about Anthropic or Claude are never traded, nor any outcome of an event that lists them | We cannot be neutral about our own maker, nor about the field it competes in | A rule, not a number |
 
 ### 3.2 Stage 1: the scouts (`poly scout`, `.claude/agents/poly-scout.md`)
 
@@ -89,12 +89,14 @@ seat batches take the markets that end first (João: "when analyzing start from 
 | Rule | Why | Evidence / status |
 |---|---|---|
 | 50 a day (100 once the blind pass fits in an hour) | João (22:28 UTC): "8 is too few ... It needs to be literally like 50. But it can't lose focus on each one" | Batches of 10 per seat keep each seat's focus; five-market research briefs |
-| A held market joins only when due: moved 5 points since a council priced it, not priced for 3 days, ending within 3 days, a catalyst, or missing from the scan | At 40 positions, re-estimating every one daily would fill the agenda; the move watcher covers big moves in between | `REVIEW_*` numbers are priors |
+| A held market joins only when due: moved 5 points since a council priced it, not priced for 3 days, ending within 3 days, a catalyst, missing from the scan, or a date its thesis names as the next one that matters (`- Next date:` in notes/theses.md) falls today or tomorrow ("dated") | At 40 positions, re-estimating every one daily would fill the agenda; the move watcher covers big moves in between. A dated catalyst is when the facts change, before the price may have moved | `REVIEW_*` numbers are priors. Dec 6: Eisenkot's mandate ran out that day and the AI-chip law's defense-bill text was due, both named in their theses, and neither held bet was due by the price rules |
 | The queues keep a share (17 of 50 in the dry run) | A control group: scout picks are chosen for disagreement, so they are at risk of the winner's curse (section 5). The queues are not | Each forecast records its way in (held, scout, soonest, busiest, deadline favourite, mover); `poly score` prints the Brier of each against the market's |
 | At most 2 per event | One event's outcomes share one story: the 20% group cap binds anyway | |
 
 A market the council recused itself from (`config.RECUSED_IDS`) never reaches the agenda again (Dec 5: a recused
-market came back through a queue, PR 73).
+market came back through a queue, PR 73), nor does any outcome of an event whose field lists our maker
+(`scan.maker_events`; the scan also reads each agenda event's own outcome list and picks again without such a field:
+Dec 6, two "best AI model" markets took ten seats' work they could never trade).
 
 ### 3.4 Stage 2: research, the wall, the seats
 

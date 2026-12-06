@@ -147,10 +147,13 @@ def cmd_scout(args):
     markets = json.loads(Path(args.from_file).read_text()) if args.from_file else S.fetch_markets(now=now)
     counts: dict = {}
     ok = []
+    maker = S.maker_events(markets)   # a field that lists our maker is about it in substance (Dec 6)
     for m in markets:
         good, why = S.eligible(m, now)
         if good and str(m.get("id")) in keep:
             good, why = False, "held (reviewed anyway)"
+        elif good and str(S.event_of(m).get("id")) in maker:
+            good, why = False, "recused (our maker)"
         counts[why or "eligible"] = counts.get(why or "eligible", 0) + 1
         if good:
             ok.append(m)
@@ -188,14 +191,56 @@ def _held_weather(acct: dict, markets: list[dict]) -> set:
             if (S.weather(by_id[mid_id]) if mid_id in by_id else S.weather_row(pos))}
 
 
-def _held_due(acct: dict, markets: list[dict], now: float) -> tuple[set, dict]:
+_MONTHS = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov",
+                                        "dec"), 1)}
+
+
+def _next_dates(theses: str, now: float) -> dict[str, list[float]]:
+    """Each held market's dated catalysts: every "Dec 6"-style date on the `- Next date:` line of its entry in
+    notes/theses.md (and that line's indented continuation), as the UTC midnight that opens the day. The year is the
+    one that puts the date nearest to `now`. Watched markets (### entries) are left out: only a held bet is reviewed.
+    Dec 6: Eisenkot's mandate ran out that day, the theses of both Israeli bets named it, and neither sat on the
+    agenda because neither price had moved 5 points yet."""
+    import calendar
+    out: dict[str, list[float]] = {}
+    current, take = None, False
+    year = time.gmtime(now).tm_year
+    for line in theses.splitlines():
+        m = re.match(r"^## (\d+)\b", line)
+        if m or line.startswith("#"):
+            current, take = (m.group(1) if m else None), False
+            continue
+        if current is None:
+            continue
+        if re.match(r"^- Next dates?:", line):
+            take = True
+        elif not line.startswith(" "):
+            take = False
+        if not take:
+            continue
+        for mon, day in re.findall(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b",
+                                   line):
+            try:
+                options = [float(calendar.timegm((y, _MONTHS[mon.lower()], int(day), 0, 0, 0)))
+                           for y in (year - 1, year, year + 1)]
+            except (ValueError, OverflowError):
+                continue
+            out.setdefault(current, []).append(min(options, key=lambda t: abs(t - now)))
+    return out
+
+
+def _held_due(acct: dict, markets: list[dict], now: float, theses: str | None = None) -> tuple[set, dict]:
     """The held markets the daily council re-estimates today, and counts by reason (sealed: it reads prices and
     prints only counts). Due: it moved C.REVIEW_MOVE since a council last priced it, no council priced it for
-    C.REVIEW_EVERY_DAYS, it ends within C.REVIEW_ENDING_DAYS, it is a catalyst trade, or it is missing from the scan.
-    A weather market never is (`_held_weather`)."""
+    C.REVIEW_EVERY_DAYS, it ends within C.REVIEW_ENDING_DAYS, it is a catalyst trade, it is missing from the scan, or
+    a date its thesis names as the next one that matters (`- Next date:` in notes/theses.md) falls today or tomorrow
+    and the last council priced it before that day ended ("dated"). A weather market never is (`_held_weather`)."""
     fc = L.forecasts()
     by_id = {str(m.get("id")): m for m in markets}
     weather = _held_weather(acct, markets)
+    if theses is None:
+        theses = C.THESES.read_text() if C.THESES.exists() else ""
+    dates = _next_dates(theses, now)
     due, why = set(), {}
     for (mid_id, _side), pos in acct["positions"].items():
         if mid_id in weather:
@@ -211,7 +256,8 @@ def _held_due(acct: dict, markets: list[dict], now: float) -> tuple[set, dict]:
                   "catalyst" if pos.get("kind") == "catalyst" else
                   "ending" if end is not None and end - now <= C.REVIEW_ENDING_DAYS * 86400 else
                   "moved" if q["mid"] is not None and abs(q["mid"] - float(last["p_reveal"])) >= C.REVIEW_MOVE - 1e-9
-                  else "stale" if then is None or now - then >= C.REVIEW_EVERY_DAYS * 86400 else "")
+                  else "stale" if then is None or now - then >= C.REVIEW_EVERY_DAYS * 86400 else
+                  "dated" if any(d <= now + 86400 and then < d + 86400 for d in dates.get(mid_id, [])) else "")
         why[reason or "not due"] = why.get(reason or "not due", 0) + 1
         if reason:
             due.add(mid_id)
@@ -246,6 +292,23 @@ def cmd_scan(args):
             due = set(keep) - weather
         agenda, counts = S.pick(markets, n=args.n, now=now, keep=tuple(due), first=tuple(picks),
                                 skip=tuple(keep - due))
+        fields: dict = {}     # event id -> its open outcomes, read once from the event itself
+        if not args.from_file:
+            # An event's quieter outcomes are missing from the busiest-2,000 fetch, so `pick` can miss that a field
+            # names our maker (Dec 6: two "best AI model" markets of fields that list Anthropic took research slots
+            # they could never trade). Each agenda event's own outcomes are read; a field that names our maker leaves
+            # the agenda, and the pick runs again without it.
+            recused: set = set()
+            for _ in range(3):
+                for ev in {S.event_of(m).get("id") for m in agenda} - {None} - set(fields):
+                    fields[ev] = S.fetch_event_outcomes(str(ev))
+                late = {str(ev) for ev in {S.event_of(m).get("id") for m in agenda} - {None}
+                        if str(ev) not in recused and S.names_our_maker(fields.get(ev))}
+                if not late:
+                    break
+                recused |= late
+                agenda, counts = S.pick(markets, n=args.n, now=now, keep=tuple(due), first=tuple(picks),
+                                        skip=tuple(keep - due), recused=tuple(recused))
         if keep:
             print(f"Held {len(keep)}: {len(due)} due for review today ("
                   + ", ".join(f"{k} {v}" for k, v in sorted(review.items()) if k not in ("not due", "weather"))
@@ -261,7 +324,8 @@ def cmd_scan(args):
             # sheets (Dec 4 19:14: Dust II's sheet named one other map of six, NiP's five other teams of eleven).
             # Each agenda event's full list of open outcomes comes from the event itself: names only, no prices.
             for ev in {S.event_of(m).get("id") for m in agenda} - {None}:
-                sibs[ev] = S.fetch_event_outcomes(str(ev)) or sibs.get(ev, [])
+                got = fields[ev] if ev in fields else S.fetch_event_outcomes(str(ev))
+                sibs[ev] = got or sibs.get(ev, [])
     snap = S.snapshot(pool, agenda, session)
     path = sealed.seal(snap, session)
     sheets = []

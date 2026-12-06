@@ -133,6 +133,22 @@ def event_of(m: dict) -> dict:
     return ev[0] if ev and isinstance(ev[0], dict) else {}
 
 
+def names_our_maker(outcomes) -> bool:
+    """Whether a field of outcomes names our maker (Dec 6: "Will Google have the best AI model on December 15?" is one
+    outcome of an event that lists Anthropic beside it, so Google's market is about our maker in substance)."""
+    return any(re.search(C.RECUSE, str(o or ""), re.I) for o in outcomes or [])
+
+
+def maker_events(markets: list[dict]) -> set:
+    """The events whose outcomes name our maker: every market in them is recused, like one whose own text names it."""
+    out = set()
+    for m in markets:
+        ev = event_of(m).get("id")
+        if ev and names_our_maker([m.get("groupItemTitle"), m.get("question")]):
+            out.add(str(ev))
+    return out
+
+
 def tokens(m: dict) -> list[str]:
     ids = _json_list(m.get("clobTokenIds")) or _json_list(m.get("positionIds"))
     return [str(t) for t in ids]
@@ -285,20 +301,24 @@ def ways_in(ok: list[dict], now: float | None = None) -> list[list[dict]]:
 
 
 def pick(markets: list[dict], n: int = C.AGENDA_N, per_event: int = 2, now: float | None = None,
-         keep: tuple = (), first: tuple = (), skip: tuple = ()) -> tuple[list[dict], dict]:
+         keep: tuple = (), first: tuple = (), skip: tuple = (), recused: tuple = ()) -> tuple[list[dict], dict]:
     """The agenda: held markets due for review first (`keep`), then the scouts' picks in their order (`first`), then
     the four ways in, taken in turn, until `n`. Markets in `skip` (held, not due) never join, nor does a weather
-    market, held or not (a held one rides to its settlement). At most `per_event` markets of one event, and outside
+    market, held or not (a held one rides to its settlement), nor a market of an event in `recused` (its outcomes
+    name our maker: `maker_events`). At most `per_event` markets of one event, and outside
     the scouts' picks no lane takes more than a quarter of the day. The agenda is returned soonest-ending first (João,
     2026-12-06: "when analyzing start from the closest to end markets"), so the first researchers and seat batches
     take the markets that end first. Returns (agenda, counts by reason)."""
     counts: dict = {}
     ok = []
     keep, skip = tuple(str(k) for k in keep), tuple(str(k) for k in skip)
+    recused = tuple(str(e) for e in recused) + tuple(maker_events(markets))
     for m in markets:
         good, why = eligible(m, now)
         if why == WEATHER_WHY or (str(m.get("id")) in keep + skip and weather(m)):
             good, why = False, WEATHER_WHY
+        elif good and str(event_of(m).get("id")) in recused and str(m.get("id")) not in keep:
+            good, why = False, "recused (our maker)"
         elif str(m.get("id")) in skip:
             good, why = False, "held, not due for review"
         elif str(m.get("id")) in keep and m.get("active") and not m.get("closed"):

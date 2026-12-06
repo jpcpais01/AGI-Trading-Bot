@@ -21,7 +21,7 @@ never runs `python -m desk` trading commands.
    the blind pass by 75 minutes, the hard stop at 180). If it prints **LOCKED**, another council is mid-run: a
    scheduled session replies only `**Skipped: another council is in session**` and commits nothing.
 1. **Setup:** `pip install -q -r requirements.txt`, then the journal branch:
-   `git fetch origin claude/poly-journal && git checkout -B claude/poly-journal origin/claude/poly-journal && git merge --no-edit origin/main`
+   `git fetch origin claude/poly-journal main && git checkout -B claude/poly-journal origin/claude/poly-journal && git merge --no-edit origin/main`
    (if the branch does not exist yet: `git checkout -B claude/poly-journal`).
 2. **Status (blind):** `python -m poly status`. If it prints **PAUSED**, reply only
    `**Skipped: the council is paused (<reason>)**`, run `python -m poly clock done`, commit nothing. Then the
@@ -149,7 +149,8 @@ chair starts blind.
 - Phase 1 never sees a price: not the chair, not a seat. A leak is reported in the decision, never hidden.
 - Nothing here places an order. In live mode `size --record` writes a ticket; the executor on João's server places
   it with a session key that cannot withdraw. Never ask for, print or store a key.
-- Markets about Anthropic or Claude are never traded (the scan drops them).
+- Markets about Anthropic or Claude are never traded (the scan drops them), nor any market of an event whose outcomes list them
+  ("Which company has the best AI model?": Google's market is one outcome of a field that lists Anthropic).
 - The caps, the quarter-Kelly fraction and the pause change only if João asks.
 
 ## Going live (once)
