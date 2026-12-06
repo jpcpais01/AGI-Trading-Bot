@@ -113,8 +113,11 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
 - **Mentions** ("will X say Y"): the event's format and length, transcripts of the person's comparable speeches and
   how often the word appeared, the topic of the day.
 - **Tech**: release cadences, filing rules (an 8-K within 4 business days), leaderboards' update rules, launch windows.
-- **Weather and other data markets**: the physics forecast (Open-Meteo ensembles, the national weather service), the
-  resolution station's history, and how the market's bucket edges compare with the forecast's spread.
+- **Science and health counts** (measles cases, an outbreak declared): the agency's counting rules and schedule, the
+  count's history and weekly growth, reporting lags and revisions; who declares an outbreak and by what criteria.
+- **Weather: never** (João, 2026-12-06: "from now on dont trade weather markets"). No temperature, rain, snow,
+  storm, heat or climate-record market is scouted, forecast or bought: the scan drops them (`scan.weather`), `size`
+  and the executor refuse them, and one held from before rides to its settlement with no review and no MOVE alert.
 - **Finance and crypto** (only events: the scan drops prices, rates and anything that follows another market):
   the company's or the regulator's calendar, filing rules, the listing or approval procedure and its usual timing.
 

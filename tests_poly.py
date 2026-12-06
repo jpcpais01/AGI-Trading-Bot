@@ -291,6 +291,111 @@ def test_lanes_and_eligibility():
         assert S.eligible(mk(1, q, ["Finance"], **kw), NOW)[1] == f"{lane_} that follows another market", q
 
 
+def test_no_weather_market_is_scouted_forecast_or_bought():
+    """João, 2026-12-06: "from now on dont trade weather markets". Weather is the weather itself (temperature, rain,
+    snow, storms, heat or cold, climate records), read from the words, the resolution source or Polymarket's weather
+    fee category; the disease counts in that category are not weather. Names that only sound like it stay in."""
+    wx = dict(feeType="weather_fees")
+    temp = mk(1, "Will the highest temperature in Paris be 2°C on December 7?", ["Weather", "Daily Temperature"], **wx)
+    weather = [
+        temp,
+        mk(2, "Will it snow in Chicago on New Year's Eve 2026?", ["Weather", "Snow", "Precipitation"], **wx),
+        mk(3, "42-43°F", ["Weather"], **wx),                                        # a bucket's own title
+        mk(4, "Will a Category 4 hurricane make landfall in Florida by December 31?", ["Politics"]),
+        mk(5, "Will 2026 be the hottest year on record?", ["Climate"]),
+        mk(6, "Will NOAA declare La Niña conditions by January 15?", ["Science"]),
+        mk(7, "Will the Thames freeze over by January 31?", ["Weather & Science"], **wx),   # the category decides
+        mk(8, "Will the Thames freeze over by January 31?", ["Weather"]),                   # no fee: its tag does
+        mk(9, "Will London see 2 inches by Friday?", ["Politics"],
+           resolutionSource="https://aviationweather.gov/api/data/metar?ids=EGLL"),          # the source decides
+        mk(10, "Will it happen in Tokyo?", ["Tokyo Daily Weather"]),
+        mk(11, "Will Typhoon Hagupit make landfall in the Philippines?", ["Geopolitics"]),
+    ]
+    for m in weather:
+        assert S.weather(m), m["question"]
+        assert S.lane(m) == "weather" and S.eligible(m, NOW) == (False, S.WEATHER_WHY), m["question"]
+    not_weather = [
+        mk(20, "Will there be at least 9000 measles cases in the U.S. in 2026?", ["Weather", "Pandemics", "Measles"],
+           **wx),
+        mk(21, "Hantavirus pandemic in 2026?", ["Weather", "Pandemics"], **wx),
+        mk(22, "AI data center in space by December 31, 2026?", ["Tech", "Weather", "SpaceX"], feeType="tech_fees"),
+        mk(23, "Will Russia and Ukraine sign a ceasefire by December 31?", ["Ukraine"]),
+        mk(24, "Will 'Snow White' gross $100m domestic by December 31?", ["Movies"]),
+        mk(25, "Will Roman Storm of Tornado Cash be pardoned by December 31?", ["Politics"]),
+        mk(26, "Will Turkey sign for Eurofighter Typhoon jets by December 31?", ["Geopolitics"]),
+        mk(27, "Will Snowflake announce a stock buyback by December 31?", ["Earnings"], feeType="finance_fees"),
+        mk(28, "Will Taylor Swift top triple j's Hottest 100?", ["Music"]),
+        mk(29, "Will the brain-computer bill pass the Senate?", ["Politics"]),
+    ]
+    for m in not_weather:
+        assert not S.weather(m), m["question"]
+        assert S.eligible(m, NOW) == (True, ""), (m["question"], S.eligible(m, NOW))
+    assert S.lane(not_weather[0]) == S.lane(not_weather[1]) == "science" and S.lane(not_weather[2]) == "tech"
+    assert "science" in C.LANES and "weather" not in C.LANES
+    hurricanes = mk(30, "Will Miami Hurricanes win the 2027 CFP National Championship?", ["NCAA"],
+                    feeType="sports_fees_v3")
+    assert S.lane(hurricanes) == "sports" and S.eligible(hurricanes, NOW)[1] == "lane sports"
+    # Never on an agenda, held or not: a held weather market rides to its settlement (no review, no new money)
+    politics = [mk(40 + i, f"Will bill {i} pass by December 31?", ["Politics"]) for i in range(3)]
+    agenda, counts = S.pick(politics + weather, n=10, now=NOW, keep=("1", "40"), skip=("2",))
+    assert [m["id"] for m in agenda][:1] == ["40"] and not {m["id"] for m in agenda} & {m["id"] for m in weather}
+    assert counts[S.WEATHER_WHY] == len(weather) and counts["held"] == 1, counts
+    # The snapshot records the flag; a row sealed before it (no flag) is read from its lane and words
+    snap = S.snapshot(politics + weather + not_weather, agenda, "s")
+    assert snap["markets"]["1"]["weather"] is True and snap["markets"]["20"]["weather"] is False
+    assert S.weather_row(snap["markets"]["1"]) and not S.weather_row(snap["markets"]["20"])
+    assert S.weather_row({"lane": "weather", "question": "Will there be at least 9000 measles cases?"})
+    assert S.weather_row({"lane": "culture", "question": "Will the highest temperature in Paris be 2°C?"})
+    assert not S.weather_row({"lane": "politics", "question": "Will the bill pass?", "slug": "bill"})
+
+
+def test_weather_markets_are_dropped_and_refused_from_the_command_line():
+    """The scouts' boards and the agenda leave weather out; `size` and `forecast` refuse one; an EVENT scan drops a
+    held one; the daily scan says the held ones ride to their settlement."""
+    journal = TMP / "noweather"
+    session = "20261206-1341"
+    env = {**os.environ, "POLY_JOURNAL": str(journal)}
+
+    def sh(*args, ok=True):
+        r = subprocess.run([sys.executable, "-m", "poly", *args], capture_output=True, text=True, env=env,
+                           cwd=Path(__file__).parent)
+        if ok and r.returncode != 0:
+            raise AssertionError(f"poly {' '.join(args)} failed:\n{r.stdout}\n{r.stderr}")
+        return r.returncode, r.stdout + r.stderr
+
+    (journal / "ledger").mkdir(parents=True, exist_ok=True)
+    (journal / "ledger" / "tickets.jsonl").write_text(json.dumps(
+        {"id": "20261205-1343:7596470:1", "session": "20261205-1343", "market": "7596470", "lane": "weather",
+         "question": "Will the highest temperature in Paris be 2°C on December 7?", "side": "NO", "action": "BUY",
+         "status": "filled", "shares": 10, "price": 0.70, "fill_price": 0.70, "mode": "paper"}) + "\n")
+    wx = dict(feeType="weather_fees")
+    ms = [mk(300 + i, f"Will thing {i} happen by December 31?", [lane], event=f"b{i}")
+          for i, lane in enumerate(("Politics", "Pop Culture", "Tech", "Ukraine"))]
+    ms += [mk(7596470, "Will the highest temperature in Paris be 2°C on December 7?", ["Weather"], mid=0.3, **wx),
+           mk(7596471, "Will the highest temperature in Paris be 3°C on December 7?", ["Weather"], mid=0.3, **wx),
+           mk(7598262, "Will it snow in Chicago on New Year's Eve 2026?", ["Weather", "Snow"], mid=0.4, **wx)]
+    fixture = TMP / "gamma-noweather.json"
+    fixture.write_text(json.dumps(ms))
+    _, out = sh("scout", "--from", str(fixture), "--session", session, "--scouts", "2", "--picks", "3")
+    assert "4 eligible and not held" in out and f"{S.WEATHER_WHY} 3" in out, out             # the held one too
+    boards = "".join(f.read_text() for f in (journal / "ledger" / "scout" / session).glob("board-*.md"))
+    assert "temperature" not in boards and "snow" not in boards
+    (journal / "ledger" / "scout" / session / "picks-1.md").write_text("PICK 7598262: a model beats a vibe\n")
+    _, out = sh("scan", "--from", str(fixture), "--session", session, "--n", "10", "--all-held")
+    assert "agenda 4: 0 held, 0 scout picks" in out, out
+    assert "1 weather: no council re-estimates them, they ride to their settlement" in out, out
+    snap = sealed.unseal(journal / "ledger" / "sealed" / f"{session}.sealed")
+    assert sorted(snap["agenda"]) == ["300", "301", "302", "303"] and snap["markets"]["7596470"]["weather"] is True
+    code, out = sh("size", "--market", "7596470", ok=False)
+    assert code != 0 and "a weather market. Nothing is sized or bought" in out, out
+    code, out = sh("forecast", "--market", "7596470", "--seats", "Actuary=0.2,Quant=0.25", ok=False)
+    assert code != 0 and "never forecast or traded" in out, out
+    assert not (journal / "ledger" / "forecasts.jsonl").exists()
+    _, out = sh("scan", "--from", str(fixture), "--markets", "7596470", "--session", "20261206-2000")
+    assert "dropped market 7596470: a weather market: it rides to its settlement" in out, out
+    assert "No market left to re-estimate" in out
+
+
 def test_sheet_is_a_whitelist_and_pick_spreads_lanes():
     m = mk(3, "Will the bill pass the Senate?", ["Politics"], extraPriceField=0.4321)
     sh = S.sheet(m, ["Other outcome"], NOW)
@@ -677,6 +782,30 @@ def test_executor_plan_rules():
     acts = X.plan([{**good, "status": "cancel", "cancelled_at": at(0)}], live, mine, NOW, cfg)
     assert [k for k, _, _ in acts] == ["cancel", "check"]
     assert X.on_tick(0.4567, 0.01, "BUY") == X.Decimal("0.45") and X.on_tick(0.4567, 0.001, "SELL") == X.Decimal("0.457")
+
+
+def test_executor_never_buys_a_weather_market():
+    """The last line: João's server refuses to buy a weather market whatever the ticket says (its lane, its words, or
+    the exchange's own question), and still sells a held one. Its pattern is the council's."""
+    assert X.WEATHER.pattern == C.WEATHER and X.WEATHER.flags & re.I
+    cfg = {**X.DEFAULTS, "wallet": "0xW"}
+    live = {"mode": "live", "wallet": "0xw"}
+    temp = ticket("temp", question="Will the highest temperature in Paris be 2°C on December 7?")
+    lane = ticket("lane", lane="weather")
+    sell = ticket("sell", action="SELL", side="NO", question="Will the highest temperature in Paris be 2°C on Dec 7?")
+    acts = {t["id"]: (k, why) for k, t, why in X.plan([temp, lane, sell, ticket("good")], live, {}, NOW, cfg)}
+    assert acts["temp"] == ("skip", "a weather market (João: no weather markets)") and acts["lane"][0] == "skip"
+    assert acts["sell"][0] == "place" and acts["good"][0] == "place", acts
+
+    class Rainy(FakeExchange):
+        def market(self, market_id):
+            return {**super().market(market_id), "question": "Will it rain in London on December 8?", "slug": "rain"}
+    ex, orders = Rainy(), {}
+    X.place(ticket("liar"), ex, orders, live=True, now=NOW)                    # the ticket's words look harmless
+    assert ex.placed == [] and "weather" in orders["liar"]["skipped"]
+    X.place(ticket("out", action="SELL", side="NO", price=0.55, shares=6), ex, orders, live=True, now=NOW)
+    assert ex.placed and ex.placed[-1][1] == "SELL"                             # a held one may still be sold
+    (X.HOME / "orders.json").unlink(missing_ok=True)
 
 
 class FakeExchange:
@@ -1222,6 +1351,47 @@ def test_move_watcher_rules_limits_and_a_blind_alert():
             C.STATE.write_text(saved)
 
 
+def test_move_watcher_wakes_no_council_for_a_weather_move():
+    """A held weather market rides to its settlement (João, 2026-12-06): its moves are logged, never alerted; its
+    settlement still is. A held politics market that moved as much still wakes a council."""
+    sys.path.insert(0, str(Path(__file__).parent / "watcher"))
+    import contextlib
+    import io
+    import poly_watch as W
+    saved = {p: (p.read_text() if p.exists() else None) for p in (C.TICKETS, C.FORECASTS, C.OUTCOMES, C.STATE)}
+    try:
+        for p in saved:
+            p.unlink(missing_ok=True)
+        C.STATE.parent.mkdir(parents=True, exist_ok=True)
+        C.STATE.write_text(json.dumps({"mode": "paper"}))
+        for n, q, lane in (("905", "Will the highest temperature in Paris be 2°C on December 7?", "weather"),
+                           ("906", "Will the bill pass the Senate?", "politics")):
+            L.append(C.TICKETS, {"id": f"w:{n}:1", "session": "20261205-1343", "market": n, "side": "NO",
+                                 "action": "BUY", "status": "filled", "shares": 10, "price": 0.70, "fill_price": 0.70,
+                                 "mode": "paper", "question": q, "lane": lane})
+            L.append(C.FORECASTS, {"id": f"20261205-1343:{n}", "session": "20261205-1343", "market": n,
+                                   "q_blind": 0.2, "q_informed": 0.2, "p_reveal": 0.30})
+        books = {"905": mk(905, "Will the highest temperature in Paris be 2°C on December 7?", ["Weather"], mid=0.55,
+                           feeType="weather_fees"),
+                 "906": mk(906, "Will the bill pass the Senate?", ["Politics"], mid=0.55)}
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log):
+            found = W.scan_book({"mode": "paper"}, fetch=books.__getitem__)
+        assert [(e["market"], e["kind"]) for e in found] == [("906", "MOVE")], found
+        assert "905 NO" in log.getvalue() and "weather: it rides to its settlement, no MOVE alert" in log.getvalue()
+        books["905"] = mk(905, "Will the highest temperature in Paris be 2°C on December 7?", ["Weather"], mid=0.5,
+                          feeType="weather_fees", closed=True, outcomePrices='["0", "1"]')
+        with contextlib.redirect_stdout(io.StringIO()):
+            found = W.scan_book({"mode": "paper"}, fetch=books.__getitem__)
+        assert ("905", "SETTLED") in [(e["market"], e["kind"]) for e in found], found
+    finally:
+        for p, text in saved.items():
+            if text is None:
+                p.unlink(missing_ok=True)
+            else:
+                p.write_text(text)
+
+
 def test_event_scan_seals_only_the_named_held_markets():
     """`scan --markets`: the EVENT council's agenda is the markets the watcher named, still open and still held, with
     the event's other outcomes on the sheet; then the usual blind forecast, reveal and review run on it."""
@@ -1356,7 +1526,7 @@ def test_wide_council_end_to_end():
             raise AssertionError(f"poly {' '.join(args)} failed:\n{r.stdout}\n{r.stderr}")
         return r.stdout + r.stderr
 
-    lanes = (["Politics"], ["Esports"], ["Pop Culture"], ["Ukraine"], ["Tech"], ["Weather"])
+    lanes = (["Politics"], ["Esports"], ["Pop Culture"], ["Ukraine"], ["Tech"], ["Measles"])
     ms = [mk(100 + i, f"Will thing {i} happen by December 31?", lanes[i % 6], mid=0.3 + i * 0.03, event=f"w{i}",
              conditionId=f"0xc{i}") for i in range(14)]
     ms.append(mk(200, "Lakers vs Celtics", ["NBA"], mid=0.5))

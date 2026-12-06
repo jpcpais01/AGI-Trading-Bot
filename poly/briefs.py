@@ -39,9 +39,10 @@ PLAYBOOK = {
                 "speeches and how often the word appeared, the topic of the day.",
     "tech": "Tech: release cadences, filing rules (an 8-K within 4 business days), leaderboards' update rules, launch "
             "windows.",
-    "weather": "Weather and data markets: the physics forecast (Open-Meteo ensembles: ECMWF, GFS, ICON; the national "
-               "weather service), the resolution station's history and reporting format (whole degrees? hourly or "
-               "half-hourly reports?), and how the bucket edges compare with the forecast's spread.",
+    "science": "Science and health counts: the publishing agency's counting rules and schedule (which day the count "
+               "updates, confirmed vs probable cases, the cut-off of the week it counts), the count's history and its "
+               "weekly growth, reporting lags and revisions; for an outbreak or a pandemic, who declares it and by "
+               "what criteria.",
     "finance": "Finance and crypto events: the company's or the regulator's calendar, filing rules, the listing or "
                "approval procedure and its usual timing; for a count published by an agency, how it behaved in the "
                "last shutdown and the last holidays.",

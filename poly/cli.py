@@ -127,7 +127,8 @@ def _event_agenda(args, keep: set) -> tuple[list[dict], list[dict], dict, dict]:
     for i in ids:
         m = found.get(i)
         why = ("closed or not found" if m is None or m.get("closed") or not m.get("active") else
-               "not held" if i not in keep else "")
+               "not held" if i not in keep else
+               "a weather market: it rides to its settlement (João, 2026-12-06)" if S.weather(m) else "")
         counts[why or "held"] = counts.get(why or "held", 0) + 1
         if why:
             print(f"  dropped market {i}: {why}" + (" (`poly resolve` books a settled one)" if m is None else ""))
@@ -179,14 +180,27 @@ def _session_time(session: str) -> float | None:
         return None
 
 
+def _held_weather(acct: dict, markets: list[dict]) -> set:
+    """The held weather markets: no council re-estimates them, they ride to their settlement (João, 2026-12-06: "from
+    now on dont trade weather markets"). Read from the market when the scan has it, else from the position."""
+    by_id = {str(m.get("id")): m for m in markets}
+    return {mid_id for (mid_id, _side), pos in acct["positions"].items()
+            if (S.weather(by_id[mid_id]) if mid_id in by_id else S.weather_row(pos))}
+
+
 def _held_due(acct: dict, markets: list[dict], now: float) -> tuple[set, dict]:
     """The held markets the daily council re-estimates today, and counts by reason (sealed: it reads prices and
     prints only counts). Due: it moved C.REVIEW_MOVE since a council last priced it, no council priced it for
-    C.REVIEW_EVERY_DAYS, it ends within C.REVIEW_ENDING_DAYS, it is a catalyst trade, or it is missing from the scan."""
+    C.REVIEW_EVERY_DAYS, it ends within C.REVIEW_ENDING_DAYS, it is a catalyst trade, or it is missing from the scan.
+    A weather market never is (`_held_weather`)."""
     fc = L.forecasts()
     by_id = {str(m.get("id")): m for m in markets}
+    weather = _held_weather(acct, markets)
     due, why = set(), {}
     for (mid_id, _side), pos in acct["positions"].items():
+        if mid_id in weather:
+            why["weather"] = why.get("weather", 0) + 1
+            continue
         seen = [f for f in fc if str(f.get("market")) == mid_id and f.get("p_reveal") is not None]
         last = max(seen, key=lambda f: str(f.get("session") or "")) if seen else None
         m = by_id.get(mid_id)
@@ -227,15 +241,18 @@ def cmd_scan(args):
             except Exception:
                 pass
         due, review = _held_due(acct, markets, now)
+        weather = _held_weather(acct, markets)
         if getattr(args, "all_held", False):
-            due = set(keep)
+            due = set(keep) - weather
         agenda, counts = S.pick(markets, n=args.n, now=now, keep=tuple(due), first=tuple(picks),
                                 skip=tuple(keep - due))
         if keep:
             print(f"Held {len(keep)}: {len(due)} due for review today ("
-                  + ", ".join(f"{k} {v}" for k, v in sorted(review.items()) if k != "not due")
-                  + f"), {len(keep - due)} not due (a council priced it within {C.REVIEW_EVERY_DAYS:g} days and it "
-                    f"sits within {C.REVIEW_MOVE * 100:.0f} points of that)"
+                  + ", ".join(f"{k} {v}" for k, v in sorted(review.items()) if k not in ("not due", "weather"))
+                  + f"), {len(keep - due - weather)} not due (a council priced it within {C.REVIEW_EVERY_DAYS:g} days "
+                    f"and it sits within {C.REVIEW_MOVE * 100:.0f} points of that)"
+                  + (f", {len(weather)} weather: no council re-estimates them, they ride to their settlement (João, "
+                     f"2026-12-06: no weather trades)" if weather else "")
                   + (" · --all-held: every one" if getattr(args, "all_held", False) else ""))
         pool = [m for m in markets if S.eligible(m, now)[0] or str(m.get("id")) in keep]
         sibs = S.siblings_of(markets)
@@ -423,6 +440,9 @@ def cmd_forecast(args):
     if not args.market or not args.seats:
         sys.exit("forecast takes --market and --seats (one market), or --collect (the seats' files, every market)")
     m = _market(snap, args.market)
+    if S.weather_row(m):
+        sys.exit(f"{m.get('question')}: a weather market, never forecast or traded (João, 2026-12-06: \"from now on "
+                 f"dont trade weather markets\"). A held one rides to its settlement.")
     seats = _parse_seats(args.seats)
     q_blind, spread = _record_forecast(session, m, seats, args.why)
     print(f"Recorded the blind number for {m.get('question')}: {_pct(q_blind)} "
@@ -759,11 +779,14 @@ def cmd_shortlist(args):
     for mid_id in agenda:
         if mid_id in held or mid_id in decided:
             continue
+        m = snap["markets"][mid_id]
+        if S.weather_row(m):          # never on an agenda since 2026-12-06; an older snapshot may still hold one
+            passes[S.WEATHER_WHY] = passes.get(S.WEATHER_WHY, 0) + 1
+            continue
         f = fc.get(mid_id)
         if f is None:
             missing.append(mid_id)
             continue
-        m = snap["markets"][mid_id]
         quote = _quote(m)
         if args.live:
             try:
@@ -872,6 +895,9 @@ def cmd_size(args):
     session = _session(args)
     snap = _snapshot(session)
     m = _market(snap, args.market)
+    if S.weather_row(m):
+        sys.exit(f"{m.get('question')}: a weather market. Nothing is sized or bought in one (João, 2026-12-06: \"from "
+                 f"now on dont trade weather markets\").")
     quote = _live(m, _quote(m)) if args.live else _quote(m)
     f = _forecast_row(session, m["id"])
     q_inf = args.q_informed if args.q_informed is not None else f["q_blind"]   # a fraction: prob_arg parsed it

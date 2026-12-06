@@ -65,7 +65,33 @@ PRICE_BAND = (0.05, 0.95)
 DAYS_BAND = (1.0, 60.0)
 MAX_SPREAD_TAKE = 0.03   # an EXIT sells at the bid only in a book this tight; wider, it rests a tick inside
 MAX_SPREAD_MAKE = 0.06   # no entry, bought at the ask or rested, in a book wider than this (the scan skips them)
-LANES = ("culture", "mentions", "politics", "geopolitics", "esports", "tech", "weather", "finance", "crypto")
+LANES = ("culture", "mentions", "politics", "geopolitics", "esports", "tech", "science", "finance", "crypto")
+# No weather markets (João, 2026-12-06: "from now on dont trade weather markets"). A weather market asks about the
+# weather itself: a temperature, rain or snow, a storm, heat or cold, a climate record (the hottest year, El Niño, sea
+# ice). It is never scouted, researched, forecast or bought (`scan.weather`, `size`, and the executor on João's
+# server), and one held from before rides to its settlement: no council re-estimates it and the watcher wakes none
+# for its moves. Polymarket's weather fee category also holds disease counts (measles, a pandemic): not weather, so
+# they stay in, as the science lane. WEATHER is matched against the question, the event's title, the slug and the
+# specific tags; the executor keeps a copy (a test holds the two equal). Its exceptions are names: Snow White, Jon
+# Snow, Snow Patrol, Tornado Cash, the Eurofighter Typhoon, triple j's Hottest 100.
+WEATHER = (r"temperature|[°º]\s*[cf]\b|\bweather\b|hurricanes?\b|"
+           r"(?<!eurofighter )typhoons?\b(?![- ](?:jets?|fighters?))|cyclones?\b|tornado(?:es|s)?\b(?![- ]cash)|"
+           r"(?:tropical|named|winter|ice)[- ]storms?\b|storm[- ]surge|blizzards?\b|"
+           r"(?<!jon )\bsnow(?:fall|storms?|s|y|ing)?\b(?![- ](?:white|patrol))|\brain(?:fall|s|y|ing)?\b|"
+           r"precipitation|heat[- ]?waves?\b|cold[- ]?(?:snaps?|waves?)\b|hottest(?![- ]100)|warmest|coldest|"
+           r"\bel[- ]ni[nñ]o\b|\bla[- ]ni[nñ]a\b|sea[- ]ice|white[- ]christmas|monsoons?\b|"
+           r"wind[- ]?(?:speeds?|chill|gusts?)\b|humidity")
+# Where weather markets resolve (temperature buckets: the airport's METAR on aviationweather.gov, the NWS, Wunderground)
+WEATHER_SOURCES = (r"weather\.(?:gov|com)|wunderground|noaa\.gov|metoffice|meteo(?!r)|jma\.go\.jp|bom\.gov\.au|"
+                   r"weather\.gc\.ca|hko\.gov\.hk|knmi\.nl|dwd\.de|aemet\.es|smhi\.se|met\.no|imd\.gov\.in")
+# Polymarket's own broad tags, on weather and disease markets alike (and on a few tech ones): their words never decide.
+WEATHER_GENERIC_TAGS = frozenset({"weather", "weather-&-science", "weather-science", "climate-&-science",
+                                  "climate-science", "science"})
+# Polymarket's weather tags: on a market with no fee category they decide as the weather fee category does.
+WEATHER_CATEGORY_TAGS = frozenset({"weather", "weather-&-science", "weather-science"})
+# A market in the weather fee category is weather unless it is a disease count: the science lane.
+HEALTH = (r"pandemic|epidemic|measles|virus|disease|outbreak|vaccin|\bflu\b|h5n1|covid|mpox|monkeypox|ebola|polio|"
+          r"cholera|dengue")
 # Finance and crypto markets that follow a professional market stay out: Fed decisions track rate futures, and price
 # targets (stocks, indices, coins, GPU rental prices, market caps) track their own market. Company events, listings,
 # approvals and data releases stay in.
