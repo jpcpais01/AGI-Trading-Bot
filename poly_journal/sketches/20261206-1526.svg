@@ -1,0 +1,255 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="Georgia, 'Times New Roman', serif">
+<defs>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="6" stroke="#141414" stroke-width="1.5"/></pattern>
+<pattern id="xhatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><path d="M0,0V7M0,0H7" stroke="#141414" stroke-width="1.4"/></pattern>
+<pattern id="mhatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="9" stroke="#3c3c38" stroke-width="2"/></pattern>
+<pattern id="rain" width="70" height="110" patternUnits="userSpaceOnUse" patternTransform="rotate(16)"><path d="M8,0v22M30,40v30M52,15v18M18,70v26M62,80v20M42,95v12" stroke="#E4FF1A" stroke-width="1.3" stroke-linecap="round"/></pattern>
+<radialGradient id="sky" cx=".5" cy=".12" r=".8"><stop offset="0" stop-color="#5a5a50"/><stop offset=".45" stop-color="#2a2a26"/><stop offset="1" stop-color="#0e0e0e"/></radialGradient>
+<radialGradient id="haze" cx=".5" cy=".2" r=".5"><stop offset="0" stop-color="#E4FF1A" stop-opacity=".22"/><stop offset="1" stop-color="#E4FF1A" stop-opacity="0"/></radialGradient>
+<linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F0E8"/><stop offset="1" stop-color="#b9b6ac"/></linearGradient>
+<linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a26" stop-opacity="0"/><stop offset="1" stop-color="#8a8a80" stop-opacity=".55"/></linearGradient>
+<clipPath id="disc"><circle cx="800" cy="495" r="470"/></clipPath>
+<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.1"/></filter>
+<filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+<g id="lock"><path d="M-5,-2V-7A5,5 0 0 1 5,-7V-2" fill="none" stroke="#E4FF1A" stroke-width="2"/><rect x="-7" y="-2" width="14" height="11" rx="2" fill="#E4FF1A"/><circle cx="0" cy="3" r="1.6" fill="#141414"/></g>
+<g id="body">
+<path d="M-6,-78Q-14,-40-18,-8" stroke="#141414" stroke-width="17" fill="none" stroke-linecap="round"/>
+<path d="M6,-78Q20,-46 26,-8" stroke="#141414" stroke-width="17" fill="none" stroke-linecap="round"/>
+<path d="M12,-60Q22,-40 27,-14" stroke="#ECEAE2" stroke-width="1.4" fill="none" opacity=".5"/>
+<path d="M-32,-8C-34,0-28,3-6,2C-4,-3-6,-8-10,-10Z" fill="#000"/>
+<path d="M16,-10C13,0 20,3 44,1C45,-5 38,-10 32,-11Z" fill="#000"/>
+<path d="M-22,-152C-31,-130-33,-102-30,-80C-42,-68-60,-60-82,-56C-64,-50-50,-48-36,-44C-20,-42 4,-42 18,-46C23,-72 23,-112 16,-150C6,-158-12,-158-22,-152Z" fill="#141414"/>
+<path d="M-16,-140L-20,-60M-8,-146L-10,-52M-50,-58L-70,-54" stroke="#ECEAE2" stroke-width="1" opacity=".35" fill="none"/>
+<path d="M16,-148C22,-112 22,-74 18,-48" stroke="#E4FF1A" stroke-width="2" fill="none" opacity=".85"/>
+<path d="M-9,-154L1,-126L10,-152Z" fill="#ECEAE2"/>
+<path d="M-4,-150L1,-140L6,-150L1,-146Z" fill="#141414"/>
+<path d="M-30,-84Q-6,-80 19,-86" stroke="#ECEAE2" stroke-width="3" fill="none"/>
+<path d="M-16,-146Q-36,-118-24,-92" stroke="#141414" stroke-width="15" fill="none" stroke-linecap="round"/>
+<path d="M-30,-98C-32,-90-26,-84-18,-86C-14,-90-16,-98-22,-100Z" fill="#F1EEE4" stroke="#141414" stroke-width="1.8"/>
+</g>
+<g id="armPole">
+<path d="M10,-146Q36,-128 42,-138" stroke="#141414" stroke-width="15" fill="none" stroke-linecap="round"/>
+<path d="M40,-146C48,-150 54,-144 53,-136C51,-130 43,-129 40,-133Z" fill="#F1EEE4" stroke="#141414" stroke-width="1.8"/>
+<path d="M44,-143L50,-142M44,-139L51,-138" stroke="#141414" stroke-width="1"/>
+</g>
+<g id="flagcloth"><path d="M47,-300C10,-308-50,-292-134,-302L-118,-271L-134,-240C-50,-232 10,-246 47,-240Z" fill="#ECEAE2" stroke="#141414" stroke-width="2"/><path d="M-120,-296C-80,-290-40,-298 30,-292" stroke="#141414" stroke-width=".8" opacity=".4" fill="none"/><rect x="-80" y="-278" width="72" height="14" fill="#E4FF1A"/></g>
+<g id="pole"><path d="M47,10L47,-300" stroke="#141414" stroke-width="4"/><circle cx="47" cy="-303" r="4" fill="#E4FF1A" stroke="#141414"/></g>
+<g id="scout"><path d="M-7,0L-5,-16C-9,-18-9,-26-4,-29L4,-29C8,-26 8,-18 5,-16L7,0Z" fill="#141414"/><path d="M-5,-28C-7,-37-2,-41 2,-40C7,-39 8,-33 6,-28Z" fill="#141414"/><path d="M2,-26L16,-40" stroke="#141414" stroke-width="3.5" stroke-linecap="round"/><path d="M15,-39L21,-45" stroke="#E4FF1A" stroke-width="2"/></g>
+</defs>
+
+<!-- margins: crayon dark -->
+<rect width="1600" height="1000" fill="#151513"/>
+<rect width="1600" height="1000" fill="url(#mhatch)" opacity=".7"/>
+
+<!-- mandala rings -->
+<circle cx="800" cy="495" r="512" fill="none" stroke="#ECEAE2" stroke-width="1.5" stroke-dasharray="1 7"/>
+<circle cx="800" cy="495" r="500" fill="none" stroke="#E4FF1A" stroke-width="10" stroke-dasharray="3 13" opacity=".85"/>
+<circle cx="800" cy="495" r="481" fill="#ECEAE2" stroke="#141414" stroke-width="3"/>
+<circle cx="800" cy="495" r="471" fill="none" stroke="#141414" stroke-width="2"/>
+<path id="arcTop" d="M330,495A470,470 0 0 1 1270,495" fill="none"/>
+<path id="arcBot" d="M318,495A482,482 0 0 0 1282,495" fill="none"/>
+
+<g clip-path="url(#disc)">
+<rect x="300" y="0" width="1000" height="1000" fill="url(#sky)"/>
+<rect x="300" y="0" width="1000" height="600" fill="url(#haze)"/>
+<path d="M330,200H1270M330,260H1270M330,320H1270M330,380H1270" stroke="#ECEAE2" stroke-width=".6" stroke-dasharray="2 6" opacity=".25"/>
+<!-- nine distant near-miss peaks -->
+<g fill="#5c5c56" stroke="#2a2a26" stroke-width="1.5">
+<path d="M400,330L452,244L470,214L492,248L545,330Z"/><path d="M475,330L527,210L545,180L567,214L620,330Z"/><path d="M550,330L602,182L620,152L642,186L695,330Z"/><path d="M625,330L677,162L695,132L717,166L770,330Z"/><path d="M700,330L752,152L770,122L792,156L845,330Z"/><path d="M775,330L827,156L845,126L867,160L920,330Z"/><path d="M850,330L902,170L920,140L942,174L995,330Z"/><path d="M925,330L977,194L995,164L1017,198L1070,330Z"/><path d="M990,330L1042,226L1060,196L1082,230L1135,330Z"/>
+</g>
+<g fill="#d8d6cc"><path d="M458,240L470,214L486,242L475,236L470,246Z"/><path d="M533,206L545,180L561,208L550,202L545,212Z"/><path d="M608,178L620,152L636,180L625,174L620,184Z"/><path d="M683,158L695,132L711,160L700,154L695,164Z"/><path d="M758,148L770,122L786,150L775,144L770,154Z"/><path d="M833,152L845,126L861,154L850,148L845,158Z"/><path d="M908,166L920,140L936,168L925,162L920,172Z"/><path d="M983,190L995,164L1011,192L1000,186L995,196Z"/><path d="M1048,222L1060,196L1076,224L1065,218L1060,228Z"/></g>
+<g filter="url(#glow)"><use xlink:href="#lock" x="470" y="200"/><use xlink:href="#lock" x="545" y="166"/><use xlink:href="#lock" x="620" y="138"/><use xlink:href="#lock" x="695" y="118"/><use xlink:href="#lock" x="770" y="108"/><use xlink:href="#lock" x="845" y="112"/><use xlink:href="#lock" x="920" y="126"/><use xlink:href="#lock" x="995" y="150"/><use xlink:href="#lock" x="1060" y="182"/></g>
+<g font-size="8.5" fill="#ECEAE2" text-anchor="middle" letter-spacing=".5"><text x="470" y="282">GROK 4.8</text><text x="545" y="248">TRUMP–XI HUG</text><text x="620" y="222">SHUTDOWN</text><text x="695" y="200">IRAN TRUCE</text><text x="770" y="186">SATOSHI</text></g>
+<rect x="300" y="250" width="1000" height="200" fill="url(#mist)"/>
+<!-- the price-chart ridge -->
+<path d="M300,800L360,770L392,786L420,744L486,748L512,722L530,734L548,680L614,684L640,660L658,672L676,616L742,620L768,596L786,608L804,552L870,556L896,532L914,544L932,488L998,492L1024,468L1042,480L1060,424L1112,420L1124,396L1140,408L1162,446L1190,470L1214,530L1240,600L1300,700L1300,1000L300,1000Z" fill="url(#snow)" stroke="#141414" stroke-width="3" filter="url(#rough)"/>
+<path d="M300,840L420,790L540,770L700,716L900,652L1100,576L1300,700L1300,1000L300,1000Z" fill="url(#hatch)" opacity=".4"/>
+<path d="M300,920C600,880 1000,840 1300,780L1300,1000L300,1000Z" fill="url(#xhatch)" opacity=".45"/>
+<path d="M548,680L560,740M676,616L690,690M804,552L815,610M932,488L950,560M1124,396L1150,470M1240,600L1210,660M420,744L428,800" stroke="#141414" stroke-width="2" fill="none" opacity=".6"/>
+<path d="M300,800L360,770L392,786L420,744L486,748L512,722L530,734L548,680L614,684L640,660L658,672L676,616L742,620L768,596L786,608L804,552L870,556L896,532L914,544L932,488L998,492L1024,468L1042,480L1060,424L1112,420L1124,396L1140,408L1162,446L1190,470L1214,530L1240,600" fill="none" stroke="#E4FF1A" stroke-width="2.2" filter="url(#glow)" opacity=".9"/>
+<!-- Israel clock -->
+<g transform="translate(880,640)"><circle r="27" fill="#ECEAE2" stroke="#141414" stroke-width="3"/><circle r="22" fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="1.2 10.32"/><path d="M0,0L-10.4,-5.9" stroke="#141414" stroke-width="3.2" stroke-linecap="round"/><path d="M0,0L-2,-18.9" stroke="#141414" stroke-width="2" stroke-linecap="round"/><circle r="2.5" fill="#E4FF1A" stroke="#141414"/></g>
+<!-- AI sign (the joke) -->
+<g transform="translate(1110,600)"><path d="M-2,0L-2,56" stroke="#141414" stroke-width="4"/><path d="M-40,40L40,56M-40,56L40,40" stroke="#141414" stroke-width="4"/><path d="M-86,-36L84,-36L92,-18L84,0L-86,0Z" fill="#ECEAE2" stroke="#141414" stroke-width="2"/></g>
+<!-- scouts base camp -->
+<g><path d="M700,905L728,868L756,905Z" fill="#ECEAE2" stroke="#141414" stroke-width="2"/><path d="M850,905L876,872L902,905Z" fill="#ECEAE2" stroke="#141414" stroke-width="2"/><use xlink:href="#scout" x="770" y="912"/><use xlink:href="#scout" x="800" y="910"/><use xlink:href="#scout" x="830" y="914"/><circle cx="815" cy="896" r="6" fill="#E4FF1A" filter="url(#glow)"/></g>
+<rect x="300" y="0" width="1000" height="1000" fill="url(#rain)" opacity=".55" filter="url(#glow)"/>
+</g>
+
+<!-- ring inscriptions -->
+<text font-size="12" fill="#141414" letter-spacing="2.5"><textPath xlink:href="#arcTop" startOffset="50%" text-anchor="middle">THE WHOLE EXPEDITION IS ROPED TO A PURSE OF SEVENTY CENTS</textPath></text>
+<text font-size="12" fill="#141414" letter-spacing="2.5"><textPath xlink:href="#arcBot" startOffset="50%" text-anchor="middle" dominant-baseline="hanging">2,100 MARKETS READ · 50 FORECAST BLIND · 5 HELD · 9 LOCKED OUT</textPath></text>
+
+<!-- ACTUARY: Crimean Bridge -->
+<g transform="translate(450,744)">
+<use xlink:href="#pole"/><use xlink:href="#flagcloth"/>
+<text x="-44" y="-283" font-size="11.5" text-anchor="middle" fill="#141414">Crimean Bridge hit?<tspan x="-44" dy="14" font-weight="bold">NO · HELD</tspan><tspan x="-44" dy="14" font-size="10" font-style="italic">crowd 21% · us 9%</tspan></text>
+<use xlink:href="#body"/><use xlink:href="#armPole"/>
+<g class="face" data-face="the Actuary" transform="translate(4,-190)">
+<path d="M-14,22C-15,32-16,40-17,50L12,50C11,42 11,36 12,30Z" fill="#cfcabd" stroke="#141414" stroke-width="2"/>
+<path d="M-29,-4C-31,-30-13,-45 6,-44C23,-43 32,-30 32,-14C32,-9 30,-6 30,-2C33,4 34,12 31,19C28,30 18,38 6,39C-6,40-16,34-21,26C-27,18-29,8-29,-4Z" fill="#F1EEE4" stroke="#141414" stroke-width="2.3"/>
+<path d="M-29,-4C-28,10-24,20-19,27C-14,22-15,10-13,2C-15,-14-21,-24-26,-24Z" fill="url(#hatch)" opacity=".75"/>
+<path d="M-28,-8C-30,-20-24,-28-14,-31C-20,-22-21,-12-19,-4Z" fill="#141414"/>
+<path d="M-18,-2C-22,12-15,26-5,31C-6,22-10,12-11,2Z" fill="#3a3a36"/>
+<path d="M-16,-9C-24,-13-27,-2-24,5C-22,10-17,10-14,7" fill="#F1EEE4" stroke="#141414" stroke-width="2"/>
+<path d="M-9,-5Q-3,-10 4,-5Q-3,-1-9,-5Z" fill="#fff" stroke="#141414" stroke-width="1.2"/><circle cx="-2" cy="-5" r="2.3" fill="#141414"/>
+<path d="M14,-5Q18,-9 23,-5Q18,-2 14,-5Z" fill="#fff" stroke="#141414" stroke-width="1.2"/><circle cx="19" cy="-5" r="1.8" fill="#141414"/>
+<circle cx="-2" cy="-5" r="8.5" fill="none" stroke="#141414" stroke-width="1.6"/><ellipse cx="19" cy="-5" rx="5.5" ry="8" fill="none" stroke="#141414" stroke-width="1.6"/><path d="M6,-6L13,-6" stroke="#141414" stroke-width="1.5"/>
+<path d="M-11,-15Q-4,-19 4,-19M13,-19Q19,-19 25,-14" stroke="#141414" stroke-width="2.5" fill="none"/>
+<path d="M8,-8C10,0 16,6 22,11C25,15 22,19 17,17C15,19 11,18 10,15" fill="#F1EEE4" stroke="#141414" stroke-width="1.8"/>
+<path d="M8,25Q12,22 16,25Q12,29 8,25Z" fill="#141414"/>
+<path d="M-4,38C4,42 14,41 20,34" stroke="#141414" stroke-width="1.2" fill="none"/>
+</g>
+<rect x="-34" y="16" width="80" height="18" rx="3" fill="#ECEAE2" stroke="#141414"/><text x="6" y="29" font-size="11" text-anchor="middle" fill="#141414">the Actuary</text>
+</g>
+
+<!-- BEAT REPORTER: Lula -->
+<g transform="translate(578,680)">
+<use xlink:href="#pole"/><use xlink:href="#flagcloth"/>
+<text x="-44" y="-283" font-size="11.5" text-anchor="middle" fill="#141414">Lula names a justice?<tspan x="-44" dy="14" font-weight="bold">NO · HELD</tspan><tspan x="-44" dy="14" font-size="10" font-style="italic">crowd 19% · us 2.5%</tspan></text>
+<use xlink:href="#body"/><use xlink:href="#armPole"/>
+<g class="face" data-face="the Beat reporter" transform="translate(4,-190)">
+<path d="M-13,24C-14,32-15,40-16,48L10,48C9,42 9,36 10,30Z" fill="#cfcabd" stroke="#141414" stroke-width="2"/>
+<path d="M-27,-4C-29,-29-12,-44 6,-43C22,-42 31,-30 31,-15C31,-10 29,-7 29,-3C31,3 31,9 28,14C25,24 18,32 7,35C-2,37-11,33-16,25C-21,18-26,10-27,-4Z" fill="#F1EEE4" stroke="#141414" stroke-width="2.3"/>
+<path d="M-27,-4C-26,10-21,18-16,25C-11,20-13,8-11,0C-13,-12-19,-20-23,-22Z" fill="url(#hatch)" opacity=".75"/>
+<path d="M-28,-6C-34,-24-22,-46 0,-46C18,-48 30,-38 30,-26C24,-34 14,-34 8,-30C2,-36-10,-36-16,-28C-20,-22-22,-14-22,-6Z" fill="#141414"/>
+<path d="M-24,-30L-34,-36M-14,-40L-18,-52M2,-44L4,-56" stroke="#141414" stroke-width="2.5"/>
+<path d="M-16,-9C-24,-13-27,-2-24,5C-22,10-17,10-14,7" fill="#F1EEE4" stroke="#141414" stroke-width="2"/>
+<path d="M-28,-14L-10,-22" stroke="#141414" stroke-width="3"/><path d="M-10,-22L-6,-24" stroke="#E4FF1A" stroke-width="3"/>
+<path d="M-9,-5Q-3,-11 4,-5Q-3,0-9,-5Z" fill="#fff" stroke="#141414" stroke-width="1.2"/><circle cx="-2" cy="-5" r="1.9" fill="#141414"/>
+<path d="M14,-5Q18,-10 23,-5Q18,-1 14,-5Z" fill="#fff" stroke="#141414" stroke-width="1.2"/><circle cx="19" cy="-5" r="1.5" fill="#141414"/>
+<path d="M-11,-15Q-4,-21 4,-15M13,-16Q18,-20 25,-14" stroke="#141414" stroke-width="2.5" fill="none"/>
+<path d="M8,-8C10,-1 15,5 21,10C24,13 22,17 17,16C15,18 11,17 10,14" fill="#F1EEE4" stroke="#141414" stroke-width="1.8"/>
+<path d="M4,21Q13,19 21,20Q18,31 10,30Q5,27 4,21Z" fill="#141414"/><path d="M8,22Q13,21 18,22" stroke="#fff" stroke-width="1.5"/>
+<path d="M-15,12C-10,24-2,31 6,34" stroke="#141414" stroke-width="1" fill="none"/>
+</g>
+<rect x="-44" y="16" width="104" height="18" rx="3" fill="#ECEAE2" stroke="#141414"/><text x="8" y="29" font-size="11" text-anchor="middle" fill="#141414">the Beat reporter</text>
+</g>
+
+<!-- RULES LAWYER: AI chip law -->
+<g transform="translate(706,616)">
+<use xlink:href="#pole"/><use xlink:href="#flagcloth"/>
+<text x="-44" y="-283" font-size="11.5" text-anchor="middle" fill="#141414">AI-chip law in 2026?<tspan x="-44" dy="14" font-weight="bold">NO · HELD</tspan><tspan x="-44" dy="14" font-size="10" font-style="italic">crowd 59% · us 15%</tspan></text>
+<use xlink:href="#body"/><use xlink:href="#armPole"/>
+<g class="face" data-face="the Rules lawyer" transform="translate(4,-190)">
+<path d="M-13,24C-14,32-15,40-16,48L10,48C9,42 9,36 10,30Z" fill="#cfcabd" stroke="#141414" stroke-width="2"/>
+<path d="M-27,-4C-29,-29-12,-44 6,-43C22,-42 31,-30 31,-15C31,-10 29,-7 29,-3C31,3 31,9 28,14C25,24 18,32 7,35C-2,37-11,33-16,25C-21,18-26,10-27,-4Z" fill="#F1EEE4" stroke="#141414" stroke-width="2.3"/>
+<path d="M-4,37C4,42 14,40 18,32" stroke="#141414" stroke-width="1.4" fill="none"/>
+<path d="M-27,-4C-26,10-21,18-16,25C-11,20-13,8-11,0C-13,-12-19,-20-23,-22Z" fill="url(#hatch)" opacity=".75"/>
+<path d="M-34,24C-40,6-36,-30-14,-44C2,-52 24,-46 30,-28C22,-34 4,-36-10,-30C-18,-24-20,-10-18,4C-20,14-24,22-34,24Z" fill="#ECEAE2" stroke="#141414" stroke-width="1.8"/>
+<path d="M-32,14Q-26,12-24,18M-34,2Q-28,0-26,6M-33,-10Q-27,-12-25,-6M-28,-22Q-22,-24-20,-18M-18,-36Q-12,-38-10,-32M-2,-42Q4,-44 6,-38M12,-42Q18,-42 18,-36" stroke="#141414" stroke-width="1.3" fill="none"/>
+<path d="M-9,-5Q-3,-9 4,-5Q-3,-2-9,-5Z" fill="#fff" stroke="#141414" stroke-width="1.2"/><circle cx="-2" cy="-5" r="2" fill="#141414"/>
+<path d="M14,-5Q18,-8 23,-5Q18,-3 14,-5Z" fill="#fff" stroke="#141414" stroke-width="1.2"/><circle cx="19" cy="-5" r="1.6" fill="#141414"/>
+<ellipse cx="-2" cy="-4" rx="7" ry="5" fill="none" stroke="#141414" stroke-width="1.4"/><ellipse cx="18" cy="-4" rx="4.5" ry="5" fill="none" stroke="#141414" stroke-width="1.4"/><path d="M5,-5L13,-5" stroke="#141414" stroke-width="1.2"/>
+<path d="M-11,-11L4,-13M13,-13L25,-11" stroke="#141414" stroke-width="2.6"/>
+<path d="M8,-8C10,-1 15,5 21,10C24,13 22,17 17,16C15,18 11,17 10,14" fill="#F1EEE4" stroke="#141414" stroke-width="1.8"/>
+<path d="M8,24Q13,22 18,24" stroke="#141414" stroke-width="2" fill="none"/>
+</g>
+<rect x="-44" y="16" width="102" height="18" rx="3" fill="#ECEAE2" stroke="#141414"/><text x="7" y="29" font-size="11" text-anchor="middle" fill="#141414">the Rules lawyer</text>
+</g>
+
+<!-- SHORT-SELLER: Israel govt -->
+<g transform="translate(834,552)">
+<use xlink:href="#pole"/><use xlink:href="#flagcloth"/>
+<text x="-44" y="-283" font-size="11.5" text-anchor="middle" fill="#141414">Israel govt by Dec 15?<tspan x="-44" dy="14" font-weight="bold">NO · HELD</tspan><tspan x="-44" dy="14" font-size="10" font-style="italic">crowd 72% · us 62%</tspan></text>
+<use xlink:href="#body"/><use xlink:href="#armPole"/>
+<g class="face" data-face="the Short-seller" transform="translate(4,-190)">
+<path d="M-12,24C-13,32-14,40-15,48L9,48C8,42 8,36 9,30Z" fill="#cfcabd" stroke="#141414" stroke-width="2"/>
+<path d="M-26,-6C-28,-30-12,-46 6,-45C22,-44 30,-32 30,-16C30,-11 28,-8 28,-4C29,2 28,8 26,13C23,24 16,33 6,36C-2,37-10,33-15,25C-20,18-25,8-26,-6Z" fill="#F1EEE4" stroke="#141414" stroke-width="2.3"/>
+<path d="M-26,-6C-25,8-20,18-15,25C-10,20-12,8-10,0C-12,-12-18,-20-22,-22Z" fill="url(#hatch)" opacity=".8"/>
+<path d="M14,8C20,12 22,20 18,26C16,20 14,14 14,8Z" fill="url(#hatch)"/>
+<path d="M-27,-4C-32,-22-24,-38-12,-42C-16,-30-18,-18-18,-6Z" fill="#141414"/>
+<path d="M-15,-9C-23,-13-26,-2-23,5C-21,10-16,10-13,7" fill="#F1EEE4" stroke="#141414" stroke-width="2"/>
+<path d="M-9,-4Q-3,-8 4,-4Q-3,-1-9,-4Z" fill="#fff" stroke="#141414" stroke-width="1.2"/><circle cx="-1" cy="-4" r="2" fill="#141414"/>
+<path d="M14,-4Q18,-7 22,-4Q18,-2 14,-4Z" fill="#fff" stroke="#141414" stroke-width="1.2"/><circle cx="19" cy="-4" r="1.5" fill="#141414"/>
+<path d="M-10,-8L4,-6M-11,-10Q-3,-14 4,-9M13,-9Q19,-13 25,-11" stroke="#141414" stroke-width="2.4" fill="none"/>
+<path d="M8,-7C12,-2 18,4 25,11C27,16 23,20 18,18C16,20 12,19 11,15" fill="#F1EEE4" stroke="#141414" stroke-width="1.8"/>
+<path d="M2,25Q10,26 20,20" stroke="#141414" stroke-width="2" fill="none"/>
+<path d="M2,32C4,42 10,44 12,35Z" fill="#141414"/>
+</g>
+<rect x="-44" y="16" width="100" height="18" rx="3" fill="#ECEAE2" stroke="#141414"/><text x="6" y="29" font-size="11" text-anchor="middle" fill="#141414">the Short-seller</text>
+</g>
+
+<!-- QUANT: Netanyahu -->
+<g transform="translate(962,488)">
+<use xlink:href="#pole"/><use xlink:href="#flagcloth"/>
+<text x="-44" y="-283" font-size="11.5" text-anchor="middle" fill="#141414">Netanyahu out by Dec 13?<tspan x="-44" dy="14" font-weight="bold">NO · HELD</tspan><tspan x="-44" dy="14" font-size="10" font-style="italic">crowd 65% · us 21%</tspan></text>
+<use xlink:href="#body"/><use xlink:href="#armPole"/>
+<g class="face" data-face="the Quant" transform="translate(4,-190)">
+<path d="M-13,24C-14,32-15,40-16,48L10,48C9,42 9,36 10,30Z" fill="#cfcabd" stroke="#141414" stroke-width="2"/>
+<path d="M-26,-4C-28,-29-12,-43 6,-42C21,-41 30,-30 30,-15C30,-10 28,-7 28,-3C30,3 29,9 27,14C24,24 17,31 7,34C-2,36-10,32-15,25C-20,18-25,10-26,-4Z" fill="#F1EEE4" stroke="#141414" stroke-width="2.3"/>
+<path d="M-26,-4C-25,10-20,18-15,25C-10,20-12,8-10,0C-12,-12-18,-20-22,-22Z" fill="url(#hatch)" opacity=".75"/>
+<path d="M-27,-2C-32,-26-16,-46 6,-44C20,-43 29,-34 30,-24C20,-30 8,-34-6,-30C-14,-26-18,-14-18,-4Z" fill="#141414"/>
+<path d="M-6,-38C4,-40 16,-38 24,-30" stroke="#ECEAE2" stroke-width="1" fill="none" opacity=".7"/>
+<path d="M-15,-9C-23,-13-26,-2-23,5C-21,10-16,10-13,7" fill="#F1EEE4" stroke="#141414" stroke-width="2"/>
+<path d="M-9,-4Q-3,-7 4,-4Q-3,-1-9,-4Z" fill="#fff" stroke="#141414" stroke-width="1.2"/><circle cx="-2" cy="-4" r="2" fill="#141414"/>
+<path d="M14,-5Q18,-9 23,-5Q18,-2 14,-5Z" fill="#fff" stroke="#141414" stroke-width="1.2"/><circle cx="19" cy="-5" r="1.6" fill="#141414"/>
+<circle cx="-2" cy="-4" r="7.5" fill="none" stroke="#141414" stroke-width="1.6"/><ellipse cx="19" cy="-5" rx="4.8" ry="7" fill="none" stroke="#141414" stroke-width="1.6"/><path d="M6,-5L14,-5" stroke="#141414" stroke-width="1.4"/>
+<path d="M-11,-12Q-4,-13 4,-12M13,-15Q19,-21 25,-15" stroke="#141414" stroke-width="2.5" fill="none"/>
+<path d="M8,-8C10,-1 15,5 21,10C24,13 22,17 17,16C15,18 11,17 10,14" fill="#F1EEE4" stroke="#141414" stroke-width="1.8"/>
+<path d="M3,22Q12,25 21,19" stroke="#141414" stroke-width="2" fill="none"/>
+</g>
+<rect x="-30" y="16" width="70" height="18" rx="3" fill="#ECEAE2" stroke="#141414"/><text x="5" y="29" font-size="11" text-anchor="middle" fill="#141414">the Quant</text>
+</g>
+
+<!-- THE CHAIR: summit, empty purse -->
+<g transform="translate(1090,424)">
+<use xlink:href="#body"/>
+<path d="M10,-146Q56,-160 52,-246" stroke="#141414" stroke-width="15" fill="none" stroke-linecap="round"/>
+<path d="M46,-254C52,-260 60,-256 60,-248C60,-242 52,-240 47,-244Z" fill="#F1EEE4" stroke="#141414" stroke-width="1.8"/>
+<path d="M52,-248C70,-252 84,-236 80,-214C74,-206 60,-206 54,-214C48,-226 48,-238 52,-248Z" fill="#141414" stroke="#E4FF1A" stroke-width="1.5"/>
+<path d="M54,-214C58,-202 70,-200 80,-214C74,-208 62,-208 54,-214Z" fill="#ECEAE2" stroke="#141414"/>
+<g filter="url(#glow)"><circle cx="70" cy="-186" r="5" fill="#E4FF1A" stroke="#141414"/><circle cx="76" cy="-160" r="4.5" fill="#E4FF1A" stroke="#141414"/></g>
+<g class="face" data-face="the Chair" transform="translate(4,-190) scale(-1,1)">
+<path d="M-13,24C-14,32-15,40-16,48L10,48C9,42 9,36 10,30Z" fill="#cfcabd" stroke="#141414" stroke-width="2"/>
+<path d="M-28,-4C-30,-29-12,-44 6,-43C22,-42 31,-30 31,-15C31,-10 29,-7 29,-3C31,3 32,10 30,16C27,26 20,34 8,37C-2,39-12,34-17,26C-22,18-27,10-28,-4Z" fill="#F1EEE4" stroke="#141414" stroke-width="2.4"/>
+<path d="M-28,-4C-27,10-22,18-17,26C-12,20-14,8-12,0C-14,-12-20,-20-24,-22Z" fill="url(#hatch)" opacity=".8"/>
+<path d="M-26,-8C-30,-24-20,-34-10,-36C-16,-26-18,-16-17,-6Z" fill="#5a5a54"/>
+<path d="M-19,0C-23,12-16,26-6,32C-8,22-11,12-12,2Z" fill="url(#xhatch)"/>
+<path d="M-16,-9C-24,-13-27,-2-24,5C-22,10-17,10-14,7" fill="#F1EEE4" stroke="#141414" stroke-width="2"/>
+<path d="M-9,-4Q-3,-8 4,-4Q-3,-1-9,-4Z" fill="#fff" stroke="#141414" stroke-width="1.2"/><circle cx="-1" cy="-4" r="2.1" fill="#141414"/>
+<path d="M14,-4Q18,-7 23,-4Q18,-2 14,-4Z" fill="#fff" stroke="#141414" stroke-width="1.2"/><circle cx="19" cy="-4" r="1.6" fill="#141414"/>
+<path d="M-12,-14Q-4,-12 5,-8M12,-9Q18,-12 26,-12" stroke="#141414" stroke-width="3.4" fill="none"/>
+<path d="M8,-7C10,0 16,6 23,11C26,15 23,19 18,17C16,20 11,19 10,15" fill="#F1EEE4" stroke="#141414" stroke-width="1.8"/>
+<path d="M3,26Q12,22 21,26" stroke="#141414" stroke-width="2.2" fill="none"/>
+<path d="M-15,12C-10,26-2,33 8,37" stroke="#141414" stroke-width="1" fill="none"/>
+</g>
+<path d="M-34,-227C-20,-234 28,-236 44,-229C30,-223-20,-221-34,-227Z" fill="#141414"/>
+<path d="M-20,-230L-24,-276C-10,-282 20,-282 30,-276L28,-230Z" fill="#141414"/>
+<path d="M-21,-242L29,-242" stroke="#E4FF1A" stroke-width="4"/>
+<rect x="-30" y="16" width="70" height="18" rx="3" fill="#E4FF1A" stroke="#141414"/><text x="5" y="29" font-size="11" text-anchor="middle" fill="#141414" font-weight="bold">the Chair</text>
+</g>
+
+<!-- the rope, ending at the purse -->
+<path d="M352,770C340,740 380,700 410,690C420,672 424,660 428,652L468,658Q520,660 556,588L596,594Q648,596 684,524L724,530Q776,532 812,460L852,466Q904,468 940,396L980,402Q1032,404 1068,332L1108,338Q1150,300 1160,214" fill="none" stroke="#141414" stroke-width="7"/>
+<path d="M352,770C340,740 380,700 410,690C420,672 424,660 428,652L468,658Q520,660 556,588L596,594Q648,596 684,524L724,530Q776,532 812,460L852,466Q904,468 940,396L980,402Q1032,404 1068,332L1108,338Q1150,300 1160,214" fill="none" stroke="#E4FF1A" stroke-width="3.5" filter="url(#glow)"/>
+<ellipse cx="360" cy="776" rx="22" ry="7" fill="none" stroke="#E4FF1A" stroke-width="3"/><ellipse cx="362" cy="770" rx="16" ry="5" fill="none" stroke="#E4FF1A" stroke-width="3"/>
+
+<!-- weather flags blown off -->
+<path d="M560,300C480,240 400,200 300,180M600,250C500,180 400,140 260,110" stroke="#E4FF1A" stroke-width="1.5" fill="none" opacity=".5" stroke-dasharray="20 10"/>
+<g transform="translate(150,120) rotate(-18)"><path d="M0,-18C30,-26 70,-10 104,-18L96,0L104,18C70,10 30,26 0,18Z" fill="#ECEAE2" stroke="#141414" stroke-width="2"/><path d="M0,-24L0,30" stroke="#141414" stroke-width="3"/><text x="52" y="4" font-size="11" text-anchor="middle" font-weight="bold" fill="#141414">HELSINKI 5°C</text></g>
+<g transform="translate(250,205) rotate(16)"><path d="M0,-18C30,-26 70,-10 104,-18L96,0L104,18C70,10 30,26 0,18Z" fill="#ECEAE2" stroke="#141414" stroke-width="2"/><path d="M0,-22L0,24" stroke="#141414" stroke-width="3"/><text x="52" y="4" font-size="11" text-anchor="middle" font-weight="bold" fill="#141414">JEDDAH 30°C</text></g>
+
+<rect width="1600" height="1000" filter="url(#grain)" opacity=".16"/>
+
+<!-- labels -->
+<text x="800" y="86" font-size="13" text-anchor="middle" fill="#ECEAE2" font-style="italic">9 near misses in sight · no cash to climb</text>
+<g transform="translate(880,690)"><rect x="-118" y="-12" width="236" height="17" fill="#ECEAE2" opacity=".9"/><text x="0" y="1" font-size="11" text-anchor="middle" fill="#141414">Eisenkot’s deadline: 21:59 UTC tonight</text></g>
+<text x="1110" y="-21" transform="translate(0,600)" font-size="10.5" text-anchor="middle" font-weight="bold" fill="#141414">BEST AI MODEL: CLOSED<tspan x="1110" dy="13" font-weight="normal" font-style="italic" font-size="9.5">the painter’s maker runs in it</tspan></text>
+<text x="800" y="860" font-size="11" text-anchor="middle" fill="#141414" font-style="italic">the scouts · 2,100 markets read</text>
+<path d="M1170,200L1212,140" stroke="#ECEAE2" stroke-width="1.2"/>
+<rect x="1206" y="96" width="250" height="46" rx="3" fill="#ECEAE2" stroke="#E4FF1A" stroke-width="2"/>
+<text x="1331" y="114" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#141414">the purse: $0.70 left<tspan x="1331" dy="16" font-weight="normal" font-style="italic" font-size="11.5">every dollar already in 20 bets</tspan></text>
+<rect x="24" y="258" width="300" height="44" rx="3" fill="#ECEAE2"/>
+<text x="174" y="276" font-size="11.5" text-anchor="middle" fill="#141414">blown off the mountain: both came in<tspan x="174" dy="15">against us today (−$7.25)</tspan></text>
+
+<rect x="22" y="812" width="318" height="168" fill="#ECEAE2" stroke="#141414" stroke-width="2"/>
+<text x="181" y="846" font-size="14" text-anchor="middle" font-style="italic" fill="#141414">“28% needs a reason the vote<tspan x="181" dy="21">comes by Sunday Dec 13 (a special</tspan><tspan x="181" dy="21">session), and I have not seen one.”</tspan><tspan x="181" dy="28" font-size="12" font-style="normal">— the Quant, on Netanyahu out by Dec 13</tspan></text>
+
+<rect x="1206" y="806" width="378" height="178" fill="#ECEAE2" stroke="#141414" stroke-width="2"/>
+<rect x="1214" y="814" width="362" height="162" fill="none" stroke="#141414" stroke-width=".8"/>
+<text x="1395" y="846" font-size="18" text-anchor="middle" font-weight="bold" fill="#141414">Five Flags Held, Nine Peaks Unclimbed</text>
+<text x="1395" y="874" font-size="12.5" text-anchor="middle" fill="#141414">With every dollar already in 20 bets, the council<tspan x="1395" dy="17">held all five reviewed bets and left nine</tspan><tspan x="1395" dy="17">near misses unclimbed.</tspan></text>
+<text x="1395" y="946" font-size="11" text-anchor="middle" fill="#141414" font-style="italic">Prediction-market council · Sun 6 Dec 2026 · 15:14 UTC<tspan x="1395" dy="16">NAV $89.09 (−10.9% since the start)</tspan></text>
+</svg>
