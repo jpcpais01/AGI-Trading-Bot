@@ -181,7 +181,7 @@ def eligible(m: dict, now: float | None = None) -> tuple[bool, str]:
         return False, "no end date"
     days = (end - now) / 86400
     if not C.DAYS_BAND[0] <= days <= C.DAYS_BAND[1]:
-        return False, "outside 1-60 days"
+        return False, f"outside {C.DAYS_BAND[0]:g}-{C.DAYS_BAND[1]:g} days"
     if len((m.get("description") or "").strip()) < 40:
         return False, "no written rules"
     q = quote(m)
@@ -236,7 +236,7 @@ def deadline_favourite(m: dict, now: float | None = None) -> bool:
     return 0.80 <= max(q["mid"], 1 - q["mid"]) <= 0.95 and 7 <= days <= 30
 
 
-WAYS_IN = ("busiest", "deadline favourite", "mover")   # the queues' names, in ways_in's order (scored by `score`)
+WAYS_IN = ("soonest", "busiest", "deadline favourite", "mover")   # the queues, in ways_in's order (`score` scores them)
 
 # Capitalized words that are not what a bet rides on: question words, the calendar, titles and generic nouns.
 NOT_NAMES = frozenset("""
@@ -268,19 +268,30 @@ def names(question: str) -> set[str]:
     return out
 
 
+def soonest_key(m: dict) -> tuple:
+    """The soonest-ending first (João, 2026-12-06: "when analyzing start from the closest to end markets"), the
+    busiest first among markets that end at the same time; a market with no end date last."""
+    end = _time(m.get("endDate"))
+    return (end if end is not None else float("inf"), -(quote(m)["volume24h"] or 0.0))
+
+
 def ways_in(ok: list[dict], now: float | None = None) -> list[list[dict]]:
-    """The three queues the agenda draws from in turn (sealed: prices choose, the sheets never show them): the busiest
-    markets (cheap to trade), the deadline favourites, and the day's biggest movers (fresh news, often thin)."""
+    """The four queues the agenda draws from in turn (sealed: prices choose, the sheets never show them): the markets
+    ending soonest (João, 2026-12-06), the busiest markets (cheap to trade), the deadline favourites, and the day's
+    biggest movers (fresh news, often thin)."""
     busy = sorted(ok, key=lambda m: -(quote(m)["volume24h"] or 0.0))
-    return [busy, [m for m in busy if deadline_favourite(m, now)], sorted(ok, key=rank_key)]
+    return [sorted(ok, key=soonest_key), busy, [m for m in busy if deadline_favourite(m, now)],
+            sorted(ok, key=rank_key)]
 
 
 def pick(markets: list[dict], n: int = C.AGENDA_N, per_event: int = 2, now: float | None = None,
          keep: tuple = (), first: tuple = (), skip: tuple = ()) -> tuple[list[dict], dict]:
     """The agenda: held markets due for review first (`keep`), then the scouts' picks in their order (`first`), then
-    the three ways in, taken in turn, until `n`. Markets in `skip` (held, not due) never join, nor does a weather
+    the four ways in, taken in turn, until `n`. Markets in `skip` (held, not due) never join, nor does a weather
     market, held or not (a held one rides to its settlement). At most `per_event` markets of one event, and outside
-    the scouts' picks no lane takes more than a quarter of the day. Returns (agenda, counts by reason)."""
+    the scouts' picks no lane takes more than a quarter of the day. The agenda is returned soonest-ending first (João,
+    2026-12-06: "when analyzing start from the closest to end markets"), so the first researchers and seat batches
+    take the markets that end first. Returns (agenda, counts by reason)."""
     counts: dict = {}
     ok = []
     keep, skip = tuple(str(k) for k in keep), tuple(str(k) for k in skip)
@@ -335,12 +346,13 @@ def pick(markets: list[dict], n: int = C.AGENDA_N, per_event: int = 2, now: floa
                     break
             if len(agenda) >= n:
                 break
-    return agenda, counts
+    return sorted(agenda, key=soonest_key), counts
 
 
 def scout_batches(markets: list[dict], k: int = C.SCOUTS) -> list[list[dict]]:
-    """Deal the eligible markets into k batches of the same mix: the busiest first, dealt in turn."""
-    ms = sorted(markets, key=lambda m: -(quote(m)["volume24h"] or 0.0))
+    """Deal the eligible markets into k batches of the same mix, the soonest-ending first, dealt in turn: every board
+    runs from the markets that end first (João, 2026-12-06: "when analyzing start from the closest to end markets")."""
+    ms = sorted(markets, key=soonest_key)
     return [b for b in (ms[i::k] for i in range(max(1, k))) if b]
 
 
@@ -350,8 +362,10 @@ def render_scout(batch: list[dict], k: int, of: int, session: str, picks: int = 
     now = now or time.time()
     lines = [f"# Scout board {k} of {of} · session {session} · {len(batch)} markets", "",
              f"Pick the {picks} markets that most deserve the council's deep, blind look, best first, as "
-             f"`PICK <id>: <one line why>` in picks-{k}.md next to this file. Brief: .claude/agents/poly-scout.md.", ""]
-    for m in batch:
+             f"`PICK <id>: <one line why>` in picks-{k}.md next to this file. Brief: .claude/agents/poly-scout.md.",
+             f"The markets run from the soonest-ending: start at the top. Only a side we would rate "
+             f"{C.MIN_SIDE_PROB * 100:.0f}%+ can be bought, in a market ending within {C.DAYS_BAND[1]:g} days.", ""]
+    for m in sorted(batch, key=soonest_key):
         q, end, ev = quote(m), _time(m.get("endDate")), event_of(m)
         days = f"{(end - now) / 86400:.0f}" if end else "?"
         rules = " ".join(str(m.get("description") or "").split())[:280]

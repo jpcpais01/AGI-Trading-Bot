@@ -5,7 +5,8 @@ An odds-blind forecasting desk for Polymarket. Design: [`DESIGN.md`](DESIGN.md) 
 Five seats estimate each market's probability without ever seeing a price, a betting line or anyone's forecast
 (phase 1). Only after the council's number is written does the chair reveal the market's price (phase 2), blend the
 two in log-odds and bet quarter-Kelly on the gap, at the ask when the edge there clears the bar (else a bid resting
-inside the spread), inside hard caps.
+inside the spread), inside hard caps. It buys only a side the blend rates 75% or more, in a market that ends within 45
+days, and looks at the soonest-ending markets first (João, 2026-12-06).
 
 **Nothing in the cloud can place an order or holds a key.** In paper mode tickets fill on paper at a conservative
 price (a BUY at the mid for a maker, at the ask plus the fee for a taker; a maker SELL above the mid rests until a
@@ -23,11 +24,11 @@ cards the seats read).
 | Step | Command | Prints |
 | --- | --- | --- |
 | Scout boards: every eligible market with its price, dealt into five sealed boards for the scouts | `python -m poly scout` | counts and paths |
-| Scan: the agenda of 50 (held markets due for review, the scouts' picks, the busiest, the deadline favourites, the movers), seal every price, write blind sheets and seat batches | `python -m poly scan --session S --clarify` | the agenda, no prices |
+| Scan: the agenda of 50 (held markets due for review, the scouts' picks, the soonest-ending, the busiest, the deadline favourites, the movers; soonest-ending first), seal every price, write blind sheets and seat batches | `python -m poly scan --session S --clarify` | the agenda, no prices |
 | The Researcher writes raw notes to `ledger/raw/`; the Censor writes fact cards to `ledger/censor/<session>/cards*.jsonl`; the lint copies the clean ones to `research/<session>/cards.clean.jsonl` | (agents) | a count only |
 | Lint the cards: odds words, betting lines, prediction sites, the market's own price in any form | `python -m poly lint` | card ids and hit kinds |
 | Record the seats' sealed finals: every agenda market from the seats' files, or one market | `python -m poly forecast --collect` · `python -m poly forecast --market ID --seats "Actuary=0.31,..."` | counts · our number |
-| **Shortlist** (phase 2 starts here): the new markets ranked by what buying now is worth | `python -m poly shortlist --live` | prices, our numbers, the plan for each |
+| **Shortlist** (phase 2 starts here): the new markets worth buying now (sides our blend rates 75%+, ending within 45 days), the soonest-ending first | `python -m poly shortlist --live` | prices, our numbers, the plan for each |
 | The sealed prices next to our numbers, one market or all | `python -m poly reveal [--market ID] --live` | prices and our numbers |
 | What earlier councils found on a market (into the phase 2 brief) | `python -m poly past --market ID` | their numbers, decisions, note files |
 | Size each market: blend, edge after costs, quarter-Kelly, caps | `python -m poly size --market ID [--q-informed Q] [--kind catalyst --exit ".."] --record` | TRADE or PASS, and why |
@@ -39,7 +40,7 @@ cards the seats read).
 | Live: the switch (after the executor's self-test) | `python -m poly live --wallet 0x..` · `python -m poly paper` | the mode |
 | Live: João's deposit (+) or withdrawal (-), once he says he made it (the start and the cash move together) | `python -m poly flow [--usd X --why ".."]` | the flows and the start |
 | Live: the server's limits (24-hour buys, one order, orders resting), or João's new one | `python -m poly server [--day-usd X] [--order-usd X] [--open-orders N] [--why ".."]` | the limits and what is left |
-| The scorecard | `python -m poly score` | Brier (by lane, by seat, and by way in: held, scout, busiest, deadline favourite, mover), the blend test, closing-line value, P&L, the dumb baseline |
+| The scorecard | `python -m poly score` | Brier (by lane, by seat, and by way in: held, scout, soonest, busiest, deadline favourite, mover), the blend test, closing-line value, P&L, the dumb baseline, and forecasts and bets by how sure we were (under 60%, 60-75%, 75-90%, 90%+: the 75% floor judged on real results) |
 | The stats card for João (after the painting) | `python -m poly card` | a PNG in `/mnt/project-files/poly-cards/` |
 
 `status` is blind (cash and counts); `status --sighted` shows positions and P&L and belongs to phase 2.
