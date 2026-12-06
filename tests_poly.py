@@ -595,6 +595,21 @@ def test_paper_sell_above_the_mid_rests_then_fills_at_its_limit():
     assert "1 expired" in cli._paper_fills() and L.tickets()[-1]["status"] == "expired"
 
 
+def test_the_scorecard_scores_our_last_number_against_the_crowd_on_the_same_markets():
+    """Dec 6: the card printed "our Brier score nan": the one resolved market never reached phase 2, so it had a blind
+    number and no blend. Each resolved market is scored on our last number for it (blend, else informed, else blind)
+    beside the crowd's price on the same markets."""
+    from poly import score as SC
+    fc = [{"market": "1", "q_blind": 0.7, "p_mid": 0.6},                                   # blind only: resolved Yes
+          {"market": "2", "q_blind": 0.2, "q_informed": 0.3, "q_blend": 0.35, "p_mid": 0.4},  # sized: resolved No
+          {"market": "3", "q_blind": 0.5, "p_mid": 0.5}]                                   # still open
+    s = SC.summary(fc, {"1": 1, "2": 0})
+    v = s["ours_vs_crowd"]
+    assert v["n"] == 2, v
+    assert abs(v["ours"] - ((0.7 - 1) ** 2 + 0.35 ** 2) / 2) < 1e-9, v
+    assert abs(v["crowd"] - ((0.6 - 1) ** 2 + 0.4 ** 2) / 2) < 1e-9, v
+
+
 def test_stats_card():
     from poly import card as K
     for path in (C.TICKETS, C.MARKS, C.FORECASTS, K.NAV):
@@ -1649,6 +1664,38 @@ def test_held_markets_join_the_agenda_only_when_due():
                    "never priced": 1}, why
 
 
+def test_a_held_bet_is_due_on_the_dates_its_thesis_names():
+    """Dec 6: Eisenkot's mandate ran out that day and the AI-chip law's text was due, both on their theses' `- Next
+    date:` lines, and neither held bet reached the agenda: neither price had moved 5 points yet."""
+    import calendar
+    from poly import cli
+    now = float(calendar.timegm((2026, 12, 6, 14, 0, 0)))
+    theses = ("# Theses\n\n## 11 Israel by Dec 15: we hold NO\n- Thesis: the mandate.\n"
+              "- Next date: Saturday night (UTJ), Sun Dec 6 (mandate ends), Mon Dec 7 (his target).\n"
+              "- Card: x.\n\n## 12 a law: we hold NO\n- Next date: the text; votes the week of Dec 7;\n"
+              "  recess Dec 18.\n\n## 13 a film: we hold YES\n- Next date: reviews Dec 15; opens Dec 18.\n\n"
+              "## 14 no date: we hold NO\n- Next date: none scheduled.\n\n## Watched (not held)\n\n"
+              "### 15 watched\n- Next date: Dec 6.\n")
+    dates = cli._next_dates(theses, now)
+    day = lambda d: float(calendar.timegm((2026, 12, d, 0, 0, 0)))
+    assert dates == {"11": [day(6), day(7)], "12": [day(7), day(18)], "13": [day(15), day(18)]}, dates
+    assert cli._next_dates("## 16 x: we hold NO\n- Next date: Jan 4.\n", now) == {
+        "16": [float(calendar.timegm((2027, 1, 4, 0, 0, 0)))]}               # the year nearest to now
+    priced = sealed.session_id(now - 20 * 3600)                              # Dec 5, 18:00 UTC
+    fc = [{"market": str(i), "session": priced, "p_reveal": 0.40} for i in (11, 12, 13, 14)]
+    fc.append({"market": "17", "session": sealed.session_id(now - 3600), "p_reveal": 0.40})   # priced today
+    markets = [mk(i, "q", ["Politics"], mid=0.41) for i in (11, 12, 13, 14, 17)]
+    acct = {"positions": {(str(i), "NO"): {"kind": "hold"} for i in (11, 12, 13, 14, 17)}}
+    saved = L.forecasts
+    L.forecasts = lambda path=None: fc
+    try:
+        due, why = cli._held_due(acct, markets, now, theses=theses + "## 17 again: we hold NO\n- Next date: Dec 5.\n")
+    finally:
+        L.forecasts = saved
+    assert due == {"11", "12"}, due                  # today and tomorrow; Dec 15 waits; priced after Dec 5 ended
+    assert why == {"dated": 2, "not due": 3}, why
+
+
 def test_wide_council_end_to_end():
     """scout → picks → scan of the agenda → the seats' files → forecast --collect → shortlist → size one by one."""
     journal = TMP / "wide"
@@ -1874,6 +1921,31 @@ def test_recused_ids_never_reach_the_agenda():
     assert not ok and "recused" in why, (ok, why)
 
 
+def test_a_field_that_names_our_maker_is_recused_whole():
+    """Dec 6: "Will Google have the best AI model on December 15?" and its end-of-year twin took two research slots and
+    ten seats' work; each is one outcome of an event whose field lists Anthropic, so neither could ever be traded. A
+    market whose event's outcomes name our maker is recused like one whose own text names it, also when only the
+    event's own outcome list (read after the pick) shows it."""
+    google = mk(31, "Will Google have the best AI model on December 15, 2026?", ["Tech"], event="ai15",
+                groupItemTitle="Google")
+    ours = mk(32, "Will Anthropic have the best AI model on December 15, 2026?", ["Tech"], event="ai15",
+              groupItemTitle="Anthropic")
+    other = mk(33, "Will the Senate pass the stopgap by December 12?", ["Politics"])
+    late = mk(34, "Will OpenAI have the best AI model at the end of 2026?", ["Tech"], event="ai31",
+              groupItemTitle="OpenAI")
+    assert S.maker_events([google, ours, other, late]) == {"ai15"}
+    assert S.names_our_maker(["Google", "Anthropic"]) and not S.names_our_maker(["Google", "OpenAI", None])
+    agenda, counts = S.pick([google, ours, other, late], n=10, now=NOW)
+    assert {m["id"] for m in agenda} == {"33", "34"}, [m["id"] for m in agenda]
+    assert counts.get("recused (our maker)") == 2, counts
+    # The fetch held only the busiest markets: "ai31"'s Anthropic outcome shows only in the event's own list.
+    agenda, counts = S.pick([google, ours, other, late], n=10, now=NOW, recused=("ai31",))
+    assert {m["id"] for m in agenda} == {"33"}, [m["id"] for m in agenda]
+    # A held market in such a field still gets its review (it was bought before the rule; it is never added to).
+    agenda, _ = S.pick([google, ours, other], n=10, now=NOW, keep=("31",))
+    assert "31" in {m["id"] for m in agenda}
+
+
 def test_phase2_asks_carry_no_price_and_no_ledger_path():
     """Dec 5: the prompt told the chair to send seats "the market's price and book" in phase 2, which the seat brief
     forbids; four seats flagged a LEAK. The ask carries the researcher's facts whole, never a price or a ledger path."""
@@ -1938,14 +2010,33 @@ def test_blind_notes_drop_our_side_and_numbers():
               "- Our latest number: 12% (blind 15%, informed 12%; Dec 5).\n- Next date: Jan 9.\n"
               "- Card: A law needs a vote that is set for January,\n  so we bet No.\n\n## Watched (not held)\n\n"
               "### 626262 Other thing by Dec 15 (our latest 40% blind, Dec 5)\n- Dated facts: the summit is Dec 20.\n\n"
-              "### Also passed on Dec 5 (our latest)\n- 717171 A count above 9 (42.5%): the data post on Fridays.\n")
+              "### Also passed on Dec 5 (our latest)\n- 717171 A count above 9 (42.5%): the data post on Fridays.\n"
+              "- 818181 London exactly 8 on Dec 7 (35%; chair pass, just over the bar on the night-split weight).\n"
+              "## 919191 A filing by Dec 23: we hold NO\n- Thesis: the NT 10-Q cites an inquiry. Seats: ~31-35% by "
+              "Dec 9 plus ~12% for Dec 10-23. Anchors: ADM 2024.\n"
+              "## 939393 A bridge hit by Dec 31: we hold NO\n- Thesis: no strike since Nov 19. Against us: the rail "
+              "span still runs.\n"
+              "## 929292 Helsinki high exactly 5°C on Dec 6: we hold NO\n- Thesis: pooled ensembles give 5°C about "
+              "56%.\n- Rules: the highest whole-degree reading.\n"
+              "## 949494 A CEO out by Dec 31\n- Thesis: the board reinstated him on Nov 23. The 10-Q NO is the other "
+              "side of the story.\n- Next date: the 10-Q.\n"
+              "### 959595 Film A the year's top grosser\n- Dated facts: Film A $959.1M; only Film B can pass it.\n"
+              "  it; see the Film B theses above. Not traded: it would double the film bet.\n"
+              "### 969696 A leader out by Dec 20\n- Not traded (chair, Dec 5 15:21 UTC): the deciding fact lands\n"
+              "  within hours.\n- Rules: Yes if he leaves office by Dec 20.\n")
     out = BR.blind_notes(theses)
     for gone in ("we hold", "Status", "Exit if", "Our latest", "Card", "we bet", "12%", "15%", "40%", "42.5%",
-                 "our latest"):
+                 "our latest", "35%", "chair pass", "31-35%", "Seats:", "929292", "56%", "whole-degree",
+                 "Against us", "10-Q NO", "other side", "Not traded", "film bet",
+                 "within hours"):
         assert gone not in out, (gone, out)
     for kept in ("## 515151 Thing happens by Dec 31", "the vote is set for Jan 9", "Yes needs a signed law",
                  "Next date: Jan 9", "### 626262 Other thing by Dec 15", "the summit is Dec 20",
-                 "717171 A count above 9: the data post on Fridays"):
+                 "717171 A count above 9: the data post on Fridays", "818181 London exactly 8 on Dec 7.",
+                 "the NT 10-Q cites an inquiry. Anchors: ADM 2024.", "Against this reading: the rail span still runs",
+                 "- Thesis: the board reinstated him on Nov 23.", "Film A $959.1M; only Film B can pass it.",
+                 "  it; see the Film B theses above.", "### 969696 A leader out by Dec 20",
+                 "- Rules: Yes if he leaves office by Dec 20."):
         assert kept in out, (kept, out)
 
 if __name__ == "__main__":

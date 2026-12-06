@@ -201,7 +201,7 @@ def build(state: dict, now: float | None = None) -> dict:
     return {"mode": mode, "now": now, "session": session, "start": start, "nav": nav, "cash": acct["cash"],
             "invested": invested, "realized": acct["realized"],
             "open_pnl": sum(p["pnl"] for p in positions), "positions": positions, "moves": moves,
-            "resolved": s["resolved"], "brier": {k: s[k]["brier"] for k in ("q_blend", "p_mid") if k in s},
+            "resolved": s["resolved"], "brier": s.get("ours_vs_crowd") or {},
             "clv": _clv(tix, marks), "day": max(1, int((now - first) // 86400) + 1), "navs": navs,
             "reserved": acct.get("reserved", 0.0)}
 
@@ -284,8 +284,8 @@ def page(d: dict) -> str:
     moved = (f'Since we bought, the crowd moved {"our way" if clv["mean"] >= 0 else "against us"} by '
              f'{abs(clv["mean"]) * 100:.1f} points a bet on average ({clv["n"]} buys).' if clv.get("n") else "")
     if d["resolved"] and d["brier"]:
-        judged = (f'{d["resolved"]} resolved · our Brier score {d["brier"].get("q_blend", float("nan")):.3f} vs the '
-                  f'crowd\'s {d["brier"].get("p_mid", float("nan")):.3f} (lower wins) · day {d["day"]} of {TRIAL_DAYS}')
+        judged = (f'{d["resolved"]} resolved · our Brier score {d["brier"]["ours"]:.3f} vs the crowd\'s '
+                  f'{d["brier"]["crowd"]:.3f} (lower wins) · day {d["day"]} of {TRIAL_DAYS}')
     else:
         judged = (f'Too early to judge: {d["resolved"]} of {TRIAL_RESOLVED} bets resolved, day '
                   f'{min(d["day"], TRIAL_DAYS)} of {TRIAL_DAYS}.')

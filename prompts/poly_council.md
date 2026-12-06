@@ -146,7 +146,8 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
    Time box: 12 minutes, 15 searches, hard; write the picks file after about 8 searches." Their reply is a count. At
    12 minutes, send each scout still out "write your picks now"; at 15 minutes run the scan whatever is still out.
 3. `python -m poly scan --session <s> --clarify`. The agenda (50 markets): the held markets due for review (moved 5
-   points since a council priced them, not priced for 3 days, ending within 3 days, or a catalyst), then the scouts'
+   points since a council priced them, not priced for 3 days, ending within 3 days, a catalyst, or a date their
+   thesis names as the next one that matters falling today or tomorrow: write it as `Dec 6`), then the scouts'
    picks interleaved (each scout's best first), then the markets ending soonest, the busiest markets, the deadline
    favourites and the day's movers in turn, at most two of one event. The agenda is then ordered soonest-ending
    first, so the first researchers and seat batches take the markets that end first. It seals every price and writes
@@ -171,7 +172,8 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
    4. The rules: what the resolution source shows now; the edge cases (time zone, what counts, ties, delays).
    5. The other side: the strongest evidence against the obvious answer.
    Add the lane's playbook questions, and for a held market: "what changed since <the date of its last thesis>"
-   (`notes/theses.md`). Replies are counts. At 18 minutes send each researcher still out "write what you have now".
+   (`notes/theses.md`). Replies are counts. At 12 minutes send each researcher still out "write what you have now"
+   (it reaches a researcher only at its next tool call: Dec 6, the nudge at 18 minutes left research at 24).
 2. **Censors.** One `poly-censor` per two researchers (`censor-1` to `censor-5`), launched as each pair finishes:
    their ten markets' raw files → `poly_journal/ledger/censor/<s>/cards-<k>.jsonl`, card ids from k×1000 (censor 2
    numbers its cards 2000, 2001, ...). Replies are counts.
@@ -318,7 +320,8 @@ Stopped because: <the cap that filled, the list ran out of edge, or the clock>
 The sharpest thing said: "<quote>" (<seat>)
 ```
 Then update the blind-safe notes: `notes/theses.md`, one entry per held market (our side, the thesis, what would make
-us exit, our latest blind number, the next date that matters, and its `- Card:` story), with **no price, no P&L, no
+us exit, our latest blind number, the next date that matters on a `- Next date:` line written like `Dec 6` (the
+scan puts the bet on the agenda that day and the day before), and its `- Card:` story), with **no price, no P&L, no
 entry level**, and under `## Watched (not held)` one entry per market phase 2 looked at and passed on (or sold) that a
 later council may see again: the dated facts phase 2 found (no price, no move, no odds, nothing about the crowd), so
 the next blind room starts from them. Drop a watched entry once its market has resolved.

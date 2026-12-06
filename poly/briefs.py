@@ -79,19 +79,31 @@ PERSONA = {  # prompts/poly_council.md, "The seats"; the folder name is the role
 DROP_FIELDS = ("status", "our latest number", "card", "exit if")   # the side, our numbers, the card's "We bet No"
 
 
+# A sentence that names our side or our trades (blind_notes drops it): a side in capitals, "bet", "not traded", "we hold".
+SIDE_CAPS = re.compile(r"\b(?:YES|NO)\b")
+SIDE_WORDS = re.compile(r"\bnot traded\b|\bbet(?:s|ting)?\b|\bwe (?:hold|held|bid|bought|sold|own)\b", re.I)
+
+
 def blind_notes(theses: str) -> str:
     """The seats' copy of notes/theses.md: the dated facts and rules of held and watched markets, without our side, our
     numbers or the card (Dec 5: a seat flagged that a held market's side plus our informed number bounds the price the
     council bet against, and set both aside; the seats read this extract instead)."""
-    out, skip = [], False
+    out, skip, weather = [], False, False
     for line in theses.splitlines():
         if line.startswith("#"):
+            # A weather entry is left out whole: no council forecasts weather again (João, 2026-12-06), and its model
+            # odds ("pooled ensembles give 5°C about 56%") read like a forecaster's number (Dec 6: a seat flagged one).
+            weather = bool(re.match(r"#{2,3}\s+\d+\b", line)) and bool(re.search(C.WEATHER, line, re.I))
+            if weather:
+                continue
             skip = False
             line = re.sub(r":\s*we (?:hold|bid|held|sold)\b.*$", "", line, flags=re.I)
             line = re.sub(r"\s*\((?:our|blind|informed)[^)]*\)", "", line, flags=re.I)
             if re.match(r"#+\s*Theses\b", line):
                 line = "# Earlier councils' dated facts (the seats' copy: no side, no numbers of ours)"
             out.append(line)
+            continue
+        if weather:
             continue
         m = re.match(r"^- ([A-Za-z' ]+):", line)
         if m:
@@ -101,7 +113,23 @@ def blind_notes(theses: str) -> str:
         if skip:
             continue
         line = re.sub(r"\s*\((?:our|blind|informed)[^)]*\)", "", line, flags=re.I)
-        line = re.sub(r"\s*\(\d+(?:\.\d+)?%\)", "", line)
+        # Our number in brackets, alone or with a note: "(42.5%)", "(35%; chair pass, just over the bar ...)" (Dec 6:
+        # a seat flagged the second kind, which also bounds the price we passed at).
+        line = re.sub(r"\s*\(~?\d+(?:\.\d+)?%[^)]*\)", "", line)
+        # Our side in a thesis's own words: "Against us: the rail span still runs" (Dec 6: a seat flagged it).
+        line = re.sub(r"\b(?:against|for) us\b", lambda m: m.group(0).split()[0] + " this reading", line, flags=re.I)
+        line = re.sub(r"\bour (side|bet|position)\b", r"this \1", line, flags=re.I)
+        # The seats' numbers a chair wrote into a thesis: "Seats: ~31-35% by Dec 9 plus ~12% for Dec 10-23." (Dec 6).
+        line = re.sub(r"\s*\b(?:Seats?|The room|Council|Ours?)\b(?:[^.;:]*):[^.;]*\d+(?:\.\d+)?%[^.;]*[.;]?", "",
+                      line, flags=re.I)
+        # Our side in a thesis's prose: "The NVIDIA 10-Q NO is the other side of the story.", "Not traded: it would
+        # double the doomsday bet." (Dec 6: a seat flagged both). The whole sentence goes; a field's label stays.
+        lead, body = re.match(r"^(\s*(?:- [A-Za-z' ]+:\s*)?)(.*)$", line).groups()
+        kept = [s for s in re.split(r"(?<=[.;])\s+", body) if not SIDE_WORDS.search(s) and not SIDE_CAPS.search(s)]
+        if body and not kept:
+            skip = line.startswith("-") or skip     # a bullet that was all side goes with its continuation lines
+            continue
+        line = lead + " ".join(kept)
         out.append(line)
     return "\n".join(out) + "\n"
 

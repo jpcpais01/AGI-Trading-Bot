@@ -143,6 +143,17 @@ def summary(forecasts: list[dict], outcomes: dict) -> dict:
             out[key] = {"n": len(pairs), "brier": brier(*zip(*pairs)), "logloss": logloss(*zip(*pairs))}
     if "q_blind" in out and "p_mid" in out:
         out["skill_vs_market"] = 1 - out["q_blind"]["brier"] / out["p_mid"]["brier"] if out["p_mid"]["brier"] else 0
+    # Ours vs the crowd on the same markets, each scored on our last number for it: the blend we bet on when phase 2
+    # sized it, else the informed number, else the blind one (Dec 6: the card printed "our Brier nan" because the one
+    # resolved market never reached phase 2, so it had no blend).
+    pairs = []
+    for r, y in zip(rows, ys):
+        ours = next((r[k] for k in ("q_blend", "q_informed", "q_blind") if r.get(k) is not None), None)
+        if ours is not None and r.get("p_mid") is not None:
+            pairs.append((ours, r["p_mid"], y))
+    if pairs:
+        qs, ps, ys2 = zip(*pairs)
+        out["ours_vs_crowd"] = {"n": len(pairs), "ours": brier(qs, ys2), "crowd": brier(ps, ys2)}
     seats: dict = {}
     for r, y in zip(rows, ys):
         for seat, q in (r.get("seats") or {}).items():
