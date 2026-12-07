@@ -5,3 +5,5 @@ data/*.log
 data/*.npy
 *.png
 data/grades.csv
+data/vision.csv
+data/round3_navs.csv

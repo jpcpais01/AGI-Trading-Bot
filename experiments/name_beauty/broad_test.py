@@ -22,10 +22,14 @@ SCALES = {"beauty": [("words_beautiful.txt", "words_ugly.txt"), ("broad/words_pl
           "interest": [("broad/words_interesting_1.txt", "broad/words_boring_1.txt"),
                        ("broad/words_interesting_2.txt", "broad/words_boring_2.txt")],
           "growth": [("broad/words_growth_1.txt", "broad/words_decline_1.txt"),
-                     ("broad/words_growth_2.txt", "broad/words_decline_2.txt")]}
+                     ("broad/words_growth_2.txt", "broad/words_decline_2.txt")],
+          # round 3 (João, 2026-12-07 00:09 UTC: "maybe a trustworthy sound matters too")
+          "trustworthy": [("broad/words_trustworthy_1.txt", "broad/words_untrustworthy_1.txt"),
+                          ("broad/words_trustworthy_2.txt", "broad/words_untrustworthy_2.txt")]}
 # The first growth/decline agent never finished (it spent its whole output budget thinking, twice), so a scale
 # uses the lists that exist; the run prints which.
 SCALES = {k: [p for p in v if (Path(__file__).parent / "data" / p[0]).exists()] for k, v in SCALES.items()}
+SCALES = {k: v for k, v in SCALES.items() if v}
 
 
 def read(p):

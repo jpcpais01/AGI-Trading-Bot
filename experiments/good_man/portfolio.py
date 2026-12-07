@@ -1,0 +1,85 @@
+"""Score-weighted 30-stock portfolios and within-sector fifths for any monthly score (João, 2026-12-07 00:03 UTC:
+"everything should always be like a portfolio, with like 30 positions, all weighed by their good man ranking").
+
+Each month-end: rank the S&P 500 members by the score, hold 30. A holding stays while it ranks in the top 45; the
+free slots go to the best names not held. Weights follow the rank inside the 30: the best gets 30 parts, the 30th
+gets 1 part (6.5% down to 0.2%). Rebalanced on the month's last trading day, 10 bp per dollar traded.
+"""
+import sys
+from pathlib import Path
+import numpy as np, pandas as pd
+
+H = Path(__file__).parent; D = H / "data"; NBD = H.parent / "name_beauty" / "data"
+sys.path.insert(0, str(H.parent / "name_beauty"))
+from backtest import stats
+
+N, KEEP, COST = 30, 45, 10 / 1e4
+
+
+def load_px():
+    px = pd.read_csv(NBD / "adjclose.csv", index_col=0, parse_dates=True).sort_index().ffill(limit=5)
+    irx = pd.read_csv(NBD / "irx.csv", index_col=0, parse_dates=True).iloc[:, 0]
+    return px, irx
+
+
+def next_month_returns(px):
+    me = px.groupby(px.index.to_period("M")).apply(lambda x: x.index.max())
+    mpx = px.loc[me.values]; mpx.index = mpx.index.to_period("M").to_timestamp("M")
+    return mpx.pct_change().shift(-1)
+
+
+def trade_day(px, month):
+    """The last trading day on or before a calendar month-end."""
+    return px.index[px.index.searchsorted(month, side="right") - 1]
+
+
+def pick(S, px, key="score", n=N, keep=KEEP):
+    """S: rows (month, ticker, score). Returns {trade_day: weights}."""
+    hist, hold = {}, []
+    for m, g in S.dropna(subset=[key]).groupby("month"):
+        d = trade_day(px, m)
+        g = g[[t in px.columns and pd.notna(px.at[d, t]) for t in g.ticker]]
+        s = g.drop_duplicates("ticker").set_index("ticker")[key].sort_values(ascending=False, kind="stable")
+        rank = pd.Series(np.arange(1, len(s) + 1), index=s.index)
+        kept = [t for t in hold if rank.get(t, 1e9) <= keep]
+        sel = kept + [t for t in s.index if t not in kept][: n - len(kept)]
+        r = s[sel].rank(method="first")                      # worst of the 30 -> 1, best -> 30
+        hist[d] = r / r.sum(); hold = sel
+    return hist
+
+
+def simulate_w(hist, px):
+    """Daily NAV: target weights at each rebalance, drift in between, fees on every dollar traded."""
+    reb = sorted(hist); nav, w, parts, turn = 1.0, pd.Series(dtype=float), [], []
+    for i, d in enumerate(reb):
+        tgt = hist[d]
+        t = tgt.subtract(w, fill_value=0).abs().sum(); turn.append(t); nav *= 1 - COST * t
+        end = reb[i + 1] if i + 1 < len(reb) else px.index[-1]
+        seg = px.loc[d:end, tgt.index].ffill()
+        rel = seg / seg.iloc[0]
+        port = (rel * tgt).sum(axis=1)
+        parts.append(nav * port.iloc[(1 if i else 0):])
+        nav *= port.iloc[-1]; w = rel.iloc[-1] * tgt / port.iloc[-1]
+    s = pd.concat(parts)
+    return s[~s.index.duplicated()], np.array(turn)
+
+
+def fifths(S, ret, key="score"):
+    """Within-sector fifths by score; equal-weight next-month return of each fifth across sectors."""
+    S = S.copy()
+    S["ret"] = [ret.at[m, t] if (m in ret.index and t in ret.columns) else np.nan for m, t in zip(S.month, S.ticker)]
+    rows = {}
+    for m, g in S.dropna(subset=[key, "ret"]).groupby("month"):
+        q = g.groupby("sector")[key].transform(
+            lambda x: pd.qcut(x.rank(method="first"), 5, labels=False) if len(x) >= 5 else np.nan)
+        rows[m] = {f"q{i}": g.ret[q == i].mean() for i in range(5)}
+    return pd.DataFrame(rows).T
+
+
+def monthly_stats(r, rf=None):
+    """Annual return, volatility, Sharpe and max drawdown of a monthly return series."""
+    r = r.dropna(); nav = (1 + r).cumprod()
+    ann = nav.iloc[-1] ** (12 / len(r)) - 1; vol = r.std() * np.sqrt(12)
+    ex = r - (0 if rf is None else rf.reindex(r.index).fillna(0))
+    return dict(ann=ann, vol=vol, sharpe=ex.mean() / r.std() * np.sqrt(12),
+                maxdd=(nav / nav.cummax() - 1).min() if len(nav) else np.nan)

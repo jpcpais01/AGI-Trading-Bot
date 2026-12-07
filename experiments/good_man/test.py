@@ -205,8 +205,8 @@ def main():
     reb = [d for d in cap.index if FIRST <= d and d != last]
     key = G.set_index(["month", "ticker"]).good_man
     key = key[~key.index.duplicated()]
-    def score(t, d):
-        v = key.get((d, t), np.nan)
+    def score(t, d):                      # d is a trading day; the grades are keyed by calendar month-end
+        v = key.get((d + pd.offsets.MonthEnd(0), t), np.nan)
         return -1e9 if pd.isna(v) else v
     h = select(cap.loc[reb], score)
     nav, turn = simulate(h, px)
