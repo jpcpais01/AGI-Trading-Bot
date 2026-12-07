@@ -99,7 +99,7 @@
   sought; the 7-day clock starts only at the Speaker's plenum notice (Mon Dec 7 at the soonest), so its last day is
   Mon Dec 14, hours after this market's cutoff (Dec 14, 06:59 Israel). Yes needs a vote by Sun Dec 13: a Sunday special
   sitting (as on Jun 13, 2021 and May 17, 2020) or a fast UTJ deal. Ra'am "prepared to vote in favor" keeps a held
-  vote likely to pass (~0.87). A scheduled vote or the notice is not an "announced removal".
+  vote likely to pass. A scheduled vote or the notice is not an "announced removal".
 - Our latest number: 21% (blind 24%, informed 21%; Dec 6 review): "28% needs a reason the vote comes by Sunday Dec 13
   (a special session), and I have not seen one" (Quant).
 - Next date: Dec 6 (the notice, 21:59 UTC), Dec 7 (the plenum notice), Dec 13.
@@ -346,8 +346,7 @@
 - Rules: live public testimony by Dec 17, 11:59 PM ET; closed-door or transcribed interviews do not count; the
   hearing day is the deadline. Related: 1796706 Lutnick out by Dec 31 (our latest 12%).
 
-### 6364437 / 6364436 US government shutdown by Dec 31 / by Dec 12 (our blind 16% / 13%, Dec 6; never held: the Dec 5 NO
-  bid expired unfilled)
+### 6364437 / 6364436 US government shutdown by Dec 31 / by Dec 12 (our blind 14% / 13%, Dec 7)
 - Dated facts (Dec 5): funding ends Fri Dec 11 at midnight; "many" Senate Democrats reluctant to force a shutdown over
   the Iran war (NYT, Dec 2: Welch, Gallego, Shaheen; DeLauro: "shutting the government down doesn't stop the war");
   Kaine open to a clean stopgap (Dec 3), expecting a 90-120 day patch; Jeffries called his Dec 3 talk with Trump
@@ -396,8 +395,8 @@
   Kh-101s in Poland; Lublin prosecutors confirmed three Kh-101s (Nov 22-23) but have not ruled on intent; the only
   target claim (Nowa Dęba) is anonymous (Radio ZET); ~72 Kh-101s flew that night; Tusk called it an "intentional
   provocation" (of July's stray: "no indication Poland was target").
-- Rules: a stray counts only on a "consensus" that it was "directed at a target within" the country. Related: held
-  1090496.
+- Rules: a stray counts only on a "consensus" that it was "directed at a target within" the country. Related market:
+  1090496 (NATO x Russia).
 
 ### 7308354 OpenRouter under 260T tokens, week of Nov 30 (our latest 95%, Dec 5)
 - Settles Sun Dec 6: Nov 16 week 210-220T, Nov 23 week 250-260T; on Dec 5 the top 10 ran 17.0T a day against 25.8T

@@ -1,0 +1,30 @@
+SHORTLIST 20261207-1345 · 50 agenda markets: 6 held (review them first), 0 already decided, 0 trade at our blind number, 12 near misses, 32 no trade
+Ranked soonest-ending first (João, 2026-12-06), the best return per day first within a day; only sides our blend rates 75%+ in markets ending within 45 days: the room ($0.70) holds every trade on the list
+Near misses (ours 8+ points from the market, no trade at the blind number: after the trades, only if phase 2 finds a fact that moves us further from the market):
+  1. Will Donald Trump post 100-119 Truth Social posts from December 1 to December  (id 7411748, culture)
+     ours 75.0% (seats 7 points apart) · market 57.6% (bid 0.556 / ask 0.595) · blend 66.9% · our YES 66.9%: under the 75% floor
+  2. Next Israeli government formed by December 11, 2026? (id 7643930, politics)
+     ours 24.0% (seats 6 points apart) · market 54.5% (bid 0.540 / ask 0.550) · blend 38.1% · our NO 61.9%: under the 75% floor
+  3. Government shutdown by December 12? (id 6364436, politics)
+     ours 13.0% (seats 4 points apart) · market 22.5% (bid 0.220 / ask 0.230) · blend 17.2% · the caps (100% deployed) leave $0.70, under the $3.85 minimum order
+  4. Will Vitality Win the PGL Major Singapore 2026? (id 6684985, esports)
+     ours 11.0% (seats 4 points apart) · market 33.5% (bid 0.330 / ask 0.340) · blend 20.0% · the caps (100% deployed) leave $0.70, under the $3.30 minimum order
+  5. Will Trump and Xi hug at the G20? (id 7549986, politics)
+     ours 1.5% (seats 0 points apart) · market 16.0% (bid 0.130 / ask 0.190) · blend 5.1% · the caps (100% deployed) leave $0.70, under the $4.10 minimum order
+  6. Will James Talarico be TIME Person of the Year 2026? (id 2363845, culture)
+     ours 1.5% (seats 1 points apart) · market 29.2% (bid 0.292 / ask 0.293) · blend 7.4% · the caps (100% deployed) leave $0.70, under the $3.53 minimum order
+  7. FY2027 NDAA becomes law by December 31, 2026? (id 7592464, politics)
+     ours 25.0% (seats 11 points apart) · market 75.0% (bid 0.740 / ask 0.760) · blend 50.0% · our NO 50.0%: under the 75% floor
+  8. Syrian troops enter Yemen by December 31, 2026? (id 5426105, geopolitics)
+     ours 2.0% (seats 1 points apart) · market 20.0% (bid 0.190 / ask 0.210) · blend 6.7% · the caps (100% deployed) leave $0.70, under the $4.00 minimum order
+  9. Will Take-Two report 48 million or more GTA VI units sold before 2027? (id 7150916, culture)
+     ours 7.0% (seats 4 points apart) · market 22.0% (bid 0.200 / ask 0.240) · blend 12.7% · the caps (100% deployed) leave $0.70, under the $3.85 minimum order
+ 10. Will Sheikh Hasina return to Bangladesh by December 31? (id 7506658, geopolitics)
+     ours 4.5% (seats 2 points apart) · market 16.5% (bid 0.140 / ask 0.190) · blend 8.8% · the caps (100% deployed) leave $0.70, under the $4.10 minimum order
+ 11. Government shutdown by December 31? (id 6364437, politics)
+     ours 14.0% (seats 3 points apart) · market 24.5% (bid 0.240 / ask 0.250) · blend 18.7% · the caps (100% deployed) leave $0.70, under the $3.75 minimum order
+ 12. Pedro Sánchez out as PM of Spain by January 15, 2027? (id 5730983, geopolitics)
+     ours 24.0% (seats 5 points apart) · market 40.5% (bid 0.400 / ask 0.410) · blend 31.7% · our NO 68.3%: under the 75% floor
+No trade: our side under the 75% floor 20, edge under the bar 11, under the minimum order 9, spread too wide 3, gap under twice the cost 1
+Room: $0.70 cash free · $89.72 deployed of the 100% cap (NAV $90.42) · 17 of 40 positions · the server's 24-hour limit leaves $150.00 · 0 of the server's 10 open-order slots taken
+Synced 7 live orders against 7 wallet trades: no change
