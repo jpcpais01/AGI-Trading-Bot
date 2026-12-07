@@ -78,9 +78,9 @@
   committee chair. A government can take office with fewer than 61 if more vote for than against.
 - Our latest number: 78% (blind 78%, informed 78%; Dec 7 review).
 - Next date: Dec 10 (the earliest reported sitting), Dec 14 (the legal last day), Dec 15.
-- Card: Eisenkot must tell Israel's president tonight that he has a government; then the Knesset votes within about
-  a week, with the Arab parties ready to back him. We bet No: the vote slips past Dec 15 while he courts the
-  religious party.
+- Card: Eisenkot has told the Knesset he has a government; it must win a confidence vote by Monday Dec 14, inside
+  this bet's window, and it is a minority that needs Arab votes. We bet No; the room now rates it fair, so we offer
+  the bet for sale at our own number.
 
 ## 7472925 Netanyahu out by Dec 13: we hold NO
 - Status: bought at the ask Dec 5, 01:03 UTC (council 20261204-2308; group israel-government with 6935423).
@@ -181,7 +181,7 @@
 - Our latest number: 0.4% (blind 0.5%, informed 0.4%; Dec 7 review).
 - Next date: none.
 - Card: A rumour said an AI lab cracked one of computer science's great open problems; the lab denied it the same day.
-  We bet No.
+  We bet No, and now offer the bet for sale near its full value to free cash.
 
 ## 6977084 Jensen Huang arrested by Dec 31: we hold NO
 - Status: bought at the ask Dec 5, 01:13 UTC (council 20261204-2308; group huang).
@@ -279,7 +279,7 @@
 - Our latest number: 50% (blind 45%, informed 50%; Dec 7 review).
 - Next date: Dec 9 (the end of the 12b-25 window); Dec 23.
 - Card: Nvidia missed its quarterly filing deadline while its board investigates the CEO and the SEC asks questions.
-  We bet the report is still not filed by Dec 23.
+  Its own extension runs out on Wednesday Dec 9. We bet the report is still not filed by Dec 23.
 
 ## 7287077 Jensen Huang resigns or is removed again by Dec 31: we hold NO
 - Status: the post-only NO bid from Dec 5, 15:26 UTC filled whole (synced Dec 6, 13:42 UTC; council 20261205-1343;
