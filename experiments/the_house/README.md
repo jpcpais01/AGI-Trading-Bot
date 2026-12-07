@@ -156,6 +156,9 @@ favourites that were already favourites (in range) a week earlier.
 | `chart_house.py`, `chart_house.html`, `chart_house.json` | the chart |
 | `results/` | every script's output |
 
-Run order (inputs are not in git: PR 66's `cands300.parquet` and `e15_variants.pkl`, the crowd rule's work dir, PR 77's
-fresh download): `t1_bets.py WORKDIR HOUSEDIR`, `house.py HUNTDIR HOUSEDIR`, `luck.py HOUSEDIR`,
-`fresh.py FRESHDIR FRESHEVDIR`, `why_final_week.py HUNTDIR HOUSEDIR`, `chart_house.py HOUSEDIR OUT.png`.
+Inputs are not in git; they are in the project files under `the-house/inputs/`: `hunt/` (PR 66's `cands300.parquet`
+and `e15_variants.pkl`), `house/` (the tier 1 bets and house.py's outputs), `fresh_dl/` and `fresh_ev/` (PR 77's fresh
+download). The crowd rule's work dir for `t1_bets.py` is `official_bets.py`'s (symlinks into `poly-history/`). Run order:
+`t1_bets.py WORKDIR HOUSEDIR`, `house.py HUNTDIR HOUSEDIR`, `luck.py HOUSEDIR`, `fresh.py FRESHDIR FRESHEVDIR`,
+`why_final_week.py HUNTDIR HOUSEDIR`, `chart_house.py HOUSEDIR OUT.png`. `house.py` and `fresh.py` were re-run from the
+project-file copies and reproduce `results/` exactly.
