@@ -143,9 +143,9 @@ COUNTS_SKIP = (r"\b(?:tweets?|truth social posts?|x posts?)\b|\bpost\s+[<>]?\s*\
                r"google (?:year in search|trends)")
 
 # The wide council (João, 2026-12-04: "it should at least investigate deeply 50 or even like 100 markets"). The funnel
-# picks them (Dec 7: it replaced the five scouts and the four queues). 88 markets passed it on Dec 7, 77 of them due at
-# the month's end; new ones arrive a few a day (7 of the 88 were listed that week) and in a wave as each month's end
-# comes inside 30 days. At 50 a day the council reads them all every two days, with no smaller council in front.
+# picks them (Dec 7: it replaced the five scouts and the four queues). 88 markets passed it on Dec 7, 75 of them due on
+# Dec 31 (New York time); new ones arrive a few a day (7 of the 88 were listed that week) and in a wave as each month's
+# end comes inside 30 days. At 50 a day the council reads them all every two days, with no smaller council in front.
 AGENDA_N = 50            # markets researched in depth a day; 100 once a day fits in about three hours
 SEAT_BATCH = 10          # markets per seat instance in the blind pass, so no forecaster juggles 50 at once
 # A held market joins the daily agenda only when it is due: it moved REVIEW_MOVE since a council last priced it, no

@@ -80,9 +80,9 @@ The Dec 7 counts are from a live run at 20:10 UTC.
 
 **The week João wanted to focus on** ("we should focus on like 1 week or less to end"): the order is the soonest due
 first, everywhere, so the final week is read first, but it is not a filter. Two reasons. Only 2 of the 88 markets
-through the funnel on Dec 7 were due in the next 7 days (10 in 8-14 days, 76 in 15-30: 77 were due on Dec 31): in
-its last week a market has mostly settled outside 75-95c. And The House's backtest (PR 86) found that buying in the
-final week earned nothing on its pre-registered test, while 8-30 days out made the money; an older check
+through the funnel on Dec 7 were due in the next 7 days (10 in 8-14 days, 76 in 15-30, 75 of them on Dec 31, New York
+time): in its last week a market has mostly settled outside 75-95c. And The House's backtest (PR 86) found that buying
+in the final week earned nothing on its pre-registered test, while 8-30 days out made the money; an older check
 (`experiments/side_floor/`) found 75c+ favourites in their last 1-7 days paid about 4c per $1. The two disagree, so
 the soonest-first order keeps the week in without betting the design on it.
 
