@@ -112,6 +112,13 @@ FINANCE_SKIP = (r"\bfed\b|federal reserve|\bfomc\b|interest rates?|\bbps\b|rate 
                 r"\bprice\b|market cap|\$\d|up or down|\bhit\b|\breach(?:es)?\b|\bdip\b|all[- ]time high|\bath\b|"
                 r"\bflip(?:s|pen)?\b|\bhigher\b|\blower\b|central bank|reserve bank|national bank|bank of [a-z]+ make|"
                 r"monetary policy|policy rate|repo rate|selic|cash rate|bank rate")
+# A market in any lane that resolves on another market's odds or price follows that market (Dec 7: "Le Pen's French
+# presidential odds dip to 40% by December 31?" resolves on PredictionMarketOdds.com's hourly odds and reached a
+# politics agenda, where a blind seat could only ask for the price's distance from the line; "Will Jensen Huang be
+# named NVIDIA's next CEO and Nvidia's market cap be above $4T" reached a tech agenda on NVDA's market cap).
+ODDS_SKIP = (r"\bodds\b.{0,40}\b(?:dip|drop|fall|rise|hit|reach|climb|above|below)|\bodds (?:value|of happening)\b|"
+             r"predictionmarketodds|\b(?:polymarket|kalshi)(?:'s)? (?:odds|price|midpoint|probability)")
+CAP_SKIP = r"\bmarket cap(?:italization)?\b"       # in the question only: rules mention caps in passing
 
 # The wide council (João, 2026-12-04: "it should at least investigate deeply 50 or even like 100 markets ... like if
 # a person was saying like it would scroll through the entire thing, see the odds of each market and decide")
