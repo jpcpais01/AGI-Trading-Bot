@@ -1,3 +1,52 @@
+## 2026-12-07 15:17 UTC DAILY — Held four; two sells rest at our number; no cash for 12 near misses
+Think time: 94m 22s (session start -> decisions) · Stages: 3m 09s before the first · scouts 15m 29s · scan 1m 08s · research 21m 25s · censors 9m 28s · seats 16m 20s · collect 6m 03s · held 21m 21s · trades 0m 00s · ~2,100 markets read, 301 eligible and not held on the scouts' boards, 5 scouts picked 29 of the 50 on the agenda (plus 6 held and 15 from the scan's soonest, busiest, deadline-favourite and mover lanes); 50 forecast blind by 25 seats; 6 held bets reviewed in phase 2 with 4 researchers; 1 near miss sized (PASS, floor) · lanes geopolitics 14, politics 12, culture 10, tech 6, esports 3, finance 3, science 2 · mode LIVE
+| Market | Ours blind → informed | Market | Blend | Action |
+|---|---|---|---|---|
+| Netanyahu out by Dec 13, 7472925 (held NO) | 45% → 38% (spread 7) | 61.0% | 49.5% | HOLD, edge +11.5 points on our side: no sitting date, no agreements tabled, Eisenkot "holding out for UTJ deal"; the legal last day, Mon Dec 14, falls after this market's 06:59 Israel cutoff |
+| Next Israeli government sworn in by Dec 15, 6935423 (held NO) | 78% → 78% (spread 10) | 82.5% | 80.3% | SELL 7.18 NO at 0.200 as a maker, 8 hours: edge +2.2, under the bar; Mon Dec 14 sits inside this window, so only a failed vote makes No |
+| NVIDIA files its Q3 FY27 10-Q by Dec 23, 7578113 (held NO) | 45% → 50% (spread 12) | 87.0% | 72.1% | HOLD, edge +14.9: EDGAR at 10:00 AM ET Dec 7 shows no 10-Q and no 8-K since the NT; the room moved up on "no misstatement" and no auditor exit; Wed Dec 9 is the tell |
+| Lula names an STF justice by Dec 31, 2423671 (held NO) | 2.5% → 2% (spread 0.5) | 13.0% | 5.2% | HOLD, edge +7.7: Gaspar (Dec 7): the pick stays in 2027, a "guerra de dossiês ... até fevereiro"; the 13% is the midpoint of a 0.081 / 0.178 book |
+| P vs BQP solved by Dec 31, 7588117 (held NO) | 0.5% → 0.4% (spread 0.2) | 3.2% | 1.1% | SELL 8.66 NO at 0.989 as a maker, 8 hours: edge +2.1, under the bar; a fill recycles ~$8.56 for the near misses |
+| Sánchez out as Spain's PM by Jan 31, 5730984 (held NO) | 57% → 56% (spread 8) | 83.5% | 71.7% | HOLD, edge +11.8: no PP-Vox deal, nothing dated; the PP aims for the 2nd or 3rd week of January; both pact precedents land Jan 26-30 |
+| Sánchez out by Jan 15, 5730983 (near miss) | 24% → 23% (spread 6) | 40.5% | 31.1% | PASS: our NO 68.9%, under the 75% floor |
+Held: the six reviewed above (four HOLD, two maker sells at our number). The other 11 rode without review (not due):
+  the Doomsday cluster (4), chip-export law, NATO x Russia, Huang x2, the Crimean Bridge, and two weather bets from
+  before João's rule that settle on Dec 7's readings (Paris 2°C NO, Chicago 42-43°F NO). Three weather bets settled as
+  losses (Wellington 19°C YES, Helsinki 5°C NO, Jeddah 30°C NO): nothing to claim.
+Passed: 12 near misses at the blind number. Capped by cash ($0.70 free, under each minimum order of $3.30-$4.10):
+  shutdown by Dec 12 (6364436) and by Dec 31 (6364437), Vitality wins the PGL Major (6684985), Trump and Xi hug at the
+  G20 (7549986), Talarico TIME Person of the Year (2363845), Syrian troops enter Yemen (5426105), GTA VI 48M units
+  (7150916), Hasina returns (7506658). Under the 75% floor at the blend: Trump's 100-119 Truth Social posts (7411748,
+  our Yes 66.9%), Israeli government by Dec 11 (7643930, our No 61.9%), the NDAA law by Dec 31 (7592464, our No 50%),
+  Sánchez by Jan 15 (5730983, above). Never traded: 7107393 (Le Pen's odds on a prediction site) and 7134601 (Huang as
+  CEO plus NVDA's market cap) follow another market's price and should not have reached the agenda (the scan is fixed).
+  The 44 new markets by reason (the shortlist's counts): our side under the 75% floor 20, edge under the bar 11, under
+  the minimum order 9, spread too wide 3, gap under twice the cost 1.
+Stopped because: the cash. 100% deployed before the council began ($89.72 of cost in 17 bets, $0.70 free; wallet pUSD
+  $0.72), so only a sale could fund a trade; the two maker sells rest at our number for 8 hours and free about $10 if
+  they fill, for the next council. 17 of 40 positions; the server's 24-hour limit leaves $150; 2 of its 10 open-order
+  slots taken. NAV $86.16 on the wallet (-13.8% since the start).
+Process notes:
+- LEAK (our own numbers and side, not prices) in notes.blind.md: three theses.md lines wrapped onto a second line and
+  slipped past the line-by-line filter: a watched header's "(our blind ... never held: the Dec 5 NO / bid expired
+  unfilled)", a decimal of ours in the Netanyahu thesis, and "Related: held / 1090496". About 20 of 25 seats flagged it
+  and set it aside; no fact card carried a price. Fixed in PR 87 (wrapped lines joined before filtering, our bare
+  decimals dropped, "held <id>" caught); the three lines are reworded.
+- Phase 2 asks: the first (Lula) gave the room's blind number and two seats flagged it as a forecaster aggregate; the
+  Israel ask's blind reasons carried the Quant's own tree numbers and two seats flagged those. Both were ignored. An ask
+  carries the seats' reasons without numbers from now on.
+- Scan gap: two markets that follow another market's price reached the agenda (7107393, 7134601) and took research and
+  seat time. Fixed in PR 87: in every lane, a market on another market's odds or price and a market-cap question are
+  dropped (checked on 2,100 live markets: 15 odds and 28 market-cap markets drop, no false positives).
+- `poly resolve` took over two minutes (284 markets one at a time) and outran the shell's timeout. Fixed in PR 87 (8
+  threads, order kept). `status --sighted` showed the three settled weather losers as "MANUAL" and "claim it" at $0;
+  fixed in PR 87.
+- Phase 2 researchers ran 9-13 minutes against the 8-minute box (nudged at 11).
+- Cash-starved for the third day: the wide pass (50 markets, 25 seats, ~73 minutes) fed six held reviews and no buys.
+  The two maker sells are the first recycling the tools allow; João's call on a smaller pass when the wallet is empty
+  is still open.
+The sharpest thing said: "this Speaker (Kahana, Yashar) is on Eisenkot's side and can give him the regular Monday sitting, which falls outside the Dec 13 cutoff." (Short-seller, Netanyahu out by Dec 13)
+
 ## 2026-12-06 15:14 UTC DAILY — Held all five reviews; no cash for nine near misses
 Think time: 91m 16s (session start -> decisions) · Stages: 2m 20s before the first · scouts 15m 39s · scan 1m 59s · research 23m 58s · censors 9m 34s · seats 15m 43s · check 3m 06s · collect 0m 09s · held 17m 55s · trades 0m 53s · 2,100 markets read, 326 eligible and not held, 5 scouts picked 35 of the 50 on the agenda (plus 3 held, 3 soonest, 3 busiest, 3 deadline favourites, 3 movers); 50 forecast blind by 25 seats, and a side review of 2 held bets with dated catalysts today (5 more seats, session 20261206-1408); 5 held bets reviewed in phase 2; 1 near miss sized (PASS, cash) · lanes geopolitics 15, politics 14, tech 8, culture 4, finance 4, esports 2, science 2, crypto 1 · mode LIVE
 | Market | Ours blind → informed | Market | Blend | Action |

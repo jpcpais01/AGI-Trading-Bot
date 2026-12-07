@@ -96,6 +96,24 @@
   OK (it only compared text with text, on element boxes); the chair moved the label by hand before posting, and
   previewing the filed SVG left a `.good.svg` copy in the journal. PR 83: the check flags a label across a `<use>`
   icon and confirms overlaps on glyph cells; a filed sketch's preview leaves no copy.
+- 2026-12-07: the blind notes leaked our side and numbers through theses.md lines that wrap onto a second line (the
+  filter read one line at a time): a watched header's "(our blind ... never held: the Dec 5 NO / bid expired
+  unfilled)", a bare "(~0.87)" and "Related: held / 1090496". About 20 of 25 seats flagged them. PR 87 joins wrapped
+  lines before filtering, drops our bare decimals and catches "held <id>". Rule for the chair: a header carries only
+  the question and "(our blind X%, <date>)", on one line.
+- 2026-12-07: phase 2 asks: two seats flagged the Lula ask's "the room's blind number was 2.5%" as a forecaster
+  aggregate, and two flagged the Quant's own tree numbers inside the Israel ask's blind reasons. An ask carries the
+  researcher's facts and the five blind reasons with their numbers taken out, never the room's median.
+- 2026-12-07: two markets that follow another market's price reached the agenda (Le Pen's odds on a prediction site;
+  Huang as CEO plus NVDA's market cap, in the tech lane where only finance had the market-cap rule). PR 87 drops, in
+  every lane, a market on another market's odds or price and any market-cap question (2,100 live markets: 15 and 28
+  drop, no false positives).
+- 2026-12-07: `poly resolve` fetched 284 markets one at a time (over two minutes, past the shell timeout); PR 87 uses 8
+  threads. `status --sighted` called three settled weather losers "MANUAL" and "claim it" at $0; PR 87 tags them
+  "settled in the ledger" and "lost, nothing to claim".
+- 2026-12-07, cash-starved (third day): $0.70 free, 12 near misses unbuyable. The only recycling the tools allow is
+  `review`'s SELL at our number when the edge is under the bar: two maker sells rest (P vs BQP No, Israel Dec 15 No).
+  A fill frees cash for the next council, not this one.
 - Open (for João's review, needs evidence): when phase 2 finds the blind cards missed the deciding fact, informed
   numbers may stay anchored near the blind number (Iran Dec 22: 84.5 -> 44). Idea: mark such
   markets `gap`, ask for a fresh number from the full dated facts, and score gap markets' informed numbers separately

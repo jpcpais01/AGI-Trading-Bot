@@ -53,6 +53,7 @@
 
 ## 6935423 Israeli government sworn in by Dec 15: we hold NO
 - Status: bought at the ask Dec 5, 01:00 UTC (council 20261204-2308; group israel-government with 7472925).
+  Dec 7 review: SELL as a maker at our number, resting 8 hours from 15:16 UTC (the edge is under the bar).
 - Thesis: Eisenkot's mandate ends Sun Dec 6; he wants to present a government before then and swear it in Mon Dec 7,
   with a minority "national emergency government" as the fallback (Times of Israel, Dec 4). UTJ reports "major
   headway", signing Saturday night at the soonest, but no rabbinic approval; he reportedly discussed 14 more days with
@@ -67,8 +68,16 @@
   days) and the Knesset has up to 7 days to vote; no date set. Ra'am and the Joint List "prepared to vote in favor ...
   if necessary" (ToI/Channel 12, 13:54 UTC) closes the 47-47 tie; UTJ unsigned, its rabbis split; Bennett against;
   Channel 12: "at least another week" to win confidence. A sitting on Mon Dec 14 or Tue Dec 15 Israel time counts here.
-- Our latest number: 62% (blind 56%, informed 62%; Dec 6 side review).
-- Next date: Dec 6 (the notice, 21:59 UTC), Dec 7 (the plenum notice, at the soonest), Dec 14, Dec 15.
+- Dec 7 review (15:10 UTC facts): the Speaker (Kahana) informed the plenum Mon Dec 7; the Knesset spokesperson, Ynet and
+  Channel 12 give Mon Dec 14 as the legal last day for the sitting (Al Jazeera and DPA say Dec 13); coalition
+  agreements must be tabled 24 hours before it. As of 4:59 pm IST no date or hour is set; Thu Dec 10 is only the
+  earliest reported ("won't be sworn in before Thursday", DPA, ToI); Eisenkot is "holding out for UTJ deal", whose draft
+  is "not final and has not been signed". Peretz "leaning toward voting against"; Tropper and Shapiro likelier to resign
+  than vote no (the next names on the list would vote yes); no resignation filed. Seat math (Channel 12): 46, or 54
+  with Ra'am, against 55 if UTJ, Peretz and Bennett vote no, unless Joint List MKs vote yes; the Joint List asks for a
+  committee chair. A government can take office with fewer than 61 if more vote for than against.
+- Our latest number: 78% (blind 78%, informed 78%; Dec 7 review).
+- Next date: Dec 10 (the earliest reported sitting), Dec 14 (the legal last day), Dec 15.
 - Card: Eisenkot must tell Israel's president tonight that he has a government; then the Knesset votes within about
   a week, with the Arab parties ready to back him. We bet No: the vote slips past Dec 15 while he courts the
   religious party.
@@ -85,9 +94,17 @@
   Mon Dec 14, hours after this market's cutoff (Dec 14, 06:59 Israel). Yes needs a vote by Sun Dec 13: a Sunday special
   sitting (as on Jun 13, 2021 and May 17, 2020) or a fast UTJ deal. Ra'am "prepared to vote in favor" keeps a held
   vote likely to pass. A scheduled vote or the notice is not an "announced removal".
-- Our latest number: 21% (blind 24%, informed 21%; Dec 6 review): "28% needs a reason the vote comes by Sunday Dec 13
-  (a special session), and I have not seen one" (Quant).
-- Next date: Dec 6 (the notice, 21:59 UTC), Dec 7 (the plenum notice), Dec 13.
+- Dec 7 review (15:10 UTC facts): the Speaker (Kahana) informed the plenum Mon Dec 7; the Knesset spokesperson, Ynet and
+  Channel 12 give Mon Dec 14 as the legal last day for the sitting (Al Jazeera and DPA say Dec 13); coalition
+  agreements must be tabled 24 hours before it. As of 4:59 pm IST no date or hour is set; Thu Dec 10 is only the
+  earliest reported ("won't be sworn in before Thursday", DPA, ToI); Eisenkot is "holding out for UTJ deal", whose draft
+  is "not final and has not been signed". Peretz "leaning toward voting against"; Tropper and Shapiro likelier to resign
+  than vote no (the next names on the list would vote yes); no resignation filed. Seat math (Channel 12): 46, or 54
+  with Ra'am, against 55 if UTJ, Peretz and Bennett vote no, unless Joint List MKs vote yes; the Joint List asks for a
+  committee chair. A government can take office with fewer than 61 if more vote for than against.
+- Our latest number: 38% (blind 45%, informed 38%; Dec 7 review): "this Speaker (Kahana, Yashar) is on Eisenkot's side
+  and can give him the regular Monday sitting, which falls outside the Dec 13 cutoff" (Short-seller).
+- Next date: Dec 9 (agreements tabled for a Thursday sitting), Dec 10, Dec 13.
 - Card: Netanyahu stays PM until Eisenkot's government wins a Knesset vote. The vote's deadline falls on Monday Dec 14,
   a few hours after this bet closes. We bet No: he is still PM on Dec 13.
 
@@ -278,6 +295,46 @@
   (the other side of the same story as the 10-Q bet).
 
 ## Watched (not held)
+
+### 7643930 Israeli government sworn in by Dec 11 (our blind 24%, Dec 7)
+- Dated facts (Dec 7): the Speaker's plenum notice (1:46 pm IST) starts the 7-day window; the sitting must come by Mon
+  Dec 14; no date or hour set by 4:59 pm IST; DPA: a vote "on Thursday, Dec 10, at the earliest"; agreements must be
+  tabled 24 hours before (by Wed Dec 9 for Thursday). Same facts as 6935423 and 7472925 above.
+- Rules: the ministers sworn in before the Knesset by Dec 11, 11:59 PM ET (Sat Dec 12, 06:59 IST).
+- Next date: Dec 9, Dec 10.
+
+### 7549986 Trump and Xi hug at the G20 (our blind 1.5%, Dec 7)
+- Dated facts (Dec 7): the G20 Leaders' Summit is at Trump National Doral, Miami, Dec 14-15; Xi's attendance and travel
+  dates are unconfirmed (no Chinese foreign-ministry notice found).
+- Rules: an in-person greeting, facing each other, both men wrapping at least one arm around the other's shoulders or
+  back.
+- Next date: Dec 14-15.
+
+### 2363845 James Talarico TIME Person of the Year 2026 (our blind 1.5%, Dec 7)
+- Dated facts (Dec 7): no 2026 pick or shortlist from TIME yet; Talarico won the Nov 3 Texas Senate race; TIME named
+  2025's pick on Thu Dec 11, 2025.
+- Next date: TIME's announcement (early-to-mid December).
+
+### 5426105 Syrian troops enter Yemen by Dec 31 (our blind 2%, Dec 7)
+- Rules: only members of Syria's regular armed forces deliberately operating inside Yemen count; recruits, contractors,
+  coalition partners, strikes, a naval presence and announcements do not.
+- Next date: Dec 31.
+
+### 7506658 Sheikh Hasina returns to Bangladesh by Dec 31 (our blind 4.5%, Dec 7)
+- Dated facts: Dec 3 (Al Jazeera, AP, Reuters): her Dec 16 return plan was postponed ("no flights available", in an
+  audio clip); an aide called the return inevitable, "any day from Dec 16-31 or sooner", date and route undisclosed.
+  Nothing dated Dec 4-7.
+- Next date: Dec 16.
+
+### 7150916 Take-Two reports 48M+ GTA VI units before 2027 (our blind 7%, Dec 7)
+- Dated facts: Nov 20: "over 32.5 million copies" in the pre-order window, the only official unit figure; $3.79B of
+  day-one retail sales (revenue does not count). GTA VI launched Nov 19 on PS5 and Xbox Series X|S.
+- Next date: any Take-Two release before Dec 31 (its next earnings come in 2027).
+
+### 6684985 Vitality wins the PGL Major Singapore (our blind 11%, Dec 7)
+- Dated facts: lost its Stage 3 opener to G2 2-1 (Dec 2), 2-1 after round 3 (Dec 4); fourth in the Nov 16 world
+  ranking behind FURIA and MOUZ.
+- Next date: the playoffs to Dec 15.
 
 ### 2252540 Tesla-SpaceX merger officially announced by Dec 31 (our latest 40% blind, Dec 5)
 - Rules (verbatim): "An announcement by Tesla or SpaceX ... will qualify for a 'Yes' resolution, regardless of whether
