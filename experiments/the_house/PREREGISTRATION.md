@@ -1,6 +1,6 @@
 # The House: our best finds as one strategy (pre-registration)
 
-Written 2026-12-07 01:35 UTC and committed before any test below runs. João (2026-12-07 01:02 UTC): "yes now test the
+Written 2026-12-07 01:15 UTC and committed (f78ccd0, 01:16 UTC) before any test below runs. João (2026-12-07 01:02 UTC): "yes now test the
 best things we found in a nice strategy", answering the offer to write down a version that also buys in the final
 week before testing it. Research only: no orders; nothing here touches the desk, the Polymarket council or their
 journals.
