@@ -72,13 +72,15 @@ WEATHER = re.compile(
     r"precipitation|heat[- ]?waves?\b|cold[- ]?(?:snaps?|waves?)\b|hottest(?![- ]100)|warmest|coldest|"
     r"\bel[- ]ni[nñ]o\b|\bla[- ]ni[nñ]a\b|sea[- ]ice|white[- ]christmas|monsoons?\b|"
     r"wind[- ]?(?:speeds?|chill|gusts?)\b|humidity", re.I)
-# Never buy a side the council rates under 75%, nor in a market that ends more than 45 days out (João, 2026-12-06:
-# "maybe even 75% and up", "only bet in markets whose resolution is at most in 1.5months away"): copies of the
-# council's poly/config.py MIN_SIDE_PROB and DAYS_BAND, which a test holds equal. A buy ticket's `q` is the council's
-# number for its side and `market_end` its market's scheduled end; a ticket without them (written before 2026-12-06) is not
-# refused for them, and a sale never is.
-MIN_SIDE_PROB = 0.75
-MAX_DAYS = 45.0
+# Never buy a side the market prices outside 75-95c, one the council rates under 75%, or in a market due more than 30
+# days out (João, 2026-12-07: "first it has to be between 75 and 95, and our prediction must be even bigger", "at
+# most 1 month away"): copies of the council's poly/config.py SIDE_PRICE_BAND and DAYS_BAND, which a test holds
+# equal. A buy ticket's `mid` is its side's mid when the council decided, `q` the council's number for that side,
+# `due` its due date and `market_end` its scheduled end (read when a ticket has no `due`); a ticket without them
+# (written before 2026-12-06) is not refused for them, and a sale never is.
+SIDE_PRICE_BAND = (0.75, 0.95)
+MIN_SIDE_PROB = SIDE_PRICE_BAND[0]
+MAX_DAYS = 30.0
 OPEN = {"LIVE", "DELAYED"}                    # an order in any other state is done
 CENT = Decimal("0.01")
 DEFAULTS = {
@@ -210,11 +212,14 @@ def refuse(t: dict, state: dict, now: float, cfg: dict, day: float, open_n: int)
         return "a market about our own maker", True
     if act == "BUY" and (t.get("lane") == "weather" or WEATHER.search(words)):
         return "a weather market (João: no weather markets)", True
-    q, end = number(t.get("q")), epoch(t.get("market_end"))
+    q, mid, end = number(t.get("q")), number(t.get("mid")), epoch(t.get("due") or t.get("market_end"))
+    lo, hi = SIDE_PRICE_BAND
+    if act == "BUY" and mid is not None and not lo - 1e-9 <= mid <= hi + 1e-9:
+        return f"this side is priced {mid * 100:.1f}c: outside the {lo * 100:.0f}-{hi * 100:.0f}c band (João)", True
     if act == "BUY" and q is not None and q < MIN_SIDE_PROB - 1e-9:
         return f"the council rates this side {q * 100:.1f}%: under the {MIN_SIDE_PROB * 100:.0f}% floor (João)", True
     if act == "BUY" and end is not None and end - now > MAX_DAYS * 86400:
-        return f"the market ends in {(end - now) / 86400:.0f} days: past the {MAX_DAYS:g}-day limit (João)", True
+        return f"the market is due in {(end - now) / 86400:.0f} days: past the {MAX_DAYS:g}-day limit (João)", True
     made, ends = epoch(t.get("ts")), epoch(t.get("expires"))
     if made is None or now - made > float(cfg["max_ticket_age_hours"]) * 3600:
         return f"stale: decided more than {cfg['max_ticket_age_hours']:g} hours ago", True
@@ -826,6 +831,10 @@ def setup(args) -> int:
         "Your Polymarket wallet address (profile menu, 0x...): ")
     if not re.fullmatch(r"0x[0-9a-fA-F]{40}", wallet):
         sys.exit("That is not a wallet address (0x and 40 hex characters).")
+    prior = str(cfg.get("wallet") or "")
+    if cfg.get("session_address") and prior and prior.lower() != wallet.lower():    # before any key is typed
+        sys.exit(f"This server's session key trades {prior}. First `.venv-poly/bin/python poly/executor.py revoke` "
+                 f"(it asks for that wallet's owner key; Polymarket cancels the key's orders), then setup again.")
     owner, builder = _owner(wallet, cfg)
     try:
         if owner.wallet_type != "DEPOSIT_WALLET":
@@ -853,6 +862,12 @@ def setup(args) -> int:
         until = result.session_key.valid_until
         save("config.json", {**cfg, "wallet": owner.wallet, "session_address": account.address, "key_store": store,
                              "valid_until": until.isoformat() if hasattr(until, "isoformat") else str(until)})
+        if prior and prior.lower() != str(owner.wallet).lower() and (HOME / "orders.json").exists():
+            # A new wallet starts with no orders: the old one's are not checked with a key that cannot see them, and
+            # count neither against the orders resting nor against the day's buying limit.
+            aside = HOME / f"orders-{prior.lower()}.json"
+            os.replace(HOME / "orders.json", aside)
+            print(f"A new wallet: the order log of {prior} is kept in {aside}.")
         print(f"Session key {account.address} authorized for trading (CLOB only, no withdrawals) until {until}.")
         print(f"It is in {where}. Next: `python poly/executor.py check --order` (the self-test).")
     finally:

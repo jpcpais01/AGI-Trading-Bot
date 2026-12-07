@@ -7,13 +7,13 @@ never runs `python -m desk` trading commands.
 
 | | |
 |---|---|
-| Edge we test | odds bent by emotion, fandom and trolling, and facts the crowd has not priced yet: culture, mentions, politics, geopolitics, esports, tech, science and health counts, and finance and crypto events (never sports, never a market that follows another market's price, and never a weather market: João, 2026-12-06, "from now on dont trade weather markets"; a held one rides to its settlement) |
-| Breadth | every eligible market is scouted with its price; 50 a day are researched and forecast blind; phase 2 trades them one at a time, the soonest-ending first, until the money or the edge runs out (João, 2026-12-04 22:28-22:32 UTC; 2026-12-06: "when analyzing start from the closest to end markets, and if we find edge there, we take position there"). Only markets ending within 1.5 months (45 days). 100 a day once a council finishes the blind pass inside an hour |
-| Blind | the council's number is recorded before anyone (the chair too) sees a price; the scouts see prices but reply with a count |
-| Sizing | only a side our blend rates 75%+ (João, 2026-12-06: "so we dont bet in ones that are very low chance, even for our thinking"; `size` and `shortlist` refuse the rest, adds included); log-odds blend with the market (w = 0.5), quarter-Kelly; buy at the ask when the edge there clears the bar, else rest a bid inside the spread (João, 2026-12-04: "stop waiting for things to fill"); caps 8% a market, 20% a group, 100% deployed ("until the entire wallet is used up"), 25% catalysts, 40 positions (a ceiling, not a target), and the server's own limits: its 24-hour buying limit, $15 an order, 10 orders resting (`python -m poly server`). Live, `size` and `shortlist` book the latest fills first and spend only the wallet's own pUSD: a win counts once João claims it on polymarket.com |
+| Edge we test | favourites the crowd prices too timidly (in every sample of the history checks, 75-95c favourites won more often than their price: design section 4), and facts the crowd has not priced yet. Kept topics: politics, geopolitics, tech, culture, science and health counts, and company and finance events (never sports, esports, crypto, a count of posts or searches, a market that follows another market's price, or a weather market: João, 2026-12-06, "from now on dont trade weather markets"; a held one rides to its settlement) |
+| Breadth | a script, not an agent, picks the markets (João, 2026-12-07: "first non-AI bot, like just a scrapper"): `poly scan` reads every market with $10,000+ traded in the last 7 days and keeps the kept topics, the favourite priced 75-95c, due in 1-30 days, with a tradable book. A market is due at its scheduled end, or at the date its question names when that comes first ("by December 31"). The held markets due for review and up to 50 survivors a day, the soonest due first, are researched and forecast blind; phase 2 trades them one at a time, the soonest due first, until the money or the edge runs out (João, 2026-12-04: "until the entire wallet is used up ... or until it exhausts everything and there is no more edge") |
+| Blind | the council's number is recorded before anyone (the chair too) sees a price; the funnel reads prices, but it is a script and prints counts only |
+| Sizing | only a side the market prices at 75-95c and our blend rates higher still (João, 2026-12-07: "first it has to be between 75 and 95, and our prediction must be even bigger"; `size`, `shortlist` and the executor refuse the rest, adds included); log-odds blend with the market (w = 0.5); each bet is sized to win 1% of NAV if its side wins (João, 2026-12-07: "the allocation should be like relative to the odd on the market, so that the profit, it's always like similar": 3% of NAV at 75c, 7.3% at 88c), never more than quarter-Kelly; buy at the ask when the edge there clears the bar, else rest a bid inside the spread (João, 2026-12-04: "stop waiting for things to fill"); caps 8% a market, 20% a group, 100% deployed, 25% catalysts, 40 positions (a ceiling, not a target), and the server's own limits: its 24-hour buying limit, $15 an order, 10 orders resting (`python -m poly server`). Live, `size` and `shortlist` book the latest fills first and spend only the wallet's own pUSD: a win counts once João claims it on polymarket.com |
 | Pause | NAV 30% under the start pauses the council; only João lifts it. Checked at the reveal (`shortlist`) and before every `size`, not only at the end, on the wallet's NAV (the ledger's marks when the wallet read looks like a data hiccup) |
 | Win condition | after 8 weeks and 100 resolved forecasts: P&L after fees positive and above the dumb baseline, closing-line value > 2 SE, the blend test gives our number weight (p < 0.1) |
-| Mode | LIVE since 2026-12-04 19:08 UTC, through the executor on João's AWS server (`poly/AWS.md`). João, 19:07 UTC: "lets now start with real money". A ticket is an order: the executor places it within minutes (one bought at the ask fills then; a resting bid rests 8 hours), and `poly sync` books what filled. The paper period is archived in `poly_journal/ledger/archive/`: never read it, and nothing in it counts |
+| Mode | LIVE, through the executor on João's AWS server (`poly/AWS.md`): `poly_journal/state.json` names the wallet, the start and the start's cash. A ticket is an order: the executor places it within minutes (one bought at the ask fills then; a resting bid rests 8 hours), and `poly sync` books what filled. Earlier periods (the paper period, and the councils before a restart) are archived in `poly_journal/ledger/archive/`: never read them, and nothing in them counts |
 
 ## Each session
 
@@ -30,22 +30,23 @@ never runs `python -m desk` trading commands.
    `python -m poly score --blind` (our calibration record, for the Quant's brief) and read `poly_journal/notes/`
    (theses of held markets, our past estimates). Never read `poly_journal/ledger/` before the reveal, and never its
    `archive/` at all.
-3. **Scout and scan** (`prompts/poly_council.md`, stage 1): `python -m poly scout` deals every eligible market, with
-   its price, into five sealed boards; five scouts pick the ones worth a deep look; then
-   `python -m poly scan --session <session> --clarify` builds the agenda of 50 (held markets due for review, the
-   scouts' picks, then the soonest-ending, the busiest, the deadline favourites and the movers; soonest-ending
-   first), seals every price and writes the blind
-   sheets, `poly_journal/research/<session>/markets.md` and the seat batches `batch-<k>.md`. Both print counts only.
+3. **Scan** (`prompts/poly_council.md`, stage 1): `python -m poly scan --session <session> --clarify` runs the funnel
+   and prints how many markets each stage keeps, then builds the agenda: the held markets due for review, then the
+   funnel's survivors, the soonest due first, at most 2 of one event, up to 50 (a market a council forecast in the
+   last few days that has barely moved since waits behind the fresh ones). With less than $5 free to spend (the
+   wallet less its resting orders: no bet fits) the agenda is the held markets due for review only. It seals every
+   price and writes the blind sheets, `poly_journal/research/<session>/markets.md` and the seat batches
+   `batch-<k>.md`. It prints counts only.
 4. **The blind pass, phase 1** (stage 2): `python -m poly briefs --session <session>` writes every brief; then the
    researchers (five markets each, the standard questions), censors, the lint, five seats per batch of ten writing
    sealed estimates, and `python -m poly forecast --collect`, which records every agenda market's blind number and
    says when the reveal may start.
-5. **The trades, phase 2** (stage 3): `python -m poly shortlist --live` ranks the new markets by what buying now is
-   worth; the held markets due for review first (`review --record`); then one market at a time, best first: `past`,
-   what the market knows (`p2brief` writes the researcher's brief), the seats' informed numbers (facts only, never a
-   price or a ledger path), `size --live --record`, and a push of the journal after
-   every order (the server never places a ticket decided more than 3 hours earlier); until `size` says the caps are
-   full, nothing left clears the bar, or the clock says STOP. `correct` records a fixed informed number without a
+5. **The trades, phase 2** (stage 3): `python -m poly shortlist --live` lists the new markets worth buying now,
+   the soonest due first; the held markets due for review first (`review --record`); then one market at a time, down
+   the list: `past`, what the market knows (`p2brief` writes the researcher's brief), the seats' informed numbers
+   (facts only, never a price or a ledger path), `size --live --record`, and a push of the journal after every order
+   (the server never places a ticket decided more than 3 hours earlier); until `size` says the caps are full, nothing
+   left clears the bar, or the clock says STOP. `correct` records a fixed informed number without a
    ticket. In LIVE mode tickets are orders, not fills: `size` buys at the ask when the edge there clears the bar,
    otherwise rests a bid inside the spread for 8 hours (`--hours`); one order per market at a time; withdraw one with
    `python -m poly cancel --ticket <id> --why ".."`. A ticket fills only when `sync` finds the wallet's trade.
@@ -71,7 +72,7 @@ never runs `python -m desk` trading commands.
    | Passed | <the closest call we did not take, and why> |
    | Account | PAPER|LIVE · cash $<x> · <n> positions · <k> orders resting · NAV $<y> (<±%> since the start) |
    | Record | <n> resolved · Brier ours <a> vs the market <b> · closing-line value <c> (or "too early") |
-   | Council | <n> scouted · <m> forecast blind (<lanes>) · <k> sized one by one · stopped by <the cap, no edge left, or the clock> · think time <t> |
+   | Council | <n> through the funnel · <m> forecast blind (<lanes>) · <k> sized one by one · stopped by <the cap, no edge left, or the clock> · think time <t> |
    | Sketch | coming by <HH:MM> UTC, or "none (<reason>)" |
 
    > <the sharpest thing said in the room today, and who said it>
@@ -164,6 +165,18 @@ chair starts blind.
    the fills. `status --sighted` shows the wallet next to the ledger: a position the council never bought is João's
    (`[MANUAL]`, left alone); a resolved one says "claim it" until it is redeemed.
 
+## Restarting (João's word only)
+
+A restart starts the council over in a new wallet with a clean history. Only João's word starts it.
+
+1. João moves the executor to the new wallet on his server (`poly/AWS.md`, Part E: the latest code, `revoke` the old
+   key, `setup` with the new wallet, `check --order` and `install`, each ending with PASS).
+2. When he reports it, run on the journal branch:
+   `python -m poly restart --wallet <the new wallet> --why "<his words, date>"` (the cash comes from a public Polygon
+   node; `--start-cash <x>` if none answers). It moves `ledger/`, `notes/` and `research/` into
+   `ledger/archive/<date>-live/` (never read), keeps the server's limits, and starts the account LIVE in the new
+   wallet. Commit and push.
+
 ## João's decisions
 
 - 2026-12-04 04:04 UTC: "Build it, live once it works": real orders at quarter-Kelly as soon as the executor and its
@@ -177,10 +190,18 @@ chair starts blind.
   It needs to go one by one until the entire wallet is used up in positions ... or until it exhausts everything and
   there is no more edge", then "I'm not saying it should have 50 things open. I'm saying that it should at least
   investigate deeply 50 or even like 100 markets ... like if a person was saying like it would scroll through the
-  entire thing, see the odds of each market and decide". So: the scouts, the agenda of 50, the one-by-one phase 2,
-  100% deployed, and 40 positions as a ceiling (at quarter-Kelly a bet is ~2-8% of NAV, so 15 positions would stop
-  the council with a third of the wallet idle). He also asked why finance was out: finance and crypto events came in;
-  their prices, rates and anything that follows another market stay out.
+  entire thing, see the odds of each market and decide". So: the agenda of 50, the one-by-one phase 2, 100%
+  deployed, and 40 positions as a ceiling. He also asked why finance was out: finance events came in; prices, rates
+  and anything that follows another market stay out.
+- 2026-12-07 19:16-19:20 UTC, the rework: a script picks the markets ("first non-AI bot, like just a scrapper ...
+  order them by liquidity. We remove all markets that are strange things like weather predictions or Bitcoin markets
+  or like number of tweets ... the only thing that we should keep are like technology, society, politics, like all
+  the big markets ... the odds between 75 and 95 cents ... at most 1 month away, but we should focus on like 1 week
+  or less"), it replaced the five scouts; we buy only a side priced 75-95c that we rate higher still ("imagine the
+  market is 80-20, but we think the real odds are 90-10. So we go to the one that is 80"); and each stake is sized
+  by its price so every win pays about the same ("so that the profit, it's always like similar").
+- 2026-12-07 19:25 UTC: "when everything is fixed, reworkd, improved, i think you should completly erase the history
+  of the councils and i will even provide you wiht a new wallet to start from 100$ from scratch". See "Restarting".
 - The server keeps its own limits (`~/.poly-executor/config.json`, his to change): $60 of buys in any 24 hours by
   default, raised to $150 on 2026-12-04 at 22:57 UTC (his phone printed "max_day_usd now 150"); $15 an order; 10
   orders resting at once. `python -m poly server --day-usd <x> | --order-usd <x> | --open-orders <n> --why "<his

@@ -46,14 +46,21 @@ BLEND_W = 0.5            # weight on the council's informed estimate, in log-odd
 KELLY_FRACTION = 0.25    # quarter-Kelly during the trial; half-Kelly only after the win condition (section 10)
 MIN_EDGE = 0.04          # expected profit of at least 4 cents a share after costs...
 COST_MULTIPLE = 2.0      # ...and a gap at least twice what getting in (and out, for catalysts) costs
-# The floor (João, 2026-12-06: only bet "on ones where have big probabilities like 60% and up but we think its even
-# more ... so we dont bet in ones that are very low chance, even for our thinking", then "maybe even 75% and up"): a
-# side is bought only when our final number for it, the blend, gives it at least 75%. The blend sits between the
-# council's number and the market's, so the council then rates the side higher still and the market lower: with the
-# market at 60% the council needs about 86%. Adds to a held bet obey it too; a bet held from before is reviewed as
-# always (HOLD, SELL, EXIT on its edge), never sold because of it. History (experiments/side_floor/, the crowd's price
-# standing in for our number): sides at 75c+ made +2.3 to +2.8c per $1 after costs, sides under 75c lost 19-22c.
-MIN_SIDE_PROB = 0.75
+# What we buy (João, 2026-12-07: "first it has to be between 75 and 95, and our prediction must be even bigger ...
+# imagine the market is 80-20, but we think the real odds are 90-10. So we go to the one that is 80"): only a side the
+# market prices at 75-95c, and only when our number (the blend) is higher still, by the edge bar below. A long shot
+# is never bought however much we like it (Dec 4-7: 62% of the live money went to sides priced under 75c; in the
+# history check, experiments/side_floor/, sides under 75c lost 19-22c per $1). Since the blend sits
+# above the price, it also clears the old 75% floor on our own number (2026-12-06), which this rule replaces. Adds to a
+# held bet obey it; a bet held from before is reviewed as always (HOLD, SELL, EXIT), never sold because of it.
+SIDE_PRICE_BAND = (0.75, 0.95)
+# The stake (João, 2026-12-07: "the allocation should be like relative to the odd on the market, so that the profit,
+# it's always like similar, so we put more or less depending on the odd"): every bet is sized to win TO_WIN of NAV,
+# so a side at 75c stakes 3% of NAV and one at 88c 7.3%, never more than quarter-Kelly and inside the caps (the 8% a
+# market cap holds the sides above ~89c: a 95c bet sized to win 1% would stake 19% of NAV on one market). On The
+# House's 438 favourites at 80-95c (2024-2026), stakes to win the same made about what flat stakes made ($320 vs $322
+# from $100) with a smaller worst drop (-14% vs -19%).
+TO_WIN = 0.01
 WIDE_SPREAD = 0.20       # seats more than 20 points apart: the stake is halved
 CAP_MARKET = 0.08        # of NAV, at cost
 CAP_GROUP = 0.20         # one event, tournament or person
@@ -68,21 +75,32 @@ EXECUTOR_OPEN_ORDERS = 10    # max_open_orders: orders resting on the book at on
 MIN_NOTIONAL = 1.0       # marketable buys under $1 are refused (third-party report; the first live order checks it)
 PAUSE_DRAWDOWN = 0.30    # NAV 30% under the start pauses the desk for João
 
-# Selection (section 7)
-PRICE_BAND = (0.05, 0.95)
-# Days to the scheduled end: at most 1.5 months (João, 2026-12-06: "only bet in markets whose resolution is at most in
-# 1.5months away"; it was 60). The scan reads only this band, and `size` refuses to buy past it (a held bet past it
-# is still reviewed). History: favourites at 75c+ paid about +4c per $1 in 1-7 days (22-26c a month on the money locked),
-# +0.2 to +4.4c over 22-45 days, -1 to +3c over 46-60 (experiments/side_floor/).
-DAYS_BAND = (1.0, 45.0)
+# Selection (section 7): the funnel (João, 2026-12-07: "first non-AI bot, like just a scrapper ... order them by
+# liquidity. We remove all markets that are strange things like weather predictions or Bitcoin markets or like number
+# of tweets ... the only thing that we should keep are like technology, society, politics, like all the big markets
+# ... filter for the ones that have probability, like the odds between 75 and 95 cents ... at most 1 month away").
+# `scan.screen` runs the stages in that order and `poly scan` prints how many markets each one keeps.
+# Days to the market's due date, the earlier of its scheduled end and the date its question names ("by December 31",
+# `scan.due`): at most a month (it was 45 days). Dec 7: of 2,072 resolved "by <date>" markets in kept topics that
+# resolved No, 94% did not close a week or more before their scheduled end: the end date is honest for the
+# favourites we buy (a Yes favourite often closes early, which only frees the money sooner); of the 111 big kept
+# favourites open that day that were scheduled past 30 days, 3 named a date inside it ("Next Israeli government formed
+# by December 31, 2026?" was scheduled for July). The final week stays in (João: "focus on like 1 week or less"),
+# though only 2 of the 88 markets through the funnel that day were due in it, and The House found buying there earned
+# nothing in the backtest (PR 86): the soonest first.
+DAYS_BAND = (1.0, 30.0)
+FUNNEL_VOL7 = 10_000.0   # "all the big markets": dollars traded in the last 7 days (Dec 7: 1,502 of 107,514 open)
+CASH_GATE = 5.0          # dollars free (the wallet less resting orders): under it no bet can be bought (5 shares at
+                         # 75-95c cost $3.75-4.75), so the scan researches the held markets due for review only
 MAX_SPREAD_TAKE = 0.03   # an EXIT sells at the bid only in a book this tight; wider, it rests a tick inside
 MAX_SPREAD_MAKE = 0.06   # no entry, bought at the ask or rested, in a book wider than this (the scan skips them)
-LANES = ("culture", "mentions", "politics", "geopolitics", "esports", "tech", "science", "finance", "crypto")
+LANES = ("politics", "geopolitics", "tech", "culture", "science", "finance")   # sports, esports, crypto, mentions
+                                                                                # and "other" are not kept topics
 # No weather markets (João, 2026-12-06: "from now on dont trade weather markets"). A weather market asks about the
 # weather itself: a temperature, rain or snow, a storm, heat or cold, a climate record (the hottest year, El Niño, sea
-# ice). It is never scouted, researched, forecast or bought (`scan.weather`, `size`, and the executor on João's
-# server), and one held from before rides to its settlement: no council re-estimates it and the watcher wakes none
-# for its moves. Polymarket's weather fee category also holds disease counts (measles, a pandemic): not weather, so
+# ice). It is never put on an agenda, researched, forecast or bought (`scan.weather`, `size`, and the executor on
+# João's server), and one held from before rides to its settlement: no council re-estimates it and the watcher wakes
+# none for its moves. Polymarket's weather fee category also holds disease counts (measles, a pandemic): not weather, so
 # they stay in, as the science lane. WEATHER is matched against the question, the event's title, the slug and the
 # specific tags; the executor keeps a copy (a test holds the two equal). Its exceptions are names: Snow White, Jon
 # Snow, Snow Patrol, Tornado Cash, the Eurofighter Typhoon, triple j's Hottest 100.
@@ -119,12 +137,16 @@ FINANCE_SKIP = (r"\bfed\b|federal reserve|\bfomc\b|interest rates?|\bbps\b|rate 
 ODDS_SKIP = (r"\bodds\b.{0,40}\b(?:dip|drop|fall|rise|hit|reach|climb|above|below)|\bodds (?:value|of happening)\b|"
              r"predictionmarketodds|\b(?:polymarket|kalshi)(?:'s)? (?:odds|price|midpoint|probability)")
 CAP_SKIP = r"\bmarket cap(?:italization)?\b"       # in the question only: rules mention caps in passing
+# Counts of posts and searches ("number of tweets", João, 2026-12-07): how many times someone posts, or a search
+# ranking. Matched against the question. Dec 7: 45 of the busy markets in otherwise kept topics.
+COUNTS_SKIP = (r"\b(?:tweets?|truth social posts?|x posts?)\b|\bpost\s+[<>]?\s*\d|searched (?:person|people|term)|"
+               r"google (?:year in search|trends)")
 
-# The wide council (João, 2026-12-04: "it should at least investigate deeply 50 or even like 100 markets ... like if
-# a person was saying like it would scroll through the entire thing, see the odds of each market and decide")
+# The wide council (João, 2026-12-04: "it should at least investigate deeply 50 or even like 100 markets"). The funnel
+# picks them (Dec 7: it replaced the five scouts and the four queues). 88 markets passed it on Dec 7, 77 of them due at
+# the month's end; new ones arrive a few a day (7 of the 88 were listed that week) and in a wave as each month's end
+# comes inside 30 days. At 50 a day the council reads them all every two days, with no smaller council in front.
 AGENDA_N = 50            # markets researched in depth a day; 100 once a day fits in about three hours
-SCOUTS = 5               # scouts skim every eligible market, prices in view, on the sealed side
-SCOUT_PICKS = 8          # each scout's picks for the deep, blind pass; the four queues fill the rest of the 50
 SEAT_BATCH = 10          # markets per seat instance in the blind pass, so no forecaster juggles 50 at once
 # A held market joins the daily agenda only when it is due: it moved REVIEW_MOVE since a council last priced it, no
 # council priced it for REVIEW_EVERY_DAYS, it ends within REVIEW_ENDING_DAYS, it is a catalyst trade (its exit
