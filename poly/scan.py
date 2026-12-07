@@ -188,6 +188,9 @@ def eligible(m: dict, now: float | None = None) -> tuple[bool, str]:
         return False, f"lane {ln}"
     if ln in C.FOLLOWS_A_MARKET and re.search(C.FINANCE_SKIP, str(m.get("question") or ""), re.I):
         return False, f"{ln} that follows another market"
+    q = str(m.get("question") or "")
+    if re.search(C.ODDS_SKIP, f"{q} {m.get('description') or ''}", re.I) or re.search(C.CAP_SKIP, q, re.I):
+        return False, "a market on another market's odds or price"
     ev = event_of(m)
     text = " ".join(str(x or "") for x in (m.get("question"), m.get("description"), m.get("slug"), ev.get("title")))
     if re.search(C.RECUSE, text, re.I) or str(m.get("id")) in C.RECUSED_IDS:

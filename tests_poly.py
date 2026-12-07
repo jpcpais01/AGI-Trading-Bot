@@ -374,6 +374,14 @@ def test_lanes_and_eligibility():
     assert S.eligible(mk(1, "Will X win?", ["Politics"]), NOW) == (True, "")
     assert S.eligible(mk(1, "Lakers vs Celtics", ["NBA"]), NOW)[1] == "lane sports"
     assert S.eligible(mk(1, "Will Anthropic release a model?", ["Tech"]), NOW)[1] == "recused (our maker)"
+    # Dec 7: a politics market that resolves on an odds site's hourly odds follows those markets (any lane).
+    odds = mk(1, "Le Pen's French presidential odds dip to 40% by December 31?", ["Politics"],
+              desc="Resolves Yes if Marine Le Pen's hourly odds value on PredictionMarketOdds.com is 40% or below.")
+    assert S.eligible(odds, NOW)[1] == "a market on another market's odds or price", S.eligible(odds, NOW)
+    cap = mk(1, "Will Jensen Huang be named NVIDIA's next CEO and Nvidia's market cap be above $4T at the end of 2026?",
+             ["Tech"])
+    assert S.eligible(cap, NOW)[1] == "a market on another market's odds or price", S.eligible(cap, NOW)
+    assert S.eligible(mk(1, "Will Le Pen win the 2027 French presidential election?", ["Politics"]), NOW) == (True, "")
     assert S.eligible(mk(1, "q", ["Politics"], days=90), NOW)[1] == "outside 1-45 days"
     assert S.eligible(mk(1, "q", ["Politics"], days=46), NOW)[1] == "outside 1-45 days"         # 1.5 months at most
     assert S.eligible(mk(1, "q", ["Politics"], days=44), NOW) == (True, "")
