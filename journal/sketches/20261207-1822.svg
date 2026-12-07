@@ -1,0 +1,369 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000" viewBox="0 0 1600 1000">
+<defs>
+<radialGradient id="tbl" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#1d5e47"/><stop offset=".55" stop-color="#0a3125"/><stop offset="1" stop-color="#020e09"/></radialGradient>
+<linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7edd2"/><stop offset=".6" stop-color="#ecdbb0"/><stop offset="1" stop-color="#d6bb84"/></linearGradient>
+<linearGradient id="emb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e4c37"/><stop offset=".6" stop-color="#093626"/><stop offset="1" stop-color="#03170e"/></linearGradient>
+<radialGradient id="flameG" cx=".5" cy=".66" r=".62"><stop offset="0" stop-color="#fffbf0"/><stop offset=".22" stop-color="#ffe2a4"/><stop offset=".5" stop-color="#f4a656"/><stop offset=".78" stop-color="#c55f28"/><stop offset="1" stop-color="#6a2c11"/></radialGradient>
+<radialGradient id="discG" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#fff7e2"/><stop offset=".35" stop-color="#ffd690"/><stop offset=".72" stop-color="#e5843c"/><stop offset="1" stop-color="#93401a"/></radialGradient>
+<linearGradient id="cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8c792"/><stop offset=".45" stop-color="#c46f35"/><stop offset="1" stop-color="#622b11"/></linearGradient>
+<linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a1309"/><stop offset=".5" stop-color="#7d4224"/><stop offset="1" stop-color="#d88a50"/></linearGradient>
+<linearGradient id="wax" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c6a40"/><stop offset=".45" stop-color="#f7e6c2"/><stop offset="1" stop-color="#8a5a33"/></linearGradient>
+<radialGradient id="glowC" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd58a" stop-opacity=".75"/><stop offset=".5" stop-color="#e88a3e" stop-opacity=".25"/><stop offset="1" stop-color="#e88a3e" stop-opacity="0"/></radialGradient>
+<filter id="blur18" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+<filter id="blur4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="rough" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .22  0 0 0 0 .13  0 0 0 0 .05  0 0 0 -1.5 1.05"/></filter>
+<filter id="shadow" x="-10%" y="-10%" width="125%" height="125%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dx="7" dy="12"/><feComponentTransfer><feFuncA type="linear" slope=".75"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="ci"><rect x="22" y="22" width="426" height="618"/></clipPath>
+<pattern id="weave" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0,8 Q4,3 8,8 T16,8" stroke="#145a41" stroke-width="1" fill="none"/></pattern>
+<pattern id="petate" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="28" height="28" fill="#0a2d21"/><rect width="14" height="28" fill="#0c3527"/><path d="M0,7 H14 M14,21 H28 M7,14 V28 M21,0 V14" stroke="#06211a" stroke-width="2"/></pattern>
+<pattern id="grass" width="18" height="16" patternUnits="userSpaceOnUse"><path d="M2,16 Q4,6 3,1 M6,16 Q6,8 9,3 M11,16 Q12,9 15,6" stroke="#145a41" stroke-width="1.3" fill="none"/></pattern>
+<pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.3" fill="#c46f35"/></pattern>
+<symbol id="bean" overflow="visible"><ellipse rx="7.5" ry="4.6" fill="#8e4c25" stroke="#3a1a08" stroke-width=".8"/><path d="M-4,-1.5 q2,-1 3,0 M1,1 q2,-1 3,.5 M-2,2.4 q1,-.6 2,0 M3,-2 q1,-.5 2,.3" stroke="#f0cfa0" stroke-width=".9" fill="none"/><ellipse cx="-2" cy="-1.8" rx="2.8" ry="1" fill="#ffdcae" opacity=".55"/></symbol>
+<symbol id="pad" overflow="visible"><path d="M-60,10 C-62,-6 -46,-16 -32,-12 C-28,-28 -8,-30 2,-20 C10,-32 34,-30 38,-14 C52,-18 64,-6 58,8 C62,18 48,24 36,20 L-44,20 C-56,22 -64,18 -60,10 Z" fill="#05190f"/><path d="M-60,10 C-62,-6 -46,-16 -32,-12 C-28,-28 -8,-30 2,-20 C10,-32 34,-30 38,-14 C52,-18 64,-6 58,8" fill="none" stroke="#f2ad62" stroke-width="2.4"/><path d="M-42,4 q6,-6 12,0 M-16,-8 q6,-6 12,0 M12,-6 q6,-6 12,0 M34,2 q6,-6 12,0 M-26,12 q6,-5 12,0 M4,10 q6,-5 12,0" stroke="#1f7d57" stroke-width="1.6" fill="none"/></symbol>
+<symbol id="leaf" overflow="visible"><path d="M0,0 C4,-6 12,-6 14,0 C10,5 4,5 0,0 Z" fill="#dd853f" stroke="#5a260c" stroke-width=".6"/><path d="M1,0 L12,0" stroke="#7a3412" stroke-width=".5"/></symbol>
+<symbol id="gleaf" overflow="visible"><path d="M0,0 C4,-7 13,-7 16,0 C12,6 4,6 0,0 Z" fill="#2fb38a" stroke="#04190f" stroke-width=".8"/><path d="M1,0 L14,0" stroke="#0b5a40" stroke-width=".6"/></symbol>
+<symbol id="walker" overflow="visible"><path d="M-10,-190 C-4,-200 14,-198 17,-186 C18,-182 18,-180 22,-174 L18,-171 C19,-167 17,-164 15,-163 C16,-158 12,-156 6,-157 L4,-150 L-8,-150 C-14,-160 -18,-178 -10,-190 Z M-14,-150 C-24,-146 -26,-120 -24,-96 C-24,-80 -22,-70 -20,-60 L16,-60 C18,-80 20,-110 16,-140 C14,-148 8,-152 -2,-152 Z M-18,-62 L-30,-30 L-42,-4 L-44,2 L-28,2 L-26,-6 L-10,-34 L-4,-60 Z M2,-60 L16,-30 L22,-4 L20,2 L40,2 L36,-6 L32,-8 L28,-34 L16,-62 Z M6,-142 C18,-144 24,-152 22,-164 L16,-166 C14,-156 8,-150 -2,-148 Z" fill="#03100a" stroke="#eea45c" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<symbol id="spark" overflow="visible"><path d="M0,-6 L1.2,-1.2 L6,0 L1.2,1.2 L0,6 L-1.2,1.2 L-6,0 L-1.2,-1.2 Z" fill="#ffe3a8"/></symbol>
+</defs>
+
+<!-- the table: a petate under candlelight -->
+<rect width="1600" height="1000" fill="url(#petate)"/>
+<rect width="1600" height="1000" fill="url(#tbl)" opacity=".82"/>
+<ellipse cx="170" cy="880" rx="260" ry="200" fill="url(#glowC)"/>
+<ellipse cx="800" cy="470" rx="760" ry="470" fill="#e88a3e" opacity=".06"/>
+
+<!-- ============ CARD 1: LA RAMA SECA ============ -->
+<g transform="translate(36,44) rotate(-1.6 235 395)" filter="url(#shadow)">
+<rect x="0" y="0" width="470" height="790" rx="16" fill="url(#paper)" stroke="#3a220e" stroke-width="2"/>
+<g clip-path="url(#ci)">
+<rect x="22" y="22" width="426" height="618" fill="url(#emb)"/>
+<rect x="22" y="22" width="426" height="618" fill="url(#weave)" opacity=".45"/>
+<ellipse cx="235" cy="360" rx="215" ry="280" fill="#f0a24e" opacity=".45" filter="url(#blur18)"/>
+<path d="M235,58 C262,120 330,190 372,280 C408,360 402,470 360,530 C326,575 280,590 235,590 C190,590 144,575 110,530 C68,470 62,360 98,280 C140,190 208,120 235,58 Z" fill="url(#flameG)"/>
+<g fill="none" stroke="#8a3a14" stroke-width="1.4" opacity=".5">
+<path d="M235,120 C258,170 312,230 344,300 C372,365 366,455 334,505 C306,545 272,556 235,556 C198,556 164,545 136,505 C104,455 98,365 126,300 C158,230 212,170 235,120 Z"/>
+<path d="M235,190 C254,230 292,276 316,330 C338,380 334,446 310,482 C290,512 264,522 235,522 C206,522 180,512 160,482 C136,446 132,380 154,330 C178,276 216,230 235,190 Z"/>
+</g>
+<ellipse cx="235" cy="440" rx="80" ry="110" fill="#fffbea" opacity=".65" filter="url(#blur18)"/>
+<g filter="url(#rough)">
+<path d="M22,578 C80,562 150,572 230,566 C310,560 380,574 448,562 L448,640 L22,640 Z" fill="#03120c"/>
+<path d="M22,578 C80,562 150,572 230,566 C310,560 380,574 448,562" fill="none" stroke="#e39a55" stroke-width="2"/>
+<rect x="22" y="572" width="426" height="18" fill="url(#grass)"/>
+<path d="M92,566 L300,566 L292,578 L100,578 Z" fill="#1a0c05" stroke="#d98b4a" stroke-width="1.2"/>
+<path d="M104,524 L288,524 L278,562 L114,562 Z" fill="url(#cu)" stroke="#3a1606" stroke-width="2"/>
+<rect x="98" y="517" width="196" height="9" rx="3" fill="#eaa86b" stroke="#3a1606" stroke-width="1.5"/>
+<rect x="104" y="533" width="174" height="22" fill="url(#dots)" opacity=".35"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M196,522 C186,482 150,452 164,412 C177,376 222,370 212,330 C205,300 182,282 196,242 C203,224 212,214 214,196" stroke="#e59a52" stroke-width="34"/>
+<path d="M196,522 C186,482 150,452 164,412 C177,376 222,370 212,330 C205,300 182,282 196,242 C203,224 212,214 214,196" stroke="#04150e" stroke-width="29"/>
+<path d="M190,500 C184,480 170,466 172,446 M206,350 C210,334 204,318 196,300 M196,276 C192,262 196,250 202,240" stroke="#2a5c45" stroke-width="2"/>
+<path d="M166,416 C140,406 118,398 98,396" stroke="#04150e" stroke-width="12"/>
+<path d="M198,250 C182,236 166,226 146,222" stroke="#04150e" stroke-width="10"/>
+<path d="M212,206 C228,190 246,180 262,178" stroke="#04150e" stroke-width="8"/>
+<path d="M214,318 C240,300 262,292 280,264 C296,238 312,212 332,180" stroke="#2a1d12" stroke-width="12"/>
+<path d="M214,318 C240,300 262,292 280,264 C296,238 312,212 332,180" stroke="#7d6a55" stroke-width="8"/>
+<path d="M266,288 L290,300 M292,240 L316,246 M302,224 L294,202 M320,196 L338,200" stroke="#7d6a55" stroke-width="3.5"/>
+<path d="M226,306 L258,290 M282,258 L300,232" stroke="#b8a68c" stroke-width="1.4"/>
+</g>
+<use href="#pad" transform="translate(96,384) scale(.95)"/>
+<use href="#pad" transform="translate(140,214) scale(.9)"/>
+<use href="#pad" transform="translate(222,170) scale(1.05)"/>
+<use href="#pad" transform="translate(128,300) scale(.68)"/>
+</g>
+<path d="M226,296 L238,318" stroke="#fff3cf" stroke-width="2.5"/>
+<use href="#leaf" transform="translate(248,330) rotate(30)"/>
+<use href="#leaf" transform="translate(236,372) rotate(-50)"/>
+<use href="#leaf" transform="translate(262,410) rotate(80)"/>
+<use href="#leaf" transform="translate(244,460) rotate(10)"/>
+<!-- rocket: the SpaceX premium leaving -->
+<path d="M334,178 C350,158 366,138 388,116" fill="none" stroke="#ffe7b0" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>
+<use href="#leaf" transform="translate(342,164) rotate(-40)"/>
+<use href="#leaf" transform="translate(360,146) rotate(-60)"/>
+<use href="#leaf" transform="translate(372,130) rotate(-30)"/>
+<g transform="translate(402,98) rotate(40)">
+<ellipse cx="0" cy="34" rx="10" ry="18" fill="#ffd36e" filter="url(#blur4)"/>
+<path d="M-7,18 Q0,44 7,18 Z" fill="#fff0b8"/>
+<path d="M0,-36 C11,-24 13,-4 11,18 L-11,18 C-13,-4 -11,-24 0,-36 Z" fill="#f3e3c2" stroke="#2a1306" stroke-width="1.8"/>
+<path d="M-11,6 L-22,26 L-10,20 Z M11,6 L22,26 L10,20 Z" fill="#c46f35" stroke="#2a1306" stroke-width="1.4"/>
+<circle cx="0" cy="-10" r="5.5" fill="#0e4c37" stroke="#c46f35" stroke-width="2"/>
+<path d="M-9,-24 L9,-24" stroke="#c46f35" stroke-width="2"/>
+</g>
+<!-- the Technician, cutting his own branch -->
+<g transform="translate(372,404) scale(-1,1)">
+<path d="M-24,52 L-30,140 L-36,166 L-6,168 L-12,150 L-6,56 Z" fill="#020c08" stroke="#e49b55" stroke-width="1.4"/>
+<path d="M2,54 L20,138 L22,164 L52,168 L46,158 L36,150 L28,52 Z" fill="#03100a" stroke="#e49b55" stroke-width="1.4"/>
+<path d="M-6,-104 C8,-84 18,-70 30,-66 L58,-64" fill="none" stroke="#020c08" stroke-width="15" stroke-linecap="round"/>
+<path d="M-18,-118 C-34,-112 -38,-90 -36,-60 C-36,-30 -34,-6 -32,10 L-40,62 C-10,68 18,66 36,58 L28,8 C30,-20 32,-60 28,-92 C25,-108 14,-120 2,-122 Z" fill="#04150e" stroke="#eea45c" stroke-width="2"/>
+<path d="M14,-114 L6,-84 L20,-60 M-30,0 L28,-2" fill="none" stroke="#1f7d57" stroke-width="2"/>
+<rect x="-6" y="-44" width="22" height="16" fill="none" stroke="#1f7d57" stroke-width="1.6"/>
+<path d="M0,-44 L3,-62 M8,-44 L9,-58" stroke="#d98b4a" stroke-width="2.4"/>
+<path d="M8,-108 C24,-98 34,-86 40,-80 L62,-80" fill="none" stroke="#06190f" stroke-width="17" stroke-linecap="round"/>
+<path d="M10,-117 C28,-106 38,-94 44,-89" fill="none" stroke="#eea45c" stroke-width="1.6"/>
+<g fill="none" stroke-linecap="round">
+<path d="M70,-82 L106,-96 M62,-66 L106,-96" stroke="#2a1306" stroke-width="6"/>
+<path d="M70,-82 L106,-96 M62,-66 L106,-96" stroke="#c46f35" stroke-width="3"/>
+<path d="M106,-96 L142,-106 M106,-96 L140,-90" stroke="#f6e7c8" stroke-width="4"/>
+</g>
+<circle cx="106" cy="-96" r="3.5" fill="#2a1306" stroke="#f0b06a" stroke-width="1.2"/>
+<path d="M60,-88 C68,-93 77,-89 77,-81 C77,-74 69,-72 62,-74 Z" fill="url(#skin)" stroke="#1a0904" stroke-width="1"/>
+<path d="M54,-72 C62,-77 71,-73 71,-65 C71,-58 63,-56 56,-58 Z" fill="url(#skin)" stroke="#1a0904" stroke-width="1"/>
+<path d="M-12,-130 C-12,-122 -14,-116 -16,-112 L18,-112 C14,-118 12,-124 12,-130 Z" fill="#1f0e06"/>
+<g class="face" data-face="the Technician" transform="translate(8,-152) scale(.7)">
+<path d="M-14,50 C-18,38 -30,26 -32,6 C-34,-16 -24,-40 2,-44 C18,-46 27,-34 27,-20 C27,-14 26,-11 28,-8 L36,6 C38,9 36,12 32,12 L30,14 C31,16 32,18 30,19 C31,21 31,23 29,25 C28,27 26,28 26,29 C28,32 27,37 21,39 C15,41 11,41 9,44 L10,52 C0,54 -8,53 -14,50 Z" fill="url(#skin)" stroke="#ffd08c" stroke-width="1.5"/>
+<path d="M-6,22 C2,32 12,39 21,39" fill="none" stroke="#2a1208" stroke-width="1.5" opacity=".75"/>
+<ellipse cx="13" cy="10" rx="9" ry="6" fill="#ec9a5c" opacity=".3"/>
+<path d="M-30,16 C-36,-4 -32,-26 -14,-36 L-8,-28 C-18,-20 -22,-6 -18,10 Z" fill="#120804"/>
+<path d="M-28,8 C-30,-4 -28,-16 -20,-24 M-24,12 C-26,0 -24,-12 -16,-20" stroke="#5a3a22" stroke-width=".8" fill="none"/>
+<path d="M-4,-6 C-14,-8 -15,10 -6,15 C-3,11 -2,2 -4,-6 Z" fill="#8d4c28" stroke="#2a1208" stroke-width="1.2"/>
+<path d="M-6,-1 C-10,1 -10,8 -7,10" fill="none" stroke="#2a1208" stroke-width="1"/>
+<path d="M12,-6 Q17,-10 22,-6 Q17,-3 12,-6 Z" fill="#f3e3c6"/>
+<circle cx="18.4" cy="-5.4" r="2" fill="#140802"/>
+<path d="M11,-7 Q17,-11 23,-6" fill="none" stroke="#140802" stroke-width="1.6"/>
+<path d="M13,-3.5 Q17,-2 21,-4" fill="none" stroke="#4a210f" stroke-width=".8"/>
+<path d="M9,-12 Q16,-17 26,-14" fill="none" stroke="#140802" stroke-width="3" stroke-linecap="round"/>
+<path d="M28,9 Q31,11 33,9" fill="none" stroke="#3a160a" stroke-width="1.2"/>
+<path d="M30,22 Q27,22.5 24,23.5" fill="none" stroke="#3a140a" stroke-width="1.6"/>
+<g fill="#2a1208" opacity=".55"><circle cx="16" cy="30" r=".8"/><circle cx="20" cy="33" r=".8"/><circle cx="12" cy="34" r=".8"/><circle cx="23" cy="29" r=".8"/><circle cx="8" cy="30" r=".8"/></g>
+</g>
+<path d="M-34,-166 C-36,-192 -12,-204 10,-200 C24,-197 30,-188 30,-178 C38,-177 48,-175 50,-171 C46,-167 36,-168 28,-169 L-32,-162 Z" fill="#0b2c20" stroke="#eea45c" stroke-width="1.6"/>
+<path d="M-26,-176 C-10,-182 10,-182 26,-178" fill="none" stroke="#1f7d57" stroke-width="1.4"/>
+</g>
+<!-- labels card 1 -->
+<path d="M110,50 L380,50 L370,62 L380,74 L110,74 L120,62 Z" fill="#f4e5c2" stroke="#2a1306" stroke-width="1.4"/>
+<text x="245" y="66.5" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" font-style="italic" font-weight="700" text-anchor="middle" fill="#2a1306">SpaceX-merger premium: launched off</text>
+<line x1="288" y1="252" x2="288" y2="262" stroke="#2a1306" stroke-width="1.2"/>
+<rect x="264" y="262" width="48" height="19" rx="3" fill="#f4e5c2" stroke="#2a1306" stroke-width="1.4"/>
+<text x="288" y="276" font-family="Georgia, serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#2a1306">TSLA</text>
+<path d="M300,598 L440,598 L432,609 L440,620 L300,620 L308,609 Z" fill="#c46f35" stroke="#2a1306" stroke-width="1.4"/>
+<text x="372" y="613.5" font-family="Georgia, serif" font-size="11.5" font-weight="700" letter-spacing="1.5" text-anchor="middle" fill="#fff1d6">TECHNICIAN</text>
+</g>
+<rect x="22" y="22" width="426" height="618" fill="none" stroke="#150b05" stroke-width="6"/>
+<rect x="22" y="22" width="62" height="54" fill="#f4e7c6" stroke="#150b05" stroke-width="4"/>
+<text x="53" y="63" font-family="Georgia, serif" font-size="36" font-weight="700" text-anchor="middle" fill="#150b05">1</text>
+<use href="#bean" transform="translate(70,606) rotate(20)"/>
+<text x="235" y="706" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="700" letter-spacing="3" text-anchor="middle" fill="#150b05">LA RAMA SECA</text>
+<text x="235" y="744" font-family="Georgia, serif" font-size="17" font-style="italic" text-anchor="middle" fill="#5a2a10">Tesla (TSLA): cut by its own sponsor, 9 to 0</text>
+<rect x="8" y="8" width="454" height="774" rx="11" fill="none" stroke="#b5743f" stroke-width="1.2" stroke-dasharray="1 4"/>
+</g>
+
+<!-- ============ CARD 2: LA MANO ============ -->
+<g transform="translate(565,30)" filter="url(#shadow)">
+<rect x="0" y="0" width="470" height="790" rx="16" fill="url(#paper)" stroke="#3a220e" stroke-width="2"/>
+<g clip-path="url(#ci)">
+<rect x="22" y="22" width="426" height="618" fill="url(#emb)"/>
+<rect x="22" y="22" width="426" height="618" fill="url(#weave)" opacity=".45"/>
+<circle cx="235" cy="300" r="250" fill="#f0a24e" opacity=".4" filter="url(#blur18)"/>
+<circle cx="235" cy="300" r="190" fill="url(#discG)"/>
+<g fill="none" stroke="#8a3a14" stroke-width="1.4" opacity=".45"><circle cx="235" cy="300" r="160"/><circle cx="235" cy="300" r="126"/><circle cx="235" cy="300" r="90"/></g>
+<g stroke="#ffe2a6" stroke-width="2" opacity=".5"><path d="M235,82 V100 M235,500 V518 M17,300 H35 M435,300 H453 M80,145 L93,158 M390,145 L377,158 M80,455 L93,442 M390,455 L377,442"/></g>
+<g filter="url(#rough)">
+<path d="M22,572 C90,560 170,574 250,566 C330,558 390,570 448,560 L448,640 L22,640 Z" fill="#03120c"/>
+<path d="M22,572 C90,560 170,574 250,566 C330,558 390,570 448,560" fill="none" stroke="#e39a55" stroke-width="2"/>
+<rect x="22" y="566" width="426" height="18" fill="url(#grass)"/>
+<!-- CRWD bonsai with its wire stop -->
+<path d="M282,566 L446,566 L440,576 L288,576 Z" fill="#1a0c05" stroke="#d98b4a" stroke-width="1.2"/>
+<path d="M290,522 L438,522 L430,564 L298,564 Z" fill="url(#cu)" stroke="#3a1606" stroke-width="2"/>
+<rect x="284" y="515" width="160" height="9" rx="3" fill="#eaa86b" stroke="#3a1606" stroke-width="1.5"/>
+<g fill="none" stroke-linecap="round">
+<path d="M362,520 C354,486 334,466 346,430 C356,400 392,392 382,352 C374,322 360,300 370,268" stroke="#e59a52" stroke-width="28"/>
+<path d="M362,520 C354,486 334,466 346,430 C356,400 392,392 382,352 C374,322 360,300 370,268" stroke="#04150e" stroke-width="23"/>
+<path d="M352,440 C380,446 404,452 424,468" stroke="#04150e" stroke-width="10"/>
+<path d="M382,360 C400,350 414,340 428,326" stroke="#04150e" stroke-width="8"/>
+<path d="M366,290 C350,278 338,270 322,266" stroke="#04150e" stroke-width="8"/>
+<path d="M360,442 C366,436 372,448 378,442 C384,436 390,450 396,444 C402,438 408,454 414,448 C418,446 422,456 426,462 L428,516" stroke="#f2b06c" stroke-width="2.4"/>
+</g>
+<use href="#pad" transform="translate(326,262) scale(.85)"/>
+<use href="#pad" transform="translate(406,322) scale(.62)"/>
+<use href="#pad" transform="translate(414,458) scale(.5)"/>
+<rect x="424" y="468" width="7" height="50" fill="url(#cu)" stroke="#2a1306" stroke-width="1"/>
+<!-- the three who wanted to widen it -->
+<use href="#walker" transform="translate(60,556) scale(.78)"/>
+<use href="#walker" transform="translate(102,560) scale(.8)"/>
+<use href="#walker" transform="translate(144,556) scale(.78)"/>
+<path d="M26,441 L196,437" stroke="#2a1306" stroke-width="7" stroke-linecap="round"/>
+<path d="M26,441 L196,437" stroke="url(#cu)" stroke-width="4" stroke-linecap="round"/>
+<path d="M196,430 L212,437 L196,444 Z" fill="#c46f35" stroke="#2a1306" stroke-width="1"/>
+</g>
+<!-- the Short-seller, palm out -->
+<g transform="translate(262,402) scale(-1,1)">
+<path d="M-6,-104 C-30,-96 -42,-80 -38,-68 C-32,-56 -22,-50 -12,-48" fill="none" stroke="#020c08" stroke-width="14" stroke-linecap="round"/>
+<path d="M-18,-120 C-32,-112 -36,-88 -32,-60 C-30,-36 -26,-14 -26,0 C-34,50 -44,120 -50,166 L46,166 C40,120 30,50 24,0 C24,-30 30,-70 26,-96 C24,-110 14,-120 2,-122 Z" fill="#04150e" stroke="#eea45c" stroke-width="2"/>
+<path d="M-40,120 C-10,128 20,128 42,120 M-36,90 C-8,98 18,98 36,90" fill="none" stroke="#1f7d57" stroke-width="1.6"/>
+<path d="M-24,-116 C-10,-126 14,-124 26,-106 C30,-90 28,-74 20,-62 L-34,-36 C-40,-70 -36,-100 -24,-116 Z" fill="#7a3414" stroke="#f2b06c" stroke-width="1.6"/>
+<path d="M-30,-98 L22,-112 M-34,-80 L26,-92 M-36,-62 L24,-74 M-36,-46 L14,-60" stroke="#e8a160" stroke-width="2"/>
+<path d="M-34,-36 l-2,10 M-28,-39 l-2,10 M-22,-42 l-2,10 M-16,-45 l-2,10 M-10,-48 l-2,10 M-4,-51 l-2,10 M2,-54 l-2,10 M8,-57 l-2,10 M14,-60 l-2,10" stroke="#f2b06c" stroke-width="1.2"/>
+<path d="M10,-108 C26,-108 40,-108 48,-108 L72,-112" fill="none" stroke="#06190f" stroke-width="15" stroke-linecap="round"/>
+<path d="M12,-116 C30,-116 46,-116 70,-119" fill="none" stroke="#eea45c" stroke-width="1.5"/>
+<path d="M70,-104 C70,-112 70,-120 72,-128 C73,-132 77,-132 77,-128 L77,-118 L78,-134 C79,-138 83,-138 83,-134 L83,-118 L84,-132 C85,-136 89,-136 89,-132 L88,-116 L90,-126 C91,-130 95,-129 94,-125 L91,-106 C90,-98 84,-94 78,-95 C74,-96 70,-99 70,-104 Z" fill="url(#skin)" stroke="#ffd08c" stroke-width="1.2"/>
+<path d="M71,-104 C65,-108 62,-114 64,-118 C66,-121 70,-118 72,-112" fill="url(#skin)" stroke="#ffd08c" stroke-width="1.2"/>
+<path d="M-12,-130 C-12,-122 -14,-116 -16,-112 L18,-112 C14,-118 12,-124 12,-130 Z" fill="#1f0e06"/>
+<g class="face" data-face="the Short-seller" transform="translate(8,-152) scale(.7)">
+<path d="M-14,50 C-18,38 -30,26 -32,6 C-34,-16 -24,-40 2,-44 C18,-46 27,-34 27,-20 C27,-14 26,-11 28,-8 L34,5 C35.5,8 34,11 31,11 L29.5,13 C31,15 32,17 30,19 C31.5,21 31.5,23.5 29,25.5 C28,27 26,28 26,29 C28,32 27,36 21,38 C15,40 11,41 9,44 L10,52 C0,54 -8,53 -14,50 Z" fill="url(#skin)" stroke="#ffd08c" stroke-width="1.5"/>
+<path d="M-6,22 C2,31 12,38 21,38" fill="none" stroke="#2a1208" stroke-width="1.3" opacity=".6"/>
+<ellipse cx="13" cy="10" rx="9" ry="6" fill="#f0a070" opacity=".3"/>
+<path d="M-32,12 C-38,-16 -26,-44 2,-46 C18,-47 28,-38 28,-26 C20,-34 4,-36 -8,-30 C-18,-24 -22,-8 -20,14 Z" fill="#0d0603"/>
+<path d="M-26,0 C-28,-20 -18,-36 0,-40 M-20,6 C-22,-14 -12,-30 6,-36" stroke="#6a4226" stroke-width=".9" fill="none"/>
+<ellipse cx="-36" cy="-24" rx="13" ry="12" fill="#0d0603" stroke="#eea45c" stroke-width="1.2"/>
+<path d="M-44,-30 C-38,-34 -30,-32 -26,-26" stroke="#6a4226" stroke-width=".9" fill="none"/>
+<path d="M-4,-6 C-14,-8 -15,10 -6,15 C-3,11 -2,2 -4,-6 Z" fill="#8d4c28" stroke="#2a1208" stroke-width="1.2"/>
+<circle cx="-7" cy="20" r="4.5" fill="none" stroke="#f2b06c" stroke-width="1.8"/>
+<path d="M12,-6 Q17,-10 22,-6 Q17,-3 12,-6 Z" fill="#f3e3c6"/>
+<circle cx="19" cy="-6.2" r="2" fill="#140802"/>
+<path d="M11,-7 Q17,-11 23,-6 L25,-8" fill="none" stroke="#140802" stroke-width="1.8"/>
+<path d="M9,-11 Q17,-13 26,-14" fill="none" stroke="#140802" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M28,8.5 Q30.5,10 32,8" fill="none" stroke="#3a160a" stroke-width="1.1"/>
+<path d="M30.5,22 L24.5,22.5" fill="none" stroke="#4a140a" stroke-width="2"/>
+</g>
+</g>
+<!-- labels card 2 -->
+<path d="M34,368 L222,368 L214,379 L222,390 L34,390 L42,379 Z" fill="#f4e5c2" stroke="#2a1306" stroke-width="1.4"/>
+<text x="128" y="383.5" font-family="Georgia, serif" font-size="12" font-style="italic" font-weight="700" text-anchor="middle" fill="#2a1306">widen stop to 188.5: blocked</text>
+<text x="364" y="540" font-family="Georgia, serif" font-size="14" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#2a1306">CRWD</text>
+<text x="364" y="556" font-family="Georgia, serif" font-size="11" font-style="italic" font-weight="700" text-anchor="middle" fill="#2a1306">stop 206: kept</text>
+<path d="M150,592 L330,592 L322,603 L330,614 L150,614 L158,603 Z" fill="#c46f35" stroke="#2a1306" stroke-width="1.4"/>
+<text x="240" y="607.5" font-family="Georgia, serif" font-size="11.5" font-weight="700" letter-spacing="1.5" text-anchor="middle" fill="#fff1d6">SHORT-SELLER</text>
+</g>
+<rect x="22" y="22" width="426" height="618" fill="none" stroke="#150b05" stroke-width="6"/>
+<rect x="22" y="22" width="62" height="54" fill="#f4e7c6" stroke="#150b05" stroke-width="4"/>
+<text x="53" y="63" font-family="Georgia, serif" font-size="36" font-weight="700" text-anchor="middle" fill="#150b05">2</text>
+<use href="#bean" transform="translate(60,612) rotate(-15)"/>
+<text x="235" y="706" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="700" letter-spacing="3" text-anchor="middle" fill="#150b05">LA MANO</text>
+<text x="235" y="744" font-family="Georgia, serif" font-size="17" font-style="italic" text-anchor="middle" fill="#5a2a10">CrowdStrike (CRWD): held, its stop not moved</text>
+<rect x="8" y="8" width="454" height="774" rx="11" fill="none" stroke="#b5743f" stroke-width="1.2" stroke-dasharray="1 4"/>
+</g>
+
+<!-- ============ CARD 3: EL INJERTO ============ -->
+<g transform="translate(1094,44) rotate(1.6 235 395)" filter="url(#shadow)">
+<rect x="0" y="0" width="470" height="790" rx="16" fill="url(#paper)" stroke="#3a220e" stroke-width="2"/>
+<g clip-path="url(#ci)">
+<rect x="22" y="22" width="426" height="618" fill="url(#emb)"/>
+<rect x="22" y="22" width="426" height="618" fill="url(#weave)" opacity=".45"/>
+<circle cx="250" cy="200" r="230" fill="#f0a24e" opacity=".45" filter="url(#blur18)"/>
+<circle cx="250" cy="200" r="150" fill="url(#discG)" opacity=".85"/>
+<path d="M200,262 L300,262 L300,640 L200,640 Z" fill="url(#wax)"/>
+<path d="M200,262 C210,256 230,262 250,258 C270,262 290,256 300,262 L300,300 C296,312 292,300 290,290 C286,320 280,330 276,296 C270,286 262,284 252,292 C246,330 238,332 236,292 C228,284 216,288 212,300 C208,316 202,312 200,296 Z" fill="#fff3d8" stroke="#a87444" stroke-width="1"/>
+<path d="M250,262 L250,240" stroke="#1a0c05" stroke-width="3"/>
+<path d="M250,92 C268,140 290,180 284,214 C280,236 266,246 250,246 C234,246 220,236 216,214 C210,180 232,140 250,92 Z" fill="url(#flameG)"/>
+<path d="M250,150 C258,176 266,196 264,214 C262,228 256,234 250,234 C244,234 238,228 236,214 C234,196 242,176 250,150 Z" fill="#fffdf2"/>
+<g filter="url(#rough)">
+<path d="M22,580 C80,566 160,576 240,568 C320,562 390,576 448,566 L448,640 L22,640 Z" fill="#03120c"/>
+<path d="M22,580 C80,566 160,576 240,568 C320,562 390,576 448,566" fill="none" stroke="#e39a55" stroke-width="2"/>
+<rect x="22" y="574" width="426" height="18" fill="url(#grass)"/>
+<path d="M44,566 L300,566 L292,578 L52,578 Z" fill="#1a0c05" stroke="#d98b4a" stroke-width="1.2"/>
+<path d="M56,520 L288,520 L278,562 L66,562 Z" fill="url(#cu)" stroke="#3a1606" stroke-width="2"/>
+<rect x="50" y="513" width="244" height="9" rx="3" fill="#eaa86b" stroke="#3a1606" stroke-width="1.5"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M156,518 C146,478 110,448 124,408 C137,372 182,366 172,326 C165,296 142,278 156,238 C163,220 172,210 174,192" stroke="#e59a52" stroke-width="34"/>
+<path d="M156,518 C146,478 110,448 124,408 C137,372 182,366 172,326 C165,296 142,278 156,238 C163,220 172,210 174,192" stroke="#04150e" stroke-width="29"/>
+<path d="M126,412 C100,402 78,394 58,392" stroke="#04150e" stroke-width="12"/>
+<path d="M158,246 C142,232 126,222 106,218" stroke="#04150e" stroke-width="10"/>
+<path d="M172,202 C188,186 206,176 222,174" stroke="#04150e" stroke-width="8"/>
+</g>
+<use href="#pad" transform="translate(58,380) scale(.9)"/>
+<use href="#pad" transform="translate(100,210) scale(.85)"/>
+<use href="#pad" transform="translate(186,166) scale(.95)"/>
+<use href="#pad" transform="translate(90,298) scale(.62)"/>
+</g>
+<!-- the IBM graft in Tesla's old slot -->
+<path d="M176,316 C198,306 222,300 248,292" fill="none" stroke="#0b3a2a" stroke-width="8" stroke-linecap="round"/>
+<path d="M176,316 C198,306 222,300 248,292" fill="none" stroke="#3fc29a" stroke-width="4" stroke-linecap="round"/>
+<use href="#gleaf" transform="translate(196,308) rotate(-60)"/>
+<use href="#gleaf" transform="translate(214,302) rotate(40)"/>
+<use href="#gleaf" transform="translate(232,296) rotate(-70)"/>
+<use href="#gleaf" transform="translate(240,294) rotate(30)"/>
+<path d="M172,306 L184,326 M178,304 L190,323 M184,302 L195,320" stroke="#e8a160" stroke-width="2.6"/>
+<!-- the snail: IBM's beta 0.3 -->
+<g transform="translate(210,300) rotate(-14)">
+<path d="M-16,0 C-16,-4 -8,-6 2,-5 C10,-4 14,-6 16,-12 L18,-16 M14,-8 L19,-14" fill="none" stroke="#f2e2c0" stroke-width="2"/>
+<path d="M-17,1 C-12,-2 6,-2 16,-6 C16,-1 8,3 -17,3 Z" fill="#e8d3a8" stroke="#2a1306" stroke-width=".9"/>
+<circle cx="-4" cy="-10" r="9" fill="#c46f35" stroke="#2a1306" stroke-width="1.2"/>
+<path d="M-4,-10 m0,-5 a5,5 0 1,1 -5,5 a3,3 0 1,1 3,3" fill="none" stroke="#fff0d0" stroke-width="1.2"/>
+</g>
+<!-- the PM, the bonsai master -->
+<g transform="translate(330,405) scale(-1,1)">
+<path d="M-6,-104 C6,-84 16,-74 30,-74 L44,-78" fill="none" stroke="#020c08" stroke-width="15" stroke-linecap="round"/>
+<path d="M44,-78 L64,-92" stroke="#2a1306" stroke-width="5" stroke-linecap="round"/>
+<path d="M50,-82 L66,-93" stroke="#fff3d6" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M38,-82 C44,-86 50,-82 50,-76 C50,-71 44,-70 40,-72 Z" fill="url(#skin)" stroke="#1a0904" stroke-width="1"/>
+<path d="M-20,-118 C-36,-110 -40,-84 -38,-56 C-38,-28 -36,0 -36,20 C-42,80 -46,130 -48,168 L44,168 C42,130 38,80 32,20 C30,-10 34,-60 30,-92 C27,-108 14,-120 2,-122 Z" fill="#04150e" stroke="#eea45c" stroke-width="2"/>
+<path d="M-37,-10 L33,-14 L33,2 L-37,6 Z" fill="url(#cu)" stroke="#2a1306" stroke-width="1"/>
+<path d="M-4,-120 L14,-70 L30,-110 M-30,40 L-34,160 M0,40 L0,166 M24,40 L32,160" fill="none" stroke="#1f7d57" stroke-width="1.8"/>
+<path d="M8,-110 C30,-112 50,-112 62,-110 L84,-112" fill="none" stroke="#06190f" stroke-width="17" stroke-linecap="round"/>
+<path d="M14,-104 C30,-98 44,-92 58,-96 C60,-86 48,-72 34,-72 C22,-74 12,-84 8,-96 Z" fill="#06190f" stroke="#eea45c" stroke-width="1.4"/>
+<path d="M10,-119 C30,-121 50,-120 80,-120" fill="none" stroke="#eea45c" stroke-width="1.5"/>
+<path d="M80,-118 C88,-122 96,-118 96,-110 C96,-103 88,-101 82,-103 Z" fill="url(#skin)" stroke="#ffd08c" stroke-width="1.1"/>
+<path d="M-12,-130 C-12,-122 -14,-116 -16,-112 L18,-112 C14,-118 12,-124 12,-130 Z" fill="#1f0e06"/>
+<g class="face" data-face="the PM" transform="translate(8,-152) scale(.7)">
+<path d="M-14,50 C-18,38 -30,26 -32,6 C-34,-16 -24,-40 2,-44 C18,-46 27,-34 27,-20 C27,-14 26,-11 28,-8 L36,6 C38,9 36,12 32,12 L30,14 C31,16 32,18 30,19 C31,21 31,23 29,25 C28,27 26,28 26,29 C28,32 27,37 21,39 C15,41 11,41 9,44 L10,52 C0,54 -8,53 -14,50 Z" fill="url(#skin)" stroke="#ffd08c" stroke-width="1.5"/>
+<path d="M2,-36 C10,-38 18,-34 22,-28 M-10,-30 C-4,-34 4,-34 10,-30" fill="none" stroke="#5a2c14" stroke-width="1" opacity=".7"/>
+<path d="M-30,14 C-36,-2 -34,-20 -26,-30 L-20,-24 C-24,-12 -22,2 -18,12 Z" fill="#d8cbb0"/>
+<path d="M-14,-40 C-16,-54 0,-58 4,-46 C2,-42 -6,-40 -14,-40 Z" fill="#e4d8bf" stroke="#6b4a2a" stroke-width="1"/>
+<path d="M-12,-42 L2,-46" stroke="#c46f35" stroke-width="2.4"/>
+<path d="M-4,-6 C-14,-8 -15,10 -6,15 C-3,11 -2,2 -4,-6 Z" fill="#8d4c28" stroke="#2a1208" stroke-width="1.2"/>
+<path d="M-6,-1 C-10,1 -10,8 -7,10" fill="none" stroke="#2a1208" stroke-width="1"/>
+<path d="M12,-5 Q17,-8 22,-5 Q17,-3 12,-5 Z" fill="#f3e3c6"/>
+<circle cx="18.6" cy="-4.2" r="1.9" fill="#140802"/>
+<path d="M11,-6 Q17,-9.5 23,-5" fill="none" stroke="#140802" stroke-width="1.8"/>
+<path d="M8,-12 Q14,-17 20,-13 Q24,-14 27,-12" fill="none" stroke="#efe6d2" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M28,9 Q31,11 33,9" fill="none" stroke="#3a160a" stroke-width="1.2"/>
+<path d="M26,28 C30,36 28,52 18,64 C10,70 0,66 -4,56 C-6,44 -6,32 -4,24 C2,32 12,38 21,38 Z" fill="#e8dcc4" stroke="#6b4a2a" stroke-width="1"/>
+<path d="M18,40 C16,50 12,58 8,64 M10,38 C8,48 4,56 2,62 M2,34 C0,44 -2,50 -2,56" stroke="#a8977a" stroke-width=".9" fill="none"/>
+<path d="M33,15 C30,17 26,19 20,23 C22,17 27,13 32,12.5 Z" fill="#efe5cf" stroke="#8a7458" stroke-width=".7"/>
+<path d="M29,23 Q26.5,24 24,24.5" fill="none" stroke="#3a140a" stroke-width="1.4"/>
+</g>
+</g>
+<!-- labels card 3 -->
+<rect x="240" y="270" width="40" height="17" rx="3" fill="#f4e5c2" stroke="#2a1306" stroke-width="1.2" transform="rotate(-14 260 278)"/>
+<text x="260" y="282.5" font-family="Georgia, serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0b3a2a" transform="rotate(-14 260 278)">IBM</text>
+<path d="M66,338 L232,338 L224,349 L232,360 L66,360 L74,349 Z" fill="#f4e5c2" stroke="#2a1306" stroke-width="1.4"/>
+<text x="149" y="353.5" font-family="Georgia, serif" font-size="11.5" font-style="italic" font-weight="700" text-anchor="middle" fill="#2a1306">the snail: IBM, beta 0.3</text>
+<text x="172" y="540" font-family="Georgia, serif" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#2a1306">THE OTHER EIGHT: HELD</text>
+<text x="172" y="555" font-family="Georgia, serif" font-size="7.8" font-style="italic" text-anchor="middle" fill="#2a1306">XYZ100 · SP500 · LLY · COST · AAPL · TTWO · CRWD · TLT</text>
+<path d="M312,598 L440,598 L432,609 L440,620 L312,620 L320,609 Z" fill="#c46f35" stroke="#2a1306" stroke-width="1.4"/>
+<text x="378" y="613.5" font-family="Georgia, serif" font-size="11.5" font-weight="700" letter-spacing="1.5" text-anchor="middle" fill="#fff1d6">THE PM</text>
+</g>
+<rect x="22" y="22" width="426" height="618" fill="none" stroke="#150b05" stroke-width="6"/>
+<rect x="22" y="22" width="62" height="54" fill="#f4e7c6" stroke="#150b05" stroke-width="4"/>
+<text x="53" y="63" font-family="Georgia, serif" font-size="36" font-weight="700" text-anchor="middle" fill="#150b05">3</text>
+<text x="235" y="706" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="700" letter-spacing="3" text-anchor="middle" fill="#150b05">EL INJERTO</text>
+<text x="235" y="744" font-family="Georgia, serif" font-size="17" font-style="italic" text-anchor="middle" fill="#5a2a10">IBM long 0.115x: grafted into Tesla's slot</text>
+<rect x="8" y="8" width="454" height="774" rx="11" fill="none" stroke="#b5743f" stroke-width="1.2" stroke-dasharray="1 4"/>
+</g>
+
+<!-- table props: candle and beans -->
+<g transform="translate(150,0)">
+<ellipse cx="20" cy="990" rx="60" ry="10" fill="#000" opacity=".4"/>
+<path d="M0,900 L40,900 L40,990 L0,990 Z" fill="url(#wax)"/>
+<path d="M0,900 C8,896 30,898 40,900 L40,920 C37,930 34,922 33,912 C30,936 26,936 24,912 C18,906 10,914 8,926 C4,934 0,922 0,912 Z" fill="#fff3d8"/>
+<path d="M20,900 L20,888" stroke="#1a0c05" stroke-width="2"/>
+<ellipse cx="20" cy="870" rx="40" ry="50" fill="#ffcf7a" opacity=".35" filter="url(#blur18)"/>
+<path d="M20,842 C28,858 32,872 28,882 C26,888 23,890 20,890 C17,890 14,888 12,882 C8,872 12,858 20,842 Z" fill="url(#flameG)"/>
+</g>
+<use href="#bean" transform="translate(280,950) rotate(10)"/>
+<use href="#bean" transform="translate(300,962) rotate(-30)"/>
+<use href="#bean" transform="translate(262,972) rotate(60)"/>
+<use href="#bean" transform="translate(370,930) rotate(-10)"/>
+<use href="#bean" transform="translate(1250,940) rotate(25)"/>
+<use href="#bean" transform="translate(1272,956) rotate(-40)"/>
+<use href="#bean" transform="translate(1236,966) rotate(80)"/>
+<g transform="translate(1440,930)">
+<ellipse cx="0" cy="44" rx="86" ry="12" fill="#000" opacity=".4"/>
+<path d="M-80,-6 C-76,40 -40,56 0,56 C40,56 76,40 80,-6 Z" fill="url(#cu)" stroke="#2a1306" stroke-width="2"/>
+<ellipse cx="0" cy="-6" rx="80" ry="16" fill="#3a1a08" stroke="#f0b06a" stroke-width="2"/>
+<use href="#bean" transform="translate(-40,-8) rotate(10)"/><use href="#bean" transform="translate(-24,-12) rotate(-30)"/><use href="#bean" transform="translate(-8,-6) rotate(40)"/><use href="#bean" transform="translate(10,-12) rotate(-10)"/><use href="#bean" transform="translate(28,-6) rotate(60)"/><use href="#bean" transform="translate(44,-10) rotate(-50)"/><use href="#bean" transform="translate(-20,0) rotate(5)"/><use href="#bean" transform="translate(18,2) rotate(-20)"/>
+<path d="M-60,20 C-30,30 30,30 60,20" fill="none" stroke="#f6c58e" stroke-width="1.5" stroke-dasharray="4 5"/>
+</g>
+
+<!-- wall label -->
+<g filter="url(#shadow)">
+<rect x="440" y="850" width="720" height="138" rx="6" fill="#f4e8c8" stroke="#3a220e" stroke-width="2"/>
+<rect x="448" y="858" width="704" height="122" rx="4" fill="none" stroke="#c46f35" stroke-width="2"/>
+<rect x="453" y="863" width="694" height="112" rx="3" fill="none" stroke="#0e4c37" stroke-width="1"/>
+</g>
+<text x="800" y="893" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="700" text-anchor="middle" fill="#150b05">Cut Tesla, grafted IBM, held the other eight</text>
+<text font-family="Georgia, serif" font-size="14.5" text-anchor="middle" fill="#3a1a08"><tspan x="800" y="919">The Technician cut his own Tesla (TSLA); the Short-seller blocked widening</tspan><tspan x="800" y="938">CrowdStrike's (CRWD) stop; IBM took Tesla's empty slot.</tspan></text>
+<text x="800" y="963" font-family="Georgia, serif" font-size="10.5" letter-spacing="2" text-anchor="middle" fill="#7a3a14">PORTFOLIO DEEP · 18:10 UTC · 7 DEC 2026 · LOTERÍA CARDS IN EMERALD AND COPPER INK</text>
+
+<rect width="1600" height="1000" filter="url(#grain)" opacity=".22" pointer-events="none"/>
+</svg>
