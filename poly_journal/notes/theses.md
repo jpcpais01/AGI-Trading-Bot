@@ -18,37 +18,15 @@
   with four nominations "no próximo mandato", now confirmed by Estadão Conteúdo (O Liberal), SBT News and Gazeta do
   Povo; Metrópoles (Dec 3): six names still in play, the pick to suit the Senate seated in February 2027; no other seat
   open (next compulsory retirements 2028-2030).
-- Our latest number: 2.5% (blind 3%, informed 2.5%; Dec 6 review).
+- Dec 7 review (15:08 UTC facts): Estado de Minas (Dec 7 10:03, citing Malu Gaspar, O Globo): the pick stays deferred
+  to 2027; Lula "resolveu fazer do tempo o seu principal aliado"; a "guerra de dossiês e acusações até fevereiro"; the
+  three floated names (Salomão and Ney Bello over Banco Master links, Mudrovitsch over a dispute) all face resistance.
+  Nothing dated Dec 5-7 names a nominee or a message to the Senate. An announcement alone counts (no Senate step), but
+  a stated intention to nominate later does not.
+- Our latest number: 2% (blind 2.5%, informed 2%; Dec 7 review).
 - Next date: the Senate's recess from about Dec 23; Dec 31.
 - Card: Brazil's top court has had an empty seat for over a year. Lula agreed to leave the pick to 2027 and told
   supporters on Dec 4 "you can't be in a hurry". We bet No: no nominee named by New Year.
-
-## 7570822 Helsinki high exactly 5°C on Dec 6: we hold NO
-- Status: bought at the ask Dec 5, 00:41 UTC (council 20261204-2308).
-- Thesis: regional models put Sunday's peak at 4.8-5.2°C, on the line between 4, 5 and 6; pooled ensembles give 5°C
-  about 56% (4°C and 6°C the rest), and the highest of ~48 half-hourly whole-degree readings pushes weight to 6°C.
-- Rules: the highest whole-degree body temperature in EFHK's routine METARs on Dec 6 local (EFHK sends no T-group);
-  "5" = sensor 4.5-5.4; source: the aviationweather.gov METAR archive.
-- Exit if: nothing to manage; it settles on Sunday's readings.
-- Dec 5 review (15:09 UTC facts): every newest run sits in the 05 bucket (MET Norway 4.7, FMI edited 4.76, HARMONIE
-  4.8, MOSMIX 5.0 hourly, 5.1-5.3 12-h max); the sensor ran warm (4.0 at 15:00Z against 3.2-3.6 modelled); the
-  warmest air 20-22Z Dec 5, then 4.4-4.8 until ~06Z, then a WNW wind; fog could cap the night.
-- Our latest number: 47% (blind 49%, informed 47%; Dec 5 review).
-- Next date: Sun Dec 6, local day.
-- Card: Helsinki's high on Sunday sits right between 4, 5 and 6 degrees. We bet it does not land on exactly 5.
-
-## 7570844 Jeddah high exactly 30°C on Dec 6: we hold NO
-- Status: bought at the ask Dec 5, 00:41 UTC (council 20261204-2308).
-- Thesis: DWD's station forecast gives a 30.2 12-hour max but a 29.2 hourly peak; ECMWF 29°C 49%, 30°C 41%; ICON and
-  GFS peak at 28°C; only the hourly :00 whole-degree reports count.
-- Rules: the highest of ~24 hourly whole-degree body readings at OEJN on Dec 6 local; "30" = about 29.5-30.4.
-- Exit if: nothing to manage; it settles on Sunday's readings.
-- Dec 5 review (15:09 UTC facts): Dec 5 printed 30 under a 30.7 overnight forecast (the station ran 0.3-1.2 under
-  the models); MOSMIX 12-h max 30.2, hourly 29.2; MET Norway 29.1; more cloud forecast.
-- Our latest number: 34% (blind 38%, informed 34%; Dec 5 review).
-- Next date: Sun Dec 6, local day.
-- Card: Jeddah's Sunday high: most models peak at 28 or 29 degrees on the hourly readings that count, so we bet
-  against exactly 30.
 
 ## 5730984 Sánchez out as Spain's PM by Jan 31: we hold NO
 - Status: bought at the ask Dec 5, 00:57 UTC (council 20261204-2308).
@@ -61,7 +39,14 @@
 - Rules: Yes if Sánchez ceases to be PM for any period, or his resignation or removal is announced, by Jan 31 ET;
   acting or caretaker status does not count. A successful investiture vote very likely counts as the announced removal.
 - Exit if: a signed PP-Vox deal with an investiture date before mid-January.
-- Our latest number: 55% (blind 25%, informed 55%; Dec 5).
+- Dec 7 review (15:12 UTC facts): still no signed PP-Vox deal and nothing officially dated; the Cortes meet Wed Dec 23
+  10:00 (Royal Decree 806/2026); the King's consultations "sin plazo", the vote "sin fecha; estimada para enero"
+  (Revista Mercado, Nov 30); Que.es (Dec 2): the PP aims for the 2nd or 3rd week of January, and Vox wants the programme
+  closed before any vote (immigration the main snag); reports Dec 6-7: the vote after Reyes, mid-January pencilled;
+  Articulo14 (Dec 3): Vox floats a claim to the presidency of Congress for the Dec 23 Mesa. PP+UPN+Vox hold 186 (a
+  first-ballot majority). The investiture vote itself, not the oath, likely triggers the "announced removal". Jan 31 is
+  a Sunday; 2019-20's Cortes-to-vote gap (35 days) maps to about Jan 27.
+- Our latest number: 56% (blind 57%, informed 56%; Dec 7 review).
 - Next date: Dec 23, the Cortes meet; then the King's consultations and the investiture date.
 - Card: Spain voted on Nov 29 and the right won a majority, but Feijóo needs a deal with Vox first. Those deals took
   3-4 months in the regions this year. We bet Sánchez is still acting PM on Jan 31.
@@ -166,11 +151,17 @@
 
 ## 7588117 P vs BQP solved by Dec 31: we hold NO
 - Status: bought at the ask Dec 5, 01:31 UTC (council 20261204-2308), after the resting bid never reached the book.
+  Dec 7 review: SELL as a maker at our number, resting 8 hours from 15:12 UTC (the edge is under the bar; a fill
+  frees the cash for near misses).
 - Thesis: the market opened Dec 4 on Martin Shkreli's second-hand claim about OpenAI; OpenAI's Dan Roberts the same
   day: "We can confirm that we have not achieved this result." No paper or preprint exists.
 - Rules: an accepted peer-reviewed paper, an academy or society statement, or two listed outlets calling it solved.
 - Exit if: a preprint by known complexity theorists with outlets calling it solved.
-- Our latest number: 1% (blind 1%, informed 1%; Dec 5).
+- Dec 7 review (15:08 UTC facts): OpenAI's research chief Mark Chen and Dan Roberts denied Shkreli's Dec 4 claim on
+  the record; Shkreli moved it to an unnamed mathematician outside OpenAI; Aaronson (Dec 5): "The labs did not have any
+  proof of P=BQP." No December proof claim on arXiv, Quanta or Aaronson's blog (Dec 7 search), only oracle
+  (relativized) results, which the rules exclude.
+- Our latest number: 0.4% (blind 0.5%, informed 0.4%; Dec 7 review).
 - Next date: none.
 - Card: A rumour said an AI lab cracked one of computer science's great open problems; the lab denied it the same day.
   We bet No.
@@ -205,17 +196,6 @@
 - Next date: none scheduled; Dec 31.
 - Card: Ukraine knocked down part of the Crimean Bridge in November, then went quiet: not even an attempt in 17 days.
   Russia stopped sending military cargo over it. We bet No: no new hit by New Year.
-
-## 7596530 Wellington high exactly 19°C on Dec 7: we hold YES
-- Status: bought at the ask Dec 5, 15:16 UTC (council 20261205-1343).
-- Thesis: three forecasts put Monday's high at 19°C; the airport sensor ran 1.2°C over MET Norway overnight Dec 5-6 in
-  gusty northerlies, which moves some weight to 20; local-day maxima Dec 2-5: 20, 22, 21, 20.
-- Rules: the highest whole-degree body temperature in NZWN's routine METARs (no T-group) on Dec 7 NZDT (Dec 6 11:00Z
-  to Dec 7 10:59Z); SPECI excluded.
-- Exit if: nothing to manage. Dec 6's daytime high tests the warm reading: a 21 there moves weight to 20.
-- Our latest number: 36% (blind 31%, informed 36%; Dec 5).
-- Next date: Mon Dec 7, local day.
-- Card: Wellington's Monday high: three forecasts say exactly 19 degrees. We bet Yes on 19.
 
 ## 7598262 Chicago high 42-43°F on Dec 7: we hold NO
 - Status: bought at the ask Dec 5, 15:16 UTC (council 20261205-1343).
@@ -272,7 +252,14 @@
 - Rules: an original 10-Q for the quarter ended Oct 25, 2026 with an EDGAR Filing Date by Dec 23, 11:59 PM ET (after
   5:30 PM ET the next business day's date counts); NT 10-Q, 10-Q/A, 8-K and press releases do not count.
 - Exit if: an 8-K or a statement that the inquiry is done and the filing is imminent (the 10-Q itself settles it).
-- Our latest number: 54% (blind 58%, informed 54%; Dec 5).
+- Dec 7 review (15:11 UTC facts): EDGAR at 10:00 AM ET Mon Dec 7: no 10-Q and no 8-K of any item (no 4.01 auditor
+  change, no 4.02 non-reliance) since the Dec 4 NT 10-Q. Kress (UBS, Dec 4): "we've pretty much almost completed that";
+  NVIDIA: the conduct "did not result in any misstatement of its financial results"; a second probe covers ex-executive
+  Ajay Puri. Blanche (Dec 6): no crime seen, export probes continue; CBS (Dec 7): the DOJ investigates Alice Huang
+  (ex-Megaspeed) under foreign-agent law. No statement on the filing date or the inquiry's end since Nov 8. The
+  months-late cases (Super Micro, Kraft Heinz) had an auditor exit or a restatement; NVIDIA has neither so far. ADM 2024
+  (an open probe and a material weakness, no full restatement) filed inside its extension window.
+- Our latest number: 50% (blind 45%, informed 50%; Dec 7 review).
 - Next date: Dec 9 (the end of the 12b-25 window); Dec 23.
 - Card: Nvidia missed its quarterly filing deadline while its board investigates the CEO and the SEC asks questions.
   We bet the report is still not filed by Dec 23.
@@ -397,10 +384,6 @@
   provocation" (of July's stray: "no indication Poland was target").
 - Rules: a stray counts only on a "consensus" that it was "directed at a target within" the country. Related market:
   1090496 (NATO x Russia).
-
-### 7308354 OpenRouter under 260T tokens, week of Nov 30 (our latest 95%, Dec 5)
-- Settles Sun Dec 6: Nov 16 week 210-220T, Nov 23 week 250-260T; on Dec 5 the top 10 ran 17.0T a day against 25.8T
-  over the trailing week.
 
 ### 678447 / 7512268 / 6439063 the rest of the Doomsday cluster (our latest 50% / 47% / 25%, Dec 5)
 - Doomsday the best opening of 2026 / under $1B domestic by mid-January / opening $360-400M. Not traded: the doomsday
