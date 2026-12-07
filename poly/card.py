@@ -187,6 +187,7 @@ def build(state: dict, now: float | None = None) -> dict:
         d = str(f.get("decision") or "")
         if f.get("session") == session and d.startswith("PASS") and str(f["market"]) not in held_markets:
             why = ("the chair passed" if d.startswith("PASS (chair)") else
+                   "priced outside 75-95¢" if "c band" in d else "due too far out" if "-day limit" in d else
                    "under the 75% floor" if "floor" in d else
                    "too close to the crowd" if "edge" in d or "gap" in d else "book too wide" if "spread" in d
                    else "cap reached" if "cap" in d else "passed")

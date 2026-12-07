@@ -137,44 +137,6 @@ def _event_agenda(args, keep: set) -> tuple[list[dict], list[dict], dict, dict]:
     return markets, agenda, sibs, counts
 
 
-def cmd_scout(args):
-    """The scouts' boards: every eligible market not held, WITH its price, dealt into boards on the sealed side
-    (ledger/scout/<session>/). The scouts read them like a trader scrolling the site and write their picks next to
-    them; `scan --session` puts the picks on the agenda. Prints counts and paths only: the chair stays blind."""
-    now = time.time()
-    session = args.session or sealed.session_id(now)
-    keep = {m for m, _ in _held()["positions"]}
-    markets = json.loads(Path(args.from_file).read_text()) if args.from_file else S.fetch_markets(now=now)
-    counts: dict = {}
-    ok = []
-    maker = S.maker_events(markets)   # a field that lists our maker is about it in substance (Dec 6)
-    for m in markets:
-        good, why = S.eligible(m, now)
-        if good and str(m.get("id")) in keep:
-            good, why = False, "held (reviewed anyway)"
-        elif good and str(S.event_of(m).get("id")) in maker:
-            good, why = False, "recused (our maker)"
-        counts[why or "eligible"] = counts.get(why or "eligible", 0) + 1
-        if good:
-            ok.append(m)
-    folder = C.LEDGER / "scout" / session
-    folder.mkdir(parents=True, exist_ok=True)
-    for old in folder.glob("board-*.md"):
-        old.unlink()
-    boards = S.scout_batches(ok, args.scouts)
-    for k, b in enumerate(boards, 1):
-        (folder / f"board-{k}.md").write_text(S.render_scout(b, k, len(boards), session, args.picks, now))
-    print(f"Session {session} · read {len(markets)} markets · {len(ok)} eligible and not held, dealt into "
-          f"{len(boards)} scout boards of {min(map(len, boards), default=0)}-{max(map(len, boards), default=0)}")
-    print(f"Boards (SEALED: they show prices; the chair never opens them): {folder}/board-1..{len(boards)}.md")
-    print(f"Each scout writes up to {args.picks} picks to {folder}/picks-<k>.md as `PICK <id>: <why>`, and replies "
-          f"with a count only (prompts/poly_council.md, \"The scouts\").")
-    print(f"Then: python -m poly scan --session {session} --clarify")
-    skipped = {k: v for k, v in counts.items() if k != "eligible"}
-    if skipped:
-        print("Left out: " + ", ".join(f"{k} {v}" for k, v in sorted(skipped.items(), key=lambda kv: -kv[1])))
-
-
 def _session_time(session: str) -> float | None:
     import calendar
     try:
@@ -264,12 +226,33 @@ def _held_due(acct: dict, markets: list[dict], now: float, theses: str | None = 
     return due, why
 
 
+def _settled(markets: list[dict], now: float) -> set:
+    """Markets not held that a council forecast in the last C.REVIEW_EVERY_DAYS days, whose price has moved under
+    C.REVIEW_MOVE since and that end more than C.REVIEW_ENDING_DAYS out: the held markets' review rule, for the rest.
+    They wait behind the fresh ones on the agenda (sealed: it reads prices and returns ids only)."""
+    last: dict = {}
+    for f in L.forecasts():
+        if f.get("p_mid") is not None and f.get("session") and str(f.get("session")) >= str(last.get(
+                str(f.get("market")), {}).get("session") or ""):
+            last[str(f.get("market"))] = f
+    out = set()
+    for m in markets:
+        f, end = last.get(str(m.get("id"))), S._time(m.get("endDate"))
+        then = _session_time(f.get("session")) if f else None
+        mid = S.quote(m)["mid"]
+        if (then is not None and now - then < C.REVIEW_EVERY_DAYS * 86400 and mid is not None
+                and abs(mid - float(f["p_mid"])) < C.REVIEW_MOVE - 1e-9
+                and (end is None or end - now > C.REVIEW_ENDING_DAYS * 86400)):
+            out.add(str(m.get("id")))
+    return out
+
+
 def cmd_scan(args):
     now = time.time()
     session = args.session or sealed.session_id(now)
     acct = _held()
     keep = {m for m, _ in acct["positions"]}
-    picks: list = []
+    gate = ""
     if args.markets:
         markets, agenda, sibs, counts = _event_agenda(args, keep)
         if not agenda:
@@ -278,11 +261,10 @@ def cmd_scan(args):
         pool = agenda
     else:
         markets = json.loads(Path(args.from_file).read_text()) if args.from_file else S.fetch_markets(now=now)
-        picks = S.scout_picks(C.LEDGER / "scout" / session)
         have = {str(m.get("id")) for m in markets}
-        wanted = [i for i in list(keep) + picks if i not in have]
+        wanted = [i for i in keep if i not in have]
         if wanted and not args.from_file:
-            try:              # held markets outside the 1-45 day window, and picks that fell out of the busiest 2,000
+            try:              # held markets the volume cut or the day band left out of the fetch
                 markets += S.fetch_markets_by_id(wanted)
             except Exception:
                 pass
@@ -290,14 +272,28 @@ def cmd_scan(args):
         weather = _held_weather(acct, markets)
         if getattr(args, "all_held", False):
             due = set(keep) - weather
-        agenda, counts = S.pick(markets, n=args.n, now=now, keep=tuple(due), first=tuple(picks),
-                                skip=tuple(keep - due))
+        # The cash gate (Dec 5-7: three councils researched 50 new markets each with the wallet too empty to buy one):
+        # when the money free to spend now cannot buy one bet, only the held markets due for review are researched
+        notes: list = []
+        st = _state()
+        bk = _live_book(acct, st, notes)
+        room = min(bk.cash, bk.day_left if bk.day_left is not None else float("inf"))
+        n = args.n
+        if room < C.CASH_GATE and not getattr(args, "ignore_cash", False):
+            n = len(due)
+            gate = (f"Cash gate: ${room:.2f} free to spend now (cash less resting orders"
+                    + (", within the server's 24-hour limit" if bk.day_left is not None else "")
+                    + f"), under the ${C.CASH_GATE:g} one bet needs: today's agenda is the held markets due for review "
+                      f"only (--ignore-cash scans new markets anyway)")
+        settled = _settled(markets, now)
+        agenda, counts = S.pick(markets, n=n, now=now, keep=tuple(due), skip=tuple(keep - due),
+                                settled=tuple(settled))
         fields: dict = {}     # event id -> its open outcomes, read once from the event itself
         if not args.from_file:
-            # An event's quieter outcomes are missing from the busiest-2,000 fetch, so `pick` can miss that a field
-            # names our maker (Dec 6: two "best AI model" markets of fields that list Anthropic took research slots
-            # they could never trade). Each agenda event's own outcomes are read; a field that names our maker leaves
-            # the agenda, and the pick runs again without it.
+            # The fetch holds only the busy markets, so an event's quieter outcomes are missing from it and `pick` can
+            # miss that a field names our maker (Dec 6: two "best AI model" markets of fields that list Anthropic took
+            # research slots they could never trade). Each agenda event's own outcomes are read; a field that names
+            # our maker leaves the agenda, and the pick runs again without it.
             recused: set = set()
             for _ in range(3):
                 for ev in {S.event_of(m).get("id") for m in agenda} - {None} - set(fields):
@@ -307,8 +303,8 @@ def cmd_scan(args):
                 if not late:
                     break
                 recused |= late
-                agenda, counts = S.pick(markets, n=args.n, now=now, keep=tuple(due), first=tuple(picks),
-                                        skip=tuple(keep - due), recused=tuple(recused))
+                agenda, counts = S.pick(markets, n=n, now=now, keep=tuple(due), skip=tuple(keep - due),
+                                        recused=tuple(recused), settled=tuple(settled))
         if keep:
             print(f"Held {len(keep)}: {len(due)} due for review today ("
                   + ", ".join(f"{k} {v}" for k, v in sorted(review.items()) if k not in ("not due", "weather"))
@@ -320,9 +316,8 @@ def cmd_scan(args):
         pool = [m for m in markets if S.eligible(m, now)[0] or str(m.get("id")) in keep]
         sibs = S.siblings_of(markets)
         if not args.from_file:
-            # The fetch holds only the busiest ~2,000 markets, so an event's quieter outcomes were missing from the
-            # sheets (Dec 4 19:14: Dust II's sheet named one other map of six, NiP's five other teams of eleven).
-            # Each agenda event's full list of open outcomes comes from the event itself: names only, no prices.
+            # An event's quieter outcomes are missing from the fetch (Dec 4 19:14: Dust II's sheet named one other map
+            # of six). Each agenda event's full list of open outcomes comes from the event itself: names only.
             for ev in {S.event_of(m).get("id") for m in agenda} - {None}:
                 got = fields[ev] if ev in fields else S.fetch_event_outcomes(str(ev))
                 sibs[ev] = got or sibs.get(ev, [])
@@ -356,20 +351,24 @@ def cmd_scan(args):
         print(f"Session {session} · EVENT · agenda {len(agenda)} of the {sum(counts.values())} named markets ({mix})")
     else:
         held = sum(1 for s in sheets if str(s.get("id")) in keep)
-        scouted = counts.get("scout pick", 0)
-        print(f"Session {session} · read {len(markets)} markets · eligible {counts.get('eligible', 0)}"
-              f" · agenda {len(agenda)}: {held} held, {scouted} scout picks, {len(agenda) - held - scouted} from the "
-              f"soonest / busiest / deadline-favourite / movers queues ({mix}), soonest-ending first")
-        if not picks:
-            print(f"WARNING: no scout picks in {C.LEDGER / 'scout' / session}/ (run `poly scout` and the scouts "
-                  f"first, then scan with the same --session)")
+        stages = S.funnel_counts(markets, now)
+        print(f"Session {session} · the funnel: read {len(markets)} (open, ending 1+ days out, "
+              f"${C.FUNNEL_VOL7:,.0f}+ traded in 7 days, and the held ones) → "
+              + " → ".join(f"{c} {name}" for c, name in zip(stages, S.FUNNEL)))
+        print(f"Agenda {len(agenda)}: {held} held, {len(agenda) - held} through the funnel"
+              + (f" ({sum(1 for m in agenda if m.get('_via') == 'settled')} of them forecast lately and barely moved: "
+                 f"the fresh ones went first)" if any(m.get("_via") == "settled" for m in agenda) else "")
+              + f" ({mix}), soonest due first")
+        if gate:
+            print(gate)
     print(f"Sealed: {path} (scripts only)")
     print(f"Sheets: {folder / 'markets.md'}" + (f" · seat batches of {C.SEAT_BATCH}: "
                                                 f"{folder}/batch-1..{len(batches)}.md" if batches else ""))
     for i, s in enumerate(sheets, 1):
         tag = " · HELD, due for review" if s["held"] else ""
-        print(f"  {i}. [{s['lane']}] {s.get('question')} · {s.get('days_left', '?')} days · id {s.get('id')}{tag}")
-    skipped = {k: v for k, v in counts.items() if k not in ("eligible", "held", "scout pick")}
+        print(f"  {i}. [{s['lane']}] {s.get('question')} · {s.get('days_to_due', s.get('days_left', '?'))} days · id "
+              f"{s.get('id')}{tag}")
+    skipped = {k: v for k, v in counts.items() if k not in ("eligible", "held")}
     if skipped and not args.markets:          # an EVENT scan named each dropped market above
         print("Skipped: " + ", ".join(f"{k} {v}" for k, v in sorted(skipped.items(), key=lambda kv: -kv[1])))
 
@@ -830,19 +829,20 @@ def cmd_server(args):
           f"{_resting_orders()} are open now.")
 
 
-FLOOR_WHY = f"our side under the {C.MIN_SIDE_PROB * 100:.0f}% floor"
-DAYS_WHY = f"ends past {C.DAYS_BAND[1]:g} days"
+BAND_WHY = f"our side priced outside {C.SIDE_PRICE_BAND[0] * 100:.0f}-{C.SIDE_PRICE_BAND[1] * 100:.0f}c"
+DAYS_WHY = f"due past {C.DAYS_BAND[1]:g} days"
 
 
 def _days_left(m: dict, now: float | None = None) -> float | None:
-    """Days to a snapshot market's scheduled end, or None when it has none."""
-    end = S._time(m.get("end"))
+    """Days to a snapshot market's due date (`scan.due`; its scheduled end in a snapshot older than Dec 7), or None
+    when it has none."""
+    end = S._time(m.get("due") or m.get("end"))
     return (end - (time.time() if now is None else now)) / 86400 if end else None
 
 
 def _why_not(reason: str) -> str:
     """A PASS reason, bucketed for the shortlist's count line."""
-    for key, label in (("% floor", FLOOR_WHY), ("-day limit", DAYS_WHY),
+    for key, label in (("c band", BAND_WHY), ("-day limit", DAYS_WHY),
                        ("edge", "edge under the bar"), ("gap", "gap under twice the cost"), ("spread", "spread too wide"),
                        ("no gap", "no gap"), ("no two-sided", "no two-sided book"), ("positions", "positions cap"),
                        ("minimum", "under the minimum order")):
@@ -853,7 +853,7 @@ def _why_not(reason: str) -> str:
 
 def cmd_shortlist(args):
     """PHASE 2: the agenda's new markets that are worth buying now at the council's blind number (`size`'s own
-    arithmetic: blend, the 75% floor, the 45-day limit, fee, quarter-Kelly, caps), the soonest-ending first (João,
+    arithmetic: blend, the 75-95c band, the 30-day limit, fee, the stake, caps), the soonest due first (João,
     2026-12-06: "when analyzing start from the closest to end markets, and if we find edge there, we take position
     there"). The chair works down it one market at a time; re-run it after every few orders, since the prices and the
     room move."""
@@ -901,12 +901,9 @@ def cmd_shortlist(args):
         else:
             why = _why_not(plan.reason)
             passes[why] = passes.get(why, 0) + 1
-            # A near miss is one a phase 2 fact could still turn into a trade: never a wide book or a market past
-            # the 45 days, and under the floor only when the room itself rates the side 75%+ (the blend's pull toward
-            # the market is what holds it under)
-            ours = f["q_blind"] if plan.side == "YES" else 1 - f["q_blind"]
-            fixable = (why not in ("spread too wide", DAYS_WHY)
-                       and (why != FLOOR_WHY or ours >= C.MIN_SIDE_PROB - 1e-9))
+            # A near miss is one a phase 2 fact could still turn into a trade: never a wide book, a market due past
+            # the 30 days, or a side the market prices outside the band (a long shot stays a long shot)
+            fixable = why not in ("spread too wide", DAYS_WHY, BAND_WHY)
             if abs(f["q_blind"] - quote.mid) >= C.NEAR_GAP and fixable:
                 near.append(row)
 
@@ -952,8 +949,9 @@ def cmd_shortlist(args):
     lines = [f"SHORTLIST {session} · {len(agenda)} agenda markets: {len(held & set(agenda))} held (review them "
              f"first), {len(decided & set(agenda) - held)} already decided, {len(trades)} trade at our blind number, "
              f"{len(near)} near misses, {sum(passes.values()) - len(near)} no trade",
-             f"Ranked soonest-ending first (João, 2026-12-06), the best return per day first within a day; only "
-             f"sides our blend rates {C.MIN_SIDE_PROB * 100:.0f}%+ in markets ending within {C.DAYS_BAND[1]:g} days: "
+             f"Ranked soonest due first (João, 2026-12-06), the best return per day first within a day; only sides "
+             f"priced {C.SIDE_PRICE_BAND[0] * 100:.0f}-{C.SIDE_PRICE_BAND[1] * 100:.0f}c that our blend rates higher "
+             f"still, in markets due within {C.DAYS_BAND[1]:g} days: "
              + (f"these trades need ${sum(r[4].notional for r in trades):.2f} and the room is ${room_left:.2f}, so "
                 f"the money runs out before the list does" if binds else
                 f"the room (${room_left:.2f}) holds every trade on the list")]
@@ -1036,8 +1034,9 @@ def cmd_size(args):
     if plan.take_why:
         print(f"At the ask: {plan.take_why}; a bid resting inside the spread is tried instead")
     if plan.ok:
-        print(f"TRADE {plan.reason} · ${plan.notional:.2f} ({plan.notional / bk.nav:.1%} of NAV) · edge "
-              f"{plan.net * 100:.1f} points after costs · full Kelly {plan.kelly:.1%}")
+        print(f"TRADE {plan.reason} · ${plan.notional:.2f} ({plan.notional / bk.nav:.1%} of NAV) · wins "
+              f"${plan.wins:.2f} if it is right · edge {plan.net * 100:.1f} points after costs · full Kelly "
+              f"{plan.kelly:.1%}")
     else:
         print(f"PASS: {plan.reason}")
     if args.chair_pass and not args.chair_pass.strip():
@@ -1056,7 +1055,7 @@ def cmd_size(args):
             base = {"id": f"{session}:{m['id']}:{n}", "session": session, "market": str(m["id"]),
                     "question": m.get("question"), "group": group, "lane": m.get("lane"), "side": plan.side,
                     "action": "BUY", "kind": args.kind, "price": plan.price, "fee": plan.fee, "maker": plan.maker,
-                    "exit": args.exit, "q": plan.q, "mid": plan.mid, "market_end": m.get("end")}
+                    "exit": args.exit, "q": plan.q, "mid": plan.mid, "market_end": m.get("end"), "due": m.get("due")}
             if live:
                 t = L.append(C.TICKETS, {**base, **_order_fields(m, plan.side, plan.maker, quote, args.hours),
                                          "shares": _cents_down(plan.shares)})
@@ -1202,8 +1201,7 @@ def cmd_p2brief(args):
                      "finding, then what changed since.\n"
                      + ("- The blind seats asked for (answer these first, dated and sourced):\n"
                         + "".join(f"  - {a}\n" for a in r["asks"]) if r.get("asks") else "") +
-                     f"- Read first: {', '.join(str(f) for f in files if f.exists()) or 'no blind-stage notes'}; and "
-                     f"any scout line on {mid} in {C.LEDGER / 'scout' / session}/picks-*.md.\n"
+                     f"- Read first: {', '.join(str(f) for f in files if f.exists()) or 'no blind-stage notes'}.\n"
                      f"- Write: {C.RAW / session}/phase2-{mid}.md\n")
     brief = (f"# Phase 2 research: {args.name} (session {session})\n\n"
              "This is PHASE 2: the council's blind numbers are on record and the prices are revealed. Search freely, "
@@ -1291,6 +1289,59 @@ def cmd_live(args):
     note = f" · {len(held)} positions already there stay João's ([MANUAL])" if held else ""
     print(f"LIVE: wallet {args.wallet} · starting cash ${cash:.2f}{note}. From now on `size --record` writes orders "
           f"that the executor on João's computer places.")
+
+
+def cmd_restart(args):
+    """Archive the councils' whole history and start again, live, in a new wallet (João, 2026-12-07: "completly erase
+    the history of the councils ... start from 100$ from scratch"), the way the paper period was archived on
+    2026-12-04. Everything the councils wrote, the ledger, the notes and the research, moves to
+    ledger/archive/<date>-<label>/: no council, seat or tool reads it again, and it sits inside the sighted ledger so
+    phase 1 never sees it. state.json starts over in the new wallet from its cash; João's server limits carry over.
+    The sketches stay (the painter's memory of styles, never of markets). Run it on the journal branch, once João's
+    server runs the executor with the new wallet."""
+    import shutil
+    if not re.fullmatch(r"0x[0-9a-fA-F]{40}", args.wallet or ""):
+        sys.exit("--wallet takes the new Polymarket wallet address (0x and 40 hex characters)")
+    if not args.why.strip():
+        sys.exit("--why: what João said, and when")
+    st = _state()
+    if str(st.get("wallet") or "").lower() == args.wallet.lower():
+        sys.exit("that is the wallet the council uses now: a restart takes the new one")
+    if not re.fullmatch(r"[a-z0-9-]+", args.label or ""):
+        sys.exit("--label: lower-case letters, digits and dashes")
+    cash = args.start_cash if args.start_cash is not None else LV.cash(args.wallet)
+    if cash is None:
+        sys.exit("no public Polygon node answered for the wallet's cash: pass --start-cash")
+    held = LV.positions(args.wallet) if args.start_cash is None else []
+    dest = C.LEDGER / "archive" / f"{time.strftime('%Y%m%d', time.gmtime())}-{args.label}"
+    if dest.exists():
+        sys.exit(f"{dest} exists already: pick another --label")
+    moved = []
+    for src, part in ((C.LEDGER, "ledger"), (C.NOTES, "notes"), (C.RESEARCH, "research")):
+        for item in sorted(src.iterdir()) if src.exists() else []:
+            if src == C.LEDGER and item.name == "archive":
+                continue
+            (dest / part).mkdir(parents=True, exist_ok=True)
+            shutil.move(str(item), str(dest / part / item.name))
+            moved.append(f"{part}/{item.name}")
+    dest.mkdir(parents=True, exist_ok=True)
+    since = st.get("live_since") or "?"
+    (dest / "README.md").write_text(
+        f"# The councils before the restart of {time.strftime('%Y-%m-%d', time.gmtime())}, archived\n\n"
+        f"{args.why.strip()}\n\n"
+        f"Everything the councils wrote from {since} until the restart (ledger, notes, research) is kept here only for "
+        f"the record. It is never read: no council, seat or tool uses it, and none of it counts toward the new "
+        f"ledger, the forecast scores or the stats card. It sits inside `ledger/`, so phase 1 never sees it either "
+        f"(it holds prices).\n")
+    new = {k: v for k, v in st.items() if k.startswith("server_")}
+    new.update({"mode": "live", "wallet": args.wallet, "start_cash": round(float(cash), 6),
+                "live_since": LV.iso(time.time()), "restarted": {"ts": LV.iso(time.time()), "why": args.why.strip(),
+                                                                 "archive": str(dest.relative_to(C.JOURNAL))}})
+    _save_state(new)
+    note = f" · {len(held)} positions already in the new wallet stay outside the council ([MANUAL])" if held else ""
+    print(f"RESTARTED: {len(moved)} files and folders archived in {dest} · LIVE in wallet {args.wallet} from "
+          f"${cash:.2f}{note}. Commit and push the journal: the server places only tickets for the wallet in "
+          f"state.json, so it waits until its executor runs with this one.")
 
 
 def cmd_flow(args):
@@ -1401,9 +1452,9 @@ def cmd_score(args):
     print(f"  dumb baseline (No on every 5-15c long shot, $2 each): {base['bets']} settled, {base['open']} open, "
           f"P&L ${base['pnl']:+.2f}")
     # By how sure we were (João, 2026-12-06: the 75% floor is judged on real results): our number for the side, the
-    # blend, in bands; forecasts bet or not, so the bands under the floor keep being scored after it
-    print(f"By how sure we were (our number for the side, the blend; since 2026-12-06 only sides at "
-          f"{C.MIN_SIDE_PROB * 100:.0f}%+ are bought):")
+    # blend, in bands; forecasts bet or not, so the bands under 75% keep being scored though nothing there is bought
+    print(f"By how sure we were (our number for the side, the blend; since 2026-12-07 only sides priced "
+          f"{C.SIDE_PRICE_BAND[0] * 100:.0f}-{C.SIDE_PRICE_BAND[1] * 100:.0f}c that we rate higher still are bought):")
     fb = SC.forecast_bands(fc, outs)
     for b in SC.band_order():
         v = fb.get(b)
@@ -1552,19 +1603,14 @@ def main(argv=None):
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p = sub.add_parser("scout", help="the scouts' sealed boards: every eligible market with its price (counts only)")
+    p = sub.add_parser("scan", help="the funnel: pick the agenda, seal the prices, write blind sheets (no prices "
+                                    "printed)")
     p.add_argument("--from", dest="from_file", help="a saved Gamma /markets JSON list instead of the network")
-    p.add_argument("--session")
-    p.add_argument("--scouts", type=int, default=C.SCOUTS, help="boards, one scout each")
-    p.add_argument("--picks", type=int, default=C.SCOUT_PICKS, help="picks each scout may send to the agenda")
-    p.set_defaults(fn=cmd_scout)
-
-    p = sub.add_parser("scan", help="pick the agenda, seal the prices, write blind sheets (no prices printed)")
-    p.add_argument("--from", dest="from_file", help="a saved Gamma /markets JSON list instead of the network")
-    p.add_argument("--session", help="the scout's session id, so its picks join the agenda")
+    p.add_argument("--session", help="the session id (default: now)")
     p.add_argument("--n", type=int, default=C.AGENDA_N, help=f"markets on the agenda (default {C.AGENDA_N})")
     p.add_argument("--clarify", action="store_true", help="fetch each agenda market's clarifications")
     p.add_argument("--all-held", action="store_true", help="review every held market, due or not")
+    p.add_argument("--ignore-cash", action="store_true", help="scan new markets even when the cash cannot buy a bet")
     p.add_argument("--markets", help="EVENT council: only these held markets (ids, comma-separated), as the watcher "
                                      "named them")
     p.set_defaults(fn=cmd_scan)
@@ -1652,8 +1698,8 @@ def main(argv=None):
     p.add_argument("action", choices=("start", "lap", "stop", "done"))
     p.add_argument("--depth", choices=("DAILY", "EVENT"), help="start: the council's kind (default DAILY); lap: "
                    "defaults to the one start was given")
-    p.add_argument("--stage", help="lap: the stage starting now (scouts, scan, research, censors, seats, collect, "
-                   "held, trades); `stop` prints each stage's length")
+    p.add_argument("--stage", help="lap: the stage starting now (scan, research, censors, seats, collect, held, "
+                   "trades); `stop` prints each stage's length")
     p.set_defaults(fn=cmd_clock)
     p = sub.add_parser("pause", help="João's switch: nothing new is sized")
     p.add_argument("--reason", required=True)
@@ -1679,6 +1725,13 @@ def main(argv=None):
     p.add_argument("--wallet", required=True, help="the Polymarket wallet address (public)")
     p.add_argument("--start-cash", type=float, help="the wallet's cash, if no public Polygon node answers")
     p.set_defaults(fn=cmd_live)
+    p = sub.add_parser("restart", help="archive the councils' history and start again, live, in a new wallet "
+                                       "(João's word only)")
+    p.add_argument("--wallet", required=True, help="the new Polymarket wallet address (public)")
+    p.add_argument("--why", required=True, help="what João said, and when")
+    p.add_argument("--label", default="live", help="the archive folder's name after the date (default: live)")
+    p.add_argument("--start-cash", type=float, help="the wallet's cash, if no public Polygon node answers")
+    p.set_defaults(fn=cmd_restart)
     p = sub.add_parser("paper", help="back to paper mode")
     p.set_defaults(fn=cmd_paper)
     p = sub.add_parser("sync", help="network: book the live orders' fills from the wallet's public trades")

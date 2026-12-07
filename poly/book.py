@@ -1,4 +1,4 @@
-"""Phase 2 arithmetic: the blend, the fee, quarter-Kelly and the caps (design section 8). No I/O.
+"""Phase 2 arithmetic: the blend, the fee, the price band, the stake and the caps (design section 8). No I/O.
 
 Prices are per share of the token we buy, in dollars (a share pays $1 if its side wins). Every decision is made
 on the side the council favours: YES when the blend sits above the YES mid, NO otherwise, with the NO book read
@@ -99,7 +99,8 @@ class Plan:
     cost: float = 0.0        # per share: getting in, plus getting out for a catalyst
     net: float = 0.0         # expected profit per share after costs
     kelly: float = 0.0       # full Kelly, as a fraction of NAV
-    stake: float = 0.0       # dollars: quarter-Kelly, halved on a split council, inside the caps
+    stake: float = 0.0       # dollars: to win TO_WIN of NAV, at most quarter-Kelly, halved on a split council, in caps
+    wins: float = 0.0        # dollars the bet pays over its cost if its side wins
     take_why: str = ""       # a resting bid: why buying at the ask did not clear the bar
 
     def as_dict(self) -> dict:
@@ -129,14 +130,15 @@ def room(book: Book, market: str, group: str | None, catalyst: bool) -> tuple[fl
 def plan(q: float, quote: Quote, book: Book, market: str, group: str | None = None, kind: str = "hold",
          seat_spread: float = 0.0, taker: bool = False, days: float | None = None) -> Plan:
     """Size one entry. `q` is the blended probability of YES (for a catalyst: the expected exit price of YES);
-    `days` the days left to the market's scheduled end (None: not checked).
+    `days` the days left to the market's due date (None: not checked).
 
     A maker rests one tick inside the spread (or joins the bid when the spread is one tick); a taker lifts the ask.
     The edge is measured from the mid for a maker (no credit for the spread it earns: fills come when the price
     moves against us) and from the ask plus the fee for a taker. A catalyst also pays to get out: half the spread
-    and the taker fee. We buy only a market that ends within DAYS_BAND's 45 days and a side the blend gives at least
-    MIN_SIDE_PROB (João, 2026-12-06), and trade only if the expected profit is at least MIN_EDGE a share and the gap
-    to the mid is at least COST_MULTIPLE times the cost.
+    and the taker fee. We buy only in a market due within DAYS_BAND's 30 days, only a side the market prices inside
+    SIDE_PRICE_BAND (75-95c) and the blend rates higher still (João, 2026-12-07), and only if the expected profit is
+    at least MIN_EDGE a share and the gap to the mid at least COST_MULTIPLE times the cost. The stake wins TO_WIN of
+    NAV if the side wins (João: "so that the profit, it's always like similar"), never more than quarter-Kelly.
     """
     if not (0 < quote.bid < quote.ask < 1):
         return Plan(False, "no two-sided book")
@@ -149,11 +151,12 @@ def plan(q: float, quote: Quote, book: Book, market: str, group: str | None = No
     if quote.spread > C.MAX_SPREAD_MAKE + EPS:          # a book this wide is not a price, to buy at or to rest in
         return Plan(False, f"spread {quote.spread * 100:.1f} points: over the {C.MAX_SPREAD_MAKE * 100:.0f}-point "
                            f"limit", side=side)
-    if days is not None and days > C.DAYS_BAND[1] + EPS:  # João, 2026-12-06: resolution 1.5 months away at most
-        return Plan(False, f"ends in {days:.0f} days: past the {C.DAYS_BAND[1]:g}-day limit", side=side)
-    if q_s < C.MIN_SIDE_PROB - EPS:                     # the floor: never a side we rate under 75% (João, 2026-12-06)
-        return Plan(False, f"our {side} {q_s * 100:.1f}%: under the {C.MIN_SIDE_PROB * 100:.0f}% floor", side=side,
-                    q=q_s, mid=mid, gap=q_s - mid)
+    if days is not None and days > C.DAYS_BAND[1] + EPS:  # João, 2026-12-07: "at most 1 month away"
+        return Plan(False, f"due in {days:.0f} days: past the {C.DAYS_BAND[1]:g}-day limit", side=side)
+    lo, hi = C.SIDE_PRICE_BAND                          # João, 2026-12-07: "first it has to be between 75 and 95"
+    if not lo - EPS <= mid <= hi + EPS:
+        return Plan(False, f"our {side} is priced {mid * 100:.1f}c: outside the {lo * 100:.0f}-{hi * 100:.0f}c band",
+                    side=side, q=q_s, mid=mid, gap=q_s - mid)
     if taker:
         price, fee = ask, taker_fee(ask, quote.fee_rate, quote.fee_exp)
     else:
@@ -172,7 +175,9 @@ def plan(q: float, quote: Quote, book: Book, market: str, group: str | None = No
         p.reason = f"gap {gap * 100:.1f} points is under {C.COST_MULTIPLE:g}x the {cost * 100:.1f}-point cost"
         return p
     p.kelly = net / (1 - basis)
-    stake = C.KELLY_FRACTION * p.kelly * book.nav
+    # to win TO_WIN of NAV: a share bought at `basis` wins 1 - basis, so the stake is TO_WIN * NAV * basis / (1 - basis)
+    # (3% of NAV at 75c, 7.3% at 88c). Past the 4-point bar it always sits under quarter-Kelly, which stays as a cap.
+    stake = min(C.TO_WIN * book.nav * basis / (1 - basis), C.KELLY_FRACTION * p.kelly * book.nav)
     if seat_spread > C.WIDE_SPREAD + EPS:
         stake /= 2
     if market not in book.exposure and book.positions >= C.CAP_POSITIONS:
@@ -184,9 +189,9 @@ def plan(q: float, quote: Quote, book: Book, market: str, group: str | None = No
     size = min(stake, free)
     if size < minimum - EPS:
         if minimum <= 2 * stake + EPS and minimum <= free + EPS:
-            size = minimum            # rounding up to the minimum: still at most half-Kelly
+            size = minimum            # rounding up to the minimum: at most twice the stake, so at most half-Kelly
         else:
-            why = f"the caps ({binding}) leave ${free:.2f}" if free < stake else f"quarter-Kelly is ${stake:.2f}"
+            why = f"the caps ({binding}) leave ${free:.2f}" if free < stake else f"the stake is ${stake:.2f}"
             p.reason = f"{why}, under the ${minimum:.2f} minimum order"
             p.stake = stake
             return p
@@ -194,6 +199,7 @@ def plan(q: float, quote: Quote, book: Book, market: str, group: str | None = No
     shares = max(shares, quote.min_size) if size >= minimum - EPS else shares
     p.ok, p.shares, p.stake = True, shares, size
     p.notional = shares * unit
+    p.wins = shares * (1 - unit)
     p.reason = f"{'maker' if not taker else 'taker'} {side} {shares:g} @ {price:.4g}"
     if size < stake - EPS:
         p.reason += f" (capped by {binding})"

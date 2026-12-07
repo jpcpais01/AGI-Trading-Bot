@@ -166,7 +166,7 @@ def summary(forecasts: list[dict], outcomes: dict) -> dict:
     out["lanes"] = {lane: {"n": len(v), "brier_ours": brier([a for a, _, _ in v], [c for _, _, c in v]),
                            "brier_market": brier([b for _, b, _ in v], [c for _, _, c in v])}
                     for lane, v in lanes.items()}
-    vias: dict = {}                       # how the market reached the agenda: scout, busiest, deadline favourite, ...
+    vias: dict = {}                       # how the market reached the agenda: held, funnel, settled (older: scout, ...)
     for r, y in zip(rows, ys):
         if r.get("q_blind") is not None and r.get("p_mid") is not None and r.get("via"):
             vias.setdefault(r["via"], []).append((r["q_blind"], r["p_mid"], y))
@@ -190,7 +190,7 @@ def summary(forecasts: list[dict], outcomes: dict) -> dict:
 
 # ---- by how sure we were (João, 2026-12-06: the 75% floor is judged on real results, not on a backtest) ----
 
-SIDE_BANDS = (0.60, 0.75, 0.90)   # under 60%, 60-75%, 75-90%, 90%+: the floor (config.MIN_SIDE_PROB) is an edge
+SIDE_BANDS = (0.60, 0.75, 0.90)   # under 60%, 60-75%, 75-90%, 90%+: 75% is the bottom of the price band we buy
 
 
 def band_of(p: float, edges: tuple = SIDE_BANDS) -> str:

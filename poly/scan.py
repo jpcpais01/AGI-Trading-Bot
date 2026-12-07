@@ -1,13 +1,15 @@
 """The scan: pick the council's markets with prices in hand, seal the prices, hand the council blind sheets.
 
-Design section 7. The scanner reads Gamma's market list (prices included), keeps the markets that pass the
-selection rules, ranks them by how far they moved without telling anyone why, seals every price, and writes the
-blind sheets: question, rules, resolution source, dates and the event's other outcomes. A blind sheet is built
-from a whitelist of fields, so a new price field in the API cannot leak by default.
+Design section 7. The scanner reads Gamma's market list (prices included) and runs João's funnel (2026-12-07): kept
+topics, the big markets, the favourite priced 75-95c, due within a month, a book we can trade. It puts the held
+markets due for review and the survivors on the agenda, the soonest due first, seals every price, and writes the
+blind sheets: question, rules, resolution source, dates and the event's other outcomes. A blind sheet is built from
+a whitelist of fields, so a new price field in the API cannot leak by default.
 """
 from __future__ import annotations
 
 import json
+import math
 import re
 import time
 from datetime import datetime, timezone
@@ -105,7 +107,7 @@ def weather_text(text) -> bool:
 
 
 def weather(m: dict) -> bool:
-    """A weather market (João, 2026-12-06: "from now on dont trade weather markets"): never scouted, forecast or
+    """A weather market (João, 2026-12-06: "from now on dont trade weather markets"): never on an agenda, forecast or
     bought, and a held one rides to its settlement. Its question, outcome, event title, slug and specific tags, or a
     weather service as its resolution source, decide; failing those, Polymarket's weather fee category does (or, for
     a market with no fee category, its weather tag), unless the market is a disease count (config.HEALTH)."""
@@ -167,48 +169,144 @@ def quote(m: dict) -> dict:
         "tick": _num(m.get("orderPriceMinTickSize")) or 0.01, "min_size": _num(m.get("orderMinSize")) or 5.0,
         "fee_rate": float(fs.get("rate") or 0.0) if fees_on else 0.0,
         "fee_exp": float(fs.get("exponent") or 1.0) if fees_on else 1.0,
-        "volume24h": _num(m.get("volume24hr")), "liquidity": _num(m.get("liquidity")),
+        "volume24h": _num(m.get("volume24hr")), "volume7d": _num(m.get("volume1wk")),
+        "liquidity": _num(m.get("liquidity")),
         "move1d": _num(m.get("oneDayPriceChange")), "move1w": _num(m.get("oneWeekPriceChange")),
     }
 
 
-def eligible(m: dict, now: float | None = None) -> tuple[bool, str]:
-    """Design section 7, the rules a script can check. The Rules lawyer checks the wording."""
+# The funnel's stages, in João's order (2026-12-07: "first non-AI bot, like just a scrapper, like gets the current
+# markets ... We remove all markets that are strange things ... filter for the ones that have probability, like the
+# odds between 75 and 95 cents ... time remaining"): `screen` says where a market stops, `poly scan` prints how many
+# each stage keeps. The volume cut runs first at Gamma (`fetch_markets`); the price is sealed like every other.
+FUNNEL = ("open yes/no markets with an order book",
+          "kept topics (politics, geopolitics, tech, culture, science, company events)",
+          f"${C.FUNNEL_VOL7:,.0f}+ traded in 7 days",
+          f"the favourite priced {C.SIDE_PRICE_BAND[0] * 100:.0f}-{C.SIDE_PRICE_BAND[1] * 100:.0f}c",
+          f"due in {C.DAYS_BAND[0]:g}-{C.DAYS_BAND[1]:g} days",
+          f"a book {C.MAX_SPREAD_MAKE * 100:.0f} points wide or less, and written rules")
+
+
+def screen(m: dict, now: float | None = None) -> tuple[int, str]:
+    """The funnel (design section 7, the rules a script can check; the Rules lawyer checks the wording): the stage
+    where the market stops and why, or (len(FUNNEL), "") when it passes every stage."""
     now = now or time.time()
     if not m.get("active") or m.get("closed") or m.get("archived"):
-        return False, "not open"
+        return 0, "not open"
     if m.get("enableOrderBook") is False or m.get("acceptingOrders") is False:
-        return False, "no order book"
+        return 0, "no order book"
     if len(_json_list(m.get("outcomes"))) != 2 or len(tokens(m)) != 2:
-        return False, "not binary"
+        return 0, "not binary"
     ln = lane(m)
     if ln == "weather":
-        return False, WEATHER_WHY
+        return 1, WEATHER_WHY
     if ln not in C.LANES:
-        return False, f"lane {ln}"
-    if ln in C.FOLLOWS_A_MARKET and re.search(C.FINANCE_SKIP, str(m.get("question") or ""), re.I):
-        return False, f"{ln} that follows another market"
+        return 1, f"lane {ln}"
     q = str(m.get("question") or "")
+    if ln in C.FOLLOWS_A_MARKET and re.search(C.FINANCE_SKIP, q, re.I):
+        return 1, f"{ln} that follows another market"
     if re.search(C.ODDS_SKIP, f"{q} {m.get('description') or ''}", re.I) or re.search(C.CAP_SKIP, q, re.I):
-        return False, "a market on another market's odds or price"
+        return 1, "a market on another market's odds or price"
+    if re.search(C.COUNTS_SKIP, q, re.I):
+        return 1, "a count of posts or searches"
     ev = event_of(m)
-    text = " ".join(str(x or "") for x in (m.get("question"), m.get("description"), m.get("slug"), ev.get("title")))
+    text = " ".join(str(x or "") for x in (q, m.get("description"), m.get("slug"), ev.get("title")))
     if re.search(C.RECUSE, text, re.I) or str(m.get("id")) in C.RECUSED_IDS:
-        return False, "recused (our maker)"
+        return 1, "recused (our maker)"
+    if (_num(m.get("volume1wk")) or 0.0) < C.FUNNEL_VOL7:
+        return 2, f"under ${C.FUNNEL_VOL7:,.0f} traded in 7 days"
+    qt = quote(m)
+    lo, hi = C.SIDE_PRICE_BAND
+    if qt["mid"] is None or not lo - 1e-9 <= max(qt["mid"], 1 - qt["mid"]) <= hi + 1e-9:
+        return 3, f"favourite outside {lo * 100:.0f}-{hi * 100:.0f}c"
+    when = due(m, now)
+    if when is None:
+        return 4, "no end date"
+    if not C.DAYS_BAND[0] <= (when - now) / 86400 <= C.DAYS_BAND[1]:
+        return 4, f"due outside {C.DAYS_BAND[0]:g}-{C.DAYS_BAND[1]:g} days"
+    if qt["spread"] is None or qt["spread"] > C.MAX_SPREAD_MAKE + 1e-9:
+        return 5, "spread too wide"
+    if len((m.get("description") or "").strip()) < 40:
+        return 5, "no written rules"
+    return len(FUNNEL), ""
+
+
+def eligible(m: dict, now: float | None = None) -> tuple[bool, str]:
+    """Whether a market passes the whole funnel, and if not, why."""
+    stage, why = screen(m, now)
+    return stage == len(FUNNEL), why
+
+
+def funnel_counts(markets: list[dict], now: float | None = None) -> list[int]:
+    """How many of `markets` pass each stage of the funnel, stage by stage."""
+    stops = [screen(m, now)[0] for m in markets]
+    return [sum(1 for s in stops if s > k) for k in range(len(FUNNEL))]
+
+
+# Dates a question names. A month is a whole word ("Dec", "December", "Sept."), so "decision" is not December.
+_MONTH = (r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|"
+          r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?")
+_MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+MONTH_DAY = re.compile(rf"\b{_MONTH}\s+(\d{{1,2}})(?:st|nd|rd|th)?\b(?:,?\s+(20\d\d)\b)?", re.I)
+DAY_MONTH = re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?{_MONTH}(?:,?\s+(20\d\d)\b)?", re.I)
+IN_MONTH = re.compile(rf"\b(in|by|before|until|through|end of)\s+(?:the\s+end\s+of\s+)?{_MONTH}(?:,?\s+(20\d\d)\b)?",
+                      re.I)
+IN_YEAR = re.compile(r"\b(in|by|before|until|through|end of)\s+(?:the\s+end\s+of\s+)?(20\d\d)\b", re.I)
+
+
+def named_dates(text: str, now: float) -> list[float]:
+    """The dates a question names, each as the last second (UTC) of the day it names, or of the month or year when it
+    names no day ("by December 31", "in January", "before 2027"; "before" ends with the month or year before). A day
+    or month with no year takes the year that puts it nearest to `now`."""
+    import calendar
+    year = time.gmtime(now).tm_year
+
+    def end_of(y: int, mo: int, d: int | None = None) -> float | None:
+        if not (1 <= mo <= 12 and 1970 <= y <= 2200):
+            return None
+        last = calendar.monthrange(y, mo)[1]
+        if d is not None and not 1 <= d <= last:
+            return None
+        return float(calendar.timegm((y, mo, d or last, 23, 59, 59)))
+
+    def dated(mo: int, y: str | None, d: int | None = None) -> float | None:
+        if y:
+            return end_of(int(y), mo, d)
+        options = [t for t in (end_of(yy, mo, d) for yy in (year - 1, year, year + 1)) if t is not None]
+        return min(options, key=lambda t: abs(t - now)) if options else None
+
+    def month(word: str) -> int:
+        return _MONTHS.index(word[:3].lower()) + 1
+
+    days = [dated(month(mt.group(1)), mt.group(3), int(mt.group(2))) for mt in MONTH_DAY.finditer(text)]
+    days += [dated(month(mt.group(2)), mt.group(3), int(mt.group(1))) for mt in DAY_MONTH.finditer(text)]
+    days = [t for t in days if t is not None]
+    if days:
+        return days
+    months = []
+    for mt in IN_MONTH.finditer(text):
+        mo, y = month(mt.group(2)), mt.group(3)
+        if mt.group(1).lower() == "before":       # before March: by the end of February
+            mo, y = (mo - 1, y) if mo > 1 else (12, str(int(y) - 1) if y else None)
+        months.append(dated(mo, y))
+    months = [t for t in months if t is not None]
+    if months:
+        return months
+    return [t for t in (end_of(int(mt.group(2)) - (mt.group(1).lower() == "before"), 12)
+                        for mt in IN_YEAR.finditer(text)) if t is not None]
+
+
+def due(m: dict, now: float | None = None) -> float | None:
+    """When the market is due (João, 2026-12-07: "some markets don't really end that close to when the resolution will
+    probably happen"): its scheduled end, or the latest date still ahead that its question names when that comes
+    first ("Next Israeli government formed by December 31, 2026?" was scheduled to end 2027-07-01). None without an
+    end date. A question date can only bring the due date in, never push it past the scheduled end."""
+    now = time.time() if now is None else now
     end = _time(m.get("endDate"))
     if end is None:
-        return False, "no end date"
-    days = (end - now) / 86400
-    if not C.DAYS_BAND[0] <= days <= C.DAYS_BAND[1]:
-        return False, f"outside {C.DAYS_BAND[0]:g}-{C.DAYS_BAND[1]:g} days"
-    if len((m.get("description") or "").strip()) < 40:
-        return False, "no written rules"
-    q = quote(m)
-    if q["mid"] is None or not C.PRICE_BAND[0] <= q["mid"] <= C.PRICE_BAND[1]:
-        return False, "price outside 5-95"
-    if q["spread"] is None or q["spread"] > C.MAX_SPREAD_MAKE + 1e-9:
-        return False, "spread too wide"
-    return True, ""
+        return None
+    ahead = [t for t in named_dates(str(m.get("question") or ""), now) if t > now]
+    return min(end, max(ahead)) if ahead else end
 
 
 def natural(text) -> list:
@@ -226,36 +324,17 @@ def sheet(m: dict, siblings: list[str] | None = None, now: float | None = None) 
     s["event"] = ev.get("title")
     s["outcomes"] = _json_list(m.get("outcomes"))
     s["lane"] = lane(m)
-    end = _time(m.get("endDate"))
+    now = time.time() if now is None else now
+    end, when = _time(m.get("endDate")), due(m, now)
     if end:
-        s["days_left"] = round((end - (now or time.time())) / 86400, 1)
+        s["days_left"] = round((end - now) / 86400, 1)
+    if end and when is not None and when < end - 86400:     # the question's own date comes first: the seats' clock
+        s["due"], s["days_to_due"] = iso(when)[:10], round((when - now) / 86400, 1)
     if siblings:
         s["other_outcomes"] = sorted(siblings, key=natural)   # the API's order follows volume: never let it show
     s["tags"] = sorted({t.get("label") for t in (m.get("tags") or []) if isinstance(t, dict) and t.get("label")})
     return s
 
-
-def rank_key(m: dict) -> float:
-    """Sealed: markets that moved most in a day first (the likeliest overreactions), then the busiest."""
-    q = quote(m)
-    return -(abs(q["move1d"] or 0.0) * 10 + abs(q["move1w"] or 0.0) * 3 + min((q["volume24h"] or 0.0) / 1e6, 1.0))
-
-
-DEADLINE = re.compile(r"\b(?:by|before)\s+(?:the\s+)?(?:end\s+of\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|"
-                      r"nov|dec|\d{1,2}(?:st|nd|rd|th)?\b|20\d\d|q[1-4]\b|this\b|next\b)", re.I)
-
-
-def deadline_favourite(m: dict, now: float | None = None) -> bool:
-    """A "will X happen by <date>" market whose favourite sits at 80-95% with 7-30 days left: where the crowd-rule
-    backtest (experiments/nothing_ever_happens/) found the crowd's favourite underpriced. Sealed: it reads the price."""
-    q, end = quote(m), _time(m.get("endDate"))
-    if q["mid"] is None or end is None or not DEADLINE.search(str(m.get("question") or "")):
-        return False
-    days = (end - (now or time.time())) / 86400
-    return 0.80 <= max(q["mid"], 1 - q["mid"]) <= 0.95 and 7 <= days <= 30
-
-
-WAYS_IN = ("soonest", "busiest", "deadline favourite", "mover")   # the queues, in ways_in's order (`score` scores them)
 
 # Capitalized words that are not what a bet rides on: question words, the calendar, titles and generic nouns.
 NOT_NAMES = frozenset("""
@@ -287,118 +366,64 @@ def names(question: str) -> set[str]:
     return out
 
 
-def soonest_key(m: dict) -> tuple:
-    """The soonest-ending first (João, 2026-12-06: "when analyzing start from the closest to end markets"), the
-    busiest first among markets that end at the same time; a market with no end date last."""
-    end = _time(m.get("endDate"))
-    return (end if end is not None else float("inf"), -(quote(m)["volume24h"] or 0.0))
-
-
-def ways_in(ok: list[dict], now: float | None = None) -> list[list[dict]]:
-    """The four queues the agenda draws from in turn (sealed: prices choose, the sheets never show them): the markets
-    ending soonest (João, 2026-12-06), the busiest markets (cheap to trade), the deadline favourites, and the day's
-    biggest movers (fresh news, often thin)."""
-    busy = sorted(ok, key=lambda m: -(quote(m)["volume24h"] or 0.0))
-    return [sorted(ok, key=soonest_key), busy, [m for m in busy if deadline_favourite(m, now)],
-            sorted(ok, key=rank_key)]
+def soonest_key(m: dict, now: float | None = None) -> tuple:
+    """The soonest due first (João, 2026-12-06: "when analyzing start from the closest to end markets"), the busiest
+    (7-day volume) first among markets due the same day; a market with no end date last."""
+    when = due(m, now)
+    day = math.floor((when - (time.time() if now is None else now)) / 86400) if when is not None else float("inf")
+    return (day, -(_num(m.get("volume1wk")) or 0.0), when if when is not None else float("inf"))
 
 
 def pick(markets: list[dict], n: int = C.AGENDA_N, per_event: int = 2, now: float | None = None,
-         keep: tuple = (), first: tuple = (), skip: tuple = (), recused: tuple = ()) -> tuple[list[dict], dict]:
-    """The agenda: held markets due for review first (`keep`), then the scouts' picks in their order (`first`), then
-    the four ways in, taken in turn, until `n`. Markets in `skip` (held, not due) never join, nor does a weather
-    market, held or not (a held one rides to its settlement), nor a market of an event in `recused` (its outcomes
-    name our maker: `maker_events`). At most `per_event` markets of one event, and outside
-    the scouts' picks no lane takes more than a quarter of the day. The agenda is returned soonest-ending first (João,
-    2026-12-06: "when analyzing start from the closest to end markets"), so the first researchers and seat batches
-    take the markets that end first. Returns (agenda, counts by reason)."""
+         keep: tuple = (), skip: tuple = (), recused: tuple = (), settled: tuple = ()) -> tuple[list[dict], dict]:
+    """The agenda: the held markets due for review (`keep`) first, then the markets through the funnel (`screen`),
+    the soonest due first and the busiest first within a day, at most `per_event` of one event, until `n`. A market a
+    council forecast in the last few days that has barely moved since (`settled`) waits behind the fresh ones, so a
+    funnel longer than the agenda is read whole over two days instead of its front twice. Markets in `skip` (held,
+    not due) never join, nor does a weather market (a held one rides to its settlement), nor a market of an event in
+    `recused` (its outcomes name our maker: `maker_events`). The agenda is returned soonest due first, so the first
+    researchers and seat batches take the markets that end first. Returns (agenda, counts by reason)."""
+    now = time.time() if now is None else now
     counts: dict = {}
     ok = []
-    keep, skip = tuple(str(k) for k in keep), tuple(str(k) for k in skip)
+    keep, skip, settled = (tuple(str(k) for k in x) for x in (keep, skip, settled))
     recused = tuple(str(e) for e in recused) + tuple(maker_events(markets))
     for m in markets:
+        i = str(m.get("id"))
         good, why = eligible(m, now)
-        if why == WEATHER_WHY or (str(m.get("id")) in keep + skip and weather(m)):
+        if why == WEATHER_WHY or (i in keep + skip and weather(m)):
             good, why = False, WEATHER_WHY
-        elif good and str(event_of(m).get("id")) in recused and str(m.get("id")) not in keep:
+        elif good and str(event_of(m).get("id")) in recused and i not in keep:
             good, why = False, "recused (our maker)"
-        elif str(m.get("id")) in skip:
+        elif i in skip:
             good, why = False, "held, not due for review"
-        elif str(m.get("id")) in keep and m.get("active") and not m.get("closed"):
+        elif i in keep and m.get("active") and not m.get("closed"):
             good, why = True, "held"
         counts[why or "eligible"] = counts.get(why or "eligible", 0) + 1
         if good:
             ok.append(m)
     agenda = [m for m in ok if str(m.get("id")) in keep]
-    taken = {str(m.get("id")) for m in agenda}
     per_ev: dict = {}
-    per_lane: dict = {}
-    for m in agenda:
-        key = event_of(m).get("id") or m.get("id")
-        per_ev[key] = per_ev.get(key, 0) + 1
-    lane_cap = max(3, -(-n // 4))
-
     for m in agenda:
         m["_via"] = "held"
-
-    def add(m: dict, lanes: bool = True, via: str = "") -> bool:
-        i, ln = str(m.get("id")), lane(m)
-        key = event_of(m).get("id") or i
-        if i in taken or per_ev.get(key, 0) >= per_event or (lanes and per_lane.get(ln, 0) >= lane_cap):
-            return False
-        taken.add(i)
+        key = event_of(m).get("id") or m.get("id")
         per_ev[key] = per_ev.get(key, 0) + 1
-        per_lane[ln] = per_lane.get(ln, 0) + 1
-        m["_via"] = via
-        agenda.append(m)
-        return True
-
-    fresh = [m for m in ok if str(m.get("id")) not in keep]
-    by_id = {str(m.get("id")): m for m in fresh}
-    for i in first:
+    fresh = sorted((m for m in ok if str(m.get("id")) not in keep),
+                   key=lambda m: (str(m.get("id")) in settled, soonest_key(m, now)))
+    for m in fresh:
         if len(agenda) >= n:
             break
-        m = by_id.get(str(i))
-        if m is not None and add(m, lanes=False, via="scout"):
-            counts["scout pick"] = counts.get("scout pick", 0) + 1
-    queues = [list(q) for q in ways_in(fresh, now)]
-    while len(agenda) < n and any(queues):
-        for q, via in zip(queues, WAYS_IN):
-            while q:
-                if add(q.pop(0), via=via):
-                    break
-            if len(agenda) >= n:
-                break
-    return sorted(agenda, key=soonest_key), counts
-
-
-def scout_batches(markets: list[dict], k: int = C.SCOUTS) -> list[list[dict]]:
-    """Deal the eligible markets into k batches of the same mix, the soonest-ending first, dealt in turn: every board
-    runs from the markets that end first (João, 2026-12-06: "when analyzing start from the closest to end markets")."""
-    ms = sorted(markets, key=soonest_key)
-    return [b for b in (ms[i::k] for i in range(max(1, k))) if b]
-
-
-def render_scout(batch: list[dict], k: int, of: int, session: str, picks: int = C.SCOUT_PICKS,
-                 now: float | None = None) -> str:
-    """One scout's sealed board: every market with its price, like a trader scrolling the site."""
-    now = now or time.time()
-    lines = [f"# Scout board {k} of {of} · session {session} · {len(batch)} markets", "",
-             f"Pick the {picks} markets that most deserve the council's deep, blind look, best first, as "
-             f"`PICK <id>: <one line why>` in picks-{k}.md next to this file. Brief: .claude/agents/poly-scout.md.",
-             f"The markets run from the soonest-ending: start at the top. Only a side we would rate "
-             f"{C.MIN_SIDE_PROB * 100:.0f}%+ can be bought, in a market ending within {C.DAYS_BAND[1]:g} days.", ""]
-    for m in sorted(batch, key=soonest_key):
-        q, end, ev = quote(m), _time(m.get("endDate")), event_of(m)
-        days = f"{(end - now) / 86400:.0f}" if end else "?"
-        rules = " ".join(str(m.get("description") or "").split())[:280]
-        yes = f"{q['mid'] * 100:.1f}%" if q["mid"] is not None else "?"
-        book = (f"bid {q['bid']:.3f} / ask {q['ask']:.3f}" if q["bid"] is not None and q["ask"] is not None
-                else "book ?")
-        lines.append(f"- {m.get('id')} [{lane(m)}] {m.get('question')} · {days} days · Yes {yes} ({book}) · 24h "
-                     f"${q['volume24h'] or 0:,.0f} · moved {(q['move1d'] or 0) * 100:+.0f} points in a day, "
-                     f"{(q['move1w'] or 0) * 100:+.0f} in a week · event: {ev.get('title') or '-'} · rules: {rules}")
-    return "\n".join(lines) + "\n"
+        key = event_of(m).get("id") or m.get("id")
+        if per_ev.get(key, 0) >= per_event:
+            counts["a third market of one event"] = counts.get("a third market of one event", 0) + 1
+            continue
+        per_ev[key] = per_ev.get(key, 0) + 1
+        m["_via"] = "settled" if str(m.get("id")) in settled else "funnel"
+        agenda.append(m)
+    left = len(fresh) - sum(1 for m in agenda if m.get("_via") != "held") - counts.get("a third market of one event", 0)
+    if left > 0:
+        counts["past the agenda's size"] = left
+    return sorted(agenda, key=lambda m: soonest_key(m, now)), counts
 
 
 def line_core(line: str) -> str:
@@ -408,34 +433,17 @@ def line_core(line: str) -> str:
     return re.sub(r"^\s*(?:(?:[-+>\u2022]|\d+[.)])\s*)+", "", s).strip()
 
 
-PICK = re.compile(r"^PICK\b\s*:?\s*(?:market|id)?\s*#?\s*(\d+)", re.I)
-
-
-def scout_picks(folder) -> list[str]:
-    """The scouts' picks, interleaved across their files (each scout's best first), ids only, no repeats."""
-    from pathlib import Path
-    lists = []
-    for f in sorted(Path(folder).glob("picks-*.md")):
-        ids = [mt.group(1) for mt in (PICK.match(line_core(x)) for x in f.read_text().splitlines()) if mt]
-        lists.append(ids)
-    out: list[str] = []
-    for row in range(max((len(x) for x in lists), default=0)):
-        for ids in lists:
-            if row < len(ids) and ids[row] not in out:
-                out.append(ids[row])
-    return out
-
-
-def snapshot(markets: list[dict], agenda: list[dict], session: str) -> dict:
+def snapshot(markets: list[dict], agenda: list[dict], session: str, now: float | None = None) -> dict:
     """Everything sealed: every eligible market's numbers (the baseline scores them all) and the agenda."""
     out = {"session": session, "taken": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "agenda": [str(m.get("id")) for m in agenda], "markets": {}}
     on_agenda = set(out["agenda"])
     for m in markets:
-        ev = event_of(m)
+        ev, when = event_of(m), due(m, now)
         out["markets"][str(m.get("id"))] = {
             "id": str(m.get("id")), "slug": m.get("slug"), "question": m.get("question"), "lane": lane(m),
-            "event": str(ev.get("id") or ""), "end": m.get("endDate"), "tokens": tokens(m),
+            "event": str(ev.get("id") or ""), "end": m.get("endDate"), "due": iso(when) if when else None,
+            "tokens": tokens(m),
             "condition_id": m.get("conditionId"), "via": m.get("_via") if str(m.get("id")) in on_agenda else None,
             "neg_risk": bool(m.get("negRisk")), "weather": weather(m), **quote(m)}
     return out
@@ -457,7 +465,8 @@ def render(sheets: list[dict]) -> str:
     for i, s in enumerate(sheets, 1):
         lines += [f"## {i}. {s.get('question')}", "",
                   f"- id {s.get('id')} · lane {s.get('lane')} · created {str(s.get('createdAt') or '?')[:10]}"
-                  f" · resolves {str(s.get('endDate', '?'))[:10]} ({s.get('days_left', '?')} days)",
+                  f" · resolves {str(s.get('endDate', '?'))[:10]} ({s.get('days_left', '?')} days)"
+                  + (f" · the question's own date: {s['due']} ({s['days_to_due']} days)" if s.get("due") else ""),
                   f"- event: {s.get('event') or '-'}"]
         if s.get("other_outcomes"):
             lines.append(f"- the event's other outcomes: {', '.join(map(str, s['other_outcomes'][:30]))}")
@@ -478,24 +487,40 @@ def _get(url: str, params: dict | list | None = None):
     return r.json()
 
 
-def fetch_markets(pages: int = 30, now: float | None = None) -> list[dict]:
-    """Open markets ending within the day band, busiest first, tags included. Gamma serves 100 a page."""
+def iso(t: float) -> str:
+    return datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def fetch_markets(now: float | None = None, floor: float = C.FUNNEL_VOL7, pages: int = 20) -> list[dict]:
+    """Every open market ending a day out or later that traded at least `floor` dollars in the last 7 days, the
+    busiest first, tags included: the funnel's volume cut, done by Gamma (it sorts by 7-day volume and serves 100 a
+    page; paging stops at the floor). Gamma refuses offsets past ~2,000: if the floor is not reached by then, the
+    markets ending within the day band are read again on their own, so none due within a month is missed."""
     now = now or time.time()
-    lo = datetime.fromtimestamp(now + C.DAYS_BAND[0] * 86400, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    hi = datetime.fromtimestamp(now + C.DAYS_BAND[1] * 86400, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    out: list = []
-    for _ in range(pages):
-        try:
-            batch = _get(f"{C.GAMMA}/markets", {"limit": 100, "offset": len(out), "active": "true",
-                                                "closed": "false", "order": "volume24hr", "ascending": "false",
-                                                "include_tag": "true", "end_date_min": lo, "end_date_max": hi})
-        except Exception:
-            if out:          # Gamma refuses offsets past ~2,000: the busiest 2,000 are plenty
-                break
-            raise
-        if not batch:
-            break
-        out += batch
+    base = {"limit": 100, "active": "true", "closed": "false", "order": "volume1wk", "ascending": "false",
+            "include_tag": "true", "end_date_min": iso(now + C.DAYS_BAND[0] * 86400)}
+
+    def sweep(params: dict) -> tuple[list, bool]:
+        out: list = []
+        for _ in range(pages):
+            try:
+                batch = _get(f"{C.GAMMA}/markets", {**params, "offset": len(out)})
+            except Exception:
+                if out:
+                    return out, False
+                raise
+            if not batch:
+                return out, True
+            out += batch
+            if (_num(batch[-1].get("volume1wk")) or 0.0) < floor:
+                return out, True
+        return out, False
+
+    out, whole = sweep(base)
+    if not whole:
+        have = {str(m.get("id")) for m in out}
+        more, _ = sweep({**base, "end_date_max": iso(now + C.DAYS_BAND[1] * 86400)})
+        out += [m for m in more if str(m.get("id")) not in have]
     return out
 
 
