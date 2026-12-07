@@ -678,6 +678,18 @@ def test_stats_card():
     assert d["moves"][0]["why"] == f"$8.00 resting until {later[11:16]} UTC" and d["moves"][1]["why"] == "the chair passed"
     page = K.page(d)
     assert "$8.00 resting until" in page and "the chair passed" in page and "too close" not in page
+    # Dec 7: a review's SELL rested at our number and the card drew nothing; a pass under the floor read "passed".
+    L.append(C.TICKETS, {"id": "s11:7588117:3", "session": "s11", "market": "7588117", "side": "NO", "action": "SELL",
+                         "status": "open", "shares": 8.66, "price": 0.989, "mode": "live", "expires": later,
+                         "question": "Will P vs BQP be solved by December 31, 2026?"})
+    L.append(C.FORECASTS, {"id": "s11:5730983", "session": "s11", "market": "5730983", "q_blind": 0.24,
+                           "question": "Pedro Sánchez out as PM of Spain by January 15, 2027?",
+                           "decision": "PASS: our NO 68.9%: under the 75% floor"})
+    d = K.build({"mode": "live", "start_cash": 100})
+    sell = [m for m in d["moves"] if m["verb"] == "Selling"]
+    assert len(sell) == 1 and sell[0]["why"] == f"8.66 sh at 98.9¢ until {later[11:16]} UTC", d["moves"]
+    assert [m["why"] for m in d["moves"] if m["verb"] == "Passed"][-1] == "under the 75% floor", d["moves"]
+    assert "8.66 sh at 98.9¢" in K.page(d)
     if keep is None:
         C.DECISIONS.unlink()
     else:
