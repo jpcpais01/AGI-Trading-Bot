@@ -1,0 +1,30 @@
+Strategist: FORECAST: IBM 8w base +2% p0.45 bear -8% p0.30 bull +9% p0.25 — low-beta quality outruns QQQ while the unwind runs; bear: it breaks the base with software.
+Strategist: FORECAST: TLT 8w base -2% p0.45 bear -6% p0.30 bull +9% p0.25 — carry and no hedge inside a hiking cycle; bull: credit forces the Fed to stop.
+Strategist: FORECAST: SP500 8w base +0.5% p0.45 bear -3% p0.25 bull +3.5% p0.30 — breadth beats the AI-heavy NDX; bear: a "done" rally led by the beaten NDX names.
+Strategist: FORECAST: XYZ100 8w base -0.2% p0.90 bear -1% p0.10 — tracks QQQ; the gap is funding and basis.
+Analyst: FORECAST: IBM 8w base +3% p0.45 bear -9% p0.30 bull +12% p0.25
+Analyst: FORECAST: CRWD 8w base 0% p0.45 bear -12% p0.30 bull +10% p0.25
+Analyst: FORECAST: LLY 10w base +3% p0.50 bear -8% p0.25 bull +12% p0.25
+Analyst: FORECAST: TTWO 10w base +2% p0.50 bear -10% p0.25 bull +12% p0.25
+Analyst-frontier: FORECAST: IBM 8w base +3% p0.45 bear -9% p0.30 bull +13% p0.25 — the breakout holds into the January print
+Analyst-frontier: FORECAST: TSLA 8w base -2% p0.45 bear -12% p0.30 bull +10% p0.25 — the premium is gone
+Analyst-frontier: FORECAST: SPCX 8w base -3% p0.45 bear -15% p0.30 bull +15% p0.25 — unlock supply caps it
+Technician: FORECAST: IBM 8w base +4% p0.45 bear -10% p0.30 bull +13% p0.25
+Technician: FORECAST: CRWD 8w base +3% p0.45 bear -12% p0.30 bull +13% p0.25
+Technician: FORECAST: TSLA 8w base -3% p0.45 bear -12% p0.35 bull +10% p0.20
+Quant: FORECAST: IBM 8w base +2% p0.45 bear -12% p0.28 bull +14% p0.27 — late-Jan print inside; ~1.0% carry not in it
+Quant: FORECAST: XYZ100 26w base -0.3% p0.80 bear -1.5% p0.20 — basis/funding drag only
+Quant: FORECAST: SP500 8w base +0.5% p0.50 bear -3% p0.25 bull +4% p0.25 — breadth vs semis
+Quant: FORECAST: CRWD 8w base +2% p0.45 bear -12% p0.27 bull +12% p0.28 — revisions vs software de-rating
+Reviewer: FORECAST: IBM 8w base +2% p0.45 bear -9% p0.30 bull +10% p0.25 — low-beta quality grinds while the AI unwind runs; bear = software drags it to the 240-244 averages
+Reviewer: FORECAST: META 8w base +2% p0.45 bear -9% p0.30 bull +11% p0.25 — capex discipline re-rates its free cash flow; bear = the AI unwind takes the mega-caps
+Short-seller: FORECAST: IBM 8w base +1% p0.45 bear -9% p0.30 bull +10% p0.25
+Short-seller: FORECAST: CRWD 8w base +0% p0.45 bear -11% p0.30 bull +10% p0.25
+Short-seller: FORECAST: TLT 8w base -1% p0.45 bear -7% p0.30 bull +9% p0.25
+Short-seller: FORECAST: COST 8w base -1.5% p0.45 bear -7% p0.30 bull +5% p0.25
+Short-seller: FORECAST: LLY 10w base +2% p0.45 bear -9% p0.30 bull +10% p0.25
+Risk manager: FORECAST: IBM 8w base +3% p0.45 bear -9% p0.30 bull +12% p0.25 — the base breakout holds; bear: the AI unwind reaches software.
+Risk manager: FORECAST: COST 8w base +2% p0.45 bear -7% p0.30 bull +8% p0.25 — staples bid; the Dec 10 print swings it.
+Execution trader: FORECAST: IBM 8w base +3% p0.50 bear -8% p0.30 bull +10% p0.20 — low beta holds up in the unwind.
+Execution trader: FORECAST: CRWD 8w base +3% p0.45 bear -12% p0.30 bull +13% p0.25 — the shelf holds; bear: 213 breaks.
+Execution trader: FORECAST: AAPL 8w base +2% p0.55 bear -6% p0.25 bull +8% p0.20 — relative strength; bull: 361 breaks.
