@@ -35,12 +35,39 @@ for "mercury retrograde" rise above their average of the previous 6 weeks.**
 
 ![The survivor](results/mercury_chart.png)
 
+## Round 2: my own uncommon ideas (2026-12-07)
+
+João (00:25 UTC): "test ideas that aren't common or usually thought about ... come up with new cosmical strategies".
+153 new signals, 429 strategies (`features2.py`, `strategies2.py`, `run2.py`), same window, fees and luck filter, run
+alone and pooled with round 1 (1,404 strategies in all), then the older years.
+
+**None passed the luck filter.** Best: in QQQ only for the day session when the opening bell rings in Jupiter's
+planetary hour (t 3.27; luck matched it 18% of the time within round 2, 43% pooled). It is a weekday rule in disguise
+(Mondays outside summer, Wednesdays in summer) and only weakly held up in 1999-2021 (t 1.62).
+
+| Jan 2022 to Dec 2026, 2 bp a side | Return | Sharpe | Worst drop | Luck matched it (round 2 / all) | 1999-2021, same way |
+|---|---|---|---|---|---|
+| QQQ, always in | +69% | 0.40 | -35% | | |
+| Day session only in Jupiter's hour at the opening bell (20% of days) | +85% | 1.17 | -8% | 18% / 43% | t 1.62 |
+| Only on the Chinese almanac's Pig days (1 day in 12) | +81% | 1.22 | -5% | 65% / 95% | t 0.45 |
+| Out during the biblical Shmita year | +145% | 0.81 | -23% | 100% / 100% | t 3.00 |
+
+- Over all 27 years (1999-2026, luck filter on round 2): still nothing; the best are the Shmita year (t 3.52) and
+  staying out overnight when the closing bell rings in a Mars or Saturn hour (t 3.55), luck 20% and 18%. The Shmita
+  rule rests on four sabbatical years since 1999, two of them the dot-com crash and the 2008 crisis.
+- The astro-traders' own tools did nothing: the void-of-course Moon (t 0.84) and a Bradley-style siderograph (t -0.48).
+- Returns include T-bill interest while out (T-bills alone: +22%). Results: `results/strategies_round2.csv`.
+- New data (pulled through the built-in browser): NASA OMNI solar wind, Oulu neutron-monitor cosmic rays, IERS Earth
+  rotation, USGS M6+ earthquakes, JPL asteroid close approaches, Open-Meteo NYC pressure and PM2.5 and rain along the
+  Chicago-New Jersey microwave path.
+
 ## Run it
 
 ```
 python -m experiments.cosmic.run       # 975 strategies + the luck filter, ~10 s once features are cached
 python -m experiments.cosmic.stress    # the survivor's stress tests (by year, lookbacks, fees, extreme days, 1999-2021)
 python -m experiments.cosmic.chart     # results/mercury_chart.png
+python -m experiments.cosmic.run2      # round 2: 429 new strategies, luck filter alone and pooled, 1999-2021 look
 ```
 
 Iterate fast: `from experiments.cosmic import data, features; m = data.market().loc[data.WINDOW]` gives every QQQ

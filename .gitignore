@@ -20,6 +20,7 @@ experiments/strategy_hunt/results/*.png
 *.good.svg
 # cosmic patterns: derived features and the Yahoo side series (they download on first use)
 experiments/cosmic/data/features.pkl
+experiments/cosmic/data/features2.pkl
 experiments/cosmic/data/spy.csv
 experiments/cosmic/data/vix.csv
 experiments/cosmic/data/vix9d.csv

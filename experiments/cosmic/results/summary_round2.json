@@ -1,0 +1,25 @@
+{
+  "window": [
+    "2022-01-03",
+    "2026-12-04"
+  ],
+  "n_signals": 153,
+  "n_strategies": 429,
+  "n_strategies_pooled": 1404,
+  "n_shifts": 1195,
+  "qqq": {
+    "total": 0.692118686411924,
+    "cagr": 0.11320019640457502,
+    "vol": 0.23784775108635528,
+    "sharpe": 0.400489775716226,
+    "maxdd": -0.3482873715280167
+  },
+  "luck_round2_median": 2.944712910203604,
+  "luck_round2_95": 3.6312555415752277,
+  "luck_all_median": 3.2238023026922162,
+  "luck_all_95": 3.802943547781022,
+  "family_round2_p_below_5pct": 0,
+  "family_all_p_below_5pct": 0,
+  "single_p_below_5pct": 30,
+  "seconds": 12.1
+}
