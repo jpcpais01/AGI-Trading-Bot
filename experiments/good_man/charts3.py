@@ -109,8 +109,12 @@ def pillars_chart(out, panels, title, sub, first_year=2023):
     F = pd.read_csv(D / "round3_fifths.csv", parse_dates=["month"])
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9})
     n = len(panels); cols = 2 if n == 4 else min(n, 3); rows = int(np.ceil(n / cols))
-    fig, axes = plt.subplots(rows, cols, figsize=(10, 3.25 * rows + 1.4), dpi=200, sharey=True, squeeze=False)
-    fig.subplots_adjust(left=0.065, right=0.93, top=1 - 1.25 / (3.25 * rows + 1.4), bottom=0.1, hspace=0.55, wspace=0.22)
+    head, foot, row_h = 1.55, 0.45, 3.1                       # inches
+    H_in = head + foot + rows * row_h
+    fig, axes = plt.subplots(rows, cols, figsize=(10, H_in), dpi=200, sharey=True, squeeze=False)
+    fig.subplots_adjust(left=0.065, right=0.93, top=1 - (head + 0.05) / H_in, bottom=foot / H_in + 0.04,
+                        hspace=0.62, wspace=0.22)
+    y = lambda inch_from_top: 1 - inch_from_top / H_in
     for ax, (key, ptitle) in zip(axes.flat, panels):
         f = F[F.model == key].set_index("month")[["q0", "q1", "q2", "q3", "q4"]]
         ends = []
@@ -118,6 +122,7 @@ def pillars_chart(out, panels, title, sub, first_year=2023):
             pth = fifth_path(f, col); ax.plot(pth.index, pth.values, color=c, lw=lw, solid_joinstyle="round")
             ends.append((pth.values[-1], lab, c))
         style(ax); years(ax, first_year + 1, 2026)
+        ax.set_xlim(pd.Timestamp(f"{first_year}-03-01"), pd.Timestamp("2027-01-10"))      # one time axis for all
         end_labels(ax, ends, f.index[-1] + pd.offsets.MonthEnd(1), min_gap_frac=0.07, names=False)
         st = R[key]["fifths_test"]; fq = st["fifths"]
         ax.set_title(ptitle, loc="left", fontsize=10, weight="bold", color=TEXT, pad=16)
@@ -125,14 +130,13 @@ def pillars_chart(out, panels, title, sub, first_year=2023):
                           ).replace("-", M), transform=ax.transAxes, fontsize=7.5, color=TEXT2)
     for ax in axes.flat[n:]:
         ax.set_visible(False)
-    top = 1 - 0.35 / (3.25 * rows + 1.4)
-    fig.text(0.065, top, title, fontsize=13.5, weight="bold", color=TEXT, ha="left", va="top")
-    fig.text(0.065, top - 0.045 * 4.6 / (3.25 * rows + 1.4) * 2.2, sub, fontsize=8.8, color=TEXT2, ha="left", va="top")
+    fig.text(0.065, y(0.3), title, fontsize=13.5, weight="bold", color=TEXT, ha="left", va="top")
+    fig.text(0.065, y(0.68), sub, fontsize=8.8, color=TEXT2, ha="left", va="top")
     for i, (lab, c) in enumerate([("Best fifth", BLUE), ("Worst fifth", ORANGE)]):
-        x = 0.065 + i * 0.13; y = top - 0.1 * 4.6 / (3.25 * rows + 1.4) * 2.2
-        fig.add_artist(matplotlib.lines.Line2D([x, x + 0.025], [y, y], color=c, lw=2.2, solid_capstyle="round"))
-        fig.text(x + 0.032, y, lab, va="center", fontsize=8.5, color=TEXT)
-    fig.text(0.065, 0.025, "Each fifth: ~95 stocks, about a fifth of every sector, equal weight, held a month, before "
+        x = 0.065 + i * 0.13
+        fig.add_artist(matplotlib.lines.Line2D([x, x + 0.025], [y(1.08), y(1.08)], color=c, lw=2.2, solid_capstyle="round"))
+        fig.text(x + 0.032, y(1.08), lab, va="center", fontsize=8.5, color=TEXT)
+    fig.text(0.065, 0.2 / H_in, "Each fifth: ~95 stocks, about a fifth of every sector, equal weight, held a month, before "
              "fees. t: Newey-West t of the monthly best-minus-worst gap. Backtest, not live trading.",
              fontsize=6.9, color=TEXT2, ha="left")
     fig.savefig(out, dpi=200); plt.close(fig)
@@ -142,8 +146,8 @@ def models_chart(out, series, title, sub, foot, first_year=2023):
     """series: [(column in round3_navs.csv, label, color, linewidth)]; total return since the first date."""
     NAV = pd.read_csv(D / "round3_navs.csv", index_col=0, parse_dates=True)
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9})
-    fig, ax = plt.subplots(figsize=(8.6, 5.2), dpi=200)
-    fig.subplots_adjust(left=0.08, right=0.76, top=0.8, bottom=0.14)
+    fig, ax = plt.subplots(figsize=(8.6, 5.2 + 0.18 * len(foot)), dpi=200)
+    fig.subplots_adjust(left=0.08, right=0.76, top=0.8, bottom=0.08 + 0.035 * len(foot))
     ends = []
     for col, lab, c, lw in series:
         pth = weekly(NAV[col]); ax.plot(pth.index, pth.values, color=c, lw=lw, solid_joinstyle="round",
@@ -153,7 +157,7 @@ def models_chart(out, series, title, sub, foot, first_year=2023):
     fig.text(0.08, 0.93, title, fontsize=13.5, weight="bold", color=TEXT, ha="left")
     fig.text(0.08, 0.88, sub, fontsize=8.8, color=TEXT2, ha="left")
     for i, line in enumerate(foot):
-        fig.text(0.08, 0.055 - i * 0.03, line, fontsize=7.2, color=TEXT2, ha="left")
+        fig.text(0.08, 0.02 + 0.03 * (len(foot) - 1 - i), line, fontsize=7.2, color=TEXT2, ha="left")
     fig.savefig(out, dpi=200); plt.close(fig)
 
 

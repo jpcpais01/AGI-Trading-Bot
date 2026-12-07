@@ -48,6 +48,35 @@ def pick(S, px, key="score", n=N, keep=KEEP):
     return hist
 
 
+def load_caps():
+    return pd.read_csv(NBD / "monthly_caps.csv", index_col=0, parse_dates=True)
+
+
+def pick_fifth(S, px, key="score", caps=None, top=0.2, keep=0.3, worst=False):
+    """The best fifth of every sector each month (João, 2026-12-07 00:29 UTC: "forget the 30 names and do how you
+    think is best"). A holding stays while it ranks in its sector's top 30%, which cuts trading. Weights: equal
+    (caps None), or market cap within each sector with every sector at its share of all members' market cap, so the
+    portfolio looks like the S&P 500 minus the companies that fail the score. worst=True takes the bottom fifth."""
+    hist, hold = {}, set()
+    for m, g in S.dropna(subset=[key]).groupby("month"):
+        d = trade_day(px, m)
+        g = g[[t in px.columns and pd.notna(px.at[d, t]) for t in g.ticker]].drop_duplicates("ticker")
+        pr = g.groupby("sector")[key].rank(pct=True, ascending=not worst, method="first")    # 1 = best
+        sel = g[(pr > 1 - top) | (g.ticker.isin(hold) & (pr > 1 - keep))]
+        if caps is None:
+            w = pd.Series(1.0, index=sel.ticker.values)
+        else:
+            cd = caps.index[caps.index.searchsorted(d, side="right") - 1]
+            cap = caps.loc[cd]
+            gc = g.assign(cap=g.ticker.map(cap)).dropna(subset=["cap"])
+            sc = gc.groupby("sector").cap.sum() / gc.cap.sum()                    # sector weights, S&P-like
+            sel = sel.assign(cap=sel.ticker.map(cap)).dropna(subset=["cap"])
+            w = sel.cap / sel.groupby("sector").cap.transform("sum") * sel.sector.map(sc)
+            w.index = sel.ticker.values
+        hist[d] = w / w.sum(); hold = set(sel.ticker)
+    return hist
+
+
 def simulate_w(hist, px):
     """Daily NAV: target weights at each rebalance, drift in between, fees on every dollar traded."""
     reb = sorted(hist); nav, w, parts, turn = 1.0, pd.Series(dtype=float), [], []

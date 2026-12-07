@@ -1,0 +1,182 @@
+{
+ "Financials": {
+  "30 rank": {
+   "cagr": 0.2038,
+   "total": 0.9788,
+   "vol": 0.1442,
+   "sharpe": 1.0557,
+   "maxdd": -0.1463
+  },
+  "30 equal": {
+   "cagr": 0.1974,
+   "total": 0.9404,
+   "vol": 0.1401,
+   "sharpe": 1.0439,
+   "maxdd": -0.1479
+  },
+  "50 rank": {
+   "cagr": 0.1862,
+   "total": 0.8747,
+   "vol": 0.143,
+   "sharpe": 0.9603,
+   "maxdd": -0.1656
+  },
+  "95 equal": {
+   "cagr": 0.1664,
+   "total": 0.7622,
+   "vol": 0.1387,
+   "sharpe": 0.8638,
+   "maxdd": -0.1863
+  }
+ },
+ "Good Man, equal pillars": {
+  "30 rank": {
+   "cagr": 0.214,
+   "total": 1.0413,
+   "vol": 0.2117,
+   "sharpe": 0.8156,
+   "maxdd": -0.2737
+  },
+  "30 equal": {
+   "cagr": 0.23,
+   "total": 1.1418,
+   "vol": 0.2055,
+   "sharpe": 0.898,
+   "maxdd": -0.256
+  },
+  "50 rank": {
+   "cagr": 0.2129,
+   "total": 1.0345,
+   "vol": 0.1979,
+   "sharpe": 0.8538,
+   "maxdd": -0.2495
+  },
+  "95 equal": {
+   "cagr": 0.1674,
+   "total": 0.7672,
+   "vol": 0.1753,
+   "sharpe": 0.7205,
+   "maxdd": -0.2265
+  }
+ },
+ "Good Man, financials x2": {
+  "30 rank": {
+   "cagr": 0.2481,
+   "total": 1.2601,
+   "vol": 0.1951,
+   "sharpe": 1.0102,
+   "maxdd": -0.2469
+  },
+  "30 equal": {
+   "cagr": 0.2499,
+   "total": 1.2722,
+   "vol": 0.1861,
+   "sharpe": 1.0579,
+   "maxdd": -0.2123
+  },
+  "50 rank": {
+   "cagr": 0.2402,
+   "total": 1.2082,
+   "vol": 0.182,
+   "sharpe": 1.0348,
+   "maxdd": -0.2234
+  },
+  "95 equal": {
+   "cagr": 0.1758,
+   "total": 0.8148,
+   "vol": 0.1618,
+   "sharpe": 0.8115,
+   "maxdd": -0.2
+  }
+ },
+ "Trust": {
+  "30 rank": {
+   "cagr": 0.2028,
+   "total": 0.9729,
+   "vol": 0.1603,
+   "sharpe": 0.96,
+   "maxdd": -0.1914
+  },
+  "30 equal": {
+   "cagr": 0.1809,
+   "total": 0.8441,
+   "vol": 0.1561,
+   "sharpe": 0.8631,
+   "maxdd": -0.1829
+  },
+  "50 rank": {
+   "cagr": 0.1641,
+   "total": 0.7493,
+   "vol": 0.1523,
+   "sharpe": 0.7863,
+   "maxdd": -0.1812
+  },
+  "95 equal": {
+   "cagr": 0.1475,
+   "total": 0.6592,
+   "vol": 0.1408,
+   "sharpe": 0.7361,
+   "maxdd": -0.1888
+  }
+ },
+ "Name": {
+  "30 rank": {
+   "cagr": 0.1226,
+   "total": 0.5302,
+   "vol": 0.1729,
+   "sharpe": 0.4997,
+   "maxdd": -0.1818
+  },
+  "30 equal": {
+   "cagr": 0.1256,
+   "total": 0.5454,
+   "vol": 0.1568,
+   "sharpe": 0.552,
+   "maxdd": -0.18
+  },
+  "50 rank": {
+   "cagr": 0.142,
+   "total": 0.63,
+   "vol": 0.1605,
+   "sharpe": 0.6337,
+   "maxdd": -0.1823
+  },
+  "95 equal": {
+   "cagr": 0.1511,
+   "total": 0.6785,
+   "vol": 0.1412,
+   "sharpe": 0.7567,
+   "maxdd": -0.1802
+  }
+ },
+ "Vision": {
+  "30 rank": {
+   "cagr": 0.1665,
+   "total": 0.5123,
+   "vol": 0.4055,
+   "sharpe": 0.4814,
+   "maxdd": -0.4146
+  },
+  "30 equal": {
+   "cagr": 0.1514,
+   "total": 0.4604,
+   "vol": 0.3726,
+   "sharpe": 0.4543,
+   "maxdd": -0.3831
+  },
+  "50 rank": {
+   "cagr": 0.1545,
+   "total": 0.4708,
+   "vol": 0.3794,
+   "sharpe": 0.4599,
+   "maxdd": -0.4117
+  },
+  "95 equal": {
+   "cagr": 0.1884,
+   "total": 0.5897,
+   "vol": 0.2811,
+   "sharpe": 0.6084,
+   "maxdd": -0.2762
+  }
+ }
+}

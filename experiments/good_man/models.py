@@ -103,12 +103,20 @@ def evaluate(T, key, px, ret, irx, rf_m, label):
     hist = P.pick(T, px, key)
     nav, turn = P.simulate_w(hist, px)
     reb = sorted(hist)
+    navs = {"30": nav}
+    for name, kw in [("best fifth, equal", {}), ("worst fifth, equal", {"worst": True}),
+                     ("best fifth, cap", {"caps": CAPS}), ("worst fifth, cap", {"caps": CAPS, "worst": True})]:
+        navs[name], _ = P.simulate_w(P.pick_fifth(T, px, key, **kw), px)
     out = dict(label=label, key=key, first=str(reb[0].date()), fifths_test=sp, portfolio=P.stats(nav, irx),
+               fifth_portfolios={k: P.stats(v, irx) for k, v in navs.items() if k != "30"},
                names_changed_per_month=float(np.mean([len(set(hist[b].index) - set(hist[a].index))
                                                       for a, b in zip(reb, reb[1:])])),
                turnover_one_way_per_month=float(np.mean(turn[1:]) / 2),
                holdings_now={t: round(float(w), 4) for t, w in hist[reb[-1]].sort_values(ascending=False).items()})
-    return out, f, nav
+    return out, f, navs
+
+
+CAPS = P.load_caps()
 
 
 def main():
@@ -143,13 +151,20 @@ def main():
     res, F, NAV = {}, {}, {}
     for T, key, label, _ in runs:
         tag = label
-        r, f, nav = evaluate(T, key, px, ret, irx, rf_m, label)
-        res[tag], F[tag], NAV[tag] = r, f, nav
+        r, f, navs = evaluate(T, key, px, ret, irx, rf_m, label)
+        res[tag], F[tag], NAV[tag] = r, f, navs["30"]
+        for k, v in navs.items():
+            if k != "30":
+                NAV[f"{tag} | {k}"] = v
         s, p = r["fifths_test"], r["portfolio"]
+        fe, fc, fw = (r["fifth_portfolios"][k] for k in ("best fifth, equal", "best fifth, cap", "worst fifth, cap"))
         print(f"{label:44s} fifths best {s['fifths']['q4']['ann']*100:+5.1f}%/yr worst {s['fifths']['q0']['ann']*100:+5.1f}"
               f"  spread {s['mean_pct']:+.2f}%/mo t {s['t_nw']:+.2f} halves {s['first_half_pct']:+.2f}/"
               f"{s['second_half_pct']:+.2f} | 30-stock from {r['first']}: {p['cagr']*100:+.1f}%/yr "
               f"vol {p['vol']*100:.1f} sharpe {p['sharpe']:.2f} maxdd {p['maxdd']*100:.1f}")
+        print(f"{'':44s} best fifth equal {fe['cagr']*100:+.1f}%/yr sh {fe['sharpe']:.2f} dd {fe['maxdd']*100:.1f} | "
+              f"best fifth cap {fc['cagr']*100:+.1f}%/yr sh {fc['sharpe']:.2f} dd {fc['maxdd']*100:.1f} | "
+              f"worst fifth cap {fw['cagr']*100:+.1f}%/yr")
     for start in sorted({r["first"] for r in res.values()}):
         d0 = pd.Timestamp(start)
         for b in BENCH:
