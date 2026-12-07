@@ -636,14 +636,32 @@ def _wallet_view(wallet: str, acct: dict, ledger_nav: float) -> float:
     print(f"Wallet: cash ${cash:.2f} pUSD · {len(held)} positions worth ${value:.2f}" if cash is not None else
           f"Wallet: cash unreadable (no Polygon node answered) · {len(held)} positions worth ${value:.2f}")
     for w in held:
-        p = mine.get((w["condition_id"], w["outcome_index"]))
-        tag = "" if p else " [MANUAL: not the council's]"
-        if p and abs(p["shares"] - w["shares"]) > 0.05:
-            tag = f" [the ledger has {p['shares']:g} sh]"
-        if w["redeemable"]:
-            tag += " [resolved: claim it on polymarket.com]"
-        print(f"  wallet: {(w['title'] or '')[:60]} · {w['outcome']} {w['shares']:g} sh · value ${w['value']:.2f}{tag}")
+        print(f"  wallet: {(w['title'] or '')[:60]} · {w['outcome']} {w['shares']:g} sh · value ${w['value']:.2f}"
+              f"{_wallet_tag(w, mine, _council_tokens())}")
     return cash + value if cash is not None else ledger_nav
+
+
+def _council_tokens() -> set:
+    """Every (condition id, outcome index) the council ever traded live: open, sold or settled."""
+    return {(str(t.get("condition_id") or "").lower(), 0 if t.get("side") == "YES" else 1)
+            for t in L.tickets() if (t.get("mode") or "paper") == "live" and t.get("condition_id")}
+
+
+def _wallet_tag(w: dict, mine: dict, council: set) -> str:
+    """The note beside one wallet position. Dec 7: three lost weather bets the ledger had already settled showed as
+    "[MANUAL: not the council's] [resolved: claim it on polymarket.com]", worth $0 and nothing to claim."""
+    key = (w["condition_id"], w["outcome_index"])
+    p = mine.get(key)
+    if p:
+        tag = f" [the ledger has {p['shares']:g} sh]" if abs(p["shares"] - w["shares"]) > 0.05 else ""
+    elif key in council:
+        tag = " [settled in the ledger]"
+    else:
+        tag = " [MANUAL: not the council's]"
+    if w["redeemable"]:
+        tag += (" [resolved: claim it on polymarket.com]" if w["value"] >= 0.005 else
+                " [resolved: lost, nothing to claim]")
+    return tag
 
 
 # ---- phase 2: sighted ----

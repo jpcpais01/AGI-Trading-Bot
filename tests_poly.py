@@ -2096,6 +2096,22 @@ def test_resolve_fetches_in_parallel_in_order():
     assert sorted(calls) == [str(i) for i in range(1, 9)] and took < 0.3, (calls, took)
 
 
+def test_wallet_tag_settled_losers_are_not_manual_or_claimable():
+    """Dec 7: lost weather bets the ledger had settled showed as MANUAL and "claim it", worth $0."""
+    from poly import cli
+    mine = {("0xopen", 1): {"shares": 9.39}}
+    council = {("0xopen", 1), ("0xlost", 0), ("0xwon", 1)}
+    w = lambda cid, i, value, redeem, sh=9.39: {"condition_id": cid, "outcome_index": i, "value": value,
+                                                 "redeemable": redeem, "shares": sh}
+    assert cli._wallet_tag(w("0xopen", 1, 8.17, False), mine, council) == ""
+    assert cli._wallet_tag(w("0xopen", 1, 8.17, False, sh=5.0), mine, council) == " [the ledger has 9.39 sh]"
+    assert cli._wallet_tag(w("0xlost", 0, 0.0, True), mine, council) == \
+        " [settled in the ledger] [resolved: lost, nothing to claim]"
+    assert cli._wallet_tag(w("0xwon", 1, 6.83, True), mine, council) == \
+        " [settled in the ledger] [resolved: claim it on polymarket.com]"
+    assert cli._wallet_tag(w("0xjoao", 0, 3.0, False), mine, council) == " [MANUAL: not the council's]"
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0
