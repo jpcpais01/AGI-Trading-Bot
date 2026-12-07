@@ -1,0 +1,19 @@
+I2 favourites 80-99c: 1,818 bets with a ticket size; development cut points $91 and $171
+   small tickets                    587 bets   432 ev lost   45 paid 90.6c +1.67c [-0.88,+4.05] held  19d +2.7%/mo | dev +0.70c [-2.13,+3.62] n=437 | hold +4.50c [-0.38,+8.90] n=150 | 23: -5.7(30) 24: +1.6(257) 25: +3.1(197) 26: +1.3(103)
+   middle tickets                   623 bets   432 ev lost   50 paid 90.8c +0.74c [-1.85,+3.29] held  19d +1.2%/mo | dev +0.50c [-2.72,+3.75] n=437 | hold +1.29c [-3.28,+5.53] n=186 | 23: +5.1(31) 24: +2.0(232) 25: -0.7(264) 26: +0.2(96)
+   large tickets                    608 bets   428 ev lost   38 paid 92.6c +0.79c [-1.61,+2.88] held  24d +1.0%/mo | dev +1.32c [-1.53,+3.68] n=437 | hold -0.56c [-4.90,+3.78] n=171 | 23: -0.8(47) 24: +1.4(248) 25: +0.4(250) 26: +1.4(63)
+small minus large tickets, whole         +0.88c per $1 [-2.48, +4.09]
+small minus large tickets, development   -0.62c per $1 [-4.42, +2.99]
+small minus large tickets, holdout       +5.06c per $1 [-1.35, +11.15]
+theory not supported
+R41-b I2 in small-ticket markets     587 bets   432 ev lost   45 paid 90.6c +1.67c [-0.88,+4.05] held  19d +2.7%/mo | dev +0.70c [-2.13,+3.62] n=437 | hold +4.50c [-0.38,+8.90] n=150 | 23: -5.7(30) 24: +1.6(257) 25: +3.1(197) 26: +1.3(103)  -> fail
+
+for the record:
+I9 favourites 97-99.9c: 1,190 bets with a ticket size; development cut points $92 and $189
+   small tickets                    363 bets   220 ev lost    0 paid 98.6c +1.36c [+1.21,+1.51] held  20d +2.1%/mo | dev +1.26c [+1.10,+1.44] n=274 | hold +1.66c [+1.44,+1.88] n=89 | 23: +2.2(5) 24: +1.1(182) 25: +1.5(122) 26: +1.7(54)
+   middle tickets                   429 bets   318 ev lost    3 paid 98.1c +1.13c [+0.27,+1.84] held  17d +2.0%/mo | dev +1.19c [+0.06,+1.99] n=274 | hold +1.02c [-0.49,+1.79] n=155 | 23: +2.1(11) 24: +1.8(139) 25: +1.0(207) 26: +0.2(72)
+   large tickets                    398 bets   307 ev lost    0 paid 98.2c +1.81c [+1.69,+1.93] held  20d +2.8%/mo | dev +1.88c [+1.75,+2.03] n=274 | hold +1.65c [+1.43,+1.87] n=124 | 23: +1.6(33) 24: +2.0(156) 25: +1.8(145) 26: +1.5(64)
+crowd rule's own bets: 567 bets with a ticket size; development cut points $115 and $213
+   small tickets                    194 bets   164 ev lost   14 paid 90.0c +2.84c [-1.54,+6.94] held  16d +5.5%/mo | dev +3.18c [-2.11,+8.17] n=137 | hold +2.03c [-5.72,+8.75] n=57 | 23: +2.4(21) 24: +3.8(74) 25: +5.1(58) 26: -2.0(41)
+   middle tickets                   180 bets   141 ev lost    8 paid 89.9c +5.95c [+2.32,+9.13] held  23d +7.8%/mo | dev +5.11c [+0.77,+9.21] n=136 | hold +8.55c [+2.23,+13.64] n=44 | 23: +9.2(9) 24: +4.3(72) 25: +6.2(82) 26:+10.4(17)
+   large tickets                    193 bets   165 ev lost    7 paid 93.7c +2.59c [-0.60,+5.27] held  22d +3.6%/mo | dev +1.90c [-2.12,+5.05] n=137 | hold +4.27c [-1.95,+8.92] n=56 | 23: -2.3(20) 24: +1.2(77) 25: +6.6(70) 26: -0.4(26)

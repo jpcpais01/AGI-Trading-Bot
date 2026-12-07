@@ -1,0 +1,20 @@
+central-bank bets the crowd rule does not make    67 bets    40 ev lost    2 paid 93.6c +3.51c [-3.39,+7.83] held  19d +5.6%/mo | dev +1.03c [-10.09,+7.59] n=42 | hold +7.69c [+5.23,+10.48] n=25 | 23:+10.1(7) 24: -5.0(22) 25: +7.2(27) 26: +7.3(11)
+central-bank bets it already makes                39 bets    31 ev lost    0 paid 89.4c +11.86c [+9.22,+14.93] held  24d +15.1%/mo | dev +10.99c [+8.00,+14.75] n=28 | hold +14.09c [+9.32,+18.59] n=11 | 23:+13.9(8) 24: +8.8(15) 25:+14.8(11) 26:+11.4(5)
+
+whole period
+  crowd rule                               $100 -> $  309.7 worst  -19.4% cash idle  59% | 2023:$112 2024:$140 2025:$284 2026:$310
+  crowd rule + central banks               $100 -> $  286.7 worst  -19.5% cash idle  55% | 2023:$117 2024:$120 2025:$252 2026:$287
+  crowd rule + cash sleeve                 $100 -> $  431.6 worst  -19.1% cash idle  33% | 2023:$116 2024:$160 2025:$361 2026:$432
+  crowd rule + central banks + cash sleeve $100 -> $  383.9 worst  -19.1% cash idle  33% | 2023:$121 2024:$134 2025:$310 2026:$384
+
+from Jan 2024
+  crowd rule                               $100 -> $  264.9 worst  -19.5% cash idle  51% | 2024:$120 2025:$242 2026:$265
+  crowd rule + central banks               $100 -> $  233.3 worst  -19.5% cash idle  46% | 2024:$98 2025:$205 2026:$233
+  crowd rule + cash sleeve                 $100 -> $  356.1 worst  -19.2% cash idle  21% | 2024:$132 2025:$298 2026:$356
+  crowd rule + central banks + cash sleeve $100 -> $  301.9 worst  -19.1% cash idle  21% | 2024:$106 2025:$244 2026:$302
+
+holdout
+  crowd rule                               $100 -> $  163.1 worst  -14.9% cash idle  67% | 2025:$149 2026:$163
+  crowd rule + central banks               $100 -> $  174.9 worst  -15.9% cash idle  63% | 2025:$154 2026:$175
+  crowd rule + cash sleeve                 $100 -> $  190.5 worst  -14.4% cash idle  30% | 2025:$159 2026:$190
+  crowd rule + central banks + cash sleeve $100 -> $  201.0 worst  -15.0% cash idle  30% | 2025:$162 2026:$201

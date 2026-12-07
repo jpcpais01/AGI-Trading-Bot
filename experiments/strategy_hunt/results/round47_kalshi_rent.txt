@@ -1,0 +1,15 @@
+binary, settled, closed 2026-04-15..12-04, 10,000+ contracts: 4,131; open at the decision: 2,573 (2,573 in the test's categories)
+candle requests: 94
+quoted at the decision: 2,272
+R47 Kalshi favourites at 97-99c, 14 days out, at the ask + fee: 355 bets in 214 events, lost 8, paid 98.3c, -0.67c per $1 [-2.32, +0.76]
+   ranges by close date (one night = one bet): 355 bets in 50 dates, lost 8, paid 98.3c, -0.67c per $1 [-2.96, +0.92]
+   100,000+ contracts: 64 bets in 47 events, lost 2, paid 98.2c, -1.50c per $1 [-6.35, +1.75]
+   fee rounded up to a cent: 355 bets in 214 events, lost 8, paid 98.3c, -1.55c per $1 [-3.18, -0.13]
+   YES favourites: 126 bets in 84 events, lost 1, paid 98.3c, +0.84c per $1 [-0.91, +1.76]
+   NO favourites: 229 bets in 162 events, lost 7, paid 98.3c, -1.50c per $1 [-3.80, +0.35]
+   paid 97c: 58 bets in 52 events, lost 2, paid 97.0c, -0.67c per $1 [-5.84, +2.88]
+   paid 98c: 86 bets in 74 events, lost 4, paid 98.0c, -2.84c per $1 [-7.58, +0.74]
+   paid 99c: 152 bets in 102 events, lost 2, paid 99.0c, -0.39c per $1 [-2.59, +0.94]
+   one bet per event: 214 bets in 214 events, lost 3, paid 98.2c, +0.31c per $1 [-1.57, +1.73]
+   by category: Elections 155 (-0.92c, lost 4); Entertainment 105 (+0.60c, lost 1); Politics 58 (+1.65c, lost 0); Science and Technology 36 (-7.10c, lost 3); Companies 1 (+1.90c, lost 0)
+   lost: Will the margin of victory for Lula da Silva in the runoff of the 2026 Brazilian presidential election be between 3% and 6%? / Lula da Silva, 3-6% (NO 99c); Will Chris Van Hollen announce a run for Senate Democratic leader for the 120th Congress in 2026? / Chris Van Hollen (NO 97c); Top Chinese AI Company week of September 28th? / Xiaomi (NO 98c); Top Chinese AI Company week of September 21st? / Xiaomi (NO 98c); Will the margin of victory for Republicans in the governor election in Wyoming be at least 49 percentage points? / Barlow, 49+ pts (NO 99c); Will Luiz Inácio Lula da Silva receive at least 51% of the popular vote in the second round of the 2026 Brazilian presidential election? / At least 51% (NO 97c); Will any AI lab solve a Millennium Prize Problem before Dec 1, 2026? / Before Dec 1, 2026 (NO 98c); Focker-In-Law Rotten Tomatoes score? / Above 35 (YES 98c)

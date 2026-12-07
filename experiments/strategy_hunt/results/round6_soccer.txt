@@ -1,0 +1,16 @@
+draw markets 373, O/U 2.5 257; with an evening fill the day before: {'draw': 241, 'ou25': 139}
+S-a draws: Yes                       234 bets   234 ev lost  173 paid 23.7c +11.73c [-13.79,+40.26] held   1d +357.1%/mo | dev -23.68c [-100.00,+62.65] n=17 | hold +14.50c [-12.68,+43.54] n=217 | 25: -8.8(67) 26:+20.0(167)
+      won 26.1% of 234 at an average 23.7% paid
+   draws: No (the other side)        241 bets   241 ev lost   62 paid 75.6c +9.17c [-8.42,+36.69] held   1d +279.1%/mo | dev +10.27c [-13.80,+30.22] n=18 | hold +9.08c [-9.10,+39.50] n=223 | 25:+47.4(72) 26: -7.1(169)
+      won 74.3% of 241 at an average 75.6% paid
+S-b O/U 2.5: Under                   139 bets   130 ev lost   64 paid 51.5c +1.79c [-16.36,+18.25] held   1d +54.4%/mo | dev  +nanc [ +nan, +nan] n=0 | hold +1.79c [-16.36,+18.25] n=139 | 25:-27.6(6) 26: +3.1(133)
+      won 54.0% of 139 at an average 51.5% paid
+   O/U 2.5: Over (the other side)    139 bets   130 ev lost   75 paid 48.5c -8.00c [-25.13,+10.91] held   1d -243.5%/mo | dev  +nanc [ +nan, +nan] n=0 | hold -8.00c [-25.13,+10.91] n=139 | 25:+36.1(6) 26:-10.0(133)
+      won 46.0% of 139 at an average 48.5% paid
+              n    won   paid
+band                         
+(0.0, 0.2]   63  0.206  0.149
+(0.2, 0.25]  77  0.273  0.233
+(0.25, 0.3]  72  0.222  0.276
+(0.3, 0.35]  22  0.364  0.319
+(0.35, 1.0]   7  0.571  0.665

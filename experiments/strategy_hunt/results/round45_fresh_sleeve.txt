@@ -1,0 +1,8 @@
+listed 12,987 closed $100k+ markets; Yes/No, not sports or prices: 1,287
+resolved, ends 2026-10-05..2026-12-04: 1,287 in 384 events
+priced 14 days before the end (a point before 21:00 and points that evening): 510
+R45 favourites at 97-99.9c, 14 days out: 94 bets in 59 events, lost 0, paid 98.9c, +1.07c per $1 [+0.88, +1.28]  -> holds
+   one bet per event: 59 bets in 59 events, lost 0, paid 98.7c, +1.30c per $1 [+1.06, +1.53]
+   YES favourites: 10 bets in 9 events, lost 0, paid 98.2c, +1.81c per $1 [+1.26, +2.34]
+   NO favourites: 84 bets in 54 events, lost 0, paid 99.0c, +0.98c per $1 [+0.80, +1.18]
+

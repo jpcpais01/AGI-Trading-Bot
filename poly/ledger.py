@@ -94,13 +94,23 @@ def filled(t: dict) -> float:
 
 
 def resting(t: dict, now: float | None = None) -> float:
-    """Shares a live order may still trade: open or partly filled, not cancelled, not expired."""
-    if t.get("mode") != "live" or t.get("status") not in ("open", "partial") or t.get("cancelled_at"):
+    """Shares an order may still trade: open or partly filled, not cancelled, not expired. A live order, or a paper
+    maker SELL that rests above the mid until a later mark reaches it (`mark` fills it at its limit)."""
+    if t.get("status") not in ("open", "partial") or t.get("cancelled_at"):
         return 0.0
+    if t.get("mode") != "live" and not t.get("expires"):
+        return 0.0                # a paper ticket rests only when it was written as a resting order
     end = _epoch(t.get("expires"))
     if end is not None and end <= (time.time() if now is None else now):
         return 0.0
     return max(0.0, float(t["shares"]) - filled(t))
+
+
+def live_start(state: dict) -> float:
+    """The live book's starting cash: the wallet's cash at go-live plus every deposit, less every withdrawal João
+    reported (`poly flow`). Money in or out is neither profit nor loss: it moves the start and the cash together."""
+    return (float(state.get("start_cash") or C.START_CASH)
+            + sum(float(f.get("usd") or 0.0) for f in state.get("flows") or []))
 
 
 def account(tix: list[dict], outs: dict, start: float | None = None, mode: str = "paper",

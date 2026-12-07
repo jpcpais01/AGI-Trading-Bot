@@ -902,6 +902,11 @@ Analyst-2: FORECAST: RKLB 12w base +12% p0.5 bear -25% p0.35 bull +40% p0.15 —
 Quant: FORECAST: NVDA 8w base 5% p0.5 bear -10% p0.4 — p's add up to 0.9: not logged"""
     got = F.parse(text)
     assert [g["member"] for g in got] == ["Strategist", "Analyst-2"] and abs(got[1]["exp"] - 3.25) < 1e-9, got
+    # A Unicode minus (2026-12-04: six Execution trader lines were silently skipped) reads as "-".
+    uni = F.parse("Execution trader: FORECAST: TLT 8w base −3.7% p0.50 bear −10.7% p0.25 bull +9.3% p0.25"
+                  " — the price-only perp")
+    assert len(uni) == 1 and uni[0]["cases"]["bear"] == [-10.7, 0.25] and abs(uni[0]["exp"] + 2.2) < 1e-9, uni
+    assert uni[0]["why"] == "the price-only perp", uni
     mk = K.markets
     K.markets = lambda: {"xyz:XYZ100": {"markPx": "27000"}, "xyz:RKLB": {"markPx": "50"}}
     try:
@@ -1260,6 +1265,105 @@ def test_off_hours_stop_slippage():
         assert sizes[False] < sizes[True], sizes
     finally:
         K.us_cash_open = real
+
+
+def test_preview_shows_tagged_faces_up_close():
+    import tempfile
+    from pathlib import Path
+    from desk import session as S
+    svg = Path(tempfile.mkdtemp()) / "f.svg"
+    sheet = Path(tempfile.gettempdir()) / "desk_sketch_preview-faces.png"
+    svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">'
+                   '<rect width="1600" height="1000" fill="#333"/><g class="face" data-face="the Chair">'
+                   '<circle cx="400" cy="300" r="40" fill="#dba679"/></g></svg>')
+    out = S._preview_render(str(svg))
+    if "no headless browser" in out:
+        return  # CI has no browser: the render path cannot run there
+    assert "faces (1 at 4x)" in out and sheet.exists(), out
+    svg.write_text(svg.read_text().replace(' class="face" data-face="the Chair"', ""))
+    out = S._preview_render(str(svg))
+    assert "none tagged" in out and not sheet.exists(), out  # never an earlier draft's faces
+
+
+def test_preview_text_check_flags_a_label_across_an_icon_but_not_under_an_arc():
+    # Dec 6: "9 near misses in sight" ran through three padlocks (<use> stamps) and the check said OK; a ring
+    # inscription (text on a path) has a box as big as its arc, so box overlaps flagged labels it never touched.
+    import tempfile
+    from pathlib import Path
+    from desk import session as S
+    svg = Path(tempfile.mkdtemp()) / "t.svg"
+    svg.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000"'
+        ' viewBox="0 0 1600 1000" font-family="Georgia, serif"><defs>'
+        '<g id="lock"><rect x="-7" y="-2" width="14" height="11" fill="#ee0"/></g>'
+        '<g id="banner"><rect x="-100" y="-30" width="200" height="60" fill="#eee"/></g>'
+        '<path id="arc" d="M500,400 A300,300 0 0 1 1100,400"/></defs>'
+        '<rect width="1600" height="1000" fill="#222"/>'
+        '<use xlink:href="#lock" x="800" y="200"/>'
+        '<text x="800" y="205" font-size="14" text-anchor="middle" fill="#fff">nine near misses in sight</text>'
+        '<text font-size="12" fill="#fff"><textPath xlink:href="#arc" startOffset="50%" text-anchor="middle">'
+        'A RING INSCRIPTION ALONG THE ARC</textPath></text>'
+        '<text x="800" y="128" font-size="13" text-anchor="middle" fill="#fff">a label under the arc</text>'
+        '<use xlink:href="#banner" x="400" y="800"/>'
+        '<text x="400" y="805" font-size="14" text-anchor="middle">a flag on its banner</text>'
+        '<text x="1200" y="700" font-size="14">overlap one</text><text x="1210" y="703" font-size="14">overlap two</text>'
+        '</svg>')
+    out = S._preview_render(str(svg))
+    if "no headless browser" in out:
+        return  # CI has no browser: the render path cannot run there
+    assert 'text "nine near misses in sight" runs across a drawn icon (lock' in out, out
+    assert 'text "overlap one" overlaps text "overlap two"' in out, out
+    assert "a label under the arc" not in out and "a flag on its banner" not in out, out
+
+
+def test_preview_of_a_filed_sketch_leaves_no_copy_in_the_journal():
+    # Dec 6: the chair previewed the filed painting (sketches/<stamp>.svg) to look at its faces, and the preview's
+    # fallback copy (<stamp>.good.svg) landed next to it in the journal, one `git add` away from being committed.
+    import tempfile
+    from pathlib import Path
+    from desk import session as S
+    keep = S.SKETCHES, S._preview_render
+    try:
+        d = Path(tempfile.mkdtemp())
+        S.SKETCHES = d / "sketches"
+        S.SKETCHES.mkdir()
+        S._preview_render = lambda src: "Preview: rendered"
+        filed = S.SKETCHES / "20261206-1526.svg"
+        filed.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>')
+        assert "Preview: rendered" in S.preview(str(filed)) and not S._good(str(filed)).exists()
+        draft = d / "w.svg"  # the painter's draft still keeps its fallback copy
+        draft.write_text(filed.read_text())
+        S.preview(str(draft))
+        assert S._good(str(draft)).exists()
+    finally:
+        S.SKETCHES, S._preview_render = keep
+
+
+
+def test_daily_chart_nav_and_labels():
+    """The daily chart: a deposit is a cash flow, never P&L, whether the desk has booked it or not; the labels never
+    overlap; and the PNG renders (when matplotlib is installed)."""
+    from desk import chart
+    st = {"start_ms": 1000, "start_equity": 100.0, "flows": [{"ms": 5000, "usd": 50.0, "nav": 1.1}]}
+    samples = {500: 99.0, 2000: 110.0, 5000: 160.0, 6000: 165.0, 9000: 315.0}
+    pending = [{"ms": 9000, "usd": 150.0}]  # not booked yet; the sample at its very ms already includes it
+    navs = dict(chart.nav_series(st, samples, chart.unit_steps(st, samples, pending)))
+    assert navs[1000] == 1.0 and 500 not in navs  # the period starts at NAV 1.0; earlier samples are not ours
+    assert abs(navs[2000] - 1.1) < 1e-9 and abs(navs[5000] - 1.1) < 1e-9  # the booked $50 is not a gain
+    assert abs(navs[6000] - 1.134375) < 1e-9 and abs(navs[9000] - 1.134375) < 1e-9  # nor the unbooked $150
+    ys = chart.spread([0.0, 0.05, 0.1, 3.0], 0.2)
+    assert all(b - a >= 0.2 - 1e-9 for a, b in zip(sorted(ys), sorted(ys)[1:])) and ys[3] == 3.0
+    try:
+        import matplotlib  # noqa: F401
+    except ImportError:
+        return
+    pts = [(i * 3_600_000, 0.1 * i) for i in range(60)]
+    data = {"start": 1796369085645, "now": 1796369085645 + 60 * 3_600_000, "nav": 1.006, "equity": 98.0,
+            "series": [{"name": n, "what": w, "color": c, "pts": [(1796369085645 + t, v * k) for t, v in pts]}
+                       for k, (n, w, c) in enumerate(zip(["Portfolio", "XYZ100", "SP500"], ["", "Nasdaq-100", ""],
+                                                         chart.COLORS), 1)]}
+    out = chart.render(data, TMP / "charts" / "pnl-test.png")
+    assert out.exists() and out.stat().st_size > 10_000
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):

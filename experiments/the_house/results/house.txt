@@ -1,0 +1,69 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+weather markets in the labels: 531
+
+== 1. Engine check: the old stack from its saved bets (PR 70 E34, one pool: $591.7 (-18%), before $278.5, from Aug $210.8)
+old stack, this account                      whole $  591.7 ( -18%) | before Aug 2025 $ 278.5 (-18%) | from Aug 2025 $ 210.8 (-16%) | Sharpe 2.28 | gain per point of drop 26.9 | invested 69%
+
+== 2. From the old stack to B, one rule at a time (none chosen by its result)
+plain T2 (no crypto-model filter)            whole $  592.4 ( -18%) | before Aug 2025 $ 277.2 (-18%) | from Aug 2025 $ 211.9 (-16%) | Sharpe 2.29 | gain per point of drop 26.9 | invested 69%
++ once per market, no look-ahead             whole $  591.3 ( -18%) | before Aug 2025 $ 286.6 (-18%) | from Aug 2025 $ 204.7 (-14%) | Sharpe 2.29 | gain per point of drop 26.8 | invested 69%
++ no weather                                 whole $  590.1 ( -18%) | before Aug 2025 $ 286.0 (-18%) | from Aug 2025 $ 204.7 (-14%) | Sharpe 2.29 | gain per point of drop 26.8 | invested 69%
++ soonest-ending first = B                   whole $  613.9 ( -18%) | before Aug 2025 $ 297.6 (-18%) | from Aug 2025 $ 204.7 (-14%) | Sharpe 2.34 | gain per point of drop 28.1 | invested 69%
+  weather bets dropped: 14
+
+== 3. B and H as written (every stake x1)
+B (8-30 days)                                whole $  613.9 ( -18%) | before Aug 2025 $ 297.6 (-18%) | from Aug 2025 $ 204.7 (-14%) | Sharpe 2.34 | gain per point of drop 28.1 | invested 69%
+H (1-30 days)                                whole $  664.6 ( -36%) | before Aug 2025 $ 429.7 (-36%) | from Aug 2025 $ 153.4 (-33%) | Sharpe 1.22 | gain per point of drop 15.8 | invested 72%
+  B: 1535 bets, 34.5 a month, held 19.3 days on average; sales 326 (of them our own 99c+ winners 96), main bets still short of cash after selling 42
+  H: 2506 bets, 56.4 a month, held 13.3 days on average; sales 440 (of them our own 99c+ winners 168), main bets still short of cash after selling 67
+
+== 4. Bar part 1: more money at the same risk, in both halves
+  H, stakes x1.0: whole $  664.6 (worst drop -35.8%)  deeper than B (-18%)
+  H, stakes x0.9: whole $  656.9 (worst drop -31.4%)  deeper than B (-18%)
+  H, stakes x0.8: whole $  607.5 (worst drop -26.9%)  deeper than B (-18%)
+  H, stakes x0.7: whole $  542.8 (worst drop -23.8%)  deeper than B (-18%)
+  H, stakes x0.6: whole $  450.7 (worst drop -19.2%)  deeper than B (-18%)
+  H, stakes x0.5: whole $  392.8 (worst drop -15.7%)  <= B (-18%)
+H at k* = 0.5                                whole $  392.8 ( -16%) | before Aug 2025 $ 278.9 (-14%) | from Aug 2025 $ 140.1 (-16%) | Sharpe 1.57 | gain per point of drop 18.6 | invested 59%
+  before Aug 2025 $278.9 vs B $297.6; from Aug 2025 $140.1 vs B $204.7: part 1 FAILS
+  B scaled the same (x0.5), for reference:
+B at x0.5                                    whole $  326.3 (  -9%) | before Aug 2025 $ 205.8 ( -9%) | from Aug 2025 $ 157.7 ( -7%) | Sharpe 2.74 | gain per point of drop 24.9 | invested 55%
+
+== 5. Bar part 2: H's final-week bets (1-7 days before the end) on their own, per $1 after costs
+  final week, all tiers               971 bets  +1.0c [ -0.4, +2.9] lost  22 (prices said  33.0) held  3.8d | before Aug 2025  +1.6c (665) | from Aug 2025  -0.3c (306)
+  part 2 FAILS
+  final week, T1                      208 bets  +3.3c [ -2.7,+11.4] lost  14 (prices said  18.6) held  4.4d | before Aug 2025  +5.7c (144) | from Aug 2025  -2.2c (64)
+  final week, T2                       66 bets  -0.9c [ -8.6, +5.1] lost   4 (prices said   4.5) held  5.7d | before Aug 2025  -1.8c (56) | from Aug 2025  +4.4c (10)
+  final week, T3                      697 bets  +0.5c [ -0.1, +1.0] lost   4 (prices said   9.9) held  3.5d | before Aug 2025  +0.8c (465) | from Aug 2025  +0.0c (232)
+  for comparison, the same strategy's bets 8-30 days out:
+  8-30 days, T1                       476 bets  +4.0c [ +1.4, +6.3] lost  29 (prices said  49.9) held 20.4d | before Aug 2025  +3.5c (345) | from Aug 2025  +5.2c (131)
+  8-30 days, T2                       109 bets  +5.2c [ +3.1, +6.6] lost   1 (prices said   7.2) held 18.2d | before Aug 2025  +5.0c (91) | from Aug 2025  +6.4c (18)
+  8-30 days, T3                       950 bets  +1.2c [ +0.8, +1.5] lost   2 (prices said  13.9) held 18.8d | before Aug 2025  +1.0c (629) | from Aug 2025  +1.5c (321)
+  H, 1-3 days left                    602 bets  +0.6c [ -0.4, +1.5] lost   8 (prices said  16.2) held  2.8d | before Aug 2025  +0.9c (425) | from Aug 2025  -0.2c (177)
+  H, 4-7 days left                    369 bets  +1.7c [ -2.2, +6.6] lost  14 (prices said  16.8) held  5.5d | before Aug 2025  +2.9c (240) | from Aug 2025  -0.5c (129)
+  H, 8-14 days left                   411 bets  +3.5c [ +2.1, +4.8] lost   5 (prices said  19.7) held 11.3d | before Aug 2025  +3.4c (282) | from Aug 2025  +3.9c (129)
+  H, 15-30 days left                 1124 bets  +1.9c [ +0.9, +2.9] lost  27 (prices said  51.2) held 22.2d | before Aug 2025  +1.8c (783) | from Aug 2025  +2.3c (341)
+  final week, favourite 80-90c         85 bets  +6.4c [ -8.4,+26.5] lost  11 (prices said  12.9) held  5.0d | before Aug 2025 +10.8c (55) | from Aug 2025  -1.6c (30)
+  final week, favourite 90-95c        100 bets  -0.0c [ -6.6, +4.8] lost   6 (prices said   7.6) held  4.5d | before Aug 2025  +0.1c (81) | from Aug 2025  -0.4c (19)
+  final week, favourite 95-97c         39 bets  +2.7c [ +2.3, +3.2] lost   0 (prices said   1.6) held  6.5d | before Aug 2025  +2.5c (28) | from Aug 2025  +3.2c (11)
+  final week, favourite 97-100c       747 bets  +0.4c [ -0.2, +1.0] lost   5 (prices said  10.9) held  3.5d | before Aug 2025  +0.8c (501) | from Aug 2025  -0.3c (246)
+
+== 6. Reported: costs doubled (spread, fee; sales 0.4c under the mark), H at x0.5 vs B
+B, costs x2                                  whole $  491.5 ( -19%) | before Aug 2025 $ 254.7 (-19%) | from Aug 2025 $ 191.4 (-14%) | Sharpe 2.07 | gain per point of drop 20.6 | invested 69%
+H x0.5, costs x2                             whole $  331.4 ( -16%) | before Aug 2025 $ 246.8 (-16%) | from Aug 2025 $ 133.6 (-16%) | Sharpe 1.41 | gain per point of drop 14.3 | invested 59%
+
+== 7. Reported: each year's entries alone ($100 on 1 January, marked to Dec 4 2026), B / H at x0.5
+  2023: B $117.6 (-13%) / H $110.1 (-7%)
+  2024: B $161.0 (-18%) / H $173.9 (-14%)
+  2025: B $268.9 (-9%) / H $207.9 (-8%)
+  2026: B $121.4 (-14%) / H $99.1 (-16%)
+
+== 8. Reported, not deciding
+final week for T1-T2 only (T3 keeps 8-30)    whole $  741.6 ( -33%) | before Aug 2025 $ 409.5 (-33%) | from Aug 2025 $ 179.6 (-21%) | Sharpe 1.30 | gain per point of drop 19.2 | invested 70%
+tails only (T1 from 90c), 8-30 days          whole $  352.3 ( -12%) | before Aug 2025 $ 225.1 (-12%) | from Aug 2025 $ 156.3 ( -9%) | Sharpe 2.47 | gain per point of drop 21.9 | invested 66%
+tails only (T1 from 90c), 1-30 days          whole $  334.4 ( -23%) | before Aug 2025 $ 240.1 (-22%) | from Aug 2025 $ 139.0 (-23%) | Sharpe 1.54 | gain per point of drop 10.0 | invested 69%
+B with weather kept                          whole $  616.2 ( -18%) | before Aug 2025 $ 298.7 (-18%) | from Aug 2025 $ 204.7 (-14%) | Sharpe 2.34 | gain per point of drop 28.2 | invested 69%
+B in the old same-day order                  whole $  590.1 ( -18%) | before Aug 2025 $ 286.0 (-18%) | from Aug 2025 $ 204.7 (-14%) | Sharpe 2.29 | gain per point of drop 26.8 | invested 69%
+the crowd rule alone (no sleeve, no recycling) whole $  308.3 ( -19%) | before Aug 2025 $ 188.3 (-19%) | from Aug 2025 $ 163.1 (-15%) | Sharpe 1.63 | gain per point of drop 10.7 | invested 43%
+
+done in 13s

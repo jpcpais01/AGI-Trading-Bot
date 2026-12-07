@@ -1,0 +1,3 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+crowd rule, tonight's spreads                whole $308.3 (-19%) | Aug 2025 $162.9 (-15%)
+recommended, tonight's spreads               whole $478.3 (-19%) | Aug 2025 $201.6 (-16%)

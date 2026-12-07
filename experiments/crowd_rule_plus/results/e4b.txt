@@ -1,0 +1,57 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (2s)
+
+|edge| >= 0.1: 257 bets; mean edge at the decision 15.0c, vs the fill 8.6c
+  bought YES                            99 bets lost   53  all +18.5c [-12.8,+50.8]  dev +23.0c (61)  TEST +11.3c [-33.3,+64.1] (38)  held   14d | 24:+38.4(17) 25:+13.2(71) 26:+22.1(11)
+  bought NO                            158 bets lost   33  all +17.2c [ +4.0,+31.2]  dev +11.5c (108)  TEST +29.7c [ +5.5,+59.1] (50)  held   36d | 23:+32.3(2) 24: -1.0(49) 25:+30.9(93) 26:-11.9(14)
+  side price 0-20c                      26 bets lost   22  all +17.4c [-70.8,+128.7]  dev  +7.1c (17)  TEST +37.1c [-100.0,+276.9] (9)  held   15d | 24:+27.9(6) 25:+20.3(19) 26:-100.0(1)
+  side price 20-50c                     75 bets lost   39  all +32.2c [ +7.9,+56.4]  dev +25.7c (49)  TEST +44.5c [ -5.8,+91.7] (26)  held   27d | 24:+11.2(19) 25:+42.6(47) 26:+22.3(9)
+  side price 50-80c                     84 bets lost   22  all +12.1c [ -3.6,+26.8]  dev +12.9c (59)  TEST +10.0c [-17.2,+37.9] (25)  held   29d | 23:+40.8(1) 24: +3.7(23) 25:+17.0(55) 26:-10.3(5)
+  side price 80-100c                    72 bets lost    3  all  +9.4c [ +2.9,+14.4]  dev +11.5c (44)  TEST  +6.1c [ -6.7,+16.1] (28)  held   31d | 23:+23.8(1) 24: +7.7(18) 25:+11.4(43) 26: +2.8(10)
+  touch_up                             168 bets lost   70  all  +3.3c [-13.7,+21.0]  dev  +2.1c (120)  TEST  +6.4c [-31.6,+49.1] (48)  held   32d | 23:+32.3(2) 24: +7.9(58) 25: +2.7(97) 26:-20.7(11)
+  touch_down                            89 bets lost   16  all +44.9c [+17.6,+76.1]  dev +48.9c (49)  TEST +40.1c [ +6.4,+71.9] (40)  held   20d | 24:+18.2(8) 25:+53.0(67) 26:+21.8(14)
+  BTCUSDT                              140 bets lost   48  all +15.0c [ -1.4,+34.2]  dev +18.3c (83)  TEST +10.1c [-24.8,+42.3] (57)  held   31d | 23:+23.8(1) 24:+18.2(39) 25:+19.5(76) 26: -5.0(24)
+  ETHUSDT                               73 bets lost   21  all +15.5c [ -3.1,+35.0]  dev  +8.0c (52)  TEST +34.2c [ -1.7,+63.7] (21)  held   29d | 23:+40.8(1) 24: -3.4(22) 25:+19.8(49) 26:+196.8(1)
+  SOLUSDT                               31 bets lost   10  all +39.9c [-10.9,+87.9]  dev +42.4c (24)  TEST +31.1c [ -0.7,+132.1] (7)  held   14d | 24:+17.7(4) 25:+43.1(27)
+  XRPUSDT                               13 bets lost    7  all  +7.3c [-75.2,+94.7]  dev -30.8c (10)  TEST +134.1c [ +nan, +nan] (3)  held   19d | 24:-100.0(1) 25:+16.2(12)
+  biggest single wins (x stake):   day                                     question side        p      pnl
+20124 Will Solana dip to $140 by February 28 2025?  YES 0.089981 9.528443
+20060            Will Bitcoin hit $100k by Friday?  YES 0.125354 6.671421
+20365             Will XRP reach $3.10 in October?   NO 0.137397 6.022637
+20310         Will Bitcoin dip to $110K in August?  YES 0.183197 4.313588
+19760            Will BTC hit $50,000 in February?  YES 0.261080 2.758272
+20405     Will Bitcoin dip to $90,000 in November?  YES 0.261933 2.746260
+20307         Will Ethereum reach $4600 in August?  YES 0.262707 2.735423
+20459      Will Bitcoin dip to $85,000 in January?  YES 0.264895 2.705138
+  without the top 5 wins: +6.5c; median +17.6c; win rate 0.67 vs model 0.66 vs price 0.58
+  $100 at 1% a bet: $151.3 (worst -11%); from Aug 2025: $119.6 (worst -10%)
+  $100 at 2% a bet: $212.7 (worst -22%); from Aug 2025: $140.0 (worst -20%)
+  $100 at 3% a bet: $281.0 (worst -31%); from Aug 2025: $160.6 (worst -29%)
+  $100 at 5% a bet: $418.4 (worst -48%); from Aug 2025: $200.8 (worst -45%)
+
+|edge| >= 0.15: 152 bets; mean edge at the decision 19.9c, vs the fill 10.4c
+  bought YES                            54 bets lost   26  all +36.1c [ -8.1,+86.4]  dev +54.0c (36)  TEST  +0.2c [-48.8,+57.1] (18)  held   13d | 24:+48.8(13) 25:+36.1(36) 26: +3.4(5)
+  bought NO                             98 bets lost   24  all +13.6c [ -0.9,+28.4]  dev  +2.6c (64)  TEST +34.3c [+12.5,+61.1] (34)  held   29d | 23:+27.2(2) 24:-11.4(28) 25:+25.6(60) 26: +7.2(8)
+  side price 0-20c                       9 bets lost    7  all +102.2c [-100.0,+284.4]  dev +160.0c (7)  TEST -100.0c [ +nan, +nan] (2)  held    9d | 24:+91.8(4) 25:+110.6(5)
+  side price 20-50c                     42 bets lost   21  all +37.0c [ -0.5,+74.0]  dev +22.0c (30)  TEST +74.4c [ +4.2,+148.6] (12)  held   22d | 24:-16.6(11) 25:+62.1(28) 26: -1.1(3)
+  side price 50-80c                     64 bets lost   20  all  +6.6c [-11.7,+24.0]  dev  +0.1c (45)  TEST +21.9c [-16.6,+55.4] (19)  held   28d | 23:+30.5(1) 24: +3.7(24) 25: +5.9(37) 26:+40.9(2)
+  side price 80-100c                    37 bets lost    2  all +10.5c [ +0.9,+18.1]  dev +18.1c (18)  TEST  +3.3c [-15.5,+17.4] (19)  held   21d | 23:+23.8(1) 24:+21.1(2) 25:+12.5(26) 26: -0.5(8)
+  touch_up                             101 bets lost   40  all  +8.7c [-13.0,+32.3]  dev  +7.3c (70)  TEST +11.7c [-25.5,+47.2] (31)  held   24d | 23:+27.2(2) 24:+11.4(37) 25: +8.7(55) 26:-11.4(7)
+  touch_down                            51 bets lost   10  all +47.2c [ +9.0,+99.2]  dev +53.3c (30)  TEST +38.5c [ +9.9,+70.1] (21)  held   22d | 24:-26.2(4) 25:+57.5(41) 26:+25.8(6)
+  BTCUSDT                               89 bets lost   28  all +20.6c [ +0.8,+44.5]  dev +30.7c (54)  TEST  +5.0c [-26.9,+35.4] (35)  held   27d | 23:+23.8(1) 24:+31.5(24) 25:+22.5(52) 26:-10.2(12)
+  ETHUSDT                               36 bets lost   12  all +12.2c [-15.5,+42.7]  dev  -9.3c (26)  TEST +68.1c [+15.8,+119.0] (10)  held   21d | 23:+30.5(1) 24:-20.9(14) 25:+25.2(20) 26:+196.8(1)
+  SOLUSDT                               20 bets lost    7  all +47.8c [-26.6,+122.2]  dev +56.4c (14)  TEST +27.8c [-16.1,+132.1] (6)  held   13d | 24:-23.7(2) 25:+55.8(18)
+  XRPUSDT                                7 bets lost    3  all  +8.1c [-68.1,+79.5]  dev -15.5c (6)  TEST +149.8c [ +nan, +nan] (1)  held   19d | 24:-100.0(1) 25:+26.2(6)
+  biggest single wins (x stake):   day                                            question side        p      pnl
+20124        Will Solana dip to $140 by February 28 2025?  YES 0.089981 9.528443
+20060                   Will Bitcoin hit $100k by Friday?  YES 0.125354 6.671421
+20130   Will Bitcoin dip to $85,000 by February 28, 2025?  YES 0.247992 2.952698
+20187                   Will Bitcoin reach $95k in April?  YES 0.251729 2.895164
+20216                   Will Ethereum reach $2600 in May?  YES 0.284683 2.452048
+20126            Will Bitcoin dip to $80,000 by March 31?  YES 0.296965 2.311647
+20123        Will Solana dip to $160 by February 28 2025?  YES 0.299747 2.281408
+20365 Will Bitcoin reach $126,000 September 29-October 5?   NO 0.308160 2.193259
+  without the top 5 wins: +5.7c; median +20.3c; win rate 0.67 vs model 0.69 vs price 0.58
+  $100 at 1% a bet: $135.4 (worst -10%); from Aug 2025: $111.8 (worst -6%)
+  $100 at 2% a bet: $175.1 (worst -20%); from Aug 2025: $123.8 (worst -11%)
+  $100 at 3% a bet: $217.9 (worst -29%); from Aug 2025: $136.0 (worst -16%)
+  $100 at 5% a bet: $305.3 (worst -45%); from Aug 2025: $160.3 (worst -26%)

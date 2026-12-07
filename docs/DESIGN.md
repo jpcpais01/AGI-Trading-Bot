@@ -17,7 +17,7 @@ and reviewed by one council once a weekday, plus an EVENT council when the watch
 | Judgement gates | rules that need a *written* reason to break | `desk/cli.py` (`_plan`): `--low-rr`, `--noise-ok`, `--same-bet` |
 | Tools | the numbers | `desk/scout.py`, `desk/brief.py`, `desk/levels.py`, `desk/odds.py`, `desk/book.py` |
 | Forecast record | every member's base/bear cases vs QQQ, scored when they mature | `desk/forecast.py` (`journal/forecasts.jsonl`) |
-| Watcher | waking the desk between councils | `watcher/watch.py` (GitHub Actions, ~10 min) |
+| Watcher | waking the desk between councils | `watcher/watch.py` (every 10 min on João's server, `watcher/server.py`) |
 
 Rule of thumb: if breaking it could blow up the account, it is a cap in code. If breaking it is sometimes right, it
 is a gate that demands a reason (journaled with the trade). Everything else is the firm's judgement.
@@ -122,7 +122,9 @@ places its stop near liquidation, but it counts in full in the 5% and 30% caps).
 
 `desk book` and `desk status` print one PORTFOLIO line (net exposure vs the band, gross vs its cap, risk at the
 thesis stops vs 30%, the disaster stops, margin vs 95%, the ETF/stock mix, slots, open P&L, the record), and
-`desk mark` logs NAV vs the QQQ proxy, exposure and P&L (`equity.csv`).
+`desk mark` logs NAV vs the QQQ proxy, exposure and P&L (`equity.csv`). `desk chart` (read-only) draws NAV since the
+start against the XYZ100 and SP500 perps, from Hyperliquid's account-value history with every cash flow taken out; a
+daily task posts it.
 A position with no open journal row is João's (`[MANUAL]`): the desk doesn't manage it, but it uses the account's
 slots, exposure, margin and risk room and blocks its coin (Hyperliquid nets one position per coin).
 

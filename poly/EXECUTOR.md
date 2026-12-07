@@ -1,13 +1,19 @@
-# The executor: set it up once on your computer
+# The executor: set it up once
 
 The council in the cloud never holds a key. In live mode it writes order tickets, and this small program on your
-computer places them on Polymarket with a **session key**: a key your wallet authorizes to place and cancel orders
-but that **cannot withdraw** (Polymarket's rule). You can end it at any time (`revoke`), and it expires by itself
-after 180 days. The code is one file, [`executor.py`](executor.py), short enough to read.
+own server or computer places them on Polymarket with a **session key**: a key your wallet authorizes to place and
+cancel orders but that **cannot withdraw** (Polymarket's rule). You can end it at any time (`revoke`), and it
+expires by itself after 180 days. The code is one file, [`executor.py`](executor.py), short enough to read.
+
+**Where it runs.** Best on an always-on server: [AWS.md](AWS.md) sets one up step by step (Stockholm, free for 6
+months), and then nothing depends on your PC being on. The steps below put it on your own Windows computer instead.
+On Linux the same steps work with `python3 -m venv .venv-poly` and `.venv-poly/bin/...`: the key goes in
+`~/.poly-executor/session.key`, a file only you can read, and `install` sets up a sandboxed systemd timer.
 
 ## What you need
 
-- Windows (macOS and Linux work too) with **Python 3.11 or newer** (python.org) and **Git** (git-scm.com).
+- Windows (macOS and Linux work too) with **Python 3.11 or newer** (python.org) and **Git** (git-scm.com). On a
+  server, [AWS.md](AWS.md)'s install line puts both there.
 - Your Polymarket **wallet address**: the address in polymarket.com's profile menu, the one that holds your cash.
 - Your wallet's **owner private key**, used once during setup and never stored:
   - if you signed up with email or Google, export it at reveal.magic.link/polymarket ("Export private key");
@@ -33,28 +39,29 @@ after 180 days. The code is one file, [`executor.py`](executor.py), short enough
 4. **Tell Claude** in the Polymarket project's chat: "self-test passed", with the wallet address and the cash it
    printed (both are public; never paste a key anywhere). Claude then switches the council to LIVE
    ([MANUAL.md](MANUAL.md), "Going live").
-5. **Turn it on**: `.venv-poly\Scripts\python poly\executor.py install`. Every 10 minutes while you're logged in,
+5. **Turn it on**: `.venv-poly\Scripts\python poly\executor.py install`. Every minute while you're logged in,
    it fetches the council's journal and places, checks or cancels orders. On a laptop, untick "Start the task only
    if the computer is on AC power" in Task Scheduler (the install prints where).
 
 ## Every day: nothing
 
-The council meets once a day; its orders rest for 8 hours and expire by themselves. If your computer is off when
-the council decides, its orders are skipped (never placed late) and the next council decides again.
+The council meets once a day; its orders rest for 8 hours and expire by themselves. If the executor's computer is
+off when the council decides, its orders are skipped (never placed late) and the next council decides again: one
+more reason for a server.
 
 | Command | What it does |
 | --- | --- |
-| `executor.py status` | its limits, the last run, open orders and the recent log (no network) |
+| `executor.py status` | where the key is, the schedule (Linux: next and last run), its limits, open orders and the recent log (no network) |
 | `executor.py run` | a dry run: what it would do right now |
-| `executor.py check` | the wallet, the key's days left, the cash, close-only mode |
+| `executor.py check` | the wallet, the key's days left, the cash, close-only mode, and whether Polymarket takes orders from this computer's location |
 | `executor.py uninstall` | stops the schedule |
 | `executor.py revoke` | ends the session key (asks for the owner key again); Polymarket cancels its orders |
 | `executor.py setup` | again after 180 days, or to replace the key |
 
 ## Its own limits
 
-They live in `%USERPROFILE%\.poly-executor\config.json` on your computer. They are yours to change; the council
-cannot change them.
+They live in `~/.poly-executor/config.json` (Windows: `%USERPROFILE%\.poly-executor\config.json`) on the computer
+that runs it. They are yours to change; the council cannot change them.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -69,10 +76,13 @@ cannot change them.
 
 - Move or withdraw money: the session key can't, and the code never asks.
 - Change its own code: it reads the journal with `git fetch` and `git show` only. New code arrives only when you
-  `git pull` yourself.
+  `git pull` yourself (on a server, the install line again). On Linux, systemd's sandbox makes the scheduled runs
+  unable to write anything but `~/.poly-executor` and the repository's `.git`.
+- Place an order while Polymarket says this computer's location may not trade (it asks
+  `polymarket.com/api/geoblock` before placing; checks and cancels go on).
 - Buy while the council is paused or in paper mode (selling and cancelling still work in a pause).
 - Trade a market about Anthropic or Claude.
 - Send the order heartbeat (that would arm Polymarket's cancel-all on the account).
 
-Its log is `%USERPROFILE%\.poly-executor\executor.log`. The cloud never sees it: the council reads what filled from
-the wallet's public trades (`python -m poly sync`).
+Its log is `~/.poly-executor/executor.log` (Windows: `%USERPROFILE%\.poly-executor\executor.log`). The cloud never
+sees it: the council reads what filled from the wallet's public trades (`python -m poly sync`).

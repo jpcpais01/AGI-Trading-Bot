@@ -3,15 +3,17 @@ Run: python tests_poly.py"""
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 TMP = Path(tempfile.mkdtemp())
 os.environ["POLY_JOURNAL"] = str(TMP / "journal")
+os.environ["POLY_OFFLINE"] = "1"        # `size` and `shortlist` never ask a Polygon node or sync in the tests
 
 from poly import book as B  # noqa: E402
 from poly import config as C  # noqa: E402
@@ -115,30 +117,108 @@ def test_lint_session_quarantines_and_reports_kinds_only():
     assert "31 cents" in q
 
 
+def test_lint_reads_every_censor_batch_on_the_sealed_side():
+    """Dec 4: five Censors wrote cards-a..e.jsonl into the blind folder and the chair merged them by hand; a seat saw
+    the unlinted files beside the clean one. Batches now live in ledger/censor/<session>/ and the lint reads them all."""
+    session = "20261204-1600"
+    sealed.seal({"session": session, "markets": {"8": {"id": "8", "slug": "m-8", "mid": 0.42}}}, session, C.SEALED)
+    folder = C.LEDGER / "censor" / session
+    folder.mkdir(parents=True, exist_ok=True)
+    card = lambda i, claim: json.dumps({"id": i, "market": "8", "claim": claim, "source": "https://x.example/a",
+                                        "date": "2026-12-04"}) + "\n"
+    (folder / "cards-a.jsonl").write_text(card(1, "The hearing is set for 10 December."))
+    (folder / "cards-b.jsonl").write_text(card(200, "Shares changed hands at 42 cents.") + card(201, "Two votes."))
+    stray = C.RESEARCH / session
+    stray.mkdir(parents=True, exist_ok=True)
+    (stray / "cards.jsonl").write_text(card(999, "An old unlinted card."))
+    assert wall.censor_files(session) == [folder / "cards-a.jsonl", folder / "cards-b.jsonl"]
+    r = wall.lint_session(session)
+    assert r["cards"] == 3 and r["clean"] == 2 and r["files"] == 2 and not r["blind_folder"]
+    assert dict(r["held"]) == {200: ["sealed-price"]}
+    clean = [json.loads(x)["id"] for x in (stray / "cards.clean.jsonl").read_text().splitlines()]
+    assert clean == [1, 201]                                                  # the stray file is never read
+    (folder / "cards-a.jsonl").unlink(); (folder / "cards-b.jsonl").unlink()
+    r = wall.lint_session(session)                                            # an older session: the old path
+    assert r["cards"] == 1 and r["blind_folder"]
+
+
 # ---- the book ----
+
+class floor_off:
+    """The sizing arithmetic alone, the 75% floor off: the design's examples are long shots, which the floor (João,
+    2026-12-06) now refuses before any arithmetic. test_the_floor_and_the_day_limit covers the floor itself."""
+
+    def __enter__(self):
+        self.saved, C.MIN_SIDE_PROB = C.MIN_SIDE_PROB, 0.0
+
+    def __exit__(self, *exc):
+        C.MIN_SIDE_PROB = self.saved
+
 
 def test_blend_and_the_design_example():
     assert abs(B.blend(0.30, 0.20) - 0.2466) < 1e-4
     assert abs(B.blend(0.30, 0.30) - 0.30) < 1e-9
     q = B.blend(0.30, 0.20)
-    plan = B.plan(q, B.Quote(0.19, 0.21, 0.01, 5, 0.05, 1), B.Book(100, 100), "m1")
-    assert plan.ok and plan.side == "YES" and plan.maker and plan.price == 0.20
-    assert abs(plan.kelly - 0.0583) < 1e-3 and abs(plan.stake - 1.457) < 0.01 and plan.shares == 7.28
-    taker = B.plan(q, B.Quote(0.19, 0.21, 0.01, 5, 0.05, 1), B.Book(100, 100), "m1", taker=True)
-    assert not taker.ok and "under the 4-point minimum" in taker.reason      # the ask and the fee eat the edge
+    no = B.plan(q, B.Quote(0.19, 0.21, 0.01, 5, 0.05, 1), B.Book(100, 100), "m1")
+    assert not no.ok and no.reason == "our YES 24.7%: under the 75% floor" and no.side == "YES", no.reason
+    with floor_off():
+        plan = B.plan(q, B.Quote(0.19, 0.21, 0.01, 5, 0.05, 1), B.Book(100, 100), "m1")
+        assert plan.ok and plan.side == "YES" and plan.maker and plan.price == 0.20
+        assert abs(plan.kelly - 0.0583) < 1e-3 and abs(plan.stake - 1.457) < 0.01 and plan.shares == 7.28
+        taker = B.plan(q, B.Quote(0.19, 0.21, 0.01, 5, 0.05, 1), B.Book(100, 100), "m1", taker=True)
+        assert not taker.ok and "under the 4-point minimum" in taker.reason      # the ask and the fee eat the edge
+
+
+def test_the_floor_and_the_day_limit():
+    """João, 2026-12-06: buy only a side we rate 75%+ ("so we dont bet in ones that are very low chance, even for our
+    thinking") in a market that ends within 1.5 months. Our number is the blend, so the council must rate the side
+    higher still: with the market at 60%, about 86%."""
+    assert C.MIN_SIDE_PROB == 0.75 and C.DAYS_BAND == (1.0, 45.0)
+    quote = B.Quote(0.59, 0.61)
+    assert B.blend(0.85, 0.60) < 0.75 < B.blend(0.86, 0.60)
+    low = B.plan(B.blend(0.85, 0.60), quote, B.Book(100, 100), "m1")
+    assert not low.ok and "under the 75% floor" in low.reason and low.side == "YES", low.reason
+    high = B.plan(B.blend(0.86, 0.60), quote, B.Book(100, 100), "m1")
+    assert high.ok and high.side == "YES" and high.q >= 0.75, high.reason
+    # The side the blend favours is the one judged: our NO at 70% is under the floor, at 80% it is bought
+    assert "our NO 70.0%: under the 75% floor" == B.plan(0.30, quote, B.Book(100, 100), "m1").reason
+    assert B.plan(0.20, quote, B.Book(100, 100), "m1").ok
+    edge = B.plan(0.75, B.Quote(0.59, 0.61), B.Book(100, 100), "m1")          # exactly 75%: the floor allows it
+    assert edge.ok and abs(edge.q - 0.75) < 1e-9, edge.reason
+    # Every way in obeys it: the ask, a resting bid, an add to a held market, a catalyst
+    for how in ("best", "take", "make"):
+        assert "floor" in B.entry(0.30, quote, B.Book(100, 100), "m1", how=how).reason
+    held = B.Book(100, 90, exposure={"m1": 5.0}, positions=1)
+    assert "floor" in B.plan(0.30, quote, held, "m1").reason
+    assert "floor" in B.plan(0.30, quote, B.Book(100, 100), "m1", kind="catalyst").reason
+    # 1.5 months at most to the scheduled end (João, 2026-12-06); unknown days are not checked here (the scan is)
+    far = B.entry(0.20, quote, B.Book(100, 100), "m1", days=46)
+    assert not far.ok and far.reason == "ends in 46 days: past the 45-day limit", far.reason
+    assert B.entry(0.20, quote, B.Book(100, 100), "m1", days=45).ok and B.entry(0.20, quote, B.Book(100, 100), "m1").ok
+    # The shortlist's count line buckets them
+    from poly import cli
+    assert cli._why_not(low.reason) == "our side under the 75% floor" == cli.FLOOR_WHY
+    assert cli._why_not(far.reason) == "ends past 45 days" == cli.DAYS_WHY
 
 
 def test_no_side_spread_and_caps():
     quote = B.Quote(0.59, 0.61)
-    plan = B.plan(0.30, quote, B.Book(100, 100), "m1")
-    assert plan.ok and plan.side == "NO" and abs(plan.price - 0.40) < 1e-9 and abs(plan.q - 0.70) < 1e-9
+    plan = B.plan(0.20, quote, B.Book(100, 100), "m1")
+    assert plan.ok and plan.side == "NO" and abs(plan.price - 0.40) < 1e-9 and abs(plan.q - 0.80) < 1e-9
     assert plan.notional <= 8.0 + 1e-9 and "8% in one market" in plan.reason   # Kelly wants more: the cap binds
+    with floor_off():
+        _caps_and_books(quote)
+
+
+def _caps_and_books(quote):
+    """The spread limit, the ask in a tight book and every cap, on a NO the floor would refuse (our 55%)."""
     wide = B.plan(0.45, B.Quote(0.55, 0.65), B.Book(100, 100), "m1")
     assert not wide.ok and "spread" in wide.reason
     take = B.plan(0.45, B.Quote(0.58, 0.62), B.Book(100, 100), "m1", taker=True)
-    assert not take.ok and "spread" in take.reason                              # 4 points: too wide to take
-    full = B.Book(100, 100, exposure={str(i): 1.0 for i in range(15)}, positions=15)
-    assert not B.plan(0.45, quote, full, "new").ok
+    assert take.ok and not take.maker and abs(take.price - 0.42) < 1e-9       # a 4-point book: buy NO at the ask
+    assert "spread" in B.plan(0.45, B.Quote(0.565, 0.635), B.Book(100, 100), "m1", taker=True).reason   # 7: no
+    full = B.Book(100, 100, exposure={str(i): 1.0 for i in range(C.CAP_POSITIONS)}, positions=C.CAP_POSITIONS)
+    assert not B.plan(0.45, quote, full, "new").ok and C.CAP_POSITIONS == 40 and C.CAP_DEPLOYED == 1.0
     assert B.plan(0.45, quote, full, "3").ok                                   # adding to a held market is fine
     group = B.Book(100, 100, exposure={"a": 8, "b": 8}, groups={"g": 19.5}, positions=2)
     assert not B.plan(0.45, quote, group, "c", group="g").ok                   # $0.50 left in the group
@@ -146,9 +226,35 @@ def test_no_side_spread_and_caps():
     assert p.ok and p.notional <= 3.0 + 1e-9 and "catalyst" in p.reason        # 25% of NAV in catalysts
     assert p.cost > 0                                                           # a catalyst pays to get out
     assert not B.plan(0.45, quote, B.Book(100, 100, catalyst=24.0), "m1", kind="catalyst").ok   # $1 < 5 shares
+    # The server's own 24-hour buying limit (João's max_day_usd): a ticket past it would wait there and go stale
+    day = B.plan(0.45, quote, B.Book(100, 100, day_left=2.0), "m1")
+    assert day.ok and day.shares == 5 and "server's 24-hour buying limit" in day.reason, day.reason
+    day = B.plan(0.45, quote, B.Book(100, 100, day_left=1.0), "m1")
+    assert not day.ok and "server's 24-hour buying limit" in day.reason, day.reason
+    assert B.plan(0.45, quote, B.Book(100, 100, exposure={"x": 99.0}, positions=1), "m1").ok is False   # 100% deployed
+
+
+def test_entry_buys_at_the_ask_when_the_edge_there_clears():
+    # João, 2026-12-04: "stop waiting for things to fill": the ask first, a resting bid only as the fallback
+    lula = B.entry(B.blend(0.03, 0.1735), B.Quote(0.15, 0.197, 0.001, 5, 0.01, 1), B.Book(100, 100), "m1")
+    assert lula.ok and not lula.maker and lula.side == "NO" and abs(lula.price - 0.85) < 1e-9 and not lula.take_why
+    assert lula.net > C.MIN_EDGE and lula.notional <= 8.0 + 1e-9              # the 8%-a-market cap still binds
+    q, quote = B.blend(0.30, 0.20), B.Quote(0.19, 0.21, 0.01, 5, 0.05, 1)      # the design example: the fee eats it
+    with floor_off():
+        rest = B.entry(q, quote, B.Book(100, 100), "m1")
+        assert rest.ok and rest.maker and rest.price == 0.20 and "under the 4-point minimum" in rest.take_why
+        assert not B.entry(q, quote, B.Book(100, 100), "m1", how="take").ok       # --taker: the ask or nothing
+    made = B.entry(B.blend(0.03, 0.1735), B.Quote(0.15, 0.197, 0.001, 5, 0.01, 1), B.Book(100, 100), "m1",
+                   how="make")
+    assert made.ok and made.maker and abs(made.price - 0.804) < 1e-9          # --maker: a tick over the bid
 
 
 def test_minimum_order_rounding():
+    with floor_off():
+        _minimum_order_rounding()
+
+
+def _minimum_order_rounding():
     quote = B.Quote(0.19, 0.21, min_size=5)                                    # 5 shares at 0.20 = $1.00
     up = B.plan(0.245, quote, B.Book(50, 50), "m1")                            # quarter-Kelly $0.70: round up
     assert up.ok and up.shares == 5 and abs(up.notional - 1.0) < 1e-9, up.as_dict()
@@ -204,6 +310,53 @@ def test_scores():
           {"market": "2", "q_blind": 0.8, "p_mid": 0.6, "lane": "esports", "seats": {"A": 0.7, "B": 0.9}}]
     s = SC.summary(fc, {"1": 0.0, "2": 1.0})
     assert s["resolved"] == 2 and s["skill_vs_market"] > 0 and set(s["seats"]) == {"A", "B"}
+    assert s["leans"]["No"]["n"] == 1 and s["leans"]["Yes"]["n"] == 1             # Dec 5: No and Yes leans apart
+    assert s["leans"]["No"]["brier_ours"] < s["leans"]["No"]["brier_market"]
+
+
+def test_score_by_how_sure_we_were():
+    """João, 2026-12-06: the 75% floor is judged on real results. Forecasts (bet or not) and bets, by our number for
+    the side (the blend), against the crowd's."""
+    fc = [{"market": "1", "q_blind": 0.10, "p_mid": 0.30},                       # blend 18%: our No 82%
+          {"market": "2", "q_blind": 0.90, "q_informed": 0.97, "q_blend": 0.95, "p_mid": 0.70, "p_reveal": 0.80},
+          {"market": "3", "q_blind": 0.30, "q_informed": 0.40, "p_mid": 0.20},   # blend 29%: our Yes 29%
+          {"market": "4", "q_blind": 0.10, "p_mid": 0.30},                       # a 50/50 resolution: no side
+          {"market": "5", "q_blind": 0.10, "p_mid": 0.30}]                       # not resolved
+    outs = {"1": 0.0, "2": 1.0, "3": 0.0, "4": 0.5}
+    fb = SC.forecast_bands(fc, outs)
+    assert set(fb) == {"75-90%", "90%+", "under 60%"}, fb
+    assert fb["75-90%"]["n"] == 1 and fb["75-90%"]["happened"] == 1 and abs(fb["75-90%"]["crowd"] - 0.70) < 1e-9
+    assert abs(fb["75-90%"]["ours"] - (1 - B.blend(0.10, 0.30))) < 1e-9
+    assert abs(fb["75-90%"]["paper"] - (1 / 0.70 - 1)) < 1e-9 and fb["under 60%"]["paper"] == -1
+    assert abs(fb["90%+"]["ours"] - 0.95) < 1e-9 and abs(fb["90%+"]["crowd"] - 0.80) < 1e-9   # the price it was sized at
+    assert fb["90%+"]["brier_ours"] < fb["90%+"]["brier_crowd"]
+    assert SC.band_order() == ["under 60%", "60-75%", "75-90%", "90%+"] and SC.band_of(0.75) == "75-90%"
+    tix = [{"id": "a", "ts": "2026-12-05T10:00:00Z", "market": "1", "side": "NO", "action": "BUY", "mode": "live",
+            "status": "filled", "shares": 10, "fill_price": 0.70, "fee": 0.0, "q": 0.82, "mid": 0.70},
+           {"id": "b", "ts": "2026-12-05T10:00:00Z", "market": "3", "side": "YES", "action": "BUY", "mode": "live",
+            "status": "filled", "shares": 10, "fill_price": 0.20, "fee": 0.0, "q": 0.29, "mid": 0.20},
+           {"id": "c", "ts": "2026-12-05T10:00:00Z", "market": "6", "side": "YES", "action": "BUY", "mode": "live",
+            "status": "filled", "shares": 5, "fill_price": 0.80, "fee": 0.0, "q": 0.92, "mid": 0.80},
+           {"id": "d", "ts": "2026-12-05T10:00:00Z", "market": "7", "side": "YES", "action": "BUY", "mode": "live",
+            "status": "filled", "shares": 4, "fill_price": 0.75, "fee": 0.0, "q": 0.80, "mid": 0.75},
+           {"id": "e", "ts": "2026-12-05T11:00:00Z", "market": "7", "side": "YES", "action": "SELL", "mode": "live",
+            "status": "filled", "shares": 4, "fill_price": 0.85, "fee": 0.0},
+           {"id": "f", "ts": "2026-12-05T10:00:00Z", "market": "8", "side": "YES", "action": "BUY", "mode": "paper",
+            "status": "filled", "shares": 4, "fill_price": 0.75, "fee": 0.0, "q": 0.80, "mid": 0.75},
+           {"id": "g", "ts": "2026-12-05T10:00:00Z", "market": "9", "side": "YES", "action": "BUY", "mode": "live",
+            "status": "filled", "shares": 4, "fill_price": 0.75, "fee": 0.0},
+           {"id": "h", "ts": "2026-12-05T10:00:00Z", "market": "10", "side": "YES", "action": "BUY", "mode": "live",
+            "status": "open", "shares": 4, "price": 0.75, "fee": 0.0, "q": 0.80, "mid": 0.75}]
+    marks = {"6": [("2026-12-05T09:00:00Z", 0.70), ("2026-12-05T12:00:00Z", 0.85)]}
+    bb = SC.bet_bands(tix, outs, marks, mode="live")
+    assert set(bb) == {"75-90%", "under 60%", "90%+"}, bb                       # no paper, no unfilled, no q: no band
+    hi = bb["75-90%"]                                                           # market 1 resolved, market 7 sold
+    assert hi["bets"] == 2 and hi["settled"] == 2 and hi["resolved"] == 1 and hi["won"] == 1 and hi["open"] == 0
+    assert abs(hi["pnl"] - (3.0 + 0.4)) < 1e-9 and abs(hi["staked"] - 10.0) < 1e-9
+    assert abs(hi["we_expected"] - 0.82) < 1e-9 and abs(hi["crowd_expected"] - 0.70) < 1e-9
+    assert abs(bb["under 60%"]["pnl"] + 2.0) < 1e-9 and bb["under 60%"]["pnl_per_dollar"] == -1
+    top = bb["90%+"]
+    assert top["open"] == 1 and top["clv_n"] == 1 and abs(top["clv"] - 0.05) < 1e-9 and top["pnl_per_dollar"] is None
 
 
 # ---- the scanner ----
@@ -221,11 +374,139 @@ def test_lanes_and_eligibility():
     assert S.eligible(mk(1, "Will X win?", ["Politics"]), NOW) == (True, "")
     assert S.eligible(mk(1, "Lakers vs Celtics", ["NBA"]), NOW)[1] == "lane sports"
     assert S.eligible(mk(1, "Will Anthropic release a model?", ["Tech"]), NOW)[1] == "recused (our maker)"
-    assert S.eligible(mk(1, "q", ["Politics"], days=90), NOW)[1] == "outside 1-60 days"
+    # Dec 7: a politics market that resolves on an odds site's hourly odds follows those markets (any lane).
+    odds = mk(1, "Le Pen's French presidential odds dip to 40% by December 31?", ["Politics"],
+              desc="Resolves Yes if Marine Le Pen's hourly odds value on PredictionMarketOdds.com is 40% or below.")
+    assert S.eligible(odds, NOW)[1] == "a market on another market's odds or price", S.eligible(odds, NOW)
+    cap = mk(1, "Will Jensen Huang be named NVIDIA's next CEO and Nvidia's market cap be above $4T at the end of 2026?",
+             ["Tech"])
+    assert S.eligible(cap, NOW)[1] == "a market on another market's odds or price", S.eligible(cap, NOW)
+    assert S.eligible(mk(1, "Will Le Pen win the 2027 French presidential election?", ["Politics"]), NOW) == (True, "")
+    assert S.eligible(mk(1, "q", ["Politics"], days=90), NOW)[1] == "outside 1-45 days"
+    assert S.eligible(mk(1, "q", ["Politics"], days=46), NOW)[1] == "outside 1-45 days"         # 1.5 months at most
+    assert S.eligible(mk(1, "q", ["Politics"], days=44), NOW) == (True, "")
     assert S.eligible(mk(1, "q", ["Politics"], mid=0.97), NOW)[1] == "price outside 5-95"
     assert S.eligible(mk(1, "q", ["Politics"], spread=0.08), NOW)[1] == "spread too wide"
     assert S.eligible(mk(1, "q", ["Politics"], desc="short"), NOW)[1] == "no written rules"
     assert S.eligible(mk(1, "q", ["Politics"], closed=True), NOW)[1] == "not open"
+    # Finance and crypto events are in (João, Dec 4: "why are finance out?"); anything that follows a price is not
+    fin, cry = dict(feeType="finance_fees"), dict(feeType="crypto_fees")
+    assert S.eligible(mk(1, "Will Apple announce a stock split by December 31?", ["Finance"], **fin), NOW) == (True, "")
+    assert S.eligible(mk(1, "Will Coinbase list Monad by December 31?", ["Crypto"], **cry), NOW) == (True, "")
+    assert S.eligible(mk(1, "Will November 2026 CPI MoM be 0.0%?", ["Economy"], **fin), NOW) == (True, "")   # data
+    for q, kw in (("Will NVIDIA close above $200 on December 31?", fin), ("Fed decision in December?", fin),
+                  ("Will the Fed cut rates by 25 bps?", fin), ("Bitcoin above 120,000 on December 5?", cry),
+                  ("Will Bitcoin hit $150k by December 31?", cry), ("Bitcoin Up or Down on December 5?", cry),
+                  ("Will Tesla reach a $2T market cap?", fin),
+                  ("Will the Swiss National Bank make no change to the SNB policy rate at the December meeting?", fin),
+                  ("Will the Bank of Brazil make no change to the target for the Selic rate?", fin)):
+        lane_ = "finance" if kw is fin else "crypto"
+        assert S.eligible(mk(1, q, ["Finance"], **kw), NOW)[1] == f"{lane_} that follows another market", q
+
+
+def test_no_weather_market_is_scouted_forecast_or_bought():
+    """João, 2026-12-06: "from now on dont trade weather markets". Weather is the weather itself (temperature, rain,
+    snow, storms, heat or cold, climate records), read from the words, the resolution source or Polymarket's weather
+    fee category; the disease counts in that category are not weather. Names that only sound like it stay in."""
+    wx = dict(feeType="weather_fees")
+    temp = mk(1, "Will the highest temperature in Paris be 2°C on December 7?", ["Weather", "Daily Temperature"], **wx)
+    weather = [
+        temp,
+        mk(2, "Will it snow in Chicago on New Year's Eve 2026?", ["Weather", "Snow", "Precipitation"], **wx),
+        mk(3, "42-43°F", ["Weather"], **wx),                                        # a bucket's own title
+        mk(4, "Will a Category 4 hurricane make landfall in Florida by December 31?", ["Politics"]),
+        mk(5, "Will 2026 be the hottest year on record?", ["Climate"]),
+        mk(6, "Will NOAA declare La Niña conditions by January 15?", ["Science"]),
+        mk(7, "Will the Thames freeze over by January 31?", ["Weather & Science"], **wx),   # the category decides
+        mk(8, "Will the Thames freeze over by January 31?", ["Weather"]),                   # no fee: its tag does
+        mk(9, "Will London see 2 inches by Friday?", ["Politics"],
+           resolutionSource="https://aviationweather.gov/api/data/metar?ids=EGLL"),          # the source decides
+        mk(10, "Will it happen in Tokyo?", ["Tokyo Daily Weather"]),
+        mk(11, "Will Typhoon Hagupit make landfall in the Philippines?", ["Geopolitics"]),
+    ]
+    for m in weather:
+        assert S.weather(m), m["question"]
+        assert S.lane(m) == "weather" and S.eligible(m, NOW) == (False, S.WEATHER_WHY), m["question"]
+    not_weather = [
+        mk(20, "Will there be at least 9000 measles cases in the U.S. in 2026?", ["Weather", "Pandemics", "Measles"],
+           **wx),
+        mk(21, "Hantavirus pandemic in 2026?", ["Weather", "Pandemics"], **wx),
+        mk(22, "AI data center in space by December 31, 2026?", ["Tech", "Weather", "SpaceX"], feeType="tech_fees"),
+        mk(23, "Will Russia and Ukraine sign a ceasefire by December 31?", ["Ukraine"]),
+        mk(24, "Will 'Snow White' gross $100m domestic by December 31?", ["Movies"]),
+        mk(25, "Will Roman Storm of Tornado Cash be pardoned by December 31?", ["Politics"]),
+        mk(26, "Will Turkey sign for Eurofighter Typhoon jets by December 31?", ["Geopolitics"]),
+        mk(27, "Will Snowflake announce a stock buyback by December 31?", ["Earnings"], feeType="finance_fees"),
+        mk(28, "Will Taylor Swift top triple j's Hottest 100?", ["Music"]),
+        mk(29, "Will the brain-computer bill pass the Senate?", ["Politics"]),
+    ]
+    for m in not_weather:
+        assert not S.weather(m), m["question"]
+        assert S.eligible(m, NOW) == (True, ""), (m["question"], S.eligible(m, NOW))
+    assert S.lane(not_weather[0]) == S.lane(not_weather[1]) == "science" and S.lane(not_weather[2]) == "tech"
+    assert "science" in C.LANES and "weather" not in C.LANES
+    hurricanes = mk(30, "Will Miami Hurricanes win the 2027 CFP National Championship?", ["NCAA"],
+                    feeType="sports_fees_v3")
+    assert S.lane(hurricanes) == "sports" and S.eligible(hurricanes, NOW)[1] == "lane sports"
+    # Never on an agenda, held or not: a held weather market rides to its settlement (no review, no new money)
+    politics = [mk(40 + i, f"Will bill {i} pass by December 31?", ["Politics"]) for i in range(3)]
+    agenda, counts = S.pick(politics + weather, n=10, now=NOW, keep=("1", "40"), skip=("2",))
+    assert "40" in [m["id"] for m in agenda] and not {m["id"] for m in agenda} & {m["id"] for m in weather}
+    assert counts[S.WEATHER_WHY] == len(weather) and counts["held"] == 1, counts
+    # The snapshot records the flag; a row sealed before it (no flag) is read from its lane and words
+    snap = S.snapshot(politics + weather + not_weather, agenda, "s")
+    assert snap["markets"]["1"]["weather"] is True and snap["markets"]["20"]["weather"] is False
+    assert S.weather_row(snap["markets"]["1"]) and not S.weather_row(snap["markets"]["20"])
+    assert S.weather_row({"lane": "weather", "question": "Will there be at least 9000 measles cases?"})
+    assert S.weather_row({"lane": "culture", "question": "Will the highest temperature in Paris be 2°C?"})
+    assert not S.weather_row({"lane": "politics", "question": "Will the bill pass?", "slug": "bill"})
+
+
+def test_weather_markets_are_dropped_and_refused_from_the_command_line():
+    """The scouts' boards and the agenda leave weather out; `size` and `forecast` refuse one; an EVENT scan drops a
+    held one; the daily scan says the held ones ride to their settlement."""
+    journal = TMP / "noweather"
+    session = "20261206-1341"
+    env = {**os.environ, "POLY_JOURNAL": str(journal)}
+
+    def sh(*args, ok=True):
+        r = subprocess.run([sys.executable, "-m", "poly", *args], capture_output=True, text=True, env=env,
+                           cwd=Path(__file__).parent)
+        if ok and r.returncode != 0:
+            raise AssertionError(f"poly {' '.join(args)} failed:\n{r.stdout}\n{r.stderr}")
+        return r.returncode, r.stdout + r.stderr
+
+    (journal / "ledger").mkdir(parents=True, exist_ok=True)
+    (journal / "ledger" / "tickets.jsonl").write_text(json.dumps(
+        {"id": "20261205-1343:7596470:1", "session": "20261205-1343", "market": "7596470", "lane": "weather",
+         "question": "Will the highest temperature in Paris be 2°C on December 7?", "side": "NO", "action": "BUY",
+         "status": "filled", "shares": 10, "price": 0.70, "fill_price": 0.70, "mode": "paper"}) + "\n")
+    wx = dict(feeType="weather_fees")
+    ms = [mk(300 + i, f"Will thing {i} happen by December 31?", [lane], event=f"b{i}")
+          for i, lane in enumerate(("Politics", "Pop Culture", "Tech", "Ukraine"))]
+    ms += [mk(7596470, "Will the highest temperature in Paris be 2°C on December 7?", ["Weather"], mid=0.3, **wx),
+           mk(7596471, "Will the highest temperature in Paris be 3°C on December 7?", ["Weather"], mid=0.3, **wx),
+           mk(7598262, "Will it snow in Chicago on New Year's Eve 2026?", ["Weather", "Snow"], mid=0.4, **wx)]
+    fixture = TMP / "gamma-noweather.json"
+    fixture.write_text(json.dumps(ms))
+    _, out = sh("scout", "--from", str(fixture), "--session", session, "--scouts", "2", "--picks", "3")
+    assert "4 eligible and not held" in out and f"{S.WEATHER_WHY} 3" in out, out             # the held one too
+    boards = "".join(f.read_text() for f in (journal / "ledger" / "scout" / session).glob("board-*.md"))
+    assert "temperature" not in boards and "snow" not in boards
+    (journal / "ledger" / "scout" / session / "picks-1.md").write_text("PICK 7598262: a model beats a vibe\n")
+    _, out = sh("scan", "--from", str(fixture), "--session", session, "--n", "10", "--all-held")
+    assert "agenda 4: 0 held, 0 scout picks" in out, out
+    assert "1 weather: no council re-estimates them, they ride to their settlement" in out, out
+    snap = sealed.unseal(journal / "ledger" / "sealed" / f"{session}.sealed")
+    assert sorted(snap["agenda"]) == ["300", "301", "302", "303"] and snap["markets"]["7596470"]["weather"] is True
+    code, out = sh("size", "--market", "7596470", ok=False)
+    assert code != 0 and "a weather market. Nothing is sized or bought" in out, out
+    code, out = sh("forecast", "--market", "7596470", "--seats", "Actuary=0.2,Quant=0.25", ok=False)
+    assert code != 0 and "never forecast or traded" in out, out
+    assert not (journal / "ledger" / "forecasts.jsonl").exists()
+    _, out = sh("scan", "--from", str(fixture), "--markets", "7596470", "--session", "20261206-2000")
+    assert "dropped market 7596470: a weather market: it rides to its settlement" in out, out
+    assert "No market left to re-estimate" in out
 
 
 def test_sheet_is_a_whitelist_and_pick_spreads_lanes():
@@ -236,6 +517,8 @@ def test_sheet_is_a_whitelist_and_pick_spreads_lanes():
                 "oneDayPriceChange", "lastTradePrice"):
         assert bad not in blob, bad
     assert sh["lane"] == "politics" and sh["other_outcomes"] == ["Other outcome"] and sh["outcomes"] == ["Yes", "No"]
+    # Rules often count only what happens "between market creation and the date" (Dec 4: three seats asked for it)
+    assert f"created {iso(-5)[:10]} · resolves {iso(10)[:10]}" in S.render([sh]), S.render([sh])
     ms = [mk(i, f"Politics {i}", ["Politics"], event="ev") for i in range(1, 6)]
     ms += [mk(10 + i, f"Esports {i}", ["Esports"]) for i in range(3)]
     ms += [mk(20, "Culture", ["Pop Culture"]), mk(30, "Sports", ["NBA"])]
@@ -243,8 +526,27 @@ def test_sheet_is_a_whitelist_and_pick_spreads_lanes():
     lanes = [S.lane(m) for m in agenda]
     assert len(agenda) == 6 and lanes.count("politics") == 2                   # two per event at most
     assert {"politics", "esports", "culture"} <= set(lanes) and counts["lane sports"] == 1
-    held, _ = S.pick(ms, n=3, now=NOW, keep=("30",))
-    assert held[0]["id"] == "30"                                                # held markets come first
+    held, _ = S.pick(ms, n=1, now=NOW, keep=("30",))
+    assert [m["id"] for m in held] == ["30"]                                    # held markets are chosen first
+    # The scouts' picks come next, in their order, past the lane cap; a held market not due never joins
+    agenda, counts = S.pick(ms, n=3, now=NOW, first=("11", "10", "12", "999"), skip=("20",))
+    assert {m["id"] for m in agenda} == {"11", "10", "12"} and counts["scout pick"] == 3
+    agenda, counts = S.pick(ms, n=4, now=NOW, first=("11", "10", "12", "999"), skip=("20",))
+    assert "20" not in [m["id"] for m in agenda] and counts["held, not due for review"] == 1
+    # João, 2026-12-06: "when analyzing start from the closest to end markets". The first queue takes the market
+    # that ends soonest, and the agenda comes back soonest-ending first, whatever chose each market
+    soon = [mk(60 + i, f"Will vote {i} pass by December 31?", ["Politics"], days=d) for i, d in enumerate((30, 3, 12))]
+    agenda, counts = S.pick(soon, n=1, now=NOW)
+    assert [m["id"] for m in agenda] == ["61"] and agenda[0]["_via"] == "soonest" and S.WAYS_IN[0] == "soonest"
+    agenda, _ = S.pick(soon, n=3, now=NOW, keep=("60",), first=("62",))
+    assert [m["id"] for m in agenda] == ["61", "62", "60"], [m["id"] for m in agenda]
+    # The deadline favourites' queue: a "by <date>" question, favourite 80-95%, 7-30 days left
+    fav = mk(40, "Will the minister resign by December 31?", ["Politics"], mid=0.12, days=20)
+    assert S.deadline_favourite(fav, NOW) and not S.deadline_favourite(mk(41, "Will X win?", ["Politics"], mid=0.12,
+                                                                          days=20), NOW)
+    assert not S.deadline_favourite(mk(42, "Will he resign by December 31?", ["Politics"], mid=0.12, days=45), NOW)
+    agenda, _ = S.pick(ms + [fav], n=3, now=NOW)
+    assert "40" in [m["id"] for m in agenda]                                    # the third queue's first market
     snap = S.snapshot(ms, agenda, "s")
     assert snap["markets"]["1"]["mid"] == 0.4321 and snap["markets"]["1"]["fee_rate"] == 0.01
     resolved = mk(5, "q", ["Politics"], closed=True, outcomePrices='["0", "1"]')
@@ -273,6 +575,130 @@ def test_paper_account():
     assert L.latest([{"id": 1, "a": 1}, {"id": 2}, {"id": 1, "b": 2}]) == [{"id": 1, "a": 1, "b": 2}, {"id": 2}]
 
 
+def test_paper_sell_above_the_mid_rests_then_fills_at_its_limit():
+    """Dec 4: a paper maker SELL at 0.09 was booked at the mid 0.08. Now it rests and fills only at its limit."""
+    from poly import cli
+    for path in (C.TICKETS, C.MARKS):
+        if path.exists():
+            path.unlink()
+    L.append(C.TICKETS, {"id": "s1", "market": "9", "side": "NO", "action": "BUY", "status": "filled", "shares": 10,
+                         "fill_price": 0.06, "mode": "paper"})
+    t0 = time.time()
+    L.append(C.TICKETS, {"id": "s2", "market": "9", "side": "NO", "action": "SELL", "status": "open", "shares": 10,
+                         "price": 0.09, "mode": "paper", "maker": True,
+                         "expires": datetime.fromtimestamp(t0 + 3600, timezone.utc).isoformat().replace("+00:00", "Z")})
+    assert L.resting(L.tickets()[-1]) == 10 and "9" in {m for m, _ in L.account(L.tickets(), {})["positions"]}
+    time.sleep(1.1)
+    L.append(C.MARKS, {"market": "9", "mid": 0.915, "bid": 0.90, "ask": 0.93})     # NO bid 0.07: not yet
+    assert cli._paper_fills() == "" and L.tickets()[-1]["status"] == "open"
+    L.append(C.MARKS, {"market": "9", "mid": 0.905, "bid": 0.90, "ask": 0.91})     # NO bid 0.09: filled
+    assert "1 filled" in cli._paper_fills()
+    t = L.tickets()[-1]
+    assert t["status"] == "filled" and t["fill_price"] == 0.09
+    acct = L.account(L.tickets(), {})
+    assert not acct["positions"] and abs(acct["realized"] - 10 * (0.09 - 0.06)) < 1e-9
+    L.append(C.TICKETS, {"id": "s3", "market": "8", "side": "YES", "action": "SELL", "status": "open", "shares": 5,
+                         "price": 0.5, "mode": "paper",
+                         "expires": datetime.fromtimestamp(t0 - 60, timezone.utc).isoformat().replace("+00:00", "Z")})
+    assert "1 expired" in cli._paper_fills() and L.tickets()[-1]["status"] == "expired"
+
+
+def test_the_scorecard_scores_our_last_number_against_the_crowd_on_the_same_markets():
+    """Dec 6: the card printed "our Brier score nan": the one resolved market never reached phase 2, so it had a blind
+    number and no blend. Each resolved market is scored on our last number for it (blend, else informed, else blind)
+    beside the crowd's price on the same markets."""
+    from poly import score as SC
+    fc = [{"market": "1", "q_blind": 0.7, "p_mid": 0.6},                                   # blind only: resolved Yes
+          {"market": "2", "q_blind": 0.2, "q_informed": 0.3, "q_blend": 0.35, "p_mid": 0.4},  # sized: resolved No
+          {"market": "3", "q_blind": 0.5, "p_mid": 0.5}]                                   # still open
+    s = SC.summary(fc, {"1": 1, "2": 0})
+    v = s["ours_vs_crowd"]
+    assert v["n"] == 2, v
+    assert abs(v["ours"] - ((0.7 - 1) ** 2 + 0.35 ** 2) / 2) < 1e-9, v
+    assert abs(v["crowd"] - ((0.6 - 1) ** 2 + 0.4 ** 2) / 2) < 1e-9, v
+
+
+def test_stats_card():
+    from poly import card as K
+    for path in (C.TICKETS, C.MARKS, C.FORECASTS, K.NAV):
+        if path.exists():
+            path.unlink()
+    L.append(C.FORECASTS, {"id": "s9:1", "session": "s9", "market": "1", "question": "Will the bill pass the Senate?",
+                           "q_blind": 0.30, "q_informed": 0.35, "end": iso(10)})
+    L.append(C.FORECASTS, {"id": "s9:2", "session": "s9", "market": "2", "question": "Will Vitality win?",
+                           "q_blind": 0.50, "decision": "PASS: edge 2.0 points after costs"})
+    L.append(C.TICKETS, {"id": "s9:1:1", "session": "s9", "market": "1", "side": "YES", "action": "BUY",
+                         "status": "filled", "shares": 10, "price": 0.24, "fill_price": 0.25, "mode": "paper",
+                         "question": "Will the bill pass the Senate?"})
+    time.sleep(1.1)
+    L.append(C.MARKS, {"market": "1", "mid": 0.30, "bid": 0.29, "ask": 0.31})
+    out = K.make({"mode": "paper"}, TMP / "cards", record=True)
+    d = out["data"]
+    assert abs(d["nav"] - (100 - 2.5 + 3.0)) < 1e-9 and abs(d["open_pnl"] - 0.5) < 1e-9
+    assert [m["verb"] for m in d["moves"]] == ["Bought", "Passed"] and d["positions"][0]["ours"] == 0.35
+    page = out["html"].read_text()
+    assert "Open bets" in page and "Us <b>35%</b>" in page and "+$0.50" in page, page
+    assert "Crowd <b>25%</b> at buy → <b>30%</b> now" in page, page      # the crowd when we bought, and now
+    assert L.rows(K.NAV)[-1]["nav"] == round(d["nav"], 4)
+    # The NAV line: the start, then each Lisbon day's last NAV; nothing is drawn on day 1.
+    assert "NAV at the end of each day" not in page
+    noon = datetime.now(K.LOCAL).replace(hour=12, minute=0, second=0, microsecond=0)
+    for minute, v in ((0, 99.0), (1, 98.0)):                              # two cards on day 2: the later one counts
+        t = (noon + timedelta(days=1, minutes=minute)).astimezone(timezone.utc)
+        L.append(K.NAV, {"ts": t.strftime("%Y-%m-%dT%H:%M:%SZ"), "nav": v, "mode": "paper"})
+    d3 = K.build({"mode": "paper"}, (noon + timedelta(days=2)).timestamp())
+    assert [round(v, 2) for _, v in d3["navs"]] == [100.0, 100.5, 98.0, 100.5], d3["navs"]
+    assert "NAV at the end of each day since" in K.page(d3)
+    assert [K._pct(x) for x in (0.075, 0.06, 0.93, 0.9997)] == ["7.5%", "6%", "93%", ">99.9%"]
+    # A later council revises our number: the card shows the one the bet was sized on, then the new one.
+    L.append(C.FORECASTS, {"id": "s10:1", "session": "s10", "market": "1", "q_blind": 0.38, "q_informed": 0.40})
+    assert "Us <b>35%</b> → <b>40%</b>" in K.page(K.build({"mode": "paper"}))
+    # A correction inside the buying council counts too: the bet was sized on the first number.
+    L.append(C.FORECASTS, {"id": "s9:1", "q_informed": 0.31, "q_informed_first": 0.35})
+    L.append(C.FORECASTS, {"id": "s10:1", "q_informed": 0.35})
+    assert "Us <b>35%</b></span>" in K.page(K.build({"mode": "paper"}))   # back where it was sized: one number
+    # Dec 4: the first live card left out the order resting on the exchange, called the chair's pass "too close to the
+    # crowd", and lost the names that hold a comma ("1,000+"), so two passes fell back to their raw questions.
+    for path in (C.TICKETS, C.FORECASTS):
+        path.unlink()
+    C.DECISIONS.parent.mkdir(parents=True, exist_ok=True)
+    keep = C.DECISIONS.read_text() if C.DECISIONS.exists() else None
+    C.DECISIONS.write_text("| Market | Ours |\n| Exchange of 1,000+ by Dec 15, 7373957 | 25% |\n"
+                           "| Lula names a justice by Dec 31, 2423671 | 5% |\n")
+    later = (datetime.now(timezone.utc) + timedelta(hours=8)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    L.append(C.TICKETS, {"id": "s11:2423671:1", "session": "s11", "market": "2423671", "side": "NO", "action": "BUY",
+                         "status": "open", "shares": 9.96, "price": 0.803, "mode": "live", "expires": later,
+                         "question": "Will Lula announce a nominee?"})
+    L.append(C.FORECASTS, {"id": "s11:7373957", "session": "s11", "market": "7373957", "q_blind": 0.25,
+                           "question": "Russia x Ukraine major prisoner exchange?",
+                           "decision": "PASS (chair): the edge sits on the floor [the tool: TRADE maker NO]"})
+    d = K.build({"mode": "live", "start_cash": 100})
+    assert [(m["verb"], m["name"]) for m in d["moves"]] == [("Bid", "Lula names a justice by Dec 31"),
+                                                            ("Passed", "Exchange of 1,000+ by Dec 15")], d["moves"]
+    assert d["moves"][0]["why"] == f"$8.00 resting until {later[11:16]} UTC" and d["moves"][1]["why"] == "the chair passed"
+    page = K.page(d)
+    assert "$8.00 resting until" in page and "the chair passed" in page and "too close" not in page
+    # Dec 7: a review's SELL rested at our number and the card drew nothing; a pass under the floor read "passed".
+    L.append(C.TICKETS, {"id": "s11:7588117:3", "session": "s11", "market": "7588117", "side": "NO", "action": "SELL",
+                         "status": "open", "shares": 8.66, "price": 0.989, "mode": "live", "expires": later,
+                         "question": "Will P vs BQP be solved by December 31, 2026?"})
+    L.append(C.FORECASTS, {"id": "s11:5730983", "session": "s11", "market": "5730983", "q_blind": 0.24,
+                           "question": "Pedro Sánchez out as PM of Spain by January 15, 2027?",
+                           "decision": "PASS: our NO 68.9%: under the 75% floor"})
+    d = K.build({"mode": "live", "start_cash": 100})
+    sell = [m for m in d["moves"] if m["verb"] == "Selling"]
+    assert len(sell) == 1 and sell[0]["why"] == f"8.66 sh at 98.9¢ until {later[11:16]} UTC", d["moves"]
+    assert [m["why"] for m in d["moves"] if m["verb"] == "Passed"][-1] == "under the 75% floor", d["moves"]
+    assert "8.66 sh at 98.9¢" in K.page(d)
+    if keep is None:
+        C.DECISIONS.unlink()
+    else:
+        C.DECISIONS.write_text(keep)
+    # Leave no live order resting behind: the end-to-end live test counts the orders resting in this same journal.
+    for path in (C.TICKETS, C.FORECASTS):
+        path.unlink()
+
+
 # ---- the clock and its lock ----
 
 def test_clock_and_lock():
@@ -286,10 +712,32 @@ def test_clock_and_lock():
     clock.CLOCK.write_text(json.dumps({"start": time.time()}))         # another session: no token
     assert clock.start().startswith("LOCKED")
     clock.CLOCK.write_text(other)
+    d0 = json.loads(clock.CLOCK.read_text())
+    clock.CLOCK.write_text(json.dumps({**d0, "start": time.time() - 600}))
+    clock.lap(stage="scouts")
+    d1 = json.loads(clock.CLOCK.read_text())
+    d1["stages"][0][1] -= 300                                          # the scouts started 5 minutes ago
+    clock.CLOCK.write_text(json.dumps(d1))
+    clock.lap(stage="scan")
     assert clock.stop().startswith("Think time:") and clock.stop() == clock.stop()
+    out = clock.stop()
+    assert "Stages: 5m 00s before the first · scouts 5m 00s · scan 0m 00s" in out, out
     assert clock.done() == "council lock released"
     assert "lock held until" in clock.start()                           # a released lock is free again
     assert held["token"] != json.loads((clock.STATE / "session.lock.json").read_text())["token"]
+    # The wide daily council: the blind pass by 75 minutes, then phase 2 one market at a time until 180
+    d = json.loads(clock.CLOCK.read_text())
+    assert json.loads((clock.STATE / "session.lock.json").read_text())["until_ts"] > time.time() + 190 * 60
+    clock.CLOCK.write_text(json.dumps({**d, "start": time.time() - 80 * 60}))
+    assert "PHASE 2" in clock.lap() and "forecast --collect" in clock.lap()
+    clock.CLOCK.write_text(json.dumps({**d, "start": time.time() - 181 * 60}))
+    assert "No new market" in clock.lap()
+    clock.CLOCK.write_text(json.dumps({**d, "start": time.time() - 16 * 60, "depth": "EVENT"}))
+    assert "CLOSE: sealed finals" in clock.lap()                         # an EVENT council keeps its short floor
+    assert clock.done() == "council lock released"
+    assert "lock held until" in clock.start("EVENT")                    # an EVENT council's lock lapses sooner
+    until = json.loads((clock.STATE / "session.lock.json").read_text())["until_ts"]
+    assert time.time() + 45 * 60 < until < time.time() + 55 * 60 and clock.done() == "council lock released"
 
 
 # ---- the command line, end to end, offline ----
@@ -314,32 +762,53 @@ def test_cli_session_end_to_end():
     for price in ("0.4321", "43.2", "0.2468", "24.7", "0.6543", "65.4", "0.4221", "0.4421"):
         assert price not in out and price not in sheets, price                  # phase 1 sees no price
     assert "agenda 3" in out and "lane sports 1" in out
-    cards = TMP / "cli" / "research" / "20261204-1400" / "cards.jsonl"
+    cards = TMP / "cli" / "ledger" / "censor" / "20261204-1400" / "cards.jsonl"
+    cards.parent.mkdir(parents=True, exist_ok=True)
     cards.write_text(json.dumps({"id": 1, "market": "2", "claim": "Vitality beat MOUZ 2-0 on 1 December.",
                                  "source": "https://liquipedia.net/x", "date": "2026-12-01"}) + "\n" +
                      json.dumps({"id": 2, "market": "2", "claim": "They trade around 25c after the win.",
                                  "source": "https://x.example", "date": "2026-12-01"}) + "\n")
     out = run("lint")
     assert "2 cards, 1 clean, 1 held (card 2: sealed-price)" in out and "25c" not in out
-    out = run("forecast", "--market", "2", "--seats", "Actuary=0.38,Beat reporter=40,Rules lawyer=0.36,"
-              "Short-seller=0.33,Quant=0.37", "--why", "form and map pool")
-    assert "37.0%" in out and "0.2468" not in out
+    assert "blind folder" not in out and (TMP / "cli" / "research" / "20261204-1400" / "cards.clean.jsonl").exists()
+    out = run("forecast", "--market", "2", "--seats", "Actuary=0.05,Beat reporter=4,Rules lawyer=0.06,"
+              "Short-seller=0.03,Quant=0.05", "--why", "form and map pool")
+    assert "Will Vitality win the Major?: 5.0%" in out and "0.2468" not in out, out
     out = run("status")
     assert "cash $100.00" in out and "0.24" not in out
     out = run("reveal", "--market", "2")
-    assert "mid 0.247" in out and "ours 37.0%" in out
+    assert "mid 0.247" in out and "ours 5.0%" in out
+    # Our 5% on Yes is a No we rate 88% after the blend: over the 75% floor (a Yes we rated 30% would not be)
+    assert "TRADE maker NO" in run("size", "--market", "2", "--maker"), "--maker rests a bid"
+    assert "under the 75% floor" in run("size", "--market", "2", "--q-informed", "0.37")
     out = run("size", "--market", "2", "--record")
-    assert "TRADE maker YES" in out, out
+    assert "TRADE taker NO" in out, out                     # the edge clears at the ask: bought now
+    run("forecast", "--market", "3", "--seats", "Actuary=0.9,Beat reporter=0.9,Rules lawyer=0.88,Short-seller=0.9,"
+        "Quant=0.9", "--why", "chart data")
+    out = run("size", "--market", "3", "--record", "--chair-pass", "a rules flag the tool cannot see")
+    assert "TRADE" in out and "PASS (chair): a rules flag the tool cannot see" in out, out   # the chair overrides
+    assert "No ticket written" in out, out
+    assert '"market": "3"' not in (TMP / "cli" / "ledger" / "tickets.jsonl").read_text()
+    rows = [json.loads(x) for x in (TMP / "cli" / "ledger" / "forecasts.jsonl").read_text().splitlines()]
+    assert any(str(r.get("decision", "")).startswith("PASS (chair): a rules flag") for r in rows)
+    assert "needs the reason" in run("size", "--market", "3", "--chair-pass", " ", ok=False)
     out = run("status", "--sighted")
-    assert "2 YES" in out
+    assert "2 NO" in out, out
     out = run("review", "--market", "2", "--q-informed", "0.24")
     assert "SELL" in out or "EXIT" in out, out
+    out = run("review", "--market", "2", "--q-informed", "0.02", "--record")
+    assert "HOLD" in out, out
+    out = run("correct", "--market", "2", "--q-informed", "0.10", "--why", "a fact the research missed")
+    assert "informed 2.0% -> 10.0%" in out and "No ticket written" in out, out
+    out = run("past", "--market", "2")
+    assert "No earlier council saw market 2" in out, out
     out = run("size", "--market", "1", ok=False)
     assert "phase 1 comes first" in out
-    out = run("score")
-    assert "Forecasts: 1" in out and "dumb baseline" in out
+    out = run("score")                                      # markets 2 and 3 (the chair's pass is still scored)
+    assert "Forecasts: 2" in out and "dumb baseline" in out, out
+    assert "By how sure we were" in out and "bets 75-90%: 1 for $" in out and "1 open" in out, out
     out = run("score", "--blind")
-    assert "Forecasts: 1" in out and "Money" not in out and "baseline" not in out
+    assert "Forecasts: 2" in out and "Money" not in out and "baseline" not in out
     run("pause", "--reason", "test")
     assert "PAUSED: test" in run("status") and "PAUSED" in run("size", "--market", "2", ok=False)
     run("resume")
@@ -388,6 +857,13 @@ def test_live_match_books_fills_from_public_trades():
     d = ticket("D", post_only=False, maker=False, fee_rate=0.05, fee_exp=1.0)
     row = LV.match([d], [trade(-0.4, 10, 0.40)], NOW)[0]
     assert abs(row["fee"] - 0.05 * 0.4 * 0.6) < 1e-9
+    gone = ticket("gone", made=-1.0, shares=8.69, cancelled_at=at(-0.30), status="cancel")      # Dec 5, P vs BQP
+    again = ticket("again", made=-0.29, shares=8.66)
+    rows = {r["id"]: r for r in LV.match([gone, again], [trade(-0.28, 8.66, 0.40)], NOW)}
+    assert rows["gone"]["status"] == "canceled" and rows["again"]["status"] == "filled", rows
+    late = ticket("late", made=-1.0, cancelled_at=at(-0.9), status="cancel")      # no replacement: 20 minutes
+    assert LV.match([late], [trade(-0.5, 10, 0.40)], NOW)[0]["status"] == "canceled"
+    assert LV.match([late], [trade(-0.85, 10, 0.40)], NOW)[0]["status"] == "filled"
     old, new = ticket("old", made=-1.0, shares=5), ticket("new", made=-0.5, shares=5)
     rows = {r["id"]: r for r in LV.match([new, old], [trade(-0.2, 5, 0.40)], NOW)}
     assert rows["old"]["filled_shares"] == 5 and "new" not in rows             # one trade fills one ticket
@@ -412,6 +888,30 @@ def test_live_account_reserves_resting_orders():
     assert L.account(tix, {}, mode="paper")["positions"][("77", "YES")]["shares"] == 10.0   # books never mix
 
 
+def test_status_finds_a_live_order_in_the_public_book():
+    from poly import cli
+    real = S.fetch_book
+    S.fetch_book = lambda token: {"bids": [{"price": "0.4", "size": "25"}, {"price": "0.39", "size": "3"}],
+                                  "asks": [{"price": "0.42", "size": "4"}]}
+    try:
+        assert cli._book_check(ticket("in", token="501"), NOW) == " · in the public book"
+        assert "holds only 4 of its 10" in cli._book_check(ticket("ask", "SELL", price=0.42, token="501"), NOW)
+        assert "not in the public book yet (" in cli._book_check(ticket("new", price=0.41, made=-0.1, token="5"), NOW)
+        assert "NOT in the public book" in cli._book_check(ticket("old", price=0.41, token="501"), NOW)
+        crossed = cli._book_check(ticket("cross", price=0.42, made=-0.1, token="501"), NOW)  # Dec 5, P vs BQP
+        assert "would cross" in crossed and "re-run `size --live`" in crossed, crossed
+        assert cli._book_check({**ticket("paper", token="501"), "mode": "paper"}, NOW) == ""
+        taken = ticket("take", price=0.43, token="501", post_only=False, maker=False)
+        assert "bought at the ask" in cli._book_check(taken, NOW)               # filled at once: look in the wallet
+
+        def down(token):
+            raise TimeoutError
+        S.fetch_book = down
+        assert "unreadable (TimeoutError)" in cli._book_check(ticket("x", token="501"), NOW)
+    finally:
+        S.fetch_book = real
+
+
 def test_executor_plan_rules():
     cfg = {**X.DEFAULTS, "wallet": "0xW"}
     live = {"mode": "live", "wallet": "0xw"}
@@ -433,6 +933,47 @@ def test_executor_plan_rules():
     acts = X.plan([{**good, "status": "cancel", "cancelled_at": at(0)}], live, mine, NOW, cfg)
     assert [k for k, _, _ in acts] == ["cancel", "check"]
     assert X.on_tick(0.4567, 0.01, "BUY") == X.Decimal("0.45") and X.on_tick(0.4567, 0.001, "SELL") == X.Decimal("0.457")
+
+
+def test_executor_never_buys_a_weather_market():
+    """The last line: João's server refuses to buy a weather market whatever the ticket says (its lane, its words, or
+    the exchange's own question), and still sells a held one. Its pattern is the council's."""
+    assert X.WEATHER.pattern == C.WEATHER and X.WEATHER.flags & re.I
+    cfg = {**X.DEFAULTS, "wallet": "0xW"}
+    live = {"mode": "live", "wallet": "0xw"}
+    temp = ticket("temp", question="Will the highest temperature in Paris be 2°C on December 7?")
+    lane = ticket("lane", lane="weather")
+    sell = ticket("sell", action="SELL", side="NO", question="Will the highest temperature in Paris be 2°C on Dec 7?")
+    acts = {t["id"]: (k, why) for k, t, why in X.plan([temp, lane, sell, ticket("good")], live, {}, NOW, cfg)}
+    assert acts["temp"] == ("skip", "a weather market (João: no weather markets)") and acts["lane"][0] == "skip"
+    assert acts["sell"][0] == "place" and acts["good"][0] == "place", acts
+
+    class Rainy(FakeExchange):
+        def market(self, market_id):
+            return {**super().market(market_id), "question": "Will it rain in London on December 8?", "slug": "rain"}
+    ex, orders = Rainy(), {}
+    X.place(ticket("liar"), ex, orders, live=True, now=NOW)                    # the ticket's words look harmless
+    assert ex.placed == [] and "weather" in orders["liar"]["skipped"]
+    X.place(ticket("out", action="SELL", side="NO", price=0.55, shares=6), ex, orders, live=True, now=NOW)
+    assert ex.placed and ex.placed[-1][1] == "SELL"                             # a held one may still be sold
+    (X.HOME / "orders.json").unlink(missing_ok=True)
+
+
+def test_executor_keeps_the_floor_and_the_day_limit():
+    """The last line for João's two rules of 2026-12-06: his server never buys a side the council rated under 75%, nor
+    in a market ending more than 45 days out. A sale always passes, and so does an older ticket without the fields."""
+    assert X.MIN_SIDE_PROB == C.MIN_SIDE_PROB and X.MAX_DAYS == C.DAYS_BAND[1]
+    cfg = {**X.DEFAULTS, "wallet": "0xW"}
+    live = {"mode": "live", "wallet": "0xw"}
+    day = 24                                            # hours; `market_end` is the market's scheduled end
+    tix = [ticket("low", q=0.60), ticket("sure", q=0.80), ticket("edge", q=0.75), ticket("old"),
+           ticket("junk", q="n/a"), {**ticket("far", q=0.9), "market_end": at(46 * day)},
+           {**ticket("near", q=0.9), "market_end": at(44 * day)},
+           {**ticket("out", action="SELL", side="NO", q=0.30), "market_end": at(46 * day)}]
+    acts = {t["id"]: (k, why) for k, t, why in X.plan(tix, live, {}, NOW, cfg)}
+    assert acts["low"] == ("skip", "the council rates this side 60.0%: under the 75% floor (João)"), acts["low"]
+    assert acts["far"] == ("skip", "the market ends in 46 days: past the 45-day limit (João)"), acts["far"]
+    assert all(acts[k][0] == "place" for k in ("sure", "edge", "old", "junk", "near", "out")), acts
 
 
 class FakeExchange:
@@ -546,8 +1087,9 @@ def test_executor_reads_the_journal_with_git_only():
     g("push", "-q", "origin", "claude/poly-journal", cwd=work)
     X.save("config.json", {"repo": str(clone), "wallet": "0xW", "session_address": "0x" + "cd" * 20})
     fake = FakeExchange()
-    real = X.session_client, X.Exchange
+    real = X.session_client, X.Exchange, X.geoblock
     X.session_client, X.Exchange = (lambda cfg: None), (lambda client: fake)
+    X.geoblock = lambda: {"blocked": False, "where": "SE (AB)"}                 # no network in tests
     try:
         X.main(["run"])
         assert fake.placed == [] and "t2" not in X.load("orders.json", {})
@@ -555,8 +1097,271 @@ def test_executor_reads_the_journal_with_git_only():
         assert len(fake.placed) == 1 and X.load("orders.json", {})["t2"]["open"]
         X.main(["run", "--live"])
         assert X.load("orders.json", {})["t2"]["status"] == "MATCHED" and len(fake.placed) == 1
+        with open(ledger / "tickets.jsonl", "a") as f:                           # Polymarket refuses this location:
+            f.write(json.dumps(ticket("t3")) + "\n")                             # nothing placed, the run fails loudly
+        g("commit", "-qam", "t3", cwd=work)
+        g("push", "-q", "origin", "claude/poly-journal", cwd=work)
+        X.geoblock = lambda: {"blocked": True, "where": "US (IA)"}
+        assert X.main(["run", "--live"]) == 1 and len(fake.placed) == 1 and "t3" not in X.load("orders.json", {})
+        assert "BLOCKED" in (X.HOME / "executor.log").read_text()
+        X.geoblock = lambda: None                                                # no answer: the exchange decides
+        assert X.main(["run", "--live"]) == 0 and len(fake.placed) == 2 and X.load("orders.json", {})["t3"]["open"]
     finally:
-        X.session_client, X.Exchange = real
+        X.session_client, X.Exchange, X.geoblock = real
+
+
+def test_executor_keeps_a_linux_key_in_a_private_file():
+    from eth_account import Account
+    assert X.key_store({}) == ("file" if sys.platform.startswith("linux") else "keychain")
+    assert X.key_store({"key_store": "keychain"}) == "keychain"
+    acct, other = Account.create(), Account.create()
+    secret = "0x" + acct.key.hex().removeprefix("0x")
+    X.store_key("file", acct.address, secret)
+    path = X.HOME / X.KEY_FILE
+    assert oct(path.stat().st_mode & 0o777) == "0o600" and oct(X.HOME.stat().st_mode & 0o777) == "0o700"
+    assert X.read_key("file", acct.address) == secret and X.read_key("file", acct.address.lower()) == secret
+
+    def refused(address):
+        try:
+            X.read_key("file", address)
+        except SystemExit as e:
+            return str(e)
+        raise AssertionError("read_key must refuse")
+    assert "does not hold" in refused(other.address)                            # a swapped file is never used
+    os.chmod(path, 0o644)
+    assert "open to other users" in refused(acct.address)                       # like ssh: a readable key is refused
+    os.chmod(path, 0o600)
+    X.drop_key("file", acct.address)
+    assert not path.exists() and "missing" in refused(acct.address)
+
+
+def test_executor_setup_stores_the_key_before_it_is_authorized():
+    import types
+    from eth_account import Account
+    seen = {}
+
+    class Owner:
+        wallet, wallet_type, fail = "0x" + "ab" * 20, "DEPOSIT_WALLET", True
+
+        def get_trading_approvals_state(self):
+            return types.SimpleNamespace(is_fully_approved=True)
+
+        def authorize_session_key(self, address, scopes):
+            path = X.HOME / X.KEY_FILE
+            seen["stored"] = path.exists() and Account.from_key(path.read_text().strip()).address == address
+            if Owner.fail:
+                raise ConnectionError("the relayer dropped the request")
+            return types.SimpleNamespace(session_key=types.SimpleNamespace(valid_until="2027-06-02T00:00:00Z"))
+
+        def revoke_session_key(self, address):
+            seen["revoked"] = address
+
+        def close(self):
+            pass
+
+    real = X._owner, X.not_root, sys.modules.get("polymarket")
+    sys.modules["polymarket"] = types.SimpleNamespace(SessionKeyKnownScope=types.SimpleNamespace(CLOB="clob"))
+    X._owner, X.not_root = (lambda wallet, cfg=None: (Owner(), None)), (lambda: None)
+    (X.HOME / "config.json").unlink(missing_ok=True)
+    args = types.SimpleNamespace(wallet=Owner.wallet)
+    try:
+        try:
+            X.setup(args)
+            raise AssertionError("the failed authorization must reach the user")
+        except ConnectionError:
+            pass
+        assert seen["stored"] and not (X.HOME / X.KEY_FILE).exists()             # stored first, dropped on failure
+        assert "session_address" not in X.load("config.json", {})
+        Owner.fail = False
+        X.setup(args)
+        cfg = X.config()
+        assert seen["stored"] and cfg["key_store"] == X.key_store({}) and cfg["wallet"] == Owner.wallet
+        if cfg["key_store"] == "file":
+            assert Account.from_key(X.read_key("file", cfg["session_address"])).address == cfg["session_address"]
+        X.setup(args)                                                             # a new key replaces the old one
+        assert seen["revoked"] == cfg["session_address"] and X.config()["session_address"] != cfg["session_address"]
+    finally:
+        X._owner, X.not_root = real[0], real[1]
+        if real[2] is None:
+            sys.modules.pop("polymarket", None)
+        else:
+            sys.modules["polymarket"] = real[2]
+        (X.HOME / "config.json").unlink(missing_ok=True)
+        (X.HOME / X.KEY_FILE).unlink(missing_ok=True)
+
+
+def test_executor_cleans_a_pasted_key():
+    key = "ab" * 32
+    for raw in ("0x" + key, key, "  0x" + key + "  ", '"0x' + key + '"', "\x1b[200~0x" + key + "\x1b[201~",
+                "\u200b0x" + key + "\r", "0x" + key.upper(), "\u201c" + key + "\u201d", "'" + key + "'\t"):
+        assert X.as_private_key(*X.clean_paste(raw)) == ("0x" + key, ""), repr(raw)
+    cases = {"\x16": "Ctrl+V typed ^V", "": "Nothing arrived.", " ".join(["abandon"] * 11 + ["about"]): "12-word",
+             "0x" + "cd" * 20: "an address", "0x" + "cd" * 31: "62 hex characters", "0x" + "zz" * 32: "never has",
+             "0x" + key[:30] + " " + key[30:] + " extra": "pieces"}
+    for raw, said in cases.items():
+        got, why = X.as_private_key(*X.clean_paste(raw))
+        assert got is None and said in why and "right-click" in why, (raw, why)
+        assert not raw.strip() or raw.strip() not in why                      # never the input itself
+    assert X.clean_paste("\x16")[1] and not X.clean_paste("0x" + key)[1]
+
+
+def test_executor_asks_for_the_owner_key_until_it_is_one():
+    from eth_account import Account
+    key = "0x" + "ab" * 32
+    me = Account.from_key(key).address
+    answers, said = [], []
+    real = X.getpass.getpass, X.owner_of, print
+    X.getpass.getpass = lambda prompt="": answers.pop(0)
+    X.owner_of = lambda signer, wallet: "DEPOSIT_WALLET" if signer == me and wallet == "0xw" else (
+        "EOA" if signer == wallet else None)
+    import builtins
+    builtins.print = lambda *a, **k: said.append(" ".join(map(str, a)))
+    try:
+        answers[:] = ["\x16", "seven words that are not a key at all", " " + key[2:] + "\r"]
+        assert X.ask_owner_key("0xw") == key
+        assert "^V" in said[0] and "2 left" in said[0] and "1 left" in said[1] and len(said) == 2
+        answers[:] = ["nope"] * 3
+        try:
+            X.ask_owner_key("0xw")
+            raise AssertionError("three bad keys must stop setup")
+        except SystemExit as e:
+            assert "nothing was changed" in str(e)
+        answers[:] = [key]
+        try:
+            X.ask_owner_key(me)                                                 # the key's own address as the wallet
+            raise AssertionError("the sign-in address is not a Polymarket wallet")
+        except SystemExit as e:
+            assert "not your Polymarket wallet" in str(e)
+        said.clear()
+        answers[:] = [key]
+        assert X.ask_owner_key("0xsomeone-else") == key and me in said[0]       # not its owner: said, not refused
+        assert key in X.SECRETS
+        line = X.plain_error(ValueError(f"signer {key} refused"))
+        assert key not in line and "<hidden>" in line and "No key is in this message" in line
+    finally:
+        X.getpass.getpass, X.owner_of, builtins.print = real
+        X.SECRETS.clear()
+
+
+def test_executor_rpc_fails_over():
+    class Refuses(Exception):
+        pass
+
+    calls = []
+
+    def transport(url, batches=True, up=True):
+        def post_json(path, *, json):
+            calls.append((url, "batch" if isinstance(json, list) else json["id"]))
+            if not up or (isinstance(json, list) and not batches):
+                raise Refuses(f"{url} refused")
+            return [{"id": e["id"], "result": url} for e in json] if isinstance(json, list) else \
+                {"id": json["id"], "result": url}
+        return type("T", (), {"post_json": staticmethod(post_json), "close": staticmethod(lambda: None)})()
+
+    kinds = {"down": dict(up=False), "nobatch": dict(batches=False), "ok": {}}
+    rpc = X.FailoverRpc(["down", "nobatch", "ok"], lambda u: transport(u, **kinds[u]))
+    batch = [{"id": 1}, {"id": 2}]
+    assert rpc.post_json("", json=batch) == [{"id": 1, "result": "nobatch"}, {"id": 2, "result": "nobatch"}]
+    assert calls == [("down", "batch"), ("down", 1), ("nobatch", "batch"), ("nobatch", 1), ("nobatch", 2)]
+    calls.clear()
+    assert rpc.post_json("", json={"id": 3})["result"] == "nobatch" and calls == [("nobatch", 3)]   # stays put
+    rpc = X.FailoverRpc(["down", "down"], lambda u: transport(u, up=False))
+    try:
+        rpc.post_json("", json={"id": 4})
+        raise AssertionError("every RPC refused: the error must reach the user")
+    except Refuses:
+        pass
+    assert X.rpcs({}) == list(X.RPCS) and X.RPCS[0].startswith("https://polygon-bor-rpc.publicnode.com")
+    assert X.rpcs({"rpc": "https://mine"}) == ["https://mine"] and X.rpcs({"rpc": ["http://plain"]}) == list(X.RPCS)
+    import importlib.util
+    if importlib.util.find_spec("polymarket") is None:     # the SDK lives only where the executor runs
+        return
+    from eth_account import Account
+    from polymarket._internal.environment import PRODUCTION_CONFIG, get_environment_config
+    from polymarket._internal.wallet import derive_beacon_deposit_wallet_address
+    assert get_environment_config(X._environment({})).rpc_url == X.RPCS[0]
+    me = Account.create().address
+    assert X.owner_of(me, derive_beacon_deposit_wallet_address(me, PRODUCTION_CONFIG.wallet_derivation)) == \
+        "DEPOSIT_WALLET"
+    assert X.owner_of(me, me) == "EOA" and X.owner_of(me, Account.create().address) is None
+
+
+def test_executor_self_test_waits_for_the_cancel_to_show():
+    import types
+    states = []
+
+    class Ex:
+        def __init__(self, client):
+            pass
+
+        def closed_only(self):
+            return False
+
+        def cash(self):
+            return 100.0
+
+        def market(self, mid):
+            return {"yes": "Y", "tick": 0.001, "min_size": 5, "question": "Will it?"}
+
+        def book(self, asset):
+            return {"bid": 0.58, "tick": 0.001, "min_size": 5}
+
+        def place(self, *a):
+            return {"ok": True, "order_id": "0xabc0000000000000000", "status": "LIVE"}
+
+        def cancel(self, oid):
+            return True, ""
+
+        def order(self, oid):
+            return {"status": states.pop(0) if len(states) > 1 else states[0], "matched": 0.0, "size": 8.63}
+
+    real = X.session_client, X.Exchange, X.geoblock, X.time.sleep
+    X.session_client = lambda cfg: types.SimpleNamespace(wallet="0xw", wallet_type="DEPOSIT_WALLET", signer="0xs")
+    X.Exchange, X.geoblock = Ex, (lambda: {"blocked": False, "where": "SE (AB)"})
+    X.time.sleep = lambda s: None
+    args = types.SimpleNamespace(order=True, market="1")
+    try:
+        states[:] = ["LIVE", "LIVE", "LIVE", "CANCELED"]            # what Polymarket showed live: LIVE right after
+        assert X.check_cmd(args) == 0
+        states[:] = ["LIVE"]                                          # never shows the cancel: FAIL, said plainly
+        assert X.check_cmd(args) == 1
+    finally:
+        X.session_client, X.Exchange, X.geoblock, X.time.sleep = real
+
+
+def test_executor_systemd_units():
+    if os.name == "nt":
+        return
+    service, timer = X.units(10).values()
+    for line in ("Type=oneshot", "ProtectSystem=strict", "ProtectHome=read-only", "NoNewPrivileges=yes",
+                 "TimeoutStartSec=9min", f'ReadWritePaths="{X.HOME}" "{Path(X.config()["repo"]) / ".git"}"',
+                 f'ExecStart="{sys.executable}" "{Path(X.__file__).resolve()}" run --live'):
+        assert line in service.splitlines(), line
+    import pwd
+    assert f"\nUser={pwd.getpwuid(os.geteuid()).pw_name}\n" in service             # whoever ran install, never sudo
+    assert "OnCalendar=*:0/10" in timer and "WantedBy=timers.target" in timer
+
+
+def test_executor_runs_every_minute_by_default():
+    assert X.every_text(1) == "every minute" and X.every_text(10) == "every 10 minutes"
+    seen = []
+
+    def stub(args):
+        seen.append(args.every)
+        return 0
+
+    real, mask = X.install, os.umask(0o022)
+    os.umask(mask)                                   # main() tightens it for the executor: put it back after
+    X.install = stub
+    try:
+        assert X.main(["install"]) == 0 and X.main(["install", "--every", "5"]) == 0
+    finally:
+        X.install = real
+        os.umask(mask)
+    assert seen == [1, 5]
+    if os.name != "nt":
+        timer = X.units(1)[f"{X.UNIT}.timer"]
+        assert "OnCalendar=*:0/1\n" in timer and "executor every minute\n" in timer
 
 
 def test_cli_live_mode_end_to_end():
@@ -576,15 +1381,16 @@ def test_cli_live_mode_end_to_end():
     fixture.write_text(json.dumps([mk(5, "Will Vitality win the Major?", ["Esports"], mid=0.2468,
                                       conditionId="0xC5")]))
     sh("scan", "--from", str(fixture), "--session", "20261205-1341", "--n", "1")
-    sh("forecast", "--market", "5", "--seats", "Actuary=0.38,Beat reporter=0.40,Rules lawyer=0.36,"
-       "Short-seller=0.33,Quant=0.37")
+    sh("forecast", "--market", "5", "--seats", "Actuary=0.97,Beat reporter=0.98,Rules lawyer=0.96,"
+       "Short-seller=0.95,Quant=0.97")                    # the blend gives Yes 76%: over the 75% floor
     assert "LIVE: wallet 0x" in sh("live", "--wallet", "0x" + "ab" * 20, "--start-cash", "100")
     out = sh("size", "--market", "5", "--record")
-    assert "Recorded LIVE order 20261205-1341:5:1" in out, out
+    assert "Recorded LIVE order 20261205-1341:5:1" in out and "bought at the ask" in out, out
     t = L.tickets()[-1]
-    assert (t["mode"], t["status"], t["post_only"], t["condition_id"], t["token"]) == ("live", "open", True, "0xc5",
+    assert (t["mode"], t["status"], t["post_only"], t["condition_id"], t["token"]) == ("live", "open", False, "0xc5",
                                                                                       "501")
     assert 7.9 < (LV.ts(t["expires"]) - time.time()) / 3600 < 8.1 and t["shares"] == round(t["shares"], 2)
+    assert t["q"] >= C.MIN_SIDE_PROB and LV.ts(t["market_end"]) > time.time()   # what the server's copy of the rules reads
     assert "Mode: LIVE" in sh("status") and "1 orders resting" in sh("status")
     assert "still resting" in sh("size", "--market", "5", "--record", ok=False)
     LV.trades = lambda wallet, since: [{"ts": time.time() - 5, "condition_id": "0xc5", "outcome_index": 0,
@@ -601,6 +1407,721 @@ def test_cli_live_mode_end_to_end():
         cli.main(["status", "--sighted"])
     assert "Wallet: cash $98.50" in buf.getvalue() and "5 YES 3 sh" in buf.getvalue(), buf.getvalue()
     assert "PAPER" in sh("paper")
+
+
+# ---- the move watcher (watcher/poly_watch.py) and the EVENT council's scan ----
+
+def test_move_watcher_rules_limits_and_a_blind_alert():
+    """João, Dec 4: "is there any triger like if a positions moves a lot, to triger a council meeting?" A 10-point move,
+    the crowd reaching our number on a bet held on an edge, or a settlement wakes an EVENT council, within limits, and
+    its alert carries no price, no direction and no number of ours (phase 1 stays blind)."""
+    import contextlib
+    import io
+    import re
+    from zoneinfo import ZoneInfo
+    sys.path.insert(0, str(Path(__file__).parent / "watcher"))
+    import poly_watch as W
+    W.STATE = TMP / "poly_watch_state.json"
+
+    def at(h, mi=0, day=5):
+        return datetime(2026, 12, day, h, mi, tzinfo=ZoneInfo("Europe/Lisbon")).timestamp()
+
+    ref = {"session": "s1", "p": 0.30, "q": 0.39, "blend": B.blend(0.39, 0.30)}    # held on a 4.4-point edge
+
+    def rules(side, mid, r=ref, **kw):
+        return [x for x, _ in W.due(side, r, mk(901, "q", ["Politics"], mid=mid, **kw))]
+
+    assert rules("YES", 0.385) == []                 # 8.5 points our way, short of our number: nothing
+    assert rules("YES", 0.39) == ["passed"]          # the crowd reached our number (9 points: no MOVE)
+    assert rules("YES", 0.20) == ["move"]            # 10 points against us
+    assert rules("YES", 0.45) == ["move", "passed"]
+    mirror = {"session": "s1", "p": 0.70, "q": 0.61, "blend": B.blend(0.61, 0.70)}  # the same bet on the NO side
+    assert rules("NO", 0.61, mirror) == ["passed"] and rules("NO", 0.66, mirror) == []
+    sell_zone = {"session": "s1", "p": 0.30, "q": 0.33, "blend": B.blend(0.33, 0.30)}  # a maker sell is the plan
+    assert rules("YES", 0.34, sell_zone) == []
+    assert rules("YES", 0.90, None) == []            # no council revealed it: nothing to compare with
+    assert rules("YES", 0.486, spread=0.60) == []    # a hollow book (Dec 4: THE ONE mid-match, 19-79c) is not a price
+    assert rules("YES", 0.5, closed=True, outcomePrices='["1", "0"]') == ["settled"]
+    assert rules("YES", 0.5, closed=True, outcomePrices='["0.6", "0.4"]') == []   # closed, the resolution pending
+    fc = [{"id": "a:901", "session": "20261204-1342", "market": "901", "q_blind": 0.35, "q_informed": 0.39,
+           "p_reveal": 0.30},
+          {"id": "b:901", "session": "20261205-1341", "market": "901", "q_blind": 0.37}]   # sealed, not revealed yet
+    r = W.reference(fc, "901")
+    assert (r["session"], r["p"], r["q"]) == ("20261204-1342", 0.30, 0.39) and abs(r["blend"] - ref["blend"]) < 1e-9
+
+    # The limits.
+    found = [{"market": "901", "side": "YES", "question": "Will the bill pass the Senate?", "kind": "MOVE", "why": ""}]
+    ws: dict = {}
+    assert W.select(found, ws, at(13))[0] == [] and "daily council" in W.select(found, ws, at(13))[1]
+    assert W.select(found, ws, at(12, 39))[0] == found and W.select(found, ws, at(17, 15))[0] == found
+    assert W.select(found, ws, at(16, 40))[0] == []                         # the wide council sits up to three hours
+    W.record(found, ws, at(18))
+    assert "cooling down" in W.select(found, ws, at(23, 59))[1]            # one alert per market per 6 hours
+    assert W.select(found, ws, at(0, 1, day=6))[0] == found
+    other = [dict(found[0], market="902")]
+    assert "45 minutes" in W.select(other, ws, at(18, 30))[1] and W.select(other, ws, at(18, 45))[0] == other
+    ws["fires"] = W.MAX_FIRES_A_DAY
+    assert "4 alerts already today" in W.select(other, ws, at(19))[1]
+    assert W.select(other, ws, at(0, 5, day=6))[0] == other               # a new Lisbon day
+    settled = [dict(found[0], market="903", kind="SETTLED")]
+    W.record(settled, ws, at(0, 5, day=6))
+    assert W.select(settled, ws, at(23, day=7))[0] == []                  # a settlement is told once
+
+    # The alert: the market, our side and MOVE or SETTLED; never a price, a direction or our number.
+    text = W.alert(found + settled, at(18))
+    assert "- MOVE · market 901 · Will the bill pass the Senate? · we hold YES" in text and "SETTLED · market 903" in text
+    assert "%" not in text and not re.search(r"\b0\.\d", text) and not re.search(r"\b(up|down|rose|fell)\b", text)
+
+    # End to end on a paper book: one alert for both, nothing again an hour later, nothing used up by an alert that
+    # was not delivered, nothing while paused.
+    for path in (C.TICKETS, C.FORECASTS, C.OUTCOMES):
+        if path.exists():
+            path.unlink()
+    saved = C.STATE.read_text() if C.STATE.exists() else None
+    try:
+        C.STATE.parent.mkdir(parents=True, exist_ok=True)
+        C.STATE.write_text(json.dumps({"mode": "paper"}))
+        for n, side, q in (("901", "YES", "Will the bill pass the Senate?"), ("903", "NO", "Will the album top the chart?")):
+            L.append(C.TICKETS, {"id": f"w:{n}:1", "session": "20261204-1342", "market": n, "side": side,
+                                 "action": "BUY", "status": "filled", "shares": 10, "price": 0.30, "fill_price": 0.30,
+                                 "mode": "paper", "question": q})
+        L.append(C.FORECASTS, {"id": "20261204-1342:901", "session": "20261204-1342", "market": "901",
+                               "q_blind": 0.39, "q_informed": 0.39, "q_blend": B.blend(0.39, 0.30), "p_reveal": 0.30})
+        books = {"901": mk(901, "Will the bill pass the Senate?", ["Politics"], mid=0.4321),
+                 "903": mk(903, "Will the album top the chart?", ["Pop Culture"], mid=0.5, closed=True,
+                           outcomePrices='["0", "1"]')}
+        sent: list = []
+
+        def deliver(text):
+            sent.append(text)
+            return 200
+
+        W.STATE.unlink(missing_ok=True)
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log):
+            assert W.main(fetch=books.__getitem__, fire=lambda text: None, now=at(18)) == 0   # no secrets: not sent
+            assert W.main(fetch=books.__getitem__, fire=lambda text: 500, now=at(18)) == 1    # refused: tried again
+            assert "fires" not in json.loads(W.STATE.read_text())
+            assert W.main(fetch=books.__getitem__, fire=deliver, now=at(18)) == 0 and len(sent) == 1
+            assert W.main(fetch=books.__getitem__, fire=deliver, now=at(19)) == 0 and len(sent) == 1
+            C.STATE.write_text(json.dumps({"mode": "paper", "paused": "João's switch"}))
+            W.STATE.unlink()
+            assert W.main(fetch=books.__getitem__, fire=deliver, now=at(20)) == 0 and len(sent) == 1
+        assert "MOVE · market 901" in sent[0] and "SETTLED · market 903" in sent[0] and "we hold NO" in sent[0]
+        for number in ("43", "0.4", "39", "30"):
+            assert number not in sent[0].split("UTC", 1)[1], number
+        assert "+13.2 points" in log.getvalue() and "not delivered" in log.getvalue()   # the numbers: the run log only
+        assert "cooling down: 901, 903" in log.getvalue() and "paused" in log.getvalue()
+        assert "delivery: POLY_ROUTINE_FIRE_URL / POLY_ROUTINE_TOKEN not set" in log.getvalue()   # the setup, checkable
+    finally:
+        if saved is None:
+            C.STATE.unlink(missing_ok=True)
+        else:
+            C.STATE.write_text(saved)
+
+
+def test_move_watcher_wakes_no_council_for_a_weather_move():
+    """A held weather market rides to its settlement (João, 2026-12-06): its moves are logged, never alerted; its
+    settlement still is. A held politics market that moved as much still wakes a council."""
+    sys.path.insert(0, str(Path(__file__).parent / "watcher"))
+    import contextlib
+    import io
+    import poly_watch as W
+    saved = {p: (p.read_text() if p.exists() else None) for p in (C.TICKETS, C.FORECASTS, C.OUTCOMES, C.STATE)}
+    try:
+        for p in saved:
+            p.unlink(missing_ok=True)
+        C.STATE.parent.mkdir(parents=True, exist_ok=True)
+        C.STATE.write_text(json.dumps({"mode": "paper"}))
+        for n, q, lane in (("905", "Will the highest temperature in Paris be 2°C on December 7?", "weather"),
+                           ("906", "Will the bill pass the Senate?", "politics")):
+            L.append(C.TICKETS, {"id": f"w:{n}:1", "session": "20261205-1343", "market": n, "side": "NO",
+                                 "action": "BUY", "status": "filled", "shares": 10, "price": 0.70, "fill_price": 0.70,
+                                 "mode": "paper", "question": q, "lane": lane})
+            L.append(C.FORECASTS, {"id": f"20261205-1343:{n}", "session": "20261205-1343", "market": n,
+                                   "q_blind": 0.2, "q_informed": 0.2, "p_reveal": 0.30})
+        books = {"905": mk(905, "Will the highest temperature in Paris be 2°C on December 7?", ["Weather"], mid=0.55,
+                           feeType="weather_fees"),
+                 "906": mk(906, "Will the bill pass the Senate?", ["Politics"], mid=0.55)}
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log):
+            found = W.scan_book({"mode": "paper"}, fetch=books.__getitem__)
+        assert [(e["market"], e["kind"]) for e in found] == [("906", "MOVE")], found
+        assert "905 NO" in log.getvalue() and "weather: it rides to its settlement, no MOVE alert" in log.getvalue()
+        books["905"] = mk(905, "Will the highest temperature in Paris be 2°C on December 7?", ["Weather"], mid=0.5,
+                          feeType="weather_fees", closed=True, outcomePrices='["0", "1"]')
+        with contextlib.redirect_stdout(io.StringIO()):
+            found = W.scan_book({"mode": "paper"}, fetch=books.__getitem__)
+        assert ("905", "SETTLED") in [(e["market"], e["kind"]) for e in found], found
+    finally:
+        for p, text in saved.items():
+            if text is None:
+                p.unlink(missing_ok=True)
+            else:
+                p.write_text(text)
+
+
+def test_event_scan_seals_only_the_named_held_markets():
+    """`scan --markets`: the EVENT council's agenda is the markets the watcher named, still open and still held, with
+    the event's other outcomes on the sheet; then the usual blind forecast, reveal and review run on it."""
+    journal = TMP / "event"
+    (journal / "ledger").mkdir(parents=True, exist_ok=True)
+    (journal / "ledger" / "tickets.jsonl").write_text("".join(
+        json.dumps({"id": f"e:{n}:1", "session": "20261204-1342", "market": n, "side": "YES", "action": "BUY",
+                    "status": "filled", "shares": 10, "price": 0.30, "fill_price": 0.30, "mode": "paper"}) + "\n"
+        for n in ("901", "903", "904")))
+    fixture = TMP / "gamma-event.json"
+    fixture.write_text(json.dumps([
+        mk(901, "Will the bill pass the Senate?", ["Politics"], mid=0.4321, event="ev9"),
+        mk(902, "Will the bill pass the House?", ["Politics"], mid=0.6, event="ev9"),      # its sibling, not held
+        mk(903, "Will the album top the chart?", ["Pop Culture"], mid=0.5, closed=True),   # held, closed
+        mk(904, "Will THE ONE reach the playoffs?", ["Esports"], mid=0.486, spread=0.60)]))  # held, a hollow book
+
+    def sh(*args):
+        r = subprocess.run([sys.executable, "-m", "poly", *args], capture_output=True, text=True,
+                           env={**os.environ, "POLY_JOURNAL": str(journal)}, cwd=Path(__file__).parent)
+        assert r.returncode == 0, f"poly {' '.join(args)} failed:\n{r.stdout}\n{r.stderr}"
+        return r.stdout + r.stderr
+
+    out = sh("scan", "--from", str(fixture), "--markets", "901, 902,903", "--session", "20261205-2010")
+    assert "EVENT · agenda 1 of the 3 named markets" in out, out
+    assert "dropped market 902: not held" in out and "dropped market 903: closed or not found" in out
+    snap = sealed.unseal(journal / "ledger" / "sealed" / "20261205-2010.sealed")
+    assert snap["agenda"] == ["901"] and list(snap["markets"]) == ["901"]
+    sheets = (journal / "research" / "20261205-2010" / "markets.md").read_text()
+    assert "the event's other outcomes: Will the bill pass the House?" in sheets
+    for price in ("0.4321", "43.2", "0.4221"):
+        assert price not in out and price not in sheets, price
+    sh("forecast", "--market", "901", "--seats", "Beat reporter=0.50,Rules lawyer=0.48,Short-seller=0.45")
+    out = sh("review", "--market", "901", "--record")
+    assert any(v in out for v in ("HOLD", "SELL", "EXIT")), out
+    row = [json.loads(x) for x in (journal / "ledger" / "forecasts.jsonl").read_text().splitlines()][-1]
+    assert row["id"] == "20261205-2010:901" and abs(row["p_reveal"] - 0.4321) < 1e-9
+    assert "No market left" in sh("scan", "--from", str(fixture), "--markets", "903", "--session", "20261205-2011")
+    # An EXIT into a hollow book: the executor would never sell 29 points under the mid, so paper does not book it.
+    sh("scan", "--from", str(fixture), "--markets", "904", "--session", "20261205-2012")
+    sh("forecast", "--market", "904", "--seats", "Beat reporter=0.10,Rules lawyer=0.12,Short-seller=0.08")
+    out = sh("review", "--market", "904", "--record")
+    assert "EXIT" in out and "Not booked" in out, out
+    tix = [json.loads(x) for x in (journal / "ledger" / "tickets.jsonl").read_text().splitlines()]
+    assert not [t for t in tix if t["market"] == "904" and t.get("action") == "SELL"]
+    assert not (journal / "ledger" / "sealed" / "20261205-2011.sealed").exists()
+
+
+def test_daily_scan_lists_every_open_outcome_of_an_agenda_event():
+    """Dec 4 19:14: the scan's busiest-2,000 fetch held one of Dust II's six sibling maps, so its sheet named one. The
+    daily scan now asks each agenda event for its open outcomes (names only) and falls back to the fetch."""
+    import argparse
+    from poly import cli
+    markets = [mk(951, "Will Dust II be the most played map?", ["Esports"], event="ev95", groupItemTitle="Dust II"),
+               mk(952, "Will Inferno be the most played map?", ["Esports"], event="ev95", groupItemTitle="Inferno"),
+               mk(953, "Will the bill pass?", ["Politics"], event="ev96")]
+    asked = []
+
+    def outcomes(ev):
+        asked.append(ev)
+        return ["Ancient", "Dust II", "Inferno", "Mirage"] if ev == "ev95" else []
+
+    saved = S.fetch_markets, S.fetch_event_outcomes, S.fetch_markets_by_id
+    S.fetch_markets, S.fetch_event_outcomes = (lambda now=None, pages=30: markets), outcomes
+    S.fetch_markets_by_id = lambda ids: []             # held markets outside the fetch: none here, and no network
+    try:
+        cli.cmd_scan(argparse.Namespace(from_file=None, session="20261205-0900", n=3, clarify=False, markets=None))
+    finally:
+        S.fetch_markets, S.fetch_event_outcomes, S.fetch_markets_by_id = saved
+    assert sorted(asked) == ["ev95", "ev96"], asked
+    rows = [json.loads(x) for x in (C.RESEARCH / "20261205-0900" / "markets.jsonl").read_text().splitlines()]
+    by_id = {r["id"]: r for r in rows}
+    assert by_id["951"]["other_outcomes"] == ["Ancient", "Inferno", "Mirage"], by_id["951"]
+    # The API lists an event's outcomes in volume order, a hint at where the money is: sheets sort them (Dec 4 20:08)
+    assert S.sheet(mk(954, "q", ["Politics"]), ["↑12.5k", "↑7k", "↑10k", "↑6.5k", "beta", "Alpha"], NOW)[
+        "other_outcomes"] == ["Alpha", "beta", "↑6.5k", "↑7k", "↑10k", "↑12.5k"]
+    assert by_id["952"]["other_outcomes"] == ["Ancient", "Dust II", "Mirage"], by_id["952"]
+    assert "other_outcomes" not in by_id["953"]        # an event that answers nothing keeps the fetch's (none)
+    sheets = (C.RESEARCH / "20261205-0900" / "markets.md").read_text()
+    assert "the event's other outcomes: Ancient, Inferno, Mirage" in sheets and "0.4321" not in sheets
+
+
+# ---- the wide council (João, 2026-12-04: "investigate deeply 50 or even like 100 markets ... one by one") ----
+
+def test_scout_boards_deal_every_market_and_picks_interleave():
+    ms = [mk(i, f"Will event {i} happen by December 31?", ["Politics"], mid=0.3 + i / 100, days=40 - 3 * i)
+          for i in range(1, 12)]
+    boards = S.scout_batches(ms, 3)
+    assert [len(b) for b in boards] == [4, 4, 3] and sorted(m["id"] for b in boards for m in b) == sorted(
+        m["id"] for m in ms)
+    assert [m["id"] for m in boards[0]] == ["11", "8", "5", "2"]       # the soonest-ending first, dealt in turn
+    page = S.render_scout(list(reversed(boards[0])), 1, 3, "s1", picks=8, now=NOW)
+    assert "Yes 41.0%" in page and "bid 0.400 / ask 0.420" in page and "picks-1.md" in page   # sealed: prices shown
+    assert page.index("- 11 ") < page.index("- 8 ") < page.index("- 2 ") and "start at the top" in page
+    assert "rate 75%+" in page and "within 45 days" in page
+    folder = TMP / "scoutpicks"
+    folder.mkdir(exist_ok=True)
+    (folder / "picks-1.md").write_text("PICK 5: a fact\nPICK 7: the rules\nnot a pick 9\n- PICK 3: base rate\n")
+    (folder / "picks-2.md").write_text("* PICK 8: model\nPICK 5: again\n3. **PICK #4** \u2014 bold and numbered\n")
+    assert S.scout_picks(folder) == ["5", "8", "7", "3", "4"]           # each scout's best first, no repeats
+
+
+def test_held_markets_join_the_agenda_only_when_due():
+    """With 40 positions allowed, reviewing every held market every day would fill the 50 slots."""
+    from poly import cli
+    now = time.time()
+    fresh, old = sealed.session_id(now - 86400), sealed.session_id(now - 4 * 86400)
+    fc = [{"market": "1", "session": fresh, "p_reveal": 0.40}, {"market": "2", "session": fresh, "p_reveal": 0.40},
+          {"market": "3", "session": old, "p_reveal": 0.40}, {"market": "4", "session": fresh, "p_reveal": 0.40},
+          {"market": "6", "session": fresh, "p_reveal": 0.40}, {"market": "7", "session": fresh}]
+    markets = [mk(1, "q", ["Politics"], mid=0.42), mk(2, "q", ["Politics"], mid=0.47), mk(3, "q", ["Politics"], mid=0.4),
+               mk(4, "q", ["Politics"], mid=0.4, days=2), mk(6, "q", ["Politics"], mid=0.4), mk(7, "q", ["Politics"])]
+    acct = {"positions": {(str(i), "YES"): {"kind": "catalyst" if i == 6 else "hold"} for i in range(1, 8)}}
+    saved = L.forecasts
+    L.forecasts = lambda path=None: fc
+    try:
+        due, why = cli._held_due(acct, markets, now)
+    finally:
+        L.forecasts = saved
+    assert due == {"2", "3", "4", "5", "6", "7"}, due
+    assert why == {"not due": 1, "moved": 1, "stale": 1, "ending": 1, "not in the scan": 1, "catalyst": 1,
+                   "never priced": 1}, why
+
+
+def test_a_held_bet_is_due_on_the_dates_its_thesis_names():
+    """Dec 6: Eisenkot's mandate ran out that day and the AI-chip law's text was due, both on their theses' `- Next
+    date:` lines, and neither held bet reached the agenda: neither price had moved 5 points yet."""
+    import calendar
+    from poly import cli
+    now = float(calendar.timegm((2026, 12, 6, 14, 0, 0)))
+    theses = ("# Theses\n\n## 11 Israel by Dec 15: we hold NO\n- Thesis: the mandate.\n"
+              "- Next date: Saturday night (UTJ), Sun Dec 6 (mandate ends), Mon Dec 7 (his target).\n"
+              "- Card: x.\n\n## 12 a law: we hold NO\n- Next date: the text; votes the week of Dec 7;\n"
+              "  recess Dec 18.\n\n## 13 a film: we hold YES\n- Next date: reviews Dec 15; opens Dec 18.\n\n"
+              "## 14 no date: we hold NO\n- Next date: none scheduled.\n\n## Watched (not held)\n\n"
+              "### 15 watched\n- Next date: Dec 6.\n")
+    dates = cli._next_dates(theses, now)
+    day = lambda d: float(calendar.timegm((2026, 12, d, 0, 0, 0)))
+    assert dates == {"11": [day(6), day(7)], "12": [day(7), day(18)], "13": [day(15), day(18)]}, dates
+    assert cli._next_dates("## 16 x: we hold NO\n- Next date: Jan 4.\n", now) == {
+        "16": [float(calendar.timegm((2027, 1, 4, 0, 0, 0)))]}               # the year nearest to now
+    priced = sealed.session_id(now - 20 * 3600)                              # Dec 5, 18:00 UTC
+    fc = [{"market": str(i), "session": priced, "p_reveal": 0.40} for i in (11, 12, 13, 14)]
+    fc.append({"market": "17", "session": sealed.session_id(now - 3600), "p_reveal": 0.40})   # priced today
+    markets = [mk(i, "q", ["Politics"], mid=0.41) for i in (11, 12, 13, 14, 17)]
+    acct = {"positions": {(str(i), "NO"): {"kind": "hold"} for i in (11, 12, 13, 14, 17)}}
+    saved = L.forecasts
+    L.forecasts = lambda path=None: fc
+    try:
+        due, why = cli._held_due(acct, markets, now, theses=theses + "## 17 again: we hold NO\n- Next date: Dec 5.\n")
+    finally:
+        L.forecasts = saved
+    assert due == {"11", "12"}, due                  # today and tomorrow; Dec 15 waits; priced after Dec 5 ended
+    assert why == {"dated": 2, "not due": 3}, why
+
+
+def test_wide_council_end_to_end():
+    """scout → picks → scan of the agenda → the seats' files → forecast --collect → shortlist → size one by one."""
+    journal = TMP / "wide"
+    seats_root = TMP / "wide-seats"
+    session = "20261205-0100"
+    env = {**os.environ, "POLY_JOURNAL": str(journal)}
+
+    def sh(*args, ok=True):
+        r = subprocess.run([sys.executable, "-m", "poly", *args], capture_output=True, text=True, env=env,
+                           cwd=Path(__file__).parent)
+        if ok and r.returncode != 0:
+            raise AssertionError(f"poly {' '.join(args)} failed:\n{r.stdout}\n{r.stderr}")
+        return r.stdout + r.stderr
+
+    lanes = (["Politics"], ["Esports"], ["Pop Culture"], ["Ukraine"], ["Tech"], ["Measles"])
+    ms = [mk(100 + i, f"Will thing {i} happen by December 31?", lanes[i % 6], mid=0.3 + i * 0.03, event=f"w{i}",
+             conditionId=f"0xc{i}", days=20 if i == 4 else 5 if i == 7 else 10) for i in range(14)]
+    ms.append(mk(200, "Lakers vs Celtics", ["NBA"], mid=0.5))
+    fixture = TMP / "gamma-wide.json"
+    fixture.write_text(json.dumps(ms))
+    out = sh("scout", "--from", str(fixture), "--session", session, "--scouts", "2", "--picks", "3")
+    assert "14 eligible and not held, dealt into 2 scout boards of 7-7" in out and "lane sports 1" in out, out
+    for price in ("0.3300", "33.0%", "0.320"):
+        assert price not in out, price                                 # the chair reads counts only
+    board = (journal / "ledger" / "scout" / session / "board-1.md").read_text()
+    assert "Yes " in board and "bid " in board                         # the scouts see prices (sealed side)
+    (journal / "ledger" / "scout" / session / "picks-1.md").write_text("PICK 104: a fact\nPICK 999: gone\n")
+    (journal / "ledger" / "scout" / session / "picks-2.md").write_text("PICK 107: a rule\nPICK 104: same\n")
+    out = sh("scan", "--from", str(fixture), "--session", session, "--n", "12")
+    assert "agenda 12: 0 held, 2 scout picks, 10 from the soonest / busiest" in out, out
+    snap = sealed.unseal(journal / "ledger" / "sealed" / f"{session}.sealed")
+    # Soonest-ending first (João, 2026-12-06): 107 ends in 5 days, 104 in 20, the rest in 10
+    assert snap["agenda"][0] == "107" and snap["agenda"][-1] == "104" and len(snap["agenda"]) == 12, snap["agenda"]
+    research = journal / "research" / session
+    assert (research / "batch-1.md").exists() and (research / "batch-2.md").exists()
+    assert (research / "batch-1.md").read_text().count("\n## ") == 10 and "0.4200" not in (research / "batch-2.md").read_text()
+    # The phase 1 briefs, written from the blind sheets: every agenda market dealt once, every batch has its censor
+    # and five seats, each seat in its own folder; no price, and no ask for thinking written out.
+    briefs = TMP / "wide-briefs"
+    out = sh("briefs", "--session", session, "--out", str(briefs))
+    assert "3 researchers, 2 censors, 10 seats" in out, out
+    texts = {f.name: f.read_text() for f in briefs.glob("*.txt")}
+    dealt = [i for k in (1, 2, 3) for i in re.search(r"Your markets: ([\d, ]+)\.", texts[f"research-{k}.txt"]).group(1).split(", ")]
+    assert dealt == snap["agenda"], (dealt, snap["agenda"])
+    assert "/tmp/seat_quant/" + session + "/b2/finals-2.txt" in texts["seat-quant-2.txt"]
+    assert "calibration record" in texts["seat-quant-1.txt"] and "calibration record" not in texts["seat-rules-1.txt"]
+    assert "cards-2.jsonl" in texts["censor-2.txt"] and "from 2000" in texts["censor-2.txt"]
+    banned = re.compile(r"think (it|this|each \w+) through|out loud|private draft|(your|its|their) (reasoning|thinking)\b"
+                        r"|chain[- ]of[- ]thought|thought process|<thinking>|scratchpad section|show your work", re.I)
+    for name, text in texts.items():
+        assert not banned.search(text), name
+        for price in ("0.4200", "42%", "42.0%", "0.3300"):
+            assert price not in text, (name, price)
+    # The seats: one line a market in their own folders. Market 104 sits at 42%, the seats say 95%; 107 sits at 51%,
+    # they say 94% (the blend gives each a Yes near 80%: over the 75% floor).
+    agenda = snap["agenda"]
+    roles = ("actuary", "beat", "rules", "short", "quant")
+    for n, role in enumerate(roles):
+        folder = seats_root / f"seat_{role}" / session                    # the old layout: one folder a role...
+        if role in ("short", "quant"):
+            folder = folder / "b1"                                        # ...and one folder a seat instance
+        folder.mkdir(parents=True, exist_ok=True)
+        lines = []
+        for i in agenda:
+            if i == "110" and role in ("rules", "short", "quant"):
+                continue                                                  # three seats have not done 110 yet
+            p = 0.93 + n / 100 if i == "104" else 0.92 + n / 100 if i == "107" else snap["markets"][i]["mid"]
+            if role == "beat":                                            # models write markdown: it still reads
+                lines.append(f"**ESTIMATE {i}: {p * 100:.1f}%** \u2014 {role} reason for {i}")
+            elif role == "rules":
+                flag = " UNTRADEABLE: the venue decides what counts" if i == "104" else ""
+                lines.append(f"{len(lines) + 1}. ESTIMATE {i}: ~{p * 100:.1f} %. {role} reason for {i}.{flag}")
+            else:
+                lines.append(f"ESTIMATE {i}: {p * 100:.1f}% | {role} reason for {i}")
+        lines.append("ESTIMATE 104: lots")                                # unreadable: reported, not recorded
+        if role in ("actuary", "quant"):                                  # a seat's questions for phase 2
+            lines.append(f"Q 104: when is the vote? ({role})")
+        (folder / "finals-1.txt").write_text("\n".join(lines) + "\n")
+    out = sh("forecast", "--collect", str(seats_root))
+    assert "11 markets recorded now" in out and "MISSING: market 110: 2 seats (Actuary, Beat reporter)" in out, out
+    assert "1 agenda markets have no blind number yet" in out and "unreadable" in out, out
+    bare = out.replace(str(TMP), "")                                      # the random temp dir can hold digits
+    assert "95" not in bare and "94" not in bare and "42" not in bare    # counts only, no numbers
+    with open(seats_root / "seat_quant" / session / "b1" / "finals-1.txt", "a") as f:
+        f.write("ESTIMATE 110: 40% | quant reason\n")
+    out = sh("forecast", "--collect", str(seats_root))
+    assert "1 markets recorded now, 11 already on record" in out and "Every agenda market has its blind number" in out
+    rows = {r["market"]: r for r in L.latest(L.rows(journal / "ledger" / "forecasts.jsonl"))}
+    assert abs(rows["104"]["q_blind"] - 0.95) < 1e-9 and rows["110"]["seats"].keys() == {"Actuary", "Beat reporter",
+                                                                                            "Quant"}
+    assert "Actuary: actuary reason for 104" in rows["104"]["why"] and "Beat reporter: beat reason for 104" in \
+        rows["104"]["why"] and "Rules lawyer: rules reason for 104" in rows["104"]["why"], rows["104"]["why"]
+    assert rows["104"]["asks"] == ["Actuary: when is the vote? (actuary)", "Quant: when is the vote? (quant)"], rows["104"]
+    assert "asks" not in rows["105"]
+    # Phase 2: the shortlist lists what is worth buying now, the soonest-ending first: 107 (5 days), then 104 (20)
+    assert "LIVE" in sh("live", "--wallet", "0x" + "cd" * 20, "--start-cash", "100")
+    out = sh("shortlist")
+    assert "2 trade at our blind number" in out and "worth $+" in out and "Ranked soonest-ending first" in out, out
+    assert out.index("  1. Will thing 7 happen") < out.index("  2. Will thing 4 happen"), out
+    assert "FLAG UNTRADEABLE (Rules lawyer): rules reason for 104. UNTRADEABLE: the venue decides" in out, out
+    assert (journal / "ledger" / "debates" / f"{session}-shortlist.txt").exists()
+    sh("p2brief", "--name", "thing", "--market", "104", "--out", str(TMP / "p2-thing.md"))
+    brief = (TMP / "p2-thing.md").read_text()                             # the seats' questions reach the researcher
+    assert "The blind seats asked for" in brief and "Quant: when is the vote? (quant)" in brief, brief
+    assert "the server's 24-hour limit leaves $60.00" in out, out
+    assert "buys at most $60" in sh("server") and "One order at most $15" in sh("server")
+    assert "--why" in sh("server", "--day-usd", "5", ok=False)
+    # João's deposits and withdrawals move the start and the cash together: neither is profit
+    cash_before = sh("status")
+    assert "--why" in sh("flow", "--usd", "25", ok=False)
+    out = sh("flow", "--usd", "25", "--why", "a test deposit")
+    assert "+$25.00 (a test deposit)" in out and "$100.00 at go-live, $125.00 with 1 deposits" in out, out
+    assert L.live_start({"start_cash": 100, "flows": [{"usd": 25}, {"usd": -40}]}) == 85
+    before = float(cash_before.split("cash $")[1].split()[0])
+    after = float(sh("status").split("cash $")[1].split()[0])
+    assert abs(after - before - 25) < 1e-6, (before, after)
+    sh("flow", "--usd", "-25", "--why", "the test deposit taken back")
+    sh("server", "--day-usd", "5", "--why", "a test")
+    out = sh("size", "--market", "104", "--record")
+    assert "capped by the server's 24-hour buying limit" in out and "Recorded LIVE order" in out, out
+    assert "FLAG UNTRADEABLE (Rules lawyer)" in out, out
+    assert "buys at most $5 in any 24 hours (a test); $0.0" in sh("server"), sh("server")
+    out = sh("shortlist")
+    assert "1 already decided" in out and "0 trade at our blind number" in out, out
+
+
+def test_live_sizing_uses_the_wallet_and_the_servers_limits():
+    """The ledger books a resolved bet's payout at once; the wallet gets it only when João claims it. The server
+    refuses an order over its own limits. Sizing uses whichever is smaller."""
+    from poly import cli
+    acct = {"cash": 90.0, "positions": {}, "reserved": 10.0, "pending": {}, "nav_at_cost": 100.0}
+    st = {"mode": "live", "wallet": "0x" + "ef" * 20}
+    saved = LV.cash, os.environ.pop("POLY_OFFLINE")
+    try:
+        LV.cash = lambda w: 40.0                                     # $50 of winnings not claimed yet
+        notes: list = []
+        bk = cli._live_book(acct, st, notes)
+        assert abs(bk.cash - 30.0) < 1e-9 and "not claimed" in notes[0], (bk.cash, notes)
+        assert bk.order_max == C.EXECUTOR_ORDER_USD and bk.day_left is not None
+        LV.cash = lambda w: 500.0                                    # the wallet holds more: the ledger binds
+        assert abs(cli._live_book(acct, st, []).cash - 80.0) < 1e-9
+        LV.cash = lambda w: None                                     # no node answered: the ledger, said so
+        notes = []
+        assert abs(cli._live_book(acct, st, notes).cash - 80.0) < 1e-9 and "unreadable" in notes[0]
+    finally:
+        LV.cash = saved[0]
+        os.environ["POLY_OFFLINE"] = saved[1]
+    assert cli._live_book(acct, {"mode": "paper"}, []).order_max is None          # paper: the ledger only
+    # The drawdown pause is checked before sizing, and a wallet hiccup never trips it
+    saved = LV.cash, LV.positions, cli._save_state, os.environ.pop("POLY_OFFLINE")
+    held = {("m1", "YES"): {"shares": 50.0, "cost": 20.0}, ("m2", "NO"): {"shares": 50.0, "cost": 20.0}}
+    acct2 = {**acct, "cash": 40.0, "positions": held}
+    try:
+        cli._save_state = lambda s: None
+        LV.cash, LV.positions = (lambda w: 40.0), (lambda w: [])             # the data API lost the positions
+        live = {"mode": "live", "wallet": "0x" + "ef" * 20, "start_cash": 100.0}
+        assert cli._nav_now(acct2, live)[1] == "the ledger's marks" and not cli._drawdown_pause(acct2, dict(live))
+        LV.positions = lambda w: [{"value": 5.0}, {"value": 10.0}]          # both held, worth $15: NAV $55
+        st2 = dict(live)
+        assert "NAV $55.00 (the wallet) is more than 30% under the start" in cli._drawdown_pause(acct2, st2)
+        assert st2["paused"]
+        LV.positions = lambda w: [{"value": 25.0}, {"value": 20.0}]         # NAV $85: no pause
+        assert cli._drawdown_pause(acct2, dict(live)) == ""
+    finally:
+        LV.cash, LV.positions, cli._save_state = saved[0], saved[1], saved[2]
+        os.environ["POLY_OFFLINE"] = saved[3]
+    big = B.plan(0.20, B.Quote(0.59, 0.61), B.Book(1000, 1000, order_max=15.0), "m1")
+    assert big.ok and big.notional <= 15.0 + 1e-9 and "server's order limit" in big.reason, big.reason
+
+
+def test_linked_names_and_the_servers_open_order_slots():
+    """The shortlist flags a trade that rides on a name a held bet, a resting bid or another trade shares; the
+    server's open-order slots bind every kind of order, and a bid that would rest may not take the last one."""
+    from poly import cli
+    assert S.names("Will Iran strike Israel by December 31?") == {"Iran", "Israel"}
+    assert S.names("Will Trump's tariff on China be lifted before March?") == {"Trump", "China"}
+    assert S.names("Will the Fed cut rates in January?") == {"Fed"}
+    assert S.names("Spirit vs. Vitality: who wins the BLAST Premier World Final?") == {"Spirit", "Vitality", "BLAST"}
+    lim = cli._limits()["open"]
+    assert cli._no_slot(False, resting=lim) and cli._no_slot(True, resting=lim)
+    assert cli._no_slot(True, resting=lim - 1) and not cli._no_slot(False, resting=lim - 1)
+    assert not cli._no_slot(True, resting=lim - 2)
+
+
+def test_briefs_never_ask_for_written_out_thinking():
+    """Dec 5: the API's safeguards cut off 4 seats ([reasoning_extraction]) when their brief asked them to work each
+    market through in writing in their folder. Every brief asks for numbers and evidence, never for thinking written
+    out, in a file or in a reply."""
+    import re
+    root = Path(__file__).resolve().parent
+    files = sorted((root / ".claude" / "agents").glob("*.md")) + sorted((root / "prompts").glob("*.md"))
+    assert len(files) >= 5, files
+    banned = re.compile(r"think (it|this|each \w+) through|out loud|private draft|(your|its|their) (reasoning|thinking)\b"
+                        r"|chain[- ]of[- ]thought|thought process|<thinking>|scratchpad section|show your work", re.I)
+    hits = [f"{f.relative_to(root)}:{i}: {line.strip()[:90]}" for f in files
+            for i, line in enumerate(f.read_text().splitlines(), 1) if banned.search(line)]
+    assert not hits, hits
+
+
+def test_q_informed_is_never_read_as_100_percent():
+    """Dec 5: the chair typed `--q-informed 1` for 1% on P vs BQP; the old rule (q > 1 is a percent) read it as 100%
+    and `size` printed TRADE YES at the 8% cap. A bare 0, 1 or 100 is refused; 1% and 0.01 both mean one percent."""
+    import argparse
+    from poly.cli import prob_arg
+    assert prob_arg("1%") == prob_arg("0.01") == 0.01
+    assert prob_arg("16.5") == prob_arg("16.5%") == prob_arg("0.165") == 0.165
+    for bad in ("1", "0", "100", "100%", "0%", "150", "-2", "abc", "nan"):
+        try:
+            prob_arg(bad)
+        except argparse.ArgumentTypeError:
+            continue
+        raise AssertionError(f"{bad!r} was accepted")
+    r = subprocess.run([sys.executable, "-m", "poly", "size", "--market", "1", "--q-informed", "1"],
+                       capture_output=True, text=True)
+    assert r.returncode != 0 and "ambiguous" in r.stderr, (r.returncode, r.stderr[-300:])
+
+
+def test_recused_ids_never_reach_the_agenda():
+    """Dec 5: 7562199 (a hearing called over our maker's research; its text never names it) came back onto the
+    agenda and took a research slot it could never trade."""
+    ok, why = S.eligible(mk(7562199, "Will Congress hold a hearing on AI and encryption risk by January 31?",
+                            ["Politics"]))
+    assert not ok and "recused" in why, (ok, why)
+
+
+def test_a_field_that_names_our_maker_is_recused_whole():
+    """Dec 6: "Will Google have the best AI model on December 15?" and its end-of-year twin took two research slots and
+    ten seats' work; each is one outcome of an event whose field lists Anthropic, so neither could ever be traded. A
+    market whose event's outcomes name our maker is recused like one whose own text names it, also when only the
+    event's own outcome list (read after the pick) shows it."""
+    google = mk(31, "Will Google have the best AI model on December 15, 2026?", ["Tech"], event="ai15",
+                groupItemTitle="Google")
+    ours = mk(32, "Will Anthropic have the best AI model on December 15, 2026?", ["Tech"], event="ai15",
+              groupItemTitle="Anthropic")
+    other = mk(33, "Will the Senate pass the stopgap by December 12?", ["Politics"])
+    late = mk(34, "Will OpenAI have the best AI model at the end of 2026?", ["Tech"], event="ai31",
+              groupItemTitle="OpenAI")
+    assert S.maker_events([google, ours, other, late]) == {"ai15"}
+    assert S.names_our_maker(["Google", "Anthropic"]) and not S.names_our_maker(["Google", "OpenAI", None])
+    agenda, counts = S.pick([google, ours, other, late], n=10, now=NOW)
+    assert {m["id"] for m in agenda} == {"33", "34"}, [m["id"] for m in agenda]
+    assert counts.get("recused (our maker)") == 2, counts
+    # The fetch held only the busiest markets: "ai31"'s Anthropic outcome shows only in the event's own list.
+    agenda, counts = S.pick([google, ours, other, late], n=10, now=NOW, recused=("ai31",))
+    assert {m["id"] for m in agenda} == {"33"}, [m["id"] for m in agenda]
+    # A held market in such a field still gets its review (it was bought before the rule; it is never added to).
+    agenda, _ = S.pick([google, ours, other], n=10, now=NOW, keep=("31",))
+    assert "31" in {m["id"] for m in agenda}
+
+
+def test_phase2_asks_carry_no_price_and_no_ledger_path():
+    """Dec 5: the prompt told the chair to send seats "the market's price and book" in phase 2, which the seat brief
+    forbids; four seats flagged a LEAK. The ask carries the researcher's facts whole, never a price or a ledger path."""
+    text = (Path(__file__).resolve().parent / "prompts" / "poly_council.md").read_text()
+    step = text[text.index("c. **The seats' informed numbers.**"):text.index("d. **Size**")]
+    assert "price and book," not in step and "Never the" in step and "never a ledger path" in step, step[:400]
+
+def test_p2brief_prints_the_price_time_refused_sites_and_a_hard_box():
+    """Dec 5: phase 2 briefs were hand-written; researchers overran an 8-minute box by 13-28 minutes on refused
+    sites, and one read a moved book as a swapped side. The brief carries the shortlist's time beside the price."""
+    s = "20991231-0000"
+    (C.DEBATES).mkdir(parents=True, exist_ok=True)
+    (C.DEBATES / f"{s}-shortlist.txt").write_text(
+        f"SHORTLIST {s}\n  1. Will it rain? (id 424242, weather)\n"
+        "     ours 30.0% (seats 4 points apart) · market 60.0% (bid 0.590 / ask 0.610) · blend 45%\n")
+    C.NOTES.mkdir(parents=True, exist_ok=True)
+    with open(C.NOTES / "estimates.jsonl", "a") as fh:
+        fh.write(json.dumps({"id": f"{s}:424242", "session": s, "market": "424242", "question": "Will it rain?",
+                             "seats": {"Actuary": 0.3}, "q_blind": 0.3, "why": "Actuary: dry week"}) + "\n")
+    out = TMP / "p2.md"
+    r = subprocess.run([sys.executable, "-m", "poly", "p2brief", "--session", s, "--name", "rain", "--market",
+                        "424242", "--refused", "example.com", "--out", str(out)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-400:]
+    text = out.read_text()
+    assert "at the shortlist (" in text and "Yes was 60.0%" in text, text[:600]
+    assert "8 minutes, hard" in text and "example.com" in text and "hltv.org" in text, text[-700:]
+
+def test_card_reads_the_whole_wrapped_story():
+    """Dec 5: the theses file wraps a long `- Card:` line, and the card showed only its first line, cutting every
+    story before "We bet ..."."""
+    from poly import card as K
+    C.NOTES.mkdir(parents=True, exist_ok=True)
+    keep = C.THESES.read_text() if C.THESES.exists() else None
+    try:
+        C.THESES.write_text("# Theses\n\n## 515151 Will it snow: we hold NO\n- Card: A long story that the file\n"
+                            "  wraps onto a second line. We bet No.\n- Next date: none.\n\n## Watched (not held)\n")
+        assert K._stories()["515151"] == "A long story that the file wraps onto a second line. We bet No."
+    finally:
+        if keep is None:
+            C.THESES.unlink()
+        else:
+            C.THESES.write_text(keep)
+
+
+def test_clarifications_render_as_date_and_words():
+    """Dec 5: the sheets printed each clarification as Gamma's whole row (adapter address, tx hash, queue times)."""
+    row = {"adapterAddress": "0x157C", "content": "This market's language has been updated for clarity.",
+           "createdAt": "2026-03-18T23:56:30Z", "scheduledFor": "2026-03-18T23:56:00Z", "txHash": "0xeb35"}
+    assert S.clarification_text(row) == "2026-03-18: This market's language has been updated for clarity."
+    assert S.clarification_text({"txHash": "0x1"}) == ""
+    assert S.clarification_text("plain words") == "plain words"
+
+
+def test_blind_notes_drop_our_side_and_numbers():
+    """Dec 5: two seats flagged theses.md as a leak: a held market's side plus our informed number bounds the price we
+    bet against. The seats read research/<s>/notes.blind.md: the dated facts and rules, no side, no numbers of ours."""
+    from poly import briefs as BR
+    theses = ("# Theses (blind-safe: no price, no P&L, no entry level)\n\n"
+              "## 515151 Thing happens by Dec 31: we hold NO\n"
+              "- Status: bought at the ask Dec 5.\n- Thesis: the vote is set for Jan 9 (Reuters, Dec 3).\n"
+              "- Rules: Yes needs a signed law by Dec 31 ET.\n- Exit if: the vote moves before Dec 31.\n"
+              "- Our latest number: 12% (blind 15%, informed 12%; Dec 5).\n- Next date: Jan 9.\n"
+              "- Card: A law needs a vote that is set for January,\n  so we bet No.\n\n## Watched (not held)\n\n"
+              "### 626262 Other thing by Dec 15 (our latest 40% blind, Dec 5)\n- Dated facts: the summit is Dec 20.\n\n"
+              "### Also passed on Dec 5 (our latest)\n- 717171 A count above 9 (42.5%): the data post on Fridays.\n"
+              "- 818181 London exactly 8 on Dec 7 (35%; chair pass, just over the bar on the night-split weight).\n"
+              "## 919191 A filing by Dec 23: we hold NO\n- Thesis: the NT 10-Q cites an inquiry. Seats: ~31-35% by "
+              "Dec 9 plus ~12% for Dec 10-23. Anchors: ADM 2024.\n"
+              "## 939393 A bridge hit by Dec 31: we hold NO\n- Thesis: no strike since Nov 19. Against us: the rail "
+              "span still runs.\n"
+              "## 929292 Helsinki high exactly 5°C on Dec 6: we hold NO\n- Thesis: pooled ensembles give 5°C about "
+              "56%.\n- Rules: the highest whole-degree reading.\n"
+              "## 949494 A CEO out by Dec 31\n- Thesis: the board reinstated him on Nov 23. The 10-Q NO is the other "
+              "side of the story.\n- Next date: the 10-Q.\n"
+              "### 959595 Film A the year's top grosser\n- Dated facts: Film A $959.1M; only Film B can pass it.\n"
+              "  it; see the Film B theses above. Not traded: it would double the film bet.\n"
+              "### 969696 A leader out by Dec 20\n- Not traded (chair, Dec 5 15:21 UTC): the deciding fact lands\n"
+              "  within hours.\n- Rules: Yes if he leaves office by Dec 20.\n")
+    out = BR.blind_notes(theses)
+    for gone in ("we hold", "Status", "Exit if", "Our latest", "Card", "we bet", "12%", "15%", "40%", "42.5%",
+                 "our latest", "35%", "chair pass", "31-35%", "Seats:", "929292", "56%", "whole-degree",
+                 "Against us", "10-Q NO", "other side", "Not traded", "film bet",
+                 "within hours"):
+        assert gone not in out, (gone, out)
+    for kept in ("## 515151 Thing happens by Dec 31", "the vote is set for Jan 9", "Yes needs a signed law",
+                 "Next date: Jan 9", "### 626262 Other thing by Dec 15", "the summit is Dec 20",
+                 "717171 A count above 9: the data post on Fridays", "818181 London exactly 8 on Dec 7.",
+                 "the NT 10-Q cites an inquiry. Anchors: ADM 2024.", "Against this reading: the rail span still runs",
+                 "- Thesis: the board reinstated him on Nov 23.", "Film A $959.1M; only Film B can pass it.",
+                 "pass it. it; see the Film B theses above.", "### 969696 A leader out by Dec 20",
+                 "- Rules: Yes if he leaves office by Dec 20."):
+        assert kept in out, (kept, out)
+
+def test_blind_notes_join_wrapped_lines_before_filtering():
+    """Dec 7: three seats flagged notes.blind.md. A header's bracket of our numbers wrapped onto the next line ('(our
+    blind 16% / 13%, Dec 6; never held: the Dec 5 NO' + '  bid expired unfilled)'), a thesis carried our decimal
+    probability ('likely to pass (~0.87)'), and 'Related: held' + '  1090496.' named a position across the wrap."""
+    from poly import briefs as BR
+    theses = ("# Theses (blind-safe: no price, no P&L, no entry level)\n\n"
+              "## 373737 Leader out by Dec 13: we hold NO\n"
+              "- Thesis: a Sunday sitting is rare. Ra'am keeps a held\n  vote likely to pass (~0.87). A scheduled vote is"
+              "\n  not a removal.\n- Next date: Dec 13.\n\n## Watched (not held)\n\n"
+              "### 363636 / 363637 A shutdown by Dec 31 / by Dec 12 (our blind 16% / 13%, Dec 6; never held: the Dec 5 NO"
+              "\n  bid expired unfilled)\n- Dated facts (Dec 5): funding ends Fri Dec 11.\n\n"
+              "### 383838 Strike on an EU country (our latest 13%, Dec 5; UNTRADEABLE)\n"
+              "- Rules: a stray counts only on a consensus. Related: held\n  1090496.\n")
+    out = BR.blind_notes(theses)
+    for gone in ("16%", "13%", "NO bid", "bid expired", "0.87", "1090496", "Related: held", "we hold"):
+        assert gone not in out, (gone, out)
+    for kept in ("## 373737 Leader out by Dec 13", "Ra'am keeps a held vote likely to pass. A scheduled vote is not a "
+                 "removal.", "Next date: Dec 13", "### 363636 / 363637 A shutdown by Dec 31 / by Dec 12\n",
+                 "funding ends Fri Dec 11", "### 383838 Strike on an EU country", "a stray counts only on a consensus."):
+        assert kept in out, (kept, out)
+
+
+def test_resolve_fetches_in_parallel_in_order():
+    """Dec 7: `resolve` fetched 284 markets one at a time and ran past two minutes. It now fetches a few at a time,
+    keeps the given order, and a failed fetch counts as unresolved instead of stopping the run."""
+    from poly import cli
+    calls = []
+
+    def fake(mid_id):
+        calls.append(mid_id)
+        if mid_id == "3":
+            raise RuntimeError("gamma refused")
+        time.sleep(0.05)
+        closed = mid_id in ("1", "4")
+        return mk(int(mid_id), "q", ["Politics"], closed=closed, outcomePrices='["1", "0"]' if closed else '["0.4", "0.6"]')
+
+    real = S.fetch_market
+    S.fetch_market = fake
+    try:
+        t0 = time.time()
+        got = cli._outcomes_of([str(i) for i in range(1, 9)], workers=8)
+        took = time.time() - t0
+    finally:
+        S.fetch_market = real
+    assert [m for m, _ in got] == [str(i) for i in range(1, 9)], got
+    assert dict(got) == {"1": 1.0, "2": None, "3": None, "4": 1.0, "5": None, "6": None, "7": None, "8": None}, got
+    assert sorted(calls) == [str(i) for i in range(1, 9)] and took < 0.3, (calls, took)
+
+
+def test_wallet_tag_settled_losers_are_not_manual_or_claimable():
+    """Dec 7: lost weather bets the ledger had settled showed as MANUAL and "claim it", worth $0."""
+    from poly import cli
+    mine = {("0xopen", 1): {"shares": 9.39}}
+    council = {("0xopen", 1), ("0xlost", 0), ("0xwon", 1)}
+    w = lambda cid, i, value, redeem, sh=9.39: {"condition_id": cid, "outcome_index": i, "value": value,
+                                                 "redeemable": redeem, "shares": sh}
+    assert cli._wallet_tag(w("0xopen", 1, 8.17, False), mine, council) == ""
+    assert cli._wallet_tag(w("0xopen", 1, 8.17, False, sh=5.0), mine, council) == " [the ledger has 9.39 sh]"
+    assert cli._wallet_tag(w("0xlost", 0, 0.0, True), mine, council) == \
+        " [settled in the ledger] [resolved: lost, nothing to claim]"
+    assert cli._wallet_tag(w("0xwon", 1, 6.83, True), mine, council) == \
+        " [settled in the ledger] [resolved: claim it on polymarket.com]"
+    assert cli._wallet_tag(w("0xjoao", 0, 3.0, False), mine, council) == " [MANUAL: not the council's]"
 
 
 if __name__ == "__main__":

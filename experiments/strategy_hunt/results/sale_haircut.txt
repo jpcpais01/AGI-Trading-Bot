@@ -1,0 +1,4 @@
+Cash sleeve (I9, 10% a bet) with its sales 1c / 2c under the day's mark (entries unchanged), next to the crowd rule:
+sales 1c under the mark        $100 -> $  360.4 worst  -19.8% | holdout $100 -> $180.1 worst -14.7%
+sales 2c under the mark        $100 -> $  296.8 worst  -20.5% | holdout $100 -> $167.7 worst -15.2%
+(crowd rule alone: $309.7, -19.4% | holdout $163.1, -14.9%)

@@ -1,0 +1,82 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>The House vs the final week</title>
+<style>
+  :root{--surface:#ffffff;--text:#191919;--soft:#5f5f5f;--grid:#ececec;--axis:#bdbdbd;--s1:#257de0;--s2:#f47230;--ctx:#8a8a8a}
+  body{margin:0;background:var(--surface);font-family:Inter,system-ui,sans-serif;color:var(--text)}
+  .card{width:1080px;padding:32px 40px 24px;box-sizing:border-box;background:var(--surface)}
+  h1{font-size:29px;line-height:1.18;margin:0 0 8px;font-weight:750;letter-spacing:-.01em}
+  .sub{font-size:16px;line-height:1.45;color:var(--soft);margin:0 0 14px;max-width:1000px}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:15px;margin:0 0 6px}
+  .legend span{display:inline-flex;align-items:center;gap:8px}
+  svg text{font-family:Inter,system-ui,sans-serif}
+  .foot{font-size:14.5px;line-height:1.5;color:var(--soft);margin-top:8px;max-width:1000px}
+  .foot b{color:var(--text);font-weight:650}
+</style></head>
+<body><div class="card">
+  <h1>The House turned $100 into $614 with an 18% worst drop. Buying in the final week as well did not beat it.</h1>
+  <p class="sub">$100 run through each version on Polymarket's history: bets placed until Oct 4 2026, where the trade data ends, then marked to market to Dec 4. Same costs everywhere: half the spread plus Polymarket's fee.</p>
+  <div class="legend" id="legend"></div>
+  <svg id="plot" width="1000" height="440"></svg>
+  <div class="foot" id="foot"></div>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const S = [
+  {k: 'B', col: 'var(--s1)', w: 3, dash: '', name: 'The House: buy 8–30 days before the end (worst drop 18%)', lab: 'The House'},
+  {k: 'H x1.0', col: 'var(--s2)', w: 2, dash: '7 5', name: '+ the final week, same stakes (worst drop 36%)', lab: '+ final week, 36% drop'},
+  {k: 'H x0.5', col: 'var(--s2)', w: 2, dash: '', name: '+ the final week, stakes halved to fit the same risk (worst drop 16%)', lab: '+ final week, same risk'},
+  {k: 'crowd rule', col: 'var(--ctx)', w: 2, dash: '', name: 'The crowd rule alone, for scale', lab: 'Crowd rule alone'},
+];
+const sw = s => `<svg width="30" height="10"><line x1="0" x2="30" y1="5" y2="5" stroke="${s.col}" stroke-width="${s.w}" stroke-dasharray="${s.dash}" stroke-linecap="round"/></svg>`;
+document.getElementById('legend').innerHTML = S.map(s => `<span>${sw(s)}${s.name}</span>`).join('');
+const W = 1000, H = 440, m = {l: 58, r: 214, t: 12, b: 34};
+const t = d => Date.parse(d + 'T00:00:00Z');
+const all = D['B'];
+const xa = t(all[0][0]), xb = t(all[all.length - 1][0]);
+const X = d => m.l + (t(d) - xa) / (xb - xa) * (W - m.l - m.r);
+const y0 = 0, y1 = 900;
+const Y = v => m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b);
+let s = '';
+const last = '2026-10-04';
+s += `<rect x="${X(last)}" y="${m.t}" width="${X(all[all.length - 1][0]) - X(last)}" height="${H - m.t - m.b}" fill="#f6f6f6"/>`;
+s += `<text x="${(X(last) + X(all[all.length - 1][0])) / 2}" y="${H - m.b - 8}" text-anchor="middle" font-size="11.5" fill="var(--soft)">no new bets</text>`;
+for (let v = 0; v <= 900; v += 100) {
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 100 ? 'var(--axis)' : 'var(--grid)'}" stroke-width="${v === 100 ? 1.5 : 1}"/>`;
+  s += `<text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="13" fill="var(--soft)">$${v}</text>`;
+}
+const ticks = ['2023-07-01', '2024-01-01', '2024-07-01', '2025-01-01', '2025-07-01', '2026-01-01', '2026-07-01'];
+const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+for (const d of ticks) {
+  if (t(d) < xa || t(d) > xb) continue;
+  s += `<line x1="${X(d)}" x2="${X(d)}" y1="${H - m.b}" y2="${H - m.b + 5}" stroke="var(--axis)"/>`;
+  s += `<text x="${X(d)}" y="${H - m.b + 20}" text-anchor="middle" font-size="13" fill="var(--soft)">${mon[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}</text>`;
+}
+const split = '2025-08-01';
+s += `<line x1="${X(split)}" x2="${X(split)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)" stroke-width="1" stroke-dasharray="3 4"/>`;
+s += `<text x="${X(split) + 6}" y="${m.t + 14}" font-size="12.5" fill="var(--soft)">From Aug 2025: the test's second half</text>`;
+for (const sr of [...S].reverse()) {
+  const P = D[sr.k];
+  s += `<path d="${P.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${sr.col}" stroke-width="${sr.w}" stroke-dasharray="${sr.dash}" stroke-linejoin="round" stroke-linecap="round"/>`;
+}
+// end labels: a dot on each line's end; the label beside it, nudged apart with a thin neutral connector
+const ends = S.map(sr => ({sr, v: D[sr.k][D[sr.k].length - 1][1], d: D[sr.k][D[sr.k].length - 1][0]})).sort((a, b) => b.v - a.v);
+let prev = -1e9;
+for (const e of ends) {
+  let y = Y(e.v);
+  if (y - prev < 36) y = prev + 36;
+  prev = y;
+  const x = W - m.r + 16;
+  if (Math.abs(y - Y(e.v)) > 1) s += `<line x1="${X(e.d) + 5}" x2="${x - 4}" y1="${Y(e.v)}" y2="${y - 6}" stroke="var(--axis)" stroke-width="1"/>`;
+  s += `<circle cx="${X(e.d)}" cy="${Y(e.v)}" r="4.5" fill="${e.sr.col}" stroke="var(--surface)" stroke-width="2"/>`;
+  s += `<line x1="${x}" x2="${x + 16}" y1="${y - 7}" y2="${y - 7}" stroke="${e.sr.col}" stroke-width="${e.sr.w}" stroke-dasharray="${e.sr.dash ? '4 3' : ''}" stroke-linecap="round"/>`;
+  s += `<text x="${x + 22}" y="${y - 2}" font-size="15" font-weight="700" fill="var(--text)">$${Math.round(e.v)}</text>`;
+  s += `<text x="${x}" y="${y + 14}" font-size="12.5" fill="var(--soft)">${e.sr.lab}</text>`;
+}
+document.getElementById('plot').innerHTML = s;
+document.getElementById('foot').innerHTML =
+  `<b>The bar, written down before the test:</b> at the same risk, the final-week version had to make more money both before Aug 2025 and after. ` +
+  `It made $279 vs $298 before and $140 vs $205 after, and came out ahead in only 18 of 120 luck resamples. Its extra bets made +1.0¢ per $1, against +2.3¢ for bets 8–30 days out. ` +
+  `<b>Why, as a look after the test:</b> a favourite that sits in a market for weeks is already bought by then, so the final week only adds latecomers, and the ones whose price or volume rank had just moved into range made nothing (−1.1¢ per $1).`;
+</script>
+</body></html>

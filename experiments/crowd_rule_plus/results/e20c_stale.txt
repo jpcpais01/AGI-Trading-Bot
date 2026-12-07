@@ -1,0 +1,28 @@
+
+intraday_21: |edge| >= 0.10, filled at the next hour's price, by that day's traded $ in the market
+  no trades that day (or not in the data)        248 bets  +26.4c (95% +8.2 to +43.6)  lost 79  avg price 54c
+     bought NO                                   107 bets  +32.0c (95% +12.8 to +47.9)  lost 15  avg price 69c
+     bought YES                                  141 bets  +22.1c (95% -1.2 to +49.1)  lost 64  avg price 42c
+  $1-100                                         191 bets  +27.7c (95% +11.9 to +46.8)  lost 41  avg price 64c
+     bought NO                                   129 bets  +31.9c (95% +23.3 to +42.4)  lost 3  avg price 79c
+     bought YES                                   62 bets  +18.8c (95% -27.4 to +79.1)  lost 38  avg price 34c
+  $100-1,000                                      98 bets   +7.2c (95% -36.9 to +69.4)  lost 60  avg price 37c
+     bought NO                                    31 bets   +7.7c (95% -22.2 to +41.0)  lost 9  avg price 70c
+     bought YES                                   67 bets   +6.9c (95% -52.0 to +101.1)  lost 51  avg price 22c
+  $1,000+                                        433 bets  -24.6c (95% -44.6 to -3.5)  lost 330  avg price 29c
+     bought NO                                    71 bets  -17.0c (95% -37.6 to +6.5)  lost 31  avg price 69c
+     bought YES                                  362 bets  -26.1c (95% -48.6 to -0.1)  lost 299  avg price 21c
+
+intraday_hour: |edge| >= 0.10, filled at the next hour's price, by that day's traded $ in the market
+  no trades that day (or not in the data)        658 bets  +15.4c (95% +6.0 to +26.4)  lost 187  avg price 62c
+     bought NO                                   415 bets  +21.3c (95% +12.9 to +29.8)  lost 44  avg price 77c
+     bought YES                                  243 bets   +5.2c (95% -15.7 to +28.1)  lost 143  avg price 36c
+  $1-100                                         659 bets  +22.1c (95% +13.3 to +29.4)  lost 133  avg price 66c
+     bought NO                                   502 bets  +29.5c (95% +22.7 to +36.3)  lost 40  avg price 75c
+     bought YES                                  157 bets   -1.9c (95% -24.9 to +23.2)  lost 93  avg price 39c
+  $100-1,000                                     342 bets   +9.3c (95% -6.1 to +28.8)  lost 131  avg price 56c
+     bought NO                                   193 bets  +11.7c (95% +1.9 to +20.2)  lost 32  avg price 76c
+     bought YES                                  149 bets   +6.1c (95% -28.3 to +50.9)  lost 99  avg price 30c
+  $1,000+                                       1183 bets   -5.4c (95% -16.1 to +6.1)  lost 679  avg price 44c
+     bought NO                                   428 bets   -4.9c (95% -14.5 to +4.6)  lost 128  avg price 73c
+     bought YES                                  755 bets   -5.6c (95% -21.3 to +10.8)  lost 551  avg price 27c

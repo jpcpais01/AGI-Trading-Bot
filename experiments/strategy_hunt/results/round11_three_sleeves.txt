@@ -1,0 +1,3 @@
+leaders 123, I9 1190, both after one bet per market 1259 (123 leaders, 1136 I9)
+crowd rule + cash sleeve | whole $431.6 (-19.1%, sold 247, skipped 477) | from Jan 2024 $356.1 (-19.2%, sold 242, skipped 477) | holdout $190.5 (-14.4%, sold 82, skipped 92)
+crowd rule + leaders 5% + cash sleeve 10% | whole $409.7 (-19.0%, sold 259, skipped 514) | from Jan 2024 $337.7 (-19.2%, sold 254, skipped 514) | holdout $202.3 (-14.2%, sold 88, skipped 95)

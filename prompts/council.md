@@ -117,7 +117,7 @@ what THEY think is worth owning, from the facts, the book and their own knowledg
 - Each turn is short: <= 150 words, numbers and levels over adjectives. Say PASS if you have nothing new; silence
   beats repetition.
 - Say what an idea can MAKE, not only where its stop goes. A name is not good because its stop is safe.
-- Change your mind out loud when you hear a better argument ("CONCEDE: ..."). Holding a position you no longer
+- Concede openly when you hear a better argument ("CONCEDE: ..."). Holding a position you no longer
   believe wastes the fund's money; so does folding to a louder voice. If you concede, say which argument did it.
 - New ideas are welcome at any turn, especially ones the conversation reveals (a hedge, a pair, a better
   expression of a theme under attack, a short, a diversifier, a frontier name nobody has priced yet).
@@ -478,7 +478,15 @@ disk with the title, caption and medium from `.desk_sketch.json`, and nobody wai
 > - Heads and faces get the most care (João's note: they must never look weird): a real skull shape with jaw,
 >   cheekbones, ears and neck, never a plain circle or blank oval; eyes with lids and pupils, brows, nose, mouth,
 >   hair with strands or masses; shading that models the form; an expression that tells you what that person argued.
->   Draw them large enough to read, and in the preview pass zoom in mentally on every face and fix any that look off.
+>   Draw them large enough to read. Tag each head's `<g>` (face, hair and ears, not the hat) with `class="face"` and
+>   `data-face="the Chair"`: the preview then shows every face at 4x on one sheet, so fix any that look off there.
+> - A face turned to the side follows ONE view, never a mix (João, on profile heads that also had a second eye: "the
+>   side faces are a bit strange looking"). Three-quarter view: the nose sits between the two eyes, its tip toward
+>   the far cheek but inside the outline; the far eye is narrower and closer to the nose; the mouth is centred under
+>   the nose, its near half longer; the ear sits at the back of the head, between the brow and nose-base lines, about
+>   one and a half eye-widths behind the near eye; the far outline shows brow, eye socket, cheekbone, then jaw to
+>   chin; a jaw line and a darker neck in the head's shadow keep the neck from reading as a giant jaw. Profile: one
+>   eye only, the nose and lips break the outline, the ear at the middle of the head.
 > - Light: a named light source, cast shadows, rim light, glow (feGaussianBlur), reflections.
 > - Texture true to the medium: feTurbulence + feDisplacementMap for brush, paper, grain, woodblock or tesserae;
 >   patterns for ornament; gradients (linear and radial) everywhere colour turns.
@@ -504,11 +512,13 @@ disk with the title, caption and medium from `.desk_sketch.json`, and nobody wai
 >   are on. At TIME UP, or as soon as you are happy, set `"done": true` in `.desk_sketch.json` and reply.
 >
 > PROCESS. Paint, then look, then repaint: after writing the SVG, run `python -m desk sketch --preview`. It renders
-> the whole picture plus four 2x zoomed quadrants and runs a text check (clipped or overlapping labels). Read EVERY
-> image it names. Then go through this checklist and fix every failure before anything else:
+> the whole picture, four 2x zoomed quadrants and every tagged face at 4x, and runs a text check (clipped or
+> overlapping labels). Read EVERY image it names. Then go through this checklist and fix every failure before
+> anything else:
 > 1. Every figure is whole and connected: arms attached at shoulders, hands at the ends of arms, legs at hips, props
 >    held by a hand; no orphan limbs, weapons or body parts anywhere (check each zoom).
-> 2. Every face is well drawn (structure, eyes, expression) and every body is anatomically plausible.
+> 2. Every face is well drawn (structure, eyes, expression; check each on the 4x faces sheet, side faces against
+>    the one-view rule) and every body is anatomically plausible.
 > 3. Every word reads completely: nothing clipped, cut, overlapping, or hidden behind a shape; the text check says OK.
 > 4. The focal point and the story read at thumbnail size, and the joke is visible.
 > 5. Stranger test: someone who never read the decision can say, from the picture alone, what was decided, who is

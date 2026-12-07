@@ -1,0 +1,16 @@
+beta fitted on dev: 1.305 (95% 0.816 to 1.400); beta < 1 means the crowd squeezes the odds
+
+DEV: No's return per $1, actual vs predicted by T1 with beta 1.305
+  Yes 2-10c      673 bets  actual  +2.7c [ +1.5, +3.8]  predicted  -4.9c  (no-bias prediction  -0.4c)
+  Yes 10-25c     406 bets  actual  -0.7c [ -6.0, +4.2]  predicted  -5.8c  (no-bias prediction  +1.1c)
+  Yes 25-50c     422 bets  actual  +7.5c [ -2.5,+17.7]  predicted  +0.3c  (no-bias prediction  +4.5c)
+  all         1501 bets  actual  +3.1c [ -0.3, +6.6]  predicted  -3.7c
+
+TEST A: No's return per $1, actual vs predicted by T1 with beta 1.305
+  Yes 2-10c      435 bets  actual  +1.5c [ -0.5, +3.3]  predicted  -5.0c  (no-bias prediction  -0.6c)
+  Yes 10-25c     256 bets  actual  +2.3c [ -3.9, +7.7]  predicted  -7.8c  (no-bias prediction  -1.0c)
+  Yes 25-50c     232 bets  actual +11.2c [ +0.2,+21.2]  predicted  -6.9c  (no-bias prediction  -2.7c)
+  all          923 bets  actual  +4.2c [ -0.2, +8.2]  predicted  -6.3c
+
+TEST A slope on log(days left): -2.37c (95% -6.10 to +0.84)  [T1 says: contains 0]
+TEST A beta refitted (for the record, not used): 0.680

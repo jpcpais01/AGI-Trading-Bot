@@ -13,8 +13,10 @@ from datetime import datetime, timezone
 from . import config as C
 
 PUSD = "0xC011a7E12a19f7B1f670d46F03B03f3342E82DFB"   # Polymarket's collateral token on Polygon, 6 decimals
-RPCS = ("https://polygon-bor-rpc.publicnode.com", "https://polygon-rpc.com", "https://1rpc.io/matic")
+# polygon-rpc.com answers "API key disabled" since 2026; drpc takes single calls (not batches) from cloud addresses.
+RPCS = ("https://polygon-bor-rpc.publicnode.com", "https://polygon.drpc.org", "https://1rpc.io/matic")
 SLACK = 120                                           # seconds of clock skew allowed around a ticket's life
+CANCEL_LAG = 20 * 60      # a cancel request reaches the server on its next timer run, within minutes: fills until then count
 
 
 def ts(value) -> float | None:
@@ -111,7 +113,9 @@ def match(tickets: list[dict], fills: list[dict], now: float | None = None) -> l
     at its limit or better. Oldest ticket first; each trade's shares are used once. A row is returned only when a
     ticket's state changed: `filled` (all of it, or what filled by the time it expired or was cancelled),
     `partial` (still resting), `expired` / `canceled` (nothing filled). A cancel request (`cancelled_at`) ends a
-    ticket's life like an expiry: what filled before it counts."""
+    ticket's life like an expiry, CANCEL_LAG later (the server withdraws it on its next run), or sooner when a
+    replacement on the same market and side is written after the request: from then on the fills are the
+    replacement's (Dec 5: P vs BQP's cancelled bid, never placed, took its replacement's fill)."""
     now = time.time() if now is None else now
     used: dict[int, float] = {}
     out = []
@@ -122,6 +126,12 @@ def match(tickets: list[dict], fills: list[dict], now: float | None = None) -> l
         side_index = 0 if t.get("side") == "YES" else 1
         start = (ts(t.get("ts")) or 0) - SLACK
         end = (ts(t.get("expires")) or now) + SLACK
+        cut = ts(t.get("cancelled_at"))
+        if cut is not None:
+            after = [ts(u.get("ts")) for u in tickets
+                     if u is not t and str(u.get("condition_id") or "").lower() == cond and u.get("side") == t.get("side")
+                     and u.get("action") == t.get("action") and (ts(u.get("ts")) or 0) >= cut]
+            end = min([end, cut + CANCEL_LAG] + [x for x in after if x is not None])
         want, limit, act = float(t["shares"]), float(t["price"]), t.get("action")
         got = paid = 0.0
         for i, f in enumerate(fills):

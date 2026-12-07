@@ -1,0 +1,7 @@
+R46 favourites at 80-97c, 14 days out (fresh): 188 bets in 130 events, lost 25, paid 90.1c, -4.54c per $1 [-11.34, +1.58]
+   80-90c at the decision: 73 bets in 52 events, lost 18, paid 84.1c, -10.96c per $1 [-25.61, +2.55]
+   90-97c at the decision: 115 bets in 82 events, lost 7, paid 93.9c, -0.46c per $1 [-5.59, +3.79]
+   YES favourites: 66 bets in 62 events, lost 9, paid 88.9c, -3.39c per $1 [-13.57, +5.79]
+   NO favourites: 122 bets in 100 events, lost 16, paid 90.8c, -5.16c per $1 [-12.00, +1.06]
+   one bet per event: 130 bets in 130 events, lost 19, paid 90.4c, -6.18c per $1 [-13.26, +0.36]
+   won 86.7% at 90.1c paid

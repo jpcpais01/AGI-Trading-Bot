@@ -1,0 +1,6 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (2s)
+  2023: 46 bets -0.1c (95% -8.4 to +6.6) lost 3
+  2024: 123 bets +4.2c (95% -5.5 to +18.2) lost 11
+  2025: 94 bets +1.4c (95% -4.2 to +6.6) lost 6
+  2026: 37 bets +0.5c (95% -12.5 to +8.8) lost 3
++ short-dated at x0.5 stakes   before Aug 2025 $323.3 (-20%) | from Aug 2025 $214.8 (-15%) | whole $701.6 (-20%)

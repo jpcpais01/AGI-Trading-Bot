@@ -1,0 +1,293 @@
+"""Phase 1 briefs, written from the blind sheets: the researchers', the censors' and the seats' (design section 3.4).
+
+Until Dec 5 the chair wrote some 40 briefs by hand every council, from prompts/poly_council.md: slow, and each one a
+chance to drop a standard question, a lane's playbook, a held market's earlier findings or the seat's folder rule.
+`python -m poly briefs --session <s>` writes them all from the scan's blind sheets (`research/<s>/markets.jsonl` and
+the batch files), `notes/theses.md` and `notes/estimates.jsonl`. It reads no price and prints counts and a path only.
+
+The wording follows the prompt: briefs ask for numbers and evidence, never for thinking written out (Dec 5: the API's
+safeguards stopped four seats whose brief asked them to work each market through in writing; tests_poly.py guards
+the phrases), and the seats' folders are private (Dec 4: seats sharing a scratchpad read each other's drafts).
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from . import config as C
+
+STANDARD = """For every market answer the standard questions, each under its own heading:
+1. Where things stand today: the latest dated facts, the last seven days first.
+2. What is scheduled before the deadline: dates, procedures, who decides.
+3. The base rate: how often comparable cases resolved Yes, with the cases named.
+4. The rules: what the resolution source shows now; the edge cases (time zone, what counts, ties, delays).
+5. The other side: the strongest evidence against the obvious answer."""
+
+# The lanes' playbooks (prompts/poly_council.md, "Lane playbooks"): the researchers' extra questions.
+PLAYBOOK = {
+    "esports": "Esports: stand-ins and roster changes, recent results against teams of this level, map pool vs the "
+               "opponent's bans, best-of-one vs best-of-three variance, travel, visas, patch changes.",
+    "politics": "Politics: who decides, by what procedure and by when; the vote count and the whip; the calendar "
+                "(sessions, recesses, deadlines); raw polls (never a model's win chance); official statements by name.",
+    "geopolitics": "Geopolitics: who decides, by what procedure and by when; the calendar; official statements by "
+                   "name; what exactly happened on which date, from primary or wire sources.",
+    "culture": "Culture: the precursor record (critics' scores of earlier work, guild awards), release dates and screen "
+               "counts, chart rules (what counts and when the week closes), the people who actually vote vs fan noise; "
+               "for a streaming chart, the publisher's own methodology page.",
+    "mentions": "Mentions (will X say Y): the event's format and length, transcripts of the person's comparable "
+                "speeches and how often the word appeared, the topic of the day.",
+    "tech": "Tech: release cadences, filing rules (an 8-K within 4 business days), leaderboards' update rules, launch "
+            "windows.",
+    "science": "Science and health counts: the publishing agency's counting rules and schedule (which day the count "
+               "updates, confirmed vs probable cases, the cut-off of the week it counts), the count's history and its "
+               "weekly growth, reporting lags and revisions; for an outbreak or a pandemic, who declares it and by "
+               "what criteria.",
+    "finance": "Finance and crypto events: the company's or the regulator's calendar, filing rules, the listing or "
+               "approval procedure and its usual timing; for a count published by an agency, how it behaved in the "
+               "last shutdown and the last holidays.",
+    "crypto": "Finance and crypto events: the company's or the regulator's calendar, filing rules, the listing or "
+              "approval procedure and its usual timing.",
+}
+
+PERSONA = {  # prompts/poly_council.md, "The seats"; the folder name is the role's key
+    "actuary": ("Actuary", "You price the outside view. Before any news, name the reference class and its base rate: "
+                "how often do sitting ministers leave within N weeks, how often does a Major's 9th seed reach the "
+                "playoffs, how often does a film's critics score land above its predecessor's. For 'by date' questions "
+                "use a hazard rate: P = 1 - exp(-lambda*t) with t the time left. Write your first number before "
+                "reading today's cards, then adjust."),
+    "beat": ("Beat reporter", "You know the beat cold: rosters, stand-ins, form, map pools and patches in esports; vote "
+             "counts, whips, calendars and procedure in politics; release schedules, precursor awards and charts in "
+             "culture; filings and launch cadences in tech. You bring the inside view and the latest facts. You are the "
+             "seat most exposed to a good story: name the evidence, not the narrative."),
+    "rules": ("Rules lawyer", "You read the rules and the resolution source word by word. Your number prices the gap "
+              "between 'it happens' and 'it resolves Yes': the exact deadline and time zone, what counts as announced "
+              "or confirmed, ties, postponements, edge cases that resolve 50/50 or at the 'last fair price', the "
+              "source going dark, disputes. A market whose rules hand the outcome to the venue's discretion gets "
+              "flagged UNTRADEABLE in your evidence line."),
+    "short": ("Short-seller", "You argue against the obvious answer on every market, with evidence. You hunt the "
+              "vivid-story trap, recency, the dramatic outcome the internet wants, and the status quo people forget "
+              "(most 'X out by Friday' markets resolve No). You run the swap test. Your number is your honest one, not "
+              "a pose."),
+    "quant": ("Quant", "You turn arguments into numbers. Decompose (P(A) = P(A|B)P(B) + ...), build the simple model the "
+              "question deserves (an Elo from results, a polling average with a realistic error, a hazard rate, a "
+              "count's Poisson tail), check that linked markets add up (the outcomes of one event sum to 100%), and "
+              "read our own calibration record to correct the room's known lean."),
+}
+
+
+DROP_FIELDS = ("status", "our latest number", "card", "exit if")   # the side, our numbers, the card's "We bet No"
+
+
+# A sentence that names our side or our trades (blind_notes drops it): a side in capitals, "bet", "not traded", "we hold".
+SIDE_CAPS = re.compile(r"\b(?:YES|NO)\b")
+SIDE_WORDS = re.compile(r"\bnot traded\b|\bbet(?:s|ting)?\b|\bwe (?:hold|held|bid|bought|sold|own)\b"
+                        r"|\bheld\s+\d{5,}\b", re.I)     # "Related: held 1090496." names a position (Dec 7)
+# Our own probability written as a decimal in brackets: "keeps a held vote likely to pass (~0.87)" (Dec 7).
+OUR_DECIMAL = re.compile(r"\s*\((?:p\s*=?\s*)?~?\s*0?\.\d+\)")
+
+
+def _logical_lines(text: str) -> list[str]:
+    """theses.md wraps long entries onto indented continuation lines, and a bracket or a sentence can straddle the
+    wrap: on Dec 7 three seats flagged '(our blind 16% / 13%, Dec 6; never held: the Dec 5 NO' + '  bid expired
+    unfilled)' (our numbers and a past bid's side) and 'Related: held' + '  1090496.' (a held position), which the
+    line-by-line filters could not see whole. Each line and its continuation lines become one line before filtering."""
+    out: list[str] = []
+    for line in text.splitlines():
+        if line.startswith(" ") and line.strip() and out and out[-1].strip():
+            out[-1] = out[-1].rstrip() + " " + line.strip()
+        else:
+            out.append(line)
+    return out
+
+
+def blind_notes(theses: str) -> str:
+    """The seats' copy of notes/theses.md: the dated facts and rules of held and watched markets, without our side, our
+    numbers or the card (Dec 5: a seat flagged that a held market's side plus our informed number bounds the price the
+    council bet against, and set both aside; the seats read this extract instead)."""
+    out, skip, weather = [], False, False
+    for line in _logical_lines(theses):
+        if line.startswith("#"):
+            # A weather entry is left out whole: no council forecasts weather again (João, 2026-12-06), and its model
+            # odds ("pooled ensembles give 5°C about 56%") read like a forecaster's number (Dec 6: a seat flagged one).
+            weather = bool(re.match(r"#{2,3}\s+\d+\b", line)) and bool(re.search(C.WEATHER, line, re.I))
+            if weather:
+                continue
+            skip = False
+            line = re.sub(r":\s*we (?:hold|bid|held|sold)\b.*$", "", line, flags=re.I)
+            line = re.sub(r"\s*\((?:our|blind|informed)[^)]*\)", "", line, flags=re.I)
+            if re.match(r"#+\s*Theses\b", line):
+                line = "# Earlier councils' dated facts (the seats' copy: no side, no numbers of ours)"
+            out.append(line)
+            continue
+        if weather:
+            continue
+        m = re.match(r"^- ([A-Za-z' ]+):", line)
+        if m:
+            skip = m.group(1).strip().lower() in DROP_FIELDS
+        elif not line.startswith(" "):
+            skip = False
+        if skip:
+            continue
+        line = re.sub(r"\s*\((?:our|blind|informed)[^)]*\)", "", line, flags=re.I)
+        # Our number in brackets, alone or with a note: "(42.5%)", "(35%; chair pass, just over the bar ...)" (Dec 6:
+        # a seat flagged the second kind, which also bounds the price we passed at).
+        line = re.sub(r"\s*\(~?\d+(?:\.\d+)?%[^)]*\)", "", line)
+        line = OUR_DECIMAL.sub("", line)
+        # Our side in a thesis's own words: "Against us: the rail span still runs" (Dec 6: a seat flagged it).
+        line = re.sub(r"\b(?:against|for) us\b", lambda m: m.group(0).split()[0] + " this reading", line, flags=re.I)
+        line = re.sub(r"\bour (side|bet|position)\b", r"this \1", line, flags=re.I)
+        # The seats' numbers a chair wrote into a thesis: "Seats: ~31-35% by Dec 9 plus ~12% for Dec 10-23." (Dec 6).
+        line = re.sub(r"\s*\b(?:Seats?|The room|Council|Ours?)\b(?:[^.;:]*):[^.;]*\d+(?:\.\d+)?%[^.;]*[.;]?", "",
+                      line, flags=re.I)
+        # Our side in a thesis's prose: "The NVIDIA 10-Q NO is the other side of the story.", "Not traded: it would
+        # double the doomsday bet." (Dec 6: a seat flagged both). The whole sentence goes; a field's label stays.
+        lead, body = re.match(r"^(\s*(?:- [A-Za-z' ]+:\s*)?)(.*)$", line).groups()
+        kept = [s for s in re.split(r"(?<=[.;])\s+", body) if not SIDE_WORDS.search(s) and not SIDE_CAPS.search(s)]
+        if body and not kept:
+            skip = line.startswith("-") or skip     # a bullet that was all side goes with its continuation lines
+            continue
+        line = lead + " ".join(kept)
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+
+def _rows(session: str) -> list[dict]:
+    path = C.RESEARCH / session / "markets.jsonl"
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def _batches(session: str) -> dict[int, list[str]]:
+    out = {}
+    for path in sorted((C.RESEARCH / session).glob("batch-*.md")):
+        k = int(re.search(r"batch-(\d+)\.md$", path.name).group(1))
+        out[k] = re.findall(r"^- id (\d+) ", path.read_text(), re.M)
+    return dict(sorted(out.items()))
+
+
+def _earlier(mid: str, held: bool, theses: str) -> str:
+    """The line that sends a researcher to an earlier council's dated facts on this market, if there are any."""
+    if not re.search(rf"\b{re.escape(mid)}\b", theses):
+        return ""
+    if held:
+        return (f"- {mid} is HELD: read its entry in `{C.THESES}` (search the id) first; confirm or update each dated "
+                "fact, then: what changed since its last thesis?")
+    return (f"- {mid} was looked at by an earlier council: read its lines in `{C.THESES}` (search the id) first; "
+            "confirm or update each dated fact, then: what changed since?")
+
+
+def research_brief(session: str, k: int, markets: list[dict], theses: str, minutes: int = 15,
+                   searches: int = 20) -> str:
+    ids = [str(m["id"]) for m in markets]
+    held_any = any(m.get("held") for m in markets)
+    lines = [f"You are researcher-{k} of the Polymarket council (phase 1). Session {session}.", "",
+             f"Your markets: {', '.join(ids)}. Their sheets (question, rules, dates; no prices) are in "
+             f"`{C.RESEARCH / session / 'markets.md'}`: search the sheet for each id.",
+             f"Write one file a market: `{C.RAW / session}/<market id>.md`, one section per question, each fact with "
+             "its source URL and date. Write each answer as soon as you have it, so a stop at any moment leaves a "
+             "useful file. Downloads, data files and scripts go only in your own work folder, "
+             f"`/tmp/research_{k}/{session}/`: never in the session-wide temporary folder, where other members work "
+             "(Dec 5: researchers left weather, quake and token downloads there).",
+             f"Time box: about {minutes} minutes and about {searches} searches or fetches for the "
+             f"{len(ids)} (about {max(1, searches // max(1, len(ids)))} a market"
+             + ("; the held ones first" if held_any else "") + "). A site that refuses or blocks you is noted once and "
+             "skipped, never retried or chased through mirrors; these refused on every try before: "
+             f"{', '.join(C.REFUSED_HOSTS)}. A partial answer on time beats a full one late. When the chair writes "
+             "\"write what you have now\", stop, finish the files and reply.", "", STANDARD, ""]
+    books = []
+    for m in markets:
+        book = PLAYBOOK.get(str(m.get("lane") or ""))
+        if book and book not in books:
+            books.append(book)
+    if books:
+        lines += ["Add the lane playbook's questions:"] + [f"- {b}" for b in books] + [""]
+    earlier = [e for e in (_earlier(str(m["id"]), bool(m.get("held")), theses) for m in markets) if e]
+    if earlier:
+        lines += ["Earlier councils' findings (blind-safe notes: no prices):"] + earlier + [""]
+    lines.append("Your reply to the chair is ONE line: `Done: <n> questions, <m> sources, <k> unanswered.` Never quote a "
+                 "finding, never mention a price or a probability.")
+    return "\n".join(lines)
+
+
+def censor_brief(session: str, k: int, ids: list[str]) -> str:
+    first = k * 1000
+    return "\n".join([
+        f"You are censor-{k} of the Polymarket council. Session {session}.",
+        f"Read the raw notes of these markets: `{C.RAW / session}/<id>.md` for {', '.join(ids)} (a file that is "
+        "missing or empty: skip it and say so in your count).",
+        f"Write fact cards, one JSON object per line, to `{C.LEDGER / 'censor' / session}/cards-{k}.jsonl`, card ids "
+        f"from {first} ({first}, {first + 1}, ...), each with its \"market\" id.",
+        "Per market, the decisive facts first, about 6 to 15 cards: today's dated facts, the schedule before the "
+        "deadline, the base-rate cases with names, the rules points (what counts, time zones, the resolution source's "
+        "current state), and the strongest evidence against the obvious answer. One fact a card, in your own words, "
+        "with its source URL and date.",
+        "Follow your rules: keep facts, remove every price, odd, probability, crowd framing and prediction-site or "
+        "bookmaker name. A percentage that is a fact (a vote share, an inflation print) is fine; a percentage that is "
+        "anybody's chance of the event is not.",
+        "Your reply to the chair is ONE line: `Done: <n> cards, <k> odds mentions removed.` Never quote what you "
+        "removed."])
+
+
+def seat_brief(session: str, role: str, k: int, ids: list[str], past: set[str], calibration: str,
+               root: str = "/tmp") -> str:
+    name, persona = PERSONA[role]
+    folder = f"{root}/seat_{role}/{session}/b{k}/"   # one folder per seat instance, never shared by two batches
+    have = [i for i in ids if i in past]
+    lines = [f"You are the {name} of the Polymarket council ({role}-{k}). Session {session}.", "", persona, "",
+             f"The oath: first write three lines to `{folder}oath.txt`: 1. the bias you could bring to these markets "
+             "(a political lean from training, a famous team, a Yes for the dramatic outcome, recency, a stake in AI); "
+             "2. how you guard against it (base rate first, the swap test, the rules); 3. the pledge: \"Evidence-based "
+             "convictions are welcome. Identity, ideology, fandom and a good story are not evidence.\"", "",
+             "Your material (read nothing else):",
+             f"- The batch: `{C.RESEARCH / session}/batch-{k}.md` ({len(ids)} markets: question, rules, dates; no "
+             "prices).",
+             f"- The fact cards: `{C.RESEARCH / session}/cards.clean.jsonl`, the lines whose \"market\" is one of: "
+             f"{', '.join(ids)}.",
+             f"- Earlier councils' dated facts: `{C.RESEARCH / session}/notes.blind.md` (held AND watched markets; "
+             "search each id).",
+             (f"- Our past estimates: `{C.NOTES / 'estimates.jsonl'}`, the lines for {', '.join(have)}." if have else
+              "- Our past estimates: none for these markets.")]
+    if role == "quant":
+        lines.append(f"- Our calibration record: {calibration}")
+    lines += ["",
+              f"Your folder: `{folder}` (create it). Work and write only there: never in the session-wide temporary "
+              "folder, the repo or another seat's folder.", "",
+              "The task: estimate each market (any arithmetic or small model you run stays in your folder), then "
+              f"write exactly one line per market to `{folder}finals-{k}.txt`:",
+              "`ESTIMATE <id>: <p>% | <the evidence in one line: the base rate, the fact that moved you, the rule>`",
+              "Then reply `Done: <n> estimates.` Never write a number anywhere else, never read another seat's folder.",
+              "If you cannot estimate a market without one fact, estimate without it, say so in its line, and add "
+              "`Q <id>: <the question>` (at most 3 a market) below your ESTIMATE lines in the same file and to your "
+              "reply: phase 2's researcher gets them.",
+              "If a card or a file states a market price, odds, a betting line, a forecaster's probability or \"the "
+              "favourite\", ignore it and add `LEAK <card id>` to your reply.",
+              "Avoid 0% and 100%; one decimal at most. Your number is scored (Brier) against what happens."]
+    return "\n".join(lines)
+
+
+def write_all(session: str, out: Path, calibration: str, per_researcher: int = 5) -> dict:
+    """Every phase 1 brief of one session, one file each, into `out`. Returns the counts."""
+    rows = _rows(session)
+    theses = C.THESES.read_text() if C.THESES.exists() else ""
+    est_path = C.NOTES / "estimates.jsonl"
+    past = set()
+    if est_path.exists():
+        for line in est_path.read_text().splitlines():
+            if line.strip():
+                r = json.loads(line)
+                if r.get("session") != session:
+                    past.add(str(r.get("market")))
+    out.mkdir(parents=True, exist_ok=True)
+    (C.RESEARCH / session / "notes.blind.md").write_text(blind_notes(theses))
+    n = {"research": 0, "censor": 0, "seat": 0}
+    for i in range(0, len(rows), per_researcher):
+        k = i // per_researcher + 1
+        (out / f"research-{k}.txt").write_text(research_brief(session, k, rows[i:i + per_researcher], theses))
+        n["research"] += 1
+    for k, ids in _batches(session).items():
+        (out / f"censor-{k}.txt").write_text(censor_brief(session, k, ids))
+        n["censor"] += 1
+        for role in PERSONA:
+            (out / f"seat-{role}-{k}.txt").write_text(seat_brief(session, role, k, ids, past, calibration))
+            n["seat"] += 1
+    return n

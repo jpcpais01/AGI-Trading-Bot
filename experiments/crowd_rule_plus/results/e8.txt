@@ -1,0 +1,30 @@
+/tmp/claude-0/-home-user/a4eca5dc-5d3b-547a-bc97-31ce5b7c6f39/scratchpad/hunt/e8_ladder.py:53: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  lab["inv"] = lab.question.str.lower().str.contains(INV)
+281 ladders, 1293 markets (45 'continues' style)
+ladder price days 60,079
+universe 212,725 market-days, 19,888 markets, 422,002 price days (2s)
+tradeable ladder rows 4,588 on 354 markets
+
+HAZARD GAP vs the nearest LATER deadline (fair = 1-(1-q_later)^(t/t_later)); trade this market
+  gap >= 0.03 crowd too high: buy 'not by then'    179 bets lost   73  all -17.3c [-30.7, -3.3]  dev -41.7c (28)  TEST -12.8c [-27.1, +1.7] (151)  held   19d | 23:-78.3(8) 24:-33.9(3) 25:-23.8(47) 26:-10.4(121)
+  gap >= 0.03 crowd too low: buy 'by then'          46 bets lost   38  all +18.7c [-80.7,+192.7]  dev +184.1c (15)  TEST -61.3c [-100.0, -3.9] (31)  held   36d | 23:+662.0(4) 24:-24.9(5) 25: -3.6(18) 26:-84.1(19)
+  gap >= 0.05 crowd too high: buy 'not by then'    153 bets lost   68  all -18.7c [-32.9, -4.1]  dev -40.3c (25)  TEST -14.5c [-31.0, +1.1] (128)  held   19d | 23:-78.3(8) 24:-38.3(3) 25:-21.1(44) 26:-12.1(98)
+  gap >= 0.05 crowd too low: buy 'by then'          34 bets lost   29  all -57.6c [-94.4, -8.9]  dev  +4.3c (12)  TEST -91.3c [-100.0,-71.3] (22)  held   39d | 23:-100.0(3) 24:-17.4(5) 25:-26.5(14) 26:-100.0(12)
+  gap >= 0.10 crowd too high: buy 'not by then'    109 bets lost   63  all -30.3c [-47.4,-12.3]  dev -47.6c (20)  TEST -26.4c [-46.7, -5.8] (89)  held   19d | 23:-85.8(8) 24:-100.0(1) 25:-26.9(35) 26:-24.3(65)
+  gap >= 0.10 crowd too low: buy 'by then'          20 bets lost   17  all -44.1c [-100.0,+46.1]  dev +11.8c (10)  TEST -100.0c [-100.0,-100.0] (10)  held   45d | 23:-100.0(3) 24: +9.2(4) 25:-31.8(10) 26:-100.0(3)
+
+HAZARD GAP vs the nearest EARLIER deadline; trade this market
+  gap >= 0.03 crowd too high: buy 'not by then'     55 bets lost   19  all +16.4c [-24.0,+65.1]  dev +115.9c (11)  TEST  -8.5c [-31.0,+12.8] (44)  held   48d | 23:+108.9(4) 24:+177.0(5) 25:-40.7(13) 26: +3.3(33)
+  gap >= 0.03 crowd too low: buy 'by then'         154 bets lost   89  all  -2.4c [-36.7,+35.8]  dev  +8.2c (21)  TEST  -4.1c [-39.3,+39.5] (133)  held   30d | 23:+14.2(7) 24:-47.0(7) 25:+16.4(30) 26: -5.7(110)
+  gap >= 0.05 crowd too high: buy 'not by then'     43 bets lost   17  all +18.4c [-28.8,+66.1]  dev +103.4c (11)  TEST -10.8c [-35.6,+12.5] (32)  held   47d | 23:+108.9(4) 24:+149.4(5) 25:-35.5(12) 26: +1.5(22)
+  gap >= 0.05 crowd too low: buy 'by then'         142 bets lost   84  all  -0.9c [-37.7,+42.4]  dev  +4.7c (17)  TEST  -1.7c [-42.3,+46.9] (125)  held   29d | 23:+18.3(5) 24:-56.9(6) 25:+11.3(27) 26: -1.8(104)
+  gap >= 0.10 crowd too high: buy 'not by then'     24 bets lost    8  all +45.5c [-24.0,+101.3]  dev +101.1c (9)  TEST +12.1c [-31.4,+48.8] (15)  held   58d | 23:+108.9(4) 24:+143.6(4) 25:-39.8(4) 26:+20.1(12)
+  gap >= 0.10 crowd too low: buy 'by then'         113 bets lost   69  all  -8.8c [-45.4,+37.7]  dev +17.9c (13)  TEST -12.3c [-50.4,+38.9] (100)  held   28d | 23:+24.5(3) 24:-61.9(6) 25: -3.7(17) 26: -7.3(87)
+
+INVERSIONS (a later deadline priced below an earlier one)
+  near leg, inverted by > 0.00: buy 'not by then'    27 bets lost   21  all -58.9c [-88.0,-14.2]  dev -88.5c (9)  TEST -44.1c [-85.1,+16.1] (18)  held   33d | 23:-100.0(5) 24:-100.0(2) 25: +3.4(8) 26:-76.4(12)
+  far leg, inverted by > 0.00: buy 'by then'        23 bets lost    5  all  -2.4c [-27.7,+18.8]  dev +20.5c (9)  TEST -17.1c [-49.7, +9.5] (14)  held   41d | 23:+25.4(7) 24: +3.3(2) 25:-18.9(3) 26:-16.6(11)
+  near leg, inverted by > 0.02: buy 'not by then'    20 bets lost   15  all -51.4c [-89.4, +2.8]  dev -87.0c (8)  TEST -27.6c [-87.9,+64.2] (12)  held   39d | 23:-100.0(5) 24:-100.0(1) 25:+18.1(7) 26:-79.2(7)
+  far leg, inverted by > 0.02: buy 'by then'        13 bets lost    2  all  +5.4c [-30.2,+39.4]  dev +29.1c (6)  TEST -14.8c [-56.1,+29.9] (7)  held   54d | 23:+29.1(6) 25:-28.4(2) 26: -9.4(5)
+  near leg, inverted by > 0.05: buy 'not by then'    14 bets lost    9  all -30.5c [-83.1,+42.5]  dev -74.0c (4)  TEST -13.1c [-86.6,+88.7] (10)  held   35d | 23:-100.0(3) 25:+65.4(5) 26:-75.7(6)
+  far leg, inverted by > 0.05: buy 'by then'         7 bets lost    1  all +15.7c [-34.4,+73.2]  dev +79.5c (2)  TEST  -9.8c [-58.2,+26.5] (5)  held   49d | 23:+79.5(2) 25:-28.4(2) 26: +2.5(3)

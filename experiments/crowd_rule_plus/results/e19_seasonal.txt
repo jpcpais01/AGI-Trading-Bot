@@ -1,0 +1,57 @@
+wide universe: 20,148 markets, 132,472 market-days, 11,249 markets with $100+ days
+BRIER (first priced day per market): crowd / 30-day model / hour-of-day model
+  daily    before Jul 2026   2992  0.0310 / 0.0263 / 0.0266
+  daily    from Jul 2026     1845  0.0270 / 0.0236 / 0.0224
+  monthly  before Jul 2026   1243  0.1196 / 0.1244 / 0.1246
+  monthly  from Jul 2026      376  0.1230 / 0.1224 / 0.1215
+  other    before Jul 2026     84  0.1566 / 0.1320 / 0.1313
+  weekly   before Jul 2026   2293  0.1026 / 0.1021 / 0.1021
+  weekly   from Jul 2026      547  0.0696 / 0.0695 / 0.0692
+  yearly   before Jul 2026     73  0.1569 / 0.1632 / 0.1629
+
+BET THE HOUR-OF-DAY MODEL'S SIDE WHERE IT DIFFERS BY X
+  |edge| >= 0.05 all                              3783 bets   -5.4c (95% -9.9 to -0.7)  lost 1171/3711  avg price 69c
+    daily                                         1120 bets   -8.5c (95% -11.8 to -5.1)  lost 186/1120  avg price 83c
+      daily before Jul 2026                        746 bets   -8.7c (95% -12.4 to -4.8)  lost 122/746  avg price 83c
+      daily from Jul 2026                          374 bets   -8.1c (95% -14.2 to -0.8)  lost 64/374  avg price 82c
+      daily bought NO                              943 bets   -0.7c (95% -2.5 to +0.9)  lost 57/943  avg price 92c
+      daily bought YES                             177 bets  -50.2c (95% -66.2 to -31.6)  lost 129/177  avg price 32c
+    monthly                                       1022 bets   -4.1c (95% -13.3 to +6.4)  lost 413/1022  avg price 60c
+    other                                           71 bets  +34.1c (95% -1.4 to +69.4)  lost 19/71  avg price 60c
+    weekly                                        1417 bets   -7.3c (95% -14.5 to +1.2)  lost 513/1417  avg price 65c
+      weekly before Jul 2026                      1227 bets   -4.9c (95% -13.6 to +5.2)  lost 426/1227  avg price 67c
+      weekly from Jul 2026                         190 bets  -23.2c (95% -36.6 to -11.3)  lost 87/190  avg price 55c
+      weekly bought NO                             896 bets   -1.2c (95% -5.9 to +3.4)  lost 169/896  avg price 81c
+      weekly bought YES                            521 bets  -17.9c (95% -36.2 to +2.5)  lost 344/521  avg price 38c
+    yearly                                         153 bets   +8.3c (95% -14.2 to +31.8)  lost 40/81  avg price 62c
+    2026                                          2364 bets   -8.6c (95% -13.5 to -2.9)  lost 636/2292  avg price 73c
+  |edge| >= 0.10 all                              2361 bets   -3.6c (95% -9.8 to +2.7)  lost 815/2308  avg price 64c
+    daily                                          602 bets  -11.3c (95% -16.4 to -5.5)  lost 123/602  avg price 80c
+      daily before Jul 2026                        399 bets  -11.4c (95% -16.6 to -5.5)  lost 80/399  avg price 80c
+      daily from Jul 2026                          203 bets  -11.3c (95% -21.0 to +0.3)  lost 43/203  avg price 79c
+      daily bought NO                              489 bets   -2.8c (95% -5.7 to -0.2)  lost 43/489  avg price 90c
+      daily bought YES                             113 bets  -48.1c (95% -67.7 to -22.9)  lost 80/113  avg price 36c
+    monthly                                        682 bets   -0.9c (95% -12.1 to +9.9)  lost 275/682  avg price 58c
+    other                                           58 bets  +33.0c (95% +7.4 to +61.4)  lost 14/58  avg price 60c
+    weekly                                         898 bets   -6.4c (95% -16.7 to +4.0)  lost 370/898  avg price 61c
+      weekly before Jul 2026                       773 bets   -7.2c (95% -16.2 to +2.2)  lost 308/773  avg price 62c
+      weekly from Jul 2026                         125 bets   -2.0c (95% -37.5 to +52.9)  lost 62/125  avg price 52c
+      weekly bought NO                             479 bets   -0.7c (95% -6.6 to +5.3)  lost 108/479  avg price 77c
+      weekly bought YES                            419 bets  -13.0c (95% -32.8 to +10.4)  lost 262/419  avg price 42c
+    yearly                                         121 bets  +24.0c (95% -5.6 to +51.0)  lost 33/68  avg price 56c
+    2026                                          1375 bets   -9.1c (95% -16.1 to -1.8)  lost 439/1322  avg price 68c
+  |edge| >= 0.15 all                              1434 bets   -5.0c (95% -10.7 to +0.5)  lost 496/1394  avg price 64c
+    daily                                          346 bets  -13.9c (95% -19.1 to -8.6)  lost 76/346  avg price 78c
+      daily before Jul 2026                        227 bets  -13.6c (95% -20.8 to -5.9)  lost 50/227  avg price 78c
+      daily from Jul 2026                          119 bets  -14.5c (95% -23.3 to -6.1)  lost 26/119  avg price 78c
+      daily bought NO                              275 bets   -3.4c (95% -7.8 to +1.0)  lost 29/275  avg price 87c
+      daily bought YES                              71 bets  -54.6c (95% -70.7 to -36.9)  lost 47/71  avg price 41c
+    monthly                                        398 bets   -6.1c (95% -17.7 to +4.4)  lost 159/398  avg price 60c
+    other                                           39 bets  +39.1c (95% +15.6 to +73.2)  lost 8/39  avg price 60c
+    weekly                                         556 bets   -6.6c (95% -16.1 to +3.2)  lost 226/556  avg price 61c
+      weekly before Jul 2026                       466 bets   -3.0c (95% -13.7 to +8.0)  lost 178/466  avg price 63c
+      weekly from Jul 2026                          90 bets  -25.5c (95% -48.3 to -2.0)  lost 48/90  avg price 50c
+      weekly bought NO                             271 bets   +2.1c (95% -7.2 to +10.8)  lost 62/271  avg price 76c
+      weekly bought YES                            285 bets  -14.9c (95% -30.9 to -1.0)  lost 164/285  avg price 46c
+    yearly                                          95 bets  +23.3c (95% -6.7 to +54.0)  lost 27/55  avg price 54c
+    2026                                           821 bets  -13.5c (95% -20.3 to -6.4)  lost 280/781  avg price 67c

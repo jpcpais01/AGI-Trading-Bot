@@ -1,0 +1,368 @@
+<title>Fade or Ride Favourites</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research note for a trader, read on a phone
+   IDEA a lab test sheet: the price the crowd paid against how often that side won, with the cost hurdle drawn in
+   PICTURE the gap chart: points won above or below the price for each price band, with error bars and the cost band
+   COLOUR oxford blue band #0b1f4b, white panels; ride = blue #2563d9, fade = magenta #e0115f; night #070f26
+   TYPE Red Hat Display 700 + Red Hat Text
+   LAYOUT laptop: title band with the verdict and four figures, gap chart full width with its table beside; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#070f26);--panel:light-dark(#ffffff,#0d1838);--ink:light-dark(#0b1f4b,#e8ecf6);--ink2:light-dark(#4b5a7a,#a7b2cc);--rule:light-dark(#e2e6ef,#1f2c55);--axis:light-dark(#b9c1d3,#3b4a75);--ride:light-dark(#2563d9,#5b9bff);--fade:light-dark(#e0115f,#ff4f8f);--costband:light-dark(#e9ecf3,#18244b);--chip:light-dark(#eef1f7,#16224a);--chipon:light-dark(#0b1f4b,#e8ecf6);--chipink:light-dark(#ffffff,#0b1f4b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.6vw,50px);font-weight:800;max-width:22ch}
+h2{font-size:clamp(22px,2.6vw,30px);font-weight:700;max-width:34ch}
+h3{font-size:17px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(26px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:#0b1f4b;color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.top .lede{font-size:clamp(16px,1.6vw,19px);max-width:62ch;margin-top:16px;color:#d8def0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-top:28px}
+.tile{background:rgba(255,255,255,.07);border-radius:10px;padding:14px 16px}
+.tile .v{font:800 clamp(28px,3.4vw,40px)/1.05 "Red Hat Display",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.tile .k{font-size:14px;color:#c9d1e8;margin-top:6px}
+.tile .key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.panel{background:var(--panel);border-radius:14px;padding:clamp(16px,2.4vw,28px);box-shadow:0 0 0 1px var(--rule)}
+.sec{margin-top:clamp(18px,2.4vw,28px)}
+.sub{color:var(--ink2);margin-top:8px;max-width:72ch}
+.grid2{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start;margin-top:18px}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px "Red Hat Text",system-ui,sans-serif;fill:var(--ink2);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+svg .grid{stroke:var(--rule);stroke-width:1}
+svg .zero{stroke:var(--axis);stroke-width:1.5}
+svg .cost{fill:var(--costband)}
+svg .dot{fill:var(--ink);stroke:var(--panel);stroke-width:2}
+svg .whisk{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+svg .lride{stroke:var(--ride);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+svg .lfade{stroke:var(--fade);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+svg .dride{fill:var(--ride);stroke:var(--panel);stroke-width:2}
+svg .dfade{fill:var(--fade);stroke:var(--panel);stroke-width:2}
+svg .strong{fill:var(--ink);font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--ink2);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+td.few{color:var(--ink2);font-style:italic}
+td.pos{background:color-mix(in oklab,var(--ride) 16%,var(--panel))}
+td.neg{background:color-mix(in oklab,var(--fade) 16%,var(--panel))}
+.small{font-size:13px;color:var(--ink2)}
+.controls{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:500 14px "Red Hat Text",sans-serif;border:0;border-radius:999px;padding:9px 14px;min-height:40px;background:var(--chip);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--chipon);color:var(--chipink)}
+.seg button:focus-visible{outline:2px solid var(--ride);outline-offset:2px}
+.lbl{font-size:13px;color:var(--ink2);margin-right:2px}
+.multi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:18px}
+.multi .fig{min-height:230px}
+.mstat{font-size:13px;color:var(--ink2);margin-top:6px;line-height:1.45}
+.mstat b{color:var(--ink);font-weight:600}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--ink2);margin-top:12px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:4px;margin-right:6px}
+.heat td.c{text-align:center;font-weight:600;min-width:52px}
+.heat td.c.thin{color:var(--ink2);font-weight:400;background-image:repeating-linear-gradient(45deg,transparent 0 5px,color-mix(in oklab,var(--ink2) 14%,transparent) 5px 6px)}
+.scale{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2);margin-top:12px;flex-wrap:wrap}
+.scale .bar{width:180px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--fade),var(--panel) 50%,var(--ride));box-shadow:0 0 0 1px var(--rule)}
+.verdict:empty{display:none}
+.verdict{margin-top:14px;padding:14px 16px;border-radius:10px;background:var(--chip);max-width:80ch}
+ul.notes{margin:12px 0 0;padding-left:20px;max-width:80ch}
+ul.notes li{margin-top:8px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--chipon);color:var(--chipink);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:8px;max-width:260px;opacity:0;transition:opacity .12s}
+@media(max-width:1000px){.multi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.fig{min-height:300px}.multi{grid-template-columns:minmax(0,1fr)}.multi .fig{min-height:210px}.heat td.c{min-width:44px}}
+@media(prefers-reduced-motion:reduce){#tip{transition:none}}
+</style>
+
+<header class="band top"><div class="wrap">
+  <h1 id="title">__TITLE__</h1>
+  <p class="lede" id="lede">__LEDE__</p>
+  <div class="tiles" id="tiles"></div>
+</div></header>
+
+<main class="band" style="padding-top:clamp(18px,2.4vw,28px)"><div class="wrap">
+
+<section class="panel" id="calib">
+  <h2>__CALIB_H__</h2>
+  <p class="sub">Each dot is a price band for the favourite (the side priced 50¢ or more). Above zero, that side won more often than its price said, so riding it paid; below zero, fading it paid. The grey band is what a trade costs today (half the spread plus the taker fee): a dot has to clear it before either side makes money. Bars are 95% intervals.</p>
+  <div class="grid2">
+    <div class="fig" id="calfig" role="img" aria-label="Gap between win rate and price, by price band"></div>
+    <div class="scroll"><table id="caltab"></table><p class="small" style="margin-top:10px" id="calnote"></p></div>
+  </div>
+</section>
+
+<section class="panel sec" id="heat">
+  <h2>__HEAT_H__</h2>
+  <p class="sub">The same gap, in points, cut four ways ("time left" runs to the market's scheduled end, which you know when you trade). Blue: the favourite won more often than its price (ride). Magenta: less often (fade). Striped cells rest on fewer than 30 separate events, too few to conclude.</p>
+  <div class="controls"><span class="lbl">Split by</span><div class="seg" id="heatby"></div></div>
+  <div class="scroll" style="margin-top:14px"><table class="heat" id="heattab"></table></div>
+  <div class="scale"><span>favourite overpriced</span><span class="bar"></span><span>favourite underpriced</span><span id="heatmax"></span></div>
+  <p class="verdict" id="heatverdict">__HEAT_V__</p>
+</section>
+
+<section class="panel sec" id="time">
+  <h2>__TIME_H__</h2>
+  <p class="sub">Return per $1 bet after today's spread and fees, first day at or above the line, split by the time left to the scheduled end on that day and by year. Tinted cells are clear of zero at 95%. Hover or tap a cell for the days the money was tied up and what that comes to a year.</p>
+  <div class="controls"><span class="lbl">Line</span><div class="seg" id="tline"></div><div class="seg" id="tside"></div></div>
+  <div class="scroll" style="margin-top:14px"><table id="ttab"></table></div>
+  <p class="verdict" id="tverdict">__TIME_V__</p>
+</section>
+
+<section class="panel sec" id="eq">
+  <h2>__EQ_H__</h2>
+  <p class="sub">Cumulative profit with $1 on every bet, in the order the markets resolved. Ride buys the side at or above the line; fade buys the other side the same day. One bet per market.</p>
+  <div class="controls">
+    <span class="lbl">Entry</span><div class="seg" id="rulebtn"></div>
+  </div>
+  <div class="controls"><span class="lbl">Costs</span><div class="seg" id="costbtn"></div></div>
+  <div class="controls"><span class="lbl">Show</span><div class="seg" id="showbtn"></div></div>
+  <div class="legend"><span><i style="background:var(--ride)"></i>Ride the favourite</span><span><i style="background:var(--fade)"></i>Fade it (buy the underdog)</span></div>
+  <div class="multi" id="multi"></div>
+</section>
+
+<section class="panel sec" id="timing">
+  <h2>__TIMING_H__</h2>
+  <p class="sub">Return per $1 bet after today's spread and fees, for every entry rule. Tinted cells are clear of zero at 95%; the rest could be luck.</p>
+  <div class="controls"><div class="seg" id="sidebtn"></div></div>
+  <div class="scroll" style="margin-top:14px"><table id="timetab"></table></div>
+  <p class="verdict" id="timeverdict">__TIMING_V__</p>
+</section>
+
+<section class="panel sec" id="areas">
+  <h2>__AREA_H__</h2>
+  <p class="sub">Return per $1 bet after costs, by area, market type, time left to the scheduled end, or year, entering on the first day at or above the line (any time, or only with 1 week to 3 months left). Tinted cells are clear of zero at 95%; italic cells have fewer than 30 events behind them. The Markets column counts markets that spent at least a day in that group.</p>
+  <div class="controls"><div class="seg" id="sidebtn2"></div><div class="seg" id="arulebtn"></div></div>
+  <div class="controls"><span class="lbl">Split by</span><div class="seg" id="grpbtn"></div></div>
+  <div class="scroll" style="margin-top:14px"><table id="areatab"></table></div>
+</section>
+
+<section class="panel sec" id="checks">
+  <h2>__ROB_H__</h2>
+  <p class="sub">Gap in points by price band, and return per $1 after costs (first day above the line; the last column only enters with 1 week to 3 months left), when the universe, the price or the counting changes.</p>
+  <div class="scroll" style="margin-top:14px"><table id="robtab"></table></div>
+  <p class="small" style="margin-top:10px">__ROB_NOTE__</p>
+</section>
+
+<section class="panel sec" id="method">
+  <h2>How it was tested</h2>
+  <ul class="notes" id="notes">__NOTES__</ul>
+</section>
+
+</div></main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+{
+const R = __DATA__;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pts = (x, d = 1) => { const v = Math.round(x * 100 * 10 ** d) / 10 ** d; return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d); };
+const pct = (x, d = 1) => pts(x, d) + '%';
+const fmtInt = n => Number(n).toLocaleString('en-US');
+const RULES = R.rules, TS = R.thresholds;
+const RULE_SHORT = {first: 'First day above', daily: 'Every day above', window: '1 week–3 months out', end0: 'Last close before end', end7: 'Week before end', end30: 'Month before end'};
+const COSTS = {base: "Today's spread + fees", zero: 'No costs', stressed: 'Double spread'};
+const state = {show: 'both', rule: 'first', cost: 'base', side: 'ride', side2: 'ride', heat: 'area', grp: 'area', tline: '0.9', tside: 'ride', arule: 'first'};
+const VOID = 'No bet went the other way, so the interval cannot measure the risk';
+const tint = r => r.all_same || !r.enough ? (r.enough ? '' : 'few') : r.lo > 0 ? 'pos' : r.hi < 0 ? 'neg' : '';
+const held = r => r.days_held == null ? '' : `<br>Money tied up ${r.days_held < 2 ? r.days_held.toFixed(1) : Math.round(r.days_held)} days (median)${r.roi_yr == null || r.days_held < 7 ? '' : `, ${pct(r.roi_yr, 0)} a year`}`;
+const S = (T, rule, side, cost) => R.strategies.find(r => r.T === T && r.rule === rule && r.side === side && r.cost === cost) || {};
+
+/* tooltip */
+const tip = $('#tip');
+function showTip(e, html) { tip.innerHTML = html; tip.style.opacity = 1; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.max(8, e.clientY - tip.offsetHeight - 12); tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+document.addEventListener('pointermove', e => { const t = e.target.closest('[data-tip]'); if (t) showTip(e, t.dataset.tip); else tip.style.opacity = 0; });
+document.addEventListener('pointerdown', e => { const t = e.target.closest('[data-tip]'); if (t) showTip(e, t.dataset.tip); else tip.style.opacity = 0; });
+
+function seg(el, items, key, onchange) {
+  el.innerHTML = items.map(([k, v]) => `<button type="button" data-k="${esc(k)}" aria-pressed="${state[key] === k}">${esc(v)}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; state[key] = b.dataset.k; el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); onchange(); };
+}
+
+/* tiles */
+function tiles() {
+  const r80 = S(0.8, 'first', 'ride', 'base'), f80 = S(0.8, 'first', 'fade', 'base'), r80z = S(0.8, 'first', 'ride', 'zero');
+  const w90 = S(0.9, 'window', 'ride', 'base');
+  const b = R.calibration.overall.find(r => r.bucket === '80–90') || {};
+  const t = [
+    [`<span class="key" style="background:var(--fade)"></span>`, pct(f80.roi), 'Fade at 80¢: per $1 bet, after costs'],
+    [`<span class="key" style="background:var(--ride)"></span>`, pct(r80.roi), `Ride at 80¢: per $1 bet, after costs (${pct(r80z.roi)} before)`],
+    [`<span class="key" style="background:var(--ride)"></span>`, pct(w90.roi), `Ride at 90¢, only 1 week to 3 months before the end (${pct(w90.lo)} to ${pct(w90.hi)})`],
+    ['', (b.realized * 100).toFixed(1) + '%', `How often 80–90¢ favourites won, at an average price of ${(b.implied * 100).toFixed(1)}¢`]];
+  $('#tiles').innerHTML = t.map(([k, v, l]) => `<div class="tile"><div class="v">${k}${esc(v)}</div><div class="k">${esc(l)}</div></div>`).join('');
+}
+
+/* time left x year */
+function timeTable() {
+  const T = +state.tline, sd = state.tside, Y = [...new Set(R.by_time_year.map(r => r.year))].filter(y => y !== 'All').sort().concat(['All']);
+  const yrs = Y.filter(y => R.by_time_year.some(r => r.year === y && r.n >= 20));
+  let h = `<thead><tr><th>Time left</th>${yrs.map(y => `<th>${y === 'All' ? 'All years' : y}</th>`).join('')}</tr></thead><tbody>`;
+  for (const g of R.time_groups) {
+    h += `<tr><td>${esc(g)}</td>` + yrs.map(y => { const r = R.by_time_year.find(z => z.T === T && z.side === sd && z.time_group === g && z.year === y);
+      if (!r || !r.n) return '<td class="few">–</td>';
+      const tip = `${esc(g)}, ${y === 'All' ? 'all years' : y}, ${Math.round(T * 100)}¢: ${fmtInt(r.n)} bets, won ${(r.hit * 100).toFixed(1)}%<br>95%: ${pct(r.lo)} to ${pct(r.hi)}${r.all_same ? '<br>' + VOID : ''}${held(r)}${r.enough ? '' : '<br>Fewer than 30 events: too few to conclude'}`;
+      return `<td class="${tint(r)}" data-tip="${tip}">${pct(r.roi)}</td>`; }).join('') + '</tr>';
+  }
+  $('#ttab').innerHTML = h + '</tbody>';
+}
+
+/* calibration chart */
+const cal = R.calibration.overall;
+function drawCal() {
+  const s = $('#calfig'), W = s.clientWidth, H = s.clientHeight, m = {l: 44, r: 12, t: 18, b: 34};
+  const lo = Math.min(-0.02, ...cal.map(r => r.lo), ...cal.map(r => -r.cost)), hi = Math.max(0.02, ...cal.map(r => r.hi), ...cal.map(r => r.cost));
+  const step = (hi - lo) > 0.08 ? 0.02 : 0.01, y0 = Math.floor(lo / step) * step, y1 = Math.ceil(hi / step) * step;
+  const y = v => m.t + (y1 - v) / (y1 - y0) * (H - m.t - m.b), bw = (W - m.l - m.r) / cal.length, x = i => m.l + bw * (i + .5);
+  let g = '';
+  for (let v = y0; v <= y1 + 1e-9; v += step) g += `<line class="${Math.abs(v) < 1e-9 ? 'zero' : 'grid'}" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v * 100))}</text>`;
+  cal.forEach((r, i) => { g += `<rect class="cost" x="${x(i) - bw * .42}" width="${bw * .84}" y="${y(r.cost)}" height="${y(-r.cost) - y(r.cost)}" rx="3"/>`; });
+  cal.forEach((r, i) => {
+    const t = `<b>Favourite at ${r.bucket}¢</b><br>${fmtInt(r.n_markets)} markets, ${fmtInt(r.n_events)} events<br>Price ${(r.implied * 100).toFixed(1)}¢, won ${(r.realized * 100).toFixed(1)}%<br>Gap ${pts(r.diff)} pts (95%: ${pts(r.lo)} to ${pts(r.hi)})<br>Cost to trade ±${(r.cost * 100).toFixed(1)} pts`;
+    g += `<line class="whisk" x1="${x(i)}" x2="${x(i)}" y1="${y(r.lo)}" y2="${y(r.hi)}"/><circle class="dot" cx="${x(i)}" cy="${y(r.diff)}" r="6.5"/><rect x="${x(i) - bw / 2}" y="${m.t}" width="${bw}" height="${H - m.t - m.b}" fill="transparent" data-tip="${esc(t)}"/>`;
+    g += `<text x="${x(i)}" y="${H - 12}" text-anchor="middle">${W < 480 ? r.bucket.replace('–', '-') : r.bucket + '¢'}</text>`;
+  });
+  const best = cal.reduce((a, b) => (b.diff > a.diff ? b : a), cal[0]), bi = cal.indexOf(best);
+  if (W >= 560) g += `<text class="strong" x="${x(bi)}" y="${y(best.hi) - 10}" text-anchor="middle">${pts(best.diff)} pts</text>`;
+  g += `<text x="${m.l + 6}" y="${m.t + 14}">favourite underpriced ↑ ride</text><text x="${m.l + 6}" y="${H - m.b - 8}">favourite overpriced ↓ fade</text>`;
+  g += `<text x="${12}" y="${m.t + (H - m.t - m.b) / 2}" transform="rotate(-90 12 ${m.t + (H - m.t - m.b) / 2})" text-anchor="middle">won minus price, points</text>`;
+  s.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+function calTable() {
+  $('#caltab').innerHTML = '<thead><tr><th>Favourite</th><th>Markets</th><th>Price</th><th>Won</th><th>Gap</th></tr></thead><tbody>' +
+    cal.map(r => `<tr><td>${esc(r.bucket)}¢</td><td>${fmtInt(r.n_markets)}</td><td>${(r.implied * 100).toFixed(1)}¢</td><td>${(r.realized * 100).toFixed(1)}%</td><td class="${r.lo > 0 ? 'pos' : r.hi < 0 ? 'neg' : ''}" data-tip="95%: ${pts(r.lo)} to ${pts(r.hi)} pts">${pts(r.diff)}</td></tr>`).join('') + '</tbody>';
+  $('#calnote').textContent = `Each market counts once per band, however many days it spent there. ${fmtInt(R.sample.market_days)} market-days; ${fmtInt(R.sample.voided_markets)} voided market${R.sample.voided_markets === 1 ? '' : 's'} (paid 50¢) and ${fmtInt(R.sample.archived_markets)} archived one${R.sample.archived_markets === 1 ? '' : 's'} are included.`;
+}
+
+/* heatmap */
+const HEAT = {area: ['Area', 'area'], mtype: ['Market type', 'mtype'], horizon: ['Time left', 'horizon'], year: ['Year', 'year']};
+function heat() {
+  const [, col] = HEAT[state.heat], rows = R.calibration[state.heat] || [];
+  let keys = [...new Set(rows.map(r => r[col]))];
+  if (state.heat === 'horizon') keys = R.horizons.filter(k => keys.includes(k));
+  else if (state.heat === 'year') keys.sort();
+  else keys.sort((a, b) => rows.filter(r => r[col] === b).reduce((s, r) => s + r.n_markets, 0) - rows.filter(r => r[col] === a).reduce((s, r) => s + r.n_markets, 0));
+  const maxAbs = 0.06;
+  let h = `<thead><tr><th>${esc(HEAT[state.heat][0])}</th>${R.labels.map(l => `<th style="text-align:center">${esc(l)}¢</th>`).join('')}<th>Markets</th></tr></thead><tbody>`;
+  for (const k of keys) {
+    const rr = rows.filter(r => r[col] === k), nm = Math.max(...rr.map(r => r.n_markets));
+    h += `<tr><td>${esc(k)}</td>` + R.labels.map(l => {
+      const r = rr.find(z => z.bucket === l);
+      if (!r) return '<td class="c thin">·</td>';
+      const a = Math.min(1, Math.abs(r.diff) / maxAbs), c = r.diff >= 0 ? 'var(--ride)' : 'var(--fade)', mix = Math.round(a * 78);
+      const t = `<b>${esc(k)}, ${esc(l)}¢</b><br>${fmtInt(r.n_markets)} markets, ${fmtInt(r.n_events)} events<br>Price ${(r.implied * 100).toFixed(1)}¢, won ${(r.realized * 100).toFixed(1)}%<br>Gap ${pts(r.diff)} pts (95%: ${pts(r.lo)} to ${pts(r.hi)})`;
+      if (!r.enough) return `<td class="c thin" data-tip="${esc(t)}<br>Too few events to conclude">${pts(r.diff, 0)}</td>`;
+      return `<td class="c" style="background:color-mix(in oklab,${c} ${mix}%,var(--panel));color:${mix > 46 ? '#fff' : 'var(--ink)'}" data-tip="${esc(t)}">${pts(r.diff, 1)}</td>`;
+    }).join('') + `<td>${fmtInt(rr.reduce((s, r) => s + r.n_markets, 0))}</td></tr>`;
+  }
+  $('#heattab').innerHTML = h + '</tbody>';
+  $('#heatmax').textContent = `(full colour at ±${maxAbs * 100} pts)`;
+}
+
+/* equity small multiples */
+function niceTicks(lo, hi, n = 4) {
+  const span = (hi - lo) || 1, raw = span / n, p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(k => k * p).find(v => v >= raw);
+  const out = []; for (let v = Math.floor(lo / step) * step; v <= Math.ceil(hi / step) * step + 1e-9; v += step) out.push(Math.round(v * 1e6) / 1e6);
+  return out;
+}
+function curves() {
+  const box = $('#multi');
+  box.innerHTML = TS.map(T => `<div><h3>Line at ${Math.round(T * 100)}¢</h3><div class="fig" data-t="${T}"></div><p class="mstat" data-s="${T}"></p></div>`).join('');
+  const SIDES = state.show === 'ride' ? ['ride'] : ['ride', 'fade'];
+  const series = TS.flatMap(T => SIDES.map(sd => R.curves[`${sd}|${T.toFixed(2)}|${state.rule}|${state.cost}`] || {d: [], y: []}));
+  const ys = series.flatMap(c => c.y), lo = Math.min(0, ...ys), hi = Math.max(0, ...ys);
+  const t0s = series.filter(c => c.t0).map(c => Date.parse(c.t0)), tmin = Math.min(...t0s);
+  const tmax = Math.max(...series.filter(c => c.t0).map(c => Date.parse(c.t0) + 864e5 * (c.d.at(-1) || 0)));
+  const tk = niceTicks(lo, hi), y0 = tk[0], y1 = tk.at(-1);
+  const draw = () => box.querySelectorAll('.fig').forEach(s => {
+    const T = +s.dataset.t, W = s.clientWidth, H = s.clientHeight, m = {l: 46, r: 64, t: 10, b: 26};
+    const x = t => m.l + (t - tmin) / Math.max(1, tmax - tmin) * (W - m.l - m.r), y = v => m.t + (y1 - v) / (y1 - y0) * (H - m.t - m.b);
+    let g = '';
+    for (const v of tk) g += `<line class="${v === 0 ? 'zero' : 'grid'}" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v < 0 ? '−' : ''}$${fmtInt(Math.abs(Math.round(v)))}</text>`;
+    for (let yr = new Date(tmin).getUTCFullYear() + 1; yr <= new Date(tmax).getUTCFullYear(); yr++) { const tx = x(Date.UTC(yr, 0, 1)); g += `<text x="${tx}" y="${H - 6}" text-anchor="middle">${W < 300 && yr % 2 ? '' : yr}</text>`; }
+    const ends = [];
+    for (const sd of SIDES) {
+      const c = R.curves[`${sd}|${T.toFixed(2)}|${state.rule}|${state.cost}`];
+      if (!c || !c.t0 || !c.d.length) continue;
+      const b = Date.parse(c.t0), P = c.d.map((d, i) => [x(b + d * 864e5), y(c.y[i])]);
+      g += `<polyline class="l${sd}" points="${P.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}"/>`;
+      const [ex, ey] = P.at(-1); ends.push([sd, ex, ey, c.y.at(-1)]);
+      g += `<circle class="d${sd}" cx="${ex}" cy="${ey}" r="4.5"/>`;
+    }
+    if (ends.length === 2 && Math.abs(ends[0][2] - ends[1][2]) < 16) { const mid = (ends[0][2] + ends[1][2]) / 2; ends[0][2] = mid - (ends[0][2] <= ends[1][2] ? 8 : -8); ends[1][2] = mid + (ends[0][2] < mid ? 8 : -8); }
+    for (const [sd, ex, ey, v] of ends) g += `<text class="strong" x="${ex + 8}" y="${ey + 4}">${v < 0 ? '−' : '+'}$${fmtInt(Math.abs(Math.round(v)))}</text>`;
+    s.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+  });
+  draw();
+  if (window.__ro) window.__ro.disconnect();
+  window.__ro = new ResizeObserver(draw); box.querySelectorAll('.fig').forEach(f => window.__ro.observe(f));
+  box.querySelectorAll('.mstat').forEach(p => {
+    const T = +p.dataset.s, r = S(T, state.rule, 'ride', state.cost), f = S(T, state.rule, 'fade', state.cost);
+    p.innerHTML = r.n ? `${fmtInt(r.n)} bets, ride won ${(r.hit * 100).toFixed(1)}%<br>Ride <b>${pct(r.roi)}</b> a bet <span data-tip="95% interval">(${pct(r.lo, 1)} to ${pct(r.hi, 1)})</span><br>Fade <b>${pct(f.roi)}</b> a bet <span data-tip="95% interval">(${pct(f.lo, 1)} to ${pct(f.hi, 1)})</span>` : 'No bets under this rule.';
+  });
+}
+
+/* timing table */
+function timing() {
+  const sd = state.side;
+  let h = `<thead><tr><th>Entry rule</th>${TS.map(T => `<th>${Math.round(T * 100)}¢</th>`).join('')}<th>Bets at 80¢</th></tr></thead><tbody>`;
+  for (const k of Object.keys(RULE_SHORT).filter(k => k in RULES)) { const v = RULES[k];
+    h += `<tr><td style="white-space:normal;min-width:10em">${esc(v)}</td>` + TS.map(T => { const r = S(T, k, sd, 'base'); if (!r.n) return '<td class="few">–</td>';
+      return `<td class="${tint(r)}" data-tip="${fmtInt(r.n)} bets, won ${(r.hit * 100).toFixed(1)}%<br>95%: ${pct(r.lo)} to ${pct(r.hi)}${r.all_same ? '<br>' + VOID : ''}<br>Before costs: ${pct(S(T, k, sd, 'zero').roi)}${held(r)}">${pct(r.roi)}</td>`; }).join('') +
+      `<td>${fmtInt(S(0.8, k, sd, 'base').n || 0)}</td></tr>`;
+  }
+  $('#timetab').innerHTML = h + '</tbody>';
+}
+
+/* area table */
+const GRP = {area: ['Area', 'by_area', 'areas'], mtype: ['Market type', 'by_type', 'types'], horizon: ['Time left', 'by_time', 'horizons'], year: ['Year', 'by_year', 'years']};
+function areas() {
+  const [lab, src, cnt] = GRP[state.grp], sd = state.side2;
+  const rows = (R[src] || []).filter(r => r.rule === state.arule && r.side === sd), counts = R.sample[cnt] || {};
+  const names = state.grp === 'horizon' ? R.horizons.filter(k => k in counts) : Object.keys(counts);
+  let h = `<thead><tr><th>${esc(lab)}</th><th>Markets</th>${TS.map(T => `<th>${Math.round(T * 100)}¢</th>`).join('')}</tr></thead><tbody>`;
+  for (const a of names) {
+    h += `<tr><td>${esc(a)}</td><td>${fmtInt(counts[a])}</td>` + TS.map(T => { const r = rows.find(z => String(z[state.grp]) === String(a) && z.T === T);
+      if (!r || !r.n) return '<td class="few">–</td>';
+      return `<td class="${tint(r)}" data-tip="${esc(a)} at ${Math.round(T * 100)}¢: ${fmtInt(r.n)} bets, ${fmtInt(r.n_events)} events<br>won ${(r.hit * 100).toFixed(1)}%, 95%: ${pct(r.lo)} to ${pct(r.hi)}${r.all_same ? '<br>' + VOID : ''}${held(r)}">${pct(r.roi)}</td>`; }).join('') + '</tr>';
+  }
+  $('#areatab').innerHTML = h + '</tbody>';
+}
+
+/* robustness */
+function rob() {
+  const B = R.labels.slice(2);
+  const COLS = [['ride80', 'Ride 80¢'], ['fade80', 'Fade 80¢'], ['ride90w', 'Ride 90¢, 1 wk–3 mo out']];
+  let h = `<thead><tr><th>Variant</th><th>Markets</th>${B.map(b => `<th>${esc(b)}¢</th>`).join('')}${COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>`;
+  for (const v of R.robustness) {
+    const c = (lo, hi, same) => v.warn ? 'few' : same ? '' : lo > 0 ? 'pos' : hi < 0 ? 'neg' : '';
+    const warn = v.warn ? '<br>Biased: shown as a warning' : '';
+    h += `<tr><td style="white-space:normal;min-width:12em" class="${v.warn ? 'few' : ''}">${esc(v.variant)}</td><td>${fmtInt(v.markets)}</td>` + B.map(b => { const d = v.diff[b], lo = v.lo[b], hi = v.hi[b];
+      return `<td class="${c(lo, hi)}" data-tip="95%: ${pts(lo)} to ${pts(hi)} pts${warn}">${pts(d)}</td>`; }).join('') +
+      COLS.map(([k]) => { const r = v[k] || {}; return `<td class="${c(r.lo, r.hi, r.all_same)}" data-tip="${fmtInt(r.n || 0)} bets, 95%: ${pct(r.lo || 0)} to ${pct(r.hi || 0)}${warn}">${r.n ? pct(r.roi) : '–'}</td>`; }).join('') + '</tr>';
+  }
+  $('#robtab').innerHTML = h + '</tbody>';
+}
+
+tiles(); calTable(); drawCal(); new ResizeObserver(drawCal).observe($('#calfig'));
+seg($('#heatby'), Object.entries(HEAT).map(([k, v]) => [k, v[0]]), 'heat', heat); heat();
+seg($('#tline'), TS.map(T => [String(T), Math.round(T * 100) + '¢']), 'tline', timeTable);
+seg($('#tside'), [['ride', 'Ride'], ['fade', 'Fade']], 'tside', timeTable); timeTable();
+seg($('#rulebtn'), Object.entries(RULE_SHORT), 'rule', curves);
+seg($('#costbtn'), Object.entries(COSTS), 'cost', curves);
+seg($('#showbtn'), [['both', 'Ride and fade'], ['ride', 'Ride only (zoomed in)']], 'show', curves); curves();
+seg($('#sidebtn'), [['ride', 'Ride the favourite'], ['fade', 'Fade it']], 'side', timing); timing();
+seg($('#sidebtn2'), [['ride', 'Ride the favourite'], ['fade', 'Fade it']], 'side2', areas);
+seg($('#arulebtn'), [['first', 'Any time'], ['window', '1 week–3 months out']], 'arule', areas);
+seg($('#grpbtn'), Object.entries(GRP).map(([k, v]) => [k, v[0]]), 'grp', areas); areas();
+rob();
+}
+</script>

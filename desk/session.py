@@ -505,27 +505,92 @@ const { chromium } = require('playwright');
   await pz.goto('file://' + svg);
   for (let i = 0; i < 4; i++)
     await pz.screenshot({ path: `${out}-zoom${i + 1}.png`, clip: { x: q[i][0], y: q[i][1], width: 900, height: 550 } });
-  // text check: clipped by the canvas, or overlapping other text
+  // text check: clipped by the canvas, overlapping other text, or drawn across an icon. Overlaps are confirmed on
+  // each glyph's cell (getExtentOfChar), not only the element's box: text on a path (a ring inscription) has a box as
+  // big as its arc, which flagged labels the arc never touched.
   const issues = await p.evaluate(() => {
     const root = document.querySelector('svg'); const vb = root.viewBox.baseVal;
     const W = vb && vb.width ? vb.width : 1600, H = vb && vb.height ? vb.height : 1000;
-    const out = [], boxes = [];
+    const sx = 1600 / W, sy = 1000 / H;
+    const box = (r) => ({ x: r.x / sx, y: r.y / sy, w: r.width / sx, h: r.height / sy });
+    // how far two boxes overlap: the smaller of the two overlaps (x and y); > 4 means both are past 4
+    const ov = (a, c) => Math.min(Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x),
+                                  Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y));
+    const cells = (it) => {  // each glyph's cell on the canvas (its whole box when the browser gives none)
+      if (it.cells) return it.cells;
+      const out = []; const m = it.t.getScreenCTM(); let n = 0;
+      try { n = it.t.getNumberOfChars(); } catch (_) { n = 0; }
+      for (let i = 0; i < n && m; i++) {
+        let e; try { e = it.t.getExtentOfChar(i); } catch (_) { continue; }
+        const xs = [], ys = [];
+        for (const [x, y] of [[e.x, e.y], [e.x + e.width, e.y], [e.x, e.y + e.height], [e.x + e.width, e.y + e.height]]) {
+          xs.push(m.a * x + m.c * y + m.e); ys.push(m.b * x + m.d * y + m.f);
+        }
+        out.push(box({ x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) }));
+      }
+      return (it.cells = out.length ? out : [it.bx]);
+    };
+    const touches = (it, c) => cells(it).some(g => ov(g, c) > 4);
+    const out = [], texts = [];
     for (const t of root.querySelectorAll('text')) {
       const s = (t.textContent || '').trim(); if (!s) continue;
-      const r = t.getBoundingClientRect(); const sx = 1600 / W, sy = 1000 / H;
-      const bx = { x: r.x / sx, y: r.y / sy, w: r.width / sx, h: r.height / sy, s };
+      const bx = box(t.getBoundingClientRect());
       if (bx.w === 0) out.push(`text "${s}" renders empty (font/visibility?)`);
       if (bx.x < 0 || bx.y < 0 || bx.x + bx.w > W || bx.y + bx.h > H) out.push(`text "${s}" is clipped by the canvas edge`);
-      boxes.push(bx);
+      texts.push({ t, s, bx });
     }
-    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
-      const a = boxes[i], c = boxes[j];
-      const ox = Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x), oy = Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y);
-      if (ox > 4 && oy > 4) out.push(`text "${a.s}" overlaps text "${c.s}"`);
+    for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
+      const a = texts[i], c = texts[j];
+      if (ov(a.bx, c.bx) > 4 && cells(c).some(g => touches(a, g))) out.push(`text "${a.s}" overlaps text "${c.s}"`);
+    }
+    // a label drawn across an icon stamped with <use> (a padlock, a coin, a candle) is a fault too (Dec 6: "9 near
+    // misses in sight" ran through three padlocks and this check said OK). A stamp the label sits inside (a banner)
+    // or one far bigger than the label (a background) is not.
+    const icons = [];
+    for (const u of root.querySelectorAll('use')) {
+      const r = u.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) icons.push({ ...box(r), id: ((u.href && u.href.baseVal) || '').replace(/^#/, '') });
+    }
+    for (const a of texts) for (const c of icons) {
+      const b = a.bx;
+      if (c.w * c.h > 6 * b.w * b.h) continue;
+      if (c.x <= b.x + 2 && c.y <= b.y + 2 && c.x + c.w >= b.x + b.w - 2 && c.y + c.h >= b.y + b.h - 2) continue;
+      if (ov(b, c) > 4 && touches(a, c)) {
+        out.push(`text "${a.s}" runs across a drawn icon (${c.id || 'a <use>'} at ${Math.round(c.x)},${Math.round(c.y)}): move one`);
+        break;
+      }
     }
     return out;
   });
-  console.log(JSON.stringify(issues));
+  // faces: every group the painter tagged class="face" (or data-face="name"), at 4x on one contact sheet, because
+  // at 1-2x a face is a few dozen pixels and a misdrawn one (a profile with two eyes) slips through
+  const faces = await p.evaluate(() => {
+    const out = [];
+    for (const el of document.querySelectorAll('svg .face, svg [data-face]')) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) out.push({ x: r.x, y: r.y, w: r.width, h: r.height, name: el.getAttribute('data-face') || el.id || '' });
+    }
+    return out;
+  });
+  if (faces.length) {
+    const pf = await z.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 4 });
+    await pf.goto('file://' + svg);
+    const shots = [];
+    for (const f of faces.slice(0, 16)) {
+      const pad = Math.max(f.w, f.h) * 0.2;
+      const x = Math.max(0, f.x - pad), y = Math.max(0, f.y - pad);
+      const w = Math.min(1600 - x, f.w + 2 * pad), h = Math.min(1000 - y, f.h + 2 * pad);
+      if (w < 1 || h < 1) continue;
+      const buf = await pf.screenshot({ clip: { x, y, width: w, height: h } });
+      shots.push({ src: 'data:image/png;base64,' + buf.toString('base64'), name: f.name.replace(/[<>&"]/g, '') });
+    }
+    const sheet = await z.newPage({ viewport: { width: 1600, height: 400 }, deviceScaleFactor: 1 });
+    await sheet.setContent('<body style="margin:0;background:#222;display:flex;flex-wrap:wrap;gap:8px;padding:8px">' +
+      shots.map(s => `<figure style="margin:0;color:#ddd;font:14px sans-serif"><img src="${s.src}" style="height:360px;display:block">` +
+        `<figcaption>${s.name}</figcaption></figure>`).join('') + '</body>');
+    await sheet.screenshot({ path: out + '-faces.png', fullPage: true });
+  }
+  console.log(JSON.stringify({ issues, faces: faces.length }));
   await z.close(); await b.close();
 })().catch(e => { console.error(e.message); process.exit(1); });
 """
@@ -537,26 +602,32 @@ def preview(src: str) -> str:
         ET.parse(src)
     except Exception as e:  # noqa: BLE001
         return f"Preview: SVG does not parse ({type(e).__name__}: {e}); fix it and retry\n{sketch_time()}"
-    try:
-        shutil.copyfile(src, _good(src))
-    except OSError:
-        pass
+    if Path(src).resolve().parent != SKETCHES.resolve():  # a filed sketch needs no fallback copy (none in the journal)
+        try:
+            shutil.copyfile(src, _good(src))
+        except OSError:
+            pass
     return _preview_render(src) + "\n" + sketch_time()
 
 
 def _preview_render(src: str) -> str:
     node = shutil.which("node")
     out = Path(tempfile.gettempdir()) / "desk_sketch_preview"
+    Path(f"{out}-faces.png").unlink(missing_ok=True)  # never show an earlier draft's faces
     if node:
         try:
             r = subprocess.run([node, "-e", _PREVIEW_JS, str(Path(src).resolve()), str(out)],
                                capture_output=True, text=True, timeout=120)
             if r.returncode == 0:
-                issues = json.loads((r.stdout.strip().splitlines() or ["[]"])[-1])
+                res = json.loads((r.stdout.strip().splitlines() or ["[]"])[-1])
+                issues, faces = (res, 0) if isinstance(res, list) else (res.get("issues", []), res.get("faces", 0))
                 lines = [f"Preview ({Path(src).stat().st_size // 1024} KB SVG). Read ALL of these:",
                          f"  whole picture: {out}.png"]
                 lines += [f"  zoom {i} (2x, {q}): {out}-zoom{i}.png" for i, q in
                           enumerate(["top-left", "top-right", "bottom-left", "bottom-right"], 1)]
+                lines.append(f"  faces ({faces} at 4x): {out}-faces.png" if faces else
+                             '  faces: none tagged. Put class="face" (or data-face="the Chair") on the <g> of each '
+                             "head (face, hair and ears, not the hat) so the preview shows every face up close")
                 lines.append("Text check: " + ("OK" if not issues else f"{len(issues)} problem(s):"))
                 lines += [f"  - {x}" for x in issues[:30]]
                 return "\n".join(lines)

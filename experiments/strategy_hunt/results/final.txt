@@ -1,0 +1,42 @@
+
+whole period
+  crowd rule alone             $100 -> $  309.7 worst  -19.4% cash idle  59% | 2023:$112 2024:$140 2025:$284 2026:$310
+  + cash sleeve 5%             $100 -> $  400.5 worst  -19.0% cash idle  40% | 2023:$114 2024:$154 2025:$344 2026:$400 (sold 259)
+  + cash sleeve 10%            $100 -> $  431.6 worst  -19.1% cash idle  33% | 2023:$116 2024:$160 2025:$361 2026:$432 (sold 247)
+  + cash sleeve 20%            $100 -> $  471.9 worst  -19.2% cash idle  27% | 2023:$119 2024:$169 2025:$384 2026:$472 (sold 230)
+  cash sleeve alone 10%        $100 -> $  212.5 worst   -9.8% cash idle  35% | 2023:$108 2024:$142 2025:$180 2026:$212
+  + which one + cash sleeve    $100 -> $  471.7 worst  -18.7% cash idle  33% | 2023:$116 2024:$171 2025:$384 2026:$472 (sold 251)
+  + recycling (one pool)       $100 -> $  609.9 worst  -18.4% cash idle  33% | 2023:$116 2024:$181 2025:$497 2026:$610 (sold 389)
+  measured: crowd rule alone   $100 -> $  307.4 worst  -19.5% cash idle  59% | 2023:$112 2024:$140 2025:$282 2026:$307
+  measured: + cash sleeve 10%  $100 -> $  411.3 worst  -19.2% cash idle  33% | 2023:$115 2024:$157 2025:$347 2026:$411
+  measured: + which one + cash sleeve $100 -> $  451.1 worst  -18.8% cash idle  33% | 2023:$115 2024:$168 2025:$371 2026:$451
+  measured: + recycling (one pool) $100 -> $  582.0 worst  -18.6% cash idle  33% | 2023:$115 2024:$178 2025:$479 2026:$582
+
+from Jan 2024
+  crowd rule alone             $100 -> $  264.9 worst  -19.5% cash idle  51% | 2024:$120 2025:$242 2026:$265
+  + cash sleeve 5%             $100 -> $  336.1 worst  -19.0% cash idle  27% | 2024:$129 2025:$289 2026:$336 (sold 255)
+  + cash sleeve 10%            $100 -> $  356.1 worst  -19.2% cash idle  21% | 2024:$132 2025:$298 2026:$356 (sold 242)
+  + cash sleeve 20%            $100 -> $  378.2 worst  -19.3% cash idle  16% | 2024:$136 2025:$308 2026:$378 (sold 225)
+  cash sleeve alone 10%        $100 -> $  195.7 worst   -9.8% cash idle  23% | 2024:$130 2025:$166 2026:$196
+  + which one + cash sleeve    $100 -> $  388.8 worst  -18.8% cash idle  20% | 2024:$141 2025:$316 2026:$389 (sold 247)
+  + recycling (one pool)       $100 -> $  502.9 worst  -18.5% cash idle  20% | 2024:$150 2025:$410 2026:$503 (sold 383)
+  measured: crowd rule alone   $100 -> $  263.1 worst  -19.5% cash idle  51% | 2024:$120 2025:$241 2026:$263
+  measured: + cash sleeve 10%  $100 -> $  340.4 worst  -19.3% cash idle  21% | 2024:$130 2025:$287 2026:$340
+  measured: + which one + cash sleeve $100 -> $  372.9 worst  -19.0% cash idle  20% | 2024:$139 2025:$306 2026:$373
+  measured: + recycling (one pool) $100 -> $  481.4 worst  -18.6% cash idle  20% | 2024:$148 2025:$396 2026:$481
+
+holdout (after Jul 2025)
+  crowd rule alone             $100 -> $  163.1 worst  -14.9% cash idle  67% | 2025:$149 2026:$163
+  + cash sleeve 5%             $100 -> $  184.4 worst  -14.6% cash idle  38% | 2025:$158 2026:$184 (sold 81)
+  + cash sleeve 10%            $100 -> $  190.5 worst  -14.4% cash idle  30% | 2025:$159 2026:$190 (sold 82)
+  + cash sleeve 20%            $100 -> $  197.6 worst  -14.4% cash idle  23% | 2025:$160 2026:$198 (sold 72)
+  cash sleeve alone 10%        $100 -> $  131.6 worst   -1.5% cash idle  30% | 2025:$112 2026:$132
+  + which one + cash sleeve    $100 -> $  195.4 worst  -14.1% cash idle  29% | 2025:$158 2026:$195 (sold 83)
+  + recycling (one pool)       $100 -> $  205.7 worst  -14.2% cash idle  28% | 2025:$168 2026:$206 (sold 109)
+  measured: crowd rule alone   $100 -> $  162.7 worst  -14.9% cash idle  67% | 2025:$149 2026:$163
+  measured: + cash sleeve 10%  $100 -> $  187.3 worst  -14.5% cash idle  30% | 2025:$158 2026:$187
+  measured: + which one + cash sleeve $100 -> $  192.2 worst  -14.2% cash idle  29% | 2025:$157 2026:$192
+  measured: + recycling (one pool) $100 -> $  201.9 worst  -14.3% cash idle  28% | 2025:$166 2026:$202
+
+  + cash sleeve 10%, no skip   $100 -> $  459.2 worst  -18.1% cash idle  28% | 2023:$119 2024:$169 2025:$388 2026:$459
+wrote results/cash_sleeve.png

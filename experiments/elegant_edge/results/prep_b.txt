@@ -1,0 +1,15 @@
+markets 26453 candidates 2161
+hist 0 2161
+hist 500 2161
+labels batch 1/55: 40 ($0.29)
+hist 1000 2161
+labels batch 11/55: 440 ($0.50)
+hist 1500 2161
+hist 2000 2161
+hist done
+labels batch 21/55: 838 ($1.02)
+labels batch 31/55: 1238 ($1.41)
+labels batch 41/55: 1638 ($1.80)
+labels batch 51/55: 2038 ($2.35)
+labels done 2159 ($2.45)
+all done

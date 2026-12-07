@@ -1,4 +1,7 @@
 name: event-watcher
+# Both watchers also run every 10 minutes on João's server (watcher/server.py, poly/AWS.md Part D): GitHub's
+# scheduler started this workflow once in its first 18 hours. Once the server's runs are confirmed, the schedule
+# below goes (manual runs only), so the two never both fire.
 on:
   schedule:
     - cron: "*/10 * * * *"   # GitHub may delay scheduled runs by several minutes under load
@@ -40,3 +43,38 @@ jobs:
         with:
           path: .watch_state.json
           key: "watch-${{ github.run_id }}"
+  poly:
+    # The Polymarket council's move watcher (watcher/poly_watch.py): a held bet that moved 10 points, or reached our
+    # number, or settled wakes the "Polymarket event council" scheduled task. Its own job: neither watcher can stop
+    # the other.
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: the council's ledger and state from its journal branch
+        run: |
+          mkdir -p poly_watch_journal/ledger
+          git fetch -q --depth 1 origin claude/poly-journal || exit 0
+          for f in ledger/tickets.jsonl ledger/forecasts.jsonl ledger/outcomes.jsonl state.json; do
+            git show "FETCH_HEAD:poly_journal/$f" > "poly_watch_journal/$f" 2>/dev/null || rm -f "poly_watch_journal/$f"
+          done
+      - uses: actions/cache/restore@v4
+        with:
+          path: .poly_watch_state.json
+          key: "poly-watch-${{ github.run_id }}"
+          restore-keys: poly-watch-
+      - run: python watcher/poly_watch.py
+        env:
+          POLY_JOURNAL: poly_watch_journal
+          POLY_WATCH_STATE: .poly_watch_state.json
+          POLY_ROUTINE_FIRE_URL: ${{ secrets.POLY_ROUTINE_FIRE_URL }}
+          POLY_ROUTINE_TOKEN: ${{ secrets.POLY_ROUTINE_TOKEN }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .poly_watch_state.json
+          key: "poly-watch-${{ github.run_id }}"

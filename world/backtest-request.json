@@ -1,0 +1,8 @@
+{
+ "why": "30 years: does the neural model do better without the new sector and market inputs (latent-nonew)? and the trees' ablation (gbm-nonew), 2026-12-05",
+ "models": "latent-nonew,gbm-nonew",
+ "first": 1995,
+ "last": 2024,
+ "every": 1,
+ "parts": 5
+}

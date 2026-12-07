@@ -1,0 +1,6 @@
+range markets priced: 46 (100 market-days)
+Brier on 28 markets: crowd 0.1399, model 0.1432
+N10-e ranges, edge >= 10c              2 bets     1 ev lost    1 paid 20.0c +132.40c [ +nan, +nan] held   2d +2015.1%/mo | dev +132.40c [ +nan, +nan] n=2 | hold  +nanc [ +nan, +nan] n=0 | 25:+132.4(2)
+   side YES                            2 bets     1 ev lost    1 paid 20.0c +132.40c [ +nan, +nan] held   2d +2015.1%/mo | dev +132.40c [ +nan, +nan] n=2 | hold  +nanc [ +nan, +nan] n=0 | 25:+132.4(2)
+   filled a day late                   2 bets     1 ev lost    1 paid 13.1c +147.28c [ +nan, +nan] held   1d +4483.3%/mo | dev +147.28c [ +nan, +nan] n=2 | hold  +nanc [ +nan, +nan] n=0 | 25:+147.3(2)
+   the 5 best events hold 100% of the profit
