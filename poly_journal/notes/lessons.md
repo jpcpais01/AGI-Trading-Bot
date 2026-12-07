@@ -114,6 +114,9 @@
 - 2026-12-07, cash-starved (third day): $0.70 free, 12 near misses unbuyable. The only recycling the tools allow is
   `review`'s SELL at our number when the edge is under the bar: two maker sells rest (P vs BQP No, Israel Dec 15 No).
   A fill frees cash for the next council, not this one.
+- 2026-12-07: the stats card drew only resting buys, so the two review sells were missing from "Today", and a pass
+  under the 75% floor read just "passed". PR 88 draws a resting sell as "Selling <shares> at <price> until <time>"
+  and names the floor.
 - Open (for João's review, needs evidence): when phase 2 finds the blind cards missed the deciding fact, informed
   numbers may stay anchored near the blind number (Iran Dec 22: 84.5 -> 44). Idea: mark such
   markets `gap`, ask for a fresh number from the full dated facts, and score gap markets' informed numbers separately
