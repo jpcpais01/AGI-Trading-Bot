@@ -52,11 +52,25 @@ def load_caps():
     return pd.read_csv(NBD / "monthly_caps.csv", index_col=0, parse_dates=True)
 
 
-def pick_fifth(S, px, key="score", caps=None, top=0.2, keep=0.3, worst=False):
+def cap_weights(w, max_w):
+    """Limit every weight to max_w, handing the excess to the others in proportion (a capped index)."""
+    w = w / w.sum()
+    for _ in range(100):
+        over = w > max_w + 1e-12
+        if not over.any():
+            break
+        excess = (w[over] - max_w).sum(); w[over] = max_w
+        free = w < max_w - 1e-12
+        w[free] += excess * w[free] / w[free].sum()
+    return w
+
+
+def pick_fifth(S, px, key="score", caps=None, top=0.2, keep=0.3, worst=False, max_w=None):
     """The best fifth of every sector each month (João, 2026-12-07 00:29 UTC: "forget the 30 names and do how you
     think is best"). A holding stays while it ranks in its sector's top 30%, which cuts trading. Weights: equal
     (caps None), or market cap within each sector with every sector at its share of all members' market cap, so the
-    portfolio looks like the S&P 500 minus the companies that fail the score. worst=True takes the bottom fifth."""
+    portfolio looks like the S&P 500 minus the companies that fail the score. worst=True takes the bottom fifth.
+    max_w limits any one stock (2026-12-07 03:12 UTC: uncapped, MSFT alone was 23% of the cap-weighted fifth)."""
     hist, hold = {}, set()
     for m, g in S.dropna(subset=[key]).groupby("month"):
         d = trade_day(px, m)
@@ -73,7 +87,9 @@ def pick_fifth(S, px, key="score", caps=None, top=0.2, keep=0.3, worst=False):
             sel = sel.assign(cap=sel.ticker.map(cap)).dropna(subset=["cap"])
             w = sel.cap / sel.groupby("sector").cap.transform("sum") * sel.sector.map(sc)
             w.index = sel.ticker.values
-        hist[d] = w / w.sum(); hold = set(sel.ticker)
+        w = w / w.sum()
+        hist[d] = cap_weights(w.copy(), max_w) if max_w else w
+        hold = set(sel.ticker)
     return hist
 
 

@@ -102,3 +102,56 @@ Checks:
 (Sharpe 0.93, max drawdown -17.9%) vs the worst fifth +10.7%, the equal-weight S&P +13.8%, SPY +18.3%, QQQ +22.0%.
 It picks better companies within sectors; it does not beat the cap-weighted indices of 2023-26, which a handful of
 giants carried. Variants tried this round: 14 scores x 3 to 6 constructions, all above.
+
+### Size-weighted, and a hindsight audit (2026-12-07, 03:12 to 03:30 UTC)
+João (03:15): "They should be sized ofc ... by the size at the time, right? We can't do with the size now because
+that will have future bias"; (03:17) "are we sure the data we use for the rankings isn't future hindsight on our
+trades?" Code: `pick_fifth(..., caps=, max_w=)` in `portfolio.py`, the cap-5% runs in `models.py`, `audit.py`.
+Run: `python3 models.py && python3 audit.py`.
+
+**Size-weighted best fifth** (Financials): sectors at their S&P weights; inside each, market value at the time
+(price that day x the share count published by then, `name_beauty/build_universe.py`); no stock above a limit.
+The limit was added after the uncapped version put 23% in MSFT; every limit tried, from 2023-03-31, after fees:
+
+| Limit per stock | 3% | 4% | **5%** | 7.5% | 10% | none |
+|---|---|---|---|---|---|---|
+| Best fifth %/yr (Sharpe) | +18.9 (1.04) | +19.4 (1.06) | **+20.0 (1.08)** | +20.0 (1.04) | +19.9 (1.02) | +19.4 (0.97) |
+| Worst fifth %/yr | +10.9 | +11.0 | +10.9 | +10.5 | +10.3 | +9.4 |
+
+5% limit: ~117 stocks, ~9 new a month, one-way turnover ~130%/yr, max drawdown -16.4% (SPY -18.8%). Year by year:
+
+| %/yr | 2023 (from Mar 31) | 2024 | 2025 | 2026 (to Dec 4) |
+|---|---|---|---|---|
+| Best fifth, size-weighted, 5% | +13.8 | +22.2 | +17.6 | +19.7 |
+| The same S&P, 5% limit, no score | +15.8 | +25.4 | +15.7 | +9.6 |
+| SPY | +17.4 | +24.9 | +17.7 | +7.6 |
+| Worst fifth, size-weighted, 5% | +9.8 | +14.4 | +8.1 | +7.7 |
+| Best fifth, equal weight | +13.1 | +14.5 | +17.0 | +19.5 |
+| Every member, equal weight (RSP +13.8%/yr) | +11.2 | +12.8 | +11.0 | +15.8 |
+
+The best fifth beat the worst every year, and equal-weight it beat the average member every year (by 2 to 6
+points). Size-weighted it trailed SPY in 2023-24 (behind on 88% of days) and won only in 2026, when the giants
+lagged. **The score picks better companies reliably; it does not reliably beat the cap-weighted index.**
+
+**S&P minus its worst names** (tried after seeing the table above; size-weighted, 5% limit): minus the worst fifth
+of every sector +18.4%/yr (Sharpe 0.92; 411 names; ahead of the no-score index in 2023-25 by ~0.5 a year, level in
+2026), minus the worst two fifths +18.8% (0.95). The worst fifth is mostly smaller companies, so dropping it
+barely moves a size-weighted index.
+
+**Hindsight audit** (`audit.py`, `data/audit.json`):
+- Delay: every input 1 month older (accounts 120 days after the year end), the fifths still separate (t 2.19 vs
+  2.66 as tested); 3 months older (180 days), t 2.05. Since 2023-06-30: best fifth size-weighted +19.9 / +18.9 /
+  +17.0%/yr vs worst +10.4 / +12.4 / +12.7 (SPY +16.9). Revenue size alone holds (t 2.90 / 2.65 / 2.64); a third
+  of the composite's fade is the k months a newly scored company must wait, the rest is staler data.
+- Rebuilt indices from our own prices and sizes: every member by market value +18.1%/yr (SPY +18.3%, same -18.8%
+  drawdown); every member equal weight +13.9% (RSP +13.8%). The sizes and prices are right.
+- Timing of each input: accounts count 90 days after the fiscal year ends (large accelerated filers must file in
+  60); Yahoo's share counts are dated when public (Apple's Jan 19, 2024 count appears on Feb 3, the day after its
+  10-Q); market value = that count x that day's price; membership is the index at the time.
+- Known imperfections: 23 of 503 members in Mar 2023 have no Yahoo data (mostly bought out since; First Republic
+  failed); Yahoo keeps 4 yearly reports, so off-December years enter late (NVDA May 2023, MSFT Sep, AAPL Dec);
+  Yahoo may show restated older accounts; today's sector labels; the share-count glitch filter looks ~4 daily
+  prints ahead. None of these favours the best fifth over the worst.
+- The hindsight that remains is in the choices: "big or growing + trust" and Financials-alone were picked after
+  seeing 2023-26. Only years not yet looked at can test that (SEC company facts from 2010; the SEC site is blocked
+  from the container, so it needs the built-in browser on João's PC).

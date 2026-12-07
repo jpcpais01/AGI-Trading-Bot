@@ -1,0 +1,379 @@
+{
+ "delay": {
+  "0": {
+   "fifths_t": 2.66,
+   "spread_pct_month": 0.549,
+   "best": {
+    "cagr": 0.1991,
+    "total": 0.8642,
+    "vol": 0.1386,
+    "sharpe": 1.0664,
+    "maxdd": -0.1641,
+    "holdings": 116.8444,
+    "names_changed_per_month": 9.1136,
+    "turnover_one_way_per_year": 1.2979,
+    "max_weight_now": 0.05
+   },
+   "worst": {
+    "cagr": 0.1045,
+    "total": 0.4064,
+    "vol": 0.1499,
+    "sharpe": 0.4465,
+    "maxdd": -0.18,
+    "holdings": 114.8222,
+    "names_changed_per_month": 9.0455,
+    "turnover_one_way_per_year": 1.6207,
+    "max_weight_now": 0.05
+   }
+  },
+  "1": {
+   "fifths_t": 2.19,
+   "spread_pct_month": 0.509,
+   "best": {
+    "cagr": 0.1888,
+    "total": 0.8102,
+    "vol": 0.1395,
+    "sharpe": 0.9988,
+    "maxdd": -0.1622,
+    "holdings": 116.6818,
+    "names_changed_per_month": 9.186,
+    "turnover_one_way_per_year": 1.3147,
+    "max_weight_now": 0.05
+   },
+   "worst": {
+    "cagr": 0.1244,
+    "total": 0.4951,
+    "vol": 0.1515,
+    "sharpe": 0.5616,
+    "maxdd": -0.1769,
+    "holdings": 114.3636,
+    "names_changed_per_month": 9.1163,
+    "turnover_one_way_per_year": 1.6349,
+    "max_weight_now": 0.05
+   }
+  },
+  "3": {
+   "fifths_t": 2.05,
+   "spread_pct_month": 0.379,
+   "best": {
+    "cagr": 0.17,
+    "total": 0.7138,
+    "vol": 0.1386,
+    "sharpe": 0.8888,
+    "maxdd": -0.1592,
+    "holdings": 116.0,
+    "names_changed_per_month": 9.2927,
+    "turnover_one_way_per_year": 1.3472,
+    "max_weight_now": 0.05
+   },
+   "worst": {
+    "cagr": 0.1274,
+    "total": 0.5087,
+    "vol": 0.149,
+    "sharpe": 0.5864,
+    "maxdd": -0.1629,
+    "holdings": 113.5952,
+    "names_changed_per_month": 9.2195,
+    "turnover_one_way_per_year": 1.6953,
+    "max_weight_now": 0.05
+   }
+  }
+ },
+ "rebuild": {
+  "all members, no limit": {
+   "cagr": 0.1805,
+   "total": 0.8414,
+   "vol": 0.1501,
+   "sharpe": 0.8893,
+   "maxdd": -0.1878,
+   "holdings": 473.95,
+   "names_changed_per_month": 1.5424,
+   "turnover_one_way_per_year": 0.0467,
+   "max_weight_now": 0.0812
+  },
+  "all members, 5% limit": {
+   "cagr": 0.1836,
+   "total": 0.8597,
+   "vol": 0.1473,
+   "sharpe": 0.9212,
+   "maxdd": -0.1842,
+   "holdings": 473.95,
+   "names_changed_per_month": 1.5424,
+   "turnover_one_way_per_year": 0.0934,
+   "max_weight_now": 0.05
+  },
+  "members with accounts, no limit": {
+   "cagr": 0.1772,
+   "total": 0.8226,
+   "vol": 0.1498,
+   "sharpe": 0.8716,
+   "maxdd": -0.1878,
+   "holdings": 468.9333,
+   "names_changed_per_month": 3.4773,
+   "turnover_one_way_per_year": 0.1481,
+   "max_weight_now": 0.0812
+  },
+  "members with accounts, 5% limit": {
+   "cagr": 0.1802,
+   "total": 0.84,
+   "vol": 0.1472,
+   "sharpe": 0.902,
+   "maxdd": -0.1842,
+   "holdings": 468.9333,
+   "names_changed_per_month": 3.4773,
+   "turnover_one_way_per_year": 0.1842,
+   "max_weight_now": 0.05
+  },
+  "SPY": {
+   "cagr": 0.1833,
+   "total": 0.8575,
+   "vol": 0.1527,
+   "sharpe": 0.8918,
+   "maxdd": -0.1876
+  },
+  "QQQ": {
+   "cagr": 0.2202,
+   "total": 1.0797,
+   "vol": 0.2098,
+   "sharpe": 0.8455,
+   "maxdd": -0.2277
+  },
+  "RSP": {
+   "cagr": 0.138,
+   "total": 0.6092,
+   "vol": 0.1377,
+   "sharpe": 0.6888,
+   "maxdd": -0.1781
+  }
+ },
+ "limit": {
+  "0.03": {
+   "best": {
+    "cagr": 0.1885,
+    "total": 0.888,
+    "vol": 0.1331,
+    "sharpe": 1.0357,
+    "maxdd": -0.1595,
+    "holdings": 116.8444,
+    "names_changed_per_month": 9.1136,
+    "turnover_one_way_per_year": 1.3213,
+    "max_weight_now": 0.03
+   },
+   "worst": {
+    "cagr": 0.1093,
+    "total": 0.4645,
+    "vol": 0.1493,
+    "sharpe": 0.4741,
+    "maxdd": -0.1811,
+    "holdings": 114.8222,
+    "names_changed_per_month": 9.0455,
+    "turnover_one_way_per_year": 1.5838,
+    "max_weight_now": 0.03
+   }
+  },
+  "0.04": {
+   "best": {
+    "cagr": 0.1943,
+    "total": 0.9223,
+    "vol": 0.1345,
+    "sharpe": 1.0628,
+    "maxdd": -0.1601,
+    "holdings": 116.8444,
+    "names_changed_per_month": 9.1136,
+    "turnover_one_way_per_year": 1.3094,
+    "max_weight_now": 0.04
+   },
+   "worst": {
+    "cagr": 0.1097,
+    "total": 0.4668,
+    "vol": 0.1484,
+    "sharpe": 0.479,
+    "maxdd": -0.1796,
+    "holdings": 114.8222,
+    "names_changed_per_month": 9.0455,
+    "turnover_one_way_per_year": 1.6013,
+    "max_weight_now": 0.04
+   }
+  },
+  "0.05": {
+   "best": {
+    "cagr": 0.2003,
+    "total": 0.9579,
+    "vol": 0.1373,
+    "sharpe": 1.0807,
+    "maxdd": -0.1641,
+    "holdings": 116.8444,
+    "names_changed_per_month": 9.1136,
+    "turnover_one_way_per_year": 1.2979,
+    "max_weight_now": 0.05
+   },
+   "worst": {
+    "cagr": 0.1089,
+    "total": 0.463,
+    "vol": 0.1487,
+    "sharpe": 0.4736,
+    "maxdd": -0.18,
+    "holdings": 114.8222,
+    "names_changed_per_month": 9.0455,
+    "turnover_one_way_per_year": 1.6207,
+    "max_weight_now": 0.05
+   }
+  },
+  "0.075": {
+   "best": {
+    "cagr": 0.1999,
+    "total": 0.9553,
+    "vol": 0.143,
+    "sharpe": 1.0408,
+    "maxdd": -0.1741,
+    "holdings": 116.8444,
+    "names_changed_per_month": 9.1136,
+    "turnover_one_way_per_year": 1.28,
+    "max_weight_now": 0.075
+   },
+   "worst": {
+    "cagr": 0.1051,
+    "total": 0.4444,
+    "vol": 0.1508,
+    "sharpe": 0.4459,
+    "maxdd": -0.1819,
+    "holdings": 114.8222,
+    "names_changed_per_month": 9.0455,
+    "turnover_one_way_per_year": 1.6445,
+    "max_weight_now": 0.075
+   }
+  },
+  "0.1": {
+   "best": {
+    "cagr": 0.1987,
+    "total": 0.9482,
+    "vol": 0.1456,
+    "sharpe": 1.0179,
+    "maxdd": -0.1816,
+    "holdings": 116.8444,
+    "names_changed_per_month": 9.1136,
+    "turnover_one_way_per_year": 1.2977,
+    "max_weight_now": 0.1
+   },
+   "worst": {
+    "cagr": 0.1029,
+    "total": 0.4337,
+    "vol": 0.1546,
+    "sharpe": 0.4256,
+    "maxdd": -0.1859,
+    "holdings": 114.8222,
+    "names_changed_per_month": 9.0455,
+    "turnover_one_way_per_year": 1.6526,
+    "max_weight_now": 0.1
+   }
+  },
+  "None": {
+   "best": {
+    "cagr": 0.1936,
+    "total": 0.9181,
+    "vol": 0.1482,
+    "sharpe": 0.9739,
+    "maxdd": -0.1865,
+    "holdings": 116.8444,
+    "names_changed_per_month": 9.1136,
+    "turnover_one_way_per_year": 1.321,
+    "max_weight_now": 0.2286
+   },
+   "worst": {
+    "cagr": 0.0938,
+    "total": 0.3909,
+    "vol": 0.1639,
+    "sharpe": 0.3599,
+    "maxdd": -0.1944,
+    "holdings": 114.8222,
+    "names_changed_per_month": 9.0455,
+    "turnover_one_way_per_year": 1.634,
+    "max_weight_now": 0.1617
+   }
+  }
+ },
+ "minus_worst": {
+  "best fifth": {
+   "cagr": 0.2003,
+   "total": 0.9579,
+   "vol": 0.1373,
+   "sharpe": 1.0807,
+   "maxdd": -0.1641,
+   "holdings": 116.8444,
+   "names_changed_per_month": 9.1136,
+   "turnover_one_way_per_year": 1.2979,
+   "max_weight_now": 0.05
+  },
+  "minus worst fifth": {
+   "cagr": 0.1841,
+   "total": 0.8623,
+   "vol": 0.1473,
+   "sharpe": 0.924,
+   "maxdd": -0.1857,
+   "holdings": 410.5111,
+   "names_changed_per_month": 7.5909,
+   "turnover_one_way_per_year": 0.2852,
+   "max_weight_now": 0.05
+  },
+  "minus worst two fifths": {
+   "cagr": 0.1876,
+   "total": 0.8825,
+   "vol": 0.1465,
+   "sharpe": 0.9481,
+   "maxdd": -0.1869,
+   "holdings": 311.5556,
+   "names_changed_per_month": 11.8636,
+   "turnover_one_way_per_year": 0.5424,
+   "max_weight_now": 0.05
+  },
+  "worst fifth": {
+   "cagr": 0.1089,
+   "total": 0.463,
+   "vol": 0.1487,
+   "sharpe": 0.4736,
+   "maxdd": -0.18,
+   "holdings": 114.8222,
+   "names_changed_per_month": 9.0455,
+   "turnover_one_way_per_year": 1.6207,
+   "max_weight_now": 0.05
+  }
+ },
+ "by_year_pct": {
+  "best fifth": {
+   "2023": 13.82,
+   "2024": 22.2,
+   "2025": 17.59,
+   "2026": 19.71
+  },
+  "minus worst fifth": {
+   "2023": 16.27,
+   "2024": 26.05,
+   "2025": 16.09,
+   "2026": 9.46
+  },
+  "minus worst two fifths": {
+   "2023": 16.23,
+   "2024": 24.05,
+   "2025": 16.67,
+   "2026": 11.91
+  },
+  "worst fifth": {
+   "2023": 9.8,
+   "2024": 14.4,
+   "2025": 8.09,
+   "2026": 7.75
+  },
+  "S&P, 5% limit (no score)": {
+   "2023": 15.78,
+   "2024": 25.38,
+   "2025": 15.67,
+   "2026": 9.58
+  },
+  "SPY": {
+   "2023": 17.42,
+   "2024": 24.89,
+   "2025": 17.72,
+   "2026": 7.6
+  }
+ }
+}

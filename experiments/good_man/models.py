@@ -105,7 +105,9 @@ def evaluate(T, key, px, ret, irx, rf_m, label):
     reb = sorted(hist)
     navs = {"30": nav}
     for name, kw in [("best fifth, equal", {}), ("worst fifth, equal", {"worst": True}),
-                     ("best fifth, cap", {"caps": CAPS}), ("worst fifth, cap", {"caps": CAPS, "worst": True})]:
+                     ("best fifth, cap", {"caps": CAPS}), ("worst fifth, cap", {"caps": CAPS, "worst": True}),
+                     ("best fifth, cap 5%", {"caps": CAPS, "max_w": 0.05}),
+                     ("worst fifth, cap 5%", {"caps": CAPS, "worst": True, "max_w": 0.05})]:
         navs[name], _ = P.simulate_w(P.pick_fifth(T, px, key, **kw), px)
     out = dict(label=label, key=key, first=str(reb[0].date()), fifths_test=sp, portfolio=P.stats(nav, irx),
                fifth_portfolios={k: P.stats(v, irx) for k, v in navs.items() if k != "30"},
