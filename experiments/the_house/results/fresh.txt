@@ -1,0 +1,34 @@
+fresh market-days 179,936, markets 1,827; weather markets dropped 0
+
+traded $10k+ before Oct 5 (340 markets with a look in some tier)
+  final week (1-7 days)
+    all tiers, once per market      254 bets  154 events  +2.59c [-0.17,+4.80]  lost 6 (prices said 13.5)
+    T1                              139 bets   92 events  +4.21c [+1.13,+6.88]  lost 3 (prices said 9.9)
+    T2                               44 bets   32 events  +7.19c [+5.31,+9.15]  lost 0 (prices said 2.9)
+    T3                               71 bets   43 events  -3.44c [-11.36,+0.97]  lost 3 (prices said 0.7)
+  part 4 (the final week's 95% range not wholly below zero): PASSES
+  8-30 days
+    all tiers, once per market      276 bets  165 events  +0.97c [-2.82,+4.56]  lost 18 (prices said 20.8)
+    T1                              174 bets  105 events  +2.06c [-3.23,+6.76]  lost 13 (prices said 16.6)
+    T2                               54 bets   42 events  -0.65c [-9.95,+7.11]  lost 4 (prices said 3.7)
+    T3                               48 bets   31 events  -1.16c [-6.40,+1.20]  lost 1 (prices said 0.5)
+
+traded $50k+ before Oct 5 (122 markets with a look in some tier)
+  final week (1-7 days)
+    all tiers, once per market       87 bets   50 events  +3.87c [+2.66,+5.54]  lost 0 (prices said 3.8)
+    T1                               42 bets   29 events  +6.05c [+3.94,+8.33]  lost 0 (prices said 2.7)
+    T2                               13 bets   10 events  +5.21c [+3.42,+6.82]  lost 0 (prices said 0.8)
+    T3                               32 bets   18 events  +0.48c [+0.32,+0.70]  lost 0 (prices said 0.2)
+  8-30 days
+    all tiers, once per market      101 bets   53 events  +5.20c [+2.33,+8.24]  lost 2 (prices said 7.0)
+    T1                               61 bets   37 events  +6.46c [+1.19,+11.79]  lost 2 (prices said 5.7)
+    T2                               15 bets    9 events  +7.60c [+5.94,+8.84]  lost 0 (prices said 1.0)
+    T3                               25 bets   12 events  +0.70c [+0.36,+1.01]  lost 0 (prices said 0.2)
+
+Exploratory: the fresh final-week bets split by whether the market also qualified 8-30 days out
+  traded $10k+ before Oct 5
+    also qualified 8-30 days out    231 bets  143 events  +2.59c [-0.33,+4.87]  lost 5 (prices said 12.0)
+    latecomers (what H adds)         11 bets    8 events  +0.21c [-25.33,+15.11]  lost 1 (prices said 0.8)
+  traded $50k+ before Oct 5
+    also qualified 8-30 days out     79 bets   46 events  +3.92c [+2.61,+5.65]  lost 0 (prices said 3.4)
+    latecomers (what H adds)          3 bets

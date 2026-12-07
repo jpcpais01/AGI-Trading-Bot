@@ -1,0 +1,11 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+  20 resamples done
+  40 resamples done
+  60 resamples done
+  80 resamples done
+  100 resamples done
+  120 resamples done
+LUCK (120 resamples of whole events, seed 11): $100 became, 5% / median / 95%
+  B          [260. 484. 970.]  worst drop median -31%
+  H at x0.5   [200. 359. 633.]  worst drop median -27%
+  H ahead in 18 of 120 (the bar: 72+): part 3 FAILS; median H / B 0.74

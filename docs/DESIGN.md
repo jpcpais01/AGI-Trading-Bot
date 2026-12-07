@@ -122,7 +122,9 @@ places its stop near liquidation, but it counts in full in the 5% and 30% caps).
 
 `desk book` and `desk status` print one PORTFOLIO line (net exposure vs the band, gross vs its cap, risk at the
 thesis stops vs 30%, the disaster stops, margin vs 95%, the ETF/stock mix, slots, open P&L, the record), and
-`desk mark` logs NAV vs the QQQ proxy, exposure and P&L (`equity.csv`).
+`desk mark` logs NAV vs the QQQ proxy, exposure and P&L (`equity.csv`). `desk chart` (read-only) draws NAV since the
+start against the XYZ100 and SP500 perps, from Hyperliquid's account-value history with every cash flow taken out; a
+daily task posts it.
 A position with no open journal row is João's (`[MANUAL]`): the desk doesn't manage it, but it uses the account's
 slots, exposure, margin and risk room and blocks its coin (Hyperliquid nets one position per coin).
 

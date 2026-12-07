@@ -1339,6 +1339,32 @@ def test_preview_of_a_filed_sketch_leaves_no_copy_in_the_journal():
         S.SKETCHES, S._preview_render = keep
 
 
+
+def test_daily_chart_nav_and_labels():
+    """The daily chart: a deposit is a cash flow, never P&L, whether the desk has booked it or not; the labels never
+    overlap; and the PNG renders (when matplotlib is installed)."""
+    from desk import chart
+    st = {"start_ms": 1000, "start_equity": 100.0, "flows": [{"ms": 5000, "usd": 50.0, "nav": 1.1}]}
+    samples = {500: 99.0, 2000: 110.0, 5000: 160.0, 6000: 165.0, 9000: 315.0}
+    pending = [{"ms": 9000, "usd": 150.0}]  # not booked yet; the sample at its very ms already includes it
+    navs = dict(chart.nav_series(st, samples, chart.unit_steps(st, samples, pending)))
+    assert navs[1000] == 1.0 and 500 not in navs  # the period starts at NAV 1.0; earlier samples are not ours
+    assert abs(navs[2000] - 1.1) < 1e-9 and abs(navs[5000] - 1.1) < 1e-9  # the booked $50 is not a gain
+    assert abs(navs[6000] - 1.134375) < 1e-9 and abs(navs[9000] - 1.134375) < 1e-9  # nor the unbooked $150
+    ys = chart.spread([0.0, 0.05, 0.1, 3.0], 0.2)
+    assert all(b - a >= 0.2 - 1e-9 for a, b in zip(sorted(ys), sorted(ys)[1:])) and ys[3] == 3.0
+    try:
+        import matplotlib  # noqa: F401
+    except ImportError:
+        return
+    pts = [(i * 3_600_000, 0.1 * i) for i in range(60)]
+    data = {"start": 1796369085645, "now": 1796369085645 + 60 * 3_600_000, "nav": 1.006, "equity": 98.0,
+            "series": [{"name": n, "what": w, "color": c, "pts": [(1796369085645 + t, v * k) for t, v in pts]}
+                       for k, (n, w, c) in enumerate(zip(["Portfolio", "XYZ100", "SP500"], ["", "Nasdaq-100", ""],
+                                                         chart.COLORS), 1)]}
+    out = chart.render(data, TMP / "charts" / "pnl-test.png")
+    assert out.exists() and out.stat().st_size > 10_000
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
