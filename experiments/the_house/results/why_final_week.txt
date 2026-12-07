@@ -1,0 +1,19 @@
+universe 212,725 market-days, 19,888 markets, 422,002 price days (3s)
+H's final-week bets: 971
+  in view earlier; price or rank moved in late    261 bets  -1.1c [ -4.4, +2.1] lost  15 (prices said  15.5) held  5.3d | before Aug 2025  -1.2c (163) | from Aug 2025  -0.8c (98)
+     T1                                            92 bets  -2.0c [ -9.8, +4.5] lost  10 (prices said  10.4) held  5.6d | before Aug 2025  -1.9c (55) | from Aug 2025  -2.2c (37)
+     T2                                            31 bets  -6.9c [-22.2, +6.4] lost   4 (prices said   2.4) held  6.7d | before Aug 2025  -8.7c (27) | from Aug 2025  +5.4c (4)
+     T3                                           138 bets  +0.9c [ -0.8, +1.8] lost   1 (prices said   2.7) held  4.7d | before Aug 2025  +1.7c (81) | from Aug 2025  -0.3c (57)
+  joined the top 300 only in its last week        415 bets  +2.3c [ -0.2, +6.5] lost   5 (prices said  10.0) held  4.3d | before Aug 2025  +3.9c (268) | from Aug 2025  -0.5c (147)
+     T1                                            63 bets +12.7c [ -2.4,+38.0] lost   2 (prices said   4.7) held  3.8d | before Aug 2025 +20.2c (44) | from Aug 2025  -4.6c (19)
+     T2                                            24 bets  +4.6c [ +3.5, +5.8] lost   0 (prices said   1.5) held  5.8d | before Aug 2025  +4.7c (19) | from Aug 2025  +4.0c (5)
+     T3                                           328 bets  +0.1c [ -1.1, +1.1] lost   3 (prices said   3.7) held  4.3d | before Aug 2025  +0.3c (205) | from Aug 2025  -0.1c (123)
+  short-lived (listed within 8 days of its end)   295 bets  +1.0c [ -0.2, +2.0] lost   2 (prices said   7.5) held  1.9d | before Aug 2025  +1.0c (234) | from Aug 2025  +1.1c (61)
+     T1                                            53 bets  +1.1c [ -5.9, +5.8] lost   2 (prices said   3.4) held  2.9d | before Aug 2025  +0.7c (45) | from Aug 2025  +3.0c (8)
+     T2                                            11 bets  +4.2c [ +2.1, +7.7] lost   0 (prices said   0.6) held  2.5d | before Aug 2025  +4.3c (10) | from Aug 2025  +2.8c (1)
+     T3                                           231 bets  +0.8c [ +0.7, +1.0] lost   0 (prices said   3.5) held  1.6d | before Aug 2025  +0.9c (179) | from Aug 2025  +0.7c (52)
+  in view earlier, favourite's price rose into the band  213 bets  -0.4c [ -4.2, +2.8] lost  10 (prices said  12.0) held  4.9d | before Aug 2025  -0.8c (134) | from Aug 2025  +0.2c (79)
+  in view earlier, price already in the band (rank/fill)   48 bets  -4.0c [-14.2, +4.4] lost   5 (prices said   3.5) held  7.0d | before Aug 2025  -3.2c (29) | from Aug 2025  -5.1c (19)
+
+For scale, the 8-30 day bets (B):
+  B, all                                         1535 bets  +2.3c [ +1.5, +3.1] lost  32 (prices said  71.0) held 19.3d | before Aug 2025  +2.2c (1065) | from Aug 2025  +2.7c (470)
