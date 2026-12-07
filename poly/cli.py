@@ -1474,15 +1474,28 @@ def cmd_resolve(args):
                 ids.add(str(m["id"]))
     todo = sorted(ids - set(outs))[: args.limit]
     found = 0
-    for mid_id in todo:
-        try:
-            y = S.outcome(S.fetch_market(mid_id))
-        except Exception:
-            continue
+    for mid_id, y in _outcomes_of(todo):
         if y is not None:
             L.append(C.OUTCOMES, {"market": mid_id, "outcome": y})
             found += 1
     print(f"Checked {len(todo)} markets, {found} newly resolved")
+
+
+def _outcomes_of(ids: list[str], workers: int = 8) -> list[tuple[str, float | None]]:
+    """Each market's outcome (None while open or when the fetch fails), fetched a few at a time, in the given order.
+    Dec 7: one at a time, 284 markets took over two minutes and the session's command timed out mid-housekeeping."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(mid_id: str) -> tuple[str, float | None]:
+        try:
+            return mid_id, S.outcome(S.fetch_market(mid_id))
+        except Exception:
+            return mid_id, None
+
+    if len(ids) < 2:
+        return [one(i) for i in ids]
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        return list(pool.map(one, ids))
 
 
 def cmd_card(args):

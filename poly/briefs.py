@@ -81,7 +81,24 @@ DROP_FIELDS = ("status", "our latest number", "card", "exit if")   # the side, o
 
 # A sentence that names our side or our trades (blind_notes drops it): a side in capitals, "bet", "not traded", "we hold".
 SIDE_CAPS = re.compile(r"\b(?:YES|NO)\b")
-SIDE_WORDS = re.compile(r"\bnot traded\b|\bbet(?:s|ting)?\b|\bwe (?:hold|held|bid|bought|sold|own)\b", re.I)
+SIDE_WORDS = re.compile(r"\bnot traded\b|\bbet(?:s|ting)?\b|\bwe (?:hold|held|bid|bought|sold|own)\b"
+                        r"|\bheld\s+\d{5,}\b", re.I)     # "Related: held 1090496." names a position (Dec 7)
+# Our own probability written as a decimal in brackets: "keeps a held vote likely to pass (~0.87)" (Dec 7).
+OUR_DECIMAL = re.compile(r"\s*\((?:p\s*=?\s*)?~?\s*0?\.\d+\)")
+
+
+def _logical_lines(text: str) -> list[str]:
+    """theses.md wraps long entries onto indented continuation lines, and a bracket or a sentence can straddle the
+    wrap: on Dec 7 three seats flagged '(our blind 16% / 13%, Dec 6; never held: the Dec 5 NO' + '  bid expired
+    unfilled)' (our numbers and a past bid's side) and 'Related: held' + '  1090496.' (a held position), which the
+    line-by-line filters could not see whole. Each line and its continuation lines become one line before filtering."""
+    out: list[str] = []
+    for line in text.splitlines():
+        if line.startswith(" ") and line.strip() and out and out[-1].strip():
+            out[-1] = out[-1].rstrip() + " " + line.strip()
+        else:
+            out.append(line)
+    return out
 
 
 def blind_notes(theses: str) -> str:
@@ -89,7 +106,7 @@ def blind_notes(theses: str) -> str:
     numbers or the card (Dec 5: a seat flagged that a held market's side plus our informed number bounds the price the
     council bet against, and set both aside; the seats read this extract instead)."""
     out, skip, weather = [], False, False
-    for line in theses.splitlines():
+    for line in _logical_lines(theses):
         if line.startswith("#"):
             # A weather entry is left out whole: no council forecasts weather again (João, 2026-12-06), and its model
             # odds ("pooled ensembles give 5°C about 56%") read like a forecaster's number (Dec 6: a seat flagged one).
@@ -116,6 +133,7 @@ def blind_notes(theses: str) -> str:
         # Our number in brackets, alone or with a note: "(42.5%)", "(35%; chair pass, just over the bar ...)" (Dec 6:
         # a seat flagged the second kind, which also bounds the price we passed at).
         line = re.sub(r"\s*\(~?\d+(?:\.\d+)?%[^)]*\)", "", line)
+        line = OUR_DECIMAL.sub("", line)
         # Our side in a thesis's own words: "Against us: the rail span still runs" (Dec 6: a seat flagged it).
         line = re.sub(r"\b(?:against|for) us\b", lambda m: m.group(0).split()[0] + " this reading", line, flags=re.I)
         line = re.sub(r"\bour (side|bet|position)\b", r"this \1", line, flags=re.I)

@@ -2035,9 +2035,58 @@ def test_blind_notes_drop_our_side_and_numbers():
                  "717171 A count above 9: the data post on Fridays", "818181 London exactly 8 on Dec 7.",
                  "the NT 10-Q cites an inquiry. Anchors: ADM 2024.", "Against this reading: the rail span still runs",
                  "- Thesis: the board reinstated him on Nov 23.", "Film A $959.1M; only Film B can pass it.",
-                 "  it; see the Film B theses above.", "### 969696 A leader out by Dec 20",
+                 "pass it. it; see the Film B theses above.", "### 969696 A leader out by Dec 20",
                  "- Rules: Yes if he leaves office by Dec 20."):
         assert kept in out, (kept, out)
+
+def test_blind_notes_join_wrapped_lines_before_filtering():
+    """Dec 7: three seats flagged notes.blind.md. A header's bracket of our numbers wrapped onto the next line ('(our
+    blind 16% / 13%, Dec 6; never held: the Dec 5 NO' + '  bid expired unfilled)'), a thesis carried our decimal
+    probability ('likely to pass (~0.87)'), and 'Related: held' + '  1090496.' named a position across the wrap."""
+    from poly import briefs as BR
+    theses = ("# Theses (blind-safe: no price, no P&L, no entry level)\n\n"
+              "## 373737 Leader out by Dec 13: we hold NO\n"
+              "- Thesis: a Sunday sitting is rare. Ra'am keeps a held\n  vote likely to pass (~0.87). A scheduled vote is"
+              "\n  not a removal.\n- Next date: Dec 13.\n\n## Watched (not held)\n\n"
+              "### 363636 / 363637 A shutdown by Dec 31 / by Dec 12 (our blind 16% / 13%, Dec 6; never held: the Dec 5 NO"
+              "\n  bid expired unfilled)\n- Dated facts (Dec 5): funding ends Fri Dec 11.\n\n"
+              "### 383838 Strike on an EU country (our latest 13%, Dec 5; UNTRADEABLE)\n"
+              "- Rules: a stray counts only on a consensus. Related: held\n  1090496.\n")
+    out = BR.blind_notes(theses)
+    for gone in ("16%", "13%", "NO bid", "bid expired", "0.87", "1090496", "Related: held", "we hold"):
+        assert gone not in out, (gone, out)
+    for kept in ("## 373737 Leader out by Dec 13", "Ra'am keeps a held vote likely to pass. A scheduled vote is not a "
+                 "removal.", "Next date: Dec 13", "### 363636 / 363637 A shutdown by Dec 31 / by Dec 12\n",
+                 "funding ends Fri Dec 11", "### 383838 Strike on an EU country", "a stray counts only on a consensus."):
+        assert kept in out, (kept, out)
+
+
+def test_resolve_fetches_in_parallel_in_order():
+    """Dec 7: `resolve` fetched 284 markets one at a time and ran past two minutes. It now fetches a few at a time,
+    keeps the given order, and a failed fetch counts as unresolved instead of stopping the run."""
+    from poly import cli
+    calls = []
+
+    def fake(mid_id):
+        calls.append(mid_id)
+        if mid_id == "3":
+            raise RuntimeError("gamma refused")
+        time.sleep(0.05)
+        closed = mid_id in ("1", "4")
+        return mk(int(mid_id), "q", ["Politics"], closed=closed, outcomePrices='["1", "0"]' if closed else '["0.4", "0.6"]')
+
+    real = S.fetch_market
+    S.fetch_market = fake
+    try:
+        t0 = time.time()
+        got = cli._outcomes_of([str(i) for i in range(1, 9)], workers=8)
+        took = time.time() - t0
+    finally:
+        S.fetch_market = real
+    assert [m for m, _ in got] == [str(i) for i in range(1, 9)], got
+    assert dict(got) == {"1": 1.0, "2": None, "3": None, "4": 1.0, "5": None, "6": None, "7": None, "8": None}, got
+    assert sorted(calls) == [str(i) for i in range(1, 9)] and took < 0.3, (calls, took)
+
 
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
