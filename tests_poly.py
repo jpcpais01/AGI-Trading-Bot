@@ -374,6 +374,14 @@ def test_lanes_and_eligibility():
     assert S.eligible(mk(1, "Will X win?", ["Politics"]), NOW) == (True, "")
     assert S.eligible(mk(1, "Lakers vs Celtics", ["NBA"]), NOW)[1] == "lane sports"
     assert S.eligible(mk(1, "Will Anthropic release a model?", ["Tech"]), NOW)[1] == "recused (our maker)"
+    # Dec 7: a politics market that resolves on an odds site's hourly odds follows those markets (any lane).
+    odds = mk(1, "Le Pen's French presidential odds dip to 40% by December 31?", ["Politics"],
+              desc="Resolves Yes if Marine Le Pen's hourly odds value on PredictionMarketOdds.com is 40% or below.")
+    assert S.eligible(odds, NOW)[1] == "a market on another market's odds or price", S.eligible(odds, NOW)
+    cap = mk(1, "Will Jensen Huang be named NVIDIA's next CEO and Nvidia's market cap be above $4T at the end of 2026?",
+             ["Tech"])
+    assert S.eligible(cap, NOW)[1] == "a market on another market's odds or price", S.eligible(cap, NOW)
+    assert S.eligible(mk(1, "Will Le Pen win the 2027 French presidential election?", ["Politics"]), NOW) == (True, "")
     assert S.eligible(mk(1, "q", ["Politics"], days=90), NOW)[1] == "outside 1-45 days"
     assert S.eligible(mk(1, "q", ["Politics"], days=46), NOW)[1] == "outside 1-45 days"         # 1.5 months at most
     assert S.eligible(mk(1, "q", ["Politics"], days=44), NOW) == (True, "")
@@ -2035,9 +2043,74 @@ def test_blind_notes_drop_our_side_and_numbers():
                  "717171 A count above 9: the data post on Fridays", "818181 London exactly 8 on Dec 7.",
                  "the NT 10-Q cites an inquiry. Anchors: ADM 2024.", "Against this reading: the rail span still runs",
                  "- Thesis: the board reinstated him on Nov 23.", "Film A $959.1M; only Film B can pass it.",
-                 "  it; see the Film B theses above.", "### 969696 A leader out by Dec 20",
+                 "pass it. it; see the Film B theses above.", "### 969696 A leader out by Dec 20",
                  "- Rules: Yes if he leaves office by Dec 20."):
         assert kept in out, (kept, out)
+
+def test_blind_notes_join_wrapped_lines_before_filtering():
+    """Dec 7: three seats flagged notes.blind.md. A header's bracket of our numbers wrapped onto the next line ('(our
+    blind 16% / 13%, Dec 6; never held: the Dec 5 NO' + '  bid expired unfilled)'), a thesis carried our decimal
+    probability ('likely to pass (~0.87)'), and 'Related: held' + '  1090496.' named a position across the wrap."""
+    from poly import briefs as BR
+    theses = ("# Theses (blind-safe: no price, no P&L, no entry level)\n\n"
+              "## 373737 Leader out by Dec 13: we hold NO\n"
+              "- Thesis: a Sunday sitting is rare. Ra'am keeps a held\n  vote likely to pass (~0.87). A scheduled vote is"
+              "\n  not a removal.\n- Next date: Dec 13.\n\n## Watched (not held)\n\n"
+              "### 363636 / 363637 A shutdown by Dec 31 / by Dec 12 (our blind 16% / 13%, Dec 6; never held: the Dec 5 NO"
+              "\n  bid expired unfilled)\n- Dated facts (Dec 5): funding ends Fri Dec 11.\n\n"
+              "### 383838 Strike on an EU country (our latest 13%, Dec 5; UNTRADEABLE)\n"
+              "- Rules: a stray counts only on a consensus. Related: held\n  1090496.\n")
+    out = BR.blind_notes(theses)
+    for gone in ("16%", "13%", "NO bid", "bid expired", "0.87", "1090496", "Related: held", "we hold"):
+        assert gone not in out, (gone, out)
+    for kept in ("## 373737 Leader out by Dec 13", "Ra'am keeps a held vote likely to pass. A scheduled vote is not a "
+                 "removal.", "Next date: Dec 13", "### 363636 / 363637 A shutdown by Dec 31 / by Dec 12\n",
+                 "funding ends Fri Dec 11", "### 383838 Strike on an EU country", "a stray counts only on a consensus."):
+        assert kept in out, (kept, out)
+
+
+def test_resolve_fetches_in_parallel_in_order():
+    """Dec 7: `resolve` fetched 284 markets one at a time and ran past two minutes. It now fetches a few at a time,
+    keeps the given order, and a failed fetch counts as unresolved instead of stopping the run."""
+    from poly import cli
+    calls = []
+
+    def fake(mid_id):
+        calls.append(mid_id)
+        if mid_id == "3":
+            raise RuntimeError("gamma refused")
+        time.sleep(0.05)
+        closed = mid_id in ("1", "4")
+        return mk(int(mid_id), "q", ["Politics"], closed=closed, outcomePrices='["1", "0"]' if closed else '["0.4", "0.6"]')
+
+    real = S.fetch_market
+    S.fetch_market = fake
+    try:
+        t0 = time.time()
+        got = cli._outcomes_of([str(i) for i in range(1, 9)], workers=8)
+        took = time.time() - t0
+    finally:
+        S.fetch_market = real
+    assert [m for m, _ in got] == [str(i) for i in range(1, 9)], got
+    assert dict(got) == {"1": 1.0, "2": None, "3": None, "4": 1.0, "5": None, "6": None, "7": None, "8": None}, got
+    assert sorted(calls) == [str(i) for i in range(1, 9)] and took < 0.3, (calls, took)
+
+
+def test_wallet_tag_settled_losers_are_not_manual_or_claimable():
+    """Dec 7: lost weather bets the ledger had settled showed as MANUAL and "claim it", worth $0."""
+    from poly import cli
+    mine = {("0xopen", 1): {"shares": 9.39}}
+    council = {("0xopen", 1), ("0xlost", 0), ("0xwon", 1)}
+    w = lambda cid, i, value, redeem, sh=9.39: {"condition_id": cid, "outcome_index": i, "value": value,
+                                                 "redeemable": redeem, "shares": sh}
+    assert cli._wallet_tag(w("0xopen", 1, 8.17, False), mine, council) == ""
+    assert cli._wallet_tag(w("0xopen", 1, 8.17, False, sh=5.0), mine, council) == " [the ledger has 9.39 sh]"
+    assert cli._wallet_tag(w("0xlost", 0, 0.0, True), mine, council) == \
+        " [settled in the ledger] [resolved: lost, nothing to claim]"
+    assert cli._wallet_tag(w("0xwon", 1, 6.83, True), mine, council) == \
+        " [settled in the ledger] [resolved: claim it on polymarket.com]"
+    assert cli._wallet_tag(w("0xjoao", 0, 3.0, False), mine, council) == " [MANUAL: not the council's]"
+
 
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
