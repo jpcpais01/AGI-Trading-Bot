@@ -71,6 +71,35 @@
 - Facts: Trump (Nov 24): a pardon "is always an option"; Nvidia's Dec 4 late-filing notice cites material weaknesses
   tied to Huang's conduct; Sen. Warner: FBI investigations involving Alice Huang.
 
+## 1796706 Lutnick out as Commerce Secretary by Dec 31: we hold NO
+- Status: held since 2026-12-08 (group lutnick with 666665).
+- Thesis: Trump has backed him in public three times (Nov 12, Dec 2, Dec 4) and nothing dated Dec 5-8 shows him
+  wavering; Republican pressure is real (Tillis's call to resign, an Axios "hunger" story, a unanimous subpoena
+  authorisation) but a successor needs Senate confirmation over the holidays. Lutnick agreed, defiantly, to testify
+  in public on Dec 17. A move to another post counts as Yes here.
+- Exit if: Trump criticises him or stops backing him, a successor is named or a search reported, or the Dec 17
+  hearing goes badly enough that Republican leaders call for him to go.
+- Our latest number: blind 5.0% -> informed 11.0% (Dec 8).
+- Next date: Dec 17 (Senate Banking hearing, subpoena authorised if he skips it).
+- Card: Republican senators are turning on Commerce Secretary Lutnick over Nvidia chip exports. We bet he is still
+  in the job on New Year's Eve: Trump keeps backing him, and replacing him over the holidays is hard.
+- Facts: Tillis (Dec 2): "he should immediately resign"; Cramer (Dec 3): "plenty of people who think that"; Daines
+  floated as a successor (Dec 3); Bessent publicly faulted Commerce over Megaspeed; an undated NYT report says
+  Lutnick pushed a narrower chip rule that would exempt a Malaysian site of Bitdeer, a company tied to Cantor;
+  Democrats take the Senate majority in January.
+
+## 666665 Lutnick leaves the Trump administration before 2027: we hold NO
+- Status: held since 2026-12-08 (group lutnick with 1796706).
+- Thesis: everything in 1796706's case, plus the soft-landing rule: a move to an envoy, ambassador or adviser post
+  keeps him in the administration and resolves No here (Waltz went from National Security Adviser to UN ambassador
+  in May 2025).
+- Exit if: as 1796706, or a report that he would leave government altogether.
+- Our latest number: blind 7.0% -> informed 9.0% (Dec 8).
+- Next date: Dec 17 (Senate Banking hearing).
+- Card: The same storm around Lutnick. We bet he stays somewhere in Trump's government through New Year: even if he
+  loses Commerce, Trump tends to move loyalists to a new post rather than drop them.
+- Facts: as 1796706. Search on Dec 8 found no Lutnick news dated Dec 5-8.
+
 ## Watched (not held)
 
 ### 7549986 Trump and Xi hug at the G20 (Doral, Dec 14-15)
