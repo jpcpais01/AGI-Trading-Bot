@@ -1975,13 +1975,16 @@ def test_wide_council_end_to_end():
     # and five seats, each seat in its own folder; no price, and no ask for thinking written out.
     briefs = TMP / "wide-briefs"
     out = sh("briefs", "--session", session, "--out", str(briefs))
-    assert "3 researchers, 2 censors, 10 seats" in out, out
+    assert "3 researchers, 3 censors, 10 seats" in out, out                    # a censor a researcher (Dec 8)
     texts = {f.name: f.read_text() for f in briefs.glob("*.txt")}
     dealt = [i for k in (1, 2, 3) for i in re.search(r"Your markets: ([\d, ]+)\.", texts[f"research-{k}.txt"]).group(1).split(", ")]
     assert dealt == snap["agenda"], (dealt, snap["agenda"])
     assert "/tmp/seat_quant/" + session + "/b2/finals-2.txt" in texts["seat-quant-2.txt"]
     assert "calibration record" in texts["seat-quant-1.txt"] and "calibration record" not in texts["seat-rules-1.txt"]
-    assert "cards-2.jsonl" in texts["censor-2.txt"] and "from 2000" in texts["censor-2.txt"]
+    assert "cards-2-<market id>.jsonl" in texts["censor-2.txt"] and "from 2000" in texts["censor-2.txt"]
+    for k in (1, 2, 3):                                     # each censor takes exactly its researcher's markets
+        mine = re.search(r"Your markets: ([\d, ]+)\.", texts[f"research-{k}.txt"]).group(1)
+        assert f"for {mine} (a file" in texts[f"censor-{k}.txt"], (k, mine)
     banned = re.compile(r"think (it|this|each \w+) through|out loud|private draft|(your|its|their) (reasoning|thinking)\b"
                         r"|chain[- ]of[- ]thought|thought process|<thinking>|scratchpad section|show your work", re.I)
     for name, text in texts.items():

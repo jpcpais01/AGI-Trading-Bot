@@ -37,7 +37,7 @@ Stage 1, THE FUNNEL (scripted, sealed) poly scan: every open market with $10,000
                                        1-30 days, a book we can trade (Dec 7: 88 passed). The agenda: held
                                        markets due for review, then up to 50 survivors, the soonest due first.
                                        The chair reads counts only.
-Stage 2, FORECAST BLIND (phase 1)      10 researchers x 5 markets -> raw notes (sealed) -> 5 censors -> fact cards
+Stage 2, FORECAST BLIND (phase 1)      10 researchers x 5 markets -> raw notes (sealed) -> 10 censors -> fact cards
                                        -> poly lint -> clean cards. 5 seats x 5 batches of 10 -> sealed estimates.
                                        poly forecast --collect: the median of the seats is the blind number.
 Stage 3, TRADE ONE BY ONE (phase 2)    poly shortlist --live: what is worth buying now (sides priced 75-95c that
