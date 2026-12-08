@@ -12,6 +12,7 @@ so the patterns lean strict.
 from __future__ import annotations
 
 import json
+import os
 import math
 import re
 import unicodedata
@@ -200,6 +201,16 @@ def censor_files(session: str, research: Path | None = None, ledger: Path | None
     return batches or ([old] if old.exists() else [])
 
 
+def _swap(path: Path, text: str) -> None:
+    """Write `text` to `path` by a rename (a reader sees the old file or the new one, never half of one), and only if
+    it changed."""
+    if path.exists() and path.read_text() == text:
+        return
+    tmp = path.with_name(f".{path.name}.tmp")
+    tmp.write_text(text)
+    os.replace(tmp, path)
+
+
 def lint_session(session: str, research: Path | None = None, ledger: Path | None = None) -> dict:
     """The Censor's batches (censor_files) -> research/<session>/cards.clean.jsonl + the ledger's quarantine.
     Returns counts and, per held card, its id and hit kinds only."""
@@ -211,7 +222,17 @@ def lint_session(session: str, research: Path | None = None, ledger: Path | None
     cards = [card for f in files for card in read_cards(f)]
     clean, held = lint_cards(cards, snapshot)
     research.mkdir(parents=True, exist_ok=True)
-    (research / "cards.clean.jsonl").write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in clean))
+    _swap(research / "cards.clean.jsonl", "".join(json.dumps(c, ensure_ascii=False) + "\n" for c in clean))
+    # One clean file per seat batch (Dec 8: lint rewrote the whole-session file three times while batch 2's seats read
+    # it; two seats' keyword scans printed other batches' cards). A batch's file holds only its markets' cards and is
+    # rewritten only when they change, by a rename, so a seat never reads a half-written file.
+    for path in sorted(research.glob("batch-*.md")):
+        k = re.search(r"batch-(\d+)\.md$", path.name)
+        if not k:
+            continue
+        ids = set(re.findall(r"^- id (\d+) ", path.read_text(), re.M))
+        _swap(research / f"cards.clean-{k.group(1)}.jsonl",
+              "".join(json.dumps(c, ensure_ascii=False) + "\n" for c in clean if str(c.get("market")) in ids))
     quarantine.mkdir(parents=True, exist_ok=True)
     (quarantine / f"{session}.jsonl").write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in held))
     return {"cards": len(cards), "clean": len(clean), "held": [(c["id"], c["hits"]) for c in held],
