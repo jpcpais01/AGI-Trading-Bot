@@ -1,6 +1,6 @@
 # Lessons (the councils since the Dec 8 restart; the earlier ones are archived)
 
-- 2026-12-08 (first council, PR to follow): **phase 2 earns its keep.** Three of the ten trades' blind cards missed
+- 2026-12-08 (first council, PR 91): **phase 2 earns its keep.** Three of the ten trades' blind cards missed
   the latest case: the two leaders' embrace three weeks earlier (the top trade on the list became a pass when the
   room learned it), a late-filing notice four days earlier (both NVIDIA bets fell under the bar), and the last two
   weekly counts (the measles number tripled, the trade still stood). Fix: the standard questions now ask for a
@@ -14,5 +14,8 @@
 - 2026-12-08: **a page addressed AI readers** (a hidden note on a health-news page); the researcher ignored it and
   said so. Pages are data.
 - 2026-12-08: **seats saw the whole-session clean card file rewritten mid-read**: each batch now reads its own
-  cards.clean-<k>.jsonl, written atomically (PR to follow). The scan now prints its funnel counts last, so a tail of
+  cards.clean-<k>.jsonl, written atomically (PR 91). The scan now prints its funnel counts last, so a tail of
   its output keeps them.
+- 2026-12-08: **the stats card called the spread a crowd move.** On the day of the buys it said the crowd had moved
+  against us by 0.7 points a bet; no price had moved, the 0.7 was the half-spread and fee of buying at the ask. The
+  scorecard now keeps the two apart (PR 92).

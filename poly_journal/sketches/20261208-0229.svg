@@ -1,0 +1,307 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000" viewBox="0 0 1600 1000">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0b0519"/><stop offset="0.45" stop-color="#22104a"/><stop offset="0.8" stop-color="#4a2c86"/><stop offset="1" stop-color="#6f53ad"/>
+  </linearGradient>
+  <linearGradient id="aur1" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f3efff" stop-opacity="0"/><stop offset="0.25" stop-color="#e9e2ff" stop-opacity="0.75"/><stop offset="0.6" stop-color="#a98ef0" stop-opacity="0.45"/><stop offset="1" stop-color="#6a45c8" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="aur2" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#cfc6f5" stop-opacity="0"/><stop offset="0.4" stop-color="#c9b8ff" stop-opacity="0.55"/><stop offset="1" stop-color="#3b1f7a" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="silverT" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#d9d3ea"/><stop offset="1" stop-color="#9f95bd"/>
+  </linearGradient>
+  <linearGradient id="dragonF" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f1edfb"/><stop offset="1" stop-color="#9a87c9"/>
+  </linearGradient>
+  <linearGradient id="farM" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#8d78c4"/><stop offset="1" stop-color="#4d3388"/>
+  </linearGradient>
+  <linearGradient id="midM" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#e8e3f6"/><stop offset="0.25" stop-color="#a596d0"/><stop offset="1" stop-color="#2c1758"/>
+  </linearGradient>
+  <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7c62c0"/><stop offset="0.5" stop-color="#cbbff0"/><stop offset="1" stop-color="#3a2172"/>
+  </linearGradient>
+  <linearGradient id="fore" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2a1556"/><stop offset="1" stop-color="#0c0619"/>
+  </linearGradient>
+  <radialGradient id="skin" cx="0.62" cy="0.38" r="0.75">
+    <stop offset="0" stop-color="#f6f2ff"/><stop offset="0.55" stop-color="#c7b9e6"/><stop offset="1" stop-color="#6f56a6"/>
+  </radialGradient>
+  <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#2b1758"/><stop offset="1" stop-color="#0d0620"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="1"/><stop offset="0.4" stop-color="#e2d8ff" stop-opacity="0.6"/><stop offset="1" stop-color="#b9a2ff" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="blur8" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="blur3"><feGaussianBlur stdDeviation="2.5"/></filter>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.92  0 0 0 0 0.88  0 0 0 0 1  0 0 0 0.9 -0.35"/>
+  </filter>
+  <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="6"/>
+  </filter>
+  <pattern id="stars" width="97" height="83" patternUnits="userSpaceOnUse">
+    <circle cx="12" cy="9" r="0.9" fill="#fff"/><circle cx="58" cy="31" r="1.3" fill="#e7defe"/><circle cx="83" cy="70" r="0.8" fill="#fff"/><circle cx="31" cy="55" r="0.7" fill="#cbbcf7"/><circle cx="74" cy="12" r="0.6" fill="#fff"/><circle cx="44" cy="78" r="1" fill="#fff" opacity="0.7"/>
+  </pattern>
+  <pattern id="streaks" width="14" height="300" patternUnits="userSpaceOnUse">
+    <rect x="2" width="2" height="300" fill="#ffffff" opacity="0.35"/><rect x="8" width="1" height="300" fill="#ffffff" opacity="0.2"/>
+  </pattern>
+  <pattern id="snow" width="40" height="22" patternUnits="userSpaceOnUse">
+    <path d="M0,18 C10,12 20,20 40,14" stroke="#ffffff" stroke-opacity="0.25" fill="none"/><circle cx="30" cy="6" r="0.8" fill="#fff" opacity="0.5"/>
+  </pattern>
+  <pattern id="ripple" width="60" height="9" patternUnits="userSpaceOnUse">
+    <path d="M0,5 C15,2 30,8 60,4" stroke="#f4f0ff" stroke-opacity="0.35" fill="none"/>
+  </pattern>
+  <pattern id="stubble" width="5" height="5" patternUnits="userSpaceOnUse">
+    <circle cx="1.5" cy="1.5" r="0.7" fill="#3a2370" opacity="0.55"/><circle cx="4" cy="3.8" r="0.6" fill="#3a2370" opacity="0.45"/>
+  </pattern>
+  <symbol id="dragon" overflow="visible">
+    <path d="M6,50 L-8,46 L-1,54 L-6,62 Z" fill="#cfc4ea" stroke="#22104a" stroke-width="1.4"/>
+    <path d="M74,40 C70,20 84,6 106,2 C98,10 104,14 96,18 C104,18 104,24 96,26 C100,28 98,32 90,32 Z" fill="#b7a6e3" stroke="#22104a" stroke-width="1.4"/>
+    <path d="M6,50 C20,34 34,44 50,46 C70,48 80,26 102,24 C116,23 124,28 134,24 L142,16 L141,24 L156,27 L144,33 C134,37 124,36 114,36 C98,36 90,58 66,60 C46,62 30,50 14,58 Z" fill="url(#dragonF)" stroke="#22104a" stroke-width="1.6"/>
+    <path d="M30,44 l3,-6 l3,5 M44,45 l3,-7 l3,6 M58,44 l3,-7 l3,5 M86,32 l3,-7 l3,5 M100,26 l3,-7 l3,5" stroke="#22104a" stroke-width="1.2" fill="#e9e3f8"/>
+    <path d="M138,18 L132,5 L143,16 Z" fill="#e9e3f8" stroke="#22104a" stroke-width="1.2"/>
+    <path d="M58,58 l-5,11 M76,54 l3,11 M110,36 l-3,9 M120,36 l2,9" stroke="#22104a" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="146" cy="25" r="1.8" fill="#22104a"/>
+  </symbol>
+  <symbol id="rider" overflow="visible">
+    <path d="M8,28 C6,22 7,16 10,14 C13,15 14,21 13,28 Z" fill="#160a2c"/>
+    <circle cx="10.5" cy="10.5" r="3" fill="#160a2c"/>
+    <path d="M12,17 L18,4" stroke="#160a2c" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M18,4 L29,6 L18,10 Z" fill="#f4f0ff" stroke="#160a2c" stroke-width="0.8"/>
+  </symbol>
+  <symbol id="hunter" overflow="visible">
+    <path d="M10,60 L12,42 C8,38 8,28 11,24 C14,21 19,21 21,25 C23,31 22,38 19,43 L22,60 L18.5,60 L16,46 L15,46 L13.5,60 Z" fill="#120826"/>
+    <path d="M13,29 C9,33 6,38 4,44" stroke="#120826" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M19,27 L26,12" stroke="#120826" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="16" cy="16" r="4.6" fill="#120826"/>
+    <path d="M20.5,14 C22,17 21,20 19,21" stroke="#e9e2ff" stroke-width="1" fill="none" opacity="0.8"/>
+  </symbol>
+  <g id="skullbase">
+    <path d="M-40,58 C-42,96 -46,126 -52,160 L36,160 C30,126 28,98 30,70 Z" fill="#6a5299"/>
+    <path d="M-40,62 C-30,78 -8,92 24,98 L30,108 C0,108 -26,96 -40,84 Z" fill="#3d2672" opacity="0.6"/>
+    <path d="M-6,-104 C36,-106 68,-80 72,-42 C74,-32 78,-26 76,-18 C74,-10 70,-6 72,2 C76,12 76,20 72,32 C68,52 58,74 44,90 C34,100 18,104 4,100 C-14,94 -30,80 -42,64 C-52,52 -58,40 -62,26 C-72,10 -76,-20 -72,-48 C-66,-82 -40,-102 -6,-104 Z" fill="url(#skin)" stroke="#2a1552" stroke-width="2"/>
+    <path d="M-62,26 C-72,10 -76,-20 -72,-48 C-60,-20 -56,10 -44,40 C-34,62 -18,82 4,100 C-14,94 -30,80 -42,64 C-52,52 -58,40 -62,26 Z" fill="#4a2d7a" opacity="0.45"/>
+    <path d="M-52,-16 C-62,-24 -77,-16 -77,2 C-77,18 -67,30 -55,28 C-50,22 -50,-8 -52,-16 Z" fill="#b6a5dc" stroke="#2a1552" stroke-width="1.8"/>
+    <path d="M-57,-9 C-67,-8 -68,12 -58,17 M-62,2 C-60,4 -60,8 -62,10" stroke="#4a2d7a" stroke-width="1.5" fill="none"/>
+    <path d="M28,-24 C40,-28 56,-26 62,-18 C56,-11 40,-8 28,-12 Z" fill="#5b3d97" opacity="0.28"/>
+    <path d="M16,-10 C20,6 26,16 30,26 C26,30 22,30 20,28 C18,18 14,6 12,-6 Z" fill="#4a2d7a" opacity="0.35"/>
+    <path d="M16,-12 C22,2 32,14 44,24" stroke="#2a1552" stroke-width="1.8" fill="none"/>
+    <path d="M44,24 C49,30 41,35 35,32 C31,35 25,34 22,30" stroke="#2a1552" stroke-width="1.8" fill="none"/>
+    <path d="M-48,34 C-40,60 -20,86 6,98" stroke="#4a2d7a" stroke-width="2" fill="none" opacity="0.5"/>
+    <path d="M72,-42 C74,-32 78,-26 76,-18 C74,-10 70,-6 72,2 C76,12 76,20 72,32 C68,52 58,74 44,90" stroke="#fbf9ff" stroke-width="3" fill="none" opacity="0.85"/>
+    <path d="M52,8 C58,14 60,24 56,32" stroke="#ffffff" stroke-width="2" fill="none" opacity="0.5"/>
+  </g>
+</defs>
+
+<!-- SKY -->
+<rect width="1600" height="1000" fill="url(#sky)"/>
+<rect y="196" width="1600" height="520" fill="url(#stars)" opacity="0.9"/>
+<!-- aurora curtains -->
+<g filter="url(#blur8)">
+  <path d="M120,250 C380,200 620,290 880,230 C1100,180 1320,250 1560,210 L1560,560 C1320,600 1100,520 880,570 C620,620 380,540 120,590 Z" fill="url(#aur1)"/>
+  <path d="M220,300 C460,250 700,330 960,280 C1180,240 1380,300 1600,270 L1600,600 C1380,630 1180,560 960,610 C700,650 460,580 220,630 Z" fill="url(#aur2)"/>
+</g>
+<g filter="url(#blur3)" opacity="0.55">
+  <path d="M120,250 C380,200 620,290 880,230 C1100,180 1320,250 1560,210 L1560,470 C1320,500 1100,430 880,480 C620,530 380,450 120,500 Z" fill="url(#streaks)"/>
+</g>
+
+<!-- FAR MOUNTAINS -->
+<path d="M0,640 L0,560 L70,520 L130,548 L210,470 L290,540 L360,512 L450,580 L540,528 L620,566 L720,508 L800,560 L880,530 L980,582 L1060,520 L1150,566 L1240,500 L1330,556 L1410,520 L1500,566 L1600,530 L1600,640 Z" fill="url(#farM)" opacity="0.9"/>
+<path d="M210,470 L232,492 L220,490 L206,500 L196,486 Z M720,508 L740,528 L724,524 L712,532 L704,520 Z M1240,500 L1262,520 L1248,518 L1236,528 L1226,514 Z M1060,520 L1076,536 L1060,534 L1050,540 Z" fill="#efeaff" opacity="0.85"/>
+<!-- LAKE -->
+<rect y="636" width="1600" height="80" fill="url(#lake)"/>
+<rect y="636" width="1600" height="80" fill="url(#ripple)"/>
+<path d="M300,650 C500,644 700,656 900,648 C1100,642 1300,654 1500,648" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2" fill="none" filter="url(#blur3)"/>
+
+<!-- NVIDIA SLEEPING DRAGONS (far left peak) -->
+<g>
+  <use href="#dragon" transform="translate(70,470) rotate(-6) scale(0.62)"/>
+  <use href="#dragon" transform="translate(240,500) rotate(186) scale(0.55)"/>
+  <text x="182" y="452" font-family="Helvetica, Arial, sans-serif" font-size="15" font-style="italic" fill="#efeaff" text-anchor="middle" opacity="0.85">z z z</text>
+</g>
+
+<!-- MID RIDGE where the hunters stand -->
+<path d="M300,800 C360,760 440,728 560,720 C680,712 780,726 900,722 C1020,718 1140,716 1240,744 C1290,760 1320,780 1330,800 Z" fill="url(#midM)"/>
+<path d="M300,800 C360,760 440,728 560,720 C680,712 780,726 900,722 C1020,718 1140,716 1240,744 C1290,760 1320,780 1330,800 Z" fill="url(#snow)"/>
+
+<!-- HARPOON LINES (forecasters to dragons) -->
+<g stroke="#f1ecff" stroke-width="1.4" opacity="0.85">
+  <line x1="566" y1="694" x2="485" y2="328"/>
+  <line x1="666" y1="694" x2="740" y2="303"/>
+  <line x1="766" y1="694" x2="870" y2="467"/>
+  <line x1="866" y1="694" x2="1104" y2="482"/>
+  <line x1="966" y1="694" x2="1007" y2="318"/>
+  <line x1="1066" y1="694" x2="1241" y2="298"/>
+</g>
+
+<!-- SLAIN DRAGONS (bought No) -->
+<g>
+  <use href="#dragon" transform="translate(430,270) rotate(20) scale(0.9)"/>
+  <use href="#dragon" transform="translate(690,240) rotate(25) scale(0.9)"/>
+  <use href="#dragon" transform="translate(950,262) rotate(18) scale(0.9)"/>
+  <use href="#dragon" transform="translate(1190,236) rotate(24) scale(0.9)"/>
+  <use href="#dragon" transform="translate(560,420) rotate(30) scale(0.85)"/>
+  <use href="#dragon" transform="translate(820,410) rotate(22) scale(0.85)"/>
+  <use href="#dragon" transform="translate(1060,420) rotate(28) scale(0.85)"/>
+</g>
+<!-- impact sparks -->
+<g>
+  <circle cx="485" cy="328" r="12" fill="url(#glow)"/><circle cx="740" cy="303" r="12" fill="url(#glow)"/><circle cx="1007" cy="318" r="12" fill="url(#glow)"/><circle cx="1241" cy="298" r="12" fill="url(#glow)"/><circle cx="602" cy="483" r="14" fill="url(#glow)"/><circle cx="870" cy="467" r="12" fill="url(#glow)"/><circle cx="1104" cy="482" r="12" fill="url(#glow)"/>
+</g>
+<!-- the crowd, riding and tumbling off -->
+<g>
+  <use href="#rider" transform="translate(500,262) rotate(40) scale(0.9)"/>
+  <use href="#rider" transform="translate(770,262) rotate(-70) scale(0.9)"/>
+  <use href="#rider" transform="translate(1020,262) rotate(30) scale(0.9)"/>
+  <use href="#rider" transform="translate(1268,236) rotate(120) scale(0.9)"/>
+  <use href="#rider" transform="translate(630,404) rotate(-40) scale(0.85)"/>
+  <use href="#rider" transform="translate(900,396) rotate(150) scale(0.85)"/>
+  <use href="#rider" transform="translate(1128,404) rotate(60) scale(0.85)"/>
+</g>
+
+<!-- THE HUG (passed): two dragons already embracing, top right -->
+<g>
+  <use href="#dragon" transform="translate(1300,384) scale(0.78)"/>
+  <use href="#dragon" transform="translate(1580,384) scale(-0.78,0.78)"/>
+  <path d="M1440,372 C1432,360 1416,364 1420,378 C1424,388 1440,396 1440,396 C1440,396 1456,388 1460,378 C1464,364 1448,360 1440,372 Z" fill="#f4efff" filter="url(#soft)"/>
+</g>
+
+<!-- FORECASTERS on the ridge -->
+<g>
+  <use href="#hunter" transform="translate(552,668) scale(0.85)"/>
+  <use href="#hunter" transform="translate(652,662) scale(0.85)"/>
+  <use href="#hunter" transform="translate(752,664) scale(0.85)"/>
+  <use href="#hunter" transform="translate(852,666) scale(0.85)"/>
+  <use href="#hunter" transform="translate(952,664) scale(0.85)"/>
+  <use href="#hunter" transform="translate(1052,662) scale(0.85)"/>
+</g>
+
+<!-- FOREGROUND -->
+<path d="M0,760 C160,740 260,780 340,800 C520,840 700,812 860,818 C1020,824 1180,800 1300,780 C1420,762 1520,770 1600,760 L1600,1000 L0,1000 Z" fill="url(#fore)"/>
+<path d="M0,760 C160,740 260,780 340,800 C520,840 700,812 860,818 C1020,824 1180,800 1300,780 C1420,762 1520,770 1600,760" stroke="#cfc4f0" stroke-opacity="0.45" stroke-width="2" fill="none"/>
+
+<!-- TAGS for the bets -->
+<g font-family="Helvetica, Arial, sans-serif" text-anchor="middle">
+  <g><rect x="393" y="352" width="214" height="40" rx="3" fill="#150a2c" stroke="#d9d1f2" stroke-width="1"/><text x="500" y="368" font-size="13" font-weight="bold" fill="#f4f0ff">Mamdani TIME Person of Year</text><text x="500" y="385" font-size="12.5" fill="#c9b8ff">bought No at 86¢</text></g>
+  <g><rect x="653" y="332" width="214" height="40" rx="3" fill="#150a2c" stroke="#d9d1f2" stroke-width="1"/><text x="760" y="348" font-size="13" font-weight="bold" fill="#f4f0ff">US measles tops 10,000</text><text x="760" y="365" font-size="12.5" fill="#c9b8ff">bought No at 80.6¢</text></g>
+  <g><rect x="908" y="352" width="214" height="40" rx="3" fill="#150a2c" stroke="#d9d1f2" stroke-width="1"/><text x="1015" y="368" font-size="13" font-weight="bold" fill="#f4f0ff">Houthis take Taiz castle</text><text x="1015" y="385" font-size="12.5" fill="#c9b8ff">bought No at 89¢</text></g>
+  <g><rect x="1143" y="328" width="214" height="40" rx="3" fill="#150a2c" stroke="#d9d1f2" stroke-width="1"/><text x="1250" y="344" font-size="13" font-weight="bold" fill="#f4f0ff">Tesla–SpaceX merger</text><text x="1250" y="361" font-size="12.5" fill="#c9b8ff">bought No at 92.9¢</text></g>
+  <g><rect x="593" y="517" width="214" height="40" rx="3" fill="#150a2c" stroke="#d9d1f2" stroke-width="1"/><text x="700" y="533" font-size="13" font-weight="bold" fill="#f4f0ff">Trump pardons Jensen Huang</text><text x="700" y="550" font-size="12.5" fill="#c9b8ff">bought No at 92.3¢</text></g>
+  <g><rect x="813" y="507" width="214" height="40" rx="3" fill="#150a2c" stroke="#d9d1f2" stroke-width="1"/><text x="920" y="523" font-size="13" font-weight="bold" fill="#f4f0ff">Lutnick leaves Commerce</text><text x="920" y="540" font-size="12.5" fill="#c9b8ff">bought No at 80¢</text></g>
+  <g><rect x="1033" y="517" width="214" height="40" rx="3" fill="#150a2c" stroke="#d9d1f2" stroke-width="1"/><text x="1140" y="533" font-size="13" font-weight="bold" fill="#f4f0ff">Lutnick leaves the cabinet</text><text x="1140" y="550" font-size="12.5" fill="#c9b8ff">bought No at 82¢</text></g>
+  <g><rect x="1318" y="452" width="248" height="40" rx="3" fill="#efeaff" stroke="#150a2c" stroke-width="1"/><text x="1442" y="468" font-size="13" font-weight="bold" fill="#150a2c">Trump–Xi hug at the G20?</text><text x="1442" y="485" font-size="12.5" fill="#3b1f7a">PASS: they already hugged, Nov 18</text></g>
+  <g><rect x="62" y="540" width="248" height="40" rx="3" fill="#efeaff" stroke="#150a2c" stroke-width="1"/><text x="186" y="556" font-size="13" font-weight="bold" fill="#150a2c">Nvidia: Huang out, director out</text><text x="186" y="573" font-size="12.5" fill="#3b1f7a">PASS: the Dec 4 late filing</text></g>
+</g>
+
+<!-- THE SHORT-SELLER (large, bottom left) -->
+<g transform="translate(205,735) scale(1.05)">
+  <path d="M-175,300 C-170,230 -150,190 -100,168 C-70,156 -48,150 -30,146 L34,146 C60,152 100,162 132,182 C160,200 176,240 182,300 Z" fill="url(#coat)"/>
+  <path d="M34,146 C60,152 100,162 132,182 C160,200 176,240 182,300" stroke="#cbbcf2" stroke-width="2.5" fill="none" opacity="0.7"/>
+  <path d="M-60,170 C-58,200 -62,240 -70,300 M60,170 C70,210 74,250 76,300" stroke="#3b2472" stroke-width="2" fill="none"/>
+  <g class="face" data-face="the Short-seller">
+    <use href="#skullbase"/>
+    <path d="M-50,30 C-44,56 -26,84 2,98 C20,104 36,98 48,86 C56,74 64,58 68,44 C60,58 50,68 38,72 C22,76 6,74 -10,68 C-28,60 -42,46 -50,30 Z" fill="url(#stubble)"/>
+    <path d="M-74,-30 C-82,-74 -52,-114 -6,-114 C40,-116 74,-90 76,-50 C70,-60 58,-72 40,-78 C20,-84 -2,-80 -20,-76 C-36,-72 -46,-62 -52,-46 C-56,-36 -58,-28 -62,-20 C-66,-22 -70,-26 -74,-30 Z" fill="#160a2c"/>
+    <path d="M-50,-92 C-26,-104 10,-106 44,-94 M-60,-70 C-40,-90 -10,-96 20,-92 M-66,-48 C-56,-66 -40,-78 -20,-84" stroke="#5a3f98" stroke-width="1.6" fill="none"/>
+    <path d="M-28,-26 C-18,-30 -6,-27 6,-21" stroke="#160a2c" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <path d="M28,-21 C36,-27 46,-30 56,-28" stroke="#160a2c" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <path d="M-24,-13 C-16,-19 -4,-19 4,-13 C-4,-8 -16,-8 -24,-13 Z" fill="#f7f4ff"/>
+    <circle cx="-5" cy="-13.5" r="3.8" fill="#2a1552"/><circle cx="-5" cy="-13.5" r="1.7" fill="#05020c"/><circle cx="-4" cy="-15" r="0.9" fill="#fff"/>
+    <path d="M-25,-13 C-16,-20 -4,-20 5,-13" stroke="#160a2c" stroke-width="2.6" fill="none"/>
+    <path d="M-22,-10 C-14,-7 -4,-7 3,-11" stroke="#4a2d7a" stroke-width="1" fill="none"/>
+    <path d="M31,-13 C37,-18 46,-18 52,-14 C46,-10 37,-10 31,-13 Z" fill="#f7f4ff"/>
+    <circle cx="46" cy="-13.5" r="3.2" fill="#2a1552"/><circle cx="46" cy="-13.5" r="1.4" fill="#05020c"/>
+    <path d="M30,-13 C37,-19 46,-19 53,-14" stroke="#160a2c" stroke-width="2.2" fill="none"/>
+    <path d="M2,57 C16,54 34,54 50,55" stroke="#2a1552" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M2,57 C0,59 -1,61 -3,62" stroke="#2a1552" stroke-width="2" fill="none"/>
+    <path d="M12,63 C22,66 34,66 42,62" stroke="#4a2d7a" stroke-width="1.4" fill="none"/>
+    <path d="M-2,42 C2,36 8,34 12,36" stroke="#4a2d7a" stroke-width="1.2" fill="none" opacity="0.6"/>
+  </g>
+  <path d="M-48,112 C-50,140 -44,156 -36,166 C-10,176 22,176 40,166 C46,152 46,136 42,110 C20,122 -20,124 -48,112 Z" fill="#2f1a60"/>
+  <path d="M-40,134 C-10,142 20,142 42,132 M-38,150 C-10,158 20,158 42,148" stroke="#4d3394" stroke-width="2" fill="none"/>
+  <!-- forearm, harpoon, fist -->
+  <path d="M150,300 C160,260 172,226 180,200 L214,206 C206,236 196,270 190,300 Z" fill="url(#coat)" stroke="#d9d1f2" stroke-width="2.5"/>
+  <line x1="150" y1="300" x2="376" y2="-243" stroke="#e9e3f8" stroke-width="6" stroke-linecap="round"/>
+  <line x1="150" y1="300" x2="376" y2="-243" stroke="#6f56a6" stroke-width="2"/>
+  <path d="M376,-243 L371.7,-201.5 L360.6,-212 L349.5,-210.7 Z" fill="#f4f0ff" stroke="#2a1552" stroke-width="1.5"/>
+  <path d="M182,178 C190,170 206,170 214,178 C220,186 218,200 210,206 C200,212 186,210 180,202 C176,194 176,184 182,178 Z" fill="url(#skin)" stroke="#2a1552" stroke-width="1.8"/>
+  <path d="M184,187 C194,185 204,187 214,191 M183,197 C193,195 203,197 211,201" stroke="#2a1552" stroke-width="1.4" fill="none"/>
+  <path d="M194,175 C202,171 211,175 214,182" stroke="#2a1552" stroke-width="1.6" fill="none"/>
+</g>
+
+<!-- THE CHAIR (large, bottom right, mirrored to face left) -->
+<g transform="translate(1395,735) scale(-1.05,1.05)">
+  <path d="M-175,300 C-170,230 -150,190 -100,168 C-70,156 -48,150 -30,146 L34,146 C60,152 100,162 132,182 C160,200 176,240 182,300 Z" fill="url(#coat)"/>
+  <path d="M-30,146 L2,236 L34,146 Z" fill="#ebe6f6"/>
+  <path d="M-5,158 L9,158 L13,226 L2,246 L-9,226 Z" fill="#7a58c8" stroke="#2a1552" stroke-width="1.2"/>
+  <path d="M-30,146 L2,236 L-46,186 L-36,150 Z M34,146 L2,236 L50,186 L42,150 Z" fill="#1e0f40" stroke="#4d3394" stroke-width="1.5"/>
+  <path d="M34,146 C60,152 100,162 132,182 C160,200 176,240 182,300" stroke="#cbbcf2" stroke-width="2.5" fill="none" opacity="0.6"/>
+  <g class="face" data-face="the Chair">
+    <use href="#skullbase"/>
+    <path d="M-50,30 C-46,56 -28,84 0,100 C18,108 36,102 48,88 C58,76 66,58 70,40 C64,52 56,64 44,70 C36,74 30,68 24,70 C14,72 6,70 -4,66 C-24,58 -40,44 -50,30 Z" fill="#ddd6ee" stroke="#6f56a6" stroke-width="1.2"/>
+    <path d="M-36,52 C-30,66 -20,78 -8,86 M-20,70 C-12,80 0,88 12,94 M20,90 C28,92 36,88 42,82 M50,70 C54,64 58,56 62,50" stroke="#9c8cc4" stroke-width="1.3" fill="none"/>
+    <path d="M10,50 C20,47 30,48 34,49 C40,47 48,47 54,51" stroke="#9c8cc4" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M14,58 C24,64 38,64 48,57" stroke="#2a1552" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M-74,-36 C-80,-76 -50,-112 -4,-112 C36,-114 66,-92 72,-60 C60,-74 40,-86 18,-88 C0,-90 -16,-86 -30,-78 C-42,-70 -50,-56 -56,-40 C-60,-30 -64,-24 -66,-18 C-70,-24 -72,-30 -74,-36 Z" fill="#e6e0f4" stroke="#7d65ad" stroke-width="1.2"/>
+    <path d="M-60,-60 C-46,-86 -14,-100 30,-96 M-66,-44 C-56,-70 -30,-86 4,-90 M-50,-90 C-30,-104 10,-108 50,-92" stroke="#9c8cc4" stroke-width="1.4" fill="none"/>
+    <path d="M-28,-31 C-18,-37 -4,-37 4,-31" stroke="#9c8cc4" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M28,-31 C36,-35 46,-35 54,-30" stroke="#9c8cc4" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+    <path d="M-24,-14 C-16,-21 -4,-21 4,-14 C-4,-9 -16,-9 -24,-14 Z" fill="#f7f4ff"/>
+    <circle cx="-6" cy="-14" r="4.2" fill="#2a1552"/><circle cx="-6" cy="-14" r="1.9" fill="#05020c"/><circle cx="-5" cy="-15.5" r="1" fill="#fff"/>
+    <path d="M-25,-14 C-16,-22 -4,-22 5,-14" stroke="#160a2c" stroke-width="2.2" fill="none"/>
+    <path d="M-22,-9 C-14,-6 -4,-6 3,-10" stroke="#6f56a6" stroke-width="1" fill="none"/>
+    <path d="M31,-14 C37,-19 46,-19 52,-15 C46,-11 37,-11 31,-14 Z" fill="#f7f4ff"/>
+    <circle cx="45" cy="-14.5" r="3.4" fill="#2a1552"/><circle cx="45" cy="-14.5" r="1.5" fill="#05020c"/>
+    <path d="M30,-14 C37,-20 46,-20 53,-15" stroke="#160a2c" stroke-width="2" fill="none"/>
+    <ellipse cx="-10" cy="-14" rx="17" ry="14" fill="#e9e2ff" fill-opacity="0.12" stroke="#160a2c" stroke-width="2.4"/>
+    <ellipse cx="42" cy="-14" rx="11" ry="13" fill="#e9e2ff" fill-opacity="0.12" stroke="#160a2c" stroke-width="2.2"/>
+    <path d="M7,-16 C13,-20 24,-20 31,-16 M-27,-16 L-56,-10" stroke="#160a2c" stroke-width="2.2" fill="none"/>
+  </g>
+  <path d="M-42,118 L-24,164 L2,150 Z M38,116 L26,164 L2,150 Z" fill="#f3f0fa" stroke="#6f56a6" stroke-width="1.2"/>
+  <path d="M-5,150 L9,150 L12,168 L2,172 L-8,168 Z" fill="#7a58c8" stroke="#2a1552" stroke-width="1.2"/>
+  <!-- forearm and purse hand -->
+  <path d="M150,300 C158,250 168,200 176,166 L208,172 C202,210 196,256 190,300 Z" fill="url(#coat)" stroke="#d9d1f2" stroke-width="2.5"/>
+  <path d="M196,176 L196,196" stroke="#cbbcf2" stroke-width="2"/>
+  <path d="M168,204 C156,230 156,262 196,270 C236,262 236,230 224,204 C214,196 178,196 168,204 Z" fill="#d9d1f2" stroke="#2a1552" stroke-width="2"/>
+  <path d="M170,206 C186,214 208,214 222,206" stroke="#2a1552" stroke-width="1.5" fill="none"/>
+  <path d="M176,158 C184,150 200,150 208,158 C214,166 212,178 204,184 C194,190 180,188 174,180 C170,172 170,164 176,158 Z" fill="url(#skin)" stroke="#2a1552" stroke-width="1.8"/>
+  <path d="M178,166 C188,164 198,166 208,170 M177,176 C187,174 197,176 205,180" stroke="#2a1552" stroke-width="1.4" fill="none"/>
+</g>
+<text x="1189" y="975" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#2a1552" text-anchor="middle">$57.03</text>
+
+<!-- TOP BAND: Blue Note style typography -->
+<rect width="1600" height="196" fill="#120826"/>
+<rect y="194" width="1600" height="3" fill="#d9d1f2"/>
+<text x="40" y="162" font-family="Helvetica, Arial, sans-serif" font-size="128" font-weight="900" letter-spacing="-3" fill="url(#silverT)">SEVEN <tspan fill="#b79cf0">NOs</tspan></text>
+<text x="820" y="84" font-family="Helvetica, Arial, sans-serif" font-size="42" font-weight="bold" fill="#efeaff">THE DRAGON HUNT</text>
+<text x="820" y="122" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#c9b8ff">The crowd rides ten loud headlines. The council hunts them.</text>
+<text x="820" y="162" font-family="Helvetica, Arial, sans-serif" font-size="13" letter-spacing="2.5" fill="#9f95bd">1,300 MARKETS · 88 SURVIVORS · 50 FORECAST BLIND</text>
+<rect x="1372" y="34" width="188" height="48" fill="#efeaff"/>
+<text x="1466" y="69" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="900" fill="#22104a" text-anchor="middle">NO NOTE</text>
+<text x="1466" y="104" font-family="Helvetica, Arial, sans-serif" font-size="12" letter-spacing="2" fill="#c9b8ff" text-anchor="middle">NO 42.97 · STEREO</text>
+
+<!-- credits (Blue Note personnel style) -->
+<text x="28" y="982" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#efeaff">THE SHORT-SELLER <tspan font-weight="normal" fill="#c9b8ff">· harpoon</tspan></text>
+<text x="1572" y="982" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#efeaff" text-anchor="end">THE CHAIR <tspan font-weight="normal" fill="#c9b8ff">· keeps the purse</tspan></text>
+<text x="800" y="848" font-family="Helvetica, Arial, sans-serif" font-size="13" letter-spacing="2" fill="#d9d1f2" text-anchor="middle">25 BLIND FORECASTERS · FIVE SEATS · SEVEN HARPOONS</text>
+
+<!-- WALL LABEL: shrink-wrap sticker -->
+<g font-family="Helvetica, Arial, sans-serif" text-anchor="middle">
+  <rect x="528" y="866" width="544" height="120" rx="6" fill="#f3f0fa" stroke="#22104a" stroke-width="2"/>
+  <text x="800" y="894" font-size="19" font-weight="bold" fill="#160a2c">Seven Dragons Slain; the Hug Already Happened</text>
+  <text x="800" y="918" font-size="13.5" fill="#2a1552">The Polymarket council bought seven No bets ($42.97 of $100) against</text>
+  <text x="800" y="936" font-size="13.5" fill="#2a1552">loud headlines, and passed on Trump–Xi once they had already hugged.</text>
+  <text x="800" y="966" font-size="12" font-style="italic" fill="#5b3d97">first council, new wallet · 02:20 UTC · Dec 8 2026</text>
+</g>
+
+<!-- grain over everything -->
+<rect width="1600" height="1000" filter="url(#grain)" opacity="0.18" pointer-events="none"/>
+</svg>
