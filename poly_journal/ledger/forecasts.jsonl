@@ -57,3 +57,4 @@
 {"decision": "taker NO 8.58 @ 0.929 (capped by 8% in one market)", "id": "20261208-0046:2252540", "kind": "hold", "p_reveal": 0.077, "q_blend": 0.020063917034262125, "q_informed": 0.005, "ts": "2026-12-08T02:14:17Z"}
 {"decision": "taker NO 8.66 @ 0.923 (capped by 8% in one market)", "id": "20261208-0046:6992277", "kind": "hold", "p_reveal": 0.078, "q_blend": 0.034649300439084034, "q_informed": 0.015, "ts": "2026-12-08T02:14:21Z"}
 {"decision": "taker NO 5.04 @ 0.8", "id": "20261208-0046:1796706", "kind": "hold", "p_reveal": 0.20500000000000002, "q_blend": 0.15148044166142727, "q_informed": 0.11, "ts": "2026-12-08T02:19:39Z"}
+{"decision": "taker NO 5.6 @ 0.82", "id": "20261208-0046:666665", "kind": "hold", "p_reveal": 0.185, "q_blend": 0.13030852564763504, "q_informed": 0.09, "ts": "2026-12-08T02:19:43Z"}
