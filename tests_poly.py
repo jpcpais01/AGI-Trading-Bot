@@ -654,7 +654,7 @@ def test_sheet_is_a_whitelist_and_pick_takes_the_funnel_soonest_due_first():
     # João, 2026-12-06: "when analyzing start from the closest to end markets": the soonest due first, the busiest
     # (7-day volume) first among those due the same day, and the agenda comes back in that order
     soon = [mk(60 + i, f"Will vote {i} pass?", ["Politics"], days=d, **fav)     # no question date: due at the end
-            for i, d in enumerate((30, 3, 12))]
+            for i, d in enumerate((29, 3, 12))]
     agenda, counts = S.pick(soon, n=1, now=NOW)
     assert [m["id"] for m in agenda] == ["61"] and counts["past the agenda's size"] == 2, counts
     agenda, _ = S.pick(soon, n=3, now=NOW, keep=("60",))
