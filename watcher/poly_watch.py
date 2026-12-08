@@ -17,9 +17,10 @@ go to the run log only.
 
 Limits: one alert per market per COOLDOWN_H (6 hours); at most MAX_FIRES_A_DAY (4) a Lisbon day; FIRE_GAP_MIN (45
 minutes) between alerts, since a second event council would find the first one's lock; nothing between 12:40 and
-17:15 Lisbon (QUIET_LISBON): the daily council at 13:41 (up to three hours) reviews every held market itself, and an
-event council fired in the hour before it would hold the lock and make it skip, so a move that still stands when the
-window closes fires then; nothing while the council is paused. An alert that was not delivered uses up nothing:
+17:15 Lisbon (QUIET_LISBON): the daily council at 13:41 (up to three hours) re-checks every held market that has moved
+5 points since a council priced it (poly/cli.py `_held_due`), so a MOVE that still stands at its scan is on its agenda,
+and an event council fired in the hour before it would hold the lock and make it skip; a move that still stands when
+the window closes fires then. Nothing while the council is paused. An alert that was not delivered uses up nothing:
 the next run tries again.
 """
 from __future__ import annotations

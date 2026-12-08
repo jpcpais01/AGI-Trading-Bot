@@ -46,7 +46,9 @@ never runs `python -m desk` trading commands.
    the list: `past`, what the market knows (`p2brief` writes the researcher's brief), the seats' informed numbers
    (facts only, never a price or a ledger path), `size --live --record`, and a push of the journal after every order
    (the server never places a ticket decided more than 3 hours earlier); until `size` says the caps are full, nothing
-   left clears the bar, or the clock says STOP. `correct` records a fixed informed number without a
+   left clears the bar, or the clock says STOP. When `size` prints SHORT OF CASH, its `--record` wrote sales of the
+   held bets bidding 98c+ (the highest first) instead of the bet (João, 2026-12-08: "Sell 98c+ only to fund a new
+   bet"): push, wait for them (`status --sighted`, then `sync`), and run the same size line again. `correct` records a fixed informed number without a
    ticket. In LIVE mode tickets are orders, not fills: `size` buys at the ask when the edge there clears the bar,
    otherwise rests a bid inside the spread for 8 hours (`--hours`); one order per market at a time; withdraw one with
    `python -m poly cancel --ticket <id> --why ".."`. A ticket fills only when `sync` finds the wallet's trade.
