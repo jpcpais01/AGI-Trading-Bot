@@ -149,9 +149,10 @@ COUNTS_SKIP = (r"\b(?:tweets?|truth social posts?|x posts?)\b|\bpost\s+[<>]?\s*\
 AGENDA_N = 50            # markets researched in depth a day; 100 once a day fits in about three hours
 SEAT_BATCH = 10          # markets per seat instance in the blind pass, so no forecaster juggles 50 at once
 # A held market joins the daily agenda only when it is due: it moved REVIEW_MOVE since a council last priced it, no
-# council priced it for REVIEW_EVERY_DAYS, it ends within REVIEW_ENDING_DAYS, it is a catalyst trade (its exit
-# plan), or a date on its thesis's `- Next date:` line falls today or tomorrow (cli._next_dates). Otherwise 40
-# positions would fill the 50 slots; the move watcher covers big moves between councils.
+# council priced it for REVIEW_EVERY_DAYS (counted on UTC dates, so the third daily council after: cli._days_since),
+# it ends within REVIEW_ENDING_DAYS, it is a catalyst trade (its exit plan), or a date on its thesis's `- Next date:`
+# line falls today or tomorrow (cli._next_dates). Otherwise 40 positions would fill the 50 slots; the move watcher
+# covers big moves between councils.
 REVIEW_MOVE = 0.05
 REVIEW_EVERY_DAYS = 3.0
 REVIEW_ENDING_DAYS = 3.0

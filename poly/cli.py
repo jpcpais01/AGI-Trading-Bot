@@ -145,6 +145,14 @@ def _session_time(session: str) -> float | None:
         return None
 
 
+def _days_since(then: float, now: float) -> int:
+    """Whole days, on UTC dates, from the council that priced a market to `now`. The daily council meets at the same
+    minute every day, so "3 days" is the third council after, not 72 hours to the second. Dec 8: counted in hours, a
+    bet priced by the 13:42 council would come due on Dec 11 only if that day's scan ran after 13:42:00; a scan a
+    minute earlier would leave it for a fourth day."""
+    return int(now // 86400) - int(then // 86400)
+
+
 def _held_weather(acct: dict, markets: list[dict]) -> set:
     """The held weather markets: no council re-estimates them, they ride to their settlement (João, 2026-12-06: "from
     now on dont trade weather markets"). Read from the market when the scan has it, else from the position."""
@@ -194,9 +202,10 @@ def _next_dates(theses: str, now: float) -> dict[str, list[float]]:
 def _held_due(acct: dict, markets: list[dict], now: float, theses: str | None = None) -> tuple[set, dict]:
     """The held markets the daily council re-estimates today, and counts by reason (sealed: it reads prices and
     prints only counts). Due: it moved C.REVIEW_MOVE since a council last priced it, no council priced it for
-    C.REVIEW_EVERY_DAYS, it ends within C.REVIEW_ENDING_DAYS, it is a catalyst trade, it is missing from the scan, or
-    a date its thesis names as the next one that matters (`- Next date:` in notes/theses.md) falls today or tomorrow
-    and the last council priced it before that day ended ("dated"). A weather market never is (`_held_weather`)."""
+    C.REVIEW_EVERY_DAYS (UTC dates: `_days_since`), it ends within C.REVIEW_ENDING_DAYS, it is a catalyst trade, it
+    is missing from the scan, or a date its thesis names as the next one that matters (`- Next date:` in
+    notes/theses.md) falls today or tomorrow and the last council priced it before that day ended ("dated"). A
+    weather market never is (`_held_weather`)."""
     fc = L.forecasts()
     by_id = {str(m.get("id")): m for m in markets}
     weather = _held_weather(acct, markets)
@@ -218,7 +227,7 @@ def _held_due(acct: dict, markets: list[dict], now: float, theses: str | None = 
                   "catalyst" if pos.get("kind") == "catalyst" else
                   "ending" if end is not None and end - now <= C.REVIEW_ENDING_DAYS * 86400 else
                   "moved" if q["mid"] is not None and abs(q["mid"] - float(last["p_reveal"])) >= C.REVIEW_MOVE - 1e-9
-                  else "stale" if then is None or now - then >= C.REVIEW_EVERY_DAYS * 86400 else
+                  else "stale" if then is None or _days_since(then, now) >= C.REVIEW_EVERY_DAYS else
                   "dated" if any(d <= now + 86400 and then < d + 86400 for d in dates.get(mid_id, [])) else "")
         why[reason or "not due"] = why.get(reason or "not due", 0) + 1
         if reason:
@@ -227,9 +236,9 @@ def _held_due(acct: dict, markets: list[dict], now: float, theses: str | None = 
 
 
 def _settled(markets: list[dict], now: float) -> set:
-    """Markets not held that a council forecast in the last C.REVIEW_EVERY_DAYS days, whose price has moved under
-    C.REVIEW_MOVE since and that end more than C.REVIEW_ENDING_DAYS out: the held markets' review rule, for the rest.
-    They wait behind the fresh ones on the agenda (sealed: it reads prices and returns ids only)."""
+    """Markets not held that a council forecast in the last C.REVIEW_EVERY_DAYS days (UTC dates: `_days_since`), whose
+    price has moved under C.REVIEW_MOVE since and that end more than C.REVIEW_ENDING_DAYS out: the held markets' review
+    rule, for the rest. They wait behind the fresh ones on the agenda (sealed: it reads prices and returns ids only)."""
     last: dict = {}
     for f in L.forecasts():
         if f.get("p_mid") is not None and f.get("session") and str(f.get("session")) >= str(last.get(
@@ -240,7 +249,7 @@ def _settled(markets: list[dict], now: float) -> set:
         f, end = last.get(str(m.get("id"))), S._time(m.get("endDate"))
         then = _session_time(f.get("session")) if f else None
         mid = S.quote(m)["mid"]
-        if (then is not None and now - then < C.REVIEW_EVERY_DAYS * 86400 and mid is not None
+        if (then is not None and _days_since(then, now) < C.REVIEW_EVERY_DAYS and mid is not None
                 and abs(mid - float(f["p_mid"])) < C.REVIEW_MOVE - 1e-9
                 and (end is None or end - now > C.REVIEW_ENDING_DAYS * 86400)):
             out.add(str(m.get("id")))

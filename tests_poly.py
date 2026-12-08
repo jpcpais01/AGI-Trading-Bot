@@ -824,6 +824,33 @@ def test_stats_card():
         path.unlink()
 
 
+def test_card_lists_each_held_bet_a_council_re_checked():
+    """Dec 8: João asked whether the council reviews the open bets. The card showed a review only where our number
+    moved (the Huang pardon, 98.5% → 98.8%); the measles bet, re-checked to the same 94%, showed nothing. A held bet a
+    council re-checked and kept is listed under Today, its number moved or not; one it did not re-check is not."""
+    from poly import card as K
+    for path in (C.TICKETS, C.MARKS, C.FORECASTS, K.NAV):
+        if path.exists():
+            path.unlink()
+    for i in (1, 2, 3):
+        q = f"Will thing {i} happen by December 31?"
+        L.append(C.FORECASTS, {"id": f"20261208-0046:{i}", "session": "20261208-0046", "market": str(i), "question": q,
+                               "q_blind": 0.02, "q_informed": 0.015 if i == 1 else 0.06, "end": iso(20)})
+        L.append(C.TICKETS, {"id": f"20261208-0046:{i}:1", "session": "20261208-0046", "market": str(i), "side": "NO",
+                             "action": "BUY", "status": "filled", "shares": 10, "price": 0.9, "fill_price": 0.9,
+                             "mode": "paper", "question": q})
+    for i, q_inf in ((1, 0.012), (2, 0.06)):          # the next council re-checks two of the three and keeps both
+        L.append(C.FORECASTS, {"id": f"20261208-1342:{i}", "session": "20261208-1342", "market": str(i),
+                               "q_blind": 0.013, "q_informed": q_inf, "decision": "HOLD NO (edge +4.6 points)"})
+    d = K.build({"mode": "paper"})
+    assert [(m["verb"], m["why"]) for m in d["moves"]] == [("Reviewed", "kept · ours 98.5% → 98.8%"),
+                                                           ("Reviewed", "kept · ours still 94%")], d["moves"]
+    page = K.page(d)
+    assert "kept · ours 98.5% → 98.8%" in page and "only when a council re-checks the bet" in page, page
+    for path in (C.TICKETS, C.FORECASTS):
+        path.unlink()
+
+
 # ---- the clock and its lock ----
 
 def test_clock_and_lock():
@@ -1903,6 +1930,28 @@ def test_held_markets_join_the_agenda_only_when_due():
     assert due == {"2", "3", "4", "5", "6", "7"}, due
     assert why == {"not due": 1, "moved": 1, "stale": 1, "ending": 1, "not in the scan": 1, "catalyst": 1,
                    "never priced": 1}, why
+
+
+def test_the_three_day_check_counts_days_not_hours():
+    """Dec 8: counted in hours, a bet priced by the 13:42 council came due three days later only if that day's scan
+    ran after 13:42:00, and a scan a minute early left it for a fourth day. Days count on UTC dates: the third daily
+    council after. A market not held follows the same count back onto the fresh side of the agenda."""
+    import calendar
+    from poly import cli
+    at = lambda d, h, m, s=0: float(calendar.timegm((2026, 12, d, h, m, s)))     # noqa: E731
+    fc = [{"market": "1", "session": "20261208-1342", "p_reveal": 0.40, "p_mid": 0.40}]
+    markets = [mk(1, "q", ["Politics"], mid=0.41, endDate="2026-12-31T12:00:00Z")]
+    acct = {"positions": {("1", "NO"): {"kind": "hold"}}}
+    assert cli._days_since(at(8, 13, 42), at(11, 13, 41, 50)) == 3
+    saved = L.forecasts
+    L.forecasts = lambda path=None: fc
+    try:
+        assert cli._held_due(acct, markets, at(11, 13, 41, 50), theses="") == ({"1"}, {"stale": 1})
+        assert cli._held_due(acct, markets, at(10, 23, 59), theses="") == (set(), {"not due": 1})
+        assert cli._settled(markets, at(10, 23, 59)) == {"1"}          # forecast two days ago: waits behind fresh ones
+        assert cli._settled(markets, at(11, 13, 41, 50)) == set()      # the third day: fresh again
+    finally:
+        L.forecasts = saved
 
 
 def test_a_held_bet_is_due_on_the_dates_its_thesis_names():
