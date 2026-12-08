@@ -267,8 +267,11 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
       the next markets of the list, so research never waits for a decision.
    c. **The seats' informed numbers.** SendMessage to the five seats that estimated it (`actuary-k` ... `quant-k`):
       the researcher's dated facts and rules point, whole (its sections on the facts, the schedule, the rules and the
-      case for our side, with every price, odd and crowd reference taken out), the five blind reasons (the market's
-      line in `notes/estimates.jsonl`), and the ask: `INFORMED <id>: <p>% — <the new fact, or "no change">`. Never the
+      cases for each side, with every price, odd and crowd reference taken out; head them plainly "The case for No" and
+      "The case for Yes": on Dec 8 three seats read "the council's side" as a possible LEAK of a position we hold), the
+      five blind reasons WITHOUT their numbers (the `why` of the market's line in `notes/estimates.jsonl`; a seat counts
+      any forecaster's number as a LEAK, its own included when another seat's sits beside it: two seats flagged the
+      numbers on Dec 8), and the ask: `INFORMED <id>: <p>% — <the new fact, or "no change">`. Never the
       market's price or book (a seat never sees one, `.claude/agents/poly-seat.md`, and the blend in `size` already
       weighs the market: a seat that saw it would count it twice; Dec 5: four seats flagged the prices as a LEAK and
       ignored them) and never a ledger path (seats may not open `poly_journal/ledger/`; paste the facts inline, or,

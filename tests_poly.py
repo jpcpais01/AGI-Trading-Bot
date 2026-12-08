@@ -2375,6 +2375,12 @@ def test_wallet_tag_settled_losers_are_not_manual_or_claimable():
     assert cli._wallet_tag(w("0xwon", 1, 6.83, True), mine, council) == \
         " [settled in the ledger] [resolved: claim it on polymarket.com]"
     assert cli._wallet_tag(w("0xjoao", 0, 3.0, False), mine, council) == " [MANUAL: not the council's]"
+    # Dec 8: a buy at the ask filled before `sync` booked it; the ledger still had the order resting
+    council = {("0xopen", 1): False, ("0xlost", 0): False, ("0xnew", 1): True}
+    assert cli._wallet_tag(w("0xnew", 1, 6.07, False, sh=7.14), mine, council) == \
+        " [an order that filled: `poly sync` books it]"
+    assert cli._wallet_tag(w("0xlost", 0, 0.0, True), mine, council) == \
+        " [settled in the ledger] [resolved: lost, nothing to claim]"
 
 
 def test_card_keeps_the_spread_apart_from_the_crowds_move():
