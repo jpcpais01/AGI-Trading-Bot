@@ -343,7 +343,8 @@ def page(d: dict) -> str:
     .s-yes{{background:{US}}} .s-no{{background:#6a4ce2}}
     .new{{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;color:{US};
          border:1px solid {US};border-radius:5px;padding:0 5px;margin-left:7px;vertical-align:2px}}
-    .nums{{display:flex;gap:16px;font-size:14px;color:{INK2};margin-top:6px}}
+    .nums{{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:{INK2};margin-top:6px}}
+    .nums span{{white-space:nowrap}}
     .nums b{{color:{INK};font-weight:650}} .nums .us b{{color:{US}}} .nums .in{{margin-left:auto}}
     .story{{font-size:13px;color:{INK2};line-height:1.4;margin-top:6px}}
     .move{{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid {HAIR};font-size:14px}}
