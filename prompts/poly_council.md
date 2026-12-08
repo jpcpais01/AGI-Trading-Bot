@@ -193,11 +193,12 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
    that censor's cards (ids k×1000 and up) were held, launch batch k's five seats at once; if some were held, send the
    censor one rewrite request for its own cards (it reads the quarantine and appends clean replacements), lint again,
    then launch. (Dec 5: waiting for the last censor before any seat cost about ten minutes of the blind pass.) Only
-   `research/<s>/cards.clean.jsonl` ever reaches the seats.
+   `research/<s>/cards.clean.jsonl` ever reaches the seats, each batch through its own `cards.clean-<k>.jsonl` (Dec 8:
+   seats reading the whole-session file saw it rewritten three times as later censors finished).
 4. **The seats.** Five seats for each batch file (`actuary-k`, `beat-k`, `rules-k`, `short-k`, `quant-k` for batch k),
    in parallel. Brief: the persona and the oath; the batch file `research/<s>/batch-<k>.md`; the cards
-   (`research/<s>/cards.clean.jsonl`: the lines whose "market" is one of the batch's ids); our past estimates and
-   theses (`notes/estimates.jsonl`, the lines for its ids; `research/<s>/notes.blind.md`, which `poly briefs` writes
+   (`research/<s>/cards.clean-<k>.jsonl`: the batch's cards only, which `poly lint` writes beside the whole file); our
+   past estimates and theses (`notes/estimates.jsonl`, the lines for its ids; `research/<s>/notes.blind.md`, which `poly briefs` writes
    from `notes/theses.md` without our side or numbers (Dec 5: three seats flagged those as a leak): held AND watched
    markets, the dated facts earlier councils found); the Quant's calibration buckets; its folder
    `/tmp/seat_<role>/<s>/b<k>/`. The task: "Estimate each

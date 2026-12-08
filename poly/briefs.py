@@ -230,7 +230,7 @@ def censor_brief(session: str, k: int, ids: list[str]) -> str:
 
 
 def seat_brief(session: str, role: str, k: int, ids: list[str], past: set[str], calibration: str,
-               root: str = "/tmp") -> str:
+               root: str = "/tmp", notes: bool = True) -> str:
     name, persona = PERSONA[role]
     folder = f"{root}/seat_{role}/{session}/b{k}/"   # one folder per seat instance, never shared by two batches
     have = [i for i in ids if i in past]
@@ -242,10 +242,12 @@ def seat_brief(session: str, role: str, k: int, ids: list[str], past: set[str], 
              "Your material (read nothing else):",
              f"- The batch: `{C.RESEARCH / session}/batch-{k}.md` ({len(ids)} markets: question, rules, dates; no "
              "prices).",
-             f"- The fact cards: `{C.RESEARCH / session}/cards.clean.jsonl`, the lines whose \"market\" is one of: "
-             f"{', '.join(ids)}.",
-             f"- Earlier councils' dated facts: `{C.RESEARCH / session}/notes.blind.md` (held AND watched markets; "
-             "search each id).",
+             f"- The fact cards: `{C.RESEARCH / session}/cards.clean-{k}.jsonl` (your batch's cards only: markets "
+             f"{', '.join(ids)}; never the whole-session cards.clean.jsonl).",
+             (f"- Earlier councils' dated facts: `{C.RESEARCH / session}/notes.blind.md` (held AND watched markets; "
+              "search each id)." if notes else
+              # Dec 8, the first council after the restart: the brief named an empty file
+              "- Earlier councils' dated facts: none yet (no council has held or watched a market)."),
              (f"- Our past estimates: `{C.NOTES / 'estimates.jsonl'}`, the lines for {', '.join(have)}." if have else
               "- Our past estimates: none for these markets.")]
     if role == "quant":
@@ -279,7 +281,8 @@ def write_all(session: str, out: Path, calibration: str, per_researcher: int = 5
                 if r.get("session") != session:
                     past.add(str(r.get("market")))
     out.mkdir(parents=True, exist_ok=True)
-    (C.RESEARCH / session / "notes.blind.md").write_text(blind_notes(theses))
+    blind = blind_notes(theses)
+    (C.RESEARCH / session / "notes.blind.md").write_text(blind)
     n = {"research": 0, "censor": 0, "seat": 0}
     for i in range(0, len(rows), per_researcher):
         k = i // per_researcher + 1
@@ -289,6 +292,7 @@ def write_all(session: str, out: Path, calibration: str, per_researcher: int = 5
         (out / f"censor-{k}.txt").write_text(censor_brief(session, k, ids))
         n["censor"] += 1
         for role in PERSONA:
-            (out / f"seat-{role}-{k}.txt").write_text(seat_brief(session, role, k, ids, past, calibration))
+            (out / f"seat-{role}-{k}.txt").write_text(seat_brief(session, role, k, ids, past, calibration,
+                                                                 notes=bool(blind.strip())))
             n["seat"] += 1
     return n
