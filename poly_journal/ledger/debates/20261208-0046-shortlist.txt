@@ -1,0 +1,30 @@
+SHORTLIST 20261208-0046 · 50 agenda markets: 0 held (review them first), 0 already decided, 10 trade at our blind number, 0 near misses, 40 no trade
+Ranked soonest due first (João, 2026-12-06), the best return per day first within a day; only sides priced 75-95c that our blend rates higher still, in markets due within 30 days: the room ($100.00) holds every trade on the list
+  1. Will Trump and Xi hug at the G20? (id 7549986, politics)
+     ours 3.0% (seats 2 points apart) · market 15.5% (bid 0.130 / ask 0.180) · blend 7.0% · taker NO 7.75 @ 0.87 · $6.75 · worth $+0.46, 0.83% a day for 8 days
+     linked? Trump (#7, #10): if one piece of news moves them together, size them with --group <topic>
+  2. Will Zohran Mamdani be TIME Person of the Year 2026? (id 2363844, culture)
+     ours 2.0% (seats 1 points apart) · market 14.5% (bid 0.140 / ask 0.150) · blend 5.6% · taker NO 7.2 @ 0.86 · $6.20 · worth $+0.60, 0.42% a day for 23 days
+  3. Will there be at least 10000 measles cases in the U.S. in 2026? (id 716942, science)
+     ours 2.0% (seats 7 points apart) · market 20.5% (bid 0.194 / ask 0.216) · blend 6.8% · taker NO 5.15 @ 0.806 · $4.15 · worth $+0.65, 0.66% a day for 24 days
+  4. Howard Lutnick out as Secretary of Commerce by December 31? (id 1796706, politics)
+     ours 5.0% (seats 2 points apart) · market 19.0% (bid 0.180 / ask 0.200) · blend 10.0% · taker NO 5.6 @ 0.82 · $4.60 · worth $+0.44, 0.40% a day for 24 days
+     linked? Howard (#7); Lutnick (#7): if one piece of news moves them together, size them with --group <topic>
+  5. Houthis capture Taiz city by December 31? (id 6018065, geopolitics)
+     ours 2.0% (seats 1 points apart) · market 12.0% (bid 0.110 / ask 0.130) · blend 5.0% · taker NO 8.98 @ 0.89 (capped by 8% in one market) · $7.99 · worth $+0.54, 0.28% a day for 24 days
+  6. Another NVIDIA board member announced resignation or removal by December 31, 2 (id 6993355, tech)
+     ours 7.0% (seats 2 points apart) · market 15.5% (bid 0.150 / ask 0.160) · blend 10.5% · maker NO 6.49 @ 0.84 · $5.45 · worth $+0.32, 0.25% a day for 24 days
+  7. Will Howard Lutnick leave the Trump administration before 2027? (id 666665, politics)
+     ours 7.0% (seats 1 points apart) · market 17.0% (bid 0.160 / ask 0.180) · blend 11.0% · taker NO 6.3 @ 0.84 · $5.30 · worth $+0.30, 0.24% a day for 24 days
+     linked? Howard (#4); Lutnick (#4); Trump (#1, #10): if one piece of news moves them together, size them with --group <topic>
+  8. Jensen Huang announced resignation or removal again by December 31, 2026? (id 7287077, tech)
+     ours 2.5% (seats 0 points apart) · market 10.0% (bid 0.099 / ask 0.100) · blend 5.1% · taker NO 8.83 @ 0.901 (capped by 8% in one market) · $8.00 · worth $+0.39, 0.20% a day for 24 days
+     linked? Huang (#10); Jensen (#10): if one piece of news moves them together, size them with --group <topic>
+  9. Tesla and SpaceX merger officially announced by December 31? (id 2252540, tech)
+     ours 1.0% (seats 0 points apart) · market 8.8% (bid 0.077 / ask 0.099) · blend 3.0% · taker NO 8.63 @ 0.923 (capped by 8% in one market) · $8.00 · worth $+0.37, 0.19% a day for 24 days
+ 10. Will Trump pardon Jensen Huang before 2027? (id 6992277, politics)
+     ours 1.5% (seats 1 points apart) · market 7.8% (bid 0.078 / ask 0.079) · blend 3.5% · taker NO 8.67 @ 0.922 (capped by 8% in one market) · $8.00 · worth $+0.37, 0.19% a day for 24 days
+     linked? Huang (#8); Jensen (#8); Trump (#1, #7): if one piece of news moves them together, size them with --group <topic>
+No trade: our side priced outside 75-95c 25, edge under the bar 12, gap under twice the cost 2, spread too wide 1
+Room: $100.00 cash free · $0.00 deployed of the 100% cap (NAV $100.00) · 0 of 40 positions · the server's 24-hour limit leaves $150.00 · 0 of the server's 10 open-order slots taken
+Synced: no live orders to check
