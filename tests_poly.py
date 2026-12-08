@@ -2185,6 +2185,27 @@ def test_a_field_that_names_our_maker_is_recused_whole():
     assert "31" in {m["id"] for m in agenda}
 
 
+def test_our_makers_leaders_are_recused_with_their_field():
+    """Dec 8: "Will Dario Amodei be TIME Person of the Year 2026?" reached the agenda (the pattern named only the
+    company and the model), and with it the rest of TIME's field that lists him. A market naming Anthropic's CEO is about
+    our maker; the field that lists him is recused whole; the executor's copy of the pattern stays equal."""
+    assert X.RECUSE.pattern == C.RECUSE and X.RECUSE.flags & re.I
+    fav = dict(mid=0.85)
+    dario = mk(41, "Will Dario Amodei be TIME Person of the Year 2026?", ["Culture"], event="poy",
+               groupItemTitle="Dario Amodei", **fav)
+    pope = mk(42, "Will Pope Leo XIV be TIME Person of the Year 2026?", ["Culture"], event="poy",
+              groupItemTitle="Pope Leo XIV", **fav)
+    held = mk(43, "Will Zohran Mamdani be TIME Person of the Year 2026?", ["Culture"], event="poy",
+              groupItemTitle="Zohran Mamdani", **fav)
+    other = mk(44, "Will the Senate pass the stopgap by December 12?", ["Politics"], **fav)
+    assert S.eligible(dario, NOW)[1] == "recused (our maker)"
+    assert S.maker_events([dario, pope, held, other]) == {"poy"}
+    agenda, counts = S.pick([dario, pope, held, other], n=10, now=NOW, keep=("43",))
+    assert {m["id"] for m in agenda} == {"43", "44"}, [m["id"] for m in agenda]   # the held one keeps its review
+    assert X.RECUSE.search("will-dario-amodei-be-time-person-of-the-year-2026")
+    assert not X.RECUSE.search("Will Pope Leo XIV be TIME Person of the Year 2026?")
+
+
 def test_phase2_asks_carry_no_price_and_no_ledger_path():
     """Dec 5: the prompt told the chair to send seats "the market's price and book" in phase 2, which the seat brief
     forbids; four seats flagged a LEAK. The ask carries the researcher's facts whole, never a price or a ledger path."""
@@ -2353,20 +2374,6 @@ def test_wallet_tag_settled_losers_are_not_manual_or_claimable():
     assert cli._wallet_tag(w("0xjoao", 0, 3.0, False), mine, council) == " [MANUAL: not the council's]"
 
 
-if __name__ == "__main__":
-    tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
-    failed = 0
-    for name, fn in tests:
-        try:
-            fn()
-            print(f"PASS {name}")
-        except Exception as e:  # noqa: BLE001
-            failed += 1
-            print(f"FAIL {name}: {type(e).__name__}: {e}")
-    print(f"{len(tests) - failed}/{len(tests)} passed")
-    sys.exit(1 if failed else 0)
-
-
 def test_card_keeps_the_spread_apart_from_the_crowds_move():
     """Dec 8: on the day of the buys the card said the crowd had moved against us by 0.7 points a bet, when no price had
     moved: the 0.7 was the half-spread and fee of buying at the ask. The line now says each part for what it is."""
@@ -2384,3 +2391,17 @@ def test_card_keeps_the_spread_apart_from_the_crowds_move():
     marks = {"9": [("2026-12-08T02:10:00Z", 0.205)]}                 # YES mid: our NO sits at 0.795, unmoved
     got = CD._clv([t], marks)
     assert got["n"] == 1 and abs(got["move"]) < 1e-9 and abs(got["paid"] - 0.006) < 1e-9, got
+
+
+if __name__ == "__main__":
+    tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
+    failed = 0
+    for name, fn in tests:
+        try:
+            fn()
+            print(f"PASS {name}")
+        except Exception as e:  # noqa: BLE001
+            failed += 1
+            print(f"FAIL {name}: {type(e).__name__}: {e}")
+    print(f"{len(tests) - failed}/{len(tests)} passed")
+    sys.exit(1 if failed else 0)
