@@ -1,28 +1,33 @@
 # The Polymarket council (steps 3–6 of poly/MANUAL.md)
 
-The daily council is wide (João, 2026-12-04: "it should at least investigate deeply 50 or even like 100 markets ...
-like if a person was saying like it would scroll through the entire thing, see the odds of each market and decide",
+The daily council is wide (João, 2026-12-04: "it should at least investigate deeply 50 or even like 100 markets",
 and "go one by one until the entire wallet is used up in positions ... or until it exhausts everything and there is
 no more edge"; "I'm not saying it should have 50 things open"). Three stages:
 
-1. **Scroll** (sighted, sealed): scouts read every eligible market with its price and pick the ones worth a deep look.
-2. **Forecast blind** (phase 1): 50 markets are researched and estimated by five seats who never see a price.
-3. **Trade one by one** (phase 2): the chair reveals the prices, lists the markets worth buying now, the soonest-ending
+1. **The funnel** (scripted, sealed): `poly scan` reads the big markets and keeps only the ones we could buy (João,
+   2026-12-07: "first non-AI bot, like just a scrapper"): kept topics, the favourite priced 75-95c, due within a
+   month, a book we can trade.
+2. **Forecast blind** (phase 1): up to 50 of them, the soonest due first, are researched and estimated by five seats
+   who never see a price.
+3. **Trade one by one** (phase 2): the chair reveals the prices, lists the markets worth buying now, the soonest due
    first, and works down the list one market at a time (what does the market know, the informed number, `size`, the
    order) until the money, the server's daily limit or the edge runs out.
 
-**What we buy (João, 2026-12-06), enforced by `size` and `shortlist`:**
-- **Only a side we rate 75%+**: "we only bet on like ones where have big probabilities like 60% and up but we think its
-  even more ... so we dont bet in ones that are very low chance, even for our thinking", then "maybe even 75% and up".
-  Our number is the blend (the council's informed number shrunk halfway toward the market), so the council must rate
-  the side higher still: with the market at 60%, about 86%. A long shot we like is never bought, however big its
-  edge. The seats never hear of the floor: their numbers stay their honest ones, and the blend decides.
-- **Only markets ending within 1.5 months** ("only bet in markets whose resolution is at most in 1.5months away"): the
-  scan reads 1-45 days, and `size` refuses a market further out.
-- **The soonest-ending first** ("when analyzing start from the closest to end markets, and if we find edge there, we
-  take position there"): the scouts' boards, the agenda and the shortlist all run from the market that ends first.
-  Why it fits the evidence: favourites at 75c+ paid about 4c per $1 in their last 1-7 days in the history check
-  (`experiments/side_floor/`), so short bets turn the money over fastest, while sides under 75c lost 19-22c per $1.
+**What we buy (João, 2026-12-07), enforced by `size`, `shortlist` and the executor on his server:**
+- **Only a side priced 75-95c that we rate higher still**: "first it has to be between 75 and 95, and our prediction
+  must be even bigger ... imagine the market is 80-20, but we think the real odds are 90-10. So we go to the one that
+  is 80". Our number is the blend (the council's informed number shrunk halfway toward the market), and it must beat
+  the price by the 4-point bar after costs: with the side at 80c the council must say about 88% or more. A long shot
+  we like is never bought, however big its edge (in the history check, sides priced under 75c lost 19-22c per $1).
+  The seats never hear of the band: their numbers stay their honest ones, and the blend decides.
+- **Stakes sized by the price** ("the allocation should be like relative to the odd on the market, so that the
+  profit, it's always like similar"): `size` stakes what wins 1% of NAV if the side wins, 3% of NAV at 75c and 7.3%
+  at 88c, never more than quarter-Kelly, inside the caps.
+- **Due within a month, the soonest first** ("at most 1 month away, but we should focus on like 1 week or less";
+  2026-12-06: "when analyzing start from the closest to end markets, and if we find edge there, we take position
+  there"). A market is due at its scheduled end, or at the date its question names when that comes first ("by
+  December 31" in a market scheduled to end in July). The funnel keeps 1-30 days, `size` refuses a market due
+  further out, and the agenda and the shortlist run from the market due first.
 
 Design: https://claude.ai/artifact/HTSezkDj5G186S8S3eWGiE (sections 3–5, 8). Why each rule exists is written beside
 it; a rule that no longer serves its reason is fixed in a PR, never ignored.
@@ -30,10 +35,10 @@ it; a rule that no longer serves its reason is fixed in a PR, never ignored.
 You, the main session, are the **chair**. You run the stages and the clock, you ask the question nobody asked, you
 record the numbers, and after the reveal you alone decide the trades. **You are blind too until the reveal**: before
 `python -m poly forecast --collect` says every agenda market has its blind number, you never open
-`poly_journal/ledger/` (the scouts' boards and picks, the sealed prices, the raw notes), never read a scout's or a
-researcher's findings, never run `shortlist`, `reveal`, `size`, `review`, `status --sighted` or `score`, and never
-search the web yourself. Scouts and researchers reply with a count only. If a price reaches you anyway, say so in the
-transcript and flag the market `LEAKED` in the decision.
+`poly_journal/ledger/` (the sealed prices, the raw notes), never read a researcher's findings, never run `shortlist`,
+`reveal`, `size`, `review`, `status --sighted` or `score`, and never search the web yourself. The scan prints counts
+only, and researchers reply with a count. If a price reaches you anyway, say so in the transcript and flag the market
+`LEAKED` in the decision.
 
 **Private folders (Dec 4: the seats shared the session scratchpad, one read another's draft, and the chair's sealed
 tallies sat there for a minute).** Each seat works only in its own `/tmp/seat_<role>/<session>/b<k>/`
@@ -43,17 +48,16 @@ scratchpad, the repo or another seat's folder. The chair keeps the agent names a
 `forecast --collect` has recorded it.
 
 ```
-poly scout   every eligible market (~500), prices in view, dealt into 5 sealed boards            scripted, 1 min
-  │  5 scouts, in parallel, each picks up to 8 (PICK <id>: <why>), reply = a count               ~12 min
-poly scan    the agenda of 50: held markets due for review, the scouts' picks, then the soonest-ending,
-  │          the busiest, the deadline favourites and the movers; soonest-ending first; blind
-  │          sheets, seat batches of 10                                                         ~3 min
+poly scan    the funnel: the markets with $10,000+ traded in 7 days → kept topics → the favourite
+  │          priced 75-95c → due in 1-30 days → a book we can trade; the agenda: the held markets
+  │          due for review, then up to 50 survivors, the soonest due first; sealed prices, blind
+  │          sheets, seat batches of 10; counts only                                    scripted, ~3 min
 Research     10 researchers × 5 markets, the standard questions, raw notes (sealed)               ~15 min
 Censor       5 censors × 10 markets → fact cards → `poly lint` → cards.clean.jsonl               ~10 min
 Seats        5 roles × 5 batches: sealed estimates, one line a market, no floor                  ~15 min
   │  `poly forecast --collect`: every agenda market's blind number on record                     by 75 min
   ▼
-REVEAL       `poly shortlist --live`: the new markets worth buying now, soonest-ending first
+REVEAL       `poly shortlist --live`: the new markets worth buying now, the soonest due first
 Held         each held market due for review: `past`, phase 2, `review --record`
 One by one   top of the list first: `past` → phase 2 research → the seats' informed numbers →
              `size --record` → push the journal → the next market                               ~5 min a market
@@ -61,9 +65,9 @@ One by one   top of the list first: `past` → phase 2 research → the seats' i
 Decision → journal → summary → painter → stats card
 ```
 
-`python -m poly clock lap --stage <name>` as each stage starts (`scouts`, `scan`, `research`, `censors`, `seats`,
-`collect`, `held`, `trades`), and plain `clock lap` before every market of the one-by-one stage: it says how long
-the blind pass has left (75 minutes from the start) and when the hard stop comes (180 minutes). `clock stop` then
+`python -m poly clock lap --stage <name>` as each stage starts (`scan`, `research`, `censors`, `seats`, `collect`,
+`held`, `trades`), and plain `clock lap` before every market of the one-by-one stage: it says how long the blind pass
+has left (75 minutes from the start) and when the hard stop comes (180 minutes). `clock stop` then
 prints each stage's length: its `Stages:` line goes into the decision, so we see where the time goes and when 100
 markets a day would fit.
 
@@ -71,7 +75,6 @@ markets a day would fit.
 
 | Member | Agent type | Sees | Never |
 | --- | --- | --- | --- |
-| Scout (×5) | `poly-scout` | its board: every market with its price; the web, briefly | the research, the seats, talking to the chair |
 | Researcher | `poly-researcher` | the open web (odds included) | talking to the council |
 | Censor | `poly-censor` | the raw notes | the web, talking to the council |
 | Actuary (base rates) | `poly-seat` | sheets, cards, our past estimates | prices, the web |
@@ -82,7 +85,7 @@ markets a day would fit.
 
 Launch every member with the Agent tool (`subagent_type` as above, no model override). If those agent types are not
 listed in this session, use `general-purpose` and paste the matching file from `.claude/agents/` at the top of the
-brief. Name every instance (`scout-3`, `researcher-7`, `censor-2`, `actuary-4`: role and batch number) and keep the
+brief. Name every instance (`researcher-7`, `censor-2`, `actuary-4`: role and batch number) and keep the
 names in `/root/.chair_private/<session>-names.md`: phase 2 reaches a seat again by name with SendMessage, so it keeps
 its memory of the markets it estimated. Launch independent members in one message, in parallel; if the session caps
 parallel agents, launch in waves of about ten and start the next wave as the first ones finish.
@@ -90,13 +93,13 @@ parallel agents, launch in waves of about ten and start the next wave as the fir
 ### The seats (persona = the first lines of each seat's brief)
 
 - **Actuary.** "You price the outside view. Before any news, name the reference class and its base rate: how often
-  do sitting ministers leave within N weeks, how often does a Major's 9th seed reach the playoffs, how often does a
-  film's critics score land above its predecessor's. For 'by date' questions use a hazard rate: P = 1 − exp(−λt)
-  with t the time left. Write your first number before reading today's cards, then adjust."
-- **Beat reporter.** "You know the beat cold: rosters, stand-ins, form, map pools and patches in esports; vote
-  counts, whips, calendars and procedure in politics; release schedules, precursor awards and charts in culture;
-  filings and launch cadences in tech. You bring the inside view and the latest facts. Load the lane's playbook
-  below. You are the seat most exposed to a good story: name the evidence, not the narrative."
+  do sitting ministers leave within N weeks, how often does a bill out of committee pass by the deadline, how often
+  does a film's critics score land above its predecessor's. For 'by date' questions use a hazard rate:
+  P = 1 − exp(−λt) with t the time left. Write your first number before reading today's cards, then adjust."
+- **Beat reporter.** "You know the beat cold: vote counts, whips, calendars and procedure in politics; who decides
+  and by when in geopolitics; release schedules, precursor awards and charts in culture; filings and launch cadences
+  in tech; an agency's counting rules in science and health. You bring the inside view and the latest facts. Load
+  the lane's playbook below. You are the seat most exposed to a good story: name the evidence, not the narrative."
 - **Rules lawyer.** "You read the rules and the resolution source word by word. Your number prices the gap between
   'it happens' and 'it resolves Yes': the exact deadline and time zone, what counts as announced or confirmed,
   ties, postponements, edge cases that resolve 50/50 or at the 'last fair price', the source going dark, disputes.
@@ -117,42 +120,50 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
 
 ### Lane playbooks (the researchers' and the Beat reporter's extra questions)
 
-- **Esports** (CS2 now; LoL and Dota from January): stand-ins and roster changes, recent results against teams of
-  this level, map pool vs the opponent's bans, best-of-one vs best-of-three variance, travel, visas, patch changes.
-  Sources: Liquipedia, HLTV results and stats, Valve's regional standings, OpenDota, Leaguepedia.
 - **Politics / geopolitics**: who decides, by what procedure and by when; the vote count and the whip; the calendar
   (sessions, recesses, deadlines); raw polls (never a model's win chance); official statements by name.
 - **Culture**: the precursor record (critics' scores of the director's earlier films, guild awards), release dates and
   screen counts, chart rules (what counts and when the week closes), the people who actually vote vs fan noise.
-- **Mentions** ("will X say Y"): the event's format and length, transcripts of the person's comparable speeches and
-  how often the word appeared, the topic of the day.
 - **Tech**: release cadences, filing rules (an 8-K within 4 business days), leaderboards' update rules, launch windows.
 - **Science and health counts** (measles cases, an outbreak declared): the agency's counting rules and schedule, the
   count's history and weekly growth, reporting lags and revisions; who declares an outbreak and by what criteria.
 - **Weather: never** (João, 2026-12-06: "from now on dont trade weather markets"). No temperature, rain, snow,
-  storm, heat or climate-record market is scouted, forecast or bought: the scan drops them (`scan.weather`), `size`
-  and the executor refuse them, and one held from before rides to its settlement with no review and no MOVE alert.
-- **Finance and crypto** (only events: the scan drops prices, rates and anything that follows another market):
-  the company's or the regulator's calendar, filing rules, the listing or approval procedure and its usual timing.
+  storm, heat or climate-record market is put on an agenda, forecast or bought: the scan drops them
+  (`scan.weather`), `size` and the executor refuse them, and one held from before rides to its settlement with no
+  review and no MOVE alert.
+- **Finance** (only events: the scan drops prices, rates, crypto and anything that follows another market): the
+  company's or the regulator's calendar, filing rules, the listing or approval procedure and its usual timing.
+- **Not kept** (João, 2026-12-07: "We remove all markets that are strange things like weather predictions or Bitcoin
+  markets or like number of tweets"): sports, esports, crypto, "will X say Y" mentions and counts of posts or
+  searches never reach an agenda. A bet held from before keeps its review; its lane's questions are the standard
+  ones.
 
-## Stage 1: the scouts (sealed)
+## Stage 1: the funnel (scripted, sealed)
 
-1. `python -m poly scout`: it fetches every open market ending within 45 days, keeps the eligible ones you do not
-   hold, and deals them, soonest-ending first, into 5 boards of the same mix under
-   `poly_journal/ledger/scout/<session>/`; each board runs from the market that ends first. It prints counts and
-   paths only. Note the session id: every later command takes it.
-2. Launch five `poly-scout` agents, `scout-1` to `scout-5`, in parallel. Brief: "Session <s>. Your board:
-   `poly_journal/ledger/scout/<s>/board-<k>.md`. Write up to 8 picks to `poly_journal/ledger/scout/<s>/picks-<k>.md`.
-   Time box: 12 minutes, 15 searches, hard; write the picks file after about 8 searches." Their reply is a count. At
-   12 minutes, send each scout still out "write your picks now"; at 15 minutes run the scan whatever is still out.
-3. `python -m poly scan --session <s> --clarify`. The agenda (50 markets): the held markets due for review (moved 5
-   points since a council priced them, not priced for 3 days, ending within 3 days, a catalyst, or a date their
-   thesis names as the next one that matters falling today or tomorrow: write it as `Dec 6`), then the scouts'
-   picks interleaved (each scout's best first), then the markets ending soonest, the busiest markets, the deadline
-   favourites and the day's movers in turn, at most two of one event. The agenda is then ordered soonest-ending
-   first, so the first researchers and seat batches take the markets that end first. It seals every price and writes
-   the blind sheets: the whole agenda in `research/<s>/markets.md` and seat batches of 10 in
-   `research/<s>/batch-<k>.md`. It prints counts only.
+`python -m poly scan --session <s> --clarify` (the session id: `--session` takes it, or the scan prints the one it
+made; every later command takes it). No agent picks the markets (João, 2026-12-07: "first non-AI bot, like just a
+scrapper"; it replaced five scouts, who read every market with its price and picked the ones the crowd seemed to get
+wrong: a pick for disagreement is a pick for the winner's curse, and they took 15 minutes of every council). It reads
+every open market with $10,000+ traded in the last 7 days and prints how many each stage keeps:
+
+1. **Kept topics**: politics, geopolitics, tech, culture, science and health counts, company and finance events; never
+   sports, esports, crypto, mentions, counts of posts or searches, a market on another market's price, a weather
+   market, or a market about our maker.
+2. **The big markets**: $10,000+ traded in the last 7 days ("order them by liquidity ... all the big markets").
+3. **The favourite priced 75-95c**: the only side we may buy must be in the band now.
+4. **Due in 1-30 days**: the due date is the scheduled end, or the date the question names when that comes first.
+5. **A book we can trade**: 6 points wide or less, and written rules.
+
+The agenda: the held markets due for review (moved 5 points since a council priced them, not priced for 3 days,
+due within 3 days, a catalyst, or a date their thesis names as the next one that matters falling today or tomorrow:
+write it as `Dec 6`), then the funnel's survivors, the soonest due first and the busiest first within a day, at most
+two of one event, up to 50. A market a council forecast in the last few days that has barely moved since waits
+behind the fresh ones, so a long funnel is read whole over two days. **The cash gate:** with less than $5 free to
+spend (the wallet less its resting orders: no bet fits), the agenda is the held markets due for review only, and the
+scan says so; `--ignore-cash` scans new markets anyway (for instance when João says a deposit is on its way). The
+agenda runs soonest due first, so the first researchers and seat batches take the markets due first. The scan seals
+every price and writes the blind sheets: the whole agenda in `research/<s>/markets.md` and seat batches of 10 in
+`research/<s>/batch-<k>.md`. It prints counts only.
 
 ## Stage 2: the blind pass (phase 1)
 
@@ -214,12 +225,13 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
 ## Stage 3: the reveal and the trades (phase 2)
 
 1. `python -m poly shortlist --live`: every new agenda market that our blind number would buy now, re-quoted from the
-   live book (`size`'s own arithmetic: blend, the 75% floor, the 45-day limit, fee, quarter-Kelly, caps), the
-   soonest-ending first by whole days left and the best return per day first within a day (João, 2026-12-06: "when
-   analyzing start from the closest to end markets, and if we find edge there, we take position there"). Below the
-   trades come the near misses (ours 8 points or more from the market, no trade at the blind number; one under the
-   floor only when the room itself rates the side 75%+, so a phase 2 fact could still lift the blend), then the
-   counts of the rest (`our side under the 75% floor` among them) and the room left. It is saved to
+   live book (`size`'s own arithmetic: blend, the 75-95c band, the 30-day limit, fee, the stake, caps), the soonest
+   due first by whole days left and the best return per day first within a day (João, 2026-12-06: "when analyzing
+   start from the closest to end markets, and if we find edge there, we take position there"). Below the trades come
+   the near misses (ours 8 points or more from the market, no trade at the blind number, so a phase 2 fact could
+   still move the blend; never a side priced outside the band, a wide book or a market due past 30 days), then the
+   counts of the rest (`our side priced outside 75-95c` among them: the price moved out of the band since the scan)
+   and the room left. It is saved to
    `ledger/debates/<s>-shortlist.txt`. Write the phase 2 transcript to `poly_journal/ledger/debates/<s>.md` (it holds
    prices: never in research/).
 2. **Held markets due for review** first, each with the same steps as a new one (a, b, c below), then
@@ -233,7 +245,7 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
       afternoon's researcher missed an FAA slide and a Coast Guard notice the morning's ledger already had, and the
       room's number went 9 points too high.
    b. **What does the market know that we don't?** A phase 2 researcher (it reads the market's blind-stage raw file
-      `ledger/raw/<s>/<id>.md` and, if a scout picked it, the scout's line in `ledger/scout/<s>/picks-*.md` first):
+      `ledger/raw/<s>/<id>.md` first):
       "phase 2: search freely, odds included, for why the market sits at X% and we sit at Y%; write
       `ledger/raw/<s>/phase2-<id>.md` and summarize it for the room in five lines".
       `python -m poly p2brief --name <topic> --market <id> [<id> ...] [--refused <sites>]` writes that brief: the
@@ -257,11 +269,12 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
       one other seat by name in the same reply. The informed number is their median. No new fact, no change: the
       informed number equals the blind one. The blend in `size` then shrinks it halfway (in log-odds) toward the
       market anyway.
-   d. **Size**: `python -m poly size --market <id> --q-informed <q> --live --record`. It blends, refuses a side the
-      blend rates under 75% (`PASS: our NO 70.0%: under the 75% floor`) and a market ending more than 45 days out,
-      measures the edge after the fee and the spread, sizes quarter-Kelly inside the caps (8% of NAV a market, 20% a group, 100%
-      deployed, 25% in catalyst trades, 40 positions, and the server's own limits: its 24-hour buying limit, one
-      order's dollars, the orders resting at once) and prints TRADE or PASS with the reason. It books the latest
+   d. **Size**: `python -m poly size --market <id> --q-informed <q> --live --record`. It blends, refuses a side priced
+      outside 75-95c (`PASS: our NO is priced 70.0c: outside the 75-95c band`) and a market due more than 30 days
+      out, measures the edge after the fee and the spread, stakes what wins 1% of NAV if the side wins, never more
+      than quarter-Kelly, inside the caps (8% of NAV a market, 20% a group, 100% deployed, 25% in catalyst trades, 40
+      positions, and the server's own limits: its 24-hour buying limit, one order's dollars, the orders resting at
+      once) and prints TRADE or PASS with the reason; a TRADE says what the bet wins if it is right. It books the latest
       fills first and spends only the wallet's own pUSD less the resting orders: when that is less than the ledger's
       cash (a win not claimed on polymarket.com yet), it says so and sizes on the wallet. It buys at the ask when the expected profit there, after the fee, clears the 4-point bar (João,
       2026-12-04: "stop waiting for things to fill. If the market order possible right now still has a very good
@@ -310,7 +323,7 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
 
 ```
 ## <YYYY-MM-DD HH:MM> UTC DAILY|EVENT — <verdict in under 10 words>
-Think time: <from `poly clock stop`> · <n> markets scouted, <m> forecast blind, <k> sized · lanes <...> · mode LIVE
+Think time: <from `poly clock stop`> · <n> through the funnel, <m> forecast blind, <k> sized · lanes <...> · mode LIVE
 Stages: <the `Stages:` line `poly clock stop` printed>
 | Market | Ours blind → informed | Market | Blend | Action |
 | <question, id> | 31% → 29% (spread 13) | 24% | 26% | BUY YES 7 @ 0.24 at the ask ($1.68) |
@@ -341,8 +354,9 @@ is what happened since the last council's date.
 
 `python -m poly sketch --brief` prints a fresh art direction and the painter's deadline. Launch one
 `general-purpose` agent in the background with that direction, the decision block and the phase 2 transcript, and
-this brief: "You are the court painter of a prediction-market council: scouts who scroll every market, five
-forecasters who estimate fifty of them blind, then a chair who sees the crowd's odds and bets one market at a time.
+this brief: "You are the court painter of a prediction-market council: a machine that sifts every big market down to
+the crowd's favourites, five forecasters who estimate them blind, then a chair who sees the crowd's odds and bets one
+market at a time.
 Paint today's story (what the room believed, what the crowd said at the reveal, what we bet and passed on), with the
 bets visible in the scene ('THE ONE to the playoffs: bought Yes at 24¢') and a wall label with the title, one plain
 sentence and the UTC time." Then follow the craft and construction rules of the equity desk's painter

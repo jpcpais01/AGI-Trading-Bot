@@ -1010,7 +1010,8 @@ def cmd_book(a):
     print("\n".join(B.view(acct, _pending())["lines"]))
     if acct.positions:
         ms = K.markets()
-        by = {c: {"px": float(ms[c]["markPx"]), "fund_wk": float(ms[c].get("funding") or 0) * 168 * 100,
+        # carry on the 7-day average (as the header and the risk check), never one hour's live rate
+        by = {c: {"px": float(ms[c]["markPx"]), "fund_wk": K.funding_rate(c, ms[c]) * 168 * 100,
                   "score_port": float("nan")} for c in {p["coin"] for p in acct.positions} if c in ms}
         print("HOLDINGS (multi-week scores: `desk scout`)")
         print("\n".join(holding_lines(acct, by)))

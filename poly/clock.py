@@ -77,8 +77,8 @@ def start(depth: str = "DAILY") -> str:
 
 
 def lap(depth: str | None = None, stage: str = "") -> str:
-    """Where the council stands against its clock. `stage` marks the start of a named stage (scouts, scan,
-    research, censors, seats, collect, held, trades): `stop` prints how long each one took."""
+    """Where the council stands against its clock. `stage` marks the start of a named stage (scan, research,
+    censors, seats, collect, held, trades): `stop` prints how long each one took."""
     d = _read(CLOCK)
     if not d:
         return "clock: not started (`python -m poly clock start`)"
