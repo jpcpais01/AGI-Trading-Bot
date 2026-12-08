@@ -74,19 +74,12 @@ CAP_CATALYST = 0.25      # all catalyst trades together
 # bets, 2023-2026, from $100): $355 selling only to fund a bet, $336 holding every bet to the end, $290 selling every
 # bet at 98c and $313 at 99c (a 98c favourite wins more often than 98%: the long-shot bias the strategy harvests).
 RECYCLE_AT = 0.98
-# João's server also sells a held bet on its own, between councils, the minute its side bids AUTO_SELL_AT or more
-# (João, 2026-12-08 21:08 UTC: "auto sell at 99c and at 98c sell if needed money"), only into bids at the line or
-# better (poly/executor.py `auto_sell_at`, a copy a test holds equal). `sync` books those sales from the wallet's
-# public trades (`why` AUTOSELL). The same backtest put this sale at $313 against $355 without it; João chose it
-# after seeing that, so `poly status` keeps its score: what the sold bets paid at 99c against what holding paid.
-AUTO_SELL_AT = 0.99
 # João's server refuses what its own limits forbid (~/.poly-executor/config.json; his to change): a refused ticket
 # waits there and goes stale unplaced. Live sizing stays inside them; `poly server` records his values in state.json.
 EXECUTOR_DAY_USD = 60.0      # max_day_usd: all BUYs placed in any 24 hours
 EXECUTOR_ORDER_USD = 15.0    # max_order_usd: one BUY, at its limit price
 EXECUTOR_OPEN_ORDERS = 10    # max_open_orders: orders resting on the book at once
-EXECUTOR_PRICE_MAX = 0.98    # price_max: no ticket's order above it, buy or sell; a sale limited there fills at
-                             # higher bids (the server's own 99c sale, AUTO_SELL_AT, is not a ticket)
+EXECUTOR_PRICE_MAX = 0.98    # price_max: no order above it, buy or sell; a sale limited there fills at higher bids
 MIN_NOTIONAL = 1.0       # marketable buys under $1 are refused (third-party report; the first live order checks it)
 PAUSE_DRAWDOWN = 0.30    # NAV 30% under the start pauses the desk for João
 

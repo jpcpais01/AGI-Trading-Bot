@@ -177,13 +177,10 @@ and picks again without such a field: Dec 6, two "best AI model" markets took te
 8. **Held positions** (`review`): edge on our side ≥ 4 points: HOLD; between −4 and +4: SELL as a maker at our
    number (the market came to us: recycle the cash); ≤ −4: EXIT (at the bid in a book 3 points or tighter, else a
    tick inside).
-   João's server places no ticket's order over 98c (`price_max`): a SELL at our number over it is a HOLD instead, and an EXIT
+   João's server places no order over 98c (`price_max`): a SELL at our number over it is a HOLD instead, and an EXIT
    over it is limited at 98c, where it fills at the bids above. **Selling 98c+ bets to fund a new one** (`size`):
    when a bet that clears the bar is cut by cash (or the deployed cap) by $1 or more, the held bets bidding 98c+ are
-   sold for it, the highest bid first, whole, before it is bought; otherwise they ride to the end. **The server's
-   99c sale**: between councils, João's server sells any council bet whose side bids 99c or more (`auto_sell_at`,
-   a fill-and-kill sale that takes only bids at 99c or better; not a ticket, so the 98c ceiling does not apply to
-   it), and `sync` books it from the wallet's trades (`why` AUTOSELL).
+   sold for it, the highest bid first, whole, before it is bought; otherwise they ride to the end.
 
 | Number | Why | Evidence / status |
 |---|---|---|
@@ -193,7 +190,6 @@ and picks again without such a field: Dec 6, two "best AI model" markets took te
 | 4-point bar, 2x costs | Model error is at least a few points; a smaller edge is noise | A prior |
 | 8% a market, 20% a group, 25% catalysts | No single resolution or piece of news can sink the account | Backtest (crowd-rule study, June 2026): one piece of news hit three Iran bets bought together |
 | Sell 98c+ bets only to fund a new bet (`RECYCLE_AT`) | João, 2026-12-08: "sell automatically when it gets to 98c ... it frees money for other bets"; then, shown the test, he picked "Sell 98c+ only to fund a new bet". A 98c favourite still wins more often than 98% (the long-shot bias, section 4), so a sale pays only when the money goes straight into a bet with an edge; most days the council stops for want of edge, not of cash (Dec 8: $57, then $35 left) | Backtest (`experiments/the_house/sell98.py`, The House's 80-95c favourite bets, 2023-2026, from $100): selling 98c+ only to fund a bet $355 (-17% worst drop), holding to the end $336, selling every bet at 98c $290, adding a sale of every bet at 99c $313 (worse before and after Aug 2025); with The House's 97c+ sleeve $640 / $538 / $538 / $581. Selling at 98c rather than 99c (PR 66's line): +$3 / +$26 |
-| The server sells every bet bidding 99c+ (`AUTO_SELL_AT`, executor `auto_sell_at`) | João, 2026-12-08 21:08 UTC, after the test below and a card recommending against it: "auto sell at 99c and at 98c sell if needed money". His call on his money; the 98c sale to fund a bet stays as it was | **Against the backtest**: with the 98c sale to fund bets, adding it made $313 against $355 (The House's 80-95c bets, 2023-2026; worse before and after Aug 2025; with the 97c+ sleeve $581 against $640), because a 99c favourite still wins more often than 99% and the freed cash mostly waits for a bet. The backtest sold at daily marks; the server sells the first minute the bid touches 99c, so it will sell more often. `poly status` (sighted) and the card keep its score live: what the sales got against what holding paid, once the markets resolve. Turn it off with `auto_sell_at: null` in the server's config.json if that score keeps losing |
 | 100% deployed, 40 positions | João (2026-12-04): "until the entire wallet is used up in positions", and "I'm not saying it should have 50 things open". A bet is 3-8% of NAV, so 12-33 bets fill the wallet; 40 is a ceiling | Derived |
 | Pause at NAV −30% | The experiment stops for João's judgement before it can lose most of the money | His switch; only he lifts it. Checked at the reveal and before every `size` (until 2026-12-05 only by the end-of-council status, after the trades), on the wallet's NAV; a wallet read showing under half the ledger's positions is treated as a data hiccup and the ledger's marks are used |
 

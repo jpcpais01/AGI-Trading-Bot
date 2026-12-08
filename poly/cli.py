@@ -589,12 +589,6 @@ def cmd_status(args):
     if live and st.get("wallet"):
         nav = _wallet_view(st["wallet"], acct, nav)
     print(f"NAV ${nav:.2f} ({(nav / start - 1) * 100:+.1f}% since start)")
-    a = L.auto_sold([t for t in L.tickets() if t.get("mode") == "live"], outs) if live else {"n": 0}
-    if a["n"]:      # João chose the server's 99c sale over the backtest's advice: its score, kept in the open
-        print(f"Sold by the server at its {C.AUTO_SELL_AT * 100:g}c line: {a['n']} bet{'s' if a['n'] != 1 else ''} "
-              f"for ${a['got']:.2f}" + (f"; of the {a['resolved']} resolved, the sales got ${a['sold']:.2f} where "
-                                        f"holding paid ${a['held']:.2f} ({a['sold'] - a['held']:+.2f} for selling)"
-                                        if a["resolved"] else "; none resolved yet"))
     if nav < start * (1 - C.PAUSE_DRAWDOWN) and not st.get("paused"):
         why = _drawdown_pause(acct, st)          # a second read, with the guard against a wallet data hiccup
         print(f"PAUSED: {why}. João decides what happens next." if why else
@@ -1201,8 +1195,8 @@ def cmd_size(args):
 
 
 def _ceiling(verdict: str, price: float) -> tuple[str, float, str]:
-    """A review's verdict inside João's server's price ceiling (EXECUTOR.md `price_max`: no ticket's order over 98c,
-    buy or sell; a ticket over it is skipped unplaced; the server's own 99c sale is not a ticket). A sale at our number over it becomes a HOLD: the bet rides to the end
+    """A review's verdict inside João's server's price ceiling (EXECUTOR.md `price_max`: no order over 98c, buy or
+    sell; a ticket over it is skipped unplaced). A sale at our number over it becomes a HOLD: the bet rides to the end
     and is sold first when a new bet needs the cash (João, 2026-12-08: "Sell 98c+ only to fund a new bet"). An EXIT
     is limited at the ceiling, where it fills at the bids over it. Returns (verdict, price, a note for the decision)."""
     top = C.EXECUTOR_PRICE_MAX
@@ -1512,60 +1506,26 @@ def cmd_paper(args):
           "their fills.")
 
 
-SALES_LOOKBACK_DAYS = 60   # sync reads the wallet's trades back to the oldest held bet's buy, at most this far
-
-
-def _live_held(tix: list[dict]) -> dict:
-    """(condition id, outcome index) -> a bet the ledger holds in a market not yet resolved: market, side, shares,
-    one of its BUY tickets and when its first filled BUY was decided."""
-    acct = L.account(tix, L.outcomes(), mode="live")
-    out = {}
-    for (market, side), p in acct["positions"].items():
-        buys = [t for t in tix if t.get("mode") == "live" and t.get("action") == "BUY" and str(t["market"]) == market
-                and t.get("side") == side and L.filled(t) > 0 and t.get("condition_id")]
-        if buys:
-            out[(str(buys[0]["condition_id"]).lower(), 0 if side == "YES" else 1)] = {
-                "market": market, "side": side, "shares": p["shares"], "buy": buys[0],
-                "since": min(LV.ts(t.get("ts")) or 0 for t in buys)}
-    return out
-
-
 def _sync() -> str:
-    """Book the live orders' fills from the wallet's public trades, and the sales João's server made on its own (the
-    99c auto-sale) or anyone made by hand; returns a line of counts."""
+    """Book the live orders' fills from the wallet's public trades; returns a line of counts."""
     st = _state()
     tix = L.tickets()
     now = time.time()
     todo = [t for t in tix if LV.needs_sync(t, now)]
-    held = _live_held(tix)
-    if not todo and not held:
-        return "Synced: no live orders or held bets to check"
+    if not todo:
+        return "Synced: no live orders to check"
     if not st.get("wallet"):
         sys.exit("live tickets but no wallet in state.json: run `python -m poly live --wallet 0x...`")
-    since = min([LV.ts(t.get("ts")) or now for t in todo] + [h["since"] for h in held.values()]) - LV.SLACK
-    since = max(since, now - SALES_LOOKBACK_DAYS * 86400)
+    since = min(LV.ts(t.get("ts")) or now for t in todo) - LV.SLACK
     fills = LV.trades(st["wallet"], since)
     rows = LV.match(tix, fills, now)
     for r in rows:
         L.append(C.TICKETS, {**r, "synced": LV.iso(now)})
-    # Which trades our tickets took: every live ticket decided inside the window is replayed (those before it filled
-    # before it), so a sale a ticket made is never taken for one of the server's own.
-    used: dict = {}
-    LV.match([t for t in L.tickets() if (LV.ts(t.get("ts")) or 0) - LV.SLACK >= since], fills, now, used=used,
-             days=(now - since) / 86400 + 1)
-    tix = L.tickets()
-    sales = LV.unbooked_sales(tix, fills, used, _live_held(tix), C.AUTO_SELL_AT)
-    for r in sales:
-        L.append(C.TICKETS, {**r, "synced": LV.iso(now)})
     counts: dict = {}
     for r in rows:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
-    auto = sum(1 for r in sales if r["why"] == "AUTOSELL")
-    extra = ((f"; booked {auto} sale{'s' if auto != 1 else ''} the server made at its 99c line" if auto else "")
-             + (f"; booked {len(sales) - auto} sale{'s' if len(sales) - auto != 1 else ''} no ticket asked for "
-                f"(by hand on polymarket.com?)" if len(sales) > auto else ""))
     return (f"Synced {len(todo)} live orders against {len(fills)} wallet trades: "
-            + (", ".join(f"{v} {k}" for k, v in sorted(counts.items())) or "no change") + extra)
+            + (", ".join(f"{v} {k}" for k, v in sorted(counts.items())) or "no change"))
 
 
 def cmd_sync(args):

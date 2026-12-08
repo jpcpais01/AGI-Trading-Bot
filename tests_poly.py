@@ -1107,69 +1107,6 @@ def test_live_account_reserves_resting_orders():
     assert L.account(tix, {}, mode="paper")["positions"][("77", "YES")]["shares"] == 10.0   # books never mix
 
 
-def test_sync_books_the_servers_own_sales():
-    """The server's 99c sales (and any sale no ticket asked for) reach the ledger at the next sync, once each; a sale a
-    ticket made is never taken for one of the server's own, however old the ticket. `status` and the card show them
-    and keep their score against holding to the end (João chose the sale over the backtest's advice)."""
-    from poly import card, cli
-    saved = {p: (p.read_text() if p.exists() else None) for p in (C.TICKETS, C.STATE, C.OUTCOMES)}
-    real = LV.trades
-
-    def done(tid, market, cond, side, shares, price, made, action="BUY"):
-        return ticket(tid, action=action, side=side, market=market, condition_id=cond, price=price, shares=shares,
-                      made=made, ends=made + 8, status="filled", filled_shares=shares, fill_price=price, fee=0.0,
-                      post_only=False, maker=False, fee_rate=0.05, fee_exp=1.0, token=f"tok{market}")
-    try:
-        for path in (C.TICKETS, C.OUTCOMES):
-            path.unlink(missing_ok=True)
-        C.STATE.parent.mkdir(parents=True, exist_ok=True)
-        C.STATE.write_text(json.dumps({"mode": "live", "wallet": "0xW", "start_cash": 100.0}))
-        for t in (done("b1", "1", "0xa1", "NO", 10.0, 0.85, -80),           # the server sold it at 99c 2 hours ago
-                  done("b2", "2", "0xa2", "NO", 5.0, 0.90, -60),            # its EXIT ticket sold it an hour ago
-                  ticket("e2", action="SELL", side="NO", market="2", condition_id="0xa2", price=0.98, shares=5.0,
-                         made=-1.2, ends=6.8, post_only=False, maker=False, why="EXIT"),
-                  done("b3", "3", "0xa3", "YES", 10.0, 0.80, -100),         # a review sold 4 of it four days ago,
-                  done("s3", "3", "0xa3", "YES", 4.0, 0.70, -90, "SELL")):  # 2 more went by hand half an hour ago
-            L.append(C.TICKETS, t)
-        fills = [trade(-79.9, 10, 0.85, outcome=1, cond="0xa1"), trade(-59.9, 5, 0.90, outcome=1, cond="0xa2"),
-                 trade(-99.9, 10, 0.80, cond="0xa3"), trade(-89.9, 4, 0.70, side="SELL", cond="0xa3"),
-                 trade(-2, 6, 0.99, outcome=1, side="SELL", cond="0xa1"),   # one sale took two bids
-                 trade(-2, 4, 0.995, outcome=1, side="SELL", cond="0xa1"),
-                 trade(-1.0, 5, 0.99, outcome=1, side="SELL", cond="0xa2"),
-                 trade(-0.5, 2, 0.80, side="SELL", cond="0xa3")]
-        for i, f in enumerate(fills):
-            f["tx"] = "0xauto" if i in (4, 5) else f"0x{i:02x}"
-        LV.trades = lambda wallet, since: [f for f in fills if f["ts"] >= since]
-        line = cli._sync()
-        assert "1 filled" in line and "booked 2 sales the server made at its 99c line" in line, line
-        assert "booked 1 sale no ticket asked for" in line, line
-        tix = L.tickets()
-        auto = [t for t in tix if t.get("why") == "AUTOSELL"]
-        assert sorted((t["filled_shares"], t["fill_price"]) for t in auto) == [(4.0, 0.995), (6.0, 0.99)], auto
-        assert all(t["market"] == "1" and t["side"] == "NO" and "session" not in t for t in auto)
-        hand = [t for t in tix if t.get("why") == "UNTICKETED"]
-        assert [(t["market"], t["filled_shares"], t["fill_price"]) for t in hand] == [("3", 2.0, 0.8)], hand
-        assert next(t for t in tix if t["id"] == "e2")["filled_shares"] == 5.0      # the EXIT kept its own sale
-        acct = L.account(tix, {}, start=100.0, mode="live")
-        assert set(acct["positions"]) == {("3", "YES")} and acct["positions"][("3", "YES")]["shares"] == 4.0
-        line = cli._sync()
-        assert "booked" not in line and len(L.tickets()) == len(tix), line          # each sale booked once
-        a = L.auto_sold(L.tickets(), {})
-        assert a["n"] == 2 and a["resolved"] == 0 and abs(a["got"] - (6 * 0.99 + 4 * 0.995)) < 0.01
-        L.append(C.OUTCOMES, {"market": "1", "outcome": 0.0})                   # NO won: holding paid $1 a share
-        a = L.auto_sold(L.tickets(), L.outcomes())
-        assert a["resolved"] == 2 and abs(a["held"] - 10.0) < 1e-9 and a["sold"] < a["held"], a
-        moves = [m for m in card.build(json.loads(C.STATE.read_text()))["moves"] if m["verb"] == "Auto-sold"]
-        assert len(moves) == 2 and all("by the server" in m["why"] for m in moves), moves
-    finally:
-        LV.trades = real
-        for path, text in saved.items():
-            if text is None:
-                path.unlink(missing_ok=True)
-            else:
-                path.write_text(text)
-
-
 def test_status_finds_a_live_order_in_the_public_book():
     from poly import cli
     real = S.fetch_book
@@ -1265,10 +1202,9 @@ def test_executor_keeps_the_band_the_floor_and_the_day_limit():
 
 
 class FakeExchange:
-    def __init__(self, held=6.666, cash=50.0, cross=False, book=(0.44, 0.47), tick=0.01):
+    def __init__(self, held=6.666, cash=50.0, cross=False, book=(0.44, 0.47)):
         self.placed, self.cancelled, self.held_, self.cash_, self.cross = [], [], held, cash, cross
         self.bid, self.ask = book
-        self.tick, self.sold = tick, []
 
     def closed_only(self):
         return False
@@ -1284,11 +1220,7 @@ class FakeExchange:
                 "slug": "bill", "open": True, "tick": 0.01, "min_size": 5.0}
 
     def book(self, asset):
-        return {"bid": self.bid, "ask": self.ask, "tick": self.tick, "min_size": 5.0}
-
-    def sell_now(self, asset, size, floor):
-        self.sold.append((asset, str(size), str(floor)))
-        return {"ok": True, "order_id": f"a{len(self.sold)}", "status": "MATCHED"}
+        return {"bid": self.bid, "ask": self.ask, "tick": 0.01, "min_size": 5.0}
 
     def place(self, asset, action, price, size, post_only, expiration):
         self.placed.append((asset, action, str(price), str(size), post_only, expiration))
@@ -1342,85 +1274,6 @@ def test_executor_places_cancels_and_checks():
     (X.HOME / "orders.json").unlink(missing_ok=True)
 
 
-def test_executor_sells_a_bet_bidding_99c_on_its_own():
-    """João, 2026-12-08 21:08 UTC: "auto sell at 99c and at 98c sell if needed money". Between councils his server
-    sells a council bet whose side bids 99c or more, whole, only into bids at 99c or better: never a side the council
-    did not buy, never while the council is not live in this wallet, and a pause does not stop it (it is a sale)."""
-    assert X.DEFAULTS["auto_sell_at"] == C.AUTO_SELL_AT == 0.99
-    cfg = {**X.DEFAULTS, "wallet": "0xW"}
-    assert X.auto_line(cfg) == 0.99
-    for off in (None, 0, 1, 1.5, "x"):
-        assert X.auto_line({**cfg, "auto_sell_at": off}) is None, off
-    live = {"mode": "live", "wallet": "0xw", "paused": "João's switch"}
-    buy = ticket("b", side="NO", price=0.85, condition_id="0xC1", status="filled")
-    other = ticket("o", side="YES", market="88", condition_id="0xc2")
-    paper = {**ticket("p", market="99", condition_id="0xc3"), "mode": "paper"}
-    tix = [buy, other, paper, ticket("s", action="SELL", side="YES", market="66", condition_id="0xc4")]
-    assert set(X.bought_sides(tix)) == {("0xc1", 1), ("0xc2", 0)}
-    pos = [{"condition_id": "0xc1", "outcome_index": 1, "token": "N", "shares": 8.58, "redeemable": False},
-           {"condition_id": "0xc1", "outcome_index": 0, "token": "Y", "shares": 5.0, "redeemable": False},
-           {"condition_id": "0xc2", "outcome_index": 0, "token": "Y2", "shares": 5.0, "redeemable": False},
-           {"condition_id": "0xc3", "outcome_index": 0, "token": "Y3", "shares": 5.0, "redeemable": False},
-           {"condition_id": "0xc4", "outcome_index": 0, "token": "Y4", "shares": 5.0, "redeemable": False},
-           {"condition_id": "0xc2", "outcome_index": 1, "token": "N2", "shares": 5.0, "redeemable": True}]
-    bids = {"N": 0.99, "Y": 0.99, "Y2": 0.985, "Y3": 0.995, "Y4": 0.999, "N2": 0.999}
-    sales = X.auto_sales(tix, pos, bids, 0.99, {}, NOW)
-    assert [(x["token"], x["ticket"]["id"]) for x in sales] == [("N", "b")], sales   # only our side at 99c+
-    assert [x["token"] for x in X.auto_sales(tix, pos, {**bids, "Y2": 0.99}, 0.99, {}, NOW)] == ["N", "Y2"]
-    assert X.auto_sales(tix, pos, bids, 0.99, {"x": {"open": True, "market": "77"}}, NOW) == []  # a ticket's first
-    tried = {"auto:N:1": {"auto": True, "token": "N", "placed": NOW - 300}}
-    assert X.auto_sales(tix, pos, bids, 0.99, tried, NOW) == []                    # tried 5 minutes ago
-    assert X.auto_sales(tix, pos, bids, 0.99, tried, NOW + 400)[0]["token"] == "N"   # 11 minutes ago: again
-    dust = {"auto:N:1": {"auto": True, "token": "N", "placed": NOW - 3600, "skipped": "3 shares is under the minimum"}}
-    assert X.auto_sales(tix, pos, bids, 0.99, dust, NOW) == []                     # too few shares: 6 hours' rest
-    saved = X.wallet_positions, X.best_bids
-    asked = []
-    X.wallet_positions = lambda wallet: pos
-    X.best_bids = lambda tokens: asked.extend(tokens) or {t: bids[t] for t in tokens}
-    try:
-        assert [x["token"] for x in X.find_auto_sales(tix, live, {}, NOW, cfg)] == ["N"]
-        assert sorted(asked) == ["N", "Y2"]          # the books of the council's own sides only (not resolved N2)
-        assert X.find_auto_sales(tix, {**live, "mode": "paper"}, {}, NOW, cfg) == []
-        assert X.find_auto_sales(tix, {**live, "wallet": "0xother"}, {}, NOW, cfg) == []
-        assert X.find_auto_sales(tix, live, {}, NOW, {**cfg, "auto_sell_at": None}) == []
-    finally:
-        X.wallet_positions, X.best_bids = saved
-    (X.HOME / "executor.log").unlink(missing_ok=True)
-    key = f"auto:N:{int(NOW)}"
-    ex, orders = FakeExchange(held=8.589, book=(0.99, None)), {}
-    X.auto_sell(sales[0], ex, orders, live=False, now=NOW, at=0.99)
-    assert ex.sold == [] and orders == {}                                          # a dry run sells nothing
-    X.auto_sell(sales[0], ex, orders, live=True, now=NOW, at=0.99)
-    assert ex.sold == [("N", "8.58", "0.99")], ex.sold                             # all of it, at 99c or better
-    assert orders[key]["auto"] and orders[key]["token"] == "N" and orders[key]["status"] == "MATCHED"
-    assert not orders[key]["open"] and "AUTOSELL SELL 8.58 NO at 0.99 or better (bid 0.99)" in (
-        X.HOME / "executor.log").read_text()
-    for held, book, tick, at, why in ((8.58, (0.985, None), 0.01, 0.99, "back under"),
-                                      (3.0, (0.99, None), 0.01, 0.99, "minimum"),
-                                      (8.58, (0.99, None), 0.01, 0.995, "back under")):   # 99.5c on a 1c grid
-        ex, orders = FakeExchange(held=held, book=book, tick=tick), {}
-        X.auto_sell(sales[0], ex, orders, live=True, now=NOW, at=at)
-        assert ex.sold == [] and why in orders[key]["skipped"], orders
-    ex = FakeExchange(held=8.58, book=(0.996, 0.998), tick=0.001)
-    X.auto_sell(sales[0], ex, {}, live=True, now=NOW, at=0.995)
-    assert ex.sold == [("N", "8.58", "0.995")], ex.sold                            # a finer grid: its own line
-
-    class Thin(FakeExchange):
-        def sell_now(self, asset, size, floor):
-            return {"ok": False, "code": "fak_not_filled", "message": "no orders found to match with FAK order"}
-    orders = {}
-    X.auto_sell(sales[0], Thin(held=8.58, book=(0.99, None)), orders, live=True, now=NOW, at=0.99)
-    assert "fak_not_filled" in orders[key]["rejected"] and "AUTOSELL REJECTED" in (X.HOME / "executor.log").read_text()
-
-    class Moved(FakeExchange):
-        def market(self, market_id):
-            return {**super().market(market_id), "condition_id": "0xother"}
-    orders = {}
-    X.auto_sell(sales[0], Moved(held=8.58, book=(0.99, None)), orders, live=True, now=NOW, at=0.99)
-    assert "condition id" in orders[key]["skipped"]
-    (X.HOME / "orders.json").unlink(missing_ok=True)
-
-
 def test_executor_reads_the_journal_with_git_only():
     def g(*a, cwd):
         subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True)
@@ -1459,10 +1312,9 @@ def test_executor_reads_the_journal_with_git_only():
     g("push", "-q", "origin", "claude/poly-journal", cwd=work)
     X.save("config.json", {"repo": str(clone), "wallet": "0xW", "session_address": "0x" + "cd" * 20})
     fake = FakeExchange()
-    real = X.session_client, X.Exchange, X.geoblock, X.wallet_positions, X.best_bids
+    real = X.session_client, X.Exchange, X.geoblock
     X.session_client, X.Exchange = (lambda cfg: None), (lambda client: fake)
     X.geoblock = lambda: {"blocked": False, "where": "SE (AB)"}                 # no network in tests
-    X.wallet_positions, X.best_bids = (lambda wallet: []), (lambda tokens: {})
     try:
         X.main(["run"])
         assert fake.placed == [] and "t2" not in X.load("orders.json", {})
@@ -1479,18 +1331,8 @@ def test_executor_reads_the_journal_with_git_only():
         assert "BLOCKED" in (X.HOME / "executor.log").read_text()
         X.geoblock = lambda: None                                                # no answer: the exchange decides
         assert X.main(["run", "--live"]) == 0 and len(fake.placed) == 2 and X.load("orders.json", {})["t3"]["open"]
-        # The bet's side now bids 99c: the server sells it on its own, once its own order there is done.
-        X.wallet_positions = lambda wallet: [{"condition_id": "0xc1", "outcome_index": 0, "token": "Y",
-                                              "shares": 6.666, "redeemable": False}]
-        X.best_bids = lambda tokens: {t: 0.99 for t in tokens}
-        fake.bid, fake.ask = 0.99, None
-        X.main(["run", "--live"])                    # t3 still showed open when the run began: its check goes first
-        X.main(["run", "--live"])
-        assert fake.sold == [("Y", "6.66", "0.99")], fake.sold
-        X.main(["run", "--live"])                    # tried a minute ago: not again for ten minutes
-        assert len(fake.sold) == 1 and "AUTOSELL SELL 6.66 YES at 0.99" in (X.HOME / "executor.log").read_text()
     finally:
-        X.session_client, X.Exchange, X.geoblock, X.wallet_positions, X.best_bids = real
+        X.session_client, X.Exchange, X.geoblock = real
 
 
 def test_executor_keeps_a_linux_key_in_a_private_file():
