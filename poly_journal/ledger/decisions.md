@@ -1,5 +1,23 @@
 # Decisions (newest first)
 
+## 2026-12-08 15:10 UTC DAILY — Four more No bets; a stale fact flipped the peace talks
+Think time: 87m 56s · 1,300 through the funnel (84 survivors), 50 forecast blind, 8 sized · lanes geopolitics 18, politics 18, culture 7, tech 6, science 1 · mode LIVE (second council in the new wallet)
+Stages: 0m 49s before the first · scan 4m 31s · research 15m 08s · censors 20m 47s · seats 26m 33s · collect 0m 03s · held 20m 04s
+| Market | Ours blind → informed | Market | Blend | Action |
+|---|---|---|---|---|
+| Ace Combat 8 wins Best Audio Design at TGA 2026, 3357310 | 7% → 8% (spread 2) | 14.0% | 10.6% | PASS: edge 3.3 points after costs for a resting bid (2.4 at the ask), under 4 |
+| Russia captures Novyi Donbas by Dec 31, 6026026 | 5% → 9% (spread 4) | 23.0% | 14.7% | BUY NO 5 @ 0.78 at the ask ($3.90): filled |
+| Take-Two reports 48M+ GTA VI units before 2027, 7150916 | 6.5% → 8% (spread 3) | 22.0% | 13.5% | BUY NO 5 @ 0.79 at the ask ($3.96): filled |
+| Next Russia-Ukraine senior meeting by Dec 31, 6992295 | 7% → 27% (spread 4) | 21.5% | 24.1% | PASS: our side turned to YES at 21.5c, outside the band |
+| Syrian troops enter Yemen by Dec 31, 5426105 | 4% → 5% (spread 2) | 15.0% | 8.8% | BUY NO 7.14 @ 0.86 at the ask ($6.14): filled |
+| Jensen Huang out again by Dec 31, 7287077 | 3% → 3% (spread 0.5) | 10.8% | 5.8% | BUY NO 8.91 @ 0.893 at the ask ($8.00, the 8% cap), group huang: filled |
+Held: 716942 measles 10,000+ (NO): blind 10% → informed 6%, market 16.6%, blend 10.1%: HOLD (edge +6.4 points). 6992277 Trump pardons Huang (NO): 1.3% → 1.2%, market 7.6%, blend 3.1%: HOLD (edge +4.6). The other five held bets were not due for review.
+Passed: Ace Combat (the room moved up a point on its 87 score and its Score and Music nomination; the edge fell under the bar) and the Russia-Ukraine meeting (the blind cards missed the Nov 10-11 Abu Dhabi round, the first direct talks in nine months, and a next round "agreed"; informed, the room sat above the crowd); the other 42: our side priced outside 75-95c 27, edge under the bar 15.
+Stopped because: the list ran out: all eight decided; the shortlist re-run at 15:10 found no new trade and no near miss. $22.00 deployed today, $35.03 cash left, 11 of 40 positions, $85.13 of the server's 24-hour limit left. NAV $100.33.
+Groups: huang (6992277 + 7287077, $16.00 together, cap $20; the earlier council kept the pardon apart, today both ride on the Dec 9 10-Q and the board probe); lutnick unchanged. Syria and the held Taiz NO share the Yemen war but not a resolving event: $14.13 together, under the cap anyway.
+Notes: the scan had put "Dario Amodei TIME Person of the Year" on the agenda: the recusal rule matched only "anthropic|claude"; fixed (Amodei and every market of an event that lists him) and the agenda rescanned before any research (PR 93). Two censors overran (output limit, 33 minutes silent): split to one censor a researcher, a file a market (PR 93). In phase 2 three seats flagged the ask files' "the council's side" heading and two flagged the other seats' blind numbers as possible leaks; the seats ignored both, the heading was cut at 15:06, and the rule now sends reasons without numbers. The Swiss by-election (vote Dec 9): the seats priced Chiesa at 3.5% on press reports of an Aeschi-Graber ticket while the researcher's read of the parliament's page listed Aeschi and Chiesa; our side was outside the band, no trade (a lesson).
+The sharpest thing said: "The gap to Yes is one ISW judgement call, not a 7 km advance." (Rules lawyer, batch 5, raising Novyi Donbas from 5% to 9%)
+
 ## 2026-12-08 02:20 UTC DAILY — Seven No bets; phase 2 killed the hug
 Think time: 93m 45s · 1,300 through the funnel (88 survivors), 50 forecast blind, 10 sized · lanes geopolitics 20, politics 14, culture 7, tech 6, science 2, finance 1 · mode LIVE (first council in the new wallet, from $100.00)
 Stages: 0m 22s before the first · scan 1m 09s · research 16m 45s · censors 21m 08s · seats 28m 33s · collect 0m 03s · trades 25m 45s
