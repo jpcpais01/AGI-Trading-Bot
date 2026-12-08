@@ -7,7 +7,6 @@ council's record of which decision bought what, and the wallet stays the truth a
 """
 from __future__ import annotations
 
-import hashlib
 import time
 from datetime import datetime, timezone
 
@@ -100,28 +99,14 @@ def cash(wallet: str) -> float | None:
 
 
 def needs_sync(t: dict, now: float, days: float = 2.0) -> bool:
-    """Live tickets whose fills can still change: open ones, and finished ones for two days (late reports). A sale
-    booked from the wallet (`trade`: the server's own) is a fact, not an order: it never changes."""
-    if t.get("mode") != "live" or t.get("trade"):
+    """Live tickets whose fills can still change: open ones, and finished ones for two days (late reports)."""
+    if t.get("mode") != "live":
         return False
     end = ts(t.get("expires")) or now
     return t.get("status") in ("open", "partial", "cancel") or now - end < days * 86400
 
 
-def trade_keys(fills: list[dict]) -> list[str]:
-    """A key per trade, the same on every read: its transaction, outcome, side, price and size (and a count when one
-    transaction holds two identical trades)."""
-    out, seen = [], {}
-    for f in fills:
-        k = (f"{f.get('tx') or int(f['ts'])}:{f['outcome_index']}:{f['side']}:{float(f['price']):.6f}:"
-             f"{float(f['size']):.6f}")
-        seen[k] = seen.get(k, 0) + 1
-        out.append(k if seen[k] == 1 else f"{k}#{seen[k]}")
-    return out
-
-
-def match(tickets: list[dict], fills: list[dict], now: float | None = None, used: dict | None = None,
-          days: float = 2.0) -> list[dict]:
+def match(tickets: list[dict], fills: list[dict], now: float | None = None) -> list[dict]:
     """Fill rows for the live tickets, from the wallet's public trades.
 
     A trade fills a ticket when it is the same market (condition id), outcome and side, inside the ticket's life,
@@ -130,19 +115,11 @@ def match(tickets: list[dict], fills: list[dict], now: float | None = None, used
     `partial` (still resting), `expired` / `canceled` (nothing filled). A cancel request (`cancelled_at`) ends a
     ticket's life like an expiry, CANCEL_LAG later (the server withdraws it on its next run), or sooner when a
     replacement on the same market and side is written after the request: from then on the fills are the
-    replacement's (Dec 5: P vs BQP's cancelled bid, never placed, took its replacement's fill).
-
-    A trade already booked as a sale of the server's own (a ticket with its `trade` key) fills no ticket. `used`, when
-    given, collects each trade's shares the tickets took (index -> shares); `days` widens which finished tickets are
-    replayed (`needs_sync`)."""
+    replacement's (Dec 5: P vs BQP's cancelled bid, never placed, took its replacement's fill)."""
     now = time.time() if now is None else now
-    used = {} if used is None else used
-    booked = {t["trade"] for t in tickets if t.get("trade")}
-    for i, k in enumerate(trade_keys(fills)):
-        if k in booked:
-            used[i] = float(fills[i]["size"])
+    used: dict[int, float] = {}
     out = []
-    for t in sorted((t for t in tickets if needs_sync(t, now, days)), key=lambda t: ts(t.get("ts")) or 0):
+    for t in sorted((t for t in tickets if needs_sync(t, now)), key=lambda t: ts(t.get("ts")) or 0):
         cond = str(t.get("condition_id") or "").lower()
         if not cond:
             continue
@@ -190,38 +167,4 @@ def match(tickets: list[dict], fills: list[dict], now: float | None = None, used
         before = (t.get("status"), round(float(t.get("filled_shares") or 0), 6))
         if before != (status, row["filled_shares"]):
             out.append(row)
-    return out
-
-
-def unbooked_sales(tickets: list[dict], fills: list[dict], used: dict, held: dict, auto_at: float) -> list[dict]:
-    """The wallet's sales of our bets that no ticket booked, as filled SELL tickets marked with their trade's key
-    (`trade`), so each is booked once. João's server sells a bet on its own the minute its side bids `auto_at` or more
-    (poly/executor.py `auto_sell_at`): those are `why` AUTOSELL. Any other unticketed sale (by hand on polymarket.com)
-    is booked too, as UNTICKETED, so the ledger keeps to what the wallet holds.
-
-    `used`: the shares of each trade (by index) the tickets took (`match`); `held`: (condition id, outcome index) ->
-    {"market", "side", "shares", "buy"} for the bets the ledger holds, `buy` one of its BUY tickets. A sale never
-    books more shares than the ledger holds."""
-    booked = {t["trade"] for t in tickets if t.get("trade")}
-    left = {k: float(v["shares"]) for k, v in held.items()}
-    out = []
-    for i, (f, key) in enumerate(zip(fills, trade_keys(fills))):
-        where = (f["condition_id"], f["outcome_index"])
-        size = float(f["size"]) - used.get(i, 0.0)
-        if f["side"] != "SELL" or where not in held or key in booked or size <= 1e-6 or left[where] <= 1e-6:
-            continue
-        take = min(size, left[where])
-        left[where] -= take
-        h, price = held[where], float(f["price"])
-        buy = h["buy"]
-        rate, exp = float(buy.get("fee_rate") or 0.0), float(buy.get("fee_exp") or 1.0)
-        out.append({"id": "auto-" + hashlib.sha1(key.encode()).hexdigest()[:12], "ts": iso(f["ts"]),
-                    "market": h["market"], "question": buy.get("question"), "slug": buy.get("slug"),
-                    "condition_id": f["condition_id"], "token": buy.get("token"), "side": h["side"],
-                    "group": buy.get("group"), "kind": buy.get("kind"), "lane": buy.get("lane"),
-                    "action": "SELL", "price": round(price, 6), "shares": round(take, 6), "post_only": False,
-                    "maker": False, "expires": iso(f["ts"]), "mode": "live", "status": "filled",
-                    "filled_shares": round(take, 6), "fill_price": round(price, 6),
-                    "fee": round(rate * (price * (1 - price)) ** exp, 6), "fee_rate": rate, "fee_exp": exp,
-                    "why": "AUTOSELL" if price >= auto_at - 1e-6 else "UNTICKETED", "trade": key})
     return out
