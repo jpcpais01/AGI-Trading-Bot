@@ -18,9 +18,11 @@ from pathlib import Path
 from . import config as C
 
 STANDARD = """For every market answer the standard questions, each under its own heading:
-1. Where things stand today: the latest dated facts, the last seven days first.
+1. Where things stand today: the latest dated facts, the last seven days first. Search the last seven days on
+   their own ("<subject> news <this month>"), and read the subject's own latest filing, post or official count.
 2. What is scheduled before the deadline: dates, procedures, who decides.
-3. The base rate: how often comparable cases resolved Yes, with the cases named.
+3. The base rate: how often comparable cases resolved Yes, with the cases named, the most recent one first and
+   dated (the last meeting, the last print, the last filing: Dec 8, three of ten trades' cards missed it).
 4. The rules: what the resolution source shows now; the edge cases (time zone, what counts, ties, delays).
 5. The other side: the strongest evidence against the obvious answer."""
 
@@ -38,10 +40,12 @@ PLAYBOOK = {
     "mentions": "Mentions (will X say Y): the event's format and length, transcripts of the person's comparable "
                 "speeches and how often the word appeared, the topic of the day.",
     "tech": "Tech: release cadences, filing rules (an 8-K within 4 business days), leaderboards' update rules, launch "
-            "windows.",
+            "windows; for a listed company, every SEC filing of the last 30 days by form type (the index at "
+            "data.sec.gov/submissions/CIK<10 digits>.json answers where www.sec.gov refuses tools).",
     "science": "Science and health counts: the publishing agency's counting rules and schedule (which day the count "
-               "updates, confirmed vs probable cases, the cut-off of the week it counts), the count's history and its "
-               "weekly growth, reporting lags and revisions; for an outbreak or a pandemic, who declares it and by "
+               "updates, confirmed vs probable cases, the cut-off of the week it counts), the last four official "
+               "prints each with its date and cut-off, the weekly growth they imply, reporting lags and revisions, and "
+               "how the agency posted over the last holidays; for an outbreak or a pandemic, who declares it and by "
                "what criteria.",
     "finance": "Finance and crypto events: the company's or the regulator's calendar, filing rules, the listing or "
                "approval procedure and its usual timing; for a count published by an agency, how it behaved in the "

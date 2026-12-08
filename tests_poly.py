@@ -123,7 +123,7 @@ def test_lint_writes_one_clean_file_per_seat_batch():
     keyword scans printed other batches' cards. Each batch now reads its own cards.clean-<k>.jsonl, rewritten only
     when its cards change."""
     import os
-    session = "20261208-0100"
+    session = "20261204-0200"   # sorts before the live-mode test's session, which reads the latest one
     sealed.seal({"session": session, "markets": {"21": {"id": "21", "mid": 0.8}, "22": {"id": "22", "mid": 0.9}}},
                 session, C.SEALED)
     folder = C.RESEARCH / session
