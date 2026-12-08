@@ -1,0 +1,350 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000" viewBox="0 0 1600 1000">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b3616"/><stop offset=".5" stop-color="#2a2610"/><stop offset="1" stop-color="#1a170a"/></linearGradient>
+<radialGradient id="sun" cx="800" cy="460" r="300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe7a0"/><stop offset=".35" stop-color="#e2b142"/><stop offset=".75" stop-color="#a8701e"/><stop offset="1" stop-color="#5a3a10"/></radialGradient>
+<linearGradient id="rust" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8602e"/><stop offset="1" stop-color="#6a2a10"/></linearGradient>
+<linearGradient id="must" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0c24a"/><stop offset="1" stop-color="#9a7016"/></linearGradient>
+<linearGradient id="oliv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a9640"/><stop offset="1" stop-color="#454418"/></linearGradient>
+<linearGradient id="skL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecc08a"/><stop offset="1" stop-color="#c08250"/></linearGradient>
+<linearGradient id="skD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a6438"/><stop offset="1" stop-color="#5e3a1e"/></linearGradient>
+<linearGradient id="lead" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a4a69c"/><stop offset="1" stop-color="#4a4c46"/></linearGradient>
+<linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e6c4"/><stop offset="1" stop-color="#d9c596"/></linearGradient>
+<pattern id="rain" width="70" height="140" patternUnits="userSpaceOnUse" patternTransform="rotate(14)">
+<line x1="8" y1="0" x2="8" y2="46" stroke="#d8ff4a" stroke-width="1.3" opacity=".6"/>
+<line x1="38" y1="70" x2="38" y2="100" stroke="#ff6e3a" stroke-width="1.1" opacity=".55"/>
+<line x1="58" y1="20" x2="58" y2="40" stroke="#d8ff4a" stroke-width=".9" opacity=".45"/>
+<line x1="24" y1="104" x2="24" y2="136" stroke="#8affc8" stroke-width=".8" opacity=".35"/>
+</pattern>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="8" stroke="#1a1206" stroke-width="1.2" opacity=".35"/></pattern>
+<filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="bigglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
+<filter id="brush" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .08  0 0 0 0 .04  0 0 0 .6 -.2"/></filter>
+<clipPath id="disc"><circle cx="800" cy="500" r="282"/></clipPath>
+<path id="ringpath" d="M800,44 A456,456 0 1,1 799.9,44"/>
+<g id="flask">
+ <path d="M-12,-56 L12,-56 L12,-18 L36,-4 L44,22 L30,48 L0,58 L-30,48 L-44,22 L-36,-4 L-12,-18Z" fill="#120f05" opacity=".5" transform="translate(6,6)"/>
+ <path d="M-12,-56 L12,-56 L12,-18 L36,-4 L44,22 L30,48 L0,58 L-30,48 L-44,22 L-36,-4 L-12,-18Z" fill="#cfd8a0" fill-opacity=".25" stroke="#20180a" stroke-width="2.5"/>
+ <path d="M-43,18 L43,18 L44,22 L30,48 L0,58 L-30,48 L-44,22Z" fill="url(#must)"/>
+ <path d="M-43,18 L0,18 L0,58 L-30,48 L-44,22Z" fill="#ffd968" opacity=".55"/>
+ <path d="M0,18 L43,18 L44,22 L30,48 L0,58Z" fill="#7a4a10" opacity=".35"/>
+ <path d="M-36,-4 L-12,-18 L-14,10 L-43,18 L-44,22Z" fill="#fffbe0" opacity=".25"/>
+ <path d="M12,-18 L36,-4 L20,12Z" fill="#2a2410" opacity=".3"/>
+ <path d="M-7,-52 L-5,-20" stroke="#fffbe0" stroke-width="2.5" opacity=".6"/>
+ <path d="M-15,-63 L15,-63 L13,-55 L-13,-55Z" fill="url(#rust)" stroke="#20180a" stroke-width="1.5"/>
+ <path d="M-44,22 L-36,-4 L-12,-18 L-12,-56" fill="none" stroke="#d8ff4a" stroke-width="1.4" opacity=".7" filter="url(#glow)"/>
+</g>
+<g id="hb">
+ <path d="M-22,56 L-25,114 L27,114 L22,54Z" fill="#5e3a1e"/>
+ <path d="M-22,66 L-12,114 L2,114 L-6,70Z" fill="#8f5a34" opacity=".8"/>
+ <path d="M-50,-40 C-52,-75 -20,-92 10,-90 C40,-88 55,-65 54,-35 L50,5 C48,30 38,52 18,66 L0,72 C-15,70 -30,60 -38,45 L-46,20Z" fill="url(#skL)"/>
+ <path d="M10,-90 C40,-88 55,-65 54,-35 L50,5 C48,30 38,52 18,66 L0,72 L8,34 L13,-4 L4,-42Z" fill="url(#skD)"/>
+ <path d="M-50,-40 L-14,-64 L-24,6 L-46,20Z" fill="#f6d39c" opacity=".4"/>
+ <path d="M-38,45 L-6,32 L0,72 C-15,70 -30,60 -38,45Z" fill="#a04c22" opacity=".4"/>
+ <path d="M13,-4 L50,5 L44,30 L8,34Z" fill="#3e2610" opacity=".3"/>
+ <path d="M-42,14 Q-28,4 -12,14" stroke="#7a4a26" stroke-width="2" fill="none"/>
+ <path d="M-49,-20 C-66,-24 -68,8 -50,16 C-55,4 -56,-10 -49,-20Z" fill="#a8683a" stroke="#2a1808" stroke-width="1.6"/>
+ <path d="M-53,-12 C-60,-10 -60,4 -53,8" stroke="#5e3a1e" stroke-width="1.5" fill="none"/>
+ <path d="M-50,-40 C-52,-75 -20,-92 10,-90 C40,-88 55,-65 54,-35 L50,5 C48,30 38,52 18,66 L0,72 C-15,70 -30,60 -38,45 L-46,20Z" fill="none" stroke="#24160a" stroke-width="2.6"/>
+ <path d="M-38,45 C-28,62 -12,71 0,72" stroke="#24160a" stroke-width="2.2" fill="none"/>
+ <path d="M-1,-32 L23,15 L15,22 L3,21Z" fill="#cf9258" stroke="#24160a" stroke-width="1.8" stroke-linejoin="round"/>
+ <path d="M3,-30 L13,-4 L14,10" stroke="#f6d39c" stroke-width="2" opacity=".6" fill="none"/>
+ <path d="M8,18 q4,-3 8,0" stroke="#24160a" stroke-width="1.6" fill="none"/>
+ <path d="M-38,-10 Q-23,-22 -8,-11 Q-22,-2 -38,-10Z" fill="#f2e4c2"/>
+ <circle cx="-22" cy="-11" r="5.6" fill="#2a1a0c"/><circle cx="-20" cy="-13" r="1.6" fill="#fff"/>
+ <path d="M-39,-10 Q-23,-24 -7,-11" stroke="#24160a" stroke-width="2.8" fill="none"/>
+ <path d="M-36,-7 Q-22,-1 -9,-9" stroke="#7a4a26" stroke-width="1.2" fill="none"/>
+ <path d="M14,-11 Q24,-18 34,-10 Q24,-5 14,-11Z" fill="#e0cca4"/>
+ <circle cx="23" cy="-11" r="3.6" fill="#2a1a0c"/>
+ <path d="M13,-11 Q24,-20 35,-10" stroke="#24160a" stroke-width="2.4" fill="none"/>
+ <path d="M-50,-40 C-52,-62 -40,-80 -16,-88" stroke="#d8ff4a" stroke-width="2" fill="none" opacity=".75" filter="url(#glow)"/>
+</g>
+<g id="star4"><path d="M0,-7 L1.6,-1.6 L7,0 L1.6,1.6 L0,7 L-1.6,1.6 L-7,0 L-1.6,-1.6Z" fill="#ffe7a0"/></g>
+</defs>
+
+<!-- background: cubist planes -->
+<rect width="1600" height="1000" fill="url(#bg)"/>
+<g filter="url(#brush)">
+<path d="M0,0 L520,0 L380,260 L0,330Z" fill="#5a4a1a"/>
+<path d="M520,0 L1100,0 L960,140 L640,180Z" fill="#4a4a1e"/>
+<path d="M1100,0 L1600,0 L1600,300 L1240,240Z" fill="#6a3a1a"/>
+<path d="M0,330 L380,260 L300,640 L0,700Z" fill="#3e3c16"/>
+<path d="M1240,240 L1600,300 L1600,640 L1290,700Z" fill="#4b4518"/>
+<path d="M0,700 L300,640 L560,1000 L0,1000Z" fill="#5c2e14"/>
+<path d="M1290,700 L1600,640 L1600,1000 L1060,1000Z" fill="#3a3814"/>
+<path d="M560,1000 L700,820 L960,860 L1060,1000Z" fill="#4e3a14"/>
+<path d="M380,260 L640,180 L560,420Z" fill="#7a5a1e" opacity=".5"/>
+<path d="M960,140 L1240,240 L1080,380Z" fill="#7a3a18" opacity=".5"/>
+<path d="M0,330 L160,300 L90,520Z" fill="#8a6a22" opacity=".35"/>
+<path d="M1600,640 L1460,600 L1520,760Z" fill="#8a4a1e" opacity=".4"/>
+</g>
+<rect width="1600" height="1000" fill="url(#hatch)" opacity=".5"/>
+<rect width="1600" height="1000" fill="url(#rain)" opacity=".8"/>
+
+<!-- mandala -->
+<circle cx="800" cy="500" r="500" fill="#e2b142" opacity=".16" filter="url(#bigglow)"/>
+<circle cx="800" cy="500" r="476" fill="#2a2410" stroke="#160f05" stroke-width="4"/>
+<circle cx="800" cy="500" r="440" fill="#3c3816"/>
+<path d="M800,130L927,848L562,217L1120,685L436,436L1164,436L480,685L1038,217L673,848Z" fill="#6a5a1c" fill-opacity=".35" stroke="#c99a2e" stroke-width="2.2" opacity=".85"/>
+<path d="M899,227L950,86M1051,355L1181,280M1086,550L1233,577M986,722L1083,837M800,790L800,940M614,722L517,837M514,550L367,577M549,355L419,280M701,227L650,86" stroke="#d8ff4a" stroke-width="1.2" stroke-dasharray="6 5" opacity=".55"/>
+<g fill="#2a2410" stroke="#e2b142" stroke-width="2">
+<circle cx="950" cy="86" r="9"/><circle cx="1181" cy="280" r="9"/><circle cx="1233" cy="577" r="9"/><circle cx="1083" cy="837" r="9"/><circle cx="800" cy="940" r="9"/><circle cx="517" cy="837" r="9"/><circle cx="367" cy="577" r="9"/><circle cx="419" cy="280" r="9"/><circle cx="650" cy="86" r="9"/>
+</g>
+<g fill="#ffd968"><circle cx="950" cy="86" r="2.5"/><circle cx="1181" cy="280" r="2.5"/><circle cx="1233" cy="577" r="2.5"/><circle cx="1083" cy="837" r="2.5"/><circle cx="800" cy="940" r="2.5"/><circle cx="517" cy="837" r="2.5"/><circle cx="367" cy="577" r="2.5"/><circle cx="419" cy="280" r="2.5"/><circle cx="650" cy="86" r="2.5"/></g>
+<circle cx="800" cy="500" r="370" fill="none" stroke="#a8582a" stroke-width="7" opacity=".8"/>
+<circle cx="800" cy="500" r="370" fill="none" stroke="#f0c24a" stroke-width="1.5" stroke-dasharray="2 9"/>
+<circle cx="800" cy="500" r="462" fill="none" stroke="url(#must)" stroke-width="30"/>
+<circle cx="800" cy="500" r="447" fill="none" stroke="#24160a" stroke-width="2.5"/>
+<circle cx="800" cy="500" r="477" fill="none" stroke="#24160a" stroke-width="2.5"/>
+<text font-family="Georgia, serif" font-size="15" font-weight="bold" letter-spacing="3" fill="#2a1606"><textPath xlink:href="#ringpath">ALL NINE FLASKS HELD INTO THE FED AND CPI ✦ NOTHING BOUGHT, NOTHING SOLD ✦ THURSDAY'S PLAYBOOK WRITTEN ✦ ALL NINE FLASKS HELD INTO THE FED AND CPI ✦ NOTHING BOUGHT, NOTHING SOLD ✦</textPath></text>
+
+<!-- central sun disc -->
+<circle cx="800" cy="500" r="296" fill="none" stroke="#24160a" stroke-width="3" stroke-dasharray="14 6"/>
+<circle cx="800" cy="500" r="282" fill="url(#sun)" stroke="#f0c24a" stroke-width="4"/>
+<g clip-path="url(#disc)" opacity=".5">
+<path d="M800,500 L520,300 L560,220Z M800,500 L1080,300 L1040,220Z M800,500 L540,720 L620,780Z M800,500 L1060,720 L980,780Z" fill="#fff2c0" opacity=".45"/>
+<path d="M800,500 L520,420 L520,520Z M800,500 L1080,420 L1080,520Z" fill="#8a5a14" opacity=".5"/>
+</g>
+
+<!-- nine flasks -->
+<use xlink:href="#flask" transform="translate(800,132) scale(1.12)"/>
+<use xlink:href="#flask" transform="translate(1038,217)"/>
+<use xlink:href="#flask" transform="translate(1164,436)"/>
+<use xlink:href="#flask" transform="translate(1120,685)"/>
+<use xlink:href="#flask" transform="translate(927,848)"/>
+<use xlink:href="#flask" transform="translate(673,848)"/>
+<use xlink:href="#flask" transform="translate(480,685)"/>
+<use xlink:href="#flask" transform="translate(436,436)"/>
+<use xlink:href="#flask" transform="translate(562,217)"/>
+<!-- IBM boiling over -->
+<g fill="#ffd968" stroke="#5a3a10" stroke-width="1.2" filter="url(#glow)">
+<circle cx="1114" cy="606" r="7"/><circle cx="1128" cy="590" r="5"/><circle cx="1116" cy="574" r="6"/><circle cx="1131" cy="560" r="3.5"/><circle cx="1120" cy="546" r="4"/>
+</g>
+<path d="M1106,622 C1098,640 1104,656 1100,676 M1134,622 C1142,644 1136,662 1142,680" stroke="#ffd968" stroke-width="4" fill="none" stroke-linecap="round"/>
+<g font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#2a1606" text-anchor="middle">
+<text x="800" y="176" font-size="14">XYZ100</text>
+<text x="1038" y="257">SP500</text>
+<text x="1164" y="476">TLT</text>
+<text x="1120" y="725">IBM</text>
+<text x="927" y="888">COST</text>
+<text x="673" y="888">CRWD</text>
+<text x="480" y="725">AAPL</text>
+<text x="436" y="476">TTWO</text>
+<text x="562" y="257">LLY</text>
+</g>
+<!-- TLT tube to thermometer -->
+<path d="M1206,442 C1240,444 1262,420 1290,410" stroke="#a8582a" stroke-width="6" fill="none"/>
+<path d="M1206,442 C1240,444 1262,420 1290,410" stroke="#f0c24a" stroke-width="1.5" fill="none" opacity=".7"/>
+
+<!-- THE PM -->
+<g clip-path="url(#disc)">
+<path d="M630,790 C628,620 650,540 728,508 L800,526 L872,508 C950,540 972,620 970,790Z" fill="url(#rust)" stroke="#24160a" stroke-width="3"/>
+<path d="M728,508 L800,526 L770,640 L690,600Z" fill="#e0a83a" opacity=".6"/>
+<path d="M872,508 L800,526 L830,640 L920,610Z" fill="#5a5a22" opacity=".75"/>
+<path d="M800,526 L770,640 L800,720 L830,640Z" fill="#2e2a10"/>
+<path d="M640,700 L700,620 L720,790 L630,790Z" fill="#8a3a18" opacity=".6"/>
+<path d="M960,690 L900,640 L880,790 L970,790Z" fill="#3e3c14" opacity=".7"/>
+<path d="M660,560 L700,600 M940,560 L900,600" stroke="#24160a" stroke-width="2"/>
+</g>
+<path d="M728,512 C680,530 650,590 658,690 L698,694 C694,630 708,580 742,550Z" fill="url(#rust)" stroke="#24160a" stroke-width="2.5"/>
+<path d="M872,512 C920,530 950,590 942,690 L902,694 C906,630 892,580 858,550Z" fill="#6a2a10" stroke="#24160a" stroke-width="2.5"/>
+<path d="M728,512 C700,524 680,546 668,576 L700,590 C708,564 722,546 742,540Z" fill="#e0a83a" opacity=".45"/>
+<!-- scroll -->
+<rect x="676" y="566" width="248" height="156" fill="url(#paper)" stroke="#5a3a10" stroke-width="2"/>
+<path d="M676,566 L760,566 L700,722 L676,722Z" fill="#fff8e0" opacity=".35"/>
+<path d="M860,566 L924,566 L924,722 L900,722Z" fill="#8a6a30" opacity=".2"/>
+<rect x="661" y="556" width="19" height="176" rx="8" fill="url(#must)" stroke="#24160a" stroke-width="2"/>
+<rect x="920" y="556" width="19" height="176" rx="8" fill="url(#must)" stroke="#24160a" stroke-width="2"/>
+<text x="800" y="591" font-family="Georgia, serif" font-size="15" font-weight="bold" letter-spacing="1.2" fill="#4a1e0a" text-anchor="middle">THURSDAY'S PLAYBOOK</text>
+<text x="800" y="616" font-family="Georgia, serif" font-size="12" fill="#2a1606" text-anchor="middle">Dovish: sell TLT, buy 4 Nasdaq lots</text>
+<text x="800" y="638" font-family="Georgia, serif" font-size="12" fill="#2a1606" text-anchor="middle">Hawkish: TLT out, no added beta</text>
+<text x="800" y="660" font-family="Georgia, serif" font-size="12" fill="#2a1606" text-anchor="middle">Muddle: wait for Friday's TLT test</text>
+<text x="800" y="684" font-family="Georgia, serif" font-size="11" font-style="italic" fill="#7a3a14" text-anchor="middle">trades taken today: none</text>
+<!-- PM hands on the rolls -->
+<path d="M652,694 L700,696 L700,708 L652,706Z" fill="#5a5a22" stroke="#24160a" stroke-width="1.5"/>
+<path d="M654,706 C648,720 654,736 670,738 C686,738 696,728 696,712 L700,708Z" fill="url(#skL)" stroke="#24160a" stroke-width="1.8"/>
+<path d="M668,712 C676,712 684,716 688,722 M666,720 C674,720 682,724 686,730" stroke="#7a4a26" stroke-width="1.4" fill="none"/>
+<path d="M948,694 L900,696 L900,708 L948,706Z" fill="#3e3c14" stroke="#24160a" stroke-width="1.5"/>
+<path d="M946,706 C952,720 946,736 930,738 C914,738 904,728 904,712 L900,708Z" fill="url(#skD)" stroke="#24160a" stroke-width="1.8"/>
+<path d="M932,712 C924,712 916,716 912,722 M934,720 C926,720 918,724 914,730" stroke="#3e2610" stroke-width="1.4" fill="none"/>
+<g class="face" data-face="the PM" transform="translate(800,392) scale(1.08)">
+ <path d="M-54,-44 C-66,-30 -64,-6 -56,4 L-50,-36Z" fill="#b8b498"/>
+ <use xlink:href="#hb"/>
+ <path d="M-40,-25 Q-24,-32 -8,-26" stroke="#3a3426" stroke-width="3.6" fill="none"/>
+ <path d="M14,-25 Q26,-29 38,-24" stroke="#3a3426" stroke-width="3.2" fill="none"/>
+ <path d="M-40,40 C-36,50 -24,46 -10,48 C0,50 12,46 22,46 L30,44 C36,70 22,104 4,114 C-18,108 -40,80 -40,40Z" fill="#a29e7e" stroke="#24160a" stroke-width="2"/>
+ <path d="M4,48 L30,44 C36,70 22,104 4,114Z" fill="#6a684e" opacity=".7"/>
+ <path d="M-30,60 L-22,94 M-14,58 L-8,104 M2,56 L4,110 M16,54 L16,100" stroke="#5e5c44" stroke-width="1.5"/>
+ <path d="M-14,34 Q2,27 24,33 Q6,39 -14,34Z" fill="#8a876a" stroke="#24160a" stroke-width="1.2"/>
+ <path d="M-6,41 Q6,44 18,40" stroke="#5a1e0e" stroke-width="2.4" fill="none"/>
+</g>
+<!-- PM hat -->
+<path d="M712,312 Q800,286 888,310 Q800,334 712,312Z" fill="url(#oliv)" stroke="#24160a" stroke-width="2.5"/>
+<path d="M740,306 L806,214 L800,300Z" fill="url(#must)" stroke="#24160a" stroke-width="2"/>
+<path d="M800,300 L806,214 L866,304Z" fill="#8a6414" stroke="#24160a" stroke-width="2"/>
+<path d="M752,290 L806,214 L776,296Z" fill="#fff2c0" opacity=".35"/>
+<use xlink:href="#star4" transform="translate(782,268)"/><use xlink:href="#star4" transform="translate(822,282) scale(.7)"/><use xlink:href="#star4" transform="translate(804,244) scale(.6)"/>
+<path d="M836,262 a9,9 0 1,0 6,14 a7,7 0 1,1 -6,-14Z" fill="#ffe7a0"/>
+<rect x="756" y="740" width="88" height="24" fill="url(#paper)" stroke="#24160a" stroke-width="1.5" transform="rotate(-2 800 752)"/>
+<text x="800" y="757" font-family="Georgia, serif" font-size="13" font-weight="bold" letter-spacing="2" fill="#4a1e0a" text-anchor="middle" transform="rotate(-2 800 752)">THE PM</text>
+
+<!-- FED CLOUD -->
+<g filter="url(#glow)">
+<path d="M22,58 L40,24 L96,12 L170,18 L236,8 L300,26 L326,56 L250,70 L120,72Z" fill="#5a5a3a" stroke="#d8ff4a" stroke-width="1.5"/>
+<path d="M40,24 L96,12 L120,72 L22,58Z" fill="#7a7a50"/>
+<path d="M236,8 L300,26 L250,70Z" fill="#3a3a22"/>
+</g>
+<text x="172" y="48" font-family="Georgia, serif" font-size="14" font-style="italic" font-weight="bold" fill="#eaff9a" text-anchor="middle">Fed Wed · CPI Thu</text>
+
+<!-- SHORT-SELLER -->
+<g>
+<path d="M30,470 C24,370 46,310 104,284 L150,290 L196,282 C252,304 280,360 284,470Z" fill="url(#oliv)" stroke="#1a1206" stroke-width="3"/>
+<path d="M104,284 L150,290 L130,400 L60,360Z" fill="#c8602e" opacity=".75"/>
+<path d="M196,282 L150,290 L170,410 L250,330Z" fill="#2e2c10" opacity=".7"/>
+<path d="M150,290 L130,400 L150,470 L170,410Z" fill="#e0b040" opacity=".85"/>
+<path d="M30,470 L60,360 L110,470Z" fill="#6a2a10" opacity=".7"/>
+<g class="face" data-face="the Short-seller" transform="translate(150,178) scale(.95)">
+ <path d="M-58,-30 C-66,-92 0,-114 44,-94 C66,-80 68,-48 62,-20 L64,46 L40,52 L-62,50 L-66,0Z" fill="#1e140a"/>
+ <use xlink:href="#hb"/>
+ <path d="M-52,-38 C-50,-80 -10,-98 24,-94 C48,-90 60,-70 58,-44 L44,-56 L30,-48 L14,-62 L-6,-50 L-22,-64 L-36,-46Z" fill="#241810" stroke="#0e0904" stroke-width="1.5"/>
+ <path d="M-40,-60 L-30,-82 M-14,-66 L-4,-90 M10,-68 L22,-90 M34,-60 L44,-80" stroke="#5a4a30" stroke-width="1.4"/>
+ <path d="M-40,-25 Q-26,-38 -8,-29" stroke="#1a1006" stroke-width="3.2" fill="none"/>
+ <path d="M14,-27 L37,-32" stroke="#1a1006" stroke-width="3" fill="none"/>
+ <path d="M-10,40 Q2,35 8,37 Q14,34 21,35 Q8,46 -10,40Z" fill="#a8402a" stroke="#4a1608" stroke-width="1.2"/>
+ <path d="M-9,40 Q6,42 21,35" stroke="#3a1006" stroke-width="1.6" fill="none"/>
+ <path d="M-58,16 L-52,32 L-64,32Z" fill="#f0c24a" stroke="#24160a" stroke-width="1"/>
+</g>
+<path d="M206,300 C236,286 262,262 274,236 L288,172 L312,176 L298,244 C286,284 258,316 228,330Z" fill="url(#oliv)" stroke="#1a1206" stroke-width="2.5"/>
+<path d="M286,176 C280,160 288,144 302,142 C316,142 322,156 316,174Z" fill="url(#skL)" stroke="#24160a" stroke-width="1.8"/>
+<path d="M290,152 L312,152 M290,160 L314,160" stroke="#7a4a26" stroke-width="1.3"/>
+<circle cx="301" cy="135" r="7" fill="none" stroke="#f0c24a" stroke-width="2.5"/>
+<path d="M301,176 L301,190" stroke="#f0c24a" stroke-width="3"/>
+<path d="M238,206 L364,178" stroke="#f0c24a" stroke-width="5" stroke-linecap="round"/>
+<circle cx="301" cy="192" r="5" fill="#c8602e" stroke="#24160a" stroke-width="1.5"/>
+<path d="M238,206 L214,262 M238,206 L264,262 M364,178 L340,232 M364,178 L390,232" stroke="#d8c890" stroke-width="1.2"/>
+<rect x="214" y="226" width="50" height="36" fill="url(#lead)" stroke="#1a1206" stroke-width="2"/>
+<path d="M214,226 L226,216 L276,216 L264,226Z" fill="#c4c6bc" stroke="#1a1206" stroke-width="1.5"/>
+<path d="M264,226 L276,216 L276,252 L264,262Z" fill="#3a3c36" stroke="#1a1206" stroke-width="1.5"/>
+<text x="239" y="249" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fff8e0" text-anchor="middle">4 LOTS</text>
+<path d="M208,262 Q239,280 270,262Z" fill="url(#must)" stroke="#24160a" stroke-width="1.8"/>
+<path d="M334,232 Q362,248 392,232Z" fill="url(#must)" stroke="#24160a" stroke-width="1.8"/>
+</g>
+<rect x="208" y="86" width="276" height="26" fill="url(#paper)" stroke="#24160a" stroke-width="1.5" transform="rotate(-1.5 346 99)"/>
+<text x="346" y="104" font-family="Georgia, serif" font-size="13" font-style="italic" fill="#3a1606" text-anchor="middle" transform="rotate(-1.5 346 99)">$10 minimum: the smallest trim is 4 lots</text>
+<rect x="80" y="432" width="140" height="24" fill="url(#paper)" stroke="#24160a" stroke-width="1.5" transform="rotate(2 150 444)"/>
+<text x="150" y="449" font-family="Arial, sans-serif" font-size="13" font-weight="bold" letter-spacing="2" fill="#4a1e0a" text-anchor="middle" transform="rotate(2 150 444)">SHORT-SELLER</text>
+
+<!-- ANALYST -->
+<g>
+<path d="M18,880 C14,790 38,736 92,714 L135,720 L176,712 C230,730 256,786 262,880Z" fill="url(#must)" stroke="#1a1206" stroke-width="3"/>
+<path d="M92,714 L135,720 L118,820 L50,780Z" fill="#fff2c0" opacity=".35"/>
+<path d="M176,712 L135,720 L150,830 L232,760Z" fill="#6a4a10" opacity=".6"/>
+<path d="M135,720 L118,820 L135,880 L150,830Z" fill="#454418"/>
+<path d="M18,880 L50,780 L90,880Z" fill="#8a3a18" opacity=".6"/>
+<g class="face" data-face="the Analyst" transform="translate(135,614) scale(.92)">
+ <path d="M-60,-20 C-70,-90 0,-118 50,-96 C72,-80 70,-40 60,-10 L52,20 L-58,20Z" fill="#3a2410"/>
+ <use xlink:href="#hb"/>
+ <g fill="#4a2e14" stroke="#1e1208" stroke-width="1.5">
+ <circle cx="-44" cy="-54" r="13"/><circle cx="-26" cy="-72" r="15"/><circle cx="-4" cy="-82" r="15"/><circle cx="20" cy="-80" r="14"/><circle cx="40" cy="-66" r="13"/><circle cx="52" cy="-46" r="11"/><circle cx="-54" cy="-34" r="10"/>
+ </g>
+ <path d="M-30,-76 a6,6 0 0,1 8,-4 M-6,-86 a6,6 0 0,1 8,-4 M18,-84 a6,6 0 0,1 8,-2" stroke="#8a6a3a" stroke-width="1.5" fill="none"/>
+ <path d="M-40,-30 Q-24,-41 -8,-31" stroke="#1e1208" stroke-width="3.2" fill="none"/>
+ <path d="M14,-31 Q26,-37 38,-29" stroke="#1e1208" stroke-width="3" fill="none"/>
+ <path d="M-9,39 Q6,50 21,37 Q8,42 -9,39Z" fill="#7a2a16" stroke="#3a1006" stroke-width="1.6"/>
+</g>
+<path d="M200,730 C236,744 262,780 274,830 L284,862 L258,868 L246,836 C236,798 214,772 190,760Z" fill="url(#must)" stroke="#1a1206" stroke-width="2.5"/>
+<path d="M256,862 C250,878 258,894 276,896 C292,894 300,884 302,874 L292,868 C288,876 280,880 274,876 L284,862Z" fill="url(#skL)" stroke="#24160a" stroke-width="1.8"/>
+<path d="M276,896 L284,906 M284,892 L298,900 M292,882 L306,886" stroke="#24160a" stroke-width="2" stroke-linecap="round"/>
+</g>
+<!-- AVGO ingot -->
+<path d="M290,952 L412,952 L394,912 L308,912Z" fill="url(#must)" stroke="#24160a" stroke-width="2"/>
+<path d="M380,912 L394,912 L412,952 L376,952 L386,936 L374,926Z" fill="url(#lead)" stroke="#24160a" stroke-width="1.5"/>
+<path d="M380,912 L374,926 L386,936 L376,952" stroke="#1a1206" stroke-width="2" fill="none"/>
+<text x="336" y="932" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#2a1606" text-anchor="middle">AVGO</text>
+<text x="336" y="947" font-family="Arial, sans-serif" font-size="9" fill="#1a1206" text-anchor="middle">= 1.6 × XYZ100</text>
+<rect x="176" y="962" width="252" height="24" fill="url(#paper)" stroke="#24160a" stroke-width="1.5"/>
+<text x="302" y="979" font-family="Georgia, serif" font-size="13" font-style="italic" fill="#3a1606" text-anchor="middle">AVGO, "a levered index lot": killed</text>
+<rect x="84" y="846" width="102" height="24" fill="url(#paper)" stroke="#24160a" stroke-width="1.5" transform="rotate(-2 135 858)"/>
+<text x="135" y="863" font-family="Arial, sans-serif" font-size="13" font-weight="bold" letter-spacing="2" fill="#4a1e0a" text-anchor="middle" transform="rotate(-2 135 858)">ANALYST</text>
+
+<!-- STRATEGIST -->
+<g>
+<path d="M1305,452 C1302,355 1332,300 1398,276 L1455,284 L1508,274 C1565,298 1594,355 1598,452Z" fill="url(#oliv)" stroke="#1a1206" stroke-width="3"/>
+<path d="M1398,276 L1455,284 L1430,380 L1350,340Z" fill="#c8602e" opacity=".6"/>
+<path d="M1508,274 L1455,284 L1480,400 L1560,330Z" fill="#2e2c10" opacity=".7"/>
+<path d="M1455,284 L1430,380 L1455,452 L1480,400Z" fill="#e8dcb0" opacity=".85"/>
+<path d="M1430,292 L1455,302 L1430,312Z M1480,292 L1455,302 L1480,312Z" fill="#c8602e" stroke="#24160a" stroke-width="1.2"/>
+<g class="face" data-face="the Strategist" transform="translate(1455,180) scale(-.95,.95)">
+ <use xlink:href="#hb"/>
+ <path d="M-54,-36 C-58,-84 -14,-102 22,-96 C50,-90 62,-66 58,-40 L46,-50 L20,-66 L-12,-62 L-40,-50Z" fill="#b8b49a" stroke="#24160a" stroke-width="1.5"/>
+ <path d="M10,-96 C40,-90 60,-66 58,-40 L46,-50 L24,-70Z" fill="#7a7862"/>
+ <path d="M-30,-56 L-10,-84 M0,-64 L16,-90 M30,-62 L42,-82" stroke="#5e5c48" stroke-width="1.3"/>
+ <path d="M-40,-24 Q-26,-28 -10,-35" stroke="#4a4636" stroke-width="3.4" fill="none"/>
+ <path d="M14,-34 Q26,-30 38,-25" stroke="#4a4636" stroke-width="3" fill="none"/>
+ <path d="M-8,42 Q6,37 20,41" stroke="#5a1e0e" stroke-width="2.6" fill="none"/>
+ <path d="M-4,45 Q6,48 16,44" stroke="#9a5030" stroke-width="1.6" fill="none"/>
+</g>
+<path d="M1360,294 C1330,306 1310,330 1300,352 L1322,364 C1332,344 1348,326 1372,316Z" fill="url(#oliv)" stroke="#1a1206" stroke-width="2.5"/>
+</g>
+<!-- thermometer -->
+<rect x="1291" y="108" width="20" height="292" rx="10" fill="#e8f0c8" fill-opacity=".35" stroke="#24160a" stroke-width="2"/>
+<rect x="1297" y="226" width="8" height="180" fill="#c8402a"/>
+<circle cx="1301" cy="410" r="15" fill="#c8402a" stroke="#24160a" stroke-width="2"/>
+<path d="M1311,130h8M1311,150h5M1311,170h8M1311,190h5M1311,210h8M1311,230h5M1311,250h8M1311,270h5M1311,290h8M1311,310h5M1311,330h8" stroke="#24160a" stroke-width="1.5"/>
+<text x="1284" y="200" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#c8b890" text-anchor="end">5.15%</text>
+<path d="M1248,196 L1286,196" stroke="#ff6e3a" stroke-width="2.2"/>
+<text x="1284" y="232" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#eaff9a" text-anchor="end" filter="url(#glow)">5.08%</text>
+<path d="M1288,346 C1284,360 1290,374 1304,374 C1316,372 1322,362 1318,348Z" fill="url(#skL)" stroke="#24160a" stroke-width="1.8"/>
+<path d="M1292,354 L1316,354 M1292,362 L1316,362" stroke="#7a4a26" stroke-width="1.3"/>
+<rect x="1300" y="36" width="290" height="26" fill="url(#paper)" stroke="#24160a" stroke-width="1.5" transform="rotate(1.5 1445 49)"/>
+<text x="1445" y="54" font-family="Georgia, serif" font-size="13" font-style="italic" fill="#3a1606" text-anchor="middle" transform="rotate(1.5 1445 49)">TLT's exit trigger moved: 5.15% → 5.08%</text>
+<rect x="1385" y="430" width="140" height="24" fill="url(#paper)" stroke="#24160a" stroke-width="1.5" transform="rotate(-2 1455 442)"/>
+<text x="1455" y="447" font-family="Arial, sans-serif" font-size="13" font-weight="bold" letter-spacing="2" fill="#4a1e0a" text-anchor="middle" transform="rotate(-2 1455 442)">STRATEGIST</text>
+
+<!-- QUANT -->
+<g>
+<path d="M1322,852 C1318,755 1346,694 1408,670 L1462,676 L1512,668 C1568,690 1594,750 1598,852Z" fill="url(#rust)" stroke="#1a1206" stroke-width="3"/>
+<path d="M1408,670 L1462,676 L1440,770 L1370,740Z" fill="#e0a83a" opacity=".5"/>
+<path d="M1512,668 L1462,676 L1490,790 L1570,730Z" fill="#2e1a0a" opacity=".6"/>
+<path d="M1462,676 L1440,770 L1462,852 L1490,790Z" fill="#454418"/>
+<g class="face" data-face="the Quant" transform="translate(1462,568) scale(-.92,.92)">
+ <use xlink:href="#hb"/>
+ <path d="M-52,-40 C-54,-82 -14,-98 20,-94 C48,-90 58,-66 56,-42 L40,-58 L0,-62 L-36,-56Z" fill="#2e2a12" stroke="#0e0c04" stroke-width="1.5"/>
+ <path d="M-36,-60 L-26,-84 M-10,-64 L0,-92 M18,-64 L28,-88" stroke="#5a5630" stroke-width="1.3"/>
+ <circle cx="-22" cy="-11" r="14" fill="#e8f0c0" fill-opacity=".15" stroke="#1a1206" stroke-width="2.6"/>
+ <ellipse cx="24" cy="-11" rx="9" ry="12" fill="#e8f0c0" fill-opacity=".15" stroke="#1a1206" stroke-width="2.4"/>
+ <path d="M-8,-13 Q4,-18 15,-13 M-36,-13 L-50,-17" stroke="#1a1206" stroke-width="2.2" fill="none"/>
+ <path d="M-38,-31 L-9,-30" stroke="#1a1206" stroke-width="3.2"/>
+ <path d="M14,-30 L36,-29" stroke="#1a1206" stroke-width="3"/>
+ <path d="M-6,41 L19,40" stroke="#5a1e0e" stroke-width="2.6"/>
+ <path d="M-2,45 Q7,47 15,44" stroke="#9a5030" stroke-width="1.5" fill="none"/>
+</g>
+<path d="M1400,686 C1428,700 1450,744 1454,792 L1430,798 C1424,760 1410,730 1392,712Z" fill="url(#rust)" stroke="#1a1206" stroke-width="2.5"/>
+</g>
+<!-- slate -->
+<rect x="1262" y="596" width="140" height="128" fill="#262a1c" stroke="#8a5a24" stroke-width="6"/>
+<g font-family="Courier New, monospace" font-size="11" fill="#f0eccc">
+<text x="1272" y="618">IBM +6.2%, RSI 93</text>
+<text x="1272" y="638">336 spikes like it</text>
+<text x="1272" y="658">8-week edge: none</text>
+<text x="1272" y="680" font-weight="bold" fill="#eaff9a">→ HOLD, NO TRAIL</text>
+<text x="1272" y="708">TLT +17bp: 0/16</text>
+</g>
+<path d="M1454,792 C1440,770 1422,748 1412,730 L1396,738 C1406,760 1420,784 1430,798Z" fill="#8a3a18" stroke="#1a1206" stroke-width="2.2"/>
+<path d="M1390,712 C1384,726 1388,740 1400,742 C1412,740 1416,730 1412,716Z" fill="url(#skL)" stroke="#24160a" stroke-width="1.8"/>
+<rect x="1418" y="822" width="90" height="24" fill="url(#paper)" stroke="#24160a" stroke-width="1.5" transform="rotate(2 1463 834)"/>
+<text x="1463" y="839" font-family="Arial, sans-serif" font-size="13" font-weight="bold" letter-spacing="2" fill="#4a1e0a" text-anchor="middle" transform="rotate(2 1463 834)">QUANT</text>
+
+<!-- near rain + grain -->
+<rect width="1600" height="1000" fill="url(#rain)" opacity=".35" transform="translate(30,50)"/>
+<rect width="1600" height="1000" filter="url(#grain)" opacity=".7"/>
+
+<!-- wall label -->
+<rect x="1180" y="862" width="410" height="128" fill="url(#paper)" stroke="#3a2410" stroke-width="2"/>
+<rect x="1186" y="868" width="398" height="116" fill="none" stroke="#a8582a" stroke-width="1"/>
+<text x="1385" y="892" font-family="Georgia, serif" font-size="17" font-weight="bold" fill="#2a1606" text-anchor="middle">Held all nine; wrote Thursday's playbook</text>
+<text x="1385" y="914" font-family="Georgia, serif" font-size="12.5" fill="#3a2410" text-anchor="middle">Into the Fed and CPI: all nine held, Broadcom (AVGO)</text>
+<text x="1385" y="931" font-family="Georgia, serif" font-size="12.5" fill="#3a2410" text-anchor="middle">killed as a levered index bet, the Treasuries (TLT)</text>
+<text x="1385" y="948" font-family="Georgia, serif" font-size="12.5" fill="#3a2410" text-anchor="middle">exit trigger moved to 5.08%.</text>
+<text x="1385" y="974" font-family="Arial, sans-serif" font-size="9.5" letter-spacing="1.5" fill="#8a4a1e" text-anchor="middle">PORTFOLIO QUICK · 18:15 UTC · 8 DEC 2026</text>
+</svg>
