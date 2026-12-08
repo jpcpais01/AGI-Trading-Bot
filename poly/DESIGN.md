@@ -174,11 +174,17 @@ and picks again without such a field: Dec 6, two "best AI model" markets took te
    open-order slots (10; a resting bid may not take the last one).
 7. **The minimum order** (Polymarket's minimum shares): rounded up to it only if that stays within half-Kelly and
    the caps; otherwise pass.
-8. **Held positions** (`review`): edge on our side ≥ 4 points: HOLD; between −4 and +4: SELL as a maker at our
-   number (the market came to us: recycle the cash); ≤ −4: EXIT (at the bid in a book 3 points or tighter, else a
-   tick inside).
-   João's server places no order over 98c (`price_max`): a SELL at our number over it is a HOLD instead, and an EXIT
-   over it is limited at 98c, where it fills at the bids above. **Selling 98c+ bets to fund a new one** (`size`):
+8. **Held positions** (`review`): HOLD to the end while the market sits under our number, at it, or over it by
+   less than `SELL_GAP` (4 points); the market `SELL_GAP` or more over our number: EXIT (at the bid in a book 3
+   points or tighter, else a tick inside). João, 2026-12-08, asked whether a bet should be sold once the market
+   catches up with our number; until then a review rested a sale at our number once the edge fell under 4 points.
+   In the history check (`experiments/the_house/edge_gone.py`) favourites like ours that rose 3 points then won
+   97.6% while priced 93.7c (holding paid +3.9c a share, 95% +2.3 to +5.4, in both halves), and selling where our
+   number would sit ended at $135-332 from $100 against $355 for holding: the long-shot bias does not stop at our
+   number, and our number is half the market's. The council's own numbers can't be replayed, so the scorecard
+   judges the gap live.
+   João's server places no order over 98c (`price_max`): an EXIT over it is limited at 98c, where it fills at the
+   bids above. **Selling 98c+ bets to fund a new one** (`size`):
    when a bet that clears the bar is cut by cash (or the deployed cap) by $1 or more, the held bets bidding 98c+ are
    sold for it, the highest bid first, whole, before it is bought; otherwise they ride to the end.
 

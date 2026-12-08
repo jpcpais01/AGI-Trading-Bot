@@ -131,7 +131,7 @@ chair starts blind.
    sheet, the theses and fresh fact cards: questions → Researcher → Censor → `poly lint` → sealed numbers →
    `poly forecast --market <id> --seats "..."`. About 15 minutes (`poly clock lap`).
 5. **Phase 2:** `reveal --live`, `past`, the informed number, then `review --market ID --record` for each market:
-   HOLD, SELL as a maker, or EXIT. An EVENT council opens nothing and adds to nothing (`size` waits for the daily
+   HOLD, or EXIT once the market is 4+ points over our number (`SELL_GAP`). An EVENT council opens nothing and adds to nothing (`size` waits for the daily
    council). `poly clock stop`, then the decision block at the top of `ledger/decisions.md` (header
    `## <YYYY-MM-DD HH:MM> UTC EVENT — <verdict>`, saying what woke the council) and the theses, `- Card:` lines
    included.

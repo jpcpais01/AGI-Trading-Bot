@@ -235,18 +235,17 @@ def entry(q: float, quote: Quote, book: Book, market: str, group: str | None = N
 def review(q: float, quote: Quote, side: str) -> tuple[str, float, float]:
     """A held position after the council's blind re-estimate (design section 8): (verdict, limit price, edge).
 
-    Edge still there: HOLD (and `plan` says whether to add). The market reached our number: SELL as a maker at
-    our number or better, and recycle the cash. The edge flipped: EXIT.
+    HOLD while the market sits under our number, at it, or over it by less than SELL_GAP (João, 2026-12-08): the bet
+    rides to the end (`plan` says whether to add while the edge clears the bar). The market SELL_GAP or more over our
+    number: EXIT. Until 2026-12-08 a sale rested at our number once the edge fell under MIN_EDGE; in the history check
+    (experiments/the_house/edge_gone.py) favourites like ours kept winning more often than their price after they rose.
     """
     q_s = q if side == "YES" else 1 - q
     bid, ask = quote.of(side)
     mid = (bid + ask) / 2
     edge = q_s - mid
-    if edge >= C.MIN_EDGE - EPS:
+    if edge > -C.SELL_GAP + EPS:
         return "HOLD", 0.0, edge
-    if edge > -C.MIN_EDGE:
-        price = max(on_tick(math.ceil(q_s / quote.tick - 1e-9) * quote.tick, quote.tick), on_tick(bid + quote.tick, quote.tick))
-        return "SELL", min(price, 1 - quote.tick), edge
     if quote.spread <= C.MAX_SPREAD_TAKE + EPS:
         return "EXIT", bid, edge
     return "EXIT", on_tick(bid + quote.tick, quote.tick), edge

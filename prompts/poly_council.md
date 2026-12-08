@@ -251,10 +251,10 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
    `ledger/debates/<s>-shortlist.txt`. Write the phase 2 transcript to `poly_journal/ledger/debates/<s>.md` (it holds
    prices: never in research/).
 2. **Held markets due for review** first, each with the same steps as a new one (a, b, c below), then
-   `python -m poly review --market <id> --q-informed <q> --live --record`: HOLD (the edge is still there), SELL as a
-   maker at our number (the market came to us), or EXIT (the edge flipped). A catalyst past its written exit is
-   exited. `--record` keeps the informed number of every verdict, HOLD included. A chair who holds against the
-   tool's SELL writes why.
+   `python -m poly review --market <id> --q-informed <q> --live --record`: HOLD (the bet rides to the end, also when
+   the market has caught up with our number) or EXIT (a fresh look puts the market 4+ points over our number:
+   `SELL_GAP`). A catalyst past its written exit is exited. `--record` keeps the informed number of every verdict,
+   HOLD included. A chair who holds against the tool's EXIT writes why.
 3. **One market at a time**, from the top of the shortlist. Each gets the chair's whole attention:
    a. `python -m poly past --market <id>`: what earlier councils found (their numbers, decisions and note files). Put
       their dated findings in the phase 2 brief ("confirm or update each one, then what changed since"). Dec 4: the
