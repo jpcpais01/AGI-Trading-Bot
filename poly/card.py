@@ -98,16 +98,43 @@ def _short(question: str) -> str:
 
 
 def _clv(tix: list[dict], marks: dict) -> dict:
-    """Closing-line value of our buys, as `score` measures it: the side's latest mark minus what we paid."""
-    trades = []
+    """Closing-line value of our buys, as `score` measures it: the side's latest mark minus what we paid. Split in two
+    where the ticket kept the crowd's mid at the order (`mid`, on our side): how far the crowd has moved since
+    (`move`) and what buying at once cost over that mid (`paid`: the half-spread and the fee). Dec 8: on the day of
+    the buys the card said the crowd had "moved against us by 0.7 points a bet" when no price had moved at all: the
+    0.7 was the spread we paid to fill at once."""
+    trades, moved, paid = [], [], []
     for t in tix:
         if L.filled(t) <= 0 or t.get("action") != "BUY" or str(t["market"]) not in marks:
             continue
         later = [mid for ts, mid in marks[str(t["market"])] if ts > t["ts"]]
         if later:
             close = later[-1] if t["side"] == "YES" else 1 - later[-1]
-            trades.append((float(t.get("fill_price") or t["price"]) + float(t.get("fee") or 0), close))
-    return SC.clv(trades)
+            basis = float(t.get("fill_price") or t["price"]) + float(t.get("fee") or 0)
+            trades.append((basis, close))
+            if t.get("mid") is not None:
+                moved.append(close - float(t["mid"]))
+                paid.append(basis - float(t["mid"]))
+    out = SC.clv(trades)
+    if out.get("n") and moved and len(moved) == out["n"]:
+        out["move"], out["paid"] = sum(moved) / len(moved), sum(paid) / len(paid)
+    return out
+
+
+def _moved_line(clv: dict) -> str:
+    """The scorecard's line on the crowd since our buys, the spread we paid kept apart from the crowd's move."""
+    if not clv.get("n"):
+        return ""
+    n = f'({clv["n"]} buys)'
+    if "move" not in clv:
+        return (f'Since we bought, the crowd moved {"our way" if clv["mean"] >= 0 else "against us"} by '
+                f'{abs(clv["mean"]) * 100:.1f} points a bet on average {n}.')
+    move, paid = clv["move"] * 100, clv["paid"] * 100
+    crowd = ("the crowd has not moved" if abs(move) < 0.05 else
+             f'the crowd moved {"our way" if move > 0 else "against us"} by {abs(move):.1f} points a bet')
+    cost = (f'; buying at once cost {paid:.1f} points a bet over its price (the spread and fee)' if paid >= 0.05
+            else "")
+    return f"Since we bought, {crowd}{cost} {n}."
 
 
 def build(state: dict, now: float | None = None) -> dict:
@@ -286,9 +313,7 @@ def page(d: dict) -> str:
         side = f' <span class="side s-{m["side"].lower()}">{m["side"]}</span>' if m["side"] else ""
         moves.append(f'<div class="move"><span class="verb">{m["verb"]}</span>'
                      f'<span class="mname">{html.escape(m["name"])}{side}</span><span class="mr">{right}</span></div>')
-    clv = d["clv"]
-    moved = (f'Since we bought, the crowd moved {"our way" if clv["mean"] >= 0 else "against us"} by '
-             f'{abs(clv["mean"]) * 100:.1f} points a bet on average ({clv["n"]} buys).' if clv.get("n") else "")
+    moved = _moved_line(d["clv"])
     if d["resolved"] and d["brier"]:
         judged = (f'{d["resolved"]} resolved · our Brier score {d["brier"]["ours"]:.3f} vs the crowd\'s '
                   f'{d["brier"]["crowd"]:.3f} (lower wins) · day {d["day"]} of {TRIAL_DAYS}')

@@ -2365,3 +2365,22 @@ if __name__ == "__main__":
             print(f"FAIL {name}: {type(e).__name__}: {e}")
     print(f"{len(tests) - failed}/{len(tests)} passed")
     sys.exit(1 if failed else 0)
+
+
+def test_card_keeps_the_spread_apart_from_the_crowds_move():
+    """Dec 8: on the day of the buys the card said the crowd had moved against us by 0.7 points a bet, when no price had
+    moved: the 0.7 was the half-spread and fee of buying at the ask. The line now says each part for what it is."""
+    from poly import card as CD
+    assert CD._moved_line({"n": 0}) == ""
+    same_day = CD._moved_line({"n": 7, "mean": -0.007, "move": 0.0004, "paid": 0.0074})
+    assert same_day == ("Since we bought, the crowd has not moved; buying at once cost 0.7 points a bet over its "
+                        "price (the spread and fee) (7 buys)."), same_day
+    later = CD._moved_line({"n": 2, "mean": -0.03, "move": -0.02, "paid": 0.01})
+    assert "the crowd moved against us by 2.0 points a bet" in later and "cost 1.0 points" in later, later
+    old = CD._moved_line({"n": 3, "mean": 0.012})                    # tickets from before the mid was kept
+    assert old == "Since we bought, the crowd moved our way by 1.2 points a bet on average (3 buys).", old
+    t = {"market": "9", "side": "NO", "action": "BUY", "price": 0.8, "fill_price": 0.8, "fee": 0.001, "mid": 0.795,
+         "ts": "2026-12-08T02:00:00Z", "shares": 5, "filled": 5, "status": "filled"}
+    marks = {"9": [("2026-12-08T02:10:00Z", 0.205)]}                 # YES mid: our NO sits at 0.795, unmoved
+    got = CD._clv([t], marks)
+    assert got["n"] == 1 and abs(got["move"]) < 1e-9 and abs(got["paid"] - 0.006) < 1e-9, got
