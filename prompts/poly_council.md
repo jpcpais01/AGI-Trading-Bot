@@ -28,6 +28,11 @@ no more edge"; "I'm not saying it should have 50 things open"). Three stages:
   there"). A market is due at its scheduled end, or at the date its question names when that comes first ("by
   December 31" in a market scheduled to end in July). The funnel keeps 1-30 days, `size` refuses a market due
   further out, and the agenda and the shortlist run from the market due first.
+- **98c+ bets are sold only to fund a new one** (João, 2026-12-08: "Sell 98c+ only to fund a new bet"): a bet that
+  clears the bar but is short of cash gets the money of the held bets bidding 98c or more, the highest bid first.
+  `size --record` does it: it records those sales instead of the bet and says to run the same line again once they
+  have filled. Otherwise every bet rides to its end: a 98c favourite still wins more often than 98% (the backtest:
+  $355 selling only to fund a bet, $336 holding, $290 selling every bet at 98c, $313 at 99c).
 
 Design: https://claude.ai/artifact/HTSezkDj5G186S8S3eWGiE (sections 3–5, 8). Why each rule exists is written beside
 it; a rule that no longer serves its reason is fixed in a PR, never ignored.
@@ -290,7 +295,10 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
       positions, and the server's own limits: its 24-hour buying limit, one order's dollars, the orders resting at
       once) and prints TRADE or PASS with the reason; a TRADE says what the bet wins if it is right. It books the latest
       fills first and spends only the wallet's own pUSD less the resting orders: when that is less than the ledger's
-      cash (a win not claimed on polymarket.com yet), it says so and sizes on the wallet. It buys at the ask when the expected profit there, after the fee, clears the 4-point bar (João,
+      cash (a win not claimed on polymarket.com yet), it says so and sizes on the wallet. **SHORT OF CASH**: when
+      cash (or the 100% deployed cap) cuts the stake by $1 or more and held bets bid 98c+, `--record` writes their
+      sales (limits at the server's 98c ceiling, filling at the bids over it) instead of the bet; push, wait for them
+      (`status --sighted`, then `sync`), and run the same line again. It buys at the ask when the expected profit there, after the fee, clears the 4-point bar (João,
       2026-12-04: "stop waiting for things to fill. If the market order possible right now still has a very good
       edge from what we think the real odd is, then just put it"); when only a bid inside the spread clears it, that
       bid rests instead (`At the ask: ...` says why). `--taker` buys at the ask or passes; `--maker` only rests a

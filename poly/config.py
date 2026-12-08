@@ -67,11 +67,19 @@ CAP_GROUP = 0.20         # one event, tournament or person
 CAP_DEPLOYED = 1.0       # João, 2026-12-04: "go one by one until the entire wallet is used up in positions"
 CAP_POSITIONS = 40       # a ceiling, not a target ("I'm not saying it should have 50 things open")
 CAP_CATALYST = 0.25      # all catalyst trades together
+# Selling held bets to fund new ones (João, 2026-12-08: "sell automatically when it gets to 98c ... it frees money for
+# other bets", then his pick "Sell 98c+ only to fund a new bet"). When a bet that clears the bar is short of cash (or
+# of the deployed cap), the council sells held bets whose side bids RECYCLE_AT or more, the highest bid first, whole,
+# until the bet is funded; otherwise they ride to the end. Backtest (experiments/the_house/sell98.py: 80-95c favourite
+# bets, 2023-2026, from $100): $355 selling only to fund a bet, $336 holding every bet to the end, $290 selling every
+# bet at 98c and $313 at 99c (a 98c favourite wins more often than 98%: the long-shot bias the strategy harvests).
+RECYCLE_AT = 0.98
 # João's server refuses what its own limits forbid (~/.poly-executor/config.json; his to change): a refused ticket
 # waits there and goes stale unplaced. Live sizing stays inside them; `poly server` records his values in state.json.
 EXECUTOR_DAY_USD = 60.0      # max_day_usd: all BUYs placed in any 24 hours
 EXECUTOR_ORDER_USD = 15.0    # max_order_usd: one BUY, at its limit price
 EXECUTOR_OPEN_ORDERS = 10    # max_open_orders: orders resting on the book at once
+EXECUTOR_PRICE_MAX = 0.98    # price_max: no order above it, buy or sell; a sale limited there fills at higher bids
 MIN_NOTIONAL = 1.0       # marketable buys under $1 are refused (third-party report; the first live order checks it)
 PAUSE_DRAWDOWN = 0.30    # NAV 30% under the start pauses the desk for João
 

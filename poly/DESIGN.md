@@ -177,6 +177,10 @@ and picks again without such a field: Dec 6, two "best AI model" markets took te
 8. **Held positions** (`review`): edge on our side ≥ 4 points: HOLD; between −4 and +4: SELL as a maker at our
    number (the market came to us: recycle the cash); ≤ −4: EXIT (at the bid in a book 3 points or tighter, else a
    tick inside).
+   João's server places no order over 98c (`price_max`): a SELL at our number over it is a HOLD instead, and an EXIT
+   over it is limited at 98c, where it fills at the bids above. **Selling 98c+ bets to fund a new one** (`size`):
+   when a bet that clears the bar is cut by cash (or the deployed cap) by $1 or more, the held bets bidding 98c+ are
+   sold for it, the highest bid first, whole, before it is bought; otherwise they ride to the end.
 
 | Number | Why | Evidence / status |
 |---|---|---|
@@ -185,6 +189,7 @@ and picks again without such a field: Dec 6, two "best AI model" markets took te
 | The stake: to win 1% of NAV, at most quarter-Kelly | João's rule: every win pays about the same, so a dear favourite gets more money and a cheap one less. Kelly on an uncertain edge overbets; the quarter-Kelly cap keeps a thin edge small | On The House's own bets (tier 1-2 favourites priced 80-95c when decided, 8-30 days out, 2024-2026), every scheme spending the same on average: stakes to win the same ended at $320 from $100, flat stakes at $322, with a smaller worst drop (-14% against -19%). The cost: one loss at 88c takes 7.3 wins to repay, so the bar and the caps carry the risk |
 | 4-point bar, 2x costs | Model error is at least a few points; a smaller edge is noise | A prior |
 | 8% a market, 20% a group, 25% catalysts | No single resolution or piece of news can sink the account | Backtest (crowd-rule study, June 2026): one piece of news hit three Iran bets bought together |
+| Sell 98c+ bets only to fund a new bet (`RECYCLE_AT`) | João, 2026-12-08: "sell automatically when it gets to 98c ... it frees money for other bets"; then, shown the test, he picked "Sell 98c+ only to fund a new bet". A 98c favourite still wins more often than 98% (the long-shot bias, section 4), so a sale pays only when the money goes straight into a bet with an edge; most days the council stops for want of edge, not of cash (Dec 8: $57, then $35 left) | Backtest (`experiments/the_house/sell98.py`, The House's 80-95c favourite bets, 2023-2026, from $100): selling 98c+ only to fund a bet $355 (-17% worst drop), holding to the end $336, selling every bet at 98c $290, adding a sale of every bet at 99c $313 (worse before and after Aug 2025); with The House's 97c+ sleeve $640 / $538 / $538 / $581. Selling at 98c rather than 99c (PR 66's line): +$3 / +$26 |
 | 100% deployed, 40 positions | João (2026-12-04): "until the entire wallet is used up in positions", and "I'm not saying it should have 50 things open". A bet is 3-8% of NAV, so 12-33 bets fill the wallet; 40 is a ceiling | Derived |
 | Pause at NAV −30% | The experiment stops for João's judgement before it can lose most of the money | His switch; only he lifts it. Checked at the reveal and before every `size` (until 2026-12-05 only by the end-of-council status, after the trades), on the wallet's NAV; a wallet read showing under half the ledger's positions is treated as a data hiccup and the ledger's marks are used |
 

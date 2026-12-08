@@ -1013,6 +1013,86 @@ def cmd_shortlist(args):
     out.write_text(text + "\n")
 
 
+def _recyclable(acct: dict, skip: str) -> list[dict]:
+    """Held bets whose side bids C.RECYCLE_AT or more now, the highest bid first: what `size` sells to fund a bet
+    that lacks cash (João, 2026-12-08: "Sell 98c+ only to fund a new bet"). Never the market being sized, one with an
+    order resting on it, or a weather market (it rides to its settlement). Live bids come from the CLOB book of the
+    token the bet was bought with; `now` is what selling at the server's price ceiling fills at once (the bids at or
+    over it), the rest resting there."""
+    weather = _held_weather(acct, [])
+    tix = L.tickets()
+    out = []
+    for (mid_id, side), pos in acct["positions"].items():
+        if mid_id == str(skip) or mid_id in weather or _busy(mid_id) or pos.get("shares", 0) <= 0:
+            continue
+        buy = next((t for t in reversed(tix) if str(t.get("market")) == mid_id and t.get("side") == side
+                    and t.get("action") == "BUY"), {})
+        try:
+            if buy.get("token"):
+                b = S.fetch_book(str(buy["token"]))
+                bids = sorted(((float(x["price"]), float(x["size"])) for x in b["bids"]), reverse=True)
+                bid, rate, exp = b["bid"], float(buy.get("fee_rate") or 0.0), float(buy.get("fee_exp") or 1.0)
+            else:                                            # paper: the public quote of the market
+                q = S.quote(S.fetch_market(mid_id))
+                bid = q["bid"] if side == "YES" else (None if q["ask"] is None else 1 - q["ask"])
+                bids, rate, exp = [(bid, pos["shares"])] if bid is not None else [], q["fee_rate"], q["fee_exp"]
+        except Exception:
+            continue
+        if bid is None or bid < C.RECYCLE_AT - 1e-9:
+            continue
+        left, now = float(pos["shares"]), 0.0
+        for price, size in bids:
+            if price < C.EXECUTOR_PRICE_MAX - 1e-9 or left <= 0:
+                break
+            take = min(size, left)
+            now, left = now + take * price, left - take
+        out.append({"market": mid_id, "side": side, "shares": float(pos["shares"]), "bid": float(bid), "now": now,
+                    "rests": max(left, 0.0), "kind": pos.get("kind"), "buy": buy, "fee_rate": rate, "fee_exp": exp,
+                    "question": buy.get("question") or pos.get("question") or mid_id})
+    return sorted(out, key=lambda r: (-r["bid"], r["market"]))
+
+
+def _recycle(session: str, need: float, fund: str, cands: list[dict], record: bool, live: bool, hours: float) -> float:
+    """Sell held bets from `cands` (highest bid first, whole) until about `need` dollars are freed: limits at the
+    server's price ceiling, filling at the bids over it. Prints each sale; with `record`, writes the SELL tickets
+    (paper: filled at the bid). Returns the dollars the sales should bring."""
+    got = 0.0
+    for c in cands:
+        if got >= need - 1e-9:
+            break
+        value = c["now"] + c["rests"] * C.EXECUTOR_PRICE_MAX
+        got += value
+        print(f"  SELL {c['shares']:g} {c['side']} of {c['question']} ({c['market']}): bid {c['bid']:.3f}, about "
+              f"${value:.2f}" + (f" ({c['rests']:g} shares rest at {C.EXECUTOR_PRICE_MAX:g} for want of bids)"
+                                if c["rests"] > 1e-9 else ""))
+        if not record:
+            continue
+        n = sum(1 for t in L.tickets() if str(t.get("market")) == c["market"]) + 1
+        fee = B.taker_fee(c["bid"], c["fee_rate"], c["fee_exp"])
+        base = {"id": f"{session}:{c['market']}:{n}", "session": session, "market": c["market"],
+                "question": c["question"], "side": c["side"], "action": "SELL", "kind": c["kind"], "fee": fee,
+                "maker": False, "why": "RECYCLE", "fund": str(fund)}
+        if live:
+            b = c["buy"]
+            if not b.get("condition_id") or not b.get("token"):
+                print(f"    not recorded: its buy ticket has no token to sell with")
+                continue
+            L.append(C.TICKETS, {**base, "price": C.EXECUTOR_PRICE_MAX, "shares": _cents_down(c["shares"]),
+                                 "mode": "live", "status": "open", "post_only": False,
+                                 "expires": LV.iso(time.time() + hours * 3600),
+                                 "condition_id": str(b["condition_id"]).lower(), "slug": b.get("slug"),
+                                 "token": b["token"], "fee_rate": c["fee_rate"], "fee_exp": c["fee_exp"]})
+        else:
+            L.append(C.TICKETS, {**base, "price": c["bid"], "shares": c["shares"], "mode": "paper",
+                                 "status": "filled", "fill_price": c["bid"]})
+    return got
+
+
+def _recycling() -> list[dict]:
+    """Sales `size` recorded to fund a bet that are still resting (or not yet booked by `poly sync`)."""
+    return [t for t in L.tickets() if t.get("why") == "RECYCLE" and L.resting(t) > 0]
+
+
 def cmd_size(args):
     session = _session(args)
     snap = _snapshot(session)
@@ -1058,6 +1138,28 @@ def cmd_size(args):
               f"{plan.kelly:.1%}")
     else:
         print(f"PASS: {plan.reason}")
+    short = plan.want - plan.room
+    if (plan.ok or plan.stake > 0) and not args.chair_pass and plan.binding in B.RECYCLABLE and short >= 1.0 - 1e-9:
+        waiting = _recycling()
+        if waiting:
+            sys.exit(f"SHORT OF CASH: ${short:.2f} more would fund this bet in full, and {len(waiting)} sale(s) to fund "
+                     f"a bet are still resting or unbooked ({', '.join(t['id'] for t in waiting)}). Wait for them "
+                     f"(`python -m poly status --sighted`, then `python -m poly sync`) and run this line again, or "
+                     f"cancel them (`python -m poly cancel --ticket ID --why ..`).")
+        cands = _recyclable(acct, str(m["id"]))
+        if cands:
+            print(f"SHORT OF CASH: the bet wants ${plan.want:.2f}; {plan.binding} leaves ${plan.room:.2f}. Held bets "
+                  f"bidding {C.RECYCLE_AT * 100:.0f}c+ are sold to fund it, the highest bid first (João, 2026-12-08: "
+                  f"\"Sell 98c+ only to fund a new bet\"):")
+            got = _recycle(session, short, str(m["id"]), cands, bool(args.record), live, args.hours)
+            if not args.record:
+                print(f"With --record these sales are recorded instead of the bet (about ${got:.2f}); then the same "
+                      f"line again once they have filled.")
+                return
+            print(f"Recorded the sales (about ${got:.2f}), not the bet. " + (
+                "Push the journal; once they fill (`python -m poly status --sighted`, then `python -m poly sync`), "
+                "run this same size line again." if live else "Sold on paper: run this same size line again."))
+            return
     if args.chair_pass and not args.chair_pass.strip():
         sys.exit("--chair-pass needs the reason, in words")
     chair = args.chair_pass.strip() if args.chair_pass else ""
@@ -1092,6 +1194,20 @@ def cmd_size(args):
             print("Recorded the informed estimate and the pass." + (" No ticket written." if chair else ""))
 
 
+def _ceiling(verdict: str, price: float) -> tuple[str, float, str]:
+    """A review's verdict inside João's server's price ceiling (EXECUTOR.md `price_max`: no order over 98c, buy or
+    sell; a ticket over it is skipped unplaced). A sale at our number over it becomes a HOLD: the bet rides to the end
+    and is sold first when a new bet needs the cash (João, 2026-12-08: "Sell 98c+ only to fund a new bet"). An EXIT
+    is limited at the ceiling, where it fills at the bids over it. Returns (verdict, price, a note for the decision)."""
+    top = C.EXECUTOR_PRICE_MAX
+    if verdict == "SELL" and price > top + 1e-9:
+        return "HOLD", 0.0, (f"; a sale at our number would sit over the server's {top * 100:.0f}c ceiling: held to "
+                             f"the end, sold first when a new bet needs the cash")
+    if verdict == "EXIT" and price > top + 1e-9:
+        return verdict, top, f"; limited at the server's {top * 100:.0f}c ceiling, it fills at the bids over it"
+    return verdict, price, ""
+
+
 def cmd_review(args):
     """A held position after the blind re-estimate: HOLD, SELL as a maker, or EXIT (design section 8)."""
     session = _session(args)
@@ -1108,8 +1224,9 @@ def cmd_review(args):
     q_inf = args.q_informed if args.q_informed is not None else f.get("q_informed", f["q_blind"])
     q = B.blend(q_inf, quote.mid)
     verdict, price, edge = B.review(q, quote, side)
+    verdict, price, ceiling = _ceiling(verdict, price)
     print(f"{m.get('question')} ({side}, {pos['shares']:g} sh): blend {_pct(q)} vs market {_pct(quote.mid)} · "
-          f"edge {edge * 100:+.1f} points on our side · {verdict}" + (f" at {price:.3f}" if price else ""))
+          f"edge {edge * 100:+.1f} points on our side · {verdict}" + (f" at {price:.3f}" if price else "") + ceiling)
     if pos.get("kind") == "catalyst" and pos.get("exit"):
         print(f"  catalyst exit plan: {pos['exit']}")
     if args.record and verdict in ("SELL", "EXIT") and _state().get("mode") == "live" and _no_slot(False):
@@ -1117,7 +1234,7 @@ def cmd_review(args):
     if args.record:               # every verdict keeps the council's informed number for the scorecard
         L.append(C.FORECASTS, {"id": f["id"], "q_informed": q_inf, "q_blend": q, "p_reveal": quote.mid,
                                "decision": f"{verdict} {side}" + (f" at {price:.3f}" if price else "") +
-                                           f" (edge {edge * 100:+.1f} points)"})
+                                           f" (edge {edge * 100:+.1f} points{ceiling})"})
     if args.record and verdict in ("SELL", "EXIT"):
         bid, ask = quote.of(side)
         mid = (bid + ask) / 2
@@ -1149,7 +1266,7 @@ def cmd_review(args):
             print(f"Recorded a paper {verdict} of {pos['shares']:g} shares at {price:.3f}, resting above the mid "
                   f"({mid:.3f}) until {t['expires']}: it fills at {price:.3f} only if a later mark's bid reaches it.")
         else:
-            fill = price if taker else min(price, mid)
+            fill = max(price, bid) if taker else min(price, mid)   # a limit under the bid fills at the bid
             L.append(C.TICKETS, {**base, "shares": pos["shares"], "mode": "paper", "status": "filled",
                                  "fill_price": fill})
             print(f"Recorded a paper {verdict} of {pos['shares']:g} shares at {fill:.3f}.")

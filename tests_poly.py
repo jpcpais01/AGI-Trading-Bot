@@ -851,6 +851,72 @@ def test_card_lists_each_held_bet_a_council_re_checked():
         path.unlink()
 
 
+def test_selling_98c_bets_to_fund_a_bet_short_of_cash():
+    """João, 2026-12-08: "sell automatically when it gets to 98c ... it frees money for other bets", then his pick
+    "Sell 98c+ only to fund a new bet". The planner says what cash alone blocks; held bets bidding 98c+ are sold for it,
+    the highest bid first, whole, at the server's 98c ceiling (filling at the bids over it); the rest ride to the end."""
+    from poly import cli
+    quote = B.Quote(0.14, 0.16, fee_rate=0.0)                # our NO side bids 84c, asks 86c
+    roomy = B.Book(nav=100.0, cash=100.0)
+    rich = B.plan(0.05, quote, roomy, "9", taker=True)
+    assert rich.ok and rich.binding != "cash" and abs(rich.want - rich.stake) < 1e-9 and rich.room >= rich.stake
+    poor = B.plan(0.05, quote, B.Book(nav=100.0, cash=5.0), "9", taker=True)
+    assert poor.ok and poor.binding == "cash" and abs(poor.room - 5.0) < 1e-9, poor
+    assert abs(poor.want - rich.stake) < 1e-9 and "(capped by cash)" in poor.reason   # $5 now; the full stake wanted
+    broke = B.plan(0.05, quote, B.Book(nav=100.0, cash=2.0), "9", taker=True)         # under the minimum order
+    assert not broke.ok and broke.binding == "cash" and abs(broke.want - rich.stake) < 1e-9, broke
+    # The held bets: two bid 98c+ (the dearer sold first), one does not, one has an order resting on it.
+    acct = {"positions": {("1", "NO"): {"shares": 10.0, "kind": "hold", "question": "Will A happen?"},
+                          ("2", "NO"): {"shares": 8.0, "kind": "hold", "question": "Will B happen?"},
+                          ("3", "YES"): {"shares": 9.0, "kind": "hold", "question": "Will C happen?"},
+                          ("4", "NO"): {"shares": 7.0, "kind": "hold", "question": "Will D happen?"}}}
+    tix = [{"id": f"s:{i}:1", "market": str(i), "side": side, "action": "BUY", "token": f"t{i}", "condition_id": f"0x{i}",
+            "slug": f"m-{i}", "question": f"Will {c} happen?", "fee_rate": 0.0, "fee_exp": 1.0}
+           for i, side, c in ((1, "NO", "A"), (2, "NO", "B"), (3, "YES", "C"), (4, "NO", "D"))]
+    books = {"t1": [("0.981", "4"), ("0.98", "100")], "t2": [("0.99", "3"), ("0.97", "50")],
+             "t3": [("0.95", "100")], "t4": [("0.995", "100")]}
+    saved = L.tickets, S.fetch_book, cli._busy
+    L.tickets = lambda path=None: tix
+    S.fetch_book = lambda token: {"bid": max(float(p) for p, _ in books[token]),
+                                  "bids": [{"price": p, "size": z} for p, z in books[token]]}
+    cli._busy = lambda market: [{"id": "x"}] if str(market) == "4" else []
+    try:
+        cands = cli._recyclable(acct, "9")
+    finally:
+        L.tickets, S.fetch_book, cli._busy = saved
+    assert [(c["market"], c["bid"]) for c in cands] == [("2", 0.99), ("1", 0.981)], cands
+    assert abs(cands[0]["now"] - 3 * 0.99) < 1e-9 and abs(cands[0]["rests"] - 5) < 1e-9   # 5 rest for want of bids
+    assert abs(cands[1]["now"] - (4 * 0.981 + 6 * 0.98)) < 1e-9 and cands[1]["rests"] == 0
+    # Recorded: whole bets, the dearer first, until the need is met; limits at the server's 98c ceiling.
+    for path in (C.TICKETS,):
+        if path.exists():
+            path.unlink()
+    got = cli._recycle("20261209-1341", 5.0, "9", cands, True, True, 8.0)
+    sold = [t for t in L.tickets() if t.get("why") == "RECYCLE"]
+    assert len(sold) == 1 and sold[0]["market"] == "2" and sold[0]["price"] == C.EXECUTOR_PRICE_MAX == 0.98, sold
+    assert sold[0]["shares"] == 8.0 and sold[0]["action"] == "SELL" and sold[0]["post_only"] is False
+    assert sold[0]["token"] == "t2" and sold[0]["fund"] == "9" and abs(got - (2.97 + 5 * 0.98)) < 1e-9
+    assert cli._recycling() == sold                      # resting: `size` waits for it before buying
+    got = cli._recycle("20261209-1341", 20.0, "9", cands, True, False, 8.0)       # paper: filled at the bid
+    paper = [t for t in L.tickets() if t.get("why") == "RECYCLE" and t.get("mode") == "paper"]
+    assert [(t["market"], t["fill_price"]) for t in paper] == [("2", 0.99), ("1", 0.981)], paper
+    C.TICKETS.unlink()
+
+
+def test_review_sales_stay_inside_the_servers_ceiling():
+    """João's server places no order over 98c (EXECUTOR.md price_max): a review's sale at our number over it was a
+    ticket the server would skip. It holds instead (sold first when a new bet needs the cash); an exit is limited at
+    98c, where it fills at the bids over it."""
+    from poly import cli
+    from poly import executor as X
+    assert C.EXECUTOR_PRICE_MAX == X.DEFAULTS["price_max"] and C.RECYCLE_AT >= C.EXECUTOR_PRICE_MAX
+    verdict, price, _ = B.review(0.012, B.Quote(0.013, 0.017, tick=0.001), "NO")   # our NO 98.8%, the market's 98.5%
+    assert verdict == "SELL" and price > 0.98
+    assert cli._ceiling(verdict, price)[:2] == ("HOLD", 0.0)
+    assert cli._ceiling("EXIT", 0.985)[:2] == ("EXIT", 0.98) and "fills at the bids over it" in cli._ceiling("EXIT", 0.985)[2]
+    assert cli._ceiling("SELL", 0.93) == ("SELL", 0.93, "") and cli._ceiling("HOLD", 0.0) == ("HOLD", 0.0, "")
+
+
 # ---- the clock and its lock ----
 
 def test_clock_and_lock():
