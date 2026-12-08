@@ -19,3 +19,19 @@
 - 2026-12-08: **the stats card called the spread a crowd move.** On the day of the buys it said the crowd had moved
   against us by 0.7 points a bet; no price had moved, the 0.7 was the half-spread and fee of buying at the ask. The
   scorecard now keeps the two apart (PR 92).
+- 2026-12-08 (second council, PR 93): **the censors were split, as the watch line above said.** Censors ran 19-39
+  minutes and gated the seats (one wrote nothing for 33 minutes, one hit the output limit after six files). Now one
+  censor a researcher, its cards written one file a market. The blind pass still closed at 68 minutes.
+- 2026-12-08: **the recusal rule missed Anthropic's CEO.** "Dario Amodei TIME Person of the Year" reached the agenda
+  because the pattern named only the company and the model; it now names Amodei, and the field that lists him goes
+  whole (PR 93). The agenda was rescanned before any research.
+- 2026-12-08: **a stale base rate flipped a market.** The blind room priced the next Russia-Ukraine senior meeting at
+  7% on "no talks since February"; phase 2 found a round in Abu Dhabi on Nov 10-11 and a next round "agreed", and
+  the room went to 27%, above the crowd. The recency questions from PR 91 asked for the last seven days and the most
+  recent comparable case; for "the next X by a date" markets the first search is the latest X itself, dated.
+- 2026-12-08: **seats flag their own room's numbers.** Two counted the other seats' blind numbers in a phase 2 ask
+  as a LEAK, three the heading "the council's side". Asks now carry the reasons without numbers (PR 93).
+- 2026-12-08: **official page vs press (check after Dec 9).** In the Swiss by-election the seats priced Chiesa at
+  3.5% on press reports of an Aeschi-Graber ticket, discounting the researcher's read of the parliament's own page
+  (Aeschi and Chiesa); the crowd had Chiesa the favourite. No trade (our side was outside the band). If Chiesa wins on
+  Dec 9, write the rule: an official source beats press reports of the same fact.
