@@ -1,0 +1,294 @@
+# LEVELS 2026-12-08 (PORTFOLIO QUICK), run from 17:53 UTC
+
+================ IBM --side long --horizon 8w (17:53:19 UTC) ================
+xyz:IBM px 284.915  ATR(1d) 8.358 (2.93%)  spread 3.9bp  profile 541 bars, swings 151 bars  [multi-week (daily swings; the perp's own history is ~4 months: check the cash index's older lows) for a 8w horizon]
+  POC 245.258  value area 233.092-258.262  range 217.99-285.11
+  volume gaps (LVN, fast):       261.199  262.877-265.394  282.173-283.851
+  pools above (stops of shorts): none within 4 ATR
+  pools below (stops of longs):  none within 4 ATR
+  prior UTC day H/L: 279.59 / 267.37   round numbers: 275 300
+  LONG from 284.915: obvious stop 245.682
+     BEYOND-LIQUIDITY stop 237.643  (16.59% / 5.7 ATR away)  nearest pool 246.1 (1 touch); volume node 241.482-249.872 (53% of volume) defends it; second pool 240.37 within 0.6 ATR behind: same sweep; +0.3 ATR + 2x spread buffer
+     size on $97: 2% -> $12 (0.1x)  3% -> $17 (0.2x)  5% -> $29 (0.3x)   (the book's cap 1.7x of NAV; min order $10)
+     weights: 0.25x loses 4.2%  0.5x loses 8.4%  1x loses 16.8%   largest weight inside the 5% cap: 0.30x
+     obvious stop: noise touches it 48% within 1344h (0.71 sd)
+     ODDS over 1344h (1 sd = 19.31%): stop 16.59% away = 0.86 sd, noise touches it 39% of the time; no TP (trail it). Costs 24 bp
+THESIS-BREAK LEVELS for a long (IBM's underlying, 501 daily closes; the stop goes a little beyond the level that kills the thesis):
+  weekly swing low                             263.56    7.5% below  needs 2.0x or less  5% cap -> weight <= 0.61x
+  200-day average                              244.299   14.3% below  needs 2.0x or less  5% cap -> weight <= 0.33x
+  weekly swing low                             243.68   14.5% below  needs 2.0x or less  5% cap -> weight <= 0.33x
+  weekly swing low                             238.25   16.4% below  needs 2.0x or less  5% cap -> weight <= 0.29x
+  100-day average                              236.397   17.0% below  needs 2.0x or less  5% cap -> weight <= 0.28x
+  weekly swing low                             233.36   18.1% below  needs 2.0x or less  5% cap -> weight <= 0.27x
+  52-week low                                  199.19   30.1% below  needs 2.0x or less  5% cap -> weight <= 0.16x
+  2-year low                                   199.19   30.1% below  needs 2.0x or less  5% cap -> weight <= 0.16x
+  near liquidation at 2x (--stop liq; counts in the caps) 169.582   40.5% below  needs 2.0x or less  5% cap -> weight <= 0.12x
+
+================ CRWD --side long --horizon 8w (17:53:29 UTC) ================
+xyz:CRWD px 262.94  ATR(1d) 14.31 (5.44%)  spread 3.8bp  profile 541 bars, swings 113 bars  [multi-week (daily swings; the perp's own history is ~4 months: check the cash index's older lows) for a 8w horizon]
+  POC 238.152  value area 230.733-272.964  range 195.35-286.66
+  volume nodes (HVN, defended):  227.309-231.874 (7%)  233.015-248.995 (33%)  258.126-270.681 (22%)
+  volume gaps (LVN, fast):       282.665
+  pools above (stops of shorts): 272.24  278.94x3  286.66
+  pools below (stops of longs):  261.54  245.56  230.38  224.79  218.42x2  213.71x2
+  prior UTC day H/L: 276.83 / 243.83   round numbers: 250 275
+  LONG from 262.94: obvious stop 244.844
+     BEYOND-LIQUIDITY stop 209.216  (20.43% / 3.8 ATR away)  nearest pool 245.56 (1 touch); volume node 233.015-248.995 (33% of volume) defends it; second pool 224.79 within 0.6 ATR behind: same sweep; pool 213.71 sat 0.46 ATR behind the stop: moved past it; +0.3 ATR + 2x spread buffer
+     size on $97: 2% -> $9 (0.1x)  3% -> $14 (0.1x)  5% -> $23 (0.2x)   (the book's cap 1.7x of NAV; min order $10)
+     weights: 0.25x loses 5.2%  0.5x loses 10.3%  1x loses 20.6%   largest weight inside the 5% cap: 0.24x
+     obvious stop: noise touches it 82% within 1344h (0.23 sd)
+     ODDS over 1344h (1 sd = 30.52%): stop 20.43% away = 0.67 sd, noise touches it 50% of the time; no TP (trail it). Costs 24 bp.  !! stop sits inside the horizon's noise
+THESIS-BREAK LEVELS for a long (CRWD's underlying, 501 daily closes; the stop goes a little beyond the level that kills the thesis):
+  100-day average                              229.056   12.9% below  needs 2.0x or less  5% cap -> weight <= 0.36x
+  weekly swing low                             213.22   18.9% below  needs 2.0x or less  5% cap -> weight <= 0.25x
+  weekly swing low                             194.7   26.0% below  needs 2.0x or less  5% cap -> weight <= 0.19x
+  200-day average                              183.616   30.2% below  needs 2.0x or less  5% cap -> weight <= 0.16x
+  weekly swing low                             181.24   31.1% below  needs 2.0x or less  5% cap -> weight <= 0.16x
+  weekly swing low                             174.14   33.8% below  needs 2.0x or less  5% cap -> weight <= 0.14x
+  near liquidation at 2x (--stop liq; counts in the caps) 156.503   40.5% below  needs 2.0x or less  5% cap -> weight <= 0.12x
+  52-week low                                  85.68   67.4% below  needs 1.2x or less  5% cap -> weight <= 0.07x
+  2-year low                                   74.5   71.7% below  needs 1.1x or less  5% cap -> weight <= 0.07x
+
+================ COST --side long --horizon 8w (17:53:39 UTC) ================
+xyz:COST px 1084.25  ATR(1d) 18.13 (1.67%)  spread 0.9bp  profile 541 bars, swings 151 bars  [multi-week (daily swings; the perp's own history is ~4 months: check the cash index's older lows) for a 8w horizon]
+  POC 1087.13  value area 1069.3-1108.19  range 865.1-1124.4
+  volume nodes (HVN, defended):  1062.82-1114.68 (80%)
+  volume gaps (LVN, fast):       1032.02
+  pools above (stops of shorts): 1104.5  1124.4x2
+  pools below (stops of longs):  1081.5  1069.6  1059
+  prior UTC day H/L: 1117.7 / 1094.3   round numbers: 1050 1100
+  LONG from 1084.25: obvious stop 1068.69
+     BEYOND-LIQUIDITY stop 1053.36  (2.85% / 1.7 ATR away)  nearest pool 1069.6 (1 touch); volume node 1062.82-1114.68 (80% of volume) defends it; second pool 1059 within 0.6 ATR behind: same sweep; +0.3 ATR + 2x spread buffer
+     size on $97: 2% -> $63 (0.6x)  3% -> $94 (1.0x)  5% -> $157 (1.6x)   (the book's cap 1.7x of NAV; min order $10)
+     weights: 0.25x loses 0.8%  0.5x loses 1.5%  1x loses 3.1%   largest weight inside the 5% cap: 1.62x
+     obvious stop: noise touches it 84% within 1344h (0.20 sd)
+     ODDS over 1344h (1 sd = 7.08%): stop 2.85% away = 0.40 sd, noise touches it 69% of the time; no TP (trail it). Costs 24 bp.  !! stop sits inside the horizon's noise
+THESIS-BREAK LEVELS for a long (COST's underlying, 501 daily closes; the stop goes a little beyond the level that kills the thesis):
+  200-day average                              984.347    9.2% below  needs 2.0x or less  5% cap -> weight <= 0.50x
+  100-day average                              980.957    9.5% below  needs 2.0x or less  5% cap -> weight <= 0.49x
+  weekly swing low                             973.9   10.2% below  needs 2.0x or less  5% cap -> weight <= 0.46x
+  weekly swing low                             966   10.9% below  needs 2.0x or less  5% cap -> weight <= 0.43x
+  weekly swing low                             961   11.4% below  needs 2.0x or less  5% cap -> weight <= 0.41x
+  weekly swing low                             960.46   11.4% below  needs 2.0x or less  5% cap -> weight <= 0.41x
+  52-week low                                  844.06   22.2% below  needs 2.0x or less  5% cap -> weight <= 0.22x
+  2-year low                                   844.06   22.2% below  needs 2.0x or less  5% cap -> weight <= 0.22x
+  near liquidation at 2x (--stop liq; counts in the caps) 620.965   42.7% below  needs 2.0x or less  5% cap -> weight <= 0.12x
+
+================ TLT --side long --horizon 8w (17:53:49 UTC) ================
+xyz:TLT px 80.8375  ATR(1d) 0.9752 (1.21%)  spread 2.8bp  profile 493 bars, swings 83 bars  [multi-week (daily swings; the perp's own history is ~4 months: check the cash index's older lows) for a 8w horizon]
+  POC 81.4074  value area 79.0419-82.3881  range 76.388-85.619
+  volume nodes (HVN, defended):  77.5419-78.0034 (7%)  79.2727-82.3881 (68%)
+  volume gaps (LVN, fast):       83.2536-84.1767  84.6382
+  pools above (stops of shorts): 80.886  82.391x2  82.799x3
+  pools below (stops of longs):  80.676  79.349x2  78.048  77.639
+  prior UTC day H/L: 80.741 / 80.209   round numbers: 80 82.5
+  LONG from 80.8375: obvious stop 79.3002
+     BEYOND-LIQUIDITY stop 78.9341  (2.35% / 2.0 ATR away)  nearest pool 79.349 (2 touches); volume node 79.2727-82.3881 (68% of volume) defends it; +0.3 ATR + 2x spread buffer
+     size on $97: 2% -> $75 (0.8x)  3% -> $112 (1.2x)  5% -> $187 (1.9x)   (the book's cap 1.7x of NAV; min order $10)
+     weights: 0.25x loses 0.6%  0.5x loses 1.3%  1x loses 2.6%   largest weight inside the 5% cap: 1.70x
+     obvious stop: noise touches it 66% within 1344h (0.44 sd)
+     ODDS over 1344h (1 sd = 4.35%): stop 2.35% away = 0.54 sd, noise touches it 59% of the time; no TP (trail it). Costs 24 bp.  !! stop sits inside the horizon's noise
+THESIS-BREAK LEVELS for a long (TLT's underlying, 501 daily closes; the stop goes a little beyond the level that kills the thesis):
+  200-day average                              83.68  (above the price)
+  100-day average                              81.1292  (above the price)
+  weekly swing low                             79.11    2.1% below  needs 2.0x or less  5% cap -> weight <= 1.57x
+  52-week low                                  76.43    5.5% below  needs 2.0x or less  5% cap -> weight <= 0.77x
+  2-year low                                   76.43    5.5% below  needs 2.0x or less  5% cap -> weight <= 0.77x
+  weekly swing low                             76.43    5.5% below  needs 2.0x or less  5% cap -> weight <= 0.77x
+  near liquidation at 2x (--stop liq; counts in the caps) 46.2967   42.7% below  needs 2.0x or less  5% cap -> weight <= 0.11x
+
+================ XYZ100 --side long --horizon 26w (17:53:59 UTC) ================
+xyz:XYZ100 px 26663.5  ATR(1d) 656.7 (2.46%)  spread 0.4bp  profile 541 bars, swings 151 bars  [multi-week (daily swings; the perp's own history is ~4 months: check the cash index's older lows) for a 26w horizon]
+  POC 26978.8  value area 25167.5-29192.5  range 24926-31366
+  volume nodes (HVN, defended):  26536-27663 (34%)  28951-29192.5 (5%)
+  pools above (stops of shorts): 27029  27776  28619x2  28842  29206
+  pools below (stops of longs):  26254  24926x2
+  prior UTC day H/L: 27044 / 26344   round numbers: 26000 27000
+  LONG from 26663.5: obvious stop 26221.2
+     BEYOND-LIQUIDITY stop 26055  (2.28% / 0.9 ATR away)  nearest pool 26254 (1 touch); +0.3 ATR + 2x spread buffer
+     size on $97: 2% -> $77 (0.8x)  3% -> $115 (1.2x)  5% -> $192 (2.0x)   (the book's cap 1.7x of NAV; min order $10)
+     weights: 0.25x loses 0.6%  0.5x loses 1.3%  1x loses 2.5%   largest weight inside the 5% cap: 1.70x
+     obvious stop: noise touches it 94% within 4368h (0.07 sd)
+     ODDS over 4368h (1 sd = 22.38%): stop 2.28% away = 0.10 sd, noise touches it 92% of the time; no TP (trail it). Costs 24 bp.  !! stop sits inside the horizon's noise
+THESIS-BREAK LEVELS for a long (XYZ100's underlying, 501 daily closes; the stop goes a little beyond the level that kills the thesis):
+  100-day average                              28934.4  (above the price)
+  200-day average                              28178.9  (above the price)
+  weekly swing low                             24910.5    6.6% below  needs 2.0x or less  5% cap -> weight <= 0.73x
+  weekly swing low                             24647.6    7.6% below  needs 2.0x or less  5% cap -> weight <= 0.64x
+  weekly swing low                             23854   10.5% below  needs 2.0x or less  5% cap -> weight <= 0.46x
+  weekly swing low                             22959.7   13.9% below  needs 2.0x or less  5% cap -> weight <= 0.35x
+  52-week low                                  22841.4   14.3% below  needs 2.0x or less  5% cap -> weight <= 0.34x
+  2-year low                                   16542.2   38.0% below  needs 2.0x or less  5% cap -> weight <= 0.13x
+  disaster stop (90% of the way to liquidation at 2x) 15070.7   43.5% below  needs 2.0x or less  5% cap -> weight <= 0.11x
+
+================ SP500 --side long --horizon 26w (17:54:08 UTC) ================
+xyz:SP500 px 7242.25  ATR(1d) 108.3 (1.49%)  spread 0.1bp  profile 541 bars, swings 151 bars  [multi-week (daily swings; the perp's own history is ~4 months: check the cash index's older lows) for a 26w horizon]
+  POC 7693.9  value area 7365.45-7831.26  range 6887.7-7843.2
+  volume nodes (HVN, defended):  7293.79-7413.22 (19%)  7556.55-7747.65 (44%)
+  volume gaps (LVN, fast):       7048.94  7120.6
+  pools above (stops of shorts): 7300.5  7425.3  7488.2  7524  7584  7649.8
+  pools below (stops of longs):  6971.8  6887.7
+  prior UTC day H/L: 7319.5 / 7201.4   round numbers: 7100 7200 7300 7400
+  LONG from 7242.25: obvious stop 6966.39
+     BEYOND-LIQUIDITY stop 6855.02  (5.35% / 3.6 ATR away)  nearest pool 6971.8 (1 touch); pool 6887.7 sat 0.48 ATR behind the stop: moved past it; +0.3 ATR + 2x spread buffer
+     size on $97: 2% -> $35 (0.4x)  3% -> $52 (0.5x)  5% -> $87 (0.9x)   (the book's cap 1.7x of NAV; min order $10)
+     weights: 0.25x loses 1.4%  0.5x loses 2.8%  1x loses 5.6%   largest weight inside the 5% cap: 0.90x
+     obvious stop: noise touches it 78% within 4368h (0.27 sd)
+     ODDS over 4368h (1 sd = 13.87%): stop 5.35% away = 0.39 sd, noise touches it 70% of the time; no TP (trail it). Costs 24 bp.  !! stop sits inside the horizon's noise
+THESIS-BREAK LEVELS for a long (SP500's underlying, 501 daily closes; the stop goes a little beyond the level that kills the thesis):
+  100-day average                              7591.19  (above the price)
+  200-day average                              7370.86  (above the price)
+  weekly swing low                             7237.85    0.1% below  needs 2.0x or less  5% cap -> weight <= 14.72x
+  weekly swing low                             6882.66    5.0% below  needs 2.0x or less  5% cap -> weight <= 0.96x
+  weekly swing low                             6720.43    7.2% below  needs 2.0x or less  5% cap -> weight <= 0.67x
+  weekly swing low                             6550.78    9.5% below  needs 2.0x or less  5% cap -> weight <= 0.51x
+  52-week low                                  6316.91   12.8% below  needs 2.0x or less  5% cap -> weight <= 0.38x
+  2-year low                                   4835.04   33.2% below  needs 2.0x or less  5% cap -> weight <= 0.15x
+  disaster stop (90% of the way to liquidation at 2x) 4050.01   44.1% below  needs 2.0x or less  5% cap -> weight <= 0.11x
+
+================ LLY --side long --horizon 10w (17:54:18 UTC) ================
+xyz:LLY px 1430.45  ATR(1d) 34.89 (2.44%)  spread 0.7bp  profile 541 bars, swings 151 bars  [multi-week (daily swings; the perp's own history is ~4 months: check the cash index's older lows) for a 10w horizon]
+  POC 1415.96  value area 1191.82-1484.38  range 1111.6-1489.1
+  volume nodes (HVN, defended):  1380.57-1446.63 (40%)
+  volume gaps (LVN, fast):       1326.3
+  pools above (stops of shorts): 1433.9  1453.2x2  1475.4  1489.1
+  pools below (stops of longs):  1373  1335.6x2
+  prior UTC day H/L: 1452.8 / 1408.7   round numbers: 1400 1500
+  LONG from 1430.45: obvious stop 1371.26
+     BEYOND-LIQUIDITY stop 1362.33  (4.76% / 2.0 ATR away)  nearest pool 1373 (1 touch); +0.3 ATR + 2x spread buffer
+     size on $97: 2% -> $39 (0.4x)  3% -> $58 (0.6x)  5% -> $97 (1.0x)   (the book's cap 1.7x of NAV; min order $10)
+     weights: 0.25x loses 1.2%  0.5x loses 2.5%  1x loses 5.0%   largest weight inside the 5% cap: 1.00x
+     obvious stop: noise touches it 76% within 1680h (0.30 sd)
+     ODDS over 1680h (1 sd = 13.76%): stop 4.76% away = 0.35 sd, noise touches it 73% of the time; no TP (trail it). Costs 24 bp.  !! stop sits inside the horizon's noise
+THESIS-BREAK LEVELS for a long (LLY's underlying, 501 daily closes; the stop goes a little beyond the level that kills the thesis):
+  100-day average                              1248.81   12.7% below  needs 2.0x or less  5% cap -> weight <= 0.37x
+  200-day average                              1138.12   20.4% below  needs 2.0x or less  5% cap -> weight <= 0.24x
+  weekly swing low                             1131.21   20.9% below  needs 2.0x or less  5% cap -> weight <= 0.23x
+  weekly swing low                             1113.29   22.2% below  needs 2.0x or less  5% cap -> weight <= 0.22x
+  weekly swing low                             1109.15   22.5% below  needs 2.0x or less  5% cap -> weight <= 0.21x
+  weekly swing low                             1079.22   24.6% below  needs 2.0x or less  5% cap -> weight <= 0.20x
+  near liquidation at 2x (--stop liq; counts in the caps) 851.407   40.5% below  needs 2.0x or less  5% cap -> weight <= 0.12x
+  52-week low                                  850.51   40.5% below  needs 1.9x or less  5% cap -> weight <= 0.12x
+  2-year low                                   623.78   56.4% below  needs 1.4x or less  5% cap -> weight <= 0.09x
+
+================ AAPL --side long --horizon 8w (17:54:27 UTC) ================
+xyz:AAPL px 352.345  ATR(1d) 6.844 (1.94%)  spread 0.3bp  profile 541 bars, swings 151 bars  [multi-week (daily swings; the perp's own history is ~4 months: check the cash index's older lows) for a 8w horizon]
+  POC 346.577  value area 336.001-354.59  range 309.72-361
+  volume nodes (HVN, defended):  337.924-353.308 (64%)
+  volume gaps (LVN, fast):       326.707
+  pools above (stops of shorts): 352.7  355.16  361x2
+  pools below (stops of longs):  340.44x2  336.92  330.74  328.28  325.95
+  prior UTC day H/L: 352.11 / 344.35   round numbers: 340 350 360
+  LONG from 352.345: obvious stop 340.098
+     BEYOND-LIQUIDITY stop 334.847  (4.97% / 2.6 ATR away)  nearest pool 340.44 (2 touches); volume node 337.924-353.308 (64% of volume) defends it; second pool 336.92 within 0.6 ATR behind: same sweep; +0.3 ATR + 2x spread buffer
+     size on $97: 2% -> $37 (0.4x)  3% -> $56 (0.6x)  5% -> $93 (1.0x)   (the book's cap 1.7x of NAV; min order $10)
+     weights: 0.25x loses 1.3%  0.5x loses 2.6%  1x loses 5.2%   largest weight inside the 5% cap: 0.96x
+     obvious stop: noise touches it 69% within 1344h (0.40 sd)
+     ODDS over 1344h (1 sd = 8.64%): stop 4.97% away = 0.58 sd, noise touches it 57% of the time; no TP (trail it). Costs 24 bp.  !! stop sits inside the horizon's noise
+THESIS-BREAK LEVELS for a long (AAPL's underlying, 501 daily closes; the stop goes a little beyond the level that kills the thesis):
+  100-day average                              333.535    5.3% below  needs 2.0x or less  5% cap -> weight <= 0.90x
+  weekly swing low                             325.81    7.5% below  needs 2.0x or less  5% cap -> weight <= 0.64x
+  weekly swing low                             325.33    7.7% below  needs 2.0x or less  5% cap -> weight <= 0.63x
+  200-day average                              307.885   12.6% below  needs 2.0x or less  5% cap -> weight <= 0.39x
+  weekly swing low                             300   14.9% below  needs 2.0x or less  5% cap -> weight <= 0.33x
+  weekly swing low                             273.75   22.3% below  needs 2.0x or less  5% cap -> weight <= 0.22x
+  52-week low                                  243.42   30.9% below  needs 2.0x or less  5% cap -> weight <= 0.16x
+  near liquidation at 2x (--stop liq; counts in the caps) 201.793   42.7% below  needs 2.0x or less  5% cap -> weight <= 0.12x
+  2-year low                                   169.21   52.0% below  needs 1.6x or less  5% cap -> weight <= 0.10x
+
+================ TTWO --side long --horizon 10w (17:54:36 UTC) ================
+xyz:TTWO px 235.905  ATR(1d) 10.47 (4.44%)  spread 3.8bp  profile 176 bars, swings 30 bars  [multi-week (daily swings; the perp's own history is ~4 months: check the cash index's older lows) for a 10w horizon]
+  POC 212.899  value area 205.408-223.646  range 196.94-249.05
+  volume nodes (HVN, defended):  206.711-222.995 (67%)
+  volume gaps (LVN, fast):       198.568-199.22  238.302
+  pools above (stops of shorts): 245.2  249.05
+  pools below (stops of longs):  200.63
+  prior UTC day H/L: 237.5 / 229.7   round numbers: 225 250
+  LONG from 235.905: obvious stop 200.107
+     BEYOND-LIQUIDITY stop 197.31  (16.36% / 3.7 ATR away)  nearest pool 200.63 (1 touch); +0.3 ATR + 2x spread buffer
+     size on $97: 2% -> $12 (0.1x)  3% -> $17 (0.2x)  5% -> $29 (0.3x)   (the book's cap 1.7x of NAV; min order $10)
+     weights: 0.25x loses 4.1%  0.5x loses 8.3%  1x loses 16.6%   largest weight inside the 5% cap: 0.30x
+     obvious stop: noise touches it 47% within 1680h (0.72 sd)
+     ODDS over 1680h (1 sd = 21.04%): stop 16.36% away = 0.78 sd, noise touches it 44% of the time; no TP (trail it). Costs 24 bp
+THESIS-BREAK LEVELS for a long (TTWO's underlying, 501 daily closes; the stop goes a little beyond the level that kills the thesis):
+  weekly swing low                             228.2    3.3% below  needs 2.0x or less  5% cap -> weight <= 1.37x
+  weekly swing low                             227.25    3.7% below  needs 2.0x or less  5% cap -> weight <= 1.23x
+  weekly swing low                             222.12    5.8% below  needs 2.0x or less  5% cap -> weight <= 0.80x
+  100-day average                              220.501    6.5% below  needs 2.0x or less  5% cap -> weight <= 0.72x
+  200-day average                              220.174    6.7% below  needs 2.0x or less  5% cap -> weight <= 0.71x
+  weekly swing low                             216.34    8.3% below  needs 2.0x or less  5% cap -> weight <= 0.58x
+  52-week low                                  183.86   22.1% below  needs 2.0x or less  5% cap -> weight <= 0.22x
+  2-year low                                   177.35   24.8% below  needs 2.0x or less  5% cap -> weight <= 0.20x
+  near liquidation at 2x (--stop liq; counts in the caps) 140.411   40.5% below  needs 2.0x or less  5% cap -> weight <= 0.12x
+
+================ SPCX --side long --horizon 8w (18:07:27 UTC; idea at the reveal) ================
+xyz:SPCX px 133.445  ATR(1d) 6.852 (5.13%)  spread 0.7bp  profile 541 bars, swings 151 bars  [multi-week (daily swings; the perp's own history is ~4 months: check the cash index's older lows) for a 8w horizon]
+  POC 148.658  value area 129.615-153.71  range 114.07-176.25
+  volume nodes (HVN, defended):  131.169-152.933 (66%)
+  volume gaps (LVN, fast):       117.568-119.122
+  pools above (stops of shorts): 141.71x3  142.78  149.36x3  151.41x2  152.13  156.79x2  158.04
+  pools below (stops of longs):  130.47  127.48  119.4x2  114.07  107.1
+  prior UTC day H/L: 137.06 / 126.91   round numbers: 120 130 140
+  LONG from 133.445: obvious stop 130.127
+     BEYOND-LIQUIDITY stop 125.404  (6.03% / 1.2 ATR away)  nearest pool 130.47 (1 touch); second pool 127.48 within 0.6 ATR behind: same sweep; +0.3 ATR + 2x spread buffer
+     size on $97: 2% -> $31 (0.3x)  3% -> $46 (0.5x)  5% -> $77 (0.8x)   (the book's cap 1.7x of NAV; min order $10)
+     weights: 0.25x loses 1.6%  0.5x loses 3.1%  1x loses 6.3%   largest weight inside the 5% cap: 0.80x
+     obvious stop: noise touches it 93% within 1344h (0.09 sd)
+     ODDS over 1344h (1 sd = 27.53%): stop 6.03% away = 0.22 sd, noise touches it 83% of the time; no TP (trail it). Costs 24 bp.  !! stop sits inside the horizon's noise
+THESIS-BREAK LEVELS for a long (SPCX's underlying, 124 daily closes; the stop goes a little beyond the level that kills the thesis):
+  100-day average                              140.24  (above the price)
+  weekly swing low                             120.39    9.8% below  needs 2.0x or less  5% cap -> weight <= 0.48x
+  weekly swing low                             112.93   15.4% below  needs 2.0x or less  5% cap -> weight <= 0.31x
+  weekly swing low                             104.83   21.4% below  needs 2.0x or less  5% cap -> weight <= 0.23x
+  52-week low                                  104.83   21.4% below  needs 2.0x or less  5% cap -> weight <= 0.23x
+  near liquidation at 2x (--stop liq; counts in the caps) 76.4258   42.7% below  needs 2.0x or less  5% cap -> weight <= 0.12x
+
+================ AVGO --side long --horizon 8w (18:07:36 UTC; idea at the reveal) ================
+xyz:AVGO px 307.72  ATR(1d) 14.76 (4.80%)  spread 2.6bp  profile 541 bars, swings 151 bars  [multi-week (daily swings; the perp's own history is ~4 months: check the cash index's older lows) for a 8w horizon]
+  POC 354.486  value area 317.931-365.388  range 278.17-380.78
+  volume nodes (HVN, defended):  312.801-320.497 (11%)  330.758-365.388 (57%)
+  volume gaps (LVN, fast):       283.942-286.507
+  pools above (stops of shorts): 341.91x2  347.47  354  362.02
+  pools below (stops of longs):  301.09  288.46x2  278.17
+  prior UTC day H/L: 319.27 / 300.77   round numbers: 300 325
+  LONG from 307.72: obvious stop 300.352
+     BEYOND-LIQUIDITY stop 273.582  (11.09% / 2.3 ATR away)  nearest pool 301.09 (1 touch); pool 288.46 sat 0.54 ATR behind the stop: moved past it; pool 278.17 sat 0.39 ATR behind the stop: moved past it; +0.3 ATR + 2x spread buffer
+     size on $97: 2% -> $17 (0.2x)  3% -> $26 (0.3x)  5% -> $43 (0.4x)   (the book's cap 1.7x of NAV; min order $10)
+     weights: 0.25x loses 2.8%  0.5x loses 5.7%  1x loses 11.3%   largest weight inside the 5% cap: 0.44x
+     obvious stop: noise touches it 93% within 1344h (0.09 sd)
+     ODDS over 1344h (1 sd = 26.58%): stop 11.09% away = 0.42 sd, noise touches it 68% of the time; no TP (trail it). Costs 24 bp.  !! stop sits inside the horizon's noise
+THESIS-BREAK LEVELS for a long (AVGO's underlying, 501 daily closes; the stop goes a little beyond the level that kills the thesis):
+  200-day average                              366.988  (above the price)
+  100-day average                              355.957  (above the price)
+  weekly swing low                             307.2    0.2% below  needs 2.0x or less  5% cap -> weight <= 4.18x
+  weekly swing low                             295.3    4.0% below  needs 2.0x or less  5% cap -> weight <= 0.99x
+  weekly swing low                             289.96    5.8% below  needs 2.0x or less  5% cap -> weight <= 0.74x
+  weekly swing low                             289.77    5.8% below  needs 2.0x or less  5% cap -> weight <= 0.73x
+  52-week low                                  278    9.7% below  needs 2.0x or less  5% cap -> weight <= 0.47x
+  near liquidation at 2x (--stop liq; counts in the caps) 183.156   40.5% below  needs 2.0x or less  5% cap -> weight <= 0.12x
+  2-year low                                   138.1   55.1% below  needs 1.5x or less  5% cap -> weight <= 0.09x
+
+================ META --side long --horizon 8w (18:07:48 UTC; idea at the reveal) ================
+xyz:META px 664.775  ATR(1d) 22.71 (3.42%)  spread 0.8bp  profile 541 bars, swings 151 bars  [multi-week (daily swings; the perp's own history is ~4 months: check the cash index's older lows) for a 8w horizon]
+  POC 624.099  value area 583.753-731.225  range 558.71-781.31
+  volume nodes (HVN, defended):  611.577-653.315 (34%)  720.095-753.485 (28%)
+  volume gaps (LVN, fast):       576.796
+  pools above (stops of shorts): 690  748.69x2
+  pools below (stops of longs):  637.18  626.25  608.11x3  577.63x2
+  prior UTC day H/L: 658.6 / 617.13   round numbers: 650 700
+  LONG from 664.775: obvious stop 636.045
+     BEYOND-LIQUIDITY stop 601.198  (9.56% / 2.8 ATR away)  nearest pool 637.18 (1 touch); volume node 611.577-653.315 (34% of volume) defends it; second pool 608.11 within 0.6 ATR behind: same sweep; +0.3 ATR + 2x spread buffer
+     size on $96: 2% -> $20 (0.2x)  3% -> $30 (0.3x)  5% -> $49 (0.5x)   (the book's cap 1.7x of NAV; min order $10)
+     weights: 0.25x loses 2.4%  0.5x loses 4.9%  1x loses 9.8%   largest weight inside the 5% cap: 0.51x
+     obvious stop: noise touches it 80% within 1344h (0.25 sd)
+     ODDS over 1344h (1 sd = 17.13%): stop 9.56% away = 0.56 sd, noise touches it 58% of the time; no TP (trail it). Costs 24 bp.  !! stop sits inside the horizon's noise
+THESIS-BREAK LEVELS for a long (META's underlying, 501 daily closes; the stop goes a little beyond the level that kills the thesis):
+  100-day average                              637.882    4.0% below  needs 2.0x or less  5% cap -> weight <= 1.09x
+  weekly swing low                             628.15    5.5% below  needs 2.0x or less  5% cap -> weight <= 0.83x
+  200-day average                              627.265    5.6% below  needs 2.0x or less  5% cap -> weight <= 0.81x
+  weekly swing low                             600    9.7% below  needs 2.0x or less  5% cap -> weight <= 0.49x
+  weekly swing low                             592.6   10.9% below  needs 2.0x or less  5% cap -> weight <= 0.44x
+  weekly swing low                             581.25   12.6% below  needs 2.0x or less  5% cap -> weight <= 0.38x
+  52-week low                                  520.26   21.7% below  needs 2.0x or less  5% cap -> weight <= 0.22x
+  2-year low                                   479.8   27.8% below  needs 2.0x or less  5% cap -> weight <= 0.18x
+  near liquidation at 2x (--stop liq; counts in the caps) 380.726   42.7% below  needs 2.0x or less  5% cap -> weight <= 0.12x

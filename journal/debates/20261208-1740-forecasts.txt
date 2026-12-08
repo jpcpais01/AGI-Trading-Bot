@@ -1,0 +1,31 @@
+Quant: FORECAST: XYZ100 12w base 0.0% p0.80 bear -0.6% p0.10 bull +0.4% p0.10 — the QQQ proxy; the bear is funding/basis turning against longs
+Quant: FORECAST: CRWD 8w base +1% p0.45 bear -11% p0.30 bull +12% p0.25 — revisions drift against AI-tape beta; E +0.15% before 1.6% carry
+Quant: FORECAST: IBM 8w base +1% p0.50 bear -11% p0.25 bull +12% p0.25 — spike days carry no 8-week edge; E +0.75% before ~1.0% of funding
+Quant: FORECAST: TLT 8w base -1% p0.45 bear -6% p0.30 bull +7% p0.25 — corr -0.30 (20d) but beta -0.10; flips to +0.30 on event days
+Quant: FORECAST: AVGO 8w base -1% p0.50 bear -16% p0.25 bull +17% p0.25 — the semis base rate after a beat-type jump
+Strategist: FORECAST: TLT 8w base -2% p0.50 bear -6% p0.25 bull +8% p0.25 — a rates bet, not insurance; the bull needs a growth scare
+Strategist: FORECAST: SP500 8w base +0.5% p0.45 bear -3% p0.25 bull +3% p0.30 — breadth keeps the S&P ahead; bear: a relief rally led by the beaten NDX names
+Strategist: FORECAST: AVGO 8w base +1% p0.45 bear -12% p0.30 bull +14% p0.25 — beta 1.6 is most of it; bear: capex cuts while semis still drain
+Strategist: FORECAST: COST 8w base 0% p0.45 bear -6% p0.30 bull +6% p0.25 — an in-line print at 48x; bear: a benign Fed sends the money back to tech
+Short-seller: FORECAST: IBM 8w base 0% p0.50 bear -11% p0.25 bull +10% p0.25 — no 8-week edge after the spike; the bear is the May 29 path back through 268
+Short-seller: FORECAST: COST 8w base 0% p0.45 bear -6% p0.30 bull +5% p0.25 — an in-line print at 48x; bear: a dovish week sends money back to tech
+Short-seller: FORECAST: AVGO 8w base +1% p0.40 bear -13% p0.35 bull +15% p0.25 — a beat is bought, but at beta 1.6 in a downtrend
+Short-seller: FORECAST: TLT 8w base -1.5% p0.50 bear -5% p0.25 bull +4% p0.25 — funding plus a relief week; it pays only in a growth scare
+Execution trader: FORECAST: AVGO 8w base +4% p0.40 bear -13% p0.35 bull +17% p0.25 — a beat-and-raise drifts back toward the 318-365 value area; bear: the 278 low breaks
+Execution trader: FORECAST: SP500 8w base +1% p0.45 bear -2.5% p0.30 bull +3% p0.25 — cheaper beta in the hawkish branch; bear: a "done" rally led by the NDX
+Execution trader: FORECAST: CRWD 8w base +4% p0.45 bear -12% p0.30 bull +13% p0.25 — drifts in 245-280 on 31/0 revisions; bear: the AI unwind takes 213
+Execution trader: FORECAST: AAPL 8w base +2% p0.55 bear -6% p0.25 bull +8% p0.20 — low-beta relative strength, longs paid; bull: 361 breaks
+Execution trader: FORECAST: IBM 8w base +2% p0.45 bear -8% p0.30 bull +10% p0.25 — the shock holds above 263.56; bear: back to the pivot
+Technician: FORECAST: IBM 8w base +1% p0.45 bear -9% p0.30 bull +11% p0.25 — holds 263-285 and grinds to ~303 into the January print; bear: a close under 268
+Technician: FORECAST: AVGO 8w base +3% p0.45 bear -12% p0.30 bull +15% p0.25 — entered above 300 only; bear: hawkish dots plus a capex scare take the 278 low
+Technician: FORECAST: META 8w base +3% p0.45 bear -8% p0.30 bull +10% p0.25 — filled at 608-628, the 200-day holds; bear: the 581-600 lows go
+Technician: FORECAST: SPCX 8w base +2% p0.40 bear -15% p0.35 bull +20% p0.25 — the unlock is absorbed and it squeezes 141.7-152; bear: back to 120, then 105
+Analyst: FORECAST: LLY 10w base +3% p0.50 bear -10% p0.25 bull +12% p0.25 — grinds into the Feb guide at ~0 beta; bear: an AI relief rally plus a pricing headline
+Analyst: FORECAST: TTWO 10w base +5% p0.50 bear -10% p0.25 bull +15% p0.25 — FQ3 bookings beat the $3.35-3.5B guide and FY27 is raised
+Analyst: FORECAST: IBM 7w base +1% p0.45 bear -8% p0.30 bull +10% p0.25 — the PQC bid fades after Dec 10 toward the 270 mean target
+Analyst: FORECAST: CRWD 7w base +3% p0.45 bear -10% p0.30 bull +12% p0.25 — revisions drift continues; bear: the cyber bid reverses with the AI tape
+Analyst: FORECAST: AVGO 8w base +3% p0.40 bear -15% p0.35 bull +18% p0.25 — from 307.7 through the print; the edge lives only post-print
+Analyst: FORECAST: MRNA 8w base +3% p0.45 bear -30% p0.25 bull +20% p0.30 — the filing lands on time; bear: the FDA's mRNA review reaches intismeran
+Risk manager: FORECAST: COST 8w base +1% p0.45 bear -6% p0.30 bull +7% p0.25 — the print confirms the public comps; bear: a relief rally pulls money out of 48x staples
+Risk manager: FORECAST: IBM 8w base +1% p0.45 bear -9% p0.30 bull +10% p0.25 — spike days carry no edge; fat tails both ways, the January print included
+Risk manager: FORECAST: AVGO 8w base +3% p0.45 bear -12% p0.30 bull +15% p0.25 — post-print entry: the custom-silicon survivor separates; bear: capex cuts at beta 1.6
