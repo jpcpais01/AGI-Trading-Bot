@@ -111,6 +111,30 @@ the two links that wake the event councils.
 3. It runs both watchers once and must end with **PASS**. Type `exit` to leave the server, then **tell Claude**
    "watchers passed": Claude turns off GitHub's schedule, so the two never both fire.
 
+## Part E: a new wallet (10 minutes, only when you decide the council starts over)
+
+The new wallet is a Polymarket account's wallet (its address is in the profile menu) with the pUSD the council starts
+from. The old wallet's session key ends first, so nothing of the council's keeps trading there.
+
+1. **Connect** (step C1), then **update the code** with the install line from step C2. It must end with `Done:`.
+2. **End the old key.** It asks for the OLD wallet's owner key (and the Relayer key: Enter skips it). Polymarket
+   cancels any order of the council's still resting there.
+   ```
+   cd ~/AGI-Trading-Bot && .venv-poly/bin/python poly/executor.py revoke
+   ```
+3. **Make the new key**, as in step C3, with the NEW wallet's address and owner key. It keeps the server's limits
+   ($150 a day, $15 an order, 10 orders) and puts the old wallet's order log aside, so the new wallet starts clean.
+   ```
+   .venv-poly/bin/python poly/executor.py setup
+   ```
+4. **Self-test** (step C4, must end with **PASS**), then **turn it on** (step C5, must end with **PASS**):
+   ```
+   .venv-poly/bin/python poly/executor.py check --order
+   .venv-poly/bin/python poly/executor.py install
+   ```
+5. **Clean up your PC** (step C6), then **tell Claude** "new wallet ready", with the new wallet's address and the
+   cash the self-test printed. Claude then restarts the council in it ([MANUAL.md](MANUAL.md), "Restarting").
+
 ## Afterwards
 
 Nothing day to day. To look at it, connect as in step C1, then `cd ~/AGI-Trading-Bot` and:
