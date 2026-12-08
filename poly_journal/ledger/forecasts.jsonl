@@ -113,3 +113,6 @@
 {"decision": "taker NO 5 @ 0.79", "id": "20261208-1342:7150916", "kind": "hold", "p_reveal": 0.22, "q_blend": 0.13540314999579228, "q_informed": 0.08, "ts": "2026-12-08T15:06:54Z"}
 {"decision": "HOLD NO (edge +4.6 points)", "id": "20261208-1342:6992277", "p_reveal": 0.0765, "q_blend": 0.03074417462861891, "q_informed": 0.012, "ts": "2026-12-08T15:07:22Z"}
 {"decision": "taker NO 8.91 @ 0.893 (capped by 8% in one market)", "id": "20261208-1342:7287077", "kind": "hold", "p_reveal": 0.1075, "q_blend": 0.05752351341276062, "q_informed": 0.03, "ts": "2026-12-08T15:08:01Z"}
+{"decision": "HOLD NO (edge +6.4 points)", "id": "20261208-1342:716942", "p_reveal": 0.1655, "q_blend": 0.10113301531240437, "q_informed": 0.06, "ts": "2026-12-08T15:09:12Z"}
+{"decision": "PASS: our YES is priced 21.5c: outside the 75-95c band", "id": "20261208-1342:6992295", "kind": "hold", "p_reveal": 0.215, "q_blend": 0.24143391440430162, "q_informed": 0.27, "ts": "2026-12-08T15:09:14Z"}
+{"decision": "taker NO 7.14 @ 0.86", "id": "20261208-1342:5426105", "kind": "hold", "p_reveal": 0.15000000000000002, "q_blend": 0.08790239010170864, "q_informed": 0.05, "ts": "2026-12-08T15:09:16Z"}
