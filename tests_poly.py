@@ -501,10 +501,20 @@ def test_question_dates():
     end = "2027-07-01T00:00:00Z"
     assert S.due({"endDate": end, "question": "Next Israeli government formed by December 31, 2026?"}, now) == \
         day(2026, 12, 31)
-    # A past date never brings it in, and a question date never pushes it past the scheduled end
+    # A past date never brings it in; a question date within a month past the scheduled end leaves the end standing
     assert S.due({"endDate": end, "question": "Will the Dec 1 vote stand?"}, now) == S._time(end)
-    assert S.due({"endDate": "2026-12-20T00:00:00Z", "question": "Will it pass by Jan 20?"}, now) == \
+    assert S.due({"endDate": "2026-12-20T00:00:00Z", "question": "Will it pass by Dec 24?"}, now) == \
         S._time("2026-12-20T00:00:00Z")
+    # Dec 8: a question date more than a month past the scheduled end decides (the end is a placeholder the venue
+    # extends: a No cannot settle before the question's own deadline), so the market falls out of the 30-day funnel
+    aoc = {"endDate": "2026-12-31T12:00:00Z", "question": "Will Alexandria Ocasio-Cortez announce a Presidential run "
+                                                           "before 2028?"}
+    assert S.due(aoc, now) == day(2027, 12, 31), S.due(aoc, now)
+    assert S.due({"endDate": "2026-12-20T00:00:00Z", "question": "Will it pass by Jan 10?"}, now) == \
+        S._time("2026-12-20T00:00:00Z")
+    assert S.due({"endDate": "2026-12-20T00:00:00Z", "question": "Will it pass by Feb 28?"}, now) == day(2027, 2, 28)
+    assert S.eligible({**mk(1, aoc["question"], ["Politics"], mid=0.85), "endDate": aoc["endDate"]}, now)[1] == \
+        "due outside 1-30 days"
     assert S.due({"question": "by Dec 20"}, now) is None
     # The blind sheet gives the seats the question's own date when it comes first: their clock for a hazard rate
     far = {"id": "1", "endDate": end, "question": "Next Israeli government formed by December 31, 2026?"}
@@ -643,7 +653,7 @@ def test_sheet_is_a_whitelist_and_pick_takes_the_funnel_soonest_due_first():
     assert "20" not in [m["id"] for m in agenda] and counts["held, not due for review"] == 1
     # João, 2026-12-06: "when analyzing start from the closest to end markets": the soonest due first, the busiest
     # (7-day volume) first among those due the same day, and the agenda comes back in that order
-    soon = [mk(60 + i, f"Will vote {i} pass by December 31?", ["Politics"], days=d, **fav)
+    soon = [mk(60 + i, f"Will vote {i} pass?", ["Politics"], days=d, **fav)     # no question date: due at the end
             for i, d in enumerate((30, 3, 12))]
     agenda, counts = S.pick(soon, n=1, now=NOW)
     assert [m["id"] for m in agenda] == ["61"] and counts["past the agenda's size"] == 2, counts

@@ -296,17 +296,28 @@ def named_dates(text: str, now: float) -> list[float]:
                         for mt in IN_YEAR.finditer(text)) if t is not None]
 
 
+# A question date more than this many days past the scheduled end marks the end as a placeholder (`due`): a month,
+# so a market whose end sits a few weeks before its question's date keeps its end, and a year-off one does not.
+PLACEHOLDER_DAYS = 30
+
+
 def due(m: dict, now: float | None = None) -> float | None:
     """When the market is due (João, 2026-12-07: "some markets don't really end that close to when the resolution will
     probably happen"): its scheduled end, or the latest date still ahead that its question names when that comes
     first ("Next Israeli government formed by December 31, 2026?" was scheduled to end 2027-07-01). None without an
-    end date. A question date can only bring the due date in, never push it past the scheduled end."""
+    end date. A question date more than a month past the scheduled end decides instead: that end is a placeholder the
+    venue extends, since a No cannot settle before the question's own deadline (Dec 8: "Will AOC announce a
+    Presidential run before 2028?" was scheduled to end 2026-12-31 and reached the agenda as due in 23 days; its rules
+    run to 2027-12-31). Within a month the scheduled end stands."""
     now = time.time() if now is None else now
     end = _time(m.get("endDate"))
     if end is None:
         return None
     ahead = [t for t in named_dates(str(m.get("question") or ""), now) if t > now]
-    return min(end, max(ahead)) if ahead else end
+    if not ahead:
+        return end
+    named = max(ahead)
+    return named if named > end + PLACEHOLDER_DAYS * 86400 else min(end, named)
 
 
 def natural(text) -> list:
