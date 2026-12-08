@@ -18,9 +18,11 @@ from pathlib import Path
 from . import config as C
 
 STANDARD = """For every market answer the standard questions, each under its own heading:
-1. Where things stand today: the latest dated facts, the last seven days first.
+1. Where things stand today: the latest dated facts, the last seven days first. Search the last seven days on
+   their own ("<subject> news <this month>"), and read the subject's own latest filing, post or official count.
 2. What is scheduled before the deadline: dates, procedures, who decides.
-3. The base rate: how often comparable cases resolved Yes, with the cases named.
+3. The base rate: how often comparable cases resolved Yes, with the cases named, the most recent one first and
+   dated (the last meeting, the last print, the last filing: Dec 8, three of ten trades' cards missed it).
 4. The rules: what the resolution source shows now; the edge cases (time zone, what counts, ties, delays).
 5. The other side: the strongest evidence against the obvious answer."""
 
@@ -38,10 +40,12 @@ PLAYBOOK = {
     "mentions": "Mentions (will X say Y): the event's format and length, transcripts of the person's comparable "
                 "speeches and how often the word appeared, the topic of the day.",
     "tech": "Tech: release cadences, filing rules (an 8-K within 4 business days), leaderboards' update rules, launch "
-            "windows.",
+            "windows; for a listed company, every SEC filing of the last 30 days by form type (the index at "
+            "data.sec.gov/submissions/CIK<10 digits>.json answers where www.sec.gov refuses tools).",
     "science": "Science and health counts: the publishing agency's counting rules and schedule (which day the count "
-               "updates, confirmed vs probable cases, the cut-off of the week it counts), the count's history and its "
-               "weekly growth, reporting lags and revisions; for an outbreak or a pandemic, who declares it and by "
+               "updates, confirmed vs probable cases, the cut-off of the week it counts), the last four official "
+               "prints each with its date and cut-off, the weekly growth they imply, reporting lags and revisions, and "
+               "how the agency posted over the last holidays; for an outbreak or a pandemic, who declares it and by "
                "what criteria.",
     "finance": "Finance and crypto events: the company's or the regulator's calendar, filing rules, the listing or "
                "approval procedure and its usual timing; for a count published by an agency, how it behaved in the "
@@ -230,7 +234,7 @@ def censor_brief(session: str, k: int, ids: list[str]) -> str:
 
 
 def seat_brief(session: str, role: str, k: int, ids: list[str], past: set[str], calibration: str,
-               root: str = "/tmp") -> str:
+               root: str = "/tmp", notes: bool = True) -> str:
     name, persona = PERSONA[role]
     folder = f"{root}/seat_{role}/{session}/b{k}/"   # one folder per seat instance, never shared by two batches
     have = [i for i in ids if i in past]
@@ -242,10 +246,12 @@ def seat_brief(session: str, role: str, k: int, ids: list[str], past: set[str], 
              "Your material (read nothing else):",
              f"- The batch: `{C.RESEARCH / session}/batch-{k}.md` ({len(ids)} markets: question, rules, dates; no "
              "prices).",
-             f"- The fact cards: `{C.RESEARCH / session}/cards.clean.jsonl`, the lines whose \"market\" is one of: "
-             f"{', '.join(ids)}.",
-             f"- Earlier councils' dated facts: `{C.RESEARCH / session}/notes.blind.md` (held AND watched markets; "
-             "search each id).",
+             f"- The fact cards: `{C.RESEARCH / session}/cards.clean-{k}.jsonl` (your batch's cards only: markets "
+             f"{', '.join(ids)}; never the whole-session cards.clean.jsonl).",
+             (f"- Earlier councils' dated facts: `{C.RESEARCH / session}/notes.blind.md` (held AND watched markets; "
+              "search each id)." if notes else
+              # Dec 8, the first council after the restart: the brief named an empty file
+              "- Earlier councils' dated facts: none yet (no council has held or watched a market)."),
              (f"- Our past estimates: `{C.NOTES / 'estimates.jsonl'}`, the lines for {', '.join(have)}." if have else
               "- Our past estimates: none for these markets.")]
     if role == "quant":
@@ -279,7 +285,8 @@ def write_all(session: str, out: Path, calibration: str, per_researcher: int = 5
                 if r.get("session") != session:
                     past.add(str(r.get("market")))
     out.mkdir(parents=True, exist_ok=True)
-    (C.RESEARCH / session / "notes.blind.md").write_text(blind_notes(theses))
+    blind = blind_notes(theses)
+    (C.RESEARCH / session / "notes.blind.md").write_text(blind)
     n = {"research": 0, "censor": 0, "seat": 0}
     for i in range(0, len(rows), per_researcher):
         k = i // per_researcher + 1
@@ -289,6 +296,7 @@ def write_all(session: str, out: Path, calibration: str, per_researcher: int = 5
         (out / f"censor-{k}.txt").write_text(censor_brief(session, k, ids))
         n["censor"] += 1
         for role in PERSONA:
-            (out / f"seat-{role}-{k}.txt").write_text(seat_brief(session, role, k, ids, past, calibration))
+            (out / f"seat-{role}-{k}.txt").write_text(seat_brief(session, role, k, ids, past, calibration,
+                                                                 notes=bool(blind.strip())))
             n["seat"] += 1
     return n

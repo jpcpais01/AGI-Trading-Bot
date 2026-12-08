@@ -124,9 +124,12 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
   (sessions, recesses, deadlines); raw polls (never a model's win chance); official statements by name.
 - **Culture**: the precursor record (critics' scores of the director's earlier films, guild awards), release dates and
   screen counts, chart rules (what counts and when the week closes), the people who actually vote vs fan noise.
-- **Tech**: release cadences, filing rules (an 8-K within 4 business days), leaderboards' update rules, launch windows.
+- **Tech**: release cadences, filing rules (an 8-K within 4 business days), leaderboards' update rules, launch windows;
+  for a listed company, every SEC filing of the last 30 days by form type (`data.sec.gov/submissions/CIK<10
+  digits>.json` answers where www.sec.gov refuses tools).
 - **Science and health counts** (measles cases, an outbreak declared): the agency's counting rules and schedule, the
-  count's history and weekly growth, reporting lags and revisions; who declares an outbreak and by what criteria.
+  last four official prints with their dates and cut-offs and the weekly growth they imply, reporting lags and
+  revisions, how the agency posted over the last holidays; who declares an outbreak and by what criteria.
 - **Weather: never** (João, 2026-12-06: "from now on dont trade weather markets"). No temperature, rain, snow,
   storm, heat or climate-record market is put on an agenda, forecast or bought: the scan drops them
   (`scan.weather`), `size` and the executor refuse them, and one held from before rides to its settlement with no
@@ -177,9 +180,13 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
    the session id; its market ids ("their sheets are in `research/<s>/markets.md`; search the sheet for each id");
    its output, one file a market: `poly_journal/ledger/raw/<s>/<market id>.md`; the time box: about 15 minutes and
    about 20 searches for the five (4 a market; the held ones first); and for every market the **standard questions**:
-   1. Where things stand today: the latest dated facts, the last seven days first.
+   1. Where things stand today: the latest dated facts, the last seven days first: a search of the last seven days on
+      its own, and the subject's own latest filing, post or official count.
    2. What is scheduled before the deadline: dates, procedures, who decides.
-   3. The base rate: how often comparable cases resolved Yes, with the cases named.
+   3. The base rate: how often comparable cases resolved Yes, with the cases named, the most recent one first and
+      dated. (Dec 8: three of the ten trades' cards missed the latest case: the two leaders' embrace three weeks
+      earlier, a late-filing notice four days earlier, and the last two weekly counts. Each time phase 2 found it,
+      and one top trade turned into a pass.)
    4. The rules: what the resolution source shows now; the edge cases (time zone, what counts, ties, delays).
    5. The other side: the strongest evidence against the obvious answer.
    Add the lane's playbook questions, and for a held market: "what changed since <the date of its last thesis>"
@@ -193,11 +200,12 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
    that censor's cards (ids k×1000 and up) were held, launch batch k's five seats at once; if some were held, send the
    censor one rewrite request for its own cards (it reads the quarantine and appends clean replacements), lint again,
    then launch. (Dec 5: waiting for the last censor before any seat cost about ten minutes of the blind pass.) Only
-   `research/<s>/cards.clean.jsonl` ever reaches the seats.
+   `research/<s>/cards.clean.jsonl` ever reaches the seats, each batch through its own `cards.clean-<k>.jsonl` (Dec 8:
+   seats reading the whole-session file saw it rewritten three times as later censors finished).
 4. **The seats.** Five seats for each batch file (`actuary-k`, `beat-k`, `rules-k`, `short-k`, `quant-k` for batch k),
    in parallel. Brief: the persona and the oath; the batch file `research/<s>/batch-<k>.md`; the cards
-   (`research/<s>/cards.clean.jsonl`: the lines whose "market" is one of the batch's ids); our past estimates and
-   theses (`notes/estimates.jsonl`, the lines for its ids; `research/<s>/notes.blind.md`, which `poly briefs` writes
+   (`research/<s>/cards.clean-<k>.jsonl`: the batch's cards only, which `poly lint` writes beside the whole file); our
+   past estimates and theses (`notes/estimates.jsonl`, the lines for its ids; `research/<s>/notes.blind.md`, which `poly briefs` writes
    from `notes/theses.md` without our side or numbers (Dec 5: three seats flagged those as a leak): held AND watched
    markets, the dated facts earlier councils found); the Quant's calibration buckets; its folder
    `/tmp/seat_<role>/<s>/b<k>/`. The task: "Estimate each

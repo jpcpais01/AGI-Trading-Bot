@@ -50,6 +50,10 @@ never runs `python -m desk` trading commands.
    ticket. In LIVE mode tickets are orders, not fills: `size` buys at the ask when the edge there clears the bar,
    otherwise rests a bid inside the spread for 8 hours (`--hours`); one order per market at a time; withdraw one with
    `python -m poly cancel --ticket <id> --why ".."`. A ticket fills only when `sync` finds the wallet's trade.
+   **If the container restarts mid-council** (Dec 8, ~02:04 UTC: five phase 2 researchers and two seats stopped
+   mid-run), the files on disk survive and every agent keeps its transcript: message each one still owed by its
+   agent id (a researcher: "write what you have now"; a seat: its ask again). Keep the ids in a chair-only file as
+   they launch. Never relaunch a seat from scratch: a new one has none of its blind reasoning.
 6. **Decide:** `python -m poly clock stop` the moment the decisions are made; its "Think time" line goes into the
    decision. Write the decision block at the top of `poly_journal/ledger/decisions.md` and update
    `poly_journal/notes/theses.md` (no prices there: held markets, each with its plain-words `- Card:` story for the

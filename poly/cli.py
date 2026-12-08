@@ -347,6 +347,18 @@ def cmd_scan(args):
     for s in sheets:
         lanes[s["lane"]] = lanes.get(s["lane"], 0) + 1
     mix = ", ".join(f"{k} {v}" for k, v in sorted(lanes.items()))
+    # The agenda's lines first and the counts last (Dec 8: the chair read the scan through `tail` and lost the funnel's
+    # counts above a 50-line agenda; the decision quotes them, and they were recounted by hand)
+    for i, s in enumerate(sheets, 1):
+        tag = " · HELD, due for review" if s["held"] else ""
+        print(f"  {i}. [{s['lane']}] {s.get('question')} · {s.get('days_to_due', s.get('days_left', '?'))} days · id "
+              f"{s.get('id')}{tag}")
+    skipped = {k: v for k, v in counts.items() if k not in ("eligible", "held")}
+    if skipped and not args.markets:          # an EVENT scan named each dropped market above
+        print("Skipped: " + ", ".join(f"{k} {v}" for k, v in sorted(skipped.items(), key=lambda kv: -kv[1])))
+    print(f"Sealed: {path} (scripts only)")
+    print(f"Sheets: {folder / 'markets.md'}" + (f" · seat batches of {C.SEAT_BATCH}: "
+                                                f"{folder}/batch-1..{len(batches)}.md" if batches else ""))
     if args.markets:
         print(f"Session {session} · EVENT · agenda {len(agenda)} of the {sum(counts.values())} named markets ({mix})")
     else:
@@ -361,16 +373,6 @@ def cmd_scan(args):
               + f" ({mix}), soonest due first")
         if gate:
             print(gate)
-    print(f"Sealed: {path} (scripts only)")
-    print(f"Sheets: {folder / 'markets.md'}" + (f" · seat batches of {C.SEAT_BATCH}: "
-                                                f"{folder}/batch-1..{len(batches)}.md" if batches else ""))
-    for i, s in enumerate(sheets, 1):
-        tag = " · HELD, due for review" if s["held"] else ""
-        print(f"  {i}. [{s['lane']}] {s.get('question')} · {s.get('days_to_due', s.get('days_left', '?'))} days · id "
-              f"{s.get('id')}{tag}")
-    skipped = {k: v for k, v in counts.items() if k not in ("eligible", "held")}
-    if skipped and not args.markets:          # an EVENT scan named each dropped market above
-        print("Skipped: " + ", ".join(f"{k} {v}" for k, v in sorted(skipped.items(), key=lambda kv: -kv[1])))
 
 
 def cmd_lint(args):

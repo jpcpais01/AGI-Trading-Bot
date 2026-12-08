@@ -118,6 +118,38 @@ def test_lint_session_quarantines_and_reports_kinds_only():
     assert "31 cents" in q
 
 
+def test_lint_writes_one_clean_file_per_seat_batch():
+    """Dec 8: lint rewrote the whole-session cards.clean.jsonl three times while batch 2's seats read it, and two seats'
+    keyword scans printed other batches' cards. Each batch now reads its own cards.clean-<k>.jsonl, rewritten only
+    when its cards change."""
+    import os
+    session = "20261204-0200"   # sorts before the live-mode test's session, which reads the latest one
+    sealed.seal({"session": session, "markets": {"21": {"id": "21", "mid": 0.8}, "22": {"id": "22", "mid": 0.9}}},
+                session, C.SEALED)
+    folder = C.RESEARCH / session
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "batch-1.md").write_text("# Blind market sheets, batch 1 of 2\n\n## 1. A\n\n- id 21 · lane politics\n")
+    (folder / "batch-2.md").write_text("# Blind market sheets, batch 2 of 2\n\n## 1. B\n\n- id 22 · lane tech\n")
+    censor = C.LEDGER / "censor" / session
+    censor.mkdir(parents=True, exist_ok=True)
+    (censor / "cards-1.jsonl").write_text(json.dumps({"id": 1000, "market": "21", "claim": "The vote is on Dec 9.",
+                                                      "source": "https://a.example", "date": "2026-12-07"}) + "\n")
+    wall.lint_session(session)
+    one = [json.loads(x)["id"] for x in (folder / "cards.clean-1.jsonl").read_text().splitlines()]
+    assert one == [1000] and (folder / "cards.clean-2.jsonl").read_text() == "", one
+    before = (folder / "cards.clean-1.jsonl").stat().st_mtime_ns
+    (censor / "cards-2.jsonl").write_text(json.dumps({"id": 2000, "market": "22", "claim": "The launch is Dec 15.",
+                                                      "source": "https://b.example", "date": "2026-12-07"}) + "\n")
+    os.utime(folder / "cards.clean-1.jsonl", ns=(before - 10**9, before - 10**9))
+    wall.lint_session(session)
+    two = [json.loads(x)["id"] for x in (folder / "cards.clean-2.jsonl").read_text().splitlines()]
+    assert two == [2000], two
+    assert (folder / "cards.clean-1.jsonl").stat().st_mtime_ns == before - 10**9     # unchanged: not rewritten
+    whole = [json.loads(x)["id"] for x in (folder / "cards.clean.jsonl").read_text().splitlines()]
+    assert sorted(whole) == [1000, 2000], whole
+    assert not list(folder.glob(".*.tmp")), list(folder.glob(".*.tmp"))
+
+
 def test_lint_reads_every_censor_batch_on_the_sealed_side():
     """Dec 4: five Censors wrote cards-a..e.jsonl into the blind folder and the chair merged them by hand; a seat saw
     the unlinted files beside the clean one. Batches now live in ledger/censor/<session>/ and the lint reads them all."""
@@ -1927,6 +1959,9 @@ def test_wide_council_end_to_end():
     assert "→ 13 the favourite priced 75-95c → 12 due in 1-30 days → 12 a book" in out, out
     assert "Agenda 12: 0 held, 12 through the funnel" in out and "lane sports 1" in out, out
     assert "a count of posts or searches 1" in out and "favourite outside 75-95c 1" in out, out
+    # Dec 8: the counts print last, below the agenda, so `tail` keeps them (the chair lost them above 50 lines)
+    tail = out.strip().splitlines()[-2:]
+    assert "the funnel: read 19" in tail[0] and tail[1].startswith("Agenda 12:"), tail
     for price in ("0.8100", "81.0%", "0.855", "85.5%"):
         assert price not in out, price                                 # the chair reads counts only
     snap = sealed.unseal(journal / "ledger" / "sealed" / f"{session}.sealed")
@@ -2243,6 +2278,16 @@ def test_blind_notes_drop_our_side_and_numbers():
                  "- Rules: Yes if he leaves office by Dec 20."):
         assert kept in out, (kept, out)
 
+def test_seat_brief_names_no_empty_notes_file():
+    """Dec 8, the first council after the restart: every seat brief pointed at notes.blind.md, an empty file. With no
+    held or watched market the brief says so instead."""
+    from poly import briefs as BR
+    full = BR.seat_brief("20261208-0046", "quant", 1, ["11", "12"], set(), "none")
+    assert "notes.blind.md" in full and "none yet" not in full, full
+    empty = BR.seat_brief("20261208-0046", "quant", 1, ["11", "12"], set(), "none", notes=False)
+    assert "notes.blind.md" not in empty and "Earlier councils' dated facts: none yet" in empty, empty
+
+
 def test_blind_notes_join_wrapped_lines_before_filtering():
     """Dec 7: three seats flagged notes.blind.md. A header's bracket of our numbers wrapped onto the next line ('(our
     blind 16% / 13%, Dec 6; never held: the Dec 5 NO' + '  bid expired unfilled)'), a thesis carried our decimal
@@ -2320,3 +2365,22 @@ if __name__ == "__main__":
             print(f"FAIL {name}: {type(e).__name__}: {e}")
     print(f"{len(tests) - failed}/{len(tests)} passed")
     sys.exit(1 if failed else 0)
+
+
+def test_card_keeps_the_spread_apart_from_the_crowds_move():
+    """Dec 8: on the day of the buys the card said the crowd had moved against us by 0.7 points a bet, when no price had
+    moved: the 0.7 was the half-spread and fee of buying at the ask. The line now says each part for what it is."""
+    from poly import card as CD
+    assert CD._moved_line({"n": 0}) == ""
+    same_day = CD._moved_line({"n": 7, "mean": -0.007, "move": 0.0004, "paid": 0.0074})
+    assert same_day == ("Since we bought, the crowd has not moved; buying at once cost 0.7 points a bet over its "
+                        "price (the spread and fee) (7 buys)."), same_day
+    later = CD._moved_line({"n": 2, "mean": -0.03, "move": -0.02, "paid": 0.01})
+    assert "the crowd moved against us by 2.0 points a bet" in later and "cost 1.0 points" in later, later
+    old = CD._moved_line({"n": 3, "mean": 0.012})                    # tickets from before the mid was kept
+    assert old == "Since we bought, the crowd moved our way by 1.2 points a bet on average (3 buys).", old
+    t = {"market": "9", "side": "NO", "action": "BUY", "price": 0.8, "fill_price": 0.8, "fee": 0.001, "mid": 0.795,
+         "ts": "2026-12-08T02:00:00Z", "shares": 5, "filled": 5, "status": "filled"}
+    marks = {"9": [("2026-12-08T02:10:00Z", 0.205)]}                 # YES mid: our NO sits at 0.795, unmoved
+    got = CD._clv([t], marks)
+    assert got["n"] == 1 and abs(got["move"]) < 1e-9 and abs(got["paid"] - 0.006) < 1e-9, got
