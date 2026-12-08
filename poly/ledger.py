@@ -170,6 +170,20 @@ def account(tix: list[dict], outs: dict, start: float | None = None, mode: str =
             "nav_at_cost": cash + sum(p["cost"] for p in open_.values())}
 
 
+def auto_sold(tix: list[dict], outs: dict) -> dict:
+    """The score of the server's 99c sales (`why` AUTOSELL; poly/config.py AUTO_SELL_AT): how many, what they got,
+    and over those whose market has resolved, what the sales got against what holding to the end paid."""
+    sales = [t for t in tix if t.get("why") == "AUTOSELL" and filled(t) > 0]
+
+    def got(t):
+        return filled(t) * (float(t.get("fill_price") or t["price"]) - float(t.get("fee") or 0.0))
+    done = [t for t in sales if outs.get(str(t["market"])) is not None]
+    held = sum(filled(t) * (outs[str(t["market"])] if t["side"] == "YES" else 1 - outs[str(t["market"])])
+               for t in done)
+    return {"n": len(sales), "got": sum(got(t) for t in sales), "resolved": len(done),
+            "sold": sum(got(t) for t in done), "held": held}
+
+
 def sizing_book(acct: dict) -> Book:
     """The caps' view: positions at cost plus resting orders (a pending entry counts as if it filled)."""
     exposure, groups, catalyst = {}, {}, acct.get("pending_catalyst", 0.0)

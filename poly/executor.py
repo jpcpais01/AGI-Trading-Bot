@@ -23,6 +23,9 @@ Why it is safe to leave running:
   scheduled run is sandboxed by systemd: it can write only ~/.poly-executor and the repository's .git.
 - Its limits live in ~/.poly-executor/config.json on this computer: the council cannot change them.
 - It acts only while the council's state says LIVE. A pause stops buys; sells and cancels still go through.
+- One sale it makes on its own, between councils: a council bet whose side bids 99c or more is sold at once, only
+  into bids of 99c or more (João, 2026-12-08: "auto sell at 99c"). `auto_sell_at` in config.json moves the line;
+  null turns it off. The council books the sale from the wallet's public trades at its next sync.
 - It places nothing while Polymarket says this computer's location may not trade (polymarket.com/api/geoblock).
 - It never calls the order heartbeat (that would arm a cancel-all on the account) and never moves funds.
 
@@ -40,6 +43,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from decimal import ROUND_DOWN, ROUND_UP, Decimal
@@ -55,6 +59,8 @@ UNIT_DIR = Path("/etc/systemd/system")
 TICKETS = "poly_journal/ledger/tickets.jsonl"
 STATE = "poly_journal/state.json"
 GAMMA = "https://gamma-api.polymarket.com"
+DATA = "https://data-api.polymarket.com"     # public wallet data: what the wallet holds (no key)
+CLOB = "https://clob.polymarket.com"          # public order books (no key)
 GEOBLOCK = "https://polymarket.com/api/geoblock"   # Polymarket's answer to "may this IP address place orders?"
 # Polygon's public RPCs, first to last: the SDK reads the wallet's approvals and balances through one. Its own
 # default (polygon.drpc.org) refused those batched reads from AWS and other cloud addresses on 2026-12-04 ("blocked
@@ -83,6 +89,16 @@ WEATHER = re.compile(
 SIDE_PRICE_BAND = (0.75, 0.95)
 MIN_SIDE_PROB = SIDE_PRICE_BAND[0]
 MAX_DAYS = 30.0
+# Sell a council bet the minute its side bids 99c or more, between councils and whatever the tickets say (João,
+# 2026-12-08 21:08 UTC: "auto sell at 99c and at 98c sell if needed money"; the 98c half is the council's, when a
+# new bet lacks cash). A fill-and-kill sale that takes only bids at or above the line: what they cannot take stays
+# held and is tried again AUTO_SELL_RETRY later. Only sides a live council BUY ticket bought, only while the council
+# is LIVE in this wallet; a pause does not stop it (it is a sale). The council's backtest said it costs money on
+# average (poly/DESIGN.md: $313 vs $355 selling 98c+ only to fund a bet); João chose it after seeing that.
+# `auto_sell_at` in config.json moves the line, null (or 1) turns it off. DEFAULTS' value is a copy of the
+# council's poly/config.py AUTO_SELL_AT, which a test holds equal.
+AUTO_SELL_RETRY = 600                         # seconds before the same bet is tried again
+AUTO_SELL_REST = 6 * 3600                     # ... after a try that found too few shares to sell, or a closed market
 OPEN = {"LIVE", "DELAYED"}                    # an order in any other state is done
 CENT = Decimal("0.01")
 DEFAULTS = {
@@ -93,6 +109,7 @@ DEFAULTS = {
     "max_ticket_age_hours": 3.0,    # a decision older than this is a different trade: skipped, never placed late
     "price_min": 0.02, "price_max": 0.98,
     "max_through_mid": 0.05,        # never buy more than 5 points above the mid now (sell: 15 below)
+    "auto_sell_at": 0.99,           # sell a held council bet whose side bids this or more (null: never)
 }
 NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0)      # no console flash from pythonw on Windows
 
@@ -273,6 +290,44 @@ def plan(tickets: list[dict], state: dict, orders: dict, now: float, cfg: dict) 
     return cancels + checks + places + skips
 
 
+def auto_line(cfg: dict) -> float | None:
+    """The auto-sale line from config.json, or None when it is off (null, 0, 1 or more, or not a number)."""
+    at = number(cfg.get("auto_sell_at"))
+    return at if at is not None and 0.5 <= at < 1 else None
+
+
+def bought_sides(tickets: list[dict]) -> dict[tuple[str, int], dict]:
+    """(condition id, outcome index: 0 YES, 1 NO) -> the first live council BUY ticket of that side: the sides the
+    council bought, the only ones the auto-sale may sell."""
+    out: dict = {}
+    for t in tickets:
+        if (t.get("mode") == "live" and t.get("action") == "BUY" and t.get("condition_id") and t.get("market")
+                and t.get("side") in ("YES", "NO")):
+            out.setdefault((str(t["condition_id"]).lower(), 0 if t["side"] == "YES" else 1), t)
+    return out
+
+
+def auto_sales(tickets: list[dict], positions: list[dict], bids: dict, at: float, orders: dict,
+               now: float) -> list[dict]:
+    """The council's bets this wallet holds whose side bids `at` or more now (from the public book), each with the
+    council's BUY ticket that names its market. Not a bet tried in the last AUTO_SELL_RETRY seconds, nor one with an
+    order of ours open in its market (a ticket's sale goes first). Pure: no network."""
+    mine = bought_sides(tickets)
+    busy = {str(o.get("market")) for o in orders.values() if o.get("open")}
+    tried = {str(o.get("token")) for o in orders.values() if o.get("auto") and now - float(o.get("placed") or 0) < (
+        AUTO_SELL_REST if any(w in str(o.get("skipped") or "") for w in ("minimum", "not accepting"))
+        else AUTO_SELL_RETRY)}
+    out = []
+    for p in positions:
+        t = mine.get((str(p.get("condition_id") or "").lower(), p.get("outcome_index")))
+        bid = bids.get(str(p.get("token")))
+        if (t is None or p.get("redeemable") or float(p.get("shares") or 0) <= 0 or bid is None
+                or bid < at - 1e-9 or str(t["market"]) in busy or str(p.get("token")) in tried):
+            continue
+        out.append({"ticket": t, "token": str(p["token"]), "shares": float(p["shares"]), "bid": bid})
+    return out
+
+
 def on_tick(price, tick, action: str) -> Decimal:
     """A price on the tick grid, never worse for us: buys round down, sells round up."""
     t, p = Decimal(str(tick)), Decimal(str(price))
@@ -323,6 +378,14 @@ class Exchange:
             return {"ok": True, "order_id": r.order_id, "status": str(r.status).upper()}
         return {"ok": False, "code": str(r.code), "message": r.message}
 
+    def sell_now(self, asset: str, size: Decimal, floor: Decimal) -> dict:
+        """A market sale that takes only bids at `floor` or better; what they cannot take is cancelled (FAK)."""
+        r = self.c.place_market_order(asset_id=asset, side="SELL", shares=str(size), min_price=str(floor),
+                                      order_type="FAK")
+        if r.ok:
+            return {"ok": True, "order_id": r.order_id, "status": str(r.status).upper()}
+        return {"ok": False, "code": str(r.code), "message": r.message}
+
     def cancel(self, order_id: str) -> tuple[bool, str]:
         r = self.c.cancel_order(order_id=order_id)
         if order_id in r.canceled:
@@ -345,6 +408,60 @@ def geoblock() -> dict | None:
         return {"blocked": bool(g.get("blocked")), "where": where}
     except Exception:
         return None
+
+
+def _public(url: str, body=None):
+    """GET (or POST `body` as JSON) one of Polymarket's public endpoints. A browser-like User-Agent: without one the
+    CLOB answers 403."""
+    data = None if body is None else json.dumps(body).encode()
+    headers = {"User-Agent": "poly-executor/0.1", **({"Content-Type": "application/json"} if data else {})}
+    with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=20) as r:
+        return json.loads(r.read().decode())
+
+
+def wallet_positions(wallet: str) -> list[dict]:
+    """What the wallet holds now, from Polymarket's public data (no key)."""
+    out, cursor = [], None
+    for _ in range(20):
+        q = urllib.parse.urlencode({"user": wallet, "limit": 100, **({"cursor": cursor} if cursor else {})})
+        page = _public(f"{DATA}/v2/positions?{q}")
+        for r in page.get("data") or []:
+            if r.get("outcome_index") is None:
+                continue
+            out.append({"condition_id": str(r.get("condition_id") or "").lower(), "token": str(r.get("token_id") or ""),
+                        "outcome_index": int(r["outcome_index"]), "shares": number(r.get("current_size")) or 0.0,
+                        "redeemable": bool(r.get("redeemable"))})
+        more = page.get("pagination") or {}
+        cursor = more.get("next_cursor")
+        if not page.get("data") or not more.get("has_more") or not cursor:
+            break
+    return [p for p in out if p["shares"] > 1e-9]
+
+
+def best_bids(tokens: list[str]) -> dict[str, float | None]:
+    """Each token's best bid now, from the public order books (one request for all)."""
+    out: dict = {}
+    for i in range(0, len(tokens), 100):
+        for b in _public(f"{CLOB}/books", [{"token_id": t} for t in tokens[i:i + 100]]) or []:
+            bids = [x for x in (number(lv.get("price")) for lv in b.get("bids") or []) if x is not None]
+            out[str(b.get("asset_id"))] = max(bids) if bids else None
+    return out
+
+
+def find_auto_sales(tickets: list[dict], state: dict, orders: dict, now: float, cfg: dict) -> list[dict]:
+    """The bets to sell now under the auto-sale line: two public reads (the wallet's positions, then the books of the
+    council's bets in it), no key. Nothing while the line is off, the council is not live, or its wallet is not this
+    executor's."""
+    at = auto_line(cfg)
+    if (at is None or state.get("mode") != "live"
+            or str(state.get("wallet") or "").lower() != str(cfg.get("wallet") or "").lower()):
+        return []
+    mine = bought_sides(tickets)
+    held = [p for p in wallet_positions(cfg["wallet"]) if (p["condition_id"], p["outcome_index"]) in mine
+            and not p["redeemable"]]
+    if not held:
+        return []
+    return auto_sales(tickets, held, best_bids([p["token"] for p in held]), at, orders, now)
 
 
 # ---- the session key: the OS keychain, or a file only you can read ----
@@ -627,6 +744,53 @@ def cancel(t: dict, ex: Exchange, orders: dict, live: bool, why: str) -> None:
     log(f"CANCEL {tid}: {'done' if ok else reason} ({why})")
 
 
+def auto_sell(sale: dict, ex: Exchange, orders: dict, live: bool, now: float, at: float) -> None:
+    """Sell one bet the auto-sale found, after checking the market and the book again with the key's client: all
+    the shares held, only into bids at `at` or better (a fill-and-kill sale). Every attempt is noted in orders.json
+    (`auto`), so the same bet waits AUTO_SELL_RETRY before the next one."""
+    t, token = sale["ticket"], sale["token"]
+    key = f"auto:{token}:{int(now)}"
+    note = {"auto": True, "token": token, "market": str(t["market"]), "placed": now}
+    m = ex.market(t["market"])
+    name = (t.get("question") or m["question"])[:70]
+    why, quiet = "", False
+    if m["condition_id"] != str(t["condition_id"]).lower():
+        why = "the market's condition id does not match the council's ticket"
+    elif RECUSE.search(f"{m['question']} {m['slug']}"):
+        why = "a market about our own maker"
+    elif not m["open"]:
+        why, quiet = "the market is not accepting orders", True
+    if not why:
+        asset = m["yes"] if t["side"] == "YES" else m["no"]
+        b = ex.book(asset)
+        tick, minimum = b["tick"] or m["tick"], b["min_size"] or m["min_size"]
+        floor = min(on_tick(at, tick, "SELL"), Decimal(1) - Decimal(str(tick)))
+        size = Decimal(str(ex.held(asset, m["v2"]))).quantize(CENT, rounding=ROUND_DOWN)
+        if b["bid"] is None or b["bid"] < at - 1e-9:
+            why, quiet = f"its bid is back under {at:g} ({b['bid']})", True
+        elif size < Decimal(str(minimum)):
+            why, quiet = f"{size} shares held is under the {minimum:g}-share minimum", True
+    if why:
+        if live:
+            orders[key] = {**note, "skipped": why}
+        log(f"AUTOSELL SKIP {t['side']} · {name}: {why}", quiet=quiet or not live)
+        return
+    what = f"SELL {size} {t['side']} at {floor} or better (bid {b['bid']:g}) · {name}"
+    if not live:
+        log(f"DRY RUN would auto-sell: {what}", quiet=True)
+        return
+    orders[key] = {**note, "uncertain": "the request to sell failed midway", "action": "SELL"}
+    save("orders.json", orders)
+    r = ex.sell_now(asset, size, floor)
+    if r["ok"]:
+        orders[key] = {**note, "order_id": r["order_id"], "status": r["status"], "open": False, "action": "SELL",
+                       "price": float(floor), "size": float(size), "notional": float(floor * size), "remaining": 0.0}
+        log(f"AUTOSELL {what} -> {r['status'].lower()}")
+    else:
+        orders[key] = {**note, "rejected": f"{r.get('code')}: {r.get('message')}"}
+        log(f"AUTOSELL REJECTED {t['side']} · {name}: {r.get('code')} ({r.get('message')})")
+
+
 def run(args) -> int:
     cfg = config()
     now = time.time()
@@ -653,16 +817,21 @@ def run(args) -> int:
             elif kind == "wait":
                 log(f"WAIT {t['id']}: {why}", quiet=True)
         work = [a for a in acts if a[0] in ("place", "check", "cancel")]
+        try:
+            sales = find_auto_sales(tickets, state, orders, now, cfg)
+        except Exception as e:                          # a public read failed: the next run tries again
+            sales = []
+            log(f"AUTOSELL could not read the wallet or the books: {type(e).__name__}: {e}", quiet=True)
         blocked = None
-        if live and any(a[0] == "place" for a in work):
+        if live and (sales or any(a[0] == "place" for a in work)):
             g = geoblock()
             if g and g["blocked"]:                      # never an order from a place Polymarket refuses
                 blocked = g["where"]
                 log(f"BLOCKED: Polymarket says this computer's location, {blocked}, may not place orders, so none "
                     f"is placed (checks and cancels go on). Move the executor to a country it allows "
                     f"(poly/AWS.md).")
-                work = [a for a in work if a[0] != "place"]
-        if not work:
+                work, sales = [a for a in work if a[0] != "place"], []
+        if not work and not sales:
             print(f"{utc(now)} nothing to do ({state.get('mode', 'paper')} mode"
                   f"{', paused' if state.get('paused') else ''})")
             save("orders.json", orders)
@@ -690,6 +859,15 @@ def run(args) -> int:
                 maybe = (" The order may have reached Polymarket, so it is not retried: check polymarket.com (it "
                          "expires by itself)." if orders.get(str(t["id"]), {}).get("uncertain") else "")
                 log(f"ERROR {t['id']}: {type(e).__name__}: {e}{maybe}")
+            finally:
+                save("orders.json", orders)
+        for sale in sales:                              # after the tickets: a ticket's own sale goes first
+            try:
+                if not any(o.get("open") and str(o.get("market")) == str(sale["ticket"]["market"])
+                           for o in orders.values()):
+                    auto_sell(sale, ex, orders, live, now, auto_line(cfg))
+            except Exception as e:                      # one bad sale never stops the others
+                log(f"ERROR auto-sale of {sale['ticket'].get('question', sale['token'])}: {type(e).__name__}: {e}")
             finally:
                 save("orders.json", orders)
         left = valid_days(cfg)
@@ -992,6 +1170,9 @@ def status_cmd(args) -> int:
         print(line)
     print("Limits: " + ", ".join(f"{k} {cfg[k]}" for k in ("max_order_usd", "max_day_usd", "max_open_orders",
                                                           "max_ticket_age_hours", "price_min", "price_max")))
+    at = auto_line(cfg)
+    print(f"Auto-sale: a council bet whose side bids {at * 100:g}c or more is sold at once" if at else
+          "Auto-sale: off (auto_sell_at in config.json)")
     last = load("last_run.json", {})
     print(f"Last run: {last.get('at', 'never')} ({'live' if last.get('live') else 'dry run'}, council "
           f"{last.get('mode', '?')}{', paused' if last.get('paused') else ''})")

@@ -33,6 +33,11 @@ no more edge"; "I'm not saying it should have 50 things open"). Three stages:
   `size --record` does it: it records those sales instead of the bet and says to run the same line again once they
   have filled. Otherwise every bet rides to its end: a 98c favourite still wins more often than 98% (the backtest:
   $355 selling only to fund a bet, $336 holding, $290 selling every bet at 98c, $313 at 99c).
+- **99c+ bets are sold by the server** (João, 2026-12-08 21:08 UTC: "auto sell at 99c and at 98c sell if needed
+  money"): between councils his server sells any council bet whose side bids 99c or more, into bids at 99c or better.
+  `sync` books the sale (`why` AUTOSELL) and the card shows it as Auto-sold; a bet missing after a sync went that way.
+  It is his call against the backtest ($313 against $355), so `status --sighted` keeps its score: what the sales got
+  against what holding paid. Report that line whenever it moves.
 
 Design: https://claude.ai/artifact/HTSezkDj5G186S8S3eWGiE (sections 3–5, 8). Why each rule exists is written beside
 it; a rule that no longer serves its reason is fixed in a PR, never ignored.

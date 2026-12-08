@@ -13,7 +13,7 @@ import re
 import shutil
 import subprocess
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -32,6 +32,14 @@ LOCAL = ZoneInfo("Europe/Lisbon")
 INK, INK2, HAIR, BASE = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 US = "#257de0"
 UP, DOWN = "#006c10", "#dc3c3d"
+
+
+def _session_time(session: str) -> float:
+    """A council's session id (`20261208-1342`, its UTC start) as epoch seconds; 0 if it is not one."""
+    try:
+        return datetime.strptime(session, "%Y%m%d-%H%M").replace(tzinfo=timezone.utc).timestamp()
+    except ValueError:
+        return 0.0
 
 
 def _epoch(value) -> float:
@@ -196,6 +204,17 @@ def build(state: dict, now: float | None = None) -> dict:
                                mode=mode)
             moves.append({"verb": "Sold", "name": name, "side": t["side"],
                           "amount": acct["realized"] - before["realized"]})
+    # The server's own 99c sales since the council before this one (they carry no session: `sync` booked them).
+    prior = [x for x in sessions if x < session]
+    after = _session_time(prior[-1]) if prior else 0.0
+    for t in tix:
+        if t.get("why") != "AUTOSELL" or L.filled(t) <= 0 or _epoch(t.get("ts")) <= after:
+            continue
+        name = names.get(str(t["market"])) or _short(t.get("question") or t["market"])
+        before = L.account([x for x in tix if x is not t], outs, start=start if mode == "live" else None, mode=mode)
+        moves.append({"verb": "Auto-sold", "name": name, "side": t["side"],
+                      "amount": acct["realized"] - before["realized"],
+                      "why": f"at {float(t.get('fill_price') or t['price']) * 100:.1f}¢ by the server"})
     for t in tix:              # live orders this council left resting: money set aside, or a held bet offered for sale
         left = L.resting(t, now)
         if t.get("session") != session or left <= 0:
@@ -321,7 +340,7 @@ def page(d: dict) -> str:
     for m in d["moves"]:
         if m["verb"] in ("Passed", "Bid", "Selling", "Reviewed"):
             right = html.escape(m["why"])
-        elif m["verb"] == "Sold":
+        elif m["verb"] in ("Sold", "Auto-sold"):
             right = _delta(m["amount"], _money(m["amount"], sign=True))
         else:
             right = _money(m["amount"])

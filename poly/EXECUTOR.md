@@ -71,6 +71,16 @@ that runs it. They are yours to change; the council cannot change them.
 | `max_ticket_age_hours` | 3 | a decision older than this is skipped, never placed late |
 | `price_min`, `price_max` | 0.02, 0.98 | no orders at the extremes |
 | `max_through_mid` | 0.05 | never buys more than 5 points above the market's mid at that moment (sells: 15 below), so a bad ticket can't sweep a thin book |
+| `auto_sell_at` | 0.99 | sells a council bet the minute its side bids this or more, whatever the tickets say (below); `null` turns it off |
+
+## The one sale it makes on its own
+
+Every run it reads what the wallet holds and the public book of each council bet in it (Polymarket's public data, no
+key). When a bet's side bids `auto_sell_at` (99c) or more, it sells all of it at once, only into bids at that price
+or better (a fill-and-kill order: what those bids cannot take stays held, and is tried again ten minutes later).
+João asked for it on 2026-12-08 ("auto sell at 99c"). It sells only sides a council BUY ticket bought, only while
+the council is live in this wallet, never in a market where one of the council's own orders is open, and it goes on
+during a pause (it is a sale). The council books the sale from the wallet's public trades at its next sync.
 
 ## What it never does
 
@@ -81,6 +91,7 @@ that runs it. They are yours to change; the council cannot change them.
 - Place an order while Polymarket says this computer's location may not trade (it asks
   `polymarket.com/api/geoblock` before placing; checks and cancels go on).
 - Buy while the council is paused or in paper mode (selling and cancelling still work in a pause).
+- Sell anything the council did not buy, or anything at all on its own except the 99c sale above.
 - Trade a market about Anthropic or Claude.
 - Send the order heartbeat (that would arm Polymarket's cancel-all on the account).
 
