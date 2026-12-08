@@ -53,3 +53,5 @@
 {"decision": "taker NO 5.15 @ 0.806", "id": "20261208-0046:716942", "kind": "hold", "p_reveal": 0.20700000000000002, "q_blend": 0.11432347368454697, "q_informed": 0.06, "ts": "2026-12-08T02:07:55Z"}
 {"decision": "PASS: edge 3.0 points after costs: under the 4-point minimum", "id": "20261208-0046:7287077", "kind": "hold", "p_reveal": 0.1015, "q_blend": 0.0715876473586254, "q_informed": 0.05, "ts": "2026-12-08T02:12:46Z"}
 {"decision": "taker NO 8.98 @ 0.89 (capped by 8% in one market)", "id": "20261208-0046:6018065", "kind": "hold", "p_reveal": 0.12, "q_blend": 0.05011001751855974, "q_informed": 0.02, "ts": "2026-12-08T02:14:06Z"}
+{"decision": "PASS: edge 3.6 points after costs: under the 4-point minimum", "id": "20261208-0046:6993355", "kind": "hold", "p_reveal": 0.155, "q_blend": 0.11870267477369285, "q_informed": 0.09, "ts": "2026-12-08T02:14:09Z"}
+{"decision": "taker NO 8.58 @ 0.929 (capped by 8% in one market)", "id": "20261208-0046:2252540", "kind": "hold", "p_reveal": 0.077, "q_blend": 0.020063917034262125, "q_informed": 0.005, "ts": "2026-12-08T02:14:17Z"}
