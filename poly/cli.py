@@ -642,21 +642,29 @@ def _wallet_view(wallet: str, acct: dict, ledger_nav: float) -> float:
     return cash + value if cash is not None else ledger_nav
 
 
-def _council_tokens() -> set:
-    """Every (condition id, outcome index) the council ever traded live: open, sold or settled."""
-    return {(str(t.get("condition_id") or "").lower(), 0 if t.get("side") == "YES" else 1)
-            for t in L.tickets() if (t.get("mode") or "paper") == "live" and t.get("condition_id")}
+def _council_tokens() -> dict:
+    """Every (condition id, outcome index) the council ever traded live (open, sold or settled) -> whether one of its
+    orders there still rests in the ledger."""
+    out: dict = {}
+    for t in L.tickets():
+        if (t.get("mode") or "paper") == "live" and t.get("condition_id"):
+            key = (str(t["condition_id"]).lower(), 0 if t.get("side") == "YES" else 1)
+            out[key] = out.get(key, False) or L.resting(t) > 0
+    return out
 
 
-def _wallet_tag(w: dict, mine: dict, council: set) -> str:
+def _wallet_tag(w: dict, mine: dict, council: dict) -> str:
     """The note beside one wallet position. Dec 7: three lost weather bets the ledger had already settled showed as
-    "[MANUAL: not the council's] [resolved: claim it on polymarket.com]", worth $0 and nothing to claim."""
+    "[MANUAL: not the council's] [resolved: claim it on polymarket.com]", worth $0 and nothing to claim. Dec 8: a buy
+    at the ask that filled before `sync` booked it showed as "[settled in the ledger]": the ledger still had it
+    resting."""
     key = (w["condition_id"], w["outcome_index"])
     p = mine.get(key)
     if p:
         tag = f" [the ledger has {p['shares']:g} sh]" if abs(p["shares"] - w["shares"]) > 0.05 else ""
     elif key in council:
-        tag = " [settled in the ledger]"
+        tag = (" [an order that filled: `poly sync` books it]" if isinstance(council, dict) and council[key]
+               else " [settled in the ledger]")
     else:
         tag = " [MANUAL: not the council's]"
     if w["redeemable"]:

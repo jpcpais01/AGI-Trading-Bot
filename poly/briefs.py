@@ -220,8 +220,11 @@ def censor_brief(session: str, k: int, ids: list[str]) -> str:
         f"You are censor-{k} of the Polymarket council. Session {session}.",
         f"Read the raw notes of these markets: `{C.RAW / session}/<id>.md` for {', '.join(ids)} (a file that is "
         "missing or empty: skip it and say so in your count).",
-        f"Write fact cards, one JSON object per line, to `{C.LEDGER / 'censor' / session}/cards-{k}.jsonl`, card ids "
-        f"from {first} ({first}, {first + 1}, ...), each with its \"market\" id.",
+        f"Write fact cards, one JSON object per line, one file a market: `{C.LEDGER / 'censor' / session}/"
+        f"cards-{k}-<market id>.jsonl`, each written as soon as that market is done, before you read the next one. "
+        f"Card ids from {first} ({first}, {first + 1}, ...), counting on across your files, each card with its "
+        "\"market\" id. Never put all your cards in one write: one call cannot hold a hundred cards (Dec 8: a censor "
+        "hit the output limit and another had nothing on disk after 33 minutes).",
         "Per market, the decisive facts first, about 6 to 15 cards: today's dated facts, the schedule before the "
         "deadline, the base-rate cases with names, the rules points (what counts, time zones, the resolution source's "
         "current state), and the strongest evidence against the obvious answer. One fact a card, in your own words, "
@@ -288,13 +291,16 @@ def write_all(session: str, out: Path, calibration: str, per_researcher: int = 5
     blind = blind_notes(theses)
     (C.RESEARCH / session / "notes.blind.md").write_text(blind)
     n = {"research": 0, "censor": 0, "seat": 0}
+    # One censor a researcher, on its five markets, launched as that researcher finishes (Dec 8: one censor for two
+    # researchers' ten markets ran 19-39 minutes against ~10, and seat batches waited on the slowest).
     for i in range(0, len(rows), per_researcher):
         k = i // per_researcher + 1
-        (out / f"research-{k}.txt").write_text(research_brief(session, k, rows[i:i + per_researcher], theses))
+        chunk = rows[i:i + per_researcher]
+        (out / f"research-{k}.txt").write_text(research_brief(session, k, chunk, theses))
+        (out / f"censor-{k}.txt").write_text(censor_brief(session, k, [str(m["id"]) for m in chunk]))
         n["research"] += 1
-    for k, ids in _batches(session).items():
-        (out / f"censor-{k}.txt").write_text(censor_brief(session, k, ids))
         n["censor"] += 1
+    for k, ids in _batches(session).items():
         for role in PERSONA:
             (out / f"seat-{role}-{k}.txt").write_text(seat_brief(session, role, k, ids, past, calibration,
                                                                  notes=bool(blind.strip())))

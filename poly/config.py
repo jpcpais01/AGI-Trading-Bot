@@ -156,7 +156,10 @@ REVIEW_MOVE = 0.05
 REVIEW_EVERY_DAYS = 3.0
 REVIEW_ENDING_DAYS = 3.0
 NEAR_GAP = 0.08          # shortlist: ours this far from the market with no trade at the blind number is a near miss
-RECUSE = r"\b(?:anthropic|claude)\b"   # never trade markets about our own maker (section 2)
+# Never trade markets about our own maker (section 2), nor its leaders: Dec 8, "Will Dario Amodei be TIME Person of
+# the Year 2026?" reached the agenda because the pattern named only the company and the model, and the whole TIME
+# field that lists him (Pope Leo XIV, Mamdani) passed with it. The executor keeps a copy, which a test holds equal.
+RECUSE = r"\b(?:anthropic|claude|amodei)\b"
 # Markets recused by id: about our maker in substance though the text never names it. 7562199 (a Congress hearing on
 # AI and encryption risk, called over Anthropic research, Dec 10) came back onto the Dec 5 agenda and took a research
 # slot it could never trade.

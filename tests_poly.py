@@ -501,10 +501,20 @@ def test_question_dates():
     end = "2027-07-01T00:00:00Z"
     assert S.due({"endDate": end, "question": "Next Israeli government formed by December 31, 2026?"}, now) == \
         day(2026, 12, 31)
-    # A past date never brings it in, and a question date never pushes it past the scheduled end
+    # A past date never brings it in; a question date within a month past the scheduled end leaves the end standing
     assert S.due({"endDate": end, "question": "Will the Dec 1 vote stand?"}, now) == S._time(end)
-    assert S.due({"endDate": "2026-12-20T00:00:00Z", "question": "Will it pass by Jan 20?"}, now) == \
+    assert S.due({"endDate": "2026-12-20T00:00:00Z", "question": "Will it pass by Dec 24?"}, now) == \
         S._time("2026-12-20T00:00:00Z")
+    # Dec 8: a question date more than a month past the scheduled end decides (the end is a placeholder the venue
+    # extends: a No cannot settle before the question's own deadline), so the market falls out of the 30-day funnel
+    aoc = {"endDate": "2026-12-31T12:00:00Z", "question": "Will Alexandria Ocasio-Cortez announce a Presidential run "
+                                                           "before 2028?"}
+    assert S.due(aoc, now) == day(2027, 12, 31), S.due(aoc, now)
+    assert S.due({"endDate": "2026-12-20T00:00:00Z", "question": "Will it pass by Jan 10?"}, now) == \
+        S._time("2026-12-20T00:00:00Z")
+    assert S.due({"endDate": "2026-12-20T00:00:00Z", "question": "Will it pass by Feb 28?"}, now) == day(2027, 2, 28)
+    assert S.eligible({**mk(1, aoc["question"], ["Politics"], mid=0.85), "endDate": aoc["endDate"]}, now)[1] == \
+        "due outside 1-30 days"
     assert S.due({"question": "by Dec 20"}, now) is None
     # The blind sheet gives the seats the question's own date when it comes first: their clock for a hazard rate
     far = {"id": "1", "endDate": end, "question": "Next Israeli government formed by December 31, 2026?"}
@@ -643,8 +653,8 @@ def test_sheet_is_a_whitelist_and_pick_takes_the_funnel_soonest_due_first():
     assert "20" not in [m["id"] for m in agenda] and counts["held, not due for review"] == 1
     # João, 2026-12-06: "when analyzing start from the closest to end markets": the soonest due first, the busiest
     # (7-day volume) first among those due the same day, and the agenda comes back in that order
-    soon = [mk(60 + i, f"Will vote {i} pass by December 31?", ["Politics"], days=d, **fav)
-            for i, d in enumerate((30, 3, 12))]
+    soon = [mk(60 + i, f"Will vote {i} pass?", ["Politics"], days=d, **fav)     # no question date: due at the end
+            for i, d in enumerate((29, 3, 12))]
     agenda, counts = S.pick(soon, n=1, now=NOW)
     assert [m["id"] for m in agenda] == ["61"] and counts["past the agenda's size"] == 2, counts
     agenda, _ = S.pick(soon, n=3, now=NOW, keep=("60",))
@@ -1975,13 +1985,16 @@ def test_wide_council_end_to_end():
     # and five seats, each seat in its own folder; no price, and no ask for thinking written out.
     briefs = TMP / "wide-briefs"
     out = sh("briefs", "--session", session, "--out", str(briefs))
-    assert "3 researchers, 2 censors, 10 seats" in out, out
+    assert "3 researchers, 3 censors, 10 seats" in out, out                    # a censor a researcher (Dec 8)
     texts = {f.name: f.read_text() for f in briefs.glob("*.txt")}
     dealt = [i for k in (1, 2, 3) for i in re.search(r"Your markets: ([\d, ]+)\.", texts[f"research-{k}.txt"]).group(1).split(", ")]
     assert dealt == snap["agenda"], (dealt, snap["agenda"])
     assert "/tmp/seat_quant/" + session + "/b2/finals-2.txt" in texts["seat-quant-2.txt"]
     assert "calibration record" in texts["seat-quant-1.txt"] and "calibration record" not in texts["seat-rules-1.txt"]
-    assert "cards-2.jsonl" in texts["censor-2.txt"] and "from 2000" in texts["censor-2.txt"]
+    assert "cards-2-<market id>.jsonl" in texts["censor-2.txt"] and "from 2000" in texts["censor-2.txt"]
+    for k in (1, 2, 3):                                     # each censor takes exactly its researcher's markets
+        mine = re.search(r"Your markets: ([\d, ]+)\.", texts[f"research-{k}.txt"]).group(1)
+        assert f"for {mine} (a file" in texts[f"censor-{k}.txt"], (k, mine)
     banned = re.compile(r"think (it|this|each \w+) through|out loud|private draft|(your|its|their) (reasoning|thinking)\b"
                         r"|chain[- ]of[- ]thought|thought process|<thinking>|scratchpad section|show your work", re.I)
     for name, text in texts.items():
@@ -2185,6 +2198,27 @@ def test_a_field_that_names_our_maker_is_recused_whole():
     assert "31" in {m["id"] for m in agenda}
 
 
+def test_our_makers_leaders_are_recused_with_their_field():
+    """Dec 8: "Will Dario Amodei be TIME Person of the Year 2026?" reached the agenda (the pattern named only the
+    company and the model), and with it the rest of TIME's field that lists him. A market naming Anthropic's CEO is about
+    our maker; the field that lists him is recused whole; the executor's copy of the pattern stays equal."""
+    assert X.RECUSE.pattern == C.RECUSE and X.RECUSE.flags & re.I
+    fav = dict(mid=0.85)
+    dario = mk(41, "Will Dario Amodei be TIME Person of the Year 2026?", ["Culture"], event="poy",
+               groupItemTitle="Dario Amodei", **fav)
+    pope = mk(42, "Will Pope Leo XIV be TIME Person of the Year 2026?", ["Culture"], event="poy",
+              groupItemTitle="Pope Leo XIV", **fav)
+    held = mk(43, "Will Zohran Mamdani be TIME Person of the Year 2026?", ["Culture"], event="poy",
+              groupItemTitle="Zohran Mamdani", **fav)
+    other = mk(44, "Will the Senate pass the stopgap by December 12?", ["Politics"], **fav)
+    assert S.eligible(dario, NOW)[1] == "recused (our maker)"
+    assert S.maker_events([dario, pope, held, other]) == {"poy"}
+    agenda, counts = S.pick([dario, pope, held, other], n=10, now=NOW, keep=("43",))
+    assert {m["id"] for m in agenda} == {"43", "44"}, [m["id"] for m in agenda]   # the held one keeps its review
+    assert X.RECUSE.search("will-dario-amodei-be-time-person-of-the-year-2026")
+    assert not X.RECUSE.search("Will Pope Leo XIV be TIME Person of the Year 2026?")
+
+
 def test_phase2_asks_carry_no_price_and_no_ledger_path():
     """Dec 5: the prompt told the chair to send seats "the market's price and book" in phase 2, which the seat brief
     forbids; four seats flagged a LEAK. The ask carries the researcher's facts whole, never a price or a ledger path."""
@@ -2351,20 +2385,12 @@ def test_wallet_tag_settled_losers_are_not_manual_or_claimable():
     assert cli._wallet_tag(w("0xwon", 1, 6.83, True), mine, council) == \
         " [settled in the ledger] [resolved: claim it on polymarket.com]"
     assert cli._wallet_tag(w("0xjoao", 0, 3.0, False), mine, council) == " [MANUAL: not the council's]"
-
-
-if __name__ == "__main__":
-    tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
-    failed = 0
-    for name, fn in tests:
-        try:
-            fn()
-            print(f"PASS {name}")
-        except Exception as e:  # noqa: BLE001
-            failed += 1
-            print(f"FAIL {name}: {type(e).__name__}: {e}")
-    print(f"{len(tests) - failed}/{len(tests)} passed")
-    sys.exit(1 if failed else 0)
+    # Dec 8: a buy at the ask filled before `sync` booked it; the ledger still had the order resting
+    council = {("0xopen", 1): False, ("0xlost", 0): False, ("0xnew", 1): True}
+    assert cli._wallet_tag(w("0xnew", 1, 6.07, False, sh=7.14), mine, council) == \
+        " [an order that filled: `poly sync` books it]"
+    assert cli._wallet_tag(w("0xlost", 0, 0.0, True), mine, council) == \
+        " [settled in the ledger] [resolved: lost, nothing to claim]"
 
 
 def test_card_keeps_the_spread_apart_from_the_crowds_move():
@@ -2384,3 +2410,17 @@ def test_card_keeps_the_spread_apart_from_the_crowds_move():
     marks = {"9": [("2026-12-08T02:10:00Z", 0.205)]}                 # YES mid: our NO sits at 0.795, unmoved
     got = CD._clv([t], marks)
     assert got["n"] == 1 and abs(got["move"]) < 1e-9 and abs(got["paid"] - 0.006) < 1e-9, got
+
+
+if __name__ == "__main__":
+    tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
+    failed = 0
+    for name, fn in tests:
+        try:
+            fn()
+            print(f"PASS {name}")
+        except Exception as e:  # noqa: BLE001
+            failed += 1
+            print(f"FAIL {name}: {type(e).__name__}: {e}")
+    print(f"{len(tests) - failed}/{len(tests)} passed")
+    sys.exit(1 if failed else 0)

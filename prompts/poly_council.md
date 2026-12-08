@@ -53,7 +53,7 @@ poly scan    the funnel: the markets with $10,000+ traded in 7 days → kept top
   │          due for review, then up to 50 survivors, the soonest due first; sealed prices, blind
   │          sheets, seat batches of 10; counts only                                    scripted, ~3 min
 Research     10 researchers × 5 markets, the standard questions, raw notes (sealed)               ~15 min
-Censor       5 censors × 10 markets → fact cards → `poly lint` → cards.clean.jsonl               ~10 min
+Censor       10 censors × 5 markets → fact cards, a file a market → `poly lint` → cards.clean    ~10 min
 Seats        5 roles × 5 batches: sealed estimates, one line a market, no floor                  ~15 min
   │  `poly forecast --collect`: every agenda market's blind number on record                     by 75 min
   ▼
@@ -192,14 +192,17 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
    Add the lane's playbook questions, and for a held market: "what changed since <the date of its last thesis>"
    (`notes/theses.md`). Replies are counts. At 12 minutes send each researcher still out "write what you have now"
    (it reaches a researcher only at its next tool call: Dec 6, the nudge at 18 minutes left research at 24).
-2. **Censors.** One `poly-censor` per two researchers (`censor-1` to `censor-5`), launched as each pair finishes:
-   their ten markets' raw files → `poly_journal/ledger/censor/<s>/cards-<k>.jsonl`, card ids from k×1000 (censor 2
-   numbers its cards 2000, 2001, ...). Replies are counts.
+2. **Censors.** One `poly-censor` per researcher (`censor-1` to `censor-10`), launched as each researcher finishes:
+   its five markets' raw files → one file a market, `poly_journal/ledger/censor/<s>/cards-<k>-<market id>.jsonl`,
+   each written before the next market is read, card ids from k×1000 (censor 2 numbers its cards 2000, 2001, ...).
+   Replies are counts. (Dec 8: one censor per two researchers ran 19-39 minutes against ~10; one hit the output limit
+   writing 136 cards at once and split them into six files, another had nothing on disk after 33 minutes.)
 3. **Lint, batch by batch.** `python -m poly lint` as each censor replies: it rebuilds the clean file and the quarantine
-   from every censor file each time, so a rerun loses nothing. It prints card ids and hit kinds only. When none of
-   that censor's cards (ids k×1000 and up) were held, launch batch k's five seats at once; if some were held, send the
-   censor one rewrite request for its own cards (it reads the quarantine and appends clean replacements), lint again,
-   then launch. (Dec 5: waiting for the last censor before any seat cost about ten minutes of the blind pass.) Only
+   from every censor file each time, so a rerun loses nothing. It prints card ids and hit kinds only. Seat batch k
+   holds researchers 2k-1 and 2k's ten markets: when both their censors have replied and none of their cards (ids
+   from (2k-1)×1000 and 2k×1000) were held, launch batch k's five seats at once; if some were held, send that
+   censor one rewrite request for its own cards (it reads the quarantine and writes clean replacements to a new
+   file), lint again, then launch. (Dec 5: waiting for the last censor before any seat cost about ten minutes of the blind pass.) Only
    `research/<s>/cards.clean.jsonl` ever reaches the seats, each batch through its own `cards.clean-<k>.jsonl` (Dec 8:
    seats reading the whole-session file saw it rewritten three times as later censors finished).
 4. **The seats.** Five seats for each batch file (`actuary-k`, `beat-k`, `rules-k`, `short-k`, `quant-k` for batch k),
@@ -264,8 +267,11 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
       the next markets of the list, so research never waits for a decision.
    c. **The seats' informed numbers.** SendMessage to the five seats that estimated it (`actuary-k` ... `quant-k`):
       the researcher's dated facts and rules point, whole (its sections on the facts, the schedule, the rules and the
-      case for our side, with every price, odd and crowd reference taken out), the five blind reasons (the market's
-      line in `notes/estimates.jsonl`), and the ask: `INFORMED <id>: <p>% — <the new fact, or "no change">`. Never the
+      cases for each side, with every price, odd and crowd reference taken out; head them plainly "The case for No" and
+      "The case for Yes": on Dec 8 three seats read "the council's side" as a possible LEAK of a position we hold), the
+      five blind reasons WITHOUT their numbers (the `why` of the market's line in `notes/estimates.jsonl`; a seat counts
+      any forecaster's number as a LEAK, its own included when another seat's sits beside it: two seats flagged the
+      numbers on Dec 8), and the ask: `INFORMED <id>: <p>% — <the new fact, or "no change">`. Never the
       market's price or book (a seat never sees one, `.claude/agents/poly-seat.md`, and the blend in `size` already
       weighs the market: a seat that saw it would count it twice; Dec 5: four seats flagged the prices as a LEAK and
       ignored them) and never a ledger path (seats may not open `poly_journal/ledger/`; paste the facts inline, or,

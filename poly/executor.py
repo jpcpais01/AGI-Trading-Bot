@@ -61,7 +61,9 @@ GEOBLOCK = "https://polymarket.com/api/geoblock"   # Polymarket's answer to "may
 # by Cloudflare with status 400"); PublicNode answered every one. A call moves on when one refuses. A list of URLs
 # under "rpc" in config.json replaces this one.
 RPCS = ("https://polygon-bor-rpc.publicnode.com", "https://polygon.drpc.org", "https://1rpc.io/matic")
-RECUSE = re.compile(r"\b(?:anthropic|claude)\b", re.I)    # never trade markets about our own maker
+# Never trade markets about our own maker or its leaders: a copy of the council's poly/config.py RECUSE, which a
+# test holds equal.
+RECUSE = re.compile(r"\b(?:anthropic|claude|amodei)\b", re.I)
 # Never buy a weather market (João, 2026-12-06: "from now on dont trade weather markets"): a copy of the council's
 # poly/config.py WEATHER, which a test holds equal. A held one may still be sold.
 WEATHER = re.compile(
