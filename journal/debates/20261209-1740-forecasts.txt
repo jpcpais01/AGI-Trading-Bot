@@ -1,0 +1,39 @@
+Strategist: FORECAST: SP500 8w base +0.5% p0.45 bear -3% p0.25 bull +3.5% p0.30 — breadth beats a semis-led NDX while the Fed hikes; a dovish AI rip lets NDX outrun
+Strategist: FORECAST: TLT 7w base -2% p0.50 bear -7% p0.25 bull +8% p0.25 — carry and a risk-on rally hurt it; it wins only in a growth scare
+Strategist: FORECAST: CRWD 7w base +0% p0.45 bear -12% p0.30 bull +12% p0.25 — headline beta at >200x into a hiking Fed; ~-1.5% of carry on top
+Strategist: FORECAST: AVGO 8w base +1% p0.45 bear -13% p0.30 bull +15% p0.25 — before the print; semis -23% on 3m under both averages; only a revision (FQ1 AI >= $25B) earns it a place
+Strategist: FORECAST: IBM 8w base +1% p0.45 bear -8% p0.30 bull +10% p0.25 — quality at 0.3 beta plus the post-quantum bid; the Street's 270 target lags
+Strategist: FORECAST: COST 8w base +0.5% p0.45 bear -6% p0.30 bull +6% p0.25 — 48-52x vs comps already public; the hawkish-day ballast (beta -0.2)
+Analyst: FORECAST: LLY 9w base +3% p0.50 bear -10% p0.25 bull +12% p0.25 — GLP-1 compounding into the early-Feb 2027 guide; a pricing order is the bear
+Analyst: FORECAST: TTWO 9w base +5% p0.50 bear -10% p0.25 bull +15% p0.25 — mid-December Circana, then the February beat-and-raise
+Analyst: FORECAST: CRWD 7w base +2% p0.45 bear -11% p0.30 bull +11% p0.25 — the sympathy flush partly retraces; ~-1.5% carry on top (scored after our exit)
+Analyst: FORECAST: AVGO 8w base +2% p0.40 bear -14% p0.35 bull +17% p0.25 — unconditional, from ~312 through tonight's print; only a guide above the Street beats the after-beat fade
+Analyst: FORECAST: IBM 7w base +1% p0.45 bear -9% p0.30 bull +10% p0.25 — the quantum bid vs a Street target (270) under the price
+Analyst: FORECAST: COST 8w base +1% p0.45 bear -7% p0.30 bull +7% p0.25 — margins and fees decide Thursday against a higher bar (~$5.03); beta -0.2 helps in a down tape
+Analyst: FORECAST: UNITREE 8w base +2% p0.40 bear -20% p0.30 bull +20% p0.30 — robotics momentum at corr 0.30; longs paid ~0.43%/wk on the 7-day average
+Analyst: FORECAST: TSM 8w base +0% p0.45 bear -11% p0.30 bull +12% p0.25 — a levered index under both averages; the January capex guide is the bull
+Technician: FORECAST: IBM 8w base +2% p0.45 bear -8% p0.30 bull +11% p0.25 — holds 268-290, then the 300 round and a ~317 measured move; bear: the breakout fails through the 265 air pocket to 258
+Technician: FORECAST: CRWD 7w base -0.5% p0.45 bear -11% p0.30 bull +10% p0.25 — sympathy flush, not damage, but it ranges 238-257 under trapped supply; bear: 230 and 213 swept on the binaries; bull: a squeeze through 264 to the 278.94x3 stops
+Technician: FORECAST: AVGO 8w base +1% p0.45 bear -13% p0.30 bull +15% p0.25 — a downtrend chart under its falling 50-day (~337); edge only if the print gap holds through CPI
+Technician: FORECAST: SP500 8w base +0.5% p0.45 bear -2.5% p0.30 bull +3% p0.25 — the breadth leg beats a tech-led drawdown; it lags a tech-led relief rally
+Quant: FORECAST: XYZ100 12w base +0% p0.80 bear -0.6% p0.10 bull +0.4% p0.10 — the perp tracks QQQ; carry and the basis are the only drift
+Quant: FORECAST: CRWD 7w base +2% p0.45 bear -11% p0.27 bull +13% p0.28 — gap-fade base rates, halved; E +1.6% gross, ~0 after 1.6% carry
+Quant: FORECAST: AVGO 8w base -1% p0.50 bear -16% p0.25 bull +17% p0.25 — after beat-type jumps the 8w median is -1.4 vs NDX; E -0.25%, ~-1.9% after carry
+Quant: FORECAST: SP500 8w base +0.5% p0.45 bear -2.5% p0.25 bull +3% p0.30 — wins a tech drawdown, lags a relief rally; E +0.5%
+Short-seller: FORECAST: CRWD 7w base +1% p0.45 bear -11% p0.30 bull +11% p0.25 — the sympathy flush partly retraces; E -0.1% gross, ~-1.7% after 1.6% carry
+Short-seller: FORECAST: SP500 8w base +0.5% p0.45 bear -3% p0.30 bull +3% p0.25 — index exposure at lower vol; lags a relief rally, wins a drawdown
+Short-seller: FORECAST: AVGO 8w base +1% p0.40 bear -13% p0.35 bull +15% p0.25 — the bar is $3.82/$3.89 plus a mid-$20Bs AI guide; semis -23% on 3m, below both averages
+Short-seller: FORECAST: IBM 8w base 0% p0.50 bear -11% p0.25 bull +10% p0.25 — the headlines end Thursday; 0/1 revisions at 6% over the mean target
+Short-seller: FORECAST: LLY 9w base +2% p0.50 bear -12% p0.25 bull +10% p0.25 — compounding into the early-Feb guide; bear: a GLP-1 pricing order gaps it; ~-1.0% carry on top
+Short-seller: FORECAST: TTWO 9w base +2% p0.45 bear -10% p0.30 bull +12% p0.25 — the launch is priced; Circana and the Feb guide decide; bear: a decay print to the 220 cluster and below
+Short-seller: FORECAST: TSM 8w base -1% p0.45 bear -12% p0.30 bull +12% p0.25 — beta 1.6 at corr 0.89, under both averages with new shorts: a levered index, no residual edge
+Risk manager: FORECAST: COST 8w base +1% p0.45 bear -6% p0.30 bull +7% p0.25 — the print confirms the public comps (+7.7% ex-gas) and the fee line holds; bear: fee-income deceleration de-rates 48x as a relief rally pulls money back to tech
+Risk manager: FORECAST: CRWD 7w base +1% p0.45 bear -11% p0.30 bull +12% p0.25 — the sympathy flush partly retraces, but it trades at 200x into a hiking Fed; +0.15% gross, ~-1.4% after ~1.5% carry
+Risk manager: FORECAST: AVGO 8w base +3% p0.45 bear -12% p0.30 bull +15% p0.25 — a post-print entry only; bear: customer concentration plus capex fatigue at beta 1.6; +1.5% gross, ~-0.1% after 1.6% carry
+Risk manager: FORECAST: SP500 8w base +0.3% p0.45 bear -3% p0.25 bull +3% p0.30 — beta 0.6 to XYZ100: it wins a hawkish grind and lags an AI-led rally; ~0 net of 0.03%/wk carry
+Risk manager: FORECAST: IBM 8w base +1% p0.45 bear -9% p0.30 bull +10% p0.25 — the breakout holds over 268; the tails are fat both ways, the January print included
+Execution trader: FORECAST: CRWD 7w base +1% p0.45 bear -12% p0.30 bull +11% p0.25 — chops in the 233-272 value area; a break of 230/224 runs to the 213 weekly low; a squeeze retakes the 278.94x3 stops (E -0.4%, ~-2.0% after carry)
+Execution trader: FORECAST: AAPL 7w base +2% p0.55 bear -6% p0.25 bull +8% p0.20 — low-beta quality holds the 341-353 node; a weekly close > 361 opens ~380; a dovish squeeze leaves it behind (E +1.2%)
+Execution trader: FORECAST: IBM 8w base +2% p0.45 bear -8% p0.30 bull +10% p0.25 — the post-quantum bid holds the 268-286 breakout; bear: the 265 air pocket to the 258 value-area high (E +1.0%)
+Execution trader: FORECAST: AVGO 8w base +3% p0.40 bear -13% p0.35 bull +16% p0.25 — the print decides; a buy only after the restated tests and a gap that holds (E +0.65%)
+Execution trader: FORECAST: SP500 8w base +0.5% p0.45 bear -2.5% p0.30 bull +3% p0.25 — beta ~0.6 to XYZ100: it wins a hawkish grind and lags an AI-led relief rally (E +0.2%)
