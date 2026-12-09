@@ -183,3 +183,21 @@ close(r["worst"], 0.91 / 0.961 - 1)
 assert r["status"] == "won"
 assert not bt.simulate("x", dict(meta, end=(D0 + 1) * 86400), rows, D0 + 40)["bet"]
 print("OK: the backtest's rule (decide before 21:00, fill after, the gates, the pain)")
+
+# ---------------------------------------------------------------- the near-doom tier test (failed its bar: not live)
+
+from doom.backtest import near                                       # noqa: E402
+
+mk = {"market_id": "n", "question": "NATO x Russia military clash by Friday?", "category": "clash",
+      "cluster": "russia-nato-2025", "world_side": "no", "end": (D0 + 30) * 86400 + 12 * 3600, "closed_time": None,
+      "fee_rate": 0.0, "paid": 0.0}
+mk["days"] = near.prepare(mk, {"end": mk["end"], "fee_rate": 0.0}, rows, flip=False)
+x = mk["days"][D0 + 2]
+assert near.qualifies(x, near.TIER) and not near.qualifies(x, {**near.TIER, "horizon": (1, 20)})
+close(near.fill_price(x, near.TIER), 0.961)                          # the evening's VWAP plus a tick
+close(near.fill_price(x, near.TIER, "worse"), max(0.961, min(1 - early + 0.001, 0.999)))
+b = near.first_bet(mk, near.TIER, D0 + 40)
+assert b and b["status"] == "LOST" and b["ret"] == -1.0, b
+assert near.first_bet({**mk, "world_side": "yes", "days": near.prepare(mk, {"end": mk["end"]}, rows, flip=True)},
+                      near.TIER, D0 + 40) is None                    # the first outcome at 3-15c is no world side
+print("OK: the near-doom tier's backtest (due date, gates, fills, a loss)")

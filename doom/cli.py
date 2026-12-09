@@ -78,12 +78,23 @@ def fetch_events() -> list[dict]:
             return out
 
 
+def _retry(fn, *args, tries: int = 4):
+    """A dropped connection is retried with a growing pause (2, 5, 8 s), then raised."""
+    for attempt in range(tries):
+        try:
+            return fn(*args)
+        except Exception:
+            if attempt == tries - 1:
+                raise
+            time.sleep(2 + 3 * attempt)
+
+
 def fetch_market(market_id: str) -> dict:
-    return scan.fetch_market(market_id)
+    return _retry(scan.fetch_market, market_id)
 
 
 def fetch_book(token_id: str) -> dict:
-    return scan.fetch_book(token_id)
+    return _retry(scan.fetch_book, token_id)
 
 
 # ---------------------------------------------------------------- the scan and the inbox
