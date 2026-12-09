@@ -1,0 +1,34 @@
+# python -I sell98.py <hunt> <house>   (2026-12-08)
+universe 212,725 market-days, 19,888 markets, 422,002 price days (2s)
+loaded in 4s; B 1535 bets (585 main); live-like 380
+
+== (A) The House B as published
+hold       $  537.9 ( -19%) | before Aug 2025 $ 264.2 ( -19%) | from Aug 2025 $ 203.0 ( -14%) | invested  69% | early sales    0, recycled    0, short after   87
+rec99      $  613.9 ( -18%) | before Aug 2025 $ 297.6 ( -18%) | from Aug 2025 $ 204.7 ( -14%) | invested  69% | early sales    0, recycled   96, short after   42
+rec98      $  639.9 ( -18%) | before Aug 2025 $ 310.1 ( -18%) | from Aug 2025 $ 204.7 ( -14%) | invested  69% | early sales    0, recycled  108, short after   30
+always98   $  538.0 ( -20%) | before Aug 2025 $ 262.9 ( -20%) | from Aug 2025 $ 203.1 ( -14%) | invested  65% | early sales  397, recycled   21, short after   30
+always99   $  554.9 ( -19%) | before Aug 2025 $ 275.8 ( -19%) | from Aug 2025 $ 199.7 ( -14%) | invested  65% | early sales  383, recycled    6, short after   41
+
+== (B) live-like: 80-95c main bets, no sleeve
+hold       $  336.2 ( -17%) | before Aug 2025 $ 235.8 ( -17%) | from Aug 2025 $ 141.4 ( -15%) | invested  32% | early sales    0, recycled    0, short after   19
+rec99      $  352.1 ( -17%) | before Aug 2025 $ 246.9 ( -17%) | from Aug 2025 $ 141.4 ( -15%) | invested  31% | early sales    0, recycled   10, short after    9
+rec98      $  355.2 ( -17%) | before Aug 2025 $ 249.1 ( -17%) | from Aug 2025 $ 141.4 ( -15%) | invested  31% | early sales    0, recycled   13, short after    7
+always98   $  290.0 ( -18%) | before Aug 2025 $ 208.2 ( -18%) | from Aug 2025 $ 138.3 ( -17%) | invested  22% | early sales  288, recycled    0, short after    5
+always99   $  312.5 ( -18%) | before Aug 2025 $ 228.4 ( -18%) | from Aug 2025 $ 135.8 ( -17%) | invested  25% | early sales  254, recycled    0, short after    7
+
+done in 6s
+
+# python -I combo99.py <hunt> <house>
+universe 212,725 market-days, 19,888 markets, 422,002 price days (2s)
+
+== (A) The House B as published
+hold       $  537.9 ( -19%) | before Aug 2025 $ 264.2 ( -19%) | from Aug 2025 $ 203.0 ( -14%) | invested  69% | early sales    0, recycled    0, short after   87
+rec98      $  639.9 ( -18%) | before Aug 2025 $ 310.1 ( -18%) | from Aug 2025 $ 204.7 ( -14%) | invested  69% | early sales    0, recycled  108, short after   30
+rec98+a99  $  580.6 ( -19%) | before Aug 2025 $ 288.6 ( -19%) | from Aug 2025 $ 199.9 ( -14%) | invested  66% | early sales  363, recycled   34, short after   29
+rec98+a995 $  620.4 ( -18%) | before Aug 2025 $ 305.3 ( -18%) | from Aug 2025 $ 201.7 ( -14%) | invested  67% | early sales  281, recycled   63, short after   28
+
+== (B) live-like: 80-95c main bets, no sleeve
+hold       $  336.2 ( -17%) | before Aug 2025 $ 235.8 ( -17%) | from Aug 2025 $ 141.4 ( -15%) | invested  32% | early sales    0, recycled    0, short after   19
+rec98      $  355.2 ( -17%) | before Aug 2025 $ 249.1 ( -17%) | from Aug 2025 $ 141.4 ( -15%) | invested  31% | early sales    0, recycled   13, short after    7
+rec98+a99  $  313.4 ( -18%) | before Aug 2025 $ 229.1 ( -18%) | from Aug 2025 $ 135.8 ( -17%) | invested  25% | early sales  252, recycled    2, short after    6
+rec98+a995 $  336.3 ( -17%) | before Aug 2025 $ 240.8 ( -17%) | from Aug 2025 $ 138.6 ( -16%) | invested  28% | early sales  198, recycled    7, short after    6

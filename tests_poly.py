@@ -317,12 +317,22 @@ def _minimum_order_rounding():
 
 
 def test_review_verdicts():
+    """João, 2026-12-08: a held bet rides to the end once the market catches up with our number; it is sold only when a
+    fresh look puts the market SELL_GAP or more over our number."""
     quote = B.Quote(0.19, 0.21)
     assert B.review(0.30, quote, "YES")[0] == "HOLD"
-    verdict, price, _ = B.review(0.22, quote, "YES")
-    assert verdict == "SELL" and price >= 0.22
+    assert B.review(0.22, quote, "YES")[:2] == ("HOLD", 0.0)         # the market came to us: no sale at our number
+    assert B.review(0.17, quote, "YES")[:2] == ("HOLD", 0.0)         # 3 points over our number: still held
+    verdict, price, edge = B.review(0.16, quote, "YES")             # 4 points over: sold at the bid
+    assert verdict == "EXIT" and price == 0.19 and abs(edge + 0.04) < 1e-9
     assert B.review(0.10, quote, "YES")[0] == "EXIT"
     assert B.review(0.10, quote, "NO")[0] == "HOLD"
+    gap = C.SELL_GAP
+    try:
+        C.SELL_GAP = 0.02
+        assert B.review(0.17, quote, "YES")[0] == "EXIT" and B.review(0.185, quote, "YES")[0] == "HOLD"
+    finally:
+        C.SELL_GAP = gap
 
 
 def test_fee_formula():
@@ -501,10 +511,20 @@ def test_question_dates():
     end = "2027-07-01T00:00:00Z"
     assert S.due({"endDate": end, "question": "Next Israeli government formed by December 31, 2026?"}, now) == \
         day(2026, 12, 31)
-    # A past date never brings it in, and a question date never pushes it past the scheduled end
+    # A past date never brings it in; a question date within a month past the scheduled end leaves the end standing
     assert S.due({"endDate": end, "question": "Will the Dec 1 vote stand?"}, now) == S._time(end)
-    assert S.due({"endDate": "2026-12-20T00:00:00Z", "question": "Will it pass by Jan 20?"}, now) == \
+    assert S.due({"endDate": "2026-12-20T00:00:00Z", "question": "Will it pass by Dec 24?"}, now) == \
         S._time("2026-12-20T00:00:00Z")
+    # Dec 8: a question date more than a month past the scheduled end decides (the end is a placeholder the venue
+    # extends: a No cannot settle before the question's own deadline), so the market falls out of the 30-day funnel
+    aoc = {"endDate": "2026-12-31T12:00:00Z", "question": "Will Alexandria Ocasio-Cortez announce a Presidential run "
+                                                           "before 2028?"}
+    assert S.due(aoc, now) == day(2027, 12, 31), S.due(aoc, now)
+    assert S.due({"endDate": "2026-12-20T00:00:00Z", "question": "Will it pass by Jan 10?"}, now) == \
+        S._time("2026-12-20T00:00:00Z")
+    assert S.due({"endDate": "2026-12-20T00:00:00Z", "question": "Will it pass by Feb 28?"}, now) == day(2027, 2, 28)
+    assert S.eligible({**mk(1, aoc["question"], ["Politics"], mid=0.85), "endDate": aoc["endDate"]}, now)[1] == \
+        "due outside 1-30 days"
     assert S.due({"question": "by Dec 20"}, now) is None
     # The blind sheet gives the seats the question's own date when it comes first: their clock for a hazard rate
     far = {"id": "1", "endDate": end, "question": "Next Israeli government formed by December 31, 2026?"}
@@ -643,8 +663,8 @@ def test_sheet_is_a_whitelist_and_pick_takes_the_funnel_soonest_due_first():
     assert "20" not in [m["id"] for m in agenda] and counts["held, not due for review"] == 1
     # João, 2026-12-06: "when analyzing start from the closest to end markets": the soonest due first, the busiest
     # (7-day volume) first among those due the same day, and the agenda comes back in that order
-    soon = [mk(60 + i, f"Will vote {i} pass by December 31?", ["Politics"], days=d, **fav)
-            for i, d in enumerate((30, 3, 12))]
+    soon = [mk(60 + i, f"Will vote {i} pass?", ["Politics"], days=d, **fav)     # no question date: due at the end
+            for i, d in enumerate((29, 3, 12))]
     agenda, counts = S.pick(soon, n=1, now=NOW)
     assert [m["id"] for m in agenda] == ["61"] and counts["past the agenda's size"] == 2, counts
     agenda, _ = S.pick(soon, n=3, now=NOW, keep=("60",))
@@ -814,6 +834,96 @@ def test_stats_card():
         path.unlink()
 
 
+def test_card_lists_each_held_bet_a_council_re_checked():
+    """Dec 8: João asked whether the council reviews the open bets. The card showed a review only where our number
+    moved (the Huang pardon, 98.5% → 98.8%); the measles bet, re-checked to the same 94%, showed nothing. A held bet a
+    council re-checked and kept is listed under Today, its number moved or not; one it did not re-check is not."""
+    from poly import card as K
+    for path in (C.TICKETS, C.MARKS, C.FORECASTS, K.NAV):
+        if path.exists():
+            path.unlink()
+    for i in (1, 2, 3):
+        q = f"Will thing {i} happen by December 31?"
+        L.append(C.FORECASTS, {"id": f"20261208-0046:{i}", "session": "20261208-0046", "market": str(i), "question": q,
+                               "q_blind": 0.02, "q_informed": 0.015 if i == 1 else 0.06, "end": iso(20)})
+        L.append(C.TICKETS, {"id": f"20261208-0046:{i}:1", "session": "20261208-0046", "market": str(i), "side": "NO",
+                             "action": "BUY", "status": "filled", "shares": 10, "price": 0.9, "fill_price": 0.9,
+                             "mode": "paper", "question": q})
+    for i, q_inf in ((1, 0.012), (2, 0.06)):          # the next council re-checks two of the three and keeps both
+        L.append(C.FORECASTS, {"id": f"20261208-1342:{i}", "session": "20261208-1342", "market": str(i),
+                               "q_blind": 0.013, "q_informed": q_inf, "decision": "HOLD NO (edge +4.6 points)"})
+    d = K.build({"mode": "paper"})
+    assert [(m["verb"], m["why"]) for m in d["moves"]] == [("Reviewed", "kept · ours 98.5% → 98.8%"),
+                                                           ("Reviewed", "kept · ours still 94%")], d["moves"]
+    page = K.page(d)
+    assert "kept · ours 98.5% → 98.8%" in page and "only when a council re-checks the bet" in page, page
+    for path in (C.TICKETS, C.FORECASTS):
+        path.unlink()
+
+
+def test_selling_98c_bets_to_fund_a_bet_short_of_cash():
+    """João, 2026-12-08: "sell automatically when it gets to 98c ... it frees money for other bets", then his pick
+    "Sell 98c+ only to fund a new bet". The planner says what cash alone blocks; held bets bidding 98c+ are sold for it,
+    the highest bid first, whole, at the server's 98c ceiling (filling at the bids over it); the rest ride to the end."""
+    from poly import cli
+    quote = B.Quote(0.14, 0.16, fee_rate=0.0)                # our NO side bids 84c, asks 86c
+    roomy = B.Book(nav=100.0, cash=100.0)
+    rich = B.plan(0.05, quote, roomy, "9", taker=True)
+    assert rich.ok and rich.binding != "cash" and abs(rich.want - rich.stake) < 1e-9 and rich.room >= rich.stake
+    poor = B.plan(0.05, quote, B.Book(nav=100.0, cash=5.0), "9", taker=True)
+    assert poor.ok and poor.binding == "cash" and abs(poor.room - 5.0) < 1e-9, poor
+    assert abs(poor.want - rich.stake) < 1e-9 and "(capped by cash)" in poor.reason   # $5 now; the full stake wanted
+    broke = B.plan(0.05, quote, B.Book(nav=100.0, cash=2.0), "9", taker=True)         # under the minimum order
+    assert not broke.ok and broke.binding == "cash" and abs(broke.want - rich.stake) < 1e-9, broke
+    # The held bets: two bid 98c+ (the dearer sold first), one does not, one has an order resting on it.
+    acct = {"positions": {("1", "NO"): {"shares": 10.0, "kind": "hold", "question": "Will A happen?"},
+                          ("2", "NO"): {"shares": 8.0, "kind": "hold", "question": "Will B happen?"},
+                          ("3", "YES"): {"shares": 9.0, "kind": "hold", "question": "Will C happen?"},
+                          ("4", "NO"): {"shares": 7.0, "kind": "hold", "question": "Will D happen?"}}}
+    tix = [{"id": f"s:{i}:1", "market": str(i), "side": side, "action": "BUY", "token": f"t{i}", "condition_id": f"0x{i}",
+            "slug": f"m-{i}", "question": f"Will {c} happen?", "fee_rate": 0.0, "fee_exp": 1.0}
+           for i, side, c in ((1, "NO", "A"), (2, "NO", "B"), (3, "YES", "C"), (4, "NO", "D"))]
+    books = {"t1": [("0.981", "4"), ("0.98", "100")], "t2": [("0.99", "3"), ("0.97", "50")],
+             "t3": [("0.95", "100")], "t4": [("0.995", "100")]}
+    saved = L.tickets, S.fetch_book, cli._busy
+    L.tickets = lambda path=None: tix
+    S.fetch_book = lambda token: {"bid": max(float(p) for p, _ in books[token]),
+                                  "bids": [{"price": p, "size": z} for p, z in books[token]]}
+    cli._busy = lambda market: [{"id": "x"}] if str(market) == "4" else []
+    try:
+        cands = cli._recyclable(acct, "9")
+    finally:
+        L.tickets, S.fetch_book, cli._busy = saved
+    assert [(c["market"], c["bid"]) for c in cands] == [("2", 0.99), ("1", 0.981)], cands
+    assert abs(cands[0]["now"] - 3 * 0.99) < 1e-9 and abs(cands[0]["rests"] - 5) < 1e-9   # 5 rest for want of bids
+    assert abs(cands[1]["now"] - (4 * 0.981 + 6 * 0.98)) < 1e-9 and cands[1]["rests"] == 0
+    # Recorded: whole bets, the dearer first, until the need is met; limits at the server's 98c ceiling.
+    for path in (C.TICKETS,):
+        if path.exists():
+            path.unlink()
+    got = cli._recycle("20261209-1341", 5.0, "9", cands, True, True, 8.0)
+    sold = [t for t in L.tickets() if t.get("why") == "RECYCLE"]
+    assert len(sold) == 1 and sold[0]["market"] == "2" and sold[0]["price"] == C.EXECUTOR_PRICE_MAX == 0.98, sold
+    assert sold[0]["shares"] == 8.0 and sold[0]["action"] == "SELL" and sold[0]["post_only"] is False
+    assert sold[0]["token"] == "t2" and sold[0]["fund"] == "9" and abs(got - (2.97 + 5 * 0.98)) < 1e-9
+    assert cli._recycling() == sold                      # resting: `size` waits for it before buying
+    got = cli._recycle("20261209-1341", 20.0, "9", cands, True, False, 8.0)       # paper: filled at the bid
+    paper = [t for t in L.tickets() if t.get("why") == "RECYCLE" and t.get("mode") == "paper"]
+    assert [(t["market"], t["fill_price"]) for t in paper] == [("2", 0.99), ("1", 0.981)], paper
+    C.TICKETS.unlink()
+
+
+def test_review_sales_stay_inside_the_servers_ceiling():
+    """João's server places no order over 98c (EXECUTOR.md price_max): an exit is limited at 98c, where it fills at the
+    bids over it. A bet the market has caught up with is held (sold first when a new bet needs the cash)."""
+    from poly import cli
+    from poly import executor as X
+    assert C.EXECUTOR_PRICE_MAX == X.DEFAULTS["price_max"] and C.RECYCLE_AT >= C.EXECUTOR_PRICE_MAX
+    assert B.review(0.012, B.Quote(0.013, 0.017, tick=0.001), "NO")[:2] == ("HOLD", 0.0)  # our NO 98.8%, the market's 98.5%
+    assert cli._ceiling("EXIT", 0.985)[:2] == ("EXIT", 0.98) and "fills at the bids over it" in cli._ceiling("EXIT", 0.985)[2]
+    assert cli._ceiling("EXIT", 0.93) == ("EXIT", 0.93, "") and cli._ceiling("HOLD", 0.0) == ("HOLD", 0.0, "")
+
+
 # ---- the clock and its lock ----
 
 def test_clock_and_lock():
@@ -911,7 +1021,9 @@ def test_cli_session_end_to_end():
     out = run("status", "--sighted")
     assert "2 NO" in out, out
     out = run("review", "--market", "2", "--q-informed", "0.24")
-    assert "SELL" in out or "EXIT" in out, out
+    assert "HOLD" in out and "SELL" not in out, out         # the market came to our number: the bet rides on
+    out = run("review", "--market", "2", "--q-informed", "0.40")
+    assert "EXIT" in out, out                               # the market 4+ points over our number: sold
     out = run("review", "--market", "2", "--q-informed", "0.02", "--record")
     assert "HOLD" in out, out
     out = run("correct", "--market", "2", "--q-informed", "0.10", "--why", "a fact the research missed")
@@ -1895,6 +2007,28 @@ def test_held_markets_join_the_agenda_only_when_due():
                    "never priced": 1}, why
 
 
+def test_the_three_day_check_counts_days_not_hours():
+    """Dec 8: counted in hours, a bet priced by the 13:42 council came due three days later only if that day's scan
+    ran after 13:42:00, and a scan a minute early left it for a fourth day. Days count on UTC dates: the third daily
+    council after. A market not held follows the same count back onto the fresh side of the agenda."""
+    import calendar
+    from poly import cli
+    at = lambda d, h, m, s=0: float(calendar.timegm((2026, 12, d, h, m, s)))     # noqa: E731
+    fc = [{"market": "1", "session": "20261208-1342", "p_reveal": 0.40, "p_mid": 0.40}]
+    markets = [mk(1, "q", ["Politics"], mid=0.41, endDate="2026-12-31T12:00:00Z")]
+    acct = {"positions": {("1", "NO"): {"kind": "hold"}}}
+    assert cli._days_since(at(8, 13, 42), at(11, 13, 41, 50)) == 3
+    saved = L.forecasts
+    L.forecasts = lambda path=None: fc
+    try:
+        assert cli._held_due(acct, markets, at(11, 13, 41, 50), theses="") == ({"1"}, {"stale": 1})
+        assert cli._held_due(acct, markets, at(10, 23, 59), theses="") == (set(), {"not due": 1})
+        assert cli._settled(markets, at(10, 23, 59)) == {"1"}          # forecast two days ago: waits behind fresh ones
+        assert cli._settled(markets, at(11, 13, 41, 50)) == set()      # the third day: fresh again
+    finally:
+        L.forecasts = saved
+
+
 def test_a_held_bet_is_due_on_the_dates_its_thesis_names():
     """Dec 6: Eisenkot's mandate ran out that day and the AI-chip law's text was due, both on their theses' `- Next
     date:` lines, and neither held bet reached the agenda: neither price had moved 5 points yet."""
@@ -1975,13 +2109,16 @@ def test_wide_council_end_to_end():
     # and five seats, each seat in its own folder; no price, and no ask for thinking written out.
     briefs = TMP / "wide-briefs"
     out = sh("briefs", "--session", session, "--out", str(briefs))
-    assert "3 researchers, 2 censors, 10 seats" in out, out
+    assert "3 researchers, 3 censors, 10 seats" in out, out                    # a censor a researcher (Dec 8)
     texts = {f.name: f.read_text() for f in briefs.glob("*.txt")}
     dealt = [i for k in (1, 2, 3) for i in re.search(r"Your markets: ([\d, ]+)\.", texts[f"research-{k}.txt"]).group(1).split(", ")]
     assert dealt == snap["agenda"], (dealt, snap["agenda"])
     assert "/tmp/seat_quant/" + session + "/b2/finals-2.txt" in texts["seat-quant-2.txt"]
     assert "calibration record" in texts["seat-quant-1.txt"] and "calibration record" not in texts["seat-rules-1.txt"]
-    assert "cards-2.jsonl" in texts["censor-2.txt"] and "from 2000" in texts["censor-2.txt"]
+    assert "cards-2-<market id>.jsonl" in texts["censor-2.txt"] and "from 2000" in texts["censor-2.txt"]
+    for k in (1, 2, 3):                                     # each censor takes exactly its researcher's markets
+        mine = re.search(r"Your markets: ([\d, ]+)\.", texts[f"research-{k}.txt"]).group(1)
+        assert f"for {mine} (a file" in texts[f"censor-{k}.txt"], (k, mine)
     banned = re.compile(r"think (it|this|each \w+) through|out loud|private draft|(your|its|their) (reasoning|thinking)\b"
                         r"|chain[- ]of[- ]thought|thought process|<thinking>|scratchpad section|show your work", re.I)
     for name, text in texts.items():
@@ -2185,6 +2322,27 @@ def test_a_field_that_names_our_maker_is_recused_whole():
     assert "31" in {m["id"] for m in agenda}
 
 
+def test_our_makers_leaders_are_recused_with_their_field():
+    """Dec 8: "Will Dario Amodei be TIME Person of the Year 2026?" reached the agenda (the pattern named only the
+    company and the model), and with it the rest of TIME's field that lists him. A market naming Anthropic's CEO is about
+    our maker; the field that lists him is recused whole; the executor's copy of the pattern stays equal."""
+    assert X.RECUSE.pattern == C.RECUSE and X.RECUSE.flags & re.I
+    fav = dict(mid=0.85)
+    dario = mk(41, "Will Dario Amodei be TIME Person of the Year 2026?", ["Culture"], event="poy",
+               groupItemTitle="Dario Amodei", **fav)
+    pope = mk(42, "Will Pope Leo XIV be TIME Person of the Year 2026?", ["Culture"], event="poy",
+              groupItemTitle="Pope Leo XIV", **fav)
+    held = mk(43, "Will Zohran Mamdani be TIME Person of the Year 2026?", ["Culture"], event="poy",
+              groupItemTitle="Zohran Mamdani", **fav)
+    other = mk(44, "Will the Senate pass the stopgap by December 12?", ["Politics"], **fav)
+    assert S.eligible(dario, NOW)[1] == "recused (our maker)"
+    assert S.maker_events([dario, pope, held, other]) == {"poy"}
+    agenda, counts = S.pick([dario, pope, held, other], n=10, now=NOW, keep=("43",))
+    assert {m["id"] for m in agenda} == {"43", "44"}, [m["id"] for m in agenda]   # the held one keeps its review
+    assert X.RECUSE.search("will-dario-amodei-be-time-person-of-the-year-2026")
+    assert not X.RECUSE.search("Will Pope Leo XIV be TIME Person of the Year 2026?")
+
+
 def test_phase2_asks_carry_no_price_and_no_ledger_path():
     """Dec 5: the prompt told the chair to send seats "the market's price and book" in phase 2, which the seat brief
     forbids; four seats flagged a LEAK. The ask carries the researcher's facts whole, never a price or a ledger path."""
@@ -2351,20 +2509,12 @@ def test_wallet_tag_settled_losers_are_not_manual_or_claimable():
     assert cli._wallet_tag(w("0xwon", 1, 6.83, True), mine, council) == \
         " [settled in the ledger] [resolved: claim it on polymarket.com]"
     assert cli._wallet_tag(w("0xjoao", 0, 3.0, False), mine, council) == " [MANUAL: not the council's]"
-
-
-if __name__ == "__main__":
-    tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
-    failed = 0
-    for name, fn in tests:
-        try:
-            fn()
-            print(f"PASS {name}")
-        except Exception as e:  # noqa: BLE001
-            failed += 1
-            print(f"FAIL {name}: {type(e).__name__}: {e}")
-    print(f"{len(tests) - failed}/{len(tests)} passed")
-    sys.exit(1 if failed else 0)
+    # Dec 8: a buy at the ask filled before `sync` booked it; the ledger still had the order resting
+    council = {("0xopen", 1): False, ("0xlost", 0): False, ("0xnew", 1): True}
+    assert cli._wallet_tag(w("0xnew", 1, 6.07, False, sh=7.14), mine, council) == \
+        " [an order that filled: `poly sync` books it]"
+    assert cli._wallet_tag(w("0xlost", 0, 0.0, True), mine, council) == \
+        " [settled in the ledger] [resolved: lost, nothing to claim]"
 
 
 def test_card_keeps_the_spread_apart_from_the_crowds_move():
@@ -2384,3 +2534,17 @@ def test_card_keeps_the_spread_apart_from_the_crowds_move():
     marks = {"9": [("2026-12-08T02:10:00Z", 0.205)]}                 # YES mid: our NO sits at 0.795, unmoved
     got = CD._clv([t], marks)
     assert got["n"] == 1 and abs(got["move"]) < 1e-9 and abs(got["paid"] - 0.006) < 1e-9, got
+
+
+if __name__ == "__main__":
+    tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
+    failed = 0
+    for name, fn in tests:
+        try:
+            fn()
+            print(f"PASS {name}")
+        except Exception as e:  # noqa: BLE001
+            failed += 1
+            print(f"FAIL {name}: {type(e).__name__}: {e}")
+    print(f"{len(tests) - failed}/{len(tests)} passed")
+    sys.exit(1 if failed else 0)

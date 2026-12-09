@@ -28,6 +28,11 @@ no more edge"; "I'm not saying it should have 50 things open"). Three stages:
   there"). A market is due at its scheduled end, or at the date its question names when that comes first ("by
   December 31" in a market scheduled to end in July). The funnel keeps 1-30 days, `size` refuses a market due
   further out, and the agenda and the shortlist run from the market due first.
+- **98c+ bets are sold only to fund a new one** (João, 2026-12-08: "Sell 98c+ only to fund a new bet"): a bet that
+  clears the bar but is short of cash gets the money of the held bets bidding 98c or more, the highest bid first.
+  `size --record` does it: it records those sales instead of the bet and says to run the same line again once they
+  have filled. Otherwise every bet rides to its end: a 98c favourite still wins more often than 98% (the backtest:
+  $355 selling only to fund a bet, $336 holding, $290 selling every bet at 98c, $313 at 99c).
 
 Design: https://claude.ai/artifact/HTSezkDj5G186S8S3eWGiE (sections 3–5, 8). Why each rule exists is written beside
 it; a rule that no longer serves its reason is fixed in a PR, never ignored.
@@ -53,7 +58,7 @@ poly scan    the funnel: the markets with $10,000+ traded in 7 days → kept top
   │          due for review, then up to 50 survivors, the soonest due first; sealed prices, blind
   │          sheets, seat batches of 10; counts only                                    scripted, ~3 min
 Research     10 researchers × 5 markets, the standard questions, raw notes (sealed)               ~15 min
-Censor       5 censors × 10 markets → fact cards → `poly lint` → cards.clean.jsonl               ~10 min
+Censor       10 censors × 5 markets → fact cards, a file a market → `poly lint` → cards.clean    ~10 min
 Seats        5 roles × 5 batches: sealed estimates, one line a market, no floor                  ~15 min
   │  `poly forecast --collect`: every agenda market's blind number on record                     by 75 min
   ▼
@@ -192,14 +197,17 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
    Add the lane's playbook questions, and for a held market: "what changed since <the date of its last thesis>"
    (`notes/theses.md`). Replies are counts. At 12 minutes send each researcher still out "write what you have now"
    (it reaches a researcher only at its next tool call: Dec 6, the nudge at 18 minutes left research at 24).
-2. **Censors.** One `poly-censor` per two researchers (`censor-1` to `censor-5`), launched as each pair finishes:
-   their ten markets' raw files → `poly_journal/ledger/censor/<s>/cards-<k>.jsonl`, card ids from k×1000 (censor 2
-   numbers its cards 2000, 2001, ...). Replies are counts.
+2. **Censors.** One `poly-censor` per researcher (`censor-1` to `censor-10`), launched as each researcher finishes:
+   its five markets' raw files → one file a market, `poly_journal/ledger/censor/<s>/cards-<k>-<market id>.jsonl`,
+   each written before the next market is read, card ids from k×1000 (censor 2 numbers its cards 2000, 2001, ...).
+   Replies are counts. (Dec 8: one censor per two researchers ran 19-39 minutes against ~10; one hit the output limit
+   writing 136 cards at once and split them into six files, another had nothing on disk after 33 minutes.)
 3. **Lint, batch by batch.** `python -m poly lint` as each censor replies: it rebuilds the clean file and the quarantine
-   from every censor file each time, so a rerun loses nothing. It prints card ids and hit kinds only. When none of
-   that censor's cards (ids k×1000 and up) were held, launch batch k's five seats at once; if some were held, send the
-   censor one rewrite request for its own cards (it reads the quarantine and appends clean replacements), lint again,
-   then launch. (Dec 5: waiting for the last censor before any seat cost about ten minutes of the blind pass.) Only
+   from every censor file each time, so a rerun loses nothing. It prints card ids and hit kinds only. Seat batch k
+   holds researchers 2k-1 and 2k's ten markets: when both their censors have replied and none of their cards (ids
+   from (2k-1)×1000 and 2k×1000) were held, launch batch k's five seats at once; if some were held, send that
+   censor one rewrite request for its own cards (it reads the quarantine and writes clean replacements to a new
+   file), lint again, then launch. (Dec 5: waiting for the last censor before any seat cost about ten minutes of the blind pass.) Only
    `research/<s>/cards.clean.jsonl` ever reaches the seats, each batch through its own `cards.clean-<k>.jsonl` (Dec 8:
    seats reading the whole-session file saw it rewritten three times as later censors finished).
 4. **The seats.** Five seats for each batch file (`actuary-k`, `beat-k`, `rules-k`, `short-k`, `quant-k` for batch k),
@@ -243,10 +251,10 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
    `ledger/debates/<s>-shortlist.txt`. Write the phase 2 transcript to `poly_journal/ledger/debates/<s>.md` (it holds
    prices: never in research/).
 2. **Held markets due for review** first, each with the same steps as a new one (a, b, c below), then
-   `python -m poly review --market <id> --q-informed <q> --live --record`: HOLD (the edge is still there), SELL as a
-   maker at our number (the market came to us), or EXIT (the edge flipped). A catalyst past its written exit is
-   exited. `--record` keeps the informed number of every verdict, HOLD included. A chair who holds against the
-   tool's SELL writes why.
+   `python -m poly review --market <id> --q-informed <q> --live --record`: HOLD (the bet rides to the end, also when
+   the market has caught up with our number) or EXIT (a fresh look puts the market 4+ points over our number:
+   `SELL_GAP`). A catalyst past its written exit is exited. `--record` keeps the informed number of every verdict,
+   HOLD included. A chair who holds against the tool's EXIT writes why.
 3. **One market at a time**, from the top of the shortlist. Each gets the chair's whole attention:
    a. `python -m poly past --market <id>`: what earlier councils found (their numbers, decisions and note files). Put
       their dated findings in the phase 2 brief ("confirm or update each one, then what changed since"). Dec 4: the
@@ -264,8 +272,11 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
       the next markets of the list, so research never waits for a decision.
    c. **The seats' informed numbers.** SendMessage to the five seats that estimated it (`actuary-k` ... `quant-k`):
       the researcher's dated facts and rules point, whole (its sections on the facts, the schedule, the rules and the
-      case for our side, with every price, odd and crowd reference taken out), the five blind reasons (the market's
-      line in `notes/estimates.jsonl`), and the ask: `INFORMED <id>: <p>% — <the new fact, or "no change">`. Never the
+      cases for each side, with every price, odd and crowd reference taken out; head them plainly "The case for No" and
+      "The case for Yes": on Dec 8 three seats read "the council's side" as a possible LEAK of a position we hold), the
+      five blind reasons WITHOUT their numbers (the `why` of the market's line in `notes/estimates.jsonl`; a seat counts
+      any forecaster's number as a LEAK, its own included when another seat's sits beside it: two seats flagged the
+      numbers on Dec 8), and the ask: `INFORMED <id>: <p>% — <the new fact, or "no change">`. Never the
       market's price or book (a seat never sees one, `.claude/agents/poly-seat.md`, and the blend in `size` already
       weighs the market: a seat that saw it would count it twice; Dec 5: four seats flagged the prices as a LEAK and
       ignored them) and never a ledger path (seats may not open `poly_journal/ledger/`; paste the facts inline, or,
@@ -284,7 +295,10 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
       positions, and the server's own limits: its 24-hour buying limit, one order's dollars, the orders resting at
       once) and prints TRADE or PASS with the reason; a TRADE says what the bet wins if it is right. It books the latest
       fills first and spends only the wallet's own pUSD less the resting orders: when that is less than the ledger's
-      cash (a win not claimed on polymarket.com yet), it says so and sizes on the wallet. It buys at the ask when the expected profit there, after the fee, clears the 4-point bar (João,
+      cash (a win not claimed on polymarket.com yet), it says so and sizes on the wallet. **SHORT OF CASH**: when
+      cash (or the 100% deployed cap) cuts the stake by $1 or more and held bets bid 98c+, `--record` writes their
+      sales (limits at the server's 98c ceiling, filling at the bids over it) instead of the bet; push, wait for them
+      (`status --sighted`, then `sync`), and run the same line again. It buys at the ask when the expected profit there, after the fee, clears the 4-point bar (João,
       2026-12-04: "stop waiting for things to fill. If the market order possible right now still has a very good
       edge from what we think the real odd is, then just put it"); when only a bid inside the spread clears it, that
       bid rests instead (`At the ask: ...` says why). `--taker` buys at the ask or passes; `--maker` only rests a
@@ -382,8 +396,9 @@ council gets a new idea, a new style and a new mood: the brief's direction alrea
 `python -m poly card` marks the held markets and draws one image João reads in ten seconds, in plain labelled numbers
 (no dots or bars to decode): NAV and its change since the start, cash, money in bets, every open bet (the crowd's
 chance when we bought → now, our own number and, when a council revised it, the one the bet was sized on, the money in
-it, its P&L) with a two-line story under it, today's moves and the track record (resolved forecasts toward 100, the
-trial day toward 56, how far the crowd moved our way since we bought). The story is the market's `- Card:` line in
+it, its P&L) with a two-line story under it, today's moves (bought, sold, resting, each held bet re-checked and kept
+with our number before → after, passed) and the track record (resolved forecasts toward 100, the trial day toward 56,
+how far the crowd moved our way since we bought). The story is the market's `- Card:` line in
 `poly_journal/notes/theses.md`: write one for every held market when you update the theses, in plain words a newcomer
 gets (what is happening in the world, then "We bet ..."), blind-safe like the rest of the file (no price, no P&L, no
 entry level). It writes the PNG to `/mnt/project-files/poly-cards/` and a NAV row to `ledger/nav.jsonl` (later cards

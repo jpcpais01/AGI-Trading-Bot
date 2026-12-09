@@ -52,8 +52,15 @@ COST_MULTIPLE = 2.0      # ...and a gap at least twice what getting in (and out,
 # is never bought however much we like it (Dec 4-7: 62% of the live money went to sides priced under 75c; in the
 # history check, experiments/side_floor/, sides under 75c lost 19-22c per $1). Since the blend sits
 # above the price, it also clears the old 75% floor on our own number (2026-12-06), which this rule replaces. Adds to a
-# held bet obey it; a bet held from before is reviewed as always (HOLD, SELL, EXIT), never sold because of it.
+# held bet obey it; a bet held from before is reviewed as always (HOLD or EXIT), never sold because of it.
 SIDE_PRICE_BAND = (0.75, 0.95)
+# When a held bet is sold (João, 2026-12-08: "if the market advances ... the odds surpasses our predicted one ... we
+# should sell"; the gap is his pick on the card): only when a fresh look puts the market SELL_GAP or more over our
+# number (the blend). Until then it rides to the end, whatever the edge left, save the 98c+ sales that fund a new bet
+# (RECYCLE_AT). Until 2026-12-08 a review rested a sale at our number once the edge fell under MIN_EDGE: in the
+# history check (experiments/the_house/edge_gone.py) favourites like ours that rose 3 points then won 97.6% while
+# priced 93.7c, and selling where our number would sit ended at $135-332 from $100 against $355 for holding.
+SELL_GAP = 0.04
 # The stake (João, 2026-12-07: "the allocation should be like relative to the odd on the market, so that the profit,
 # it's always like similar, so we put more or less depending on the odd"): every bet is sized to win TO_WIN of NAV,
 # so a side at 75c stakes 3% of NAV and one at 88c 7.3%, never more than quarter-Kelly and inside the caps (the 8% a
@@ -67,11 +74,19 @@ CAP_GROUP = 0.20         # one event, tournament or person
 CAP_DEPLOYED = 1.0       # João, 2026-12-04: "go one by one until the entire wallet is used up in positions"
 CAP_POSITIONS = 40       # a ceiling, not a target ("I'm not saying it should have 50 things open")
 CAP_CATALYST = 0.25      # all catalyst trades together
+# Selling held bets to fund new ones (João, 2026-12-08: "sell automatically when it gets to 98c ... it frees money for
+# other bets", then his pick "Sell 98c+ only to fund a new bet"). When a bet that clears the bar is short of cash (or
+# of the deployed cap), the council sells held bets whose side bids RECYCLE_AT or more, the highest bid first, whole,
+# until the bet is funded; otherwise they ride to the end. Backtest (experiments/the_house/sell98.py: 80-95c favourite
+# bets, 2023-2026, from $100): $355 selling only to fund a bet, $336 holding every bet to the end, $290 selling every
+# bet at 98c and $313 at 99c (a 98c favourite wins more often than 98%: the long-shot bias the strategy harvests).
+RECYCLE_AT = 0.98
 # João's server refuses what its own limits forbid (~/.poly-executor/config.json; his to change): a refused ticket
 # waits there and goes stale unplaced. Live sizing stays inside them; `poly server` records his values in state.json.
 EXECUTOR_DAY_USD = 60.0      # max_day_usd: all BUYs placed in any 24 hours
 EXECUTOR_ORDER_USD = 15.0    # max_order_usd: one BUY, at its limit price
 EXECUTOR_OPEN_ORDERS = 10    # max_open_orders: orders resting on the book at once
+EXECUTOR_PRICE_MAX = 0.98    # price_max: no order above it, buy or sell; a sale limited there fills at higher bids
 MIN_NOTIONAL = 1.0       # marketable buys under $1 are refused (third-party report; the first live order checks it)
 PAUSE_DRAWDOWN = 0.30    # NAV 30% under the start pauses the desk for João
 
@@ -149,14 +164,18 @@ COUNTS_SKIP = (r"\b(?:tweets?|truth social posts?|x posts?)\b|\bpost\s+[<>]?\s*\
 AGENDA_N = 50            # markets researched in depth a day; 100 once a day fits in about three hours
 SEAT_BATCH = 10          # markets per seat instance in the blind pass, so no forecaster juggles 50 at once
 # A held market joins the daily agenda only when it is due: it moved REVIEW_MOVE since a council last priced it, no
-# council priced it for REVIEW_EVERY_DAYS, it ends within REVIEW_ENDING_DAYS, it is a catalyst trade (its exit
-# plan), or a date on its thesis's `- Next date:` line falls today or tomorrow (cli._next_dates). Otherwise 40
-# positions would fill the 50 slots; the move watcher covers big moves between councils.
+# council priced it for REVIEW_EVERY_DAYS (counted on UTC dates, so the third daily council after: cli._days_since),
+# it ends within REVIEW_ENDING_DAYS, it is a catalyst trade (its exit plan), or a date on its thesis's `- Next date:`
+# line falls today or tomorrow (cli._next_dates). Otherwise 40 positions would fill the 50 slots; the move watcher
+# covers big moves between councils.
 REVIEW_MOVE = 0.05
 REVIEW_EVERY_DAYS = 3.0
 REVIEW_ENDING_DAYS = 3.0
 NEAR_GAP = 0.08          # shortlist: ours this far from the market with no trade at the blind number is a near miss
-RECUSE = r"\b(?:anthropic|claude)\b"   # never trade markets about our own maker (section 2)
+# Never trade markets about our own maker (section 2), nor its leaders: Dec 8, "Will Dario Amodei be TIME Person of
+# the Year 2026?" reached the agenda because the pattern named only the company and the model, and the whole TIME
+# field that lists him (Pope Leo XIV, Mamdani) passed with it. The executor keeps a copy, which a test holds equal.
+RECUSE = r"\b(?:anthropic|claude|amodei)\b"
 # Markets recused by id: about our maker in substance though the text never names it. 7562199 (a Congress hearing on
 # AI and encryption risk, called over Anthropic research, Dec 10) came back onto the Dec 5 agenda and took a research
 # slot it could never trade.

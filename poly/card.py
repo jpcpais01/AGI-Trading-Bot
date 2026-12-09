@@ -210,6 +210,21 @@ def build(state: dict, now: float | None = None) -> dict:
             moves.append({"verb": "Selling", "name": name, "side": t["side"], "amount": left * float(t["price"]),
                           "why": f"{left:g} sh at {float(t['price']) * 100:g}¢{until}"})
     held_markets = {p["market"] for p in positions}
+    # Each held bet this council re-checked and kept. Dec 8: João asked whether the council reviews every open bet;
+    # the card showed a review only where our number moved (Huang pardon 98.5% → 98.8%), and the measles bet,
+    # re-checked to the same 94%, showed nothing.
+    for p in positions:
+        if latest_fc.get(p["market"], {}).get("session") != session or not str(
+                latest_fc[p["market"]].get("decision") or "").startswith("HOLD"):
+            continue
+        before = [x for x in fc if str(x["market"]) == p["market"] and str(x.get("session") or "") < session
+                  and x.get("q_informed", x.get("q_blind")) is not None]
+        prior = max(before, key=lambda x: str(x.get("session") or ""), default=None)
+        was = None if prior is None else float(prior.get("q_informed", prior.get("q_blind")))
+        was = None if was is None else was if p["side"] == "YES" else 1 - was
+        moves.append({"verb": "Reviewed", "name": p["name"], "side": p["side"],
+                      "why": (f"kept · ours {_pct(was)} → {_pct(p['ours'])}" if was is not None
+                              and _pct(was) != _pct(p["ours"]) else f"kept · ours still {_pct(p['ours'])}")})
     for f in fc:
         d = str(f.get("decision") or "")
         if f.get("session") == session and d.startswith("PASS") and str(f["market"]) not in held_markets:
@@ -304,7 +319,7 @@ def page(d: dict) -> str:
             f'{story}</div>')
     moves = []
     for m in d["moves"]:
-        if m["verb"] in ("Passed", "Bid", "Selling"):
+        if m["verb"] in ("Passed", "Bid", "Selling", "Reviewed"):
             right = html.escape(m["why"])
         elif m["verb"] == "Sold":
             right = _delta(m["amount"], _money(m["amount"], sign=True))
@@ -343,12 +358,13 @@ def page(d: dict) -> str:
     .s-yes{{background:{US}}} .s-no{{background:#6a4ce2}}
     .new{{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;color:{US};
          border:1px solid {US};border-radius:5px;padding:0 5px;margin-left:7px;vertical-align:2px}}
-    .nums{{display:flex;gap:16px;font-size:14px;color:{INK2};margin-top:6px}}
+    .nums{{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:{INK2};margin-top:6px}}
+    .nums span{{white-space:nowrap}}
     .nums b{{color:{INK};font-weight:650}} .nums .us b{{color:{US}}} .nums .in{{margin-left:auto}}
     .story{{font-size:13px;color:{INK2};line-height:1.4;margin-top:6px}}
     .move{{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid {HAIR};font-size:14px}}
     .move:first-of-type{{border-top:none}}
-    .verb{{flex:0 0 58px;font-size:12px;font-weight:700;color:{INK2};text-transform:uppercase;letter-spacing:.04em}}
+    .verb{{flex:0 0 76px;font-size:12px;font-weight:700;color:{INK2};text-transform:uppercase;letter-spacing:.04em}}
     .mname{{flex:1;line-height:1.3}} .mname .side{{margin:0 0 0 6px}} .mr{{white-space:nowrap;color:{INK2};font-size:13px}}
     .line{{font-size:14px;line-height:1.45;margin-top:4px}}
     .foot{{font-size:11px;color:{INK2};line-height:1.45;padding:0 4px}}
@@ -370,7 +386,9 @@ def page(d: dict) -> str:
 <div class="card"><h2>Scorecard</h2><div class="line">{html.escape(judged)}</div>
 {f'<div class="line">{html.escape(moved)}</div>' if moved else ""}</div>
 <div class="foot">Crowd: Polymarket's price, the chance it gives our side (a share pays $1 if it wins). Us: the
-council's own number. {"Paper money until the executor on João's computer goes live." if d["mode"] == "paper" else "Live money."}</div>
+council's own number, which changes only when a council re-checks the bet: when its price moves
+{C.REVIEW_MOVE * 100:.0f} points, a date in its story comes near, or {C.REVIEW_EVERY_DAYS:g} days pass.
+{"Paper money until the executor on João's computer goes live." if d["mode"] == "paper" else "Live money."}</div>
 </body></html>"""
 
 

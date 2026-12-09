@@ -1,0 +1,35 @@
+# python -I edge_gone.py <hunt> <house>   (2026-12-08)
+universe 212,725 market-days, 19,888 markets, 422,002 price days (11s)
+loaded in 12s; live-like 380 bets, The House B 1535
+
+== per bet, (B) live-like: 80-95c main bets: the first day the price reached buy + E; holding paid vs that price
+E  3:  333 bets reached it ( 88%), price then  93.7c, won  97.6% | holding paid +3.91c a share (95% +2.27 to +5.35) | before Aug 2025 +4.11c (240), after +3.37c (93) | 13 days left (median)
+E  5:  303 bets reached it ( 80%), price then  95.0c, won  97.7% | holding paid +2.65c a share (95% +0.79 to +4.10) | before Aug 2025 +3.03c (216), after +1.69c (87) | 11 days left (median)
+E  8:  211 bets reached it ( 56%), price then  96.0c, won  97.6% | holding paid +1.66c a share (95% -0.69 to +3.46) | before Aug 2025 +2.61c (150), after -0.70c (61) | 8 days left (median)
+E 10:  149 bets reached it ( 39%), price then  96.4c, won  98.0% | holding paid +1.56c a share (95% -0.78 to +3.64) | before Aug 2025 +2.65c (103), after -0.86c (46) | 7 days left (median)
+E 15:   65 bets reached it ( 17%), price then  98.6c, won 100.0% | holding paid +1.41c a share (95% +1.17 to +1.69) | before Aug 2025 +1.37c (47), after +1.52c (18) | 3 days left (median)
+
+== per bet, (A) The House B main bets: the first day the price reached buy + E; holding paid vs that price
+E  3:  404 bets reached it ( 69%), price then  93.9c, won  97.8% | holding paid +3.86c a share (95% +2.29 to +5.14) | before Aug 2025 +3.90c (292), after +3.75c (112) | 13 days left (median)
+E  5:  324 bets reached it ( 55%), price then  94.5c, won  97.5% | holding paid +3.04c a share (95% +1.35 to +4.50) | before Aug 2025 +3.24c (231), after +2.55c (93) | 11 days left (median)
+E  8:  231 bets reached it ( 39%), price then  95.4c, won  97.4% | holding paid +2.04c a share (95% -0.18 to +3.92) | before Aug 2025 +2.63c (164), after +0.60c (67) | 8 days left (median)
+E 10:  169 bets reached it ( 29%), price then  95.8c, won  97.6% | holding paid +1.79c a share (95% -0.67 to +3.85) | before Aug 2025 +2.40c (117), after +0.40c (52) | 7 days left (median)
+E 15:   85 bets reached it ( 15%), price then  97.5c, won  98.8% | holding paid +1.28c a share (95% -1.34 to +2.85) | before Aug 2025 +0.62c (61), after +2.99c (24) | 4 days left (median)
+
+== the account, (B) live-like: 80-95c main bets
+rec98      $  355.2 ( -17%) | before Aug 2025 $ 249.1 ( -17%) | from Aug 2025 $ 141.4 ( -15%) | invested  31% | early sales    0, recycled   13, short after    7
++sell@+3   $  135.2 ( -16%) | before Aug 2025 $ 124.0 ( -13%) | from Aug 2025 $ 109.0 ( -16%) | invested  10% | early sales  334, recycled    0, short after    0
++sell@+5   $  195.9 ( -14%) | before Aug 2025 $ 158.7 ( -13%) | from Aug 2025 $ 123.0 ( -14%) | invested  15% | early sales  304, recycled    0, short after    0
++sell@+8   $  271.3 ( -21%) | before Aug 2025 $ 192.3 ( -21%) | from Aug 2025 $ 140.6 ( -12%) | invested  22% | early sales  211, recycled    1, short after    1
++sell@+10  $  296.2 ( -19%) | before Aug 2025 $ 208.3 ( -19%) | from Aug 2025 $ 141.7 ( -12%) | invested  25% | early sales  148, recycled    4, short after    6
++sell@+15  $  331.6 ( -18%) | before Aug 2025 $ 237.8 ( -18%) | from Aug 2025 $ 138.5 ( -16%) | invested  29% | early sales   63, recycled   12, short after    7
+
+== the account, (A) The House B as published
+rec98      $  639.5 ( -18%) | before Aug 2025 $ 310.0 ( -18%) | from Aug 2025 $ 204.7 ( -14%) | invested  69% | early sales    0, recycled  108, short after   30
++sell@+3   $  253.2 ( -19%) | before Aug 2025 $ 160.0 ( -19%) | from Aug 2025 $ 158.1 ( -10%) | invested  62% | early sales  403, recycled   29, short after    1
++sell@+5   $  383.0 ( -18%) | before Aug 2025 $ 215.5 ( -18%) | from Aug 2025 $ 177.1 (  -9%) | invested  65% | early sales  322, recycled   42, short after    7
++sell@+8   $  500.5 ( -21%) | before Aug 2025 $ 252.8 ( -21%) | from Aug 2025 $ 197.2 (  -9%) | invested  66% | early sales  229, recycled   59, short after   14
++sell@+10  $  553.2 ( -20%) | before Aug 2025 $ 273.8 ( -20%) | from Aug 2025 $ 201.2 (  -9%) | invested  67% | early sales  166, recycled   73, short after   19
++sell@+15  $  589.0 ( -19%) | before Aug 2025 $ 300.3 ( -19%) | from Aug 2025 $ 194.7 ( -14%) | invested  68% | early sales   81, recycled   93, short after   29
+
+done in 15s
