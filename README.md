@@ -17,6 +17,7 @@ excluded), and the watcher that wakes it up.
 | Daily chart: NAV since the start vs the XYZ100 and SP500 perps (read-only; a scheduled task posts it every day) | `python -m desk chart` (`desk/chart.py`) |
 | Event watchers (every 10 min on João's server; GitHub Actions by hand) | `watcher/watch.py`, `watcher/poly_watch.py`, `watcher/server.py` (setup: `poly/AWS.md` Part D), `.github/workflows/watcher.yml` |
 | The Polymarket council (separate project, paper mode) and its move watcher | `poly/README.md`, `watcher/poly_watch.py` |
+| The doomsday strategy: bet that the world goes on (Polymarket, paper) | `doom/README.md`, `python -m doom -h` |
 | The council (members, how they talk, the decision format) | `prompts/council.md` |
 | Session prompt (scheduled tasks) | `prompts/session.md` |
 

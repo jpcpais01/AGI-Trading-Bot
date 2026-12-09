@@ -4,6 +4,10 @@
 > `poly/MANUAL.md` and `prompts/poly_council.md` instead. Nothing below applies to them except the security rules,
 > and they never run `python -m desk` trading commands. Equity desk sessions never touch `poly/` or `poly_journal/`.
 >
+> **Doomsday strategy sessions** (a task that names the doomsday strategy or `doom/README.md`): follow
+> `doom/README.md` only. Nothing below applies except the security rules; they never run `python -m desk` commands
+> and never touch `poly/`'s journal, the council's wallet or its executor.
+>
 > **Daily chart sessions** (a task that names the daily chart or `desk chart`): run only that task's steps. They are
 > read-only: no clock or lock, no council, no other `desk` command; they post the chart and commit nothing.
 
