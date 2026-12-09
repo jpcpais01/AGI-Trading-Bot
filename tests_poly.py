@@ -317,12 +317,22 @@ def _minimum_order_rounding():
 
 
 def test_review_verdicts():
+    """João, 2026-12-08: a held bet rides to the end once the market catches up with our number; it is sold only when a
+    fresh look puts the market SELL_GAP or more over our number."""
     quote = B.Quote(0.19, 0.21)
     assert B.review(0.30, quote, "YES")[0] == "HOLD"
-    verdict, price, _ = B.review(0.22, quote, "YES")
-    assert verdict == "SELL" and price >= 0.22
+    assert B.review(0.22, quote, "YES")[:2] == ("HOLD", 0.0)         # the market came to us: no sale at our number
+    assert B.review(0.17, quote, "YES")[:2] == ("HOLD", 0.0)         # 3 points over our number: still held
+    verdict, price, edge = B.review(0.16, quote, "YES")             # 4 points over: sold at the bid
+    assert verdict == "EXIT" and price == 0.19 and abs(edge + 0.04) < 1e-9
     assert B.review(0.10, quote, "YES")[0] == "EXIT"
     assert B.review(0.10, quote, "NO")[0] == "HOLD"
+    gap = C.SELL_GAP
+    try:
+        C.SELL_GAP = 0.02
+        assert B.review(0.17, quote, "YES")[0] == "EXIT" and B.review(0.185, quote, "YES")[0] == "HOLD"
+    finally:
+        C.SELL_GAP = gap
 
 
 def test_fee_formula():
@@ -904,17 +914,14 @@ def test_selling_98c_bets_to_fund_a_bet_short_of_cash():
 
 
 def test_review_sales_stay_inside_the_servers_ceiling():
-    """João's server places no order over 98c (EXECUTOR.md price_max): a review's sale at our number over it was a
-    ticket the server would skip. It holds instead (sold first when a new bet needs the cash); an exit is limited at
-    98c, where it fills at the bids over it."""
+    """João's server places no order over 98c (EXECUTOR.md price_max): an exit is limited at 98c, where it fills at the
+    bids over it. A bet the market has caught up with is held (sold first when a new bet needs the cash)."""
     from poly import cli
     from poly import executor as X
     assert C.EXECUTOR_PRICE_MAX == X.DEFAULTS["price_max"] and C.RECYCLE_AT >= C.EXECUTOR_PRICE_MAX
-    verdict, price, _ = B.review(0.012, B.Quote(0.013, 0.017, tick=0.001), "NO")   # our NO 98.8%, the market's 98.5%
-    assert verdict == "SELL" and price > 0.98
-    assert cli._ceiling(verdict, price)[:2] == ("HOLD", 0.0)
+    assert B.review(0.012, B.Quote(0.013, 0.017, tick=0.001), "NO")[:2] == ("HOLD", 0.0)  # our NO 98.8%, the market's 98.5%
     assert cli._ceiling("EXIT", 0.985)[:2] == ("EXIT", 0.98) and "fills at the bids over it" in cli._ceiling("EXIT", 0.985)[2]
-    assert cli._ceiling("SELL", 0.93) == ("SELL", 0.93, "") and cli._ceiling("HOLD", 0.0) == ("HOLD", 0.0, "")
+    assert cli._ceiling("EXIT", 0.93) == ("EXIT", 0.93, "") and cli._ceiling("HOLD", 0.0) == ("HOLD", 0.0, "")
 
 
 # ---- the clock and its lock ----
@@ -1014,7 +1021,9 @@ def test_cli_session_end_to_end():
     out = run("status", "--sighted")
     assert "2 NO" in out, out
     out = run("review", "--market", "2", "--q-informed", "0.24")
-    assert "SELL" in out or "EXIT" in out, out
+    assert "HOLD" in out and "SELL" not in out, out         # the market came to our number: the bet rides on
+    out = run("review", "--market", "2", "--q-informed", "0.40")
+    assert "EXIT" in out, out                               # the market 4+ points over our number: sold
     out = run("review", "--market", "2", "--q-informed", "0.02", "--record")
     assert "HOLD" in out, out
     out = run("correct", "--market", "2", "--q-informed", "0.10", "--why", "a fact the research missed")

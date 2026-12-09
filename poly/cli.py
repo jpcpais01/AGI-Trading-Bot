@@ -1196,20 +1196,17 @@ def cmd_size(args):
 
 def _ceiling(verdict: str, price: float) -> tuple[str, float, str]:
     """A review's verdict inside João's server's price ceiling (EXECUTOR.md `price_max`: no order over 98c, buy or
-    sell; a ticket over it is skipped unplaced). A sale at our number over it becomes a HOLD: the bet rides to the end
-    and is sold first when a new bet needs the cash (João, 2026-12-08: "Sell 98c+ only to fund a new bet"). An EXIT
-    is limited at the ceiling, where it fills at the bids over it. Returns (verdict, price, a note for the decision)."""
+    sell; a ticket over it is skipped unplaced). An EXIT is limited at the ceiling, where it fills at the bids over
+    it. Returns (verdict, price, a note for the decision)."""
     top = C.EXECUTOR_PRICE_MAX
-    if verdict == "SELL" and price > top + 1e-9:
-        return "HOLD", 0.0, (f"; a sale at our number would sit over the server's {top * 100:.0f}c ceiling: held to "
-                             f"the end, sold first when a new bet needs the cash")
     if verdict == "EXIT" and price > top + 1e-9:
         return verdict, top, f"; limited at the server's {top * 100:.0f}c ceiling, it fills at the bids over it"
     return verdict, price, ""
 
 
 def cmd_review(args):
-    """A held position after the blind re-estimate: HOLD, SELL as a maker, or EXIT (design section 8)."""
+    """A held position after the blind re-estimate: HOLD, or EXIT once the market is SELL_GAP over our number
+    (design section 8)."""
     session = _session(args)
     snap = _snapshot(session)
     m = _market(snap, args.market)
