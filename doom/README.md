@@ -27,6 +27,21 @@ doomsdays (nuclear tests, "military clashes", Article 5) paid as well; only regi
 and Syria). So the yield is the long-shot bias of the tails, the same as the House's; what the doomsday rule adds
 is **where the losses can land**, and it keeps out the rules that pay on less.
 
+## Near-doom markets: tested, not traded (2026-12-09)
+
+João asked whether accepting "very near world ending" markets (military clashes between nuclear powers, strikes on
+NATO soil, nuclear tests, pandemics, a Taiwan blockade) due within 3 months could make 30-50% a year or even 100%.
+Pre-registered test (`backtest/PREREGISTRATION_NEAR.md`, `near_labels.tsv`, `near.py`, `near_results.md`): 71
+such markets in 2022-2026; the tier (due in 1-90 days, 90c+, 30%+ a year after costs) bet 31 of them and lost one
+(India's strike on Pakistan, May 2025): **19.5% a year on the money deployed** (90% interval -26% to +46%; the bar
+was 30%: **failed**). The prices were fair (they implied 0.96 near-dooms, 1 happened). The bigger the headline
+yield, the worse: the 100%+ bets lost half their money, and horizons under 30 days lost money. On the whole $100
+the tier changed little: a book of doomsdays plus the tier grew 4.1% a year against 3.9% for doomsdays alone,
+because such markets are few and short and the cash waits between them. Regional wars under the same rule lost
+2.8c per $1. Today's 110-120% headlines ("Russia military action against an EU country", "NATO x Russia military
+clash") can be lost on incidents their rules count: a Russian drone that lands in an EU country, a Russian
+reconnaissance drone shot down. So the weekly run keeps judging DOOM only.
+
 ## What counts (the AI pass's definition)
 
 A market is DOOM only if **the side we would buy can lose only in a world-scale catastrophe, by its rules** (read
@@ -92,7 +107,7 @@ python -m doom status                # mark the book at the bid, settle what res
 |---|---|
 | `core.py` | the rules: fee, cost, yield, max price, the gate, the book walk, the caps |
 | `cli.py` | scan, rules, judge, pick, status |
-| `backtest/` | `PREREGISTRATION.md`, `labels.tsv` (blind), `run.py`, `results.md` |
+| `backtest/` | `PREREGISTRATION.md`, `labels.tsv` (blind), `run.py`, `results.md`; the near-doom test: `PREREGISTRATION_NEAR.md`, `near_labels.tsv`, `near.py`, `near_results.md` |
 | `doom_journal/verdicts.tsv` | every DOOM verdict and every NOT with a reason |
 | `doom_journal/state.json` | `read_through`: when the whole universe was last read |
 | `doom_journal/book.jsonl` | the paper book: buys and settlements |
