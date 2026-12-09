@@ -31,7 +31,23 @@
   recent comparable case; for "the next X by a date" markets the first search is the latest X itself, dated.
 - 2026-12-08: **seats flag their own room's numbers.** Two counted the other seats' blind numbers in a phase 2 ask
   as a LEAK, three the heading "the council's side". Asks now carry the reasons without numbers (PR 93).
-- 2026-12-08: **official page vs press (check after Dec 9).** In the Swiss by-election the seats priced Chiesa at
-  3.5% on press reports of an Aeschi-Graber ticket, discounting the researcher's read of the parliament's own page
-  (Aeschi and Chiesa); the crowd had Chiesa the favourite. No trade (our side was outside the band). If Chiesa wins on
-  Dec 9, write the rule: an official source beats press reports of the same fact.
+- 2026-12-08: **official page vs press (confirmed Dec 9: Chiesa won).** In the Swiss by-election the seats priced
+  Chiesa at 3.5% on press reports of an Aeschi-Graber ticket, discounting the researcher's read of the parliament's own
+  page (Aeschi and Chiesa); the crowd had Chiesa the favourite. No trade (our side was outside the band). The rule is
+  now in the seats' brief: an official source beats press reports of the same fact.
+- 2026-12-09: **no tail number without the deciding fact.** The Grinch reached #2 after the seats gave it 3%, while
+  the chart that decides it (FlixPatrol) refused every fetch; with Chiesa that is two tail misses in a day where the
+  deciding source was unread or overruled. The seats' brief now says: when the source that settles the market went
+  unread, say so and keep the number off the tail.
+- 2026-12-09: **a side can leak from a watched heading.** notes.blind.md kept "(passed Dec 8: our side was YES)" on a
+  watched market: the old filter dropped brackets that start with "our", and this one started with "passed". All 25
+  seats flagged it and set it aside. The filter now drops any heading bracket that names our side or what we did.
+- 2026-12-09: **a group the chair names must reach the tool.** The Dec 8 13:42 decision grouped the Huang pardon with
+  the removal bet, but the pardon's ticket kept its event group, so `size` counted only the removal. Today's chair
+  grouped the removal with the new director bet and kept the pardon apart (it needs a federal charge first). `size`
+  now prints what the group holds, so the chair sees what the cap counts.
+- 2026-12-09: **verify the one fact a trade rests on.** The Russia-Ukraine No rested on Peskov's Dec 7 "not officially
+  agreed to anything", which came from a blind card and which phase 2 could not find again; the chair fetched it
+  (Latin Times citing TASS) before buying. A day earlier the room had gone 7% to 27% on the opposite news.
+- 2026-12-09: **asks in one burst.** Seven phase 2 markets got their informed numbers ~10 minutes after the researchers
+  reported, with every batch's ask sent at once; phase 2 took ~20 minutes in all, and the council ~68 minutes.
