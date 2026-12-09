@@ -6,8 +6,8 @@ server.py into POLY_JOURNAL), re-quotes every held market on Polymarket's public
 fresh EVENT council session, through the "Polymarket event council" scheduled task's API trigger) when:
   * MOVE: the crowd's price moved MOVE_POINTS (10 points) or more, either way, since the last council saw it (the
     price at its reveal, recorded by `size` / `review --record`), or
-  * PASSED: the crowd reached our own number on our side (the edge the bet was made on is gone: sell, or find out
-    what the crowd knows), or
+  * PASSED: the crowd reached our own number on our side (the edge the bet was made on is gone: find out what the
+    crowd knows; the fresh look sells only if the market is now SELL_GAP over our number, else the bet rides on), or
   * SETTLED: the market resolved (the session books it with `poly resolve` and tells João the result).
 A held weather market wakes a council only when it settles: no council re-estimates or trades one (João, 2026-12-06:
 "from now on dont trade weather markets"), so its moves are logged and nothing more.
@@ -17,9 +17,10 @@ go to the run log only.
 
 Limits: one alert per market per COOLDOWN_H (6 hours); at most MAX_FIRES_A_DAY (4) a Lisbon day; FIRE_GAP_MIN (45
 minutes) between alerts, since a second event council would find the first one's lock; nothing between 12:40 and
-17:15 Lisbon (QUIET_LISBON): the daily council at 13:41 (up to three hours) reviews every held market itself, and an
-event council fired in the hour before it would hold the lock and make it skip, so a move that still stands when the
-window closes fires then; nothing while the council is paused. An alert that was not delivered uses up nothing:
+17:15 Lisbon (QUIET_LISBON): the daily council at 13:41 (up to three hours) re-checks every held market that has moved
+5 points since a council priced it (poly/cli.py `_held_due`), so a MOVE that still stands at its scan is on its agenda,
+and an event council fired in the hour before it would hold the lock and make it skip; a move that still stands when
+the window closes fires then. Nothing while the council is paused. An alert that was not delivered uses up nothing:
 the next run tries again.
 """
 from __future__ import annotations
@@ -85,8 +86,9 @@ def due(side: str, ref: dict | None, m: dict) -> list[tuple[str, str]]:
         out.append(("move", f"the crowd {ref['p']:.1%} -> {mid:.1%} since the {ref['session']} council "
                             f"({(mid - ref['p']) * 100:+.1f} points)"))
     q, blend = ref.get("q"), ref.get("blend")
-    # Only a bet the council held or bought on an edge (the review rule's HOLD) can have its edge run out. Inside
-    # the SELL zone a maker sell at our number is the plan already, and the next mark books its fill.
+    # Only a bet the council held or bought on an edge can have its edge run out: the fresh look decides whether
+    # the market is now SELL_GAP over our number (EXIT) or the bet rides on. One the council already saw near our
+    # number waits for a MOVE or the daily re-check (REVIEW_MOVE).
     held_on_edge = blend is not None and ours(blend) - ours(ref["p"]) >= C.MIN_EDGE - EPS
     if q is not None and held_on_edge and ours(mid) >= ours(q) - EPS:
         out.append(("passed", f"the crowd on our {side} side reached our number: {ours(mid):.1%} vs ours "

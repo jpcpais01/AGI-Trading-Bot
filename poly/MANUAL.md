@@ -46,7 +46,9 @@ never runs `python -m desk` trading commands.
    the list: `past`, what the market knows (`p2brief` writes the researcher's brief), the seats' informed numbers
    (facts only, never a price or a ledger path), `size --live --record`, and a push of the journal after every order
    (the server never places a ticket decided more than 3 hours earlier); until `size` says the caps are full, nothing
-   left clears the bar, or the clock says STOP. `correct` records a fixed informed number without a
+   left clears the bar, or the clock says STOP. When `size` prints SHORT OF CASH, its `--record` wrote sales of the
+   held bets bidding 98c+ (the highest first) instead of the bet (João, 2026-12-08: "Sell 98c+ only to fund a new
+   bet"): push, wait for them (`status --sighted`, then `sync`), and run the same size line again. `correct` records a fixed informed number without a
    ticket. In LIVE mode tickets are orders, not fills: `size` buys at the ask when the edge there clears the bar,
    otherwise rests a bid inside the spread for 8 hours (`--hours`); one order per market at a time; withdraw one with
    `python -m poly cancel --ticket <id> --why ".."`. A ticket fills only when `sync` finds the wallet's trade.
@@ -129,7 +131,7 @@ chair starts blind.
    sheet, the theses and fresh fact cards: questions → Researcher → Censor → `poly lint` → sealed numbers →
    `poly forecast --market <id> --seats "..."`. About 15 minutes (`poly clock lap`).
 5. **Phase 2:** `reveal --live`, `past`, the informed number, then `review --market ID --record` for each market:
-   HOLD, SELL as a maker, or EXIT. An EVENT council opens nothing and adds to nothing (`size` waits for the daily
+   HOLD, or EXIT once the market is 4+ points over our number (`SELL_GAP`). An EVENT council opens nothing and adds to nothing (`size` waits for the daily
    council). `poly clock stop`, then the decision block at the top of `ledger/decisions.md` (header
    `## <YYYY-MM-DD HH:MM> UTC EVENT — <verdict>`, saying what woke the council) and the theses, `- Card:` lines
    included.

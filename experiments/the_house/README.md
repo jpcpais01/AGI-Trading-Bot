@@ -135,6 +135,22 @@ out made +2.6¢ per $1 (231 bets, $10k+ before Oct 5) and +3.9¢ (79 bets, $50k+
 priced in, where the crowd is not yet overpaying for the other side. A forward test could check it: buy only final-week
 favourites that were already favourites (in range) a week earlier.
 
+## Selling a held bet early (`sell98.py`, `combo99.py`, `edge_gone.py`, João, 2026-12-08)
+
+Each written before its run, on The House's engine; the live-like list is the 80-95¢ main bets (no sleeve).
+
+- **98¢+ bets** (`sell98.py`, `combo99.py`; sales at the mark less 0.2¢): selling them only to fund a new bet made
+  $355 against $336 holding (The House: $640 against $538), the live rule since PR 94. Always selling at 98¢ made
+  $290; adding a sale at 99¢ to the 98¢ rule $313 (at 99.5¢ $336).
+- **When the market catches up with our number** (`edge_gone.py`; sales at the mark less half a spread, 0.5¢, 0.2¢
+  from 96¢). The council's own numbers can't be replayed (an AI has read how these markets ended), so our number is
+  the buy price + E points. Live-like bets that rose 3 points were then priced 93.7¢ on average and won 97.6%:
+  holding paid +3.9¢ a share (95% +2.3 to +5.4; +4.1¢ before Aug 2025, +3.4¢ after). Up 5 points, +2.7¢ (+0.8 to
+  +4.1); up 8 to 15 points, +1.4 to +1.7¢, the intervals reaching zero. Selling on the first mark at buy + E ended at
+  $135 (E 3), $196, $271, $296 and $332 (E 15) against $355 holding, behind in both halves but for E 8-10 from Aug
+  2025 (level, $141). The long-shot bias does not stop at our number, and our number is half the market's. Hence
+  `SELL_GAP` (poly/config.py): a held bet is sold only when a fresh look puts the market 4+ points over our number.
+
 ## What this cannot settle
 
 - Every sample here was looked at before: the stack's parts were chosen before Aug 2025 and checked after; the
@@ -153,6 +169,8 @@ favourites that were already favourites (in range) a week earlier.
 | `luck.py` | bar part 3: 120 resamples of whole events, paired |
 | `fresh.py` | bar part 4: the fresh look-ahead-free markets (PR 77's Test B download, E14's method) |
 | `why_final_week.py` | exploratory: why the final-week bets earn less |
+| `sell98.py`, `combo99.py` | selling 98¢+ and 99¢+ bets: always, or only to fund a new bet |
+| `edge_gone.py` | holding against selling once the market reaches our number |
 | `chart_house.py`, `chart_house.html`, `chart_house.json` | the chart |
 | `results/` | every script's output |
 

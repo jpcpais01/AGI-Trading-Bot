@@ -66,6 +66,9 @@ class Quote:
         return (self.bid, self.ask) if side == "YES" else (1 - self.ask, 1 - self.bid)
 
 
+RECYCLABLE = (f"{C.CAP_DEPLOYED:.0%} deployed", "cash")   # the caps that selling a held bet frees
+
+
 @dataclass
 class Book:
     """What the account holds, at cost."""
@@ -102,19 +105,21 @@ class Plan:
     stake: float = 0.0       # dollars: to win TO_WIN of NAV, at most quarter-Kelly, halved on a split council, in caps
     wins: float = 0.0        # dollars the bet pays over its cost if its side wins
     take_why: str = ""       # a resting bid: why buying at the ask did not clear the bar
+    want: float = 0.0        # dollars the stake would be if cash and the deployed cap were free (the rest still bind)
+    room: float = 0.0        # dollars all the caps leave
+    binding: str = ""        # the cap that binds
 
     def as_dict(self) -> dict:
         return {k: (round(v, 4) if isinstance(v, float) else v) for k, v in asdict(self).items()}
 
 
-def room(book: Book, market: str, group: str | None, catalyst: bool) -> tuple[float, str]:
-    """Dollars the caps still allow in this market, and the cap that binds."""
+def room(book: Book, market: str, group: str | None, catalyst: bool, cash: bool = True) -> tuple[float, str]:
+    """Dollars the caps still allow in this market, and the cap that binds. `cash=False` leaves out the two caps that
+    selling a held bet frees (the cash and the deployed cap): what a bet could have once `recycle` has sold for it."""
     nav = book.nav
-    rooms = [
-        (C.CAP_MARKET * nav - book.exposure.get(market, 0.0), f"{C.CAP_MARKET:.0%} in one market"),
-        (C.CAP_DEPLOYED * nav - book.deployed, f"{C.CAP_DEPLOYED:.0%} deployed"),
-        (book.cash, "cash"),
-    ]
+    rooms = [(C.CAP_MARKET * nav - book.exposure.get(market, 0.0), f"{C.CAP_MARKET:.0%} in one market")]
+    if cash:
+        rooms += [(C.CAP_DEPLOYED * nav - book.deployed, RECYCLABLE[0]), (book.cash, RECYCLABLE[1])]
     if group:
         rooms.append((C.CAP_GROUP * nav - book.groups.get(group, 0.0), f"{C.CAP_GROUP:.0%} in one group"))
     if catalyst:
@@ -184,6 +189,7 @@ def plan(q: float, quote: Quote, book: Book, market: str, group: str | None = No
         p.reason = f"{C.CAP_POSITIONS} positions already open"
         return p
     free, binding = room(book, market, group, kind == "catalyst")
+    p.want, p.room, p.binding = min(stake, room(book, market, group, kind == "catalyst", cash=False)[0]), free, binding
     unit = price + fee
     minimum = max(quote.min_size * unit, C.MIN_NOTIONAL if taker else 0.0)
     size = min(stake, free)
@@ -229,18 +235,17 @@ def entry(q: float, quote: Quote, book: Book, market: str, group: str | None = N
 def review(q: float, quote: Quote, side: str) -> tuple[str, float, float]:
     """A held position after the council's blind re-estimate (design section 8): (verdict, limit price, edge).
 
-    Edge still there: HOLD (and `plan` says whether to add). The market reached our number: SELL as a maker at
-    our number or better, and recycle the cash. The edge flipped: EXIT.
+    HOLD while the market sits under our number, at it, or over it by less than SELL_GAP (João, 2026-12-08): the bet
+    rides to the end (`plan` says whether to add while the edge clears the bar). The market SELL_GAP or more over our
+    number: EXIT. Until 2026-12-08 a sale rested at our number once the edge fell under MIN_EDGE; in the history check
+    (experiments/the_house/edge_gone.py) favourites like ours kept winning more often than their price after they rose.
     """
     q_s = q if side == "YES" else 1 - q
     bid, ask = quote.of(side)
     mid = (bid + ask) / 2
     edge = q_s - mid
-    if edge >= C.MIN_EDGE - EPS:
+    if edge > -C.SELL_GAP + EPS:
         return "HOLD", 0.0, edge
-    if edge > -C.MIN_EDGE:
-        price = max(on_tick(math.ceil(q_s / quote.tick - 1e-9) * quote.tick, quote.tick), on_tick(bid + quote.tick, quote.tick))
-        return "SELL", min(price, 1 - quote.tick), edge
     if quote.spread <= C.MAX_SPREAD_TAKE + EPS:
         return "EXIT", bid, edge
     return "EXIT", on_tick(bid + quote.tick, quote.tick), edge
