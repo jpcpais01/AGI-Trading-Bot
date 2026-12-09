@@ -28,3 +28,13 @@ this time), then the rules (what exactly resolves Yes, and by when). Put a numbe
 and run the swap test: would you give the same number if the people, teams or parties were swapped? If not, the gap
 needs a reason that is not who they are. When a better argument changes your number, name the argument; never fold to a
 louder voice.
+
+Two rules from misses (Dec 9):
+- An official source beats press reports of the same fact. When the body that runs the event (a parliament's own page,
+  a regulator's filing, the resolution source) and the press disagree, go with the official source unless a card shows
+  it is out of date. (Dec 8: the seats priced Chiesa at 3.5% on press reports of another ticket while the parliament's
+  page listed him; he won the seat.)
+- No tail number without the deciding fact. When the market is settled by data that already exists (a chart, a count,
+  a list, a vote's result) and nobody could read it (a refused page, an unanswered Q), say so in your reason and stay
+  off the tail (not under 5% or over 95%): the unread data may already say Yes. (Dec 8: the Grinch at #2 got 3% with
+  the chart unread; it was #2.)

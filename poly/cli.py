@@ -99,6 +99,32 @@ def _held() -> dict:
     return L.account(L.tickets(), L.outcomes(), start=L.live_start(st) if mode == "live" else None, mode=mode)
 
 
+def _group_line(acct: dict, group: str, market: str, question: str, adding: float, nav: float) -> str:
+    """What the 20% group cap counts for a bet: each held market in its group at cost, resting buys in it, and the bet,
+    plus any held bet that shares a name with it under another group, which the cap does NOT count (Dec 9: the Dec 8
+    chair wrote "huang (pardon + removal)", but the pardon's ticket kept its event group, so `size` counted one bet)."""
+    held: dict = {}
+    for (mk, _side), p in acct["positions"].items():
+        if p.get("group") == group and mk != market:
+            held[mk] = held.get(mk, 0.0) + p["cost"]
+    pend = acct.get("pending_groups", {}).get(group, 0.0)
+    parts = [f"{mk} ${v:.2f}" for mk, v in sorted(held.items())] + ([f"resting ${pend:.2f}"] if pend > 1e-9 else [])
+    total = sum(held.values()) + pend + adding
+    line = (f"Group {group}: {' + '.join(parts) if parts else 'nothing else held'}"
+            + (f" + this bet ${adding:.2f}" if adding > 1e-9 else "")
+            + f" = ${total:.2f} of the ${C.CAP_GROUP * nav:.2f} cap")
+    mine, apart = set(S.names(question or "")), set()
+    for (mk, _side), p in acct["positions"].items():
+        shared = mine & set(S.names(p.get("question") or ""))
+        if mk != market and p.get("group") != group and shared:
+            apart.add(f"{mk} (group {p.get('group') or 'none'}: {', '.join(sorted(shared))})")
+    apart = sorted(apart)
+    if apart:
+        line += (f"\nNOT counted, same name under another group: {'; '.join(apart)}. If one piece of news moves "
+                 f"them together, size this bet with that group (--group), or say in the decision why they stand apart")
+    return line
+
+
 def _cents_down(shares: float) -> float:
     return math.floor(shares * 100 + 1e-6) / 100
 
@@ -1138,6 +1164,9 @@ def cmd_size(args):
               f"{plan.kelly:.1%}")
     else:
         print(f"PASS: {plan.reason}")
+    if group and (args.group or plan.ok):
+        print(_group_line(acct, group, str(m["id"]), m.get("question") or "", plan.notional if plan.ok else 0.0,
+                          bk.nav))
     short = plan.want - plan.room
     if (plan.ok or plan.stake > 0) and not args.chair_pass and plan.binding in B.RECYCLABLE and short >= 1.0 - 1e-9:
         waiting = _recycling()

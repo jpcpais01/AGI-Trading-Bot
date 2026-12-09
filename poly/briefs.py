@@ -90,6 +90,10 @@ SIDE_WORDS = re.compile(r"\bnot traded\b|\bbet(?:s|ting)?\b|\bwe (?:hold|held|bi
                         r"|\bheld\s+\d{5,}\b", re.I)     # "Related: held 1090496." names a position (Dec 7)
 # Our own probability written as a decimal in brackets: "keeps a held vote likely to pass (~0.87)" (Dec 7).
 OUR_DECIMAL = re.compile(r"\s*\((?:p\s*=?\s*)?~?\s*0?\.\d+\)")
+# A heading's bracket that says what we did or which side we took, wherever in the bracket it says it: "(passed Dec 8:
+# our side was YES)" began with "passed", so the "(our ...)" rule missed it and a seat flagged it on Dec 9.
+SIDE_BRACKET = re.compile(r"\s*\((?=[^)]*(?:(?i:\b(?:our|side|passed|sold|bought|held|bet|traded)\b)"
+                          r"|\b(?:YES|NO)\b))[^)]*\)")
 
 
 def _logical_lines(text: str) -> list[str]:
@@ -121,6 +125,7 @@ def blind_notes(theses: str) -> str:
             skip = False
             line = re.sub(r":\s*we (?:hold|bid|held|sold)\b.*$", "", line, flags=re.I)
             line = re.sub(r"\s*\((?:our|blind|informed)[^)]*\)", "", line, flags=re.I)
+            line = SIDE_BRACKET.sub("", line)
             if re.match(r"#+\s*Theses\b", line):
                 line = "# Earlier councils' dated facts (the seats' copy: no side, no numbers of ours)"
             out.append(line)
