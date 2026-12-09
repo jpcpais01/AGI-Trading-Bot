@@ -1,0 +1,323 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000" viewBox="0 0 1600 1000">
+<defs>
+ <linearGradient id="skyL" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#4a5059"/><stop offset="0.45" stop-color="#9aa1ab"/><stop offset="0.62" stop-color="#e9ebee"/><stop offset="0.64" stop-color="#7d848e"/><stop offset="1" stop-color="#3b4049"/>
+ </linearGradient>
+ <radialGradient id="dawn" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="0.4" stop-color="#f4f5f7" stop-opacity="0.5"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="skyR" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#0c0e11"/><stop offset="0.55" stop-color="#262a31"/><stop offset="0.62" stop-color="#3b4049"/><stop offset="0.64" stop-color="#1c1f24"/><stop offset="1" stop-color="#121418"/>
+ </linearGradient>
+ <linearGradient id="mast" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#c3c8cf"/><stop offset="1" stop-color="#737a85"/></linearGradient>
+ <linearGradient id="skinL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f7680"/><stop offset="0.55" stop-color="#b9bec6"/><stop offset="1" stop-color="#e3e6ea"/></linearGradient>
+ <linearGradient id="skinR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b4049"/><stop offset="0.5" stop-color="#8e949d"/><stop offset="1" stop-color="#eef0f2"/></linearGradient>
+ <linearGradient id="suitA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#737a85"/><stop offset="1" stop-color="#2f343b"/></linearGradient>
+ <linearGradient id="suitB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa1ab"/><stop offset="0.6" stop-color="#3b4049"/><stop offset="1" stop-color="#1c1f24"/></linearGradient>
+ <linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f2"/><stop offset="1" stop-color="#aab0b8"/></linearGradient>
+ <linearGradient id="clothD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3c8cf"/><stop offset="1" stop-color="#737a85"/></linearGradient>
+ <linearGradient id="canvas" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2e35"/><stop offset="0.5" stop-color="#545a64"/><stop offset="1" stop-color="#22262c"/></linearGradient>
+ <pattern id="half" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#0c0e11"/></pattern>
+ <pattern id="rain" width="36" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(16)"><line x1="4" y1="0" x2="4" y2="26" stroke="#c3c8cf" stroke-width="1.1" opacity="0.35"/><line x1="22" y1="36" x2="22" y2="54" stroke="#9aa1ab" stroke-width="0.8" opacity="0.3"/></pattern>
+ <pattern id="weave" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0,4 H8 M4,0 V8" stroke="#000" stroke-width="0.6" opacity="0.18"/></pattern>
+ <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 0.05  0 0 0 0 0.06  0 0 0 0 0.07  1.6 0 0 0 -0.62"/></filter>
+ <filter id="glow" x="-60%" y="-20%" width="220%" height="140%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="drop" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dx="6" dy="6" result="o"/><feFlood flood-color="#000" flood-opacity="0.75"/><feComposite in2="o" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+ <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="9"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+ <clipPath id="clipL"><polygon points="0,150 841,150 791,400 836,520 766,880 0,880"/></clipPath>
+ <clipPath id="clipR"><polygon points="841,150 1600,150 1600,880 766,880 836,520 791,400"/></clipPath>
+ <path id="skull" d="M 44,52 C 30,62 8,60 -4,46 C -14,44 -28,36 -36,20 C -46,0 -44,-40 -20,-58 C 0,-72 32,-66 42,-46 C 47,-36 47,-24 47,-16 C 49,-12 51,-10 51,-7 C 52,-2 55,4 60,12 C 58,16 53,17 49,17 C 51,21 52,24 50,27 C 48,29 48,30 50,32 C 51,35 49,38 46,40 C 47,44 48,49 44,52 Z"/>
+ <g id="ear"><path d="M -6,-8 C 2,-12 9,-4 7,6 C 6,14 0,20 -6,18 C -10,10 -10,0 -6,-8 Z" fill="#8e949d" stroke="#1c1f24" stroke-width="2"/><path d="M -2,-3 C 4,-2 4,8 -2,12" fill="none" stroke="#3b4049" stroke-width="2"/></g>
+ <g id="feat">
+  <path d="M -4,46 C 10,57 30,60 44,52" fill="none" stroke="#2a2e35" stroke-width="2.5"/>
+  <path d="M 49,12 C 51,15 54,15 56,13" fill="none" stroke="#2a2e35" stroke-width="2"/>
+  <ellipse cx="20" cy="24" rx="15" ry="7" fill="#1c1f24" opacity="0.07"/>
+  <ellipse cx="38" cy="-6" rx="11" ry="7" fill="#1c1f24" opacity="0.22"/>
+  <path d="M 6,30 C 14,40 24,46 36,46" fill="none" stroke="#1c1f24" stroke-width="1.5" opacity="0.35"/>
+ </g>
+ <g id="neck"><path d="M -14,38 C -10,60 -8,80 -14,98 L 36,100 C 28,84 26,66 30,54 Z" fill="#545a64"/><path d="M -12,60 C 0,70 14,72 28,66" stroke="#2a2e35" stroke-width="3" fill="none" opacity="0.6"/></g>
+ <g id="crowd"><path d="M -30,60 C -30,30 -18,22 0,22 C 18,22 30,30 30,60 Z"/><path d="M -10,18 C -14,4 -10,-12 2,-12 C 13,-12 15,2 11,14 C 8,22 -6,24 -10,18 Z"/></g>
+ <symbol id="tent" viewBox="0 0 100 60" overflow="visible"><path d="M0,60 L50,0 L100,60 Z"/><path d="M50,0 L50,60" stroke="#000" stroke-width="2" opacity="0.4"/></symbol>
+</defs>
+
+<!-- ============ COVER GROUND ============ -->
+<rect width="1600" height="1000" fill="#15171b"/>
+
+<!-- ============ LEFT PANEL : BEFORE (DEC 8, DAWN) ============ -->
+<g clip-path="url(#clipL)">
+ <rect x="0" y="150" width="860" height="730" fill="url(#skyL)"/>
+ <ellipse cx="330" cy="603" rx="380" ry="230" fill="url(#dawn)"/>
+ <g fill="#c3c8cf" opacity="0.55">
+  <path d="M0,420 C120,400 220,430 360,410 C480,395 600,420 860,400 L860,440 C640,455 460,430 300,448 C180,460 80,440 0,452 Z"/>
+  <path d="M0,500 C160,486 260,505 420,492 C560,482 700,500 860,488 L860,520 C700,530 540,512 400,522 C260,532 120,516 0,526 Z" opacity="0.7"/>
+ </g>
+ <!-- distant camp -->
+ <g fill="#7d848e"><use href="#tent" x="40" y="578" width="60" height="30"/><use href="#tent" x="110" y="584" width="40" height="22"/><use href="#tent" x="560" y="580" width="58" height="28"/><use href="#tent" x="640" y="586" width="36" height="20"/><use href="#tent" x="700" y="576" width="64" height="32"/></g>
+ <!-- rocket on the horizon -->
+ <g transform="translate(250,600)" fill="#6f7680">
+  <path d="M0,-150 C14,-128 20,-90 18,-40 L18,0 L-18,0 L-18,-40 C-20,-90 -14,-128 0,-150 Z"/>
+  <path d="M-18,-34 L-36,0 L-18,0 Z M18,-34 L36,0 L18,0 Z"/>
+  <circle cx="0" cy="-92" r="6" fill="#e6e8eb"/>
+  <path d="M-4,0 L0,14 L4,0" fill="#e6e8eb" opacity="0.6"/>
+ </g>
+ <!-- ground -->
+ <path d="M0,612 C200,606 500,616 860,608 L860,880 L0,880 Z" fill="#545a64"/>
+ <path d="M0,640 C240,650 520,630 860,646" stroke="#737a85" stroke-width="2" fill="none"/>
+ <path d="M0,700 C260,690 520,712 860,698" stroke="#3b4049" stroke-width="2" fill="none"/>
+ <!-- celebrating seats in the midground -->
+ <g fill="#3b4049"><use href="#crowd" transform="translate(640,640) scale(1.1)"/><use href="#crowd" transform="translate(700,650) scale(1.0)"/><use href="#crowd" transform="translate(745,636) scale(1.15)"/></g>
+ <g stroke="#3b4049" stroke-width="7" stroke-linecap="round" fill="none"><path d="M626,664 L604,620"/><path d="M714,670 L730,622"/><path d="M766,660 L790,616"/></g>
+ <!-- tent canvas framing -->
+ <path d="M0,150 L230,150 C170,230 90,300 0,350 Z" fill="url(#canvas)" filter="url(#rough)"/>
+ <path d="M40,150 C60,200 30,260 0,300 M120,150 C110,210 70,260 20,300" stroke="#15171b" stroke-width="3" fill="none" opacity="0.6"/>
+ <!-- the whole banner (yesterday) -->
+ <path d="M110,196 L110,214 M730,196 L730,214" stroke="#15171b" stroke-width="3"/>
+ <g filter="url(#rough)">
+  <path d="M100,212 L740,212 L740,318 L700,306 L660,322 L620,308 L580,322 L540,308 L500,322 L460,308 L420,322 L380,308 L340,322 L300,308 L260,322 L220,308 L180,322 L140,308 L100,322 Z" fill="url(#cloth)" stroke="#15171b" stroke-width="3"/>
+ </g>
+ <path d="M100,212 L740,212 L740,226 L100,226 Z" fill="#2a2e35"/>
+ <text x="420" y="252" text-anchor="middle" font-family="'Arial Narrow','Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="22" letter-spacing="2" fill="#2a2e35" textLength="520" lengthAdjust="spacingAndGlyphs">RUSSIA–UKRAINE TALKS BY DEC 31</text>
+ <text x="420" y="300" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-weight="900" font-size="46" fill="#15171b" textLength="560" lengthAdjust="spacingAndGlyphs">THE ROOM SAYS 27%</text>
+ <!-- caption box -->
+ <g transform="rotate(-1.5 260 362)">
+  <rect x="20" y="334" width="470" height="62" fill="#e6e8eb" stroke="#15171b" stroke-width="3"/>
+  <text x="34" y="358" font-family="Impact,'Arial Black',sans-serif" font-size="20" fill="#15171b">BEFORE · DEC 8, DAWN</text>
+  <text x="34" y="384" font-family="Georgia,serif" font-style="italic" font-size="16" fill="#2a2e35">Abu Dhabi talks, and “the next round is agreed”</text>
+ </g>
+
+ <!-- HLE console : the passed bet, frozen -->
+ <g transform="translate(40,600)">
+  <path d="M0,40 C0,10 20,0 50,0 L200,0 C230,0 250,10 250,40 L250,232 L0,232 Z" fill="#3b4049" stroke="#15171b" stroke-width="3"/>
+  <path d="M10,44 C10,20 26,12 50,12 L200,12 C224,12 240,20 240,44" fill="none" stroke="#737a85" stroke-width="2"/>
+  <circle cx="125" cy="92" r="64" fill="#1c1f24" stroke="#9aa1ab" stroke-width="5"/>
+  <circle cx="125" cy="92" r="56" fill="#545a64"/>
+  <ellipse cx="104" cy="66" rx="26" ry="12" fill="#ffffff" opacity="0.18" transform="rotate(-25 104 66)"/>
+  <text x="125" y="102" text-anchor="middle" font-family="'Courier New',monospace" font-weight="700" font-size="32" fill="#eef0f2">38.3%</text>
+  <text x="125" y="126" text-anchor="middle" font-family="'Courier New',monospace" font-size="12" fill="#c3c8cf">SINCE NOV 2025</text>
+  <circle cx="62" cy="186" r="24" fill="#22262c" stroke="#9aa1ab" stroke-width="3"/><circle cx="62" cy="186" r="6" fill="#9aa1ab"/>
+  <circle cx="188" cy="186" r="24" fill="#22262c" stroke="#9aa1ab" stroke-width="3"/><circle cx="188" cy="186" r="6" fill="#9aa1ab"/>
+  <g fill="#9aa1ab"><circle cx="110" cy="176" r="4"/><circle cx="125" cy="176" r="4"/><circle cx="140" cy="176" r="4"/><circle cx="110" cy="192" r="4" fill="#545a64"/><circle cx="125" cy="192" r="4"/><circle cx="140" cy="192" r="4" fill="#545a64"/></g>
+  <!-- cobwebs -->
+  <g stroke="#eef0f2" stroke-width="1" fill="none" opacity="0.85">
+   <path d="M2,40 L60,2 M2,40 L40,30 M2,40 L22,8 M2,40 L56,18"/>
+   <path d="M12,34 C16,28 18,22 16,14 M20,30 C28,26 32,18 30,8 M28,28 C38,24 44,16 44,4"/>
+   <path d="M248,40 L190,2 M248,40 L210,30 M248,40 L228,8 M248,40 L196,18"/>
+   <path d="M238,34 C234,28 232,22 234,14 M230,30 C222,26 218,18 220,8 M222,28 C212,24 206,16 206,4"/>
+   
+  </g>
+  <g fill="#e6e8eb"><path d="M50,0 L54,14 L58,0 Z M90,0 L93,10 L96,0 Z M150,0 L154,16 L158,0 Z M196,0 L199,9 L202,0 Z"/></g>
+  <rect x="-6" y="234" width="262" height="30" fill="#e6e8eb" stroke="#15171b" stroke-width="2.5"/>
+  <text x="125" y="255" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="17" fill="#15171b" textLength="238" lengthAdjust="spacingAndGlyphs">PASSED: STALE HLE SCOREBOARD</text>
+ </g>
+
+ <!-- FIGURE A : the Room, Dec 8, cheering at 27% -->
+ <g transform="translate(470,560) scale(1.15)">
+  <path d="M -88,140 C -104,200 -108,262 -100,330 L -74,332 C -78,264 -72,206 -62,150 Z" fill="#2f343b"/>
+  <use href="#neck"/>
+  <path d="M -20,92 C -70,95 -100,115 -108,160 C -116,220 -110,300 -104,360 L 92,360 C 96,300 100,220 92,160 C 86,120 60,98 30,92 Z" fill="url(#suitA)" stroke="#15171b" stroke-width="3"/>
+  <path d="M -102,152 C -60,172 40,174 94,152 L 96,178 C 40,198 -60,198 -106,180 Z" fill="#c3c8cf" opacity="0.45"/>
+  <path d="M -60,206 C -50,250 -55,300 -48,350 M 20,196 C 30,240 26,300 34,352 M 60,200 C 70,250 66,300 74,350" stroke="#1c1f24" stroke-width="2.5" fill="none" opacity="0.55"/>
+  <circle cx="-40" cy="232" r="12" fill="#e6e8eb"/><ellipse cx="-40" cy="232" rx="23" ry="6" fill="none" stroke="#e6e8eb" stroke-width="3" transform="rotate(-20 -40 232)"/>
+  <rect x="-108" y="330" width="202" height="16" fill="#1c1f24"/>
+  <path d="M -30,84 L -46,128 L 6,110 L 52,130 L 42,84 C 20,98 -8,98 -30,84 Z" fill="#e6e8eb" stroke="#15171b" stroke-width="2.5"/>
+  <!-- raised near arm, pointing at the banner -->
+  <path d="M 30,120 C 62,90 96,40 116,-20 C 124,-50 132,-90 138,-116 L 166,-110 C 160,-80 150,-40 140,-4 C 124,52 104,110 90,164 Z" fill="url(#suitA)" stroke="#15171b" stroke-width="3"/>
+  <path d="M 70,60 C 90,30 104,0 112,-30" stroke="#c3c8cf" stroke-width="3" fill="none" opacity="0.5"/>
+  <path d="M 134,-114 L 170,-106 L 166,-92 L 132,-100 Z" fill="#e6e8eb" stroke="#15171b" stroke-width="2"/>
+  <path d="M 136,-116 C 132,-130 138,-142 152,-142 C 166,-142 172,-130 168,-114 C 160,-108 144,-108 136,-116 Z" fill="url(#skinL)" stroke="#15171b" stroke-width="2.2"/>
+  <path d="M 150,-140 C 148,-160 150,-178 156,-182 C 162,-180 163,-162 161,-140 Z" fill="#d6dade" stroke="#15171b" stroke-width="2.2"/>
+  <path d="M 140,-128 C 132,-134 130,-142 135,-145 C 140,-143 143,-137 144,-131 Z" fill="#c3c8cf" stroke="#15171b" stroke-width="2"/>
+  <path d="M 162,-130 C 166,-128 168,-124 166,-120 M 160,-122 C 164,-120 166,-116 164,-112" stroke="#15171b" stroke-width="1.5" fill="none"/>
+  <!-- head -->
+  <g class="face" data-face="the Room, Dec 8">
+   <use href="#skull" fill="url(#skinL)" stroke="#15171b" stroke-width="3"/>
+   <use href="#feat"/>
+   <path d="M 33,-8 C 36,-12 41,-12 44,-8 C 41,-4 36,-4 33,-8 Z" fill="#f4f5f7"/>
+   <circle cx="41" cy="-9" r="2.5" fill="#0c0e11"/>
+   <path d="M 32,-9 C 36,-14 41,-14 45,-8" fill="none" stroke="#0c0e11" stroke-width="2.4"/>
+   <path d="M 34,-4 C 38,-3 41,-3 43,-5" stroke="#3b4049" stroke-width="1" fill="none"/>
+   <path d="M 26,-20 C 33,-26 42,-25 49,-19" fill="none" stroke="#1c1f24" stroke-width="4" stroke-linecap="round"/>
+   <path d="M 49,27 C 47,33 45,37 41,36 C 42,32 44,29 49,27 Z" fill="#15171b"/>
+   <path d="M 36,24 C 40,30 42,34 41,38" stroke="#2a2e35" stroke-width="1.5" fill="none" opacity="0.6"/>
+   <path d="M -38,12 C -50,-20 -40,-62 -8,-70 C 20,-76 40,-62 46,-44 C 36,-50 24,-52 12,-48 C 0,-44 -14,-40 -18,-28 C -22,-14 -26,0 -30,14 Z" fill="#2a2e35"/>
+   <path d="M -30,-40 C -10,-58 14,-62 36,-52 M -34,-20 C -20,-40 0,-50 20,-52 M -36,0 C -28,-24 -14,-38 4,-44" stroke="#737a85" stroke-width="1.6" fill="none"/>
+   <use href="#ear"/>
+  </g>
+ </g>
+ <rect x="418" y="772" width="150" height="24" fill="#e6e8eb" stroke="#15171b" stroke-width="2"/>
+ <text x="493" y="790" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="15" fill="#15171b" textLength="134" lengthAdjust="spacingAndGlyphs">THE ROOM, DEC 8</text>
+</g>
+
+<!-- ============ RIGHT PANEL : AFTER (DEC 9, STORM) ============ -->
+<g clip-path="url(#clipR)">
+ <rect x="760" y="150" width="840" height="730" fill="url(#skyR)"/>
+ <path d="M760,380 C900,360 1060,390 1220,370 C1380,350 1500,372 1600,360 L1600,420 C1460,430 1320,404 1160,424 C1000,444 880,416 760,430 Z" fill="#3b4049" opacity="0.6"/>
+ <path d="M760,470 C920,452 1100,480 1260,462 C1420,446 1520,466 1600,458 L1600,520 C1460,528 1300,506 1140,522 C980,538 860,512 760,524 Z" fill="#2a2e35" opacity="0.8"/>
+ <!-- distant lightning -->
+ <g filter="url(#glow)" stroke="#eef0f2" fill="none" stroke-linejoin="round">
+  <path d="M1262,150 L1236,198 L1252,204 L1214,238 L1226,242 L1190,262" stroke-width="5"/>
+  <path d="M1236,198 L1206,214" stroke-width="2.5"/>
+  <path d="M1560,150 L1540,230 L1556,236 L1530,300" stroke-width="3.5"/>
+  <path d="M1540,230 L1580,270" stroke-width="2"/>
+ </g>
+ <!-- flattened camp -->
+ <g fill="#15171b"><use href="#tent" x="900" y="586" width="70" height="26" transform="rotate(-8 935 600)"/><use href="#tent" x="1210" y="590" width="50" height="22"/><use href="#tent" x="1500" y="584" width="70" height="28"/></g>
+ <path d="M760,612 C1000,604 1300,618 1600,606 L1600,880 L760,880 Z" fill="#1c1f24"/>
+ <rect x="760" y="150" width="840" height="470" fill="url(#rain)"/>
+ <!-- huddled seats -->
+ <g fill="#0c0e11"><use href="#crowd" transform="translate(1240,654) scale(1.0)"/><use href="#crowd" transform="translate(1290,664) scale(0.92)"/><use href="#crowd" transform="translate(880,660) scale(1.05)"/></g>
+ <!-- tent canvas, right -->
+ <path d="M1600,150 L1480,150 C1520,230 1560,310 1600,360 Z" fill="url(#canvas)" filter="url(#rough)"/>
+ <!-- torn banner -->
+ <path d="M880,196 L880,214" stroke="#15171b" stroke-width="3"/>
+ <path d="M1540,196 L1540,216" stroke="#15171b" stroke-width="3"/>
+ <path d="M1176,196 C1180,206 1176,214 1184,222" stroke="#545a64" stroke-width="2" fill="none"/>
+ <g transform="rotate(5 880 212)">
+  <path d="M872,212 L1176,212 L1166,232 L1182,250 L1164,270 L1180,292 L1170,314 L872,314 Z" fill="url(#clothD)" stroke="#15171b" stroke-width="3"/>
+  <path d="M872,212 L1176,212 L1172,226 L872,226 Z" fill="#2a2e35"/>
+  <text x="1018" y="278" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="30" fill="#15171b" textLength="270" lengthAdjust="spacingAndGlyphs">RUSSIA–UKRAINE TALKS</text>
+ </g>
+ <g transform="rotate(-6 1540 214)">
+  <path d="M1196,214 L1546,214 L1546,316 L1200,316 L1190,296 L1206,274 L1188,254 L1204,232 Z" fill="url(#clothD)" stroke="#15171b" stroke-width="3"/>
+  <path d="M1196,214 L1546,214 L1546,228 L1200,228 Z" fill="#2a2e35"/>
+  <text x="1376" y="300" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="70" fill="#15171b" textLength="170" lengthAdjust="spacingAndGlyphs">27%</text>
+  <g stroke="#c8102e" stroke-width="12" stroke-linecap="round"><path d="M1290,240 L1462,306"/><path d="M1290,306 L1462,240"/></g>
+ </g>
+ <!-- the stamp -->
+ <g transform="rotate(-3 1366 384)">
+  <rect x="1150" y="362" width="430" height="44" fill="none" stroke="#c8102e" stroke-width="4"/>
+  <text x="1365" y="394" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="26" fill="#c8102e" textLength="398" lengthAdjust="spacingAndGlyphs">NOW 5% · BOUGHT NO @ 86¢</text>
+ </g>
+ <!-- the telegram -->
+ <g transform="rotate(-3 990 410)">
+  <path d="M866,362 L1116,362 L1116,458 L866,458 Z" fill="#eef0f2" stroke="#15171b" stroke-width="3"/>
+  <path d="M866,362 L1116,362 L1116,384 L866,384 Z" fill="#2a2e35"/>
+  <text x="991" y="379" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="15" fill="#eef0f2" textLength="226" lengthAdjust="spacingAndGlyphs">AFTER · DEC 9 · KREMLIN CABLE</text>
+  <text x="908" y="414" font-family="'Courier New',monospace" font-weight="700" font-size="16" fill="#15171b" textLength="198" lengthAdjust="spacingAndGlyphs">MOSCOW HAS NOT OFFICIALLY</text>
+  <text x="908" y="442" font-family="'Courier New',monospace" font-weight="700" font-size="16" fill="#15171b" textLength="198" lengthAdjust="spacingAndGlyphs">AGREED TO ANYTHING. STOP.</text>
+ </g>
+
+ <!-- FIGURE B : the Chair -->
+ <g transform="translate(1060,560) scale(-1.2,1.2)">
+  <path d="M -88,140 C -104,200 -108,262 -100,330 L -74,332 C -78,264 -72,206 -62,150 Z" fill="#15171b"/>
+  <use href="#neck"/>
+  <path d="M -20,92 C -70,95 -100,115 -108,160 C -116,220 -110,300 -104,360 L 92,360 C 96,300 100,220 92,160 C 86,120 60,98 30,92 Z" fill="url(#suitB)" stroke="#0c0e11" stroke-width="3"/>
+  <path d="M 92,150 C 100,200 98,280 92,350" stroke="#eef0f2" stroke-width="4" fill="none" opacity="0.7"/>
+  <path d="M -60,206 C -50,250 -55,300 -48,350 M 20,196 C 30,240 26,300 34,352" stroke="#0c0e11" stroke-width="2.5" fill="none" opacity="0.6"/>
+  <path d="M 50,104 L 98,118 L 100,142 L 56,132 Z" fill="#c3c8cf" stroke="#0c0e11" stroke-width="2"/>
+  <path d="M 58,110 L 94,120 M 58,118 L 96,128 M 58,126 L 96,136" stroke="#545a64" stroke-width="1.5"/>
+  <path d="M -30,84 L -46,128 L 6,110 L 52,130 L 42,84 C 20,98 -8,98 -30,84 Z" fill="#9aa1ab" stroke="#0c0e11" stroke-width="2.5"/>
+  <!-- near arm, raised, holding the cable -->
+  <path d="M 30,120 C 60,84 90,32 108,-18 C 116,-40 126,-60 132,-74 L 160,-66 C 152,-46 142,-24 134,-4 C 118,44 102,104 88,164 Z" fill="url(#suitB)" stroke="#0c0e11" stroke-width="3"/>
+  <path d="M 100,40 C 116,8 126,-26 140,-56" stroke="#eef0f2" stroke-width="3" fill="none" opacity="0.6"/>
+  <path d="M 128,-74 L 164,-64 L 160,-52 L 124,-62 Z" fill="#c3c8cf" stroke="#0c0e11" stroke-width="2"/>
+  <path d="M 130,-80 C 128,-94 136,-102 150,-102 C 164,-102 170,-92 168,-78 C 162,-70 140,-70 130,-80 Z" fill="url(#skinR)" stroke="#0c0e11" stroke-width="2.2"/>
+  <path d="M 136,-84 C 146,-86 156,-86 164,-84 M 138,-92 C 146,-94 154,-94 162,-92" stroke="#0c0e11" stroke-width="1.6" fill="none"/>
+  <g class="face" data-face="the Chair">
+   <use href="#skull" fill="url(#skinR)" stroke="#0c0e11" stroke-width="3"/>
+   <use href="#feat"/>
+   <path d="M 33,-6 C 36,-9 41,-9 44,-6 C 41,-4 36,-4 33,-6 Z" fill="#eef0f2"/>
+   <circle cx="40" cy="-6" r="2.4" fill="#0c0e11"/>
+   <path d="M 32,-6 C 36,-10 41,-10 45,-6" fill="none" stroke="#0c0e11" stroke-width="2.6"/>
+   <path d="M 26,-12 C 33,-17 42,-15 50,-10" fill="none" stroke="#0c0e11" stroke-width="5" stroke-linecap="round"/>
+   <path d="M 49,31 C 46,31 43,31 39,30" stroke="#0c0e11" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+   <path d="M 44,20 C 40,24 38,28 38,30" stroke="#2a2e35" stroke-width="1.5" fill="none"/>
+   <path d="M -38,10 C -48,-24 -36,-64 0,-70 C 26,-74 42,-60 46,-44 C 38,-52 26,-54 12,-50 C 2,-46 -8,-40 -14,-30 C -20,-18 -26,-2 -30,12 Z" fill="#c3c8cf"/>
+   <path d="M -32,-36 C -12,-56 14,-62 38,-52 M -36,-14 C -22,-38 0,-50 22,-54 M -36,4 C -30,-20 -16,-36 6,-44" stroke="#545a64" stroke-width="1.6" fill="none"/>
+   <use href="#ear"/>
+  </g>
+ </g>
+ <rect x="968" y="744" width="110" height="24" fill="#e6e8eb" stroke="#0c0e11" stroke-width="2"/>
+ <text x="1023" y="762" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="15" fill="#0c0e11" textLength="92" lengthAdjust="spacingAndGlyphs">THE CHAIR</text>
+
+ <!-- FIGURE C : the Short-seller -->
+ <g transform="translate(1450,640) scale(-1,1)">
+  <use href="#neck"/>
+  <path d="M -20,92 C -66,95 -94,115 -102,160 C -110,220 -104,300 -98,360 L 88,360 C 92,300 96,220 88,160 C 82,120 58,98 30,92 Z" fill="url(#suitB)" stroke="#0c0e11" stroke-width="3"/>
+  <path d="M 88,150 C 96,200 94,280 88,350" stroke="#eef0f2" stroke-width="3" fill="none" opacity="0.6"/>
+  <path d="M -26,86 L -40,124 L 6,108 L 48,126 L 40,86 C 20,98 -6,98 -26,86 Z" fill="#9aa1ab" stroke="#0c0e11" stroke-width="2.5"/>
+  <!-- near arm, finger raised: making the point -->
+  <path d="M 30,124 C 60,104 90,76 104,40 C 110,24 114,6 116,-8 L 140,-4 C 138,12 132,32 126,50 C 112,90 94,130 84,166 Z" fill="url(#suitB)" stroke="#0c0e11" stroke-width="3"/>
+  <path d="M 112,-6 L 142,0 L 140,12 L 110,6 Z" fill="#c3c8cf" stroke="#0c0e11" stroke-width="2"/>
+  <path d="M 112,-8 C 110,-20 116,-28 128,-28 C 140,-28 146,-20 144,-8 C 138,-2 120,-2 112,-8 Z" fill="url(#skinR)" stroke="#0c0e11" stroke-width="2"/>
+  <path d="M 126,-26 C 124,-42 126,-56 131,-60 C 136,-58 137,-44 135,-26 Z" fill="#d6dade" stroke="#0c0e11" stroke-width="2"/>
+  <g class="face" data-face="the Short-seller">
+   <use href="#skull" fill="url(#skinR)" stroke="#0c0e11" stroke-width="3"/>
+   <use href="#feat"/>
+   <path d="M 33,-6 C 36,-9 41,-9 44,-6 C 41,-4 36,-4 33,-6 Z" fill="#eef0f2"/>
+   <circle cx="39" cy="-6" r="2.3" fill="#0c0e11"/>
+   <path d="M 32,-7 C 36,-11 41,-11 45,-6 L 47,-8" fill="none" stroke="#0c0e11" stroke-width="2.6"/>
+   <path d="M 27,-15 C 33,-21 42,-19 49,-12" fill="none" stroke="#0c0e11" stroke-width="3.4" stroke-linecap="round"/>
+   <path d="M 49,31 C 46,31 43,29 39,26" stroke="#0c0e11" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+   <path d="M -42,34 C -58,-8 -44,-66 -4,-72 C 26,-76 46,-58 48,-40 C 40,-48 30,-50 18,-46 C 8,-42 0,-32 -4,-20 C -8,0 -6,22 -12,42 C -22,48 -34,44 -42,34 Z" fill="#2a2e35"/>
+   <path d="M -36,-30 C -20,-56 6,-66 34,-56 M -44,0 C -36,-30 -16,-50 10,-54 M -40,26 C -40,-6 -28,-30 -8,-40" stroke="#737a85" stroke-width="1.6" fill="none"/>
+  </g>
+ </g>
+ <rect x="1384" y="772" width="134" height="24" fill="#e6e8eb" stroke="#0c0e11" stroke-width="2"/>
+ <text x="1451" y="790" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="15" fill="#0c0e11" textLength="116" lengthAdjust="spacingAndGlyphs">SHORT-SELLER</text>
+ <!-- speech balloon -->
+ <path d="M1370,416 C1490,416 1588,430 1588,462 C1588,494 1490,508 1420,508 L1420,560 L1386,508 C1260,508 1156,494 1156,462 C1156,430 1250,416 1370,416 Z" fill="#eef0f2" stroke="#0c0e11" stroke-width="3"/>
+ <text x="1372" y="456" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="18" fill="#15171b">“NVIDIA’s version of that moment</text>
+ <text x="1372" y="482" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="18" fill="#15171b">was Nov 23, and nobody left.”</text>
+
+ <!-- the kippah peg: empty -->
+ <g>
+  <ellipse cx="872" cy="808" rx="24" ry="5" fill="#545a64" stroke="#0c0e11" stroke-width="2"/>
+  <path d="M872,808 L872,728" stroke="#9aa1ab" stroke-width="4"/>
+  <path d="M872,730 C872,720 886,720 886,730" stroke="#c3c8cf" stroke-width="3" fill="none"/>
+  <path d="M856,722 C858,708 886,708 888,722 Z" fill="none" stroke="#eef0f2" stroke-width="2" stroke-dasharray="4 3"/>
+  <rect x="810" y="744" width="126" height="40" fill="#e6e8eb" stroke="#0c0e11" stroke-width="2"/>
+  <text x="873" y="760" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="12" fill="#15171b" textLength="114" lengthAdjust="spacingAndGlyphs">KISS-THE-WALL TRIP:</text>
+  <text x="873" y="777" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="12" fill="#15171b" textLength="114" lengthAdjust="spacingAndGlyphs">KIPPAH NEVER CAME</text>
+ </g>
+ <!-- war table and the two other new bets -->
+ <path d="M760,808 L1600,808 L1600,828 L760,828 Z" fill="#2a2e35"/>
+ <path d="M760,808 L1600,808" stroke="#9aa1ab" stroke-width="2"/>
+ <path d="M846,828 L1216,828 L1212,872 C1170,880 1130,866 1090,876 C1040,868 1000,880 960,872 C920,880 886,868 850,876 Z" fill="url(#cloth)" stroke="#0c0e11" stroke-width="2.5"/>
+ <text x="1031" y="858" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="18" fill="#15171b" textLength="336" lengthAdjust="spacingAndGlyphs">CLAVICULAR KIPPAH: <tspan fill="#c8102e">BOUGHT NO @ 80¢</tspan></text>
+ <path d="M1228,828 L1596,828 L1594,872 C1550,880 1510,866 1470,876 C1420,868 1380,880 1340,872 C1300,880 1264,868 1230,876 Z" fill="url(#cloth)" stroke="#0c0e11" stroke-width="2.5"/>
+ <text x="1411" y="858" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="18" fill="#15171b" textLength="344" lengthAdjust="spacingAndGlyphs">NVIDIA DIRECTOR EXIT: <tspan fill="#c8102e">BOUGHT NO @ 85¢</tspan></text>
+</g>
+
+<!-- ============ THE SPLIT : crimson bolt ============ -->
+<g filter="url(#glow)">
+ <polygon points="830,150 852,150 803,396 848,516 777,880 755,880 824,524 779,402" fill="#c8102e"/>
+</g>
+<polyline points="841,150 791,400 836,520 766,880" fill="none" stroke="#ffd9de" stroke-width="3"/>
+
+<!-- held-bets ribbon riding through the storm -->
+<g>
+ <path d="M318,160 L1282,160 L1268,174 L1282,188 L318,188 L332,174 Z" fill="#e6e8eb" stroke="#0c0e11" stroke-width="2.5"/>
+ <text x="800" y="179" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="15" fill="#15171b" textLength="900" lengthAdjust="spacingAndGlyphs">FIVE BETS HELD THROUGH THE STORM: MEASLES 10K · HUANG OUT · HUANG PARDON · MAMDANI TIME COVER · GTA VI 48M</text>
+</g>
+<rect x="0" y="191" width="1600" height="7" fill="#0c0e11"/>
+<rect x="0" y="191" width="1600" height="2" fill="#9aa1ab"/>
+<g>
+ <rect x="16" y="158" width="210" height="30" fill="#15171b" stroke="#e6e8eb" stroke-width="2"/>
+ <text x="121" y="180" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="18" fill="#e6e8eb" textLength="186" lengthAdjust="spacingAndGlyphs">◄ BEFORE · DEC 8</text>
+ <rect x="1374" y="158" width="210" height="30" fill="#c8102e" stroke="#e6e8eb" stroke-width="2"/>
+ <text x="1479" y="180" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="18" fill="#ffffff" textLength="186" lengthAdjust="spacingAndGlyphs">AFTER · DEC 9 ►</text>
+</g>
+
+<!-- ============ MASTHEAD ============ -->
+<rect x="0" y="0" width="1600" height="150" fill="#1c1f24"/>
+<rect x="0" y="146" width="1600" height="4" fill="#9aa1ab"/>
+<text x="800" y="98" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-weight="900" font-size="90" fill="url(#mast)" filter="url(#drop)" stroke="#0c0e11" stroke-width="2" textLength="820" lengthAdjust="spacingAndGlyphs">ASTOUNDING ODDS</text>
+<text x="800" y="140" text-anchor="middle" font-family="'Arial Narrow',Arial,sans-serif" font-weight="700" font-size="14" letter-spacing="5" fill="#9aa1ab">TALES OF THE PREDICTION-MARKET WAR COUNCIL</text>
+<rect x="18" y="20" width="178" height="74" fill="none" stroke="#9aa1ab" stroke-width="2"/>
+<text x="107" y="50" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="22" fill="#e6e8eb">DEC 9 · 2026</text>
+<text x="107" y="80" text-anchor="middle" font-family="'Arial Narrow',Arial,sans-serif" font-weight="700" font-size="16" fill="#9aa1ab">$100 WALLET · 25¢</text>
+<text x="1582" y="52" text-anchor="end" font-family="Impact,'Arial Black',sans-serif" font-size="21" fill="#e6e8eb">50 MARKETS FORECAST</text>
+<text x="1582" y="80" text-anchor="end" font-family="Impact,'Arial Black',sans-serif" font-size="21" fill="#e6e8eb">BLIND IN 47 MINUTES!</text>
+
+<!-- ============ WALL LABEL (cover strip) ============ -->
+<rect x="0" y="880" width="1600" height="120" fill="#1c1f24"/>
+<rect x="0" y="880" width="1600" height="4" fill="#9aa1ab"/>
+<text x="30" y="928" font-family="Impact,'Arial Black',sans-serif" font-size="34" fill="#eef0f2" textLength="780" lengthAdjust="spacingAndGlyphs">THREE NO BETS BOUGHT; ALL FIVE HOLDINGS KEPT</text>
+<text x="30" y="966" font-family="Georgia,serif" font-size="17" fill="#c3c8cf" textLength="1250" lengthAdjust="spacingAndGlyphs">The Kremlin’s “nothing agreed” cut the room’s Russia–Ukraine meeting odds from 27% to 5%; we bought No there, on Clavicular and NVIDIA.</text>
+<text x="1572" y="928" text-anchor="end" font-family="'Courier New',monospace" font-weight="700" font-size="20" fill="#9aa1ab">2026-12-09 14:50 UTC</text>
+
+<!-- print texture -->
+<rect x="0" y="150" width="1600" height="730" fill="url(#half)" opacity="0.07"/>
+<rect x="0" y="0" width="1600" height="1000" filter="url(#grain)" opacity="0.45"/>
+<rect x="4" y="4" width="1592" height="992" fill="none" stroke="#e6e8eb" stroke-width="3" opacity="0.5"/>
+</svg>
