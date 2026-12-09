@@ -1,0 +1,14 @@
+SHORTLIST 20261209-1341 · 50 agenda markets: 5 held (review them first), 0 already decided, 4 trade at our blind number, 0 near misses, 41 no trade
+Ranked soonest due first (João, 2026-12-06), the best return per day first within a day; only sides priced 75-95c that our blend rates higher still, in markets due within 30 days: the room ($35.03) holds every trade on the list
+  1. Will the highest score achieved on Humanity’s Last Exam in 2026 be 70% or high (id 3072293, tech)
+     ours 3.0% (seats 2 points apart) · market 23.5% (bid 0.230 / ask 0.240) · blend 8.9% · taker NO 5 @ 0.77 · $3.89 · worth $+0.66, 0.76% a day for 22 days
+     FLAG UNTRADEABLE (Rules lawyer): The rule decides it: only 'HLE Accuracy' on agi.safe.ai counts, and its table (Dec 9) still tops out at 38.3% (Gemini 3 Pro, Nov 2025) with no 2026 model after : the chair passes unless the rules are clear after all
+  2. Will Clavicular wear a Yarmulke in 2026? (id 2872613, culture)
+     ours 5.0% (seats 2 points apart) · market 21.5% (bid 0.200 / ask 0.230) · blend 10.7% · taker NO 5.04 @ 0.8 · $4.04 · worth $+0.46, 0.51% a day for 22 days
+  3. Another NVIDIA board member announced resignation or removal by December 31, 2 (id 6993355, tech)
+     ours 5.0% (seats 1 points apart) · market 15.5% (bid 0.150 / ask 0.160) · blend 8.9% · taker NO 6.96 @ 0.85 · $5.96 · worth $+0.38, 0.28% a day for 22 days
+  4. Next Russia-Ukraine senior diplomatic meeting by December 31, 2026? (id 6992295, geopolitics)
+     ours 6.0% (seats 3 points apart) · market 16.0% (bid 0.140 / ask 0.180) · blend 9.9% · taker NO 7.14 @ 0.86 · $6.14 · worth $+0.29, 0.21% a day for 22 days
+No trade: our side priced outside 75-95c 24, edge under the bar 17
+Room: $35.03 cash free · $64.97 deployed of the 100% cap (NAV $100.00) · 11 of 40 positions · the server's 24-hour limit leaves $128.05 · 0 of the server's 10 open-order slots taken
+Synced 11 live orders against 11 wallet trades: no change
