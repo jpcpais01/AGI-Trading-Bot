@@ -80,7 +80,11 @@ python -m doom status                # mark the book at the bid, settle what res
    of the inbox read (only after reading all of it).
 3. **Pick** prices every DOOM market on its live order book; `--record` books the paper buys and writes
    `doom_journal/runs/<date>.md`. **Status** settles and marks.
-4. Commit `doom_journal/` (verdicts, state, book, runs) and report: the picks, what each yields, the book.
+4. Commit `doom_journal/` (verdicts, state, book, runs) on the journal branch and push: `git fetch origin
+   claude/doom-journal main && git checkout -B claude/doom-journal origin/claude/doom-journal && git merge --no-edit
+   origin/main` before the run (the first time: `git checkout -B claude/doom-journal origin/main`). If the push is
+   rejected, `git pull --no-rebase origin claude/doom-journal`, keep both sides, push again. Then report: what the
+   book holds, what was bought or settled and at what yield, NAV against the $100 start, any new doomsday market.
 
 ## Files
 
