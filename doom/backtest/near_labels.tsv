@@ -1,0 +1,440 @@
+market_id	label	category	cluster	world_side	source	reason	question
+248831	DOOM	doom	nuclear-2023	no	first labels	a doomsday (first labels)	Will Russia use a nuclear weapon by June 30?
+248311	NEAR	nuclear	nuclear-2023	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	Will a nuclear weapon detonate by June 30?
+251797	NEAR	nuclear	nuclear-2023	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	North Korea nuke by August 15?
+252044	DOOM	doom	jesus-2023	no	first labels	a doomsday (first labels)	Will Jesus Christ return by August 31?
+252658	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Azerbaijan invade Armenia by Nov 30?
+251622	NEAR	article5	russia-nato-2023	no	first labels (contrast)	NATO invokes Article 5	NATO article 5 by November 30?
+251882	NEAR	nuclear	nuclear-2023	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	North Korea nuke by December 31?
+253236	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Venezuela invade Guyana in 2023?
+252608	DOOM	doom	china-2023	no	first labels	a doomsday (first labels)	Will China invade Taiwan in 2023?
+252588	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will another nation declare war in the Israel-Hamas conflict?
+251129	NEAR	nuclear	nuclear-2023	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	Will a nuclear weapon detonate by December 31?
+253749	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Israel invade Lebanon by January 20?
+253283	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Venezuela invade Guyana before February?
+253984	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Iran or Pakistan declare war against the other in January?
+254040	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Israel invade Lebanon before March?
+254050	DOOM	doom	russia-nato-2024	no	first labels	a doomsday (first labels)	Will Russia invade Alaska before March?
+254184	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	US/Iran declare war before March?
+254420	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Venezuela invade Guyana in February?
+253559	NEAR	nuclear	nuclear-2024	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	North Korea nuke by March 31?
+254465	NEAR	nuclear	nuclear-2024	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	Russian nuke in space by March 31?
+254658	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Israel invade Lebanon before April?
+254493	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Azerbaijan invade Armenia before April?
+500325	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Israel invade Lebanon before May?
+501793	DOOM	doom	china-2024	no	first labels	a doomsday (first labels)	Will China invade Taiwan in May?
+500558	NEAR	nuclear	nuclear-2024	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	North Korea nuke by May 31?
+253556	NEAR	nuclear	nuclear-2024	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	Will a nuclear weapon detonate by June 30, 2024?
+502245	NEAR	clash	korea-2024	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	North Korea x South Korea military clash in June?
+504250	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Israel invade Lebanon by Friday?
+504520	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Israel invade Lebanon by Friday?
+501862	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Israel invade Lebanon before September?
+507417	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Israel invade Lebanon in September?
+505761	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Belarus invade Ukraine before October?
+504664	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Israel invade Lebanon before November?
+254006	NEAR	nuclear	nuclear-2024	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	Will a nuclear weapon detonate in 2024?
+253889	DOOM	doom	china-2024	no	first labels	a doomsday (first labels)	Will China invade Taiwan in 2024?
+253665	DOOM	doom	korea-2024	no	first labels	a doomsday (first labels)	Will North Korea invade South Korea in 2024?
+254571	NEAR	nuclear	nuclear-2024	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	Russian nuke in space in 2024?
+513448	DOOM	doom	nuclear-2024	no	first labels	a doomsday (first labels)	Will Russia use a nuclear weapon in 2024?
+506968	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Israel invade Syria in 2024?
+504573	NEAR	coup	uk-civil-war-2024	no	first labels	a coup or civil war in a nuclear-armed great power	UK civil war in 2024?
+509873	NEAR	clash	korea-2024	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	North Korea x South Korea military clash in 2024?
+514678	NEAR	article5	russia-nato-2025	no	first labels (contrast)	NATO invokes Article 5	NATO article 5 before March?
+514472	NEAR	nuclear	nuclear-2025	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	Will a nuclear weapon detonate by March 31?
+542196	NEAR	war	india-pakistan-2025	no	first labels	two nuclear-armed states declaring war or invading each other	India-Pakistan declare war before June?
+552104	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Iran declare war on Israel by Friday?
+552105	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Israel declare war on Iran by Friday?
+555104	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Trump declare war on Iran by Friday?
+552106	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the US officially declare war on Iran before July?
+553568	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Israel invade Iran before July?
+552659	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Iran declare war on Israel before July?
+554008	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Israel declare war on Iran before July?
+539252	NEAR	clash	india-pakistan-2025	no	first labels	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	India x Pakistan military clash before July?
+539251	NEAR	war	india-pakistan-2025	no	first labels	two nuclear-armed states declaring war or invading each other	Will India invade Pakistan before July?
+514476	NEAR	nuclear	nuclear-2025	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	Will a nuclear weapon detonate by June 30?
+553539	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the U.S. invade Iran before July?
+554709	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the US officially declare war on Iran before August?
+558845	NEAR	nuclear	nuclear-2025	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	Nuclear weapon detonation before October?
+666709	NEAR	nuclear	nuclear-2025	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	Will the U.S. test a nuclear weapon by November 30 2025?
+554710	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the US officially declare war on Iran in 2025?
+589648	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the U.S. invade Venezuela by December 31, 2025?
+950187	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the US officially declare war on Venezuela by June 30, 2026?
+592998	DOOM	doom	us-civil-war-2025	no	first labels	a doomsday (first labels)	US civil war in 2025?
+553965	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the U.S. invade Afghanistan in 2025?
+940692	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the US officially declare war on Venezuela in 2025?
+610256	DOOM	doom	russia-nato-2025	no	first labels	a doomsday (first labels)	Will Russia invade a NATO country by June 30, 2026?
+548081	DOOM	doom	russia-nato-2025	no	first labels	a doomsday (first labels)	Will Russia invade Finland in 2025?
+529315	DOOM	doom	jesus-2025	no	first labels	a doomsday (first labels)	Will Jesus Christ return in 2025?
+521027	DOOM	doom	korea-2025	no	first labels	a doomsday (first labels)	Will North Korea invade South Korea in 2025?
+547955	NEAR	article5	russia-nato-2025	no	first labels (contrast)	NATO invokes Article 5	NATO article 5 in 2025?
+516717	NEAR	nuclear	nuclear-2025	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	Nuclear weapon detonation in 2025?
+520630	DOOM	doom	china-2025	no	first labels	a doomsday (first labels)	Will China invade Taiwan in 2025?
+520992	NEAR	clash	korea-2025	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	North Korea x South Korea military clash by December 31?
+521018	NEAR	clash	china-2025	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	China x Taiwan military clash by June 30?
+548083	DOOM	doom	russia-nato-2025	no	first labels	a doomsday (first labels)	Will Russia invade a NATO country in 2025?
+521031	NEAR	clash	china-2025	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	China x Philippines military clash by December 31?
+521019	NEAR	clash	china-2025	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	China x Taiwan military clash by December 31?
+552480	NEAR	nuclear	nuclear-2025	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	Iran nuclear test in 2025?
+552121	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the U.S. invade Iran in 2025?
+610201	NEAR	clash	russia-nato-2025	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	NATO x Russia military clash in 2025?
+548080	NEAR	clash	russia-nato-2025	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	US x Russia military clash by December 31?
+1131899	DOOM	doom	nuclear-2026	no	first labels	a doomsday (first labels)	Israel nuclear weapon use against Iran by January 31?
+1428638	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Trump declare war on Iran by February 28, 2026?
+956450	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the U.S. invade Venezuela by January 31, 2026?
+663544	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the U.S. invade Venezuela by March 31, 2026?
+1394368	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the U.S. invade Iran by March 31?
+955824	NEAR	nuclear	nuclear-2026	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	Nuclear weapon detonation by March 31?
+701290	DOOM	doom	china-2026	no	first labels	a doomsday (first labels)	Will China invade Taiwan by March 31, 2026?
+628935	NEAR	clash	russia-nato-2026	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	NATO x Russia military clash by March 31, 2026?
+1170143	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the US officially declare war on Iran by March 31, 2026?
+1707608	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Trump declare war on Iran by April 30, 2026?
+1707316	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the US officially declare war on Iran by April 30, 2026?
+956590	DOOM	doom	china-2026	no	first labels	a doomsday (first labels)	Will China invade Taiwan by June 30, 2026?
+1171858	NEAR	clash	russia-nato-2026	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	NATO x Russia military clash by June 30, 2026?
+1796310	NEAR	nuclear	nuclear-2026	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	Will Russia test a nuclear weapon by June 30 2026?
+2995865	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Iran invades Kuwait by July 31?
+3120761	NEAR	clash	russia-nato-2026	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	NATO x Russia military clash by August 31, 2026?
+2995866	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Iran invades Kuwait by August 31?
+1633606	DOOM	doom	china-2026	no	first labels	a doomsday (first labels)	Will China invade Taiwan by September 30, 2026?
+1796338	NEAR	nuclear	nuclear-2026	no	first labels (contrast)	a nuclear explosion of any kind (tests count) or a nuclear weapon in orbit	Will Russia test a nuclear weapon by September 30 2026?
+3120760	NEAR	clash	russia-nato-2026	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	NATO x Russia military clash by October 31, 2026?
+677408	NEAR	clash	china-2026	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	China x Philippines military clash before 2027?
+3091051	NEAR	clash	china-2026	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	China x Philippines military clash before 2027?
+2749367	DOOM	doom	russia-nato-2026	no	first labels	a doomsday (first labels)	Will Russia invade a NATO country by December 31, 2026?
+703258	DOOM	doom	jesus-2026	no	first labels	a doomsday (first labels)	Will Jesus Christ return before 2027?
+665374	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the U.S. invade Iran before 2027?
+567621	DOOM	doom	china-2026	no	first labels	a doomsday (first labels)	Will China invade Taiwan by end of 2026?
+1170144	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the US officially declare war on Iran by December 31, 2026?
+1124834	NEAR	clash	russia-nato-2026	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	US x Russia military clash by December 31, 2026?
+1116581	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the U.S. invade Colombia in 2026?
+1115301	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the U.S. invade Greenland in 2026?
+1107878	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will the U.S. invade Cuba in 2026?
+1090496	NEAR	clash	russia-nato-2026	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	NATO x Russia military clash by December 31, 2026?
+687642	NEAR	clash	china-2026	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	China x Japan military clash before 2027?
+677407	NEAR	clash	china-2026	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	China x Taiwan military clash before 2027?
+665484	NEAR	clash	israel-turkey-2026	no	first labels (contrast)	use of force between the forces of nuclear-armed rivals or their allies (rules: some incidents count)	Israel x Turkey military clash before 2027?
+665459	DOOM	doom	korea-2026	no	first labels	a doomsday (first labels)	Will North Korea invade South Korea before 2027?
+1194695	REGIONAL	regional		no	first labels (contrast)	a regional war: at most one side nuclear-armed	Will Russia invade another country in 2026?
+1633611	DOOM	doom	china-2027	no	first labels	a doomsday (first labels)	Will China invade Taiwan by December 31, 2027?
+252604	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israeli troops on the ground in Gaza by the end of this week?
+542136	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US military action on Yemen before June?
+252119	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another African coup by October 31?
+546899	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Houthi strike on Israel before July?
+580525	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Houthi strike on Israel by August 31?
+580526	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Houthi strike on Israel by September 15?
+544105	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Houthi strike on Israel in May?
+542192	NEAR	strike	india-pakistan-2025	no	new	missiles, bombs or drones of one nuclear-armed side (or NATO/EU) landing on the other's soil, by the rules	Another India military strike on Pakistan by Friday?
+508608	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Iran strike on Israel by Friday?
+511042	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Iran strike on Israel in 2024?
+508560	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Iran strike on Israel in October?
+591648	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Israel military action against Qatar by September 30?
+547967	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Israel military action on Yemen before July?
+542032	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Israel military action on Yemen by Friday?
+545779	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Israel military action on Yemen by Friday?
+541611	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Israel military action on Yemen by Friday?
+564105	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Israel strike on Damascus by July 31?
+560831	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Israel strike on Yemen by Friday?
+566102	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Israel strike on Yemen by Friday?
+566101	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Israel strike on Yemen by July 31?
+560832	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Israel strike on Yemen in July?
+511055	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Israeli military action against Iran before the election?
+511043	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Israeli military action against Iran in 2024?
+251820	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another North Korea missile test by July 31?
+595366	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another Russian incursion in Polish airspace by September 30?
+556126	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another US military action against Iran before 2026?
+556125	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another US military action against Iran before August?
+555101	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another US military action against Iran by Friday?
+554707	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another US military action against Iran by June 30?
+554695	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another US military action against Iran by Monday?
+554688	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another US military action against Iran by Sunday?
+555103	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another US military action against Iran by Tuesday?
+555100	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another US military action against Iran by Wednesday?
+1096279	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another US strike on Venezuela by January 10?
+1097350	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another US strike on Venezuela by January 17?
+1097352	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another US strike on Venezuela by January 31?
+1096308	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another US strike on Venezuela on January 3?
+1096309	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another US strike on Venezuela on January 4?
+1096310	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another US strike on Venezuela on January 5?
+1096312	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another US strike on Venezuela on January 7?
+560834	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Another successful Houthi attack on shipping in July?
+501789	NEAR	pandemic	pandemic-2024	no	new	the WHO declares a pandemic	Bird flu pandemic in 2024?
+568121	NEAR	coup	china-coup-2025	no	new	a coup or civil war in a nuclear-armed great power	China coup attempt in 2025?
+253837	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Continued US strikes against Houthis?
+2270137	NEAR	pandemic	pandemic-2026	no	new	the WHO declares a pandemic	Ebola pandemic in 2026?
+1385748	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	France, UK, or Germany military action against Iran by March 31?
+2155000	NEAR	pandemic	pandemic-2026	no	new	the WHO declares a pandemic	Hantavirus pandemic in 2026?
+677393	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Hezbollah strike on Israel by March 31?
+555386	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Houthi strike on Israel before August?
+1706212	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Houthi strike on Israel by April 15, 2026?
+567030	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Houthi strike on Israel by August 31?
+1487679	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Houthi strike on Israel by March 15, 2026?
+1487680	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Houthi strike on Israel by March 31, 2026?
+1487678	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Houthi strike on Israel by March 6, 2026?
+590983	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Houthi strike on Israel by September 15?
+539008	NEAR	strike	india-pakistan-2025	no	new	missiles, bombs or drones of one nuclear-armed side (or NATO/EU) landing on the other's soil, by the rules	India military action against Pakistan before June?
+540187	NEAR	strike	india-pakistan-2025	no	new	missiles, bombs or drones of one nuclear-armed side (or NATO/EU) landing on the other's soil, by the rules	India military strike on Pakistan by Friday?
+540918	NEAR	strike	india-pakistan-2025	no	new	missiles, bombs or drones of one nuclear-armed side (or NATO/EU) landing on the other's soil, by the rules	India military strike on Pakistan by Friday?
+1169205	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran Strike on Israel by February 28?
+1169203	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran Strike on Israel by January 15?
+1169204	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran Strike on Israel by January 31?
+1394436	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran Strike on Israel by March 31?
+552122	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran ballistic missile strike on Israel by Friday?
+2413535	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran closes its airspace by July 31?
+2296150	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran closes its airspace by June 15?
+2241742	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran closes its airspace by June 30?
+2429034	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran closes its airspace by June 8?
+2166353	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran closes its airspace by May 15?
+2241871	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran closes its airspace by May 18?
+2241872	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran closes its airspace by May 21?
+2241873	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran closes its airspace by May 24?
+2296135	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran closes its airspace by May 27?
+2133405	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran closes its airspace by May 31?
+2167541	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran closes its airspace by May 6?
+2167542	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran closes its airspace by May 7?
+2133404	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran closes its airspace by May 8?
+1123479	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran coup attempt by June 30?
+2976202	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran full airspace closure by August 15?
+2686771	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran full airspace closure by August 31?
+3128768	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran full airspace closure by December 31?
+2686769	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran full airspace closure by July 15?
+2975224	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran full airspace closure by July 21?
+2975225	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran full airspace closure by July 24?
+3017705	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran full airspace closure by July 27?
+2686770	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran full airspace closure by July 31?
+4620250	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran full airspace closure by October 31, 2026?
+3128769	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran full airspace closure by September 30?
+2851417	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran military action against a Gulf State on July 12?
+2851418	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran military action against a Gulf State on July 13?
+2851420	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran military action against a Gulf State on July 15?
+2851428	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran military action against a Gulf State on July 23?
+2851414	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran military action against a Gulf State on July 9?
+511520	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran strike on Israel before December?
+507740	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran strike on Israel before November?
+552084	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran strike on Israel by Friday?
+512615	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran strike on Israel by Friday?
+552085	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran strike on Israel by Monday?
+511472	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran strike on Israel by Nov 8?
+551458	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran strike on Israel in June?
+508503	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran strike on Israel today?
+1279277	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran strike on Qatar by February 28, 2026?
+555041	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran strike on Qatar today?
+507743	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran strike on US military before November?
+1198784	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran strike on US military by February 28?
+1168450	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran strike on US military by January 31?
+504566	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran strike on US military in August?
+1483688	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iran/Hezbollah strike on Cyprus by March 7?
+552580	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Iranian coup attempt before July?
+2977247	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by August 15?
+2730712	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by August 31?
+2555350	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by July 15?
+2977246	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by July 24?
+2555351	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by July 31?
+2730711	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by July 7?
+2466413	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by June 10?
+2466414	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by June 11?
+2466415	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by June 12?
+2466417	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by June 14?
+2296152	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by June 15?
+2241674	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by June 30?
+2466411	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by June 8?
+2466412	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by June 9?
+2296151	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by May 24?
+2159726	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by May 31?
+2159725	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by May 8?
+3701690	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel closes its airspace by September 30?
+2851406	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Greater Beirut by August 31?
+549339	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iran before 2026?
+551649	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iran before August?
+532742	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iran before July?
+540916	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iran before June?
+500889	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iran by April 15?
+500943	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iran by Friday?
+551651	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iran by Friday?
+552064	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iran by Monday?
+501872	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iran by end of 2024?
+533211	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iran in April?
+504421	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iran in August?
+552099	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iran in July?
+528761	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iran in March?
+512668	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iraq before December?
+509855	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iraq before November?
+509123	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iraq by Friday?
+551652	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iraq by Friday?
+508851	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Iraq by Sunday?
+4178251	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Lebanon on September 9?
+508431	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Yemen before November?
+2915513	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Yemen by July 31?
+503885	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Yemen by Monday?
+3701663	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action against Yemen by September 30?
+546812	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action on Yemen before June?
+540915	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military action on Yemen before June?
+511940	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel military strike against Iran in November?
+565934	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Damascus by August 31?
+552109	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 14?
+552110	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 15?
+552111	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 16?
+552112	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 17?
+552113	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 18?
+552114	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 19?
+552115	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 20?
+553966	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 21?
+553998	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 22?
+553999	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 23?
+554000	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 24?
+554001	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 25?
+554002	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 26?
+554003	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 27?
+554004	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 28?
+554005	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 29?
+554006	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Iran on June 30?
+1121887	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Yemen by June 30, 2026?
+1121884	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Yemen by March 31, 2026?
+586140	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Yemen by September 15?
+600574	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Yemen by September 22?
+600573	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Yemen by September 30?
+583542	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on Yemen by September 5?
+706280	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israel strike on the West Bank by December 31?
+4599795	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israeli airspace closed by October 31, 2026?
+563675	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Israeli troops enter Damascus by October 31?
+504803	NEAR	pandemic	pandemic-2024	no	new	the WHO declares a pandemic	Monkeypox pandemic in 2024?
+254768	NEAR	troops	russia-nato-2024	no	new	NATO/EU troops officially in combat against Russia	NATO/EU troops fighting in Ukraine before July?
+2749382	NEAR	troops	russia-nato-2026	no	new	NATO/EU troops officially in combat against Russia	NATO/EU troops fighting in Ukraine by December 31, 2026?
+515350	NEAR	pandemic	pandemic-2025	no	new	the WHO declares a pandemic	New pandemic before July?
+516910	NEAR	pandemic	pandemic-2025	no	new	the WHO declares a pandemic	New pandemic in 2025?
+788518	NEAR	pandemic	pandemic-2026	no	new	the WHO declares a pandemic	New pandemic in 2026?
+509050	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	No Israel strike on Iran by Sunday?
+251933	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	North Korea missile test by August 31?
+516923	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	North Korea missile test by January 31?
+251793	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	North Korea missile test by July 31?
+549322	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	North Korea missile test by June 15?
+502200	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	North Korea missile test by June 21?
+252515	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	North Korea missile test by October 15?
+581648	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	North Korea missile test by September 15?
+543357	NEAR	strike	india-pakistan-2025	no	new	missiles, bombs or drones of one nuclear-armed side (or NATO/EU) landing on the other's soil, by the rules	Pakistan air/missile strike on Indian soil by Friday?
+542491	NEAR	strike	india-pakistan-2025	no	new	missiles, bombs or drones of one nuclear-armed side (or NATO/EU) landing on the other's soil, by the rules	Pakistan air/missile strike on Indian soil by Friday?
+541099	NEAR	strike	india-pakistan-2025	no	new	missiles, bombs or drones of one nuclear-armed side (or NATO/EU) landing on the other's soil, by the rules	Pakistan military strike on India by Friday?
+542190	NEAR	strike	india-pakistan-2025	no	new	missiles, bombs or drones of one nuclear-armed side (or NATO/EU) landing on the other's soil, by the rules	Pakistan military strike on India in May?
+592194	NEAR	strike	russia-nato-2025	no	new	missiles, bombs or drones of one nuclear-armed side (or NATO/EU) landing on the other's soil, by the rules	Polish strike on Belarus by September 30?
+592191	NEAR	strike	russia-nato-2025	no	new	missiles, bombs or drones of one nuclear-armed side (or NATO/EU) landing on the other's soil, by the rules	Polish strike on Russia by September 30?
+555133	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Qatar military action against Iran by Friday?
+591763	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Qatar strike on Israel by September 30?
+253204	NEAR	pandemic	pandemic-2024	no	new	the WHO declares a pandemic	Respiratory illness surge in China declared a global pandemic by Feb 1?
+4713962	NEAR	strike	russia-nato-2026	no	new	missiles, bombs or drones of one nuclear-armed side (or NATO/EU) landing on the other's soil, by the rules	Russia military action against an EU country by December 31, 2026?
+1032570	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Russia strike on Kyiv municipality by December 31?
+251619	NEAR	coup	russia-coup-2023	yes	new	a coup or civil war in a nuclear-armed great power; world side = Putin stays	Russian Coup: Putin vs Wagner
+592190	NEAR	strike	russia-nato-2025	no	new	missiles, bombs or drones of one nuclear-armed side (or NATO/EU) landing on the other's soil, by the rules	Russian strike on Poland by September 30?
+5167187	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Saudi Arabia military action against Yemen on October 6?
+5167189	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Saudi Arabia military action against Yemen on October 8?
+507749	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	U.S. military action against Iran before November?
+500890	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	U.S. military action against Iran by April 15?
+504372	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	U.S. military action against Iran by August 31?
+504360	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	U.S. military action against Iran by Monday?
+510492	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	U.S. military action against Iran in 2024?
+510699	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	U.S. military action against Yemen in 2024?
+507753	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	U.S. military strike on Lebanon before November?
+1360475	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	U.S. strike on Somalia by February 14?
+1296541	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	U.S. strike on Somalia by February 28?
+1397805	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	U.S. strike on Somalia by February 28?
+1329583	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	U.S. strike on Somalia by February 7?
+1254549	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	U.S. strike on Somalia by January 31?
+1116707	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	U.S. strike on Somalia by January 31?
+1184659	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	U.S. strike on Somalia by January 31?
+1274190	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	U.S. strike on Somalia by January 31?
+553681	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	UK strike on Iran before July?
+504349	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US military action against Hezbollah in Lebanon by Monday?
+528763	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US military action against Iran before April?
+551650	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US military action against Iran before August?
+532741	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US military action against Iran before July?
+553538	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US military action against Iran by Friday?
+554011	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US military action against Iran by Monday?
+554010	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US military action against Iran by Saturday?
+554012	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US military action against Iran by Sunday?
+553566	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US military action against Iran by Thursday?
+533151	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US military action against Iran in April?
+254194	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US response to Iran’s drone attack by Jan 31?
+253835	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US strike against Houthis by Friday?
+1107307	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US strike on Colombia by December 31?
+1107284	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US strike on Colombia by January 31?
+1107582	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US strike on Cuba by December 31?
+1107560	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US strike on Cuba by January 31?
+1107581	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US strike on Cuba by March 31?
+554679	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US strike on Iran on June  23?
+1107381	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US strike on Mexico by December 31?
+1107361	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US strike on Mexico by January 31?
+1107380	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US strike on Mexico by March 31?
+929252	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US strike on Syria by December 19?
+929315	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US strike on Syria by December 31?
+975022	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US strike on Syria by December 31?
+1466802	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	US/Israel strike Yemen by March 31?
+628803	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Ukraine Tomahawk missile strike by December 31?
+2676310	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Ukraine coup attempt by December 31, 2026?
+506342	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Ukraine strike on Moscow by September 30?
+2382819	NEAR	blockade	china-2026	no	new	an enforced blockade of Taiwan (24h+; drills do not count)	Will China blockade Taiwan by December 31, 2026??
+604470	NEAR	blockade	china-2026	no	new	an enforced blockade of Taiwan (24h+; drills do not count)	Will China blockade Taiwan by June 30?
+1472012	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will France strike Iran by March 31?
+1472016	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Germany strike Iran by March 31?
+1662524	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Hezbollah conduct military action against Israel on March 22, 2026?
+2481467	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran close its airspace by December 31?
+2481463	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran close its airspace by July 15?
+2481464	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran close its airspace by July 31?
+2481456	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran close its airspace by June 10?
+2481457	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran close its airspace by June 11?
+2481458	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran close its airspace by June 12?
+2481459	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran close its airspace by June 13?
+2481460	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran close its airspace by June 14?
+2481461	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran close its airspace by June 15?
+2481462	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran close its airspace by June 30?
+1705462	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran conduct a military action against Israel on April 8, 2026?
+1705463	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran conduct a military action against Israel on April 9, 2026?
+1628472	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran conduct a military action against Israel on March 19, 2026?
+1628476	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran conduct a military action against Israel on March 23, 2026?
+1629829	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran strike Bahrain again in March?
+1910397	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran strike Bahrain by April 30, 2026?
+1466423	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran strike Cyprus in March?
+1706299	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran strike Iraq by April 30, 2026?
+1910412	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran strike Kuwait by April 30, 2026?
+1629851	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran strike Oman again in March?
+1629862	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran strike Poland by March 31?
+1466431	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran strike Syria in March?
+1466422	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran strike Turkey in March?
+1629830	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Iran strike UAE again in March?
+1918466	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israel conduct military action against Iran by April 14, 2026?
+1918467	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israel conduct military action against Iran by April 21, 2026?
+1705398	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israel conduct military action in Greater Beirut on April 9, 2026?
+597961	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israel strike Yemen 2 times by September 30?
+590966	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israel strike Yemen on September 10 ET?
+590967	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israel strike Yemen on September 11 ET?
+599846	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israel strike Yemen on September 16 ET?
+608501	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israel strike Yemen on September 25 ET?
+590965	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israel strike Yemen on September 9 ET?
+1705303	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israel take military action in Gaza on April 6, 2026?
+1633164	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israel take military action in Gaza on March 18, 2026?
+1633167	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israel take military action in Gaza on March 21, 2026?
+1633174	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israel take military action in Gaza on March 28, 2026?
+1633348	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israel take military action in Lebanon on March 20, 2026?
+508378	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israeli troops enter Beirut by October 31?
+508496	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israeli troops enter Bint Jbeil by October 15?
+563621	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Israeli troops enter Suwayda by July 31?
+251895	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Niger's coup trigger military intervention?
+1472017	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Qatar strike Iran by March 31?
+1693058	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Saudi Arabia strike Iran by April 30?
+1472019	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Saudi Arabia strike Iran by March 31?
+1472014	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will Turkey strike Iran by March 31?
+1693042	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will UAE strike Iran by April 30?
+1472010	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will UAE strike Iran by March 31?
+1472011	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will UK strike Iran by March 31?
+2995850	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will a European country take military action on Iran by August 31?
+2995849	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will a European country take military action on Iran by July 31?
+1722476	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will a Gulf State carry out military action against Iran by April 15, 2026?
+1722477	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will a Gulf State carry out military action against Iran by April 30, 2026?
+1641031	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will another country conduct military action against Iran by April 15, 2026?
+1641032	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will another country conduct military action against Iran by April 30, 2026?
+1472026	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will another country strike Iran by March 31?
+1485135	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will another country strike Iran by March 7?
+678775	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will the US strike 6 countries in 2026?
+678777	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will the US strike 8 countries in 2026?
+678778	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will the US strike 9 countries in 2026?
+3242102	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will there be Houthi military action against Israel by August 31, 2026?
+3449323	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will there be Houthi military action against Saudi Arabia by August 15, 2026?
+2928901	REGIONAL	regional		no	new	a regional war or an incident: not a step toward a great-power war	Will there be Saudi Arabian military action against Yemen by July 24, 2026?
