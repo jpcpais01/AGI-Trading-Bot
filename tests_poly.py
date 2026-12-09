@@ -2468,6 +2468,42 @@ def test_blind_notes_join_wrapped_lines_before_filtering():
         assert kept in out, (kept, out)
 
 
+def test_blind_notes_drop_a_heading_bracket_that_names_our_side():
+    """Dec 9: two seats flagged notes.blind.md: a watched heading read '(passed Dec 8: our side was YES)'. The bracket
+    began with 'passed', so the '(our ...)' rule missed it. Any heading bracket naming our side or a pass goes."""
+    from poly import briefs as BR
+    theses = ("# Theses\n\n## Watched (not held)\n\n"
+              "### 6992295 Next meeting by Dec 31 (passed Dec 8: our side was YES)\n- Facts: a round on Nov 10-11.\n"
+              "### 7549986 Two leaders hug at the G20 (Doral, Dec 14-15)\n- Facts: an embrace on Nov 18.\n"
+              "### 1234567 A vote by Dec 20 (sold Dec 7)\n- Facts: the vote is set.\n"
+              "### 7654321 A count by Dec 31 (NO bid expired)\n- Facts: the post is weekly.\n")
+    out = BR.blind_notes(theses)
+    for gone in ("passed Dec 8", "our side", "YES", "sold Dec 7", "NO bid"):
+        assert gone not in out, (gone, out)
+    for kept in ("### 6992295 Next meeting by Dec 31\n", "### 7549986 Two leaders hug at the G20 (Doral, Dec 14-15)",
+                 "### 1234567 A vote by Dec 20\n", "### 7654321 A count by Dec 31\n", "a round on Nov 10-11"):
+        assert kept in out, (kept, out)
+
+
+def test_size_names_what_the_group_cap_counts_and_a_linked_bet_it_does_not():
+    # Dec 9: the Dec 8 chair grouped the Huang pardon with the removal bet, but the pardon's ticket kept its event
+    # group, so the 20% cap counted the removal alone. `size` now prints what the group holds and what it leaves out.
+    from poly import cli
+    acct = {"positions": {
+        ("7287077", "NO"): {"group": "huang", "cost": 7.96,
+                            "question": "Jensen Huang announced resignation or removal again by December 31, 2026?"},
+        ("6992277", "NO"): {"group": "83804", "cost": 7.99, "question": "Will Trump pardon Jensen Huang before 2027?"},
+        ("2252540", "NO"): {"group": "2252540", "cost": 8.0,
+                            "question": "Tesla and SpaceX merger officially announced by December 31?"}},
+        "pending_groups": {"huang": 1.5}}
+    out = cli._group_line(acct, "huang", "9999", "Will Jensen Huang testify to Congress by December 31?", 5.96, 100.0)
+    assert "Group huang: 7287077 $7.96 + resting $1.50 + this bet $5.96 = $15.42 of the $20.00 cap" in out
+    assert "NOT counted" in out and "6992277 (group 83804: Huang, Jensen)" in out
+    assert "2252540" not in out
+    alone = cli._group_line({"positions": {}, "pending_groups": {}}, "x", "1", "Will it rain?", 3.0, 100.0)
+    assert alone == "Group x: nothing else held + this bet $3.00 = $3.00 of the $20.00 cap"
+
+
 def test_resolve_fetches_in_parallel_in_order():
     """Dec 7: `resolve` fetched 284 markets one at a time and ran past two minutes. It now fetches a few at a time,
     keeps the given order, and a failed fetch counts as unresolved instead of stopping the run."""
