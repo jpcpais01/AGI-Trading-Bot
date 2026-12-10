@@ -236,3 +236,4 @@
 {"decision": "HOLD NO (edge +11.4 points)", "id": "20261210-1342:716942", "p_reveal": 0.224, "q_blend": 0.10973285849611618, "q_informed": 0.05, "ts": "2026-12-10T14:57:40Z"}
 {"decision": "HOLD NO (edge +9.6 points)", "id": "20261210-1342:7150916", "p_reveal": 0.20500000000000002, "q_blend": 0.1091364889018163, "q_informed": 0.055, "ts": "2026-12-10T14:57:41Z"}
 {"decision": "HOLD NO (edge +6.0 points)", "id": "20261210-1342:6992295", "p_reveal": 0.135, "q_blend": 0.0746228737646761, "q_informed": 0.04, "ts": "2026-12-10T14:57:42Z"}
+{"decision": "HOLD NO (edge -0.1 points)", "id": "20261210-1342:2363844", "p_reveal": 0.0005, "q_blend": 0.0014143350701978589, "q_informed": 0.002, "ts": "2026-12-10T14:59:05Z"}

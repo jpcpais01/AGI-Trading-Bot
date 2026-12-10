@@ -62,3 +62,19 @@
 - 2026-12-10: **an EVENT scan had no seat briefs** (no batch file under eleven markets): every scan now writes its
   batches and `briefs` seats the EVENT three (PR 101). **Nudge at the box**: researcher-1 ran ~17 minutes against
   10 while the chair waited idle; the chair sends "write what you have now" at the box, not after it.
+- 2026-12-10 (13:42 council): **the no-news jump was wrong this time.** The Mamdani Yes ran 16.5% → 82.5% the day
+  before TIME's reveal on no published source; the EVENT chair read it as informed flow and feared a loss; the rule
+  (sell only when the market is 4+ points over our number) held. TIME named Dario Amodei alone and the No settled
+  (+$1.00). One case, so no new rule: abrupt no-news jumps still get no extra weight in the blend.
+- 2026-12-10: **the crowd chases thin books.** Taiz Yes +8.5 points in a day on ~$9k traded, the measles 9,000 rung
+  12c → 80c in a week on a $2.6k book, both with the deciding source unmoved (no report inside Taiz; the CDC counter
+  flat since Dec 4). The seats held their numbers; Friday's CDC post and Dec 31 score who was right.
+- 2026-12-10: **a market can settle mid-council.** The Mamdani book lost its bid (reveal crashed), then the CLOB
+  dropped the book (review --live crashed). The tools now use a missing side's bound and fall back to the sealed
+  quote (PRs 102, 103).
+- 2026-12-10: **researchers cite where they read a fact.** Sent to notes/theses.md, they cited it, and four cards
+  pointed the seats at the file with our side. They now read notes.blind.md and cite each fact's own source; censors
+  never cite a file of ours (PR 102).
+- 2026-12-10: **same-day news needs the extended search.** Two researchers found nothing dated Dec 10 (Putin's press
+  conference, TIME's pick) on the standard index; one extended search found the press conference (PR 103). Also:
+  three of eight phase 2 researchers ran 9.5-11 minutes against 8 with the nudge sent at 8; send it at 7.

@@ -1,5 +1,27 @@
 # Decisions (newest first)
 
+## 2026-12-10 15:02 UTC DAILY — No new bet; TIME's pick won the Mamdani No
+Think time: 78m 29s · 1,300 through the funnel (59 due in 1-30 days, 57 with a tradable book), 50 forecast blind (40 new, 10 held), 0 sized, 10 held reviewed · lanes politics 16, geopolitics 15, culture 10, tech 6, science 2, finance 1 · mode LIVE (fourth daily council in the new wallet)
+Stages: 1m 18s before the first · scan 1m 18s · research 20m 00s · censors 5m 33s · seats 26m 24s · collect 0m 37s · held 23m 18s
+| Market | Ours blind → informed | Market | Blend | Action |
+|---|---|---|---|---|
+| Mamdani TIME Person of the Year 2026, 2363844 | 0.3% → 0.2% (spread 0) | 0.1% | 0.1% | HOLD NO 7.2 sh: TIME named Dario Amodei alone at 12:38 UTC; settled No at 15:01 (+$1.00) |
+| Houthis capture Taiz by Dec 31, 6018065 | 2% → 2% (spread 0.5) | 18.5% | 6.4% | HOLD NO 8.98 sh (edge +12.1) |
+| Measles 10,000+ US cases in 2026, 716942 | 6% → 5% (spread 4.5) | 22.4% | 11.0% | HOLD NO 5.15 sh (+11.4) |
+| Take-Two reports 48M+ GTA VI units, 7150916 | 5% → 5.5% (spread 2.5) | 20.5% | 10.9% | HOLD NO 5 sh (+9.6) |
+| Russia-Ukraine senior meeting by Dec 31, 6992295 | 6.5% → 4% (spread 1) | 13.5% | 7.5% | HOLD NO 7.14 sh (+6.0) |
+| Another NVIDIA director out by Dec 31, 6993355 | 4% → 5% (spread 1.5) | 14.5% | 8.6% | HOLD NO 6.96 sh (+5.9), group huang |
+| Lutnick out at Commerce by Dec 31, 1796706 | 6.5% → 6.5% (spread 2) | 13.5% | 9.4% | HOLD NO 5.04 sh (+4.1), group lutnick |
+| Trump pardons Jensen Huang before 2027, 6992277 | 1% → 1% (spread 0.3) | 5.2% | 2.3% | HOLD NO 8.66 sh (+2.9) |
+| Jensen Huang out again by Dec 31, 7287077 | 5% → 2% (spread 0.5) | 5.9% | 3.5% | HOLD NO 8.91 sh (+2.4), group huang |
+| Tesla and SpaceX merger announced by Dec 31, 2252540 | 1% → 0.8% (spread 0.1) | 1.8% | 1.2% | HOLD NO 8.58 sh (+0.6) |
+Held: all ten due bets ride on (HOLD; none came near the exit line, a market 4+ points over our number). What phase 2 found: TIME's pick settled the Mamdani No (the market settled at 15:01). NVIDIA's Dec 9 8-K is a pay penalty, not a departure (a $1 salary through fiscal 2028, ~$189M of stock forfeited, retention grants to four lieutenants; he certified the 10-Q as CEO), so the seats dropped Huang-out from 5% to 2%. The crowd ran up on three of ours with no new fact: Taiz +8.5 points in a day on ~$9k traded (a Houthi strike on Riyadh, then 675 coalition strikes; the only ground report is a Houthi push NEAR the city, repelled); measles 10k +5.6 today and its 9,000 rung 12c → 80c in a week, on $2.6-6k books, while the CDC counter has not moved since Dec 4 (Friday's post is the test); GTA VI on outside tallies of 47-58.5M that the rules do not count. The other four held bets (666665, 6026026, 5426105, 2872613) were not due.
+Passed: no market reached phase 2 (two shortlists, 14:37 and 14:58: 0 trades, 0 near misses); the other 40: our side priced outside 75-95c 23, edge under the bar 15, gap under twice the cost 1, spread too wide 1. Big gaps where the crowd's favourite sits far above our number, not trades (our side would be the long shot), scored when they settle: Astra 6.3+ by Dec 31 (ours 11%), Avengers $400M+ opening (31%), Santa tracker 8.2-8.3B (34%), US x Iran effective ceasefire (55%; the Rules lawyer flagged it UNTRADEABLE), measles 9,000 (38%; the Quant's unasked informed 43%), and the other way Brazil IPCA 4.50-4.99% (ours 78%) and Hunger Games $320-340M (50%).
+Stopped because: the list ran out of edge (no trade on either shortlist); cash would have bound next ($18.89 in the ledger before the Mamdani payout). Account: LIVE · cash $26.09 · 13 positions · 0 orders resting · NAV $101.74 (+1.7% since the start).
+Groups: huang (7287077 + 6993355) and lutnick (1796706 + 666665) unchanged.
+Notes: `reveal --live` crashed on the Mamdani market's bidless book (TypeError in Quote.mid); the rest was revealed market by market; fixed in PR 102 (merged: a missing side is the price's bound, the line says the book is one-sided). After the merge `review --live` died on the CLOB's 404 for the same market (its book is gone once a resolution is proposed): recorded on the sealed book; fixed in PR 103 (a gone book keeps the sealed quote). Seats flagged four cards (2000, 2006-2008, market 7549986) that cited notes/theses.md as their source (no numbers in them): researchers were sent to theses.md for held and watched markets; they now read the seats' copy, notes.blind.md, and censors never cite a file of ours (PR 102). Researchers 3 and 5 came back thin (12-13 sources, 10-12 unanswered) and got 6-minute top-ups before their censors (~8 minutes on batches 2-3). Three of eight phase 2 researchers overran the 8-minute box (9.5-11 minutes); two found nothing dated Dec 10 itself on the standard search index, which one extended search found (PR 103: the last two days via extended search). No seat reported a LEAK in phase 2.
+The sharpest thing said: "The board has kept him and punished him with money instead of the job." (Quant, batch 2, on NVIDIA's Dec 9 8-K)
+
 ## 2026-12-10 06:47 UTC EVENT — Mamdani surged on no news; the rule holds
 Think time: 48m 28s · woken by the move watcher (05:57 UTC: MOVE on 2363844, our NO) · 1 held market re-estimated blind (3 seats, a researcher, a censor, a phase 2 researcher) · lanes culture 1 · mode LIVE
 Stages: 1m 08s before the first · scan 17m 39s (research inside it) · censors 8m 27s · seats 5m 23s · collect 0m 03s · held 0m 43s · trades 15m 05s (phase 2 research inside it)

@@ -1,33 +1,13 @@
 # Theses (held markets: our side, why, what would make us leave; no price, no P&L, no entry level)
 
-## 2363844 Mamdani TIME Person of the Year 2026: we hold NO
-- Status: held since 2026-12-08 (first council in the new wallet, before the event's recusal). Re-checked by the
-  Dec 10 EVENT council: HOLD.
-- Thesis: TIME has named one sitting city mayor in its history (Giuliani, 2001); Mamdani was elected in 2025 and was
-  not on the 2026 ballot. A group cover counts for him only if he is named or closely tied to it AND pictured on the
-  announcing cover; no 2026 shortlist or leak was found by the morning of Dec 10.
-- Exit if: an official TIME shortlist names him, or a credible leak of the pick or of a group theme he would front.
-- Our latest number: blind 2.1% -> informed 2.1% (Dec 10 EVENT: HOLD; no new published fact).
-- Next date: Dec 10 (the reveal, likely ~11:45-13:00 UTC on NBC's TODAY; print issue Dec 28).
-- Card: TIME names its Person of the Year on Thursday Dec 10. We bet it is not New York's mayor Zohran Mamdani: only
-  one city mayor has ever won, and a group cover counts for him only if he is pictured on it.
-- Facts: Time Out New York (2026-12-03) named the "Mamdani, Fix It" trend its "Viral Moment of the Year" (not
-  TIME). A Mediamass "insider tip" page is from a known hoax site and self-flags "This story seems to be false". TIME's
-  2025 pick was the "Architects of AI" (announced 2025-12-11). Dec 9: still no announcement, cover or 2026 shortlist;
-  the Daily Beast (Nov 25) puts the talk on 2026 midterm winners (Talarico, Colom, Andrews, Hamilton, El-Sayed,
-  Peltola), not Mamdani; no group cover reported. None of the last five midterm years gave a same-year pick from the
-  wave. Dec 10, 06:07-06:39 UTC: TIME's hub still shows no 2026 pick; no shortlist, group theme, cover, photo-shoot
-  report or named leak from any outlet or person; no Mamdani news dated Dec 9-10; the American Bazaar's Dec 9 piece
-  cites TIME100 2026 and a Siena poll, no TIME source. Trump's 2024 pick leaked a day early (Politico, Dec 11, 2024).
-
 ## 716942 At least 10,000 US measles cases in 2026 (CDC counter): we hold NO
 - Status: held since 2026-12-08.
 - Thesis: the CDC counter stood at 6,943 on the Dec 3 cut-off. 10,000 needs +3,057 in about three and a half weeks
   of posts (~780-870 a week), above every weekly pace this year except one 9-day catch-up print (~703 a week).
   November onset weeks ran ~400-470; holiday weeks slow reporting.
 - Exit if: two weekly posts in a row each add 800+ cases, or the CDC announces a backlog of unreported cases.
-- Our latest number: blind 8.0% -> informed 4.0% (Dec 9: HOLD).
-- Next date: Dec 11 (the Dec 10 cut-off's post), Dec 18, then the Christmas-week post (~Dec 22-24) and Dec 31.
+- Our latest number: blind 6.0% -> informed 5.0% (Dec 10: HOLD).
+- Next date: Dec 11 (the Dec 10 cut-off's post), Dec 18, then the Christmas-week post (~Dec 23) and Dec 31.
 - Card: The US has its worst measles year in 35 years: 6,943 cases by Dec 3. We bet the CDC's count stays under
   10,000 by New Year: it would need about 800 new cases a week through the holidays, faster than any week so far.
 - Facts: CDC counter 5,182 (Nov 5 cut-off), 5,412 (Nov 12), 5,838 (Nov 19), 6,039 (Nov 24, Thanksgiving cut-off
@@ -38,6 +18,10 @@
   (Dec 4) call it "accelerating"; no holiday posting dates announced. The Dec 10 post decides it: +1,000 or more keeps
   Yes alive. Dec 9: still 6,943; the holiday cut-offs likely move forward (~Dec 22, ~Dec 29) as at Thanksgiving, so
   about 26 days of data count and ~820 a week is needed; Wisconsin is the one fast grower.
+  Dec 10: still 6,943 (page updated Dec 4; the data file still dated Dec 3), no backlog notice, no holiday dates; a
+  state-sourced Johns Hopkins tally had 6,977 on Dec 3, only 34 above the CDC, so no hidden backlog; in 2025 the CDC
+  posted Tue Dec 23 and Wed Dec 31 (Dec 30 cut-off), so ~27 days of data likely count and ~115-120 a day is needed
+  against ~79 in late November.
 
 ## 6018065 Houthis capture Taiz city by Dec 31: we hold NO
 - Status: held since 2026-12-08.
@@ -45,13 +29,17 @@
   plus images, by Dec 31. The castle and old city have been government-held since 2015-16; every report for Dec 3-7
   put the fighting on the city's edges. A siege or claims do not count.
 - Exit if: credible reports of Houthi forces inside the city centre or the old city, or of a negotiated handover.
-- Our latest number: blind 2.0% -> informed 2.0% (Dec 8).
+- Our latest number: blind 2.0% -> informed 2.0% (Dec 10: HOLD).
 - Next date: none scheduled (no talks, truce or UN date found; it is settled on the ground).
 - Card: The Houthis have encircled Taiz, Yemen's third city, since October. We bet they do not take its old castle
   by New Year: the government has held it for ten years and the fighting is still on the outskirts.
 - Facts: al-Turbah fell ~Oct 4, cutting the Aden road (AP, 2026-10-13); a Houthi mobilization around Taiz was
   reported ~Nov 28 (Hamer Intel); Dec 6 fronts: Sabr, west, north and northwest (Middle East Eye); government claims
   of air and ground strikes Dec 6-7.
+  Dec 9-10 (search snippets): a Houthi strike on Riyadh, then coalition and government strikes across 7 governorates
+  (Al Jazeera, Asharq Al-Awsat); the army reports fresh clashes in Taiz and 675 strikes in 24 hours (Arab News, Dec
+  9); the government says it repelled a Houthi offensive NEAR Taiz (Afreeque, Dec 10); nothing places Houthi forces
+  inside the city, on Mount Sabr or near the castle.
 
 ## 2252540 Tesla and SpaceX merger officially announced by Dec 31: we hold NO
 - Status: held since 2026-12-08.
@@ -59,13 +47,16 @@
   "terminated discussions"; the Tesla Special Committee was dissolved and its advisors let go. A Yes needs an
   official announcement that one will merge with or take control of the other; talks or a Musk post do not count.
 - Exit if: an official statement that talks have resumed with a new committee, or a filed merger agreement.
-- Our latest number: blind 1.0% -> informed 0.5% (Dec 8).
+- Our latest number: blind 1.0% -> informed 0.8% (Dec 10: HOLD).
 - Next date: none scheduled.
 - Card: Tesla and SpaceX called off their merger talks on Dec 7 and dissolved the committee that ran them. We bet
   no merger is announced by New Year: restarting would take a new committee, new advisers and a deal in 24 days.
 - Facts: Denholm told the Dec 3 annual meeting a merger was not guaranteed; Musk (October): "a lot of merit to
   combining the companies"; the two share Terafab; a WSJ report said the deal would have forced Tesla to divest its
   China business.
+  Dec 10: SpaceX's EDGAR ends at its own Dec 7 termination 8-K (item 8.01; no item 1.01 since June 16); Tesla has
+  filed no 8-K since Dec 7; three searches found no revival or statement dated Dec 8-10; holders had expected a ~20%
+  premium (WSJ via Futurism).
 
 ## 6992277 Trump pardons Jensen Huang before 2027: we hold NO
 - Status: held since 2026-12-08.
@@ -74,9 +65,8 @@
   is not facing a probe. A pre-emptive pardon now would read as guilt.
 - Exit if: Huang is charged or named a target, DOJ opens a criminal case, or the White House says a pardon is being
   prepared.
-- Our latest number: blind 1.0% -> informed 1.2% (Dec 9: HOLD).
-- Next date: Dec 9 (the delayed 10-Q Huang must certify), Dec 10 (classified House Intelligence session), Dec 17
-  (Lutnick at Senate Banking).
+- Our latest number: blind 1.0% -> informed 1.0% (Dec 10: HOLD).
+- Next date: Dec 17 (Lutnick at Senate Banking); any charge or target letter.
 - Card: Nvidia's CEO is in a Washington storm over chip exports. We bet Trump does not pardon him this year: he has
   not been charged, and the Attorney General says there is no evidence of a crime.
 - Facts: Trump (Nov 24): a pardon "is always an option"; Nvidia's Dec 4 late-filing notice cites material weaknesses
@@ -84,6 +74,10 @@
   says the FBI's FARA probe concerns Alice Huang, no charges, Jensen not named a target; hearings will ask whether he
   lied under oath; a reported SEC probe is civil, and no pardon reaches it. Trump (Dec 4): "I want Babe Ruth on my
   team".
+  Dec 10: the Dec 9 10-Q lists SEC, DOJ, Commerce and state probes touching "Mr. Huang's relationships, decisions, and
+  actions" and a Dec 2025 grand jury subpoena (N.D. Cal.) on Megaspeed; still no charge or target letter; Semafor (Dec
+  3) says a director pressed him to prepare to resign or be fired, against his sworn account (a false-statement
+  angle).
 
 ## 1796706 Lutnick out as Commerce Secretary by Dec 31: we hold NO
 - Status: held since 2026-12-08 (group lutnick with 666665).
@@ -93,7 +87,7 @@
   in public on Dec 17. A move to another post counts as Yes here.
 - Exit if: Trump criticises him or stops backing him, a successor is named or a search reported, or the Dec 17
   hearing goes badly enough that Republican leaders call for him to go.
-- Our latest number: blind 5.0% -> informed 11.0% (Dec 8).
+- Our latest number: blind 6.5% -> informed 6.5% (Dec 10: HOLD).
 - Next date: Dec 17 (Senate Banking hearing, subpoena authorised if he skips it).
 - Card: Republican senators are turning on Commerce Secretary Lutnick over Nvidia chip exports. We bet he is still
   in the job on New Year's Eve: Trump keeps backing him, and replacing him over the holidays is hard.
@@ -101,6 +95,10 @@
   floated as a successor (Dec 3); Bessent publicly faulted Commerce over Megaspeed; an undated NYT report says
   Lutnick pushed a narrower chip rule that would exempt a Malaysian site of Bitdeer, a company tied to Cantor;
   Democrats take the Senate majority in January.
+  Dec 10: the Dec 17 appearance is public and under oath (the committee, Dec 2; Lutnick: "See you on the 17th!");
+  Tillis is still the only named Republican calling for him to go; the White House's "complete confidence" (Dec 8)
+  stands; new Democratic fronts: his data-centre ties (Bloomberg Government) and a Warren/Dean letter to the Commerce
+  inspector general; nothing dated Dec 9-10 on a successor.
 
 ## 666665 Lutnick leaves the Trump administration before 2027: we hold NO
 - Status: held since 2026-12-08 (group lutnick with 1796706).
@@ -138,15 +136,18 @@
   at all, not how big the number would be.
 - Exit if: Take-Two or Rockstar announces a new units milestone, or Zelnick is booked for a December conference or
   interview.
-- Our latest number: blind 5.0% -> informed 5.5% (Dec 9: HOLD).
-- Next date: none scheduled (The Game Awards on Dec 10 is a possible stage; a players number said there does not
-  count).
+- Our latest number: blind 5.0% -> informed 5.5% (Dec 10: HOLD).
+- Next date: none scheduled (The Game Awards tonight, Dec 10, 7:30 PM ET; Take-Two's earnings in early February).
 - Card: GTA VI is the biggest game launch ever, maybe 50 million copies in a week by outside counts. We bet Take-Two
   does not publish an official number that high before New Year: it gives units at earnings, and the next are in
   February.
 - Facts: Take-Two Nov 20: 32.5M pre-release and about $3.79B; guidance kept ($3.35-3.5B for the quarter); Alinea about
   53M in week one, Piper Sandler about 45M over the launch weekend (neither counts); GTA V (2013) and RDR2 (2018) got
   dollar milestones after launch and units only at earnings.
+  Dec 10: no official figure since Nov 20; no December release or event on the IR page and no December Zelnick
+  interview; outside tallies are all over 48M (Sensor Tower ~47M launch weekend, Alinea 57M, GameDiscoverCo 58.5M
+  through Nov 30, which wccftech says "isn't an official one"); the rules' undefined "consensus of credible reporting"
+  clause is the only route for them.
 
 ## 7287077 Jensen Huang's exit announced again by Dec 31: we hold NO
 - Status: held since 2026-12-08 (group huang with 6993355 since Dec 9; the pardon is its own event).
@@ -155,9 +156,8 @@
   its probe (since Nov 8) has disclosed no findings, and a review like OpenAI's after Altman took about three months.
 - Exit if: the 10-Q is not certified by Huang, an 8-K under item 5.02, or the board's review reports findings against
   him.
-- Our latest number: blind 3.0% -> informed 2.5% (Dec 9: HOLD).
-- Next date: Dec 9 after the US close (the delayed 10-Q with his certifications), Dec 10 (classified House Intelligence briefing), Dec 17
-  (Lutnick at Senate Banking).
+- Our latest number: blind 5.0% -> informed 2.0% (Dec 10: HOLD).
+- Next date: Dec 17 (Lutnick at Senate Banking); the board's probe (no end date); any 8-K under item 5.02.
 - Card: Nvidia's board ousted Jensen Huang in November and brought him back on Nov 23. We bet he is not announced out
   again by New Year: the board backed him unanimously, and its probe has found nothing in public.
 - Facts: Nvidia's Dec 4 late-filing notice (material weaknesses tied to his conduct, "tone at the top"); no 8-K since
@@ -165,6 +165,11 @@
   says his own probe continues (Nov 24). Dec 9: his own Form 3 (event Nov 22, filed Dec 2) and the Dec 4 NT 10-Q name
   him President and CEO (a Dec 5 "former CEO" line was stale copy); on Dec 3 NVIDIA said three earlier internal-control
   conclusions can no longer be relied on; Trump (Dec 4): "I want Babe Ruth on my team".
+  Dec 10: the Dec 9 8-K (item 5.02(e) only) is a pay penalty, not a departure: $1 salary and no cash incentive through
+  fiscal 2028, ~$189M of unvested equity forfeited, $15M retention grants to Kress, Parker, Shoquist and Teter; it
+  still calls him President and CEO, and he signed the 10-Q's SOX 302 certification as CEO on Dec 9; Semafor (Dec 3):
+  a director pressed him before the November vote to prepare to resign or be fired; his Dec 10 House Intelligence
+  session was classified.
 
 ## 5426105 Syrian troops enter Yemen by Dec 31: we hold NO
 - Status: held since 2026-12-08.
@@ -204,13 +209,17 @@
   usual refresh moves (adding seats, a director not standing again at the June 2027 meeting) resolve No.
 - Exit if: an 8-K under Item 5.02 for a director, the board's review reports findings, or the 10-Q discloses a board or
   audit-committee change.
-- Our latest number: blind 5.0% -> informed 6.0% (Dec 9).
-- Next date: Dec 9 after the US close (the delayed 10-Q; an 8-K could follow within four business days).
+- Our latest number: blind 4.0% -> informed 5.0% (Dec 10: HOLD).
+- Next date: the board's probe (no end date); a director's exit needs an 8-K within four business days.
 - Card: Nvidia's board fired and rehired its CEO in November. We bet no other director quits or is pushed out by New
   Year: nobody left when the board settled it on Nov 23, and its review has no end date.
 - Facts: last director exit Persis Drell (Jan 2026); Semafor (before Dec 1): the board weighed adding seats or replacing
   members; Dec 3: three earlier internal-control conclusions can no longer be relied on (the audit committee in play);
   a WSJ report of an SEC probe is relayed second-hand.
+  Dec 10: the Dec 9 8-K names no director change and the 10-Q shows the board intact under the same chair, its
+  remediation plan naming no director change; director Dabiri's Dec 9 Form 4 is a routine share sale; Semafor (Dec 3):
+  at least one director pressed Huang to prepare to resign or be fired, against his sworn account (open friction);
+  Semafor (late Nov): the board may add seats or replace directors.
 
 ## 6992295 Next Russia-Ukraine senior diplomatic meeting by Dec 31: we hold NO
 - Status: held since 2026-12-09.
@@ -220,13 +229,16 @@
   Peskov (Dec 7): Moscow has not "officially agreed to anything" on a new round before the New Year.
 - Exit if: a date or venue is announced for the next round, the Europe-Russia call happens, or Witkoff and Kushner fly
   to Moscow with a round in view.
-- Our latest number: blind 6.0% -> informed 5.0% (Dec 9).
-- Next date: Dec 10 (Putin's year-end call-in and press conference); the G20 (Doral, Dec 14-15) never counts by itself.
+- Our latest number: blind 6.5% -> informed 4.0% (Dec 10: HOLD).
+- Next date: none scheduled (a round has been announced ~2.5 weeks ahead before).
 - Card: Russia and Ukraine last met face to face in Abu Dhabi on Nov 10-11. We bet they do not meet again by New Year:
   no date is set, they disagree on whether Europe sits at the table, and the Kremlin says nothing is agreed.
 - Facts: the Nov 10-11 round (the first direct talks in nine months) agreed a large prisoner swap, no breakthrough;
   Witkoff (Nov 12): "the next round of talks has been agreed upon"; in Jan-Feb 2026 rounds came a week or two apart
   once both sides moved (Jan 23-24, Feb 4-5).
+  Dec 10 (headlines): the Kremlin says no new round is scheduled before the New Year (Latin Times, RBC-Ukraine,
+  ua.news); at his Dec 10 press conference Putin set no timeline and invited Zelensky to Moscow, a venue Kyiv has
+  refused; the CIA director says Moscow is betting on winter attrition.
 
 ## Watched (not held)
 
