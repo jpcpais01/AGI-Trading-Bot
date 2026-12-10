@@ -154,7 +154,7 @@ def account(tix: list[dict], outs: dict, start: float | None = None, mode: str =
             realized += proceeds - basis
             p["shares"] -= sold
             p["cost"] -= basis
-    open_ = {}
+    open_, settled = {}, []
     for key, p in pos.items():
         y = outs.get(key[0])
         if p["shares"] <= 1e-9:
@@ -163,10 +163,11 @@ def account(tix: list[dict], outs: dict, start: float | None = None, mode: str =
             payout = p["shares"] * (y if key[1] == "YES" else 1 - y)
             cash += payout
             realized += payout - p["cost"]
+            settled.append({**p, "payout": payout, "pnl": payout - p["cost"]})
             continue
         open_[key] = p
     return {"cash": cash, "positions": open_, "realized": realized, "reserved": reserved, "pending": pending,
-            "pending_groups": pending_groups, "pending_catalyst": pending_catalyst,
+            "pending_groups": pending_groups, "pending_catalyst": pending_catalyst, "settled": settled,
             "nav_at_cost": cash + sum(p["cost"] for p in open_.values())}
 
 
