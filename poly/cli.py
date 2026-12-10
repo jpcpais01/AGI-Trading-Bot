@@ -70,7 +70,15 @@ def _live(m: dict, q: B.Quote) -> B.Quote:
     quote."""
     if not m.get("tokens"):
         return q
-    b = S.fetch_book(m["tokens"][0])
+    try:
+        b = S.fetch_book(m["tokens"][0])
+    except Exception as e:  # noqa: BLE001  (requests' HTTP and connection errors, a bad JSON body)
+        # Dec 10: once TIME had named its pick and a resolution was proposed, the CLOB answered 404 for the held
+        # Mamdani market's book, and `review --live` died on it. A book that is gone leaves the sealed quote; the
+        # executor reads the live book again before it places anything.
+        print(f"  (live book unavailable for {m.get('id')}: {type(e).__name__}; the sealed quote stands)",
+              file=sys.stderr)
+        return q
     if b["bid"] is None and b["ask"] is None:
         return q
     bid, ask = _bound(b["bid"], b["ask"])
@@ -1396,7 +1404,10 @@ def cmd_p2brief(args):
              "This is PHASE 2: the council's blind numbers are on record and the prices are revealed. Search freely, "
              "odds and prices included. For each market, find why the market sits where it does and we sit where we "
              "do: the facts the crowd has that the council lacked (dated, the last 72 hours first), anything that "
-             "makes the crowd wrong, and the exact rules and resolution source as they stand today.\n\n"
+             "makes the crowd wrong, and the exact rules and resolution source as they stand today. Search the last "
+             "two days with the search tool's extended mode (`mode: \"extended\"`): on Dec 10 the standard index had "
+             "nothing from that day (Putin's press conference, TIME's pick); one extended search found the press "
+             "conference's headlines.\n\n"
              + "\n".join(parts) +
              f"\nTime box: {args.minutes:g} minutes, hard, and about 10 searches in all. At {args.minutes:g} minutes "
              "write what you have and reply. Write each market's file as you go, every fact with its URL and date. "
