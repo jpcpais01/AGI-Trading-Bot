@@ -241,19 +241,45 @@ def censor_brief(session: str, k: int, ids: list[str]) -> str:
         "removed."])
 
 
+def _since(ids: list[str], seen: dict[str, str]) -> str:
+    """The date an earlier council last priced each market ("Dec 9"), for the EVENT Beat reporter's first question."""
+    import time as _t
+    out = []
+    for i in ids:
+        s = seen.get(i)
+        try:
+            day = _t.strftime("%b %d", _t.strptime(s[:8], "%Y%m%d")).replace(" 0", " ") if s else None
+        except ValueError:
+            day = None
+        out.append((i, day or "the last council's date"))
+    if len({d for _, d in out}) == 1:
+        return out[0][1]
+    return "; ".join(f"{d} for {i}" for i, d in out)
+
+
 def seat_brief(session: str, role: str, k: int, ids: list[str], past: set[str], calibration: str,
-               root: str = "/tmp", notes: bool = True) -> str:
+               root: str = "/tmp", notes: bool = True, event: str | None = None) -> str:
+    """`event`: the date(s) an earlier council last priced the markets, for an EVENT session's brief (its three seats
+    re-estimate held markets between daily councils, told nothing about why: prompts/poly_council.md)."""
     name, persona = PERSONA[role]
     folder = f"{root}/seat_{role}/{session}/b{k}/"   # one folder per seat instance, never shared by two batches
     have = [i for i in ids if i in past]
-    lines = [f"You are the {name} of the Polymarket council ({role}-{k}). Session {session}.", "", persona, "",
+    lines = [f"You are the {name} of the Polymarket council ({role}-{k}). Session {session}.", "", persona, ""]
+    if event is not None:
+        # The seats know only that the market is up for review again, never which way it moved (Dec 10: the first
+        # EVENT council since the restart wrote this line by hand)
+        lines += ["This is an EVENT review: a held market is up for review again between daily councils. You are "
+                  "told nothing about why; your job is the same honest number from the facts on the cards."
+                  + (f" Your first question: what happened since {event}, the date of the earlier councils' last "
+                     "facts." if role == "beat" else ""), ""]
+    lines += [
              f"The oath: first write three lines to `{folder}oath.txt`: 1. the bias you could bring to these markets "
              "(a political lean from training, a famous team, a Yes for the dramatic outcome, recency, a stake in AI); "
              "2. how you guard against it (base rate first, the swap test, the rules); 3. the pledge: \"Evidence-based "
              "convictions are welcome. Identity, ideology, fandom and a good story are not evidence.\"", "",
              "Your material (read nothing else):",
-             f"- The batch: `{C.RESEARCH / session}/batch-{k}.md` ({len(ids)} markets: question, rules, dates; no "
-             "prices).",
+             f"- The batch: `{C.RESEARCH / session}/batch-{k}.md` ({len(ids)} market{'' if len(ids) == 1 else 's'}: "
+             "question, rules, dates; no prices).",
              f"- The fact cards: `{C.RESEARCH / session}/cards.clean-{k}.jsonl` (your batch's cards only: markets "
              f"{', '.join(ids)}; never the whole-session cards.clean.jsonl).",
              (f"- Earlier councils' dated facts: `{C.RESEARCH / session}/notes.blind.md` (held AND watched markets; "
@@ -285,13 +311,16 @@ def write_all(session: str, out: Path, calibration: str, per_researcher: int = 5
     rows = _rows(session)
     theses = C.THESES.read_text() if C.THESES.exists() else ""
     est_path = C.NOTES / "estimates.jsonl"
-    past = set()
+    past, seen = set(), {}
     if est_path.exists():
         for line in est_path.read_text().splitlines():
             if line.strip():
                 r = json.loads(line)
                 if r.get("session") != session:
                     past.add(str(r.get("market")))
+                    if str(r.get("session") or "") > seen.get(str(r.get("market")), ""):
+                        seen[str(r.get("market"))] = str(r.get("session"))
+    event = (C.RESEARCH / session / C.EVENT_MARKER).exists()
     out.mkdir(parents=True, exist_ok=True)
     blind = blind_notes(theses)
     (C.RESEARCH / session / "notes.blind.md").write_text(blind)
@@ -306,8 +335,10 @@ def write_all(session: str, out: Path, calibration: str, per_researcher: int = 5
         n["research"] += 1
         n["censor"] += 1
     for k, ids in _batches(session).items():
-        for role in PERSONA:
+        # An EVENT session (`scan --markets`) seats the Beat reporter, the Rules lawyer and the Short-seller only
+        for role in (C.EVENT_SEATS if event else PERSONA):
             (out / f"seat-{role}-{k}.txt").write_text(seat_brief(session, role, k, ids, past, calibration,
-                                                                 notes=bool(blind.strip())))
+                                                                 notes=bool(blind.strip()),
+                                                                 event=_since(ids, seen) if event else None))
             n["seat"] += 1
     return n

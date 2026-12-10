@@ -1933,6 +1933,22 @@ def test_event_scan_seals_only_the_named_held_markets():
     assert "the event's other outcomes: Will the bill pass the House?" in sheets
     for price in ("0.4321", "43.2", "0.4221"):
         assert price not in out and price not in sheets, price
+    # Dec 10: the EVENT scan of one market wrote no seat batch, so `briefs` wrote no seat brief and the chair wrote
+    # three by hand. Now it writes batch 1 and a marker, and `briefs` seats the EVENT council's three.
+    research = journal / "research" / "20261205-2010"
+    assert (research / "batch-1.md").exists() and (research / "EVENT").exists()
+    briefs = TMP / "event-briefs"
+    out = sh("briefs", "--session", "20261205-2010", "--out", str(briefs))
+    assert "1 researchers, 1 censors, 3 seats" in out, out
+    names = sorted(f.name for f in briefs.glob("seat-*.txt"))
+    assert names == ["seat-beat-1.txt", "seat-rules-1.txt", "seat-short-1.txt"], names
+    beat = (briefs / "seat-beat-1.txt").read_text()
+    assert "This is an EVENT review" in beat and "Your first question: what happened since" in beat, beat
+    assert "batch-1.md` (1 market:" in beat and "cards.clean-1.jsonl" in beat, beat
+    rules = (briefs / "seat-rules-1.txt").read_text()
+    assert "This is an EVENT review" in rules and "Your first question" not in rules
+    for text in (beat, rules):
+        assert "0.4321" not in text and "43.2" not in text
     sh("forecast", "--market", "901", "--seats", "Beat reporter=0.50,Rules lawyer=0.48,Short-seller=0.45")
     out = sh("review", "--market", "901", "--record")
     assert any(v in out for v in ("HOLD", "SELL", "EXIT")), out
@@ -2103,6 +2119,7 @@ def test_wide_council_end_to_end():
     assert snap["agenda"][0] == "107" and snap["agenda"][-1] == "104" and len(snap["agenda"]) == 12, snap["agenda"]
     research = journal / "research" / session
     assert (research / "batch-1.md").exists() and (research / "batch-2.md").exists()
+    assert not (research / "EVENT").exists()                    # a daily scan seats the five, not the EVENT three
     assert (research / "batch-1.md").read_text().count("\n## ") == 10
     assert "0.8100" not in (research / "batch-2.md").read_text()
     # The phase 1 briefs, written from the blind sheets: every agenda market dealt once, every batch has its censor

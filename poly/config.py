@@ -163,6 +163,10 @@ COUNTS_SKIP = (r"\b(?:tweets?|truth social posts?|x posts?)\b|\bpost\s+[<>]?\s*\
 # end comes inside 30 days. At 50 a day the council reads them all every two days, with no smaller council in front.
 AGENDA_N = 50            # markets researched in depth a day; 100 once a day fits in about three hours
 SEAT_BATCH = 10          # markets per seat instance in the blind pass, so no forecaster juggles 50 at once
+# An EVENT scan (`scan --markets`) leaves this file in research/<session>/; `briefs` then writes the EVENT council's
+# three seats (prompts/poly_council.md, "The EVENT council"), not the daily five
+EVENT_MARKER = "EVENT"
+EVENT_SEATS = ("beat", "rules", "short")
 # A held market joins the daily agenda only when it is due: it moved REVIEW_MOVE since a council last priced it, no
 # council priced it for REVIEW_EVERY_DAYS (counted on UTC dates, so the third daily council after: cli._days_since),
 # it ends within REVIEW_ENDING_DAYS, it is a catalyst trade (its exit plan), or a date on its thesis's `- Next date:`
