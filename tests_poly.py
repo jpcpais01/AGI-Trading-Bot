@@ -861,6 +861,42 @@ def test_card_lists_each_held_bet_a_council_re_checked():
         path.unlink()
 
 
+def test_card_shows_a_bet_that_settled_since_the_last_card():
+    """Dec 10: the Mamdani No settled won mid-council and simply left the open bets: the card had no line to say where
+    it went, and no record of bets won and lost. A bet settled since the previous council's card is listed under
+    Today with what it made (this council's own earlier card does not hide it); one settled before that card counts
+    only in the record."""
+    from poly import card as K
+    for path in (C.TICKETS, C.MARKS, C.FORECASTS, C.OUTCOMES, K.NAV):
+        if path.exists():
+            path.unlink()
+    assert K._record_line({}) == "No bet has settled yet."
+    for i, q in ((21, "Will A be named by December 31?"), (22, "Will B happen by December 31?"),
+                 (23, "Will C happen by December 31?")):
+        L.append(C.FORECASTS, {"id": f"20261208-0046:{i}", "session": "20261208-0046", "market": str(i), "question": q,
+                               "q_blind": 0.03, "q_informed": 0.03, "end": iso(20)})
+        L.append(C.TICKETS, {"id": f"20261208-0046:{i}:1", "session": "20261208-0046", "market": str(i), "side": "NO",
+                             "action": "BUY", "status": "filled", "shares": 10, "price": 0.9, "fill_price": 0.9,
+                             "mode": "paper", "question": q})
+    L.append(C.OUTCOMES, {"market": "22", "outcome": 1.0, "ts": "2026-12-09T10:00:00Z"})     # lost, before the last card
+    card = {"nav": 100.0, "cash": 73.0, "invested": 27.0, "realized": 0.0, "mode": "paper"}
+    L.append(K.NAV, {**card, "session": "20261209-1341", "ts": "2026-12-09T15:00:00Z"})
+    L.append(C.FORECASTS, {"id": "20261210-1342:21", "session": "20261210-1342", "market": "21", "q_blind": 0.01,
+                           "q_informed": 0.01, "decision": "HOLD NO (edge +4.0 points)"})
+    L.append(K.NAV, {**card, "session": "20261210-1342", "ts": "2026-12-10T15:00:00Z"})      # this council's first card
+    L.append(C.OUTCOMES, {"market": "21", "outcome": 0.0, "ts": "2026-12-10T15:01:08Z"})     # won, mid-council
+    d = K.build({"mode": "paper"})
+    assert [(m["verb"], m["name"], m["side"], round(m["amount"], 2)) for m in d["moves"]] == [
+        ("Won", "A be named by December 31", "NO", 1.0)], d["moves"]
+    assert [p["market"] for p in d["positions"]] == ["23"], d["positions"]
+    page = K.page(d)
+    assert "Bets settled: 1 won, 1 lost (−$8.00)." in page and ">Won<" in page and "+$1.00" in page, page
+    assert "forecasts resolved" in page and "bets resolved" not in page, page    # forecasts, not the bets above
+    assert K._record_line({**d["record"], "sold": 2, "sold_pnl": 0.3}).endswith("Sold before the end: 2 (+$0.30).")
+    for path in (C.TICKETS, C.FORECASTS, C.OUTCOMES, K.NAV):
+        path.unlink()
+
+
 def test_selling_98c_bets_to_fund_a_bet_short_of_cash():
     """João, 2026-12-08: "sell automatically when it gets to 98c ... it frees money for other bets", then his pick
     "Sell 98c+ only to fund a new bet". The planner says what cash alone blocks; held bets bidding 98c+ are sold for it,

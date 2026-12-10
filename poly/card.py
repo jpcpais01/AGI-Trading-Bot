@@ -183,6 +183,16 @@ def build(state: dict, now: float | None = None) -> dict:
     nav = acct["cash"] + invested
 
     moves = []
+    # Bets a resolution closed since the previous council's card, the biggest news first. Dec 10: the Mamdani No
+    # settled won mid-council and simply left the open bets; the card had no line to say where it went.
+    since = max((_epoch(r["ts"]) for r in L.rows(NAV) if r.get("mode", "paper") == mode
+                 and str(r.get("session") or "") != session), default=0.0)
+    settled_at = {str(r["market"]): _epoch(r.get("ts")) for r in L.rows(C.OUTCOMES) if r.get("outcome") is not None}
+    settled = acct.get("settled", [])
+    for s in sorted(settled, key=lambda s: -abs(s["pnl"])):
+        if settled_at.get(str(s["market"]), 0.0) > since:
+            moves.append({"verb": "Won" if s["pnl"] > 0 else "Lost", "side": s["side"], "amount": s["pnl"],
+                          "name": names.get(str(s["market"])) or _short(s.get("question") or s["market"])})
     for t in tix:
         if t.get("session") != session or L.filled(t) <= 0:
             continue
@@ -251,7 +261,22 @@ def build(state: dict, now: float | None = None) -> dict:
             "open_pnl": sum(p["pnl"] for p in positions), "positions": positions, "moves": moves,
             "resolved": s["resolved"], "brier": s.get("ours_vs_crowd") or {},
             "clv": _clv(tix, marks), "day": max(1, int((now - first) // 86400) + 1), "navs": navs,
-            "reserved": acct.get("reserved", 0.0)}
+            "reserved": acct.get("reserved", 0.0),
+            "record": {"won": sum(1 for x in settled if x["pnl"] > 0), "lost": sum(1 for x in settled if x["pnl"] <= 0),
+                       "settled_pnl": sum(x["pnl"] for x in settled),
+                       "sold": len({str(t["market"]) for t in tix if t.get("action") == "SELL" and L.filled(t) > 0}),
+                       "sold_pnl": acct["realized"] - sum(x["pnl"] for x in settled)}}
+
+
+def _record_line(r: dict) -> str:
+    """The bets' own record: how many settled won or lost and what they made, and what the early sales made."""
+    if not r or not (r["won"] or r["lost"] or r["sold"]):
+        return "No bet has settled yet."
+    line = (f'Bets settled: {r["won"]} won, {r["lost"]} lost ({_money(r["settled_pnl"], sign=True)}).'
+            if r["won"] or r["lost"] else "No bet has settled yet.")
+    if r["sold"]:
+        line += f' Sold before the end: {r["sold"]} ({_money(r["sold_pnl"], sign=True)}).'
+    return line
 
 
 # ---- drawing ----
@@ -321,7 +346,7 @@ def page(d: dict) -> str:
     for m in d["moves"]:
         if m["verb"] in ("Passed", "Bid", "Selling", "Reviewed"):
             right = html.escape(m["why"])
-        elif m["verb"] == "Sold":
+        elif m["verb"] in ("Sold", "Won", "Lost"):
             right = _delta(m["amount"], _money(m["amount"], sign=True))
         else:
             right = _money(m["amount"])
@@ -330,10 +355,10 @@ def page(d: dict) -> str:
                      f'<span class="mname">{html.escape(m["name"])}{side}</span><span class="mr">{right}</span></div>')
     moved = _moved_line(d["clv"])
     if d["resolved"] and d["brier"]:
-        judged = (f'{d["resolved"]} resolved · our Brier score {d["brier"]["ours"]:.3f} vs the crowd\'s '
+        judged = (f'{d["resolved"]} forecasts resolved · our Brier score {d["brier"]["ours"]:.3f} vs the crowd\'s '
                   f'{d["brier"]["crowd"]:.3f} (lower wins) · day {d["day"]} of {TRIAL_DAYS}')
     else:
-        judged = (f'Too early to judge: {d["resolved"]} of {TRIAL_RESOLVED} bets resolved, day '
+        judged = (f'Too early to judge: {d["resolved"]} of {TRIAL_RESOLVED} forecasts resolved, day '
                   f'{min(d["day"], TRIAL_DAYS)} of {TRIAL_DAYS}.')
     css = f"""
     *{{box-sizing:border-box;margin:0;padding:0}}
@@ -383,7 +408,8 @@ def page(d: dict) -> str:
 <div class="hint">The chance each bet wins, when we bought → now: the crowd's, and ours.</div>
 {"".join(bets) or '<div class="story">None.</div>'}</div>
 {f'<div class="card"><h2>Today</h2>{"".join(moves)}</div>' if moves else ""}
-<div class="card"><h2>Scorecard</h2><div class="line">{html.escape(judged)}</div>
+<div class="card"><h2>Scorecard</h2><div class="line">{html.escape(_record_line(d.get("record") or {}))}</div>
+<div class="line">{html.escape(judged)}</div>
 {f'<div class="line">{html.escape(moved)}</div>' if moved else ""}</div>
 <div class="foot">Crowd: Polymarket's price, the chance it gives our side (a share pays $1 if it wins). Us: the
 council's own number, which changes only when a council re-checks the bet: when its price moves
