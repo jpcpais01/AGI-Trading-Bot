@@ -232,3 +232,7 @@
 {"decision": "HOLD NO (edge +4.1 points)", "id": "20261210-1342:1796706", "p_reveal": 0.135, "q_blend": 0.09433587229438221, "q_informed": 0.065, "ts": "2026-12-10T14:54:58Z"}
 {"decision": "HOLD NO (edge +2.9 points)", "id": "20261210-1342:6992277", "p_reveal": 0.052000000000000005, "q_blend": 0.022997238907600116, "q_informed": 0.01, "ts": "2026-12-10T14:54:59Z"}
 {"decision": "HOLD NO (edge +5.9 points)", "id": "20261210-1342:6993355", "p_reveal": 0.14500000000000002, "q_blend": 0.08632124037474123, "q_informed": 0.05, "ts": "2026-12-10T14:55:00Z"}
+{"decision": "HOLD NO (edge +12.1 points)", "id": "20261210-1342:6018065", "p_reveal": 0.185, "q_blend": 0.06372535758866792, "q_informed": 0.02, "ts": "2026-12-10T14:57:40Z"}
+{"decision": "HOLD NO (edge +11.4 points)", "id": "20261210-1342:716942", "p_reveal": 0.224, "q_blend": 0.10973285849611618, "q_informed": 0.05, "ts": "2026-12-10T14:57:40Z"}
+{"decision": "HOLD NO (edge +9.6 points)", "id": "20261210-1342:7150916", "p_reveal": 0.20500000000000002, "q_blend": 0.1091364889018163, "q_informed": 0.055, "ts": "2026-12-10T14:57:41Z"}
+{"decision": "HOLD NO (edge +6.0 points)", "id": "20261210-1342:6992295", "p_reveal": 0.135, "q_blend": 0.0746228737646761, "q_informed": 0.04, "ts": "2026-12-10T14:57:42Z"}
