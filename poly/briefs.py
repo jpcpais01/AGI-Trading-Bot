@@ -20,6 +20,9 @@ from . import config as C
 STANDARD = """For every market answer the standard questions, each under its own heading:
 1. Where things stand today: the latest dated facts, the last seven days first. Search the last seven days on
    their own ("<subject> news <this month>"), and read the subject's own latest filing, post or official count.
+   Search the last two days with the search tool's extended mode (`mode: "extended"`): on Dec 10 the standard index
+   had nothing from that day for two researchers (Putin's press conference, TIME's pick), and one extended search
+   found the press conference's headlines.
 2. What is scheduled before the deadline: dates, procedures, who decides.
 3. The base rate: how often comparable cases resolved Yes, with the cases named, the most recent one first and
    dated (the last meeting, the last print, the last filing: Dec 8, three of ten trades' cards missed it).
@@ -175,19 +178,24 @@ def _batches(session: str) -> dict[int, list[str]]:
     return dict(sorted(out.items()))
 
 
-def _earlier(mid: str, held: bool, theses: str) -> str:
-    """The line that sends a researcher to an earlier council's dated facts on this market, if there are any."""
-    if not re.search(rf"\b{re.escape(mid)}\b", theses):
+def _earlier(mid: str, held: bool, notes: str, path: Path) -> str:
+    """The line that sends a researcher to an earlier council's dated facts on this market, if there are any. It names
+    the seats' copy of the notes (`notes.blind.md`), never notes/theses.md: on Dec 10 researchers cited theses.md as
+    the source of facts they had read there, the censors passed it on, and four cards pointed the seats at the file
+    that holds our side (they flagged them). The copy has the same dated facts; each is re-checked at its own source."""
+    if not re.search(rf"\b{re.escape(mid)}\b", notes):
         return ""
     if held:
-        return (f"- {mid} is HELD: read its entry in `{C.THESES}` (search the id) first; confirm or update each dated "
-                "fact, then: what changed since its last thesis?")
-    return (f"- {mid} was looked at by an earlier council: read its lines in `{C.THESES}` (search the id) first; "
-            "confirm or update each dated fact, then: what changed since?")
+        return (f"- {mid} is HELD: read its entry in `{path}` (search the id) first; re-check each dated fact at its "
+                "own source and cite that source, then: what changed since its last thesis?")
+    return (f"- {mid} was looked at by an earlier council: read its lines in `{path}` (search the id) first; "
+            "re-check each dated fact at its own source and cite that source, then: what changed since?")
 
 
-def research_brief(session: str, k: int, markets: list[dict], theses: str, minutes: int = 15,
+def research_brief(session: str, k: int, markets: list[dict], notes: str, minutes: int = 15,
                    searches: int = 20) -> str:
+    """`notes`: the seats' copy of the earlier councils' notes (`blind_notes`), which this session wrote to
+    research/<session>/notes.blind.md."""
     ids = [str(m["id"]) for m in markets]
     held_any = any(m.get("held") for m in markets)
     lines = [f"You are researcher-{k} of the Polymarket council (phase 1). Session {session}.", "",
@@ -211,7 +219,8 @@ def research_brief(session: str, k: int, markets: list[dict], theses: str, minut
             books.append(book)
     if books:
         lines += ["Add the lane playbook's questions:"] + [f"- {b}" for b in books] + [""]
-    earlier = [e for e in (_earlier(str(m["id"]), bool(m.get("held")), theses) for m in markets) if e]
+    blind = C.RESEARCH / session / "notes.blind.md"
+    earlier = [e for e in (_earlier(str(m["id"]), bool(m.get("held")), notes, blind) for m in markets) if e]
     if earlier:
         lines += ["Earlier councils' findings (blind-safe notes: no prices):"] + earlier + [""]
     lines.append("Your reply to the chair is ONE line: `Done: <n> questions, <m> sources, <k> unanswered.` Never quote a "
@@ -233,7 +242,9 @@ def censor_brief(session: str, k: int, ids: list[str]) -> str:
         "Per market, the decisive facts first, about 6 to 15 cards: today's dated facts, the schedule before the "
         "deadline, the base-rate cases with names, the rules points (what counts, time zones, the resolution source's "
         "current state), and the strongest evidence against the obvious answer. One fact a card, in your own words, "
-        "with its source URL and date.",
+        "with its source URL and date. A fact the notes took from an earlier council's file keeps the URL and date "
+        "it came from: a file of ours (anything under poly_journal/) is never a card's source (Dec 10: four cards "
+        "cited notes/theses.md, the file that holds our side, and the seats flagged them).",
         "Follow your rules: keep facts, remove every price, odd, probability, crowd framing and prediction-site or "
         "bookmaker name. A percentage that is a fact (a vote share, an inflation print) is fine; a percentage that is "
         "anybody's chance of the event is not.",
@@ -241,19 +252,45 @@ def censor_brief(session: str, k: int, ids: list[str]) -> str:
         "removed."])
 
 
+def _since(ids: list[str], seen: dict[str, str]) -> str:
+    """The date an earlier council last priced each market ("Dec 9"), for the EVENT Beat reporter's first question."""
+    import time as _t
+    out = []
+    for i in ids:
+        s = seen.get(i)
+        try:
+            day = _t.strftime("%b %d", _t.strptime(s[:8], "%Y%m%d")).replace(" 0", " ") if s else None
+        except ValueError:
+            day = None
+        out.append((i, day or "the last council's date"))
+    if len({d for _, d in out}) == 1:
+        return out[0][1]
+    return "; ".join(f"{d} for {i}" for i, d in out)
+
+
 def seat_brief(session: str, role: str, k: int, ids: list[str], past: set[str], calibration: str,
-               root: str = "/tmp", notes: bool = True) -> str:
+               root: str = "/tmp", notes: bool = True, event: str | None = None) -> str:
+    """`event`: the date(s) an earlier council last priced the markets, for an EVENT session's brief (its three seats
+    re-estimate held markets between daily councils, told nothing about why: prompts/poly_council.md)."""
     name, persona = PERSONA[role]
     folder = f"{root}/seat_{role}/{session}/b{k}/"   # one folder per seat instance, never shared by two batches
     have = [i for i in ids if i in past]
-    lines = [f"You are the {name} of the Polymarket council ({role}-{k}). Session {session}.", "", persona, "",
+    lines = [f"You are the {name} of the Polymarket council ({role}-{k}). Session {session}.", "", persona, ""]
+    if event is not None:
+        # The seats know only that the market is up for review again, never which way it moved (Dec 10: the first
+        # EVENT council since the restart wrote this line by hand)
+        lines += ["This is an EVENT review: a held market is up for review again between daily councils. You are "
+                  "told nothing about why; your job is the same honest number from the facts on the cards."
+                  + (f" Your first question: what happened since {event}, the date of the earlier councils' last "
+                     "facts." if role == "beat" else ""), ""]
+    lines += [
              f"The oath: first write three lines to `{folder}oath.txt`: 1. the bias you could bring to these markets "
              "(a political lean from training, a famous team, a Yes for the dramatic outcome, recency, a stake in AI); "
              "2. how you guard against it (base rate first, the swap test, the rules); 3. the pledge: \"Evidence-based "
              "convictions are welcome. Identity, ideology, fandom and a good story are not evidence.\"", "",
              "Your material (read nothing else):",
-             f"- The batch: `{C.RESEARCH / session}/batch-{k}.md` ({len(ids)} markets: question, rules, dates; no "
-             "prices).",
+             f"- The batch: `{C.RESEARCH / session}/batch-{k}.md` ({len(ids)} market{'' if len(ids) == 1 else 's'}: "
+             "question, rules, dates; no prices).",
              f"- The fact cards: `{C.RESEARCH / session}/cards.clean-{k}.jsonl` (your batch's cards only: markets "
              f"{', '.join(ids)}; never the whole-session cards.clean.jsonl).",
              (f"- Earlier councils' dated facts: `{C.RESEARCH / session}/notes.blind.md` (held AND watched markets; "
@@ -285,13 +322,16 @@ def write_all(session: str, out: Path, calibration: str, per_researcher: int = 5
     rows = _rows(session)
     theses = C.THESES.read_text() if C.THESES.exists() else ""
     est_path = C.NOTES / "estimates.jsonl"
-    past = set()
+    past, seen = set(), {}
     if est_path.exists():
         for line in est_path.read_text().splitlines():
             if line.strip():
                 r = json.loads(line)
                 if r.get("session") != session:
                     past.add(str(r.get("market")))
+                    if str(r.get("session") or "") > seen.get(str(r.get("market")), ""):
+                        seen[str(r.get("market"))] = str(r.get("session"))
+    event = (C.RESEARCH / session / C.EVENT_MARKER).exists()
     out.mkdir(parents=True, exist_ok=True)
     blind = blind_notes(theses)
     (C.RESEARCH / session / "notes.blind.md").write_text(blind)
@@ -301,13 +341,15 @@ def write_all(session: str, out: Path, calibration: str, per_researcher: int = 5
     for i in range(0, len(rows), per_researcher):
         k = i // per_researcher + 1
         chunk = rows[i:i + per_researcher]
-        (out / f"research-{k}.txt").write_text(research_brief(session, k, chunk, theses))
+        (out / f"research-{k}.txt").write_text(research_brief(session, k, chunk, blind))
         (out / f"censor-{k}.txt").write_text(censor_brief(session, k, [str(m["id"]) for m in chunk]))
         n["research"] += 1
         n["censor"] += 1
     for k, ids in _batches(session).items():
-        for role in PERSONA:
+        # An EVENT session (`scan --markets`) seats the Beat reporter, the Rules lawyer and the Short-seller only
+        for role in (C.EVENT_SEATS if event else PERSONA):
             (out / f"seat-{role}-{k}.txt").write_text(seat_brief(session, role, k, ids, past, calibration,
-                                                                 notes=bool(blind.strip())))
+                                                                 notes=bool(blind.strip()),
+                                                                 event=_since(ids, seen) if event else None))
             n["seat"] += 1
     return n

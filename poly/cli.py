@@ -50,20 +50,44 @@ def _market(snap: dict, market: str) -> dict:
     return m
 
 
+def _bound(bid, ask) -> tuple[float, float]:
+    """A side of the book nobody quotes is the price's own bound: no bid is 0, no ask is 1. On Dec 10 the held TIME
+    Person of the Year No had no Yes bid left (TIME had named someone else), and `reveal --live` crashed on it (None +
+    float) halfway down the agenda; `review` would have crashed the same way. The bound keeps a one-sided book honest:
+    its spread never clears `size`'s spread rule, and `review` holds or exits against the one side that is real."""
+    return (0.0 if bid is None else float(bid)), (1.0 if ask is None else float(ask))
+
+
 def _quote(m: dict) -> B.Quote:
-    return B.Quote(bid=m["bid"], ask=m["ask"], tick=m.get("tick") or 0.01, min_size=m.get("min_size") or 5.0,
+    bid, ask = _bound(m.get("bid"), m.get("ask"))
+    return B.Quote(bid=bid, ask=ask, tick=m.get("tick") or 0.01, min_size=m.get("min_size") or 5.0,
                    fee_rate=m.get("fee_rate") or 0.0, fee_exp=m.get("fee_exp") or 1.0)
 
 
 def _live(m: dict, q: B.Quote) -> B.Quote:
-    """Re-quote the YES token from the live CLOB book (phase 2 only)."""
+    """Re-quote the YES token from the live CLOB book (phase 2 only). A book with one side is that side and the
+    other's bound (`_bound`); only an empty book (a closed market, or one the CLOB has not loaded) keeps the sealed
+    quote."""
     if not m.get("tokens"):
         return q
-    b = S.fetch_book(m["tokens"][0])
-    if b["bid"] is None or b["ask"] is None:
+    try:
+        b = S.fetch_book(m["tokens"][0])
+    except Exception as e:  # noqa: BLE001  (requests' HTTP and connection errors, a bad JSON body)
+        # Dec 10: once TIME had named its pick and a resolution was proposed, the CLOB answered 404 for the held
+        # Mamdani market's book, and `review --live` died on it. A book that is gone leaves the sealed quote; the
+        # executor reads the live book again before it places anything.
+        print(f"  (live book unavailable for {m.get('id')}: {type(e).__name__}; the sealed quote stands)",
+              file=sys.stderr)
         return q
-    return B.Quote(bid=b["bid"], ask=b["ask"], tick=b["tick"] or q.tick, min_size=b["min_size"] or q.min_size,
+    if b["bid"] is None and b["ask"] is None:
+        return q
+    bid, ask = _bound(b["bid"], b["ask"])
+    return B.Quote(bid=bid, ask=ask, tick=b["tick"] or q.tick, min_size=b["min_size"] or q.min_size,
                    fee_rate=q.fee_rate, fee_exp=q.fee_exp)
+
+
+def _one_sided(q: B.Quote) -> str:
+    return (" · one-sided book: no Yes bid" if q.bid <= 0 else "") + (" · one-sided book: no Yes ask" if q.ask >= 1 else "")
 
 
 def _pct(x) -> str:
@@ -373,11 +397,20 @@ def cmd_scan(args):
     (folder / "markets.jsonl").write_text("".join(json.dumps(s, ensure_ascii=False) + "\n" for s in sheets))
     for old in folder.glob("batch-*.md"):
         old.unlink()
-    batches = ([sheets[i:i + C.SEAT_BATCH] for i in range(0, len(sheets), C.SEAT_BATCH)]
-               if len(sheets) > C.SEAT_BATCH else [])
+    # Every agenda gets its seat batches, a single batch for ten markets or fewer (Dec 10: the EVENT scan of one market
+    # wrote no batch file, so `briefs` wrote no seat brief and `lint` no batch card file, and the chair wrote the three
+    # seats' briefs by hand; a daily agenda of ten or fewer, the cash gate's held markets only, had the same hole).
+    batches = [sheets[i:i + C.SEAT_BATCH] for i in range(0, len(sheets), C.SEAT_BATCH)]
     for k, b in enumerate(batches, 1):
         (folder / f"batch-{k}.md").write_text(S.render(b).replace("# Blind market sheets", f"# Blind market sheets, "
                                                                   f"batch {k} of {len(batches)}", 1))
+    # The EVENT council's three seats (prompts/poly_council.md, "The EVENT council"): `briefs` reads this marker
+    event = folder / C.EVENT_MARKER
+    if args.markets:
+        event.write_text("EVENT: the Beat reporter, the Rules lawyer and the Short-seller re-estimate the named held "
+                         "markets (prompts/poly_council.md, \"The EVENT council\")\n")
+    else:
+        event.unlink(missing_ok=True)
     lanes: dict = {}
     for s in sheets:
         lanes[s["lane"]] = lanes.get(s["lane"], 0) + 1
@@ -726,7 +759,8 @@ def cmd_reveal(args):
         gap = f" · ours {_pct(ours)} · gap {(ours - q.mid) * 100:+.1f} points" if ours is not None else ""
         print(f"- {m.get('question')} [{m.get('lane')}] id {m['id']}")
         print(f"    YES bid {q.bid:.3f} / ask {q.ask:.3f} (mid {q.mid:.3f}, last {m.get('last')}) · spread "
-              f"{q.spread * 100:.1f} · fee {q.fee_rate:g} · min {q.min_size:g} sh · tick {q.tick:g}{gap}")
+              f"{q.spread * 100:.1f} · fee {q.fee_rate:g} · min {q.min_size:g} sh · tick {q.tick:g}{gap}"
+              f"{_one_sided(q)}")
         print(f"    moved {(m.get('move1d') or 0) * 100:+.1f} points in a day, {(m.get('move1w') or 0) * 100:+.1f} "
               f"in a week · 24h volume ${m.get('volume24h') or 0:,.0f} · liquidity ${m.get('liquidity') or 0:,.0f}")
 
@@ -1252,7 +1286,8 @@ def cmd_review(args):
     verdict, price, edge = B.review(q, quote, side)
     verdict, price, ceiling = _ceiling(verdict, price)
     print(f"{m.get('question')} ({side}, {pos['shares']:g} sh): blend {_pct(q)} vs market {_pct(quote.mid)} · "
-          f"edge {edge * 100:+.1f} points on our side · {verdict}" + (f" at {price:.3f}" if price else "") + ceiling)
+          f"edge {edge * 100:+.1f} points on our side · {verdict}" + (f" at {price:.3f}" if price else "") + ceiling
+          + _one_sided(quote))
     if pos.get("kind") == "catalyst" and pos.get("exit"):
         print(f"  catalyst exit plan: {pos['exit']}")
     if args.record and verdict in ("SELL", "EXIT") and _state().get("mode") == "live" and _no_slot(False):
@@ -1369,7 +1404,10 @@ def cmd_p2brief(args):
              "This is PHASE 2: the council's blind numbers are on record and the prices are revealed. Search freely, "
              "odds and prices included. For each market, find why the market sits where it does and we sit where we "
              "do: the facts the crowd has that the council lacked (dated, the last 72 hours first), anything that "
-             "makes the crowd wrong, and the exact rules and resolution source as they stand today.\n\n"
+             "makes the crowd wrong, and the exact rules and resolution source as they stand today. Search the last "
+             "two days with the search tool's extended mode (`mode: \"extended\"`): on Dec 10 the standard index had "
+             "nothing from that day (Putin's press conference, TIME's pick); one extended search found the press "
+             "conference's headlines.\n\n"
              + "\n".join(parts) +
              f"\nTime box: {args.minutes:g} minutes, hard, and about 10 searches in all. At {args.minutes:g} minutes "
              "write what you have and reply. Write each market's file as you go, every fact with its URL and date. "

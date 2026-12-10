@@ -861,6 +861,42 @@ def test_card_lists_each_held_bet_a_council_re_checked():
         path.unlink()
 
 
+def test_card_shows_a_bet_that_settled_since_the_last_card():
+    """Dec 10: the Mamdani No settled won mid-council and simply left the open bets: the card had no line to say where
+    it went, and no record of bets won and lost. A bet settled since the previous council's card is listed under
+    Today with what it made (this council's own earlier card does not hide it); one settled before that card counts
+    only in the record."""
+    from poly import card as K
+    for path in (C.TICKETS, C.MARKS, C.FORECASTS, C.OUTCOMES, K.NAV):
+        if path.exists():
+            path.unlink()
+    assert K._record_line({}) == "No bet has settled yet."
+    for i, q in ((21, "Will A be named by December 31?"), (22, "Will B happen by December 31?"),
+                 (23, "Will C happen by December 31?")):
+        L.append(C.FORECASTS, {"id": f"20261208-0046:{i}", "session": "20261208-0046", "market": str(i), "question": q,
+                               "q_blind": 0.03, "q_informed": 0.03, "end": iso(20)})
+        L.append(C.TICKETS, {"id": f"20261208-0046:{i}:1", "session": "20261208-0046", "market": str(i), "side": "NO",
+                             "action": "BUY", "status": "filled", "shares": 10, "price": 0.9, "fill_price": 0.9,
+                             "mode": "paper", "question": q})
+    L.append(C.OUTCOMES, {"market": "22", "outcome": 1.0, "ts": "2026-12-09T10:00:00Z"})     # lost, before the last card
+    card = {"nav": 100.0, "cash": 73.0, "invested": 27.0, "realized": 0.0, "mode": "paper"}
+    L.append(K.NAV, {**card, "session": "20261209-1341", "ts": "2026-12-09T15:00:00Z"})
+    L.append(C.FORECASTS, {"id": "20261210-1342:21", "session": "20261210-1342", "market": "21", "q_blind": 0.01,
+                           "q_informed": 0.01, "decision": "HOLD NO (edge +4.0 points)"})
+    L.append(K.NAV, {**card, "session": "20261210-1342", "ts": "2026-12-10T15:00:00Z"})      # this council's first card
+    L.append(C.OUTCOMES, {"market": "21", "outcome": 0.0, "ts": "2026-12-10T15:01:08Z"})     # won, mid-council
+    d = K.build({"mode": "paper"})
+    assert [(m["verb"], m["name"], m["side"], round(m["amount"], 2)) for m in d["moves"]] == [
+        ("Won", "A be named by December 31", "NO", 1.0)], d["moves"]
+    assert [p["market"] for p in d["positions"]] == ["23"], d["positions"]
+    page = K.page(d)
+    assert "Bets settled: 1 won, 1 lost (−$8.00)." in page and ">Won<" in page and "+$1.00" in page, page
+    assert "forecasts resolved" in page and "bets resolved" not in page, page    # forecasts, not the bets above
+    assert K._record_line({**d["record"], "sold": 2, "sold_pnl": 0.3}).endswith("Sold before the end: 2 (+$0.30).")
+    for path in (C.TICKETS, C.FORECASTS, C.OUTCOMES, K.NAV):
+        path.unlink()
+
+
 def test_selling_98c_bets_to_fund_a_bet_short_of_cash():
     """João, 2026-12-08: "sell automatically when it gets to 98c ... it frees money for other bets", then his pick
     "Sell 98c+ only to fund a new bet". The planner says what cash alone blocks; held bets bidding 98c+ are sold for it,
@@ -1933,6 +1969,22 @@ def test_event_scan_seals_only_the_named_held_markets():
     assert "the event's other outcomes: Will the bill pass the House?" in sheets
     for price in ("0.4321", "43.2", "0.4221"):
         assert price not in out and price not in sheets, price
+    # Dec 10: the EVENT scan of one market wrote no seat batch, so `briefs` wrote no seat brief and the chair wrote
+    # three by hand. Now it writes batch 1 and a marker, and `briefs` seats the EVENT council's three.
+    research = journal / "research" / "20261205-2010"
+    assert (research / "batch-1.md").exists() and (research / "EVENT").exists()
+    briefs = TMP / "event-briefs"
+    out = sh("briefs", "--session", "20261205-2010", "--out", str(briefs))
+    assert "1 researchers, 1 censors, 3 seats" in out, out
+    names = sorted(f.name for f in briefs.glob("seat-*.txt"))
+    assert names == ["seat-beat-1.txt", "seat-rules-1.txt", "seat-short-1.txt"], names
+    beat = (briefs / "seat-beat-1.txt").read_text()
+    assert "This is an EVENT review" in beat and "Your first question: what happened since" in beat, beat
+    assert "batch-1.md` (1 market:" in beat and "cards.clean-1.jsonl" in beat, beat
+    rules = (briefs / "seat-rules-1.txt").read_text()
+    assert "This is an EVENT review" in rules and "Your first question" not in rules
+    for text in (beat, rules):
+        assert "0.4321" not in text and "43.2" not in text
     sh("forecast", "--market", "901", "--seats", "Beat reporter=0.50,Rules lawyer=0.48,Short-seller=0.45")
     out = sh("review", "--market", "901", "--record")
     assert any(v in out for v in ("HOLD", "SELL", "EXIT")), out
@@ -2103,6 +2155,7 @@ def test_wide_council_end_to_end():
     assert snap["agenda"][0] == "107" and snap["agenda"][-1] == "104" and len(snap["agenda"]) == 12, snap["agenda"]
     research = journal / "research" / session
     assert (research / "batch-1.md").exists() and (research / "batch-2.md").exists()
+    assert not (research / "EVENT").exists()                    # a daily scan seats the five, not the EVENT three
     assert (research / "batch-1.md").read_text().count("\n## ") == 10
     assert "0.8100" not in (research / "batch-2.md").read_text()
     # The phase 1 briefs, written from the blind sheets: every agenda market dealt once, every batch has its censor
@@ -2369,6 +2422,7 @@ def test_p2brief_prints_the_price_time_refused_sites_and_a_hard_box():
     text = out.read_text()
     assert "at the shortlist (" in text and "Yes was 60.0%" in text, text[:600]
     assert "8 minutes, hard" in text and "example.com" in text and "hltv.org" in text, text[-700:]
+    assert 'mode: "extended"' in text, text          # Dec 10: the standard index lagged a day on same-day news
 
 def test_card_reads_the_whole_wrapped_story():
     """Dec 5: the theses file wraps a long `- Card:` line, and the card showed only its first line, cutting every
@@ -2483,6 +2537,72 @@ def test_blind_notes_drop_a_heading_bracket_that_names_our_side():
     for kept in ("### 6992295 Next meeting by Dec 31\n", "### 7549986 Two leaders hug at the G20 (Doral, Dec 14-15)",
                  "### 1234567 A vote by Dec 20\n", "### 7654321 A count by Dec 31\n", "a round on Nov 10-11"):
         assert kept in out, (kept, out)
+
+
+def test_research_brief_points_at_the_blind_notes_not_theses():
+    """Dec 10: researchers read a held market's entry in notes/theses.md and cited that file as their facts' source;
+    the censors passed it on, and four cards told the seats which file holds our side (they flagged them). The
+    research brief names the seats' copy instead, and the censor brief bars a file of ours as a card's source."""
+    from poly import briefs
+    notes = briefs.blind_notes("# Theses\n\n### 777 Will X happen by December 31?: we hold NO\n- Facts: X said no on "
+                               "Dec 8 (https://news.example/x, 2026-12-08).\n")
+    text = briefs.research_brief("20261210-1342", 1, [{"id": "777", "held": True}, {"id": "778"}], notes)
+    assert "research/20261210-1342/notes.blind.md" in text and "theses.md" not in text, text
+    assert "- 777 is HELD" in text and "- 778 " not in text, text
+    assert "re-check each dated fact at its own source and cite that source" in text, text
+    assert 'mode: "extended"' in text, text          # the last two days: the extended index (Dec 10)
+    censor = briefs.censor_brief("20261210-1342", 1, ["777"])
+    assert "a file of ours (anything under poly_journal/) is never a card's source" in censor, censor
+
+
+def test_reveal_and_review_survive_a_one_sided_book():
+    """Dec 10: the held TIME Person of the Year No had no Yes bid left once TIME had named someone else, and `reveal
+    --live` crashed on it (None + float) halfway down the agenda; `review` would have crashed too. A side nobody
+    quotes is the price's bound (no bid 0, no ask 1), and the line says the book is one-sided."""
+    from poly import cli
+    q = cli._quote({"bid": None, "ask": 0.004})
+    assert (q.bid, q.ask) == (0.0, 0.004) and abs(q.mid - 0.002) < 1e-12, q
+    assert "no Yes bid" in cli._one_sided(q) and cli._one_sided(cli._quote({"bid": 0.4, "ask": 0.42})) == ""
+    assert cli._quote({"bid": 0.97, "ask": None}).ask == 1.0
+    real = S.fetch_book
+    try:
+        S.fetch_book = lambda t: {"bid": None, "ask": 0.003, "tick": 0.001, "min_size": 5.0, "bids": [], "asks": []}
+        live = cli._live({"tokens": ["1"]}, cli._quote({"bid": 0.30, "ask": 0.32}))
+        assert (live.bid, live.ask, live.tick) == (0.0, 0.003, 0.001), live     # the live side, not the stale seal
+        S.fetch_book = lambda t: {"bid": None, "ask": None, "tick": None, "min_size": None, "bids": [], "asks": []}
+        kept = cli._quote({"bid": 0.30, "ask": 0.32})
+        assert cli._live({"tokens": ["1"]}, kept) is kept                        # an empty book keeps the seal
+
+        def gone(t):                                                             # Dec 10: the CLOB's 404 for a
+            raise RuntimeError("404 Client Error: Not Found")                    # resolving market's book
+        S.fetch_book = gone
+        assert cli._live({"tokens": ["1"], "id": "9"}, kept) is kept             # a book that is gone keeps the seal
+    finally:
+        S.fetch_book = real
+    # End to end: a held No whose Yes book lost its bid, sealed, revealed and reviewed
+    journal = TMP / "onesided"
+    env = {**os.environ, "POLY_JOURNAL": str(journal)}
+
+    def sh(*args):
+        r = subprocess.run([sys.executable, "-m", "poly", *args], capture_output=True, text=True, env=env,
+                           cwd=Path(__file__).parent)
+        assert r.returncode == 0, r.stdout + r.stderr
+        return r.stdout + r.stderr
+
+    (journal / "ledger").mkdir(parents=True, exist_ok=True)
+    (journal / "ledger" / "tickets.jsonl").write_text(json.dumps(
+        {"id": "20261208-0046:950:1", "session": "20261208-0046", "market": "950", "lane": "culture",
+         "question": "Will the mayor be named Person of the Year?", "side": "NO", "action": "BUY",
+         "status": "filled", "shares": 10, "price": 0.93, "fill_price": 0.93, "mode": "paper"}) + "\n")
+    fixture = TMP / "onesided.json"
+    fixture.write_text(json.dumps([mk(950, "Will the mayor be named Person of the Year?", ["Culture"], mid=0.003,
+                                      bestBid=None, bestAsk=0.004)]))
+    sh("scan", "--from", str(fixture), "--markets", "950", "--session", "20261210-1342")
+    sh("forecast", "--market", "950", "--seats", "Beat reporter=0.02,Rules lawyer=0.01,Short-seller=0.02")
+    out = sh("reveal", "--market", "950")
+    assert "YES bid 0.000 / ask 0.004" in out and "one-sided book: no Yes bid" in out, out
+    out = sh("review", "--market", "950", "--record")
+    assert "HOLD" in out and "one-sided book: no Yes bid" in out, out
 
 
 def test_size_names_what_the_group_cap_counts_and_a_linked_bet_it_does_not():
