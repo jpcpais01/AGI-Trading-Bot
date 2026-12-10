@@ -1,5 +1,21 @@
 # Decisions (newest first)
 
+## 2026-12-10 06:47 UTC EVENT — Mamdani surged on no news; the rule holds
+Think time: 48m 28s · woken by the move watcher (05:57 UTC: MOVE on 2363844, our NO) · 1 held market re-estimated blind (3 seats, a researcher, a censor, a phase 2 researcher) · lanes culture 1 · mode LIVE
+Stages: 1m 08s before the first · scan 17m 39s (research inside it) · censors 8m 27s · seats 5m 23s · collect 0m 03s · held 0m 43s · trades 15m 05s (phase 2 research inside it)
+| Market | Ours blind → informed | Market | Blend | Action |
+|---|---|---|---|---|
+| Mamdani TIME Person of the Year 2026, 2363844 | 2.1% → 2.1% (spread 0.2; no new fact) | 82.5% | 24.1% | HOLD NO 7.2 sh (tool: edge +58.4 points; the chair's read below) · LEAKED (the chair only) |
+Why it woke: the market's Yes rose 69 points in a day (16.5% at the Dec 9 council's reveal, 82.5% at 06:31 UTC), $1.09M traded in 24 hours; on Kalshi it went 31% → 90% within an hour on the Dec 9 US afternoon and stood at 93-95% overnight. Polymarket's last hour: -2 points.
+Phase 2 found (06:31-06:39 UTC): no TIME announcement, shortlist, cover or named leak from any outlet or person; MediaMass's "well-placed source" page self-flags "This story seems to be false"; Kalshi's own Dec 9 write-up names no cause; the reveal is due today, likely ~11:45-13:00 UTC on NBC's TODAY (inferred from 2025); Trump's 2024 pick leaked a day early (Politico). Every seat question about the reveal itself is answered "not yet".
+The chair's read: the move is the signature of informed flow (abrupt, on two venues, the day before a fixed reveal, held overnight on $1M+). The seats never see prices, phase 2 found no published fact, so the informed number stays at the blind 2.1% and the rule (PR 97: EXIT only when the market is 4+ points over our blended number) holds the bet. The tool's +58-point edge is not real: the chair puts Yes near 85%, about the market's price, so holding (worth $1.19 at the bid now; $7.20 if TIME names anyone else, $0 if him) is close to a fair bet and slightly worse in expectation than selling. No override: the rules give the chair none to sell against a HOLD, and at ~85% a sale would recover cents in expectation. Most likely outcome: the bet is lost at the reveal (-$6.20).
+Held: the other 13 bets were not part of this alert (not reviewed).
+Leak: before the scan, the chair saw this market's Dec 9 00:50 UTC price in project memory (the table of the one-off TIME forecast of Dec 9, which every session reads at its start). It never reached a brief or a seat (all three reported no LEAK; their briefs came from the sheet and the cards). Fixed: the memory file and its index line hold no price now; the table lives only in the project file.
+Recusal: the event lists Dario Amodei (whole event recused since PR 93, Dec 8 13:42). This NO was bought Dec 8 00:46 UTC, before that rule, and is reviewed like any held bet; nothing is bought in this event.
+Slips: researcher-1 ran ~17 minutes against a 10-minute box (the chair waited idle and sent no "write what you have now"); `poly briefs` wrote no seat brief for an EVENT scan (the chair wrote three by hand; fixed in PR 101, merged); the clock's stage laps missed `research` and `phase2`.
+Account: LIVE · cash $18.89 · 14 positions · 0 orders resting · NAV $95.52 (-4.5% since the start).
+The sharpest thing said: "The move itself is the signal." (the phase 2 researcher)
+
 ## 2026-12-09 14:50 UTC DAILY — Three No bets; every held bet rides on
 Think time: 67m 42s · 1,300 through the funnel (87 survivors), 50 forecast blind (45 new, 5 held), 3 sized, 5 held reviewed · lanes geopolitics 18, politics 15, culture 8, tech 8, science 1 · mode LIVE (third council in the new wallet)
 Stages: 1m 10s before the first · scan 1m 31s · research 18m 29s · censors 6m 21s · seats 19m 55s · collect 0m 03s · held 2m 06s · trades 10m 27s · phase2 7m 34s · decision 0m 07s

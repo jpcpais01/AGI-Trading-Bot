@@ -1,20 +1,24 @@
 # Theses (held markets: our side, why, what would make us leave; no price, no P&L, no entry level)
 
 ## 2363844 Mamdani TIME Person of the Year 2026: we hold NO
-- Status: held since 2026-12-08 (first council in the new wallet).
+- Status: held since 2026-12-08 (first council in the new wallet, before the event's recusal). Re-checked by the
+  Dec 10 EVENT council: HOLD.
 - Thesis: TIME has named one sitting city mayor in its history (Giuliani, 2001); Mamdani was elected in 2025 and was
   not on the 2026 ballot. A group cover counts for him only if he is named or closely tied to it AND pictured on the
-  announcing cover; no 2026 shortlist or leak was found by Dec 8.
+  announcing cover; no 2026 shortlist or leak was found by the morning of Dec 10.
 - Exit if: an official TIME shortlist names him, or a credible leak of the pick or of a group theme he would front.
-- Our latest number: blind 2.0% -> informed 1.5% (Dec 9: HOLD).
-- Next date: Dec 10 (the digital reveal, expected Thursday; print issue Dec 28).
-- Card: TIME names its Person of the Year on Thursday. We bet it is not New York's mayor Zohran Mamdani: only one
-  city mayor has ever won, and a group cover counts for him only if he is pictured on it.
+- Our latest number: blind 2.1% -> informed 2.1% (Dec 10 EVENT: HOLD; no new published fact).
+- Next date: Dec 10 (the reveal, likely ~11:45-13:00 UTC on NBC's TODAY; print issue Dec 28).
+- Card: TIME names its Person of the Year on Thursday Dec 10. We bet it is not New York's mayor Zohran Mamdani: only
+  one city mayor has ever won, and a group cover counts for him only if he is pictured on it.
 - Facts: Time Out New York (2026-12-03) named the "Mamdani, Fix It" trend its "Viral Moment of the Year" (not
-  TIME). A Mediamass "insider tip" page is from a known hoax site. TIME's 2025 pick was the "Architects of AI"
-  (announced 2025-12-11). Dec 9: still no announcement, cover or 2026 shortlist; the Daily Beast (Nov 25) puts the
-  talk on 2026 midterm winners (Talarico, Colom, Andrews, Hamilton, El-Sayed, Peltola), not Mamdani; no group cover
-  reported. None of the last five midterm years gave a same-year pick from the wave.
+  TIME). A Mediamass "insider tip" page is from a known hoax site and self-flags "This story seems to be false". TIME's
+  2025 pick was the "Architects of AI" (announced 2025-12-11). Dec 9: still no announcement, cover or 2026 shortlist;
+  the Daily Beast (Nov 25) puts the talk on 2026 midterm winners (Talarico, Colom, Andrews, Hamilton, El-Sayed,
+  Peltola), not Mamdani; no group cover reported. None of the last five midterm years gave a same-year pick from the
+  wave. Dec 10, 06:07-06:39 UTC: TIME's hub still shows no 2026 pick; no shortlist, group theme, cover, photo-shoot
+  report or named leak from any outlet or person; no Mamdani news dated Dec 9-10; the American Bazaar's Dec 9 piece
+  cites TIME100 2026 and a Siena poll, no TIME source. Trump's 2024 pick leaked a day early (Politico, Dec 11, 2024).
 
 ## 716942 At least 10,000 US measles cases in 2026 (CDC counter): we hold NO
 - Status: held since 2026-12-08.

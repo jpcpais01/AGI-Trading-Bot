@@ -51,3 +51,14 @@
   (Latin Times citing TASS) before buying. A day earlier the room had gone 7% to 27% on the opposite news.
 - 2026-12-09: **asks in one burst.** Seven phase 2 markets got their informed numbers ~10 minutes after the researchers
   reported, with every batch's ask sent at once; phase 2 took ~20 minutes in all, and the council ~68 minutes.
+- 2026-12-10 (the first EVENT council since the restart): **a move on no news is invisible to the blind room.** The
+  watcher woke the council on the Mamdani TIME bet after an abrupt jump on two venues the day before TIME's fixed
+  reveal, with no published source. The seats, blind by design, kept their base rate; phase 2 found no new fact, so the
+  informed number stayed blind and the blend held the bet with a tool edge the chair did not believe (its read: the
+  market about right). A question for João, not a fix: before a fixed reveal, should an abrupt no-news jump count as
+  informed (more weight to the market in the blend, or an EVENT sale at the bid)? Score it on this bet's result.
+- 2026-12-10: **project memory leaked a price to the chair.** The one-off TIME forecast's memory note held its table of
+  prices, and every session reads memory before its blind scan. Memory now holds no price; tables go to project files.
+- 2026-12-10: **an EVENT scan had no seat briefs** (no batch file under eleven markets): every scan now writes its
+  batches and `briefs` seats the EVENT three (PR 101). **Nudge at the box**: researcher-1 ran ~17 minutes against
+  10 while the chair waited idle; the chair sends "write what you have now" at the box, not after it.
