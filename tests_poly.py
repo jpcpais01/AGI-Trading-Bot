@@ -2502,6 +2502,66 @@ def test_blind_notes_drop_a_heading_bracket_that_names_our_side():
         assert kept in out, (kept, out)
 
 
+def test_research_brief_points_at_the_blind_notes_not_theses():
+    """Dec 10: researchers read a held market's entry in notes/theses.md and cited that file as their facts' source;
+    the censors passed it on, and four cards told the seats which file holds our side (they flagged them). The
+    research brief names the seats' copy instead, and the censor brief bars a file of ours as a card's source."""
+    from poly import briefs
+    notes = briefs.blind_notes("# Theses\n\n### 777 Will X happen by December 31?: we hold NO\n- Facts: X said no on "
+                               "Dec 8 (https://news.example/x, 2026-12-08).\n")
+    text = briefs.research_brief("20261210-1342", 1, [{"id": "777", "held": True}, {"id": "778"}], notes)
+    assert "research/20261210-1342/notes.blind.md" in text and "theses.md" not in text, text
+    assert "- 777 is HELD" in text and "- 778 " not in text, text
+    assert "re-check each dated fact at its own source and cite that source" in text, text
+    censor = briefs.censor_brief("20261210-1342", 1, ["777"])
+    assert "a file of ours (anything under poly_journal/) is never a card's source" in censor, censor
+
+
+def test_reveal_and_review_survive_a_one_sided_book():
+    """Dec 10: the held TIME Person of the Year No had no Yes bid left once TIME had named someone else, and `reveal
+    --live` crashed on it (None + float) halfway down the agenda; `review` would have crashed too. A side nobody
+    quotes is the price's bound (no bid 0, no ask 1), and the line says the book is one-sided."""
+    from poly import cli
+    q = cli._quote({"bid": None, "ask": 0.004})
+    assert (q.bid, q.ask) == (0.0, 0.004) and abs(q.mid - 0.002) < 1e-12, q
+    assert "no Yes bid" in cli._one_sided(q) and cli._one_sided(cli._quote({"bid": 0.4, "ask": 0.42})) == ""
+    assert cli._quote({"bid": 0.97, "ask": None}).ask == 1.0
+    real = S.fetch_book
+    try:
+        S.fetch_book = lambda t: {"bid": None, "ask": 0.003, "tick": 0.001, "min_size": 5.0, "bids": [], "asks": []}
+        live = cli._live({"tokens": ["1"]}, cli._quote({"bid": 0.30, "ask": 0.32}))
+        assert (live.bid, live.ask, live.tick) == (0.0, 0.003, 0.001), live     # the live side, not the stale seal
+        S.fetch_book = lambda t: {"bid": None, "ask": None, "tick": None, "min_size": None, "bids": [], "asks": []}
+        kept = cli._quote({"bid": 0.30, "ask": 0.32})
+        assert cli._live({"tokens": ["1"]}, kept) is kept                        # an empty book keeps the seal
+    finally:
+        S.fetch_book = real
+    # End to end: a held No whose Yes book lost its bid, sealed, revealed and reviewed
+    journal = TMP / "onesided"
+    env = {**os.environ, "POLY_JOURNAL": str(journal)}
+
+    def sh(*args):
+        r = subprocess.run([sys.executable, "-m", "poly", *args], capture_output=True, text=True, env=env,
+                           cwd=Path(__file__).parent)
+        assert r.returncode == 0, r.stdout + r.stderr
+        return r.stdout + r.stderr
+
+    (journal / "ledger").mkdir(parents=True, exist_ok=True)
+    (journal / "ledger" / "tickets.jsonl").write_text(json.dumps(
+        {"id": "20261208-0046:950:1", "session": "20261208-0046", "market": "950", "lane": "culture",
+         "question": "Will the mayor be named Person of the Year?", "side": "NO", "action": "BUY",
+         "status": "filled", "shares": 10, "price": 0.93, "fill_price": 0.93, "mode": "paper"}) + "\n")
+    fixture = TMP / "onesided.json"
+    fixture.write_text(json.dumps([mk(950, "Will the mayor be named Person of the Year?", ["Culture"], mid=0.003,
+                                      bestBid=None, bestAsk=0.004)]))
+    sh("scan", "--from", str(fixture), "--markets", "950", "--session", "20261210-1342")
+    sh("forecast", "--market", "950", "--seats", "Beat reporter=0.02,Rules lawyer=0.01,Short-seller=0.02")
+    out = sh("reveal", "--market", "950")
+    assert "YES bid 0.000 / ask 0.004" in out and "one-sided book: no Yes bid" in out, out
+    out = sh("review", "--market", "950", "--record")
+    assert "HOLD" in out and "one-sided book: no Yes bid" in out, out
+
+
 def test_size_names_what_the_group_cap_counts_and_a_linked_bet_it_does_not():
     # Dec 9: the Dec 8 chair grouped the Huang pardon with the removal bet, but the pardon's ticket kept its event
     # group, so the 20% cap counted the removal alone. `size` now prints what the group holds and what it leaves out.
