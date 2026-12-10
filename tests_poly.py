@@ -2386,6 +2386,7 @@ def test_p2brief_prints_the_price_time_refused_sites_and_a_hard_box():
     text = out.read_text()
     assert "at the shortlist (" in text and "Yes was 60.0%" in text, text[:600]
     assert "8 minutes, hard" in text and "example.com" in text and "hltv.org" in text, text[-700:]
+    assert 'mode: "extended"' in text, text          # Dec 10: the standard index lagged a day on same-day news
 
 def test_card_reads_the_whole_wrapped_story():
     """Dec 5: the theses file wraps a long `- Card:` line, and the card showed only its first line, cutting every
@@ -2513,6 +2514,7 @@ def test_research_brief_points_at_the_blind_notes_not_theses():
     assert "research/20261210-1342/notes.blind.md" in text and "theses.md" not in text, text
     assert "- 777 is HELD" in text and "- 778 " not in text, text
     assert "re-check each dated fact at its own source and cite that source" in text, text
+    assert 'mode: "extended"' in text, text          # the last two days: the extended index (Dec 10)
     censor = briefs.censor_brief("20261210-1342", 1, ["777"])
     assert "a file of ours (anything under poly_journal/) is never a card's source" in censor, censor
 
@@ -2534,6 +2536,11 @@ def test_reveal_and_review_survive_a_one_sided_book():
         S.fetch_book = lambda t: {"bid": None, "ask": None, "tick": None, "min_size": None, "bids": [], "asks": []}
         kept = cli._quote({"bid": 0.30, "ask": 0.32})
         assert cli._live({"tokens": ["1"]}, kept) is kept                        # an empty book keeps the seal
+
+        def gone(t):                                                             # Dec 10: the CLOB's 404 for a
+            raise RuntimeError("404 Client Error: Not Found")                    # resolving market's book
+        S.fetch_book = gone
+        assert cli._live({"tokens": ["1"], "id": "9"}, kept) is kept             # a book that is gone keeps the seal
     finally:
         S.fetch_book = real
     # End to end: a held No whose Yes book lost its bid, sealed, revealed and reviewed
