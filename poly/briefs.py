@@ -175,19 +175,24 @@ def _batches(session: str) -> dict[int, list[str]]:
     return dict(sorted(out.items()))
 
 
-def _earlier(mid: str, held: bool, theses: str) -> str:
-    """The line that sends a researcher to an earlier council's dated facts on this market, if there are any."""
-    if not re.search(rf"\b{re.escape(mid)}\b", theses):
+def _earlier(mid: str, held: bool, notes: str, path: Path) -> str:
+    """The line that sends a researcher to an earlier council's dated facts on this market, if there are any. It names
+    the seats' copy of the notes (`notes.blind.md`), never notes/theses.md: on Dec 10 researchers cited theses.md as
+    the source of facts they had read there, the censors passed it on, and four cards pointed the seats at the file
+    that holds our side (they flagged them). The copy has the same dated facts; each is re-checked at its own source."""
+    if not re.search(rf"\b{re.escape(mid)}\b", notes):
         return ""
     if held:
-        return (f"- {mid} is HELD: read its entry in `{C.THESES}` (search the id) first; confirm or update each dated "
-                "fact, then: what changed since its last thesis?")
-    return (f"- {mid} was looked at by an earlier council: read its lines in `{C.THESES}` (search the id) first; "
-            "confirm or update each dated fact, then: what changed since?")
+        return (f"- {mid} is HELD: read its entry in `{path}` (search the id) first; re-check each dated fact at its "
+                "own source and cite that source, then: what changed since its last thesis?")
+    return (f"- {mid} was looked at by an earlier council: read its lines in `{path}` (search the id) first; "
+            "re-check each dated fact at its own source and cite that source, then: what changed since?")
 
 
-def research_brief(session: str, k: int, markets: list[dict], theses: str, minutes: int = 15,
+def research_brief(session: str, k: int, markets: list[dict], notes: str, minutes: int = 15,
                    searches: int = 20) -> str:
+    """`notes`: the seats' copy of the earlier councils' notes (`blind_notes`), which this session wrote to
+    research/<session>/notes.blind.md."""
     ids = [str(m["id"]) for m in markets]
     held_any = any(m.get("held") for m in markets)
     lines = [f"You are researcher-{k} of the Polymarket council (phase 1). Session {session}.", "",
@@ -211,7 +216,8 @@ def research_brief(session: str, k: int, markets: list[dict], theses: str, minut
             books.append(book)
     if books:
         lines += ["Add the lane playbook's questions:"] + [f"- {b}" for b in books] + [""]
-    earlier = [e for e in (_earlier(str(m["id"]), bool(m.get("held")), theses) for m in markets) if e]
+    blind = C.RESEARCH / session / "notes.blind.md"
+    earlier = [e for e in (_earlier(str(m["id"]), bool(m.get("held")), notes, blind) for m in markets) if e]
     if earlier:
         lines += ["Earlier councils' findings (blind-safe notes: no prices):"] + earlier + [""]
     lines.append("Your reply to the chair is ONE line: `Done: <n> questions, <m> sources, <k> unanswered.` Never quote a "
@@ -233,7 +239,9 @@ def censor_brief(session: str, k: int, ids: list[str]) -> str:
         "Per market, the decisive facts first, about 6 to 15 cards: today's dated facts, the schedule before the "
         "deadline, the base-rate cases with names, the rules points (what counts, time zones, the resolution source's "
         "current state), and the strongest evidence against the obvious answer. One fact a card, in your own words, "
-        "with its source URL and date.",
+        "with its source URL and date. A fact the notes took from an earlier council's file keeps the URL and date "
+        "it came from: a file of ours (anything under poly_journal/) is never a card's source (Dec 10: four cards "
+        "cited notes/theses.md, the file that holds our side, and the seats flagged them).",
         "Follow your rules: keep facts, remove every price, odd, probability, crowd framing and prediction-site or "
         "bookmaker name. A percentage that is a fact (a vote share, an inflation print) is fine; a percentage that is "
         "anybody's chance of the event is not.",
@@ -330,7 +338,7 @@ def write_all(session: str, out: Path, calibration: str, per_researcher: int = 5
     for i in range(0, len(rows), per_researcher):
         k = i // per_researcher + 1
         chunk = rows[i:i + per_researcher]
-        (out / f"research-{k}.txt").write_text(research_brief(session, k, chunk, theses))
+        (out / f"research-{k}.txt").write_text(research_brief(session, k, chunk, blind))
         (out / f"censor-{k}.txt").write_text(censor_brief(session, k, [str(m["id"]) for m in chunk]))
         n["research"] += 1
         n["censor"] += 1
