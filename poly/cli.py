@@ -373,11 +373,20 @@ def cmd_scan(args):
     (folder / "markets.jsonl").write_text("".join(json.dumps(s, ensure_ascii=False) + "\n" for s in sheets))
     for old in folder.glob("batch-*.md"):
         old.unlink()
-    batches = ([sheets[i:i + C.SEAT_BATCH] for i in range(0, len(sheets), C.SEAT_BATCH)]
-               if len(sheets) > C.SEAT_BATCH else [])
+    # Every agenda gets its seat batches, a single batch for ten markets or fewer (Dec 10: the EVENT scan of one market
+    # wrote no batch file, so `briefs` wrote no seat brief and `lint` no batch card file, and the chair wrote the three
+    # seats' briefs by hand; a daily agenda of ten or fewer, the cash gate's held markets only, had the same hole).
+    batches = [sheets[i:i + C.SEAT_BATCH] for i in range(0, len(sheets), C.SEAT_BATCH)]
     for k, b in enumerate(batches, 1):
         (folder / f"batch-{k}.md").write_text(S.render(b).replace("# Blind market sheets", f"# Blind market sheets, "
                                                                   f"batch {k} of {len(batches)}", 1))
+    # The EVENT council's three seats (prompts/poly_council.md, "The EVENT council"): `briefs` reads this marker
+    event = folder / C.EVENT_MARKER
+    if args.markets:
+        event.write_text("EVENT: the Beat reporter, the Rules lawyer and the Short-seller re-estimate the named held "
+                         "markets (prompts/poly_council.md, \"The EVENT council\")\n")
+    else:
+        event.unlink(missing_ok=True)
     lanes: dict = {}
     for s in sheets:
         lanes[s["lane"]] = lanes.get(s["lane"], 0) + 1
