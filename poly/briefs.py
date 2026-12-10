@@ -20,6 +20,9 @@ from . import config as C
 STANDARD = """For every market answer the standard questions, each under its own heading:
 1. Where things stand today: the latest dated facts, the last seven days first. Search the last seven days on
    their own ("<subject> news <this month>"), and read the subject's own latest filing, post or official count.
+   Search the last two days with the search tool's extended mode (`mode: "extended"`): on Dec 10 the standard index
+   had nothing from that day for two researchers (Putin's press conference, TIME's pick), and one extended search
+   found the press conference's headlines.
 2. What is scheduled before the deadline: dates, procedures, who decides.
 3. The base rate: how often comparable cases resolved Yes, with the cases named, the most recent one first and
    dated (the last meeting, the last print, the last filing: Dec 8, three of ten trades' cards missed it).
