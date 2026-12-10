@@ -128,8 +128,9 @@ chair starts blind.
    to its settlement; the watcher sends no MOVE for one). If nothing is left (a SETTLED alert, or the sell filled), go
    to step 6.
 4. **Phase 1** (`prompts/poly_council.md`, "The EVENT council"): three seats re-estimate each market blind, from its
-   sheet, the theses and fresh fact cards: questions → Researcher → Censor → `poly lint` → sealed numbers →
-   `poly forecast --market <id> --seats "..."`. About 15 minutes (`poly clock lap`).
+   sheet, the theses and fresh fact cards: `poly briefs --session <s>` (the researcher's, the censor's and the three
+   seats' briefs: the Beat reporter, the Rules lawyer, the Short-seller) → Researcher → Censor → `poly lint` → sealed
+   numbers → `poly forecast --collect` (or `--market <id> --seats "..."`). About 15 minutes (`poly clock lap`).
 5. **Phase 2:** `reveal --live`, `past`, the informed number, then `review --market ID --record` for each market:
    HOLD, or EXIT once the market is 4+ points over our number (`SELL_GAP`). An EVENT council opens nothing and adds to nothing (`size` waits for the daily
    council). `poly clock stop`, then the decision block at the top of `ledger/decisions.md` (header
