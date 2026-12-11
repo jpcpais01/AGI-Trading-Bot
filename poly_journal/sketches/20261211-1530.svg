@@ -1,0 +1,352 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000" viewBox="0 0 1600 1000">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04061a"/><stop offset=".55" stop-color="#0b1442"/><stop offset="1" stop-color="#03040f"/></linearGradient>
+<radialGradient id="sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fffbea"/><stop offset=".18" stop-color="#fff1a8"/><stop offset=".38" stop-color="#ffc23a"/><stop offset=".58" stop-color="#ff6a1c"/><stop offset=".76" stop-color="#e0153f"/><stop offset=".9" stop-color="#7a0c58"/><stop offset="1" stop-color="#2a0a46" stop-opacity="0"/></radialGradient>
+<radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset=".55" stop-color="#ff2a4a" stop-opacity=".35"/><stop offset="1" stop-color="#1a0b40" stop-opacity="0"/></radialGradient>
+<radialGradient id="heat" cx="58%" cy="42%" r="62%"><stop offset="0" stop-color="#fffbe2"/><stop offset=".22" stop-color="#ffe46a"/><stop offset=".45" stop-color="#ffa126"/><stop offset=".7" stop-color="#ee3a3a"/><stop offset="1" stop-color="#8a1260"/></radialGradient>
+<radialGradient id="heatE" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#ff9a2a"/><stop offset="1" stop-color="#a0164e"/></radialGradient>
+<radialGradient id="hand" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fff0a0"/><stop offset=".5" stop-color="#ff9a26"/><stop offset="1" stop-color="#c81e46"/></radialGradient>
+<linearGradient id="neck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d42a44"/><stop offset="1" stop-color="#6a0f52"/></linearGradient>
+<linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1462"/><stop offset=".5" stop-color="#26104e"/><stop offset="1" stop-color="#0d0a2c"/></linearGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b1a6e"/><stop offset=".6" stop-color="#1c1050"/><stop offset="1" stop-color="#0a0a2a"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1a5a"/><stop offset=".45" stop-color="#6a4fd0"/><stop offset=".55" stop-color="#c8b8ff"/><stop offset="1" stop-color="#1a1650"/></linearGradient>
+<linearGradient id="stage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0e4e"/><stop offset=".4" stop-color="#120a36"/><stop offset="1" stop-color="#05051a"/></linearGradient>
+<linearGradient id="paper" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb347"/><stop offset=".5" stop-color="#ffd77a"/><stop offset="1" stop-color="#ff9a3a"/></linearGradient>
+<linearGradient id="cold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a9a"/><stop offset="1" stop-color="#141c5a"/></linearGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".0"/><stop offset=".3" stop-color="#ff7a3a" stop-opacity=".18"/><stop offset="1" stop-color="#ff2a4a" stop-opacity=".05"/></linearGradient>
+<linearGradient id="iron" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#05061a"/><stop offset=".2" stop-color="#2a0a6a"/><stop offset=".4" stop-color="#a0127a"/><stop offset=".6" stop-color="#ef3a2a"/><stop offset=".8" stop-color="#ffb020"/><stop offset="1" stop-color="#fffbe0"/></linearGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .9  0 0 0 0 .5  0 0 0 0 1  0 0 0 .55 0"/></filter>
+<filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
+<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".22"/></pattern>
+<pattern id="seq" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#ff8a3a"/><circle cx="0" cy="0" r="1.2" fill="#ffd66a"/></pattern>
+<symbol id="aud" viewBox="0 0 100 120"><path d="M50,4 C66,4 74,18 72,34 C71,46 64,56 60,60 C62,66 70,70 84,76 C96,82 100,96 100,120 L0,120 C0,96 4,82 16,76 C30,70 38,66 40,60 C36,56 29,46 28,34 C26,18 34,4 50,4 Z" fill="#05040f"/><path d="M50,4 C66,4 74,18 72,34 C71,46 64,56 60,60" fill="none" stroke="#ff3a4a" stroke-width="1.6" opacity=".55"/></symbol>
+<symbol id="note" viewBox="-8 -40 16 46"><ellipse cx="0" cy="0" rx="6" ry="4.2" transform="rotate(-20)" fill="#3a0a30"/><path d="M5,-1 L5,-36" stroke="#3a0a30" stroke-width="1.6"/></symbol>
+</defs>
+
+<!-- night -->
+<rect width="1600" height="1000" fill="url(#bg)"/>
+<g opacity=".5"><circle cx="120" cy="90" r="1.2" fill="#6a7aff"/><circle cx="260" cy="60" r="1" fill="#8a7aff"/><circle cx="1340" cy="120" r="1.3" fill="#6a7aff"/><circle cx="1460" cy="200" r="1" fill="#8a7aff"/><circle cx="1210" cy="90" r="1" fill="#6a7aff"/><circle cx="380" cy="140" r="1" fill="#8a7aff"/></g>
+
+<g opacity=".6"><circle cx="1321" cy="238" r="1.5" fill="#ff8aa0"/><circle cx="1350" cy="245" r="1" fill="#8a7aff"/><circle cx="1501" cy="226" r="1.5" fill="#8a7aff"/><circle cx="1138" cy="209" r="1.2" fill="#8a7aff"/><circle cx="1136" cy="232" r="0.8" fill="#ff8aa0"/><circle cx="1583" cy="210" r="1" fill="#6a7aff"/><circle cx="1515" cy="230" r="0.8" fill="#6a7aff"/><circle cx="1108" cy="143" r="1" fill="#6a7aff"/><circle cx="1488" cy="213" r="1.2" fill="#ff8aa0"/><circle cx="1392" cy="145" r="1" fill="#b0a0ff"/><circle cx="1345" cy="96" r="0.8" fill="#ff8aa0"/><circle cx="1425" cy="166" r="1.5" fill="#6a7aff"/><circle cx="1452" cy="160" r="1.2" fill="#8a7aff"/><circle cx="1352" cy="168" r="0.8" fill="#6a7aff"/><circle cx="1378" cy="122" r="1.5" fill="#6a7aff"/><circle cx="1523" cy="169" r="1.5" fill="#6a7aff"/><circle cx="1580" cy="99" r="0.8" fill="#8a7aff"/><circle cx="1197" cy="108" r="1.5" fill="#ff8aa0"/><circle cx="1452" cy="196" r="1.5" fill="#6a7aff"/><circle cx="1379" cy="256" r="1" fill="#b0a0ff"/><circle cx="1262" cy="117" r="1.2" fill="#b0a0ff"/><circle cx="1097" cy="199" r="0.8" fill="#8a7aff"/><circle cx="1216" cy="275" r="0.8" fill="#6a7aff"/><circle cx="1120" cy="214" r="1.5" fill="#8a7aff"/><circle cx="1439" cy="238" r="1" fill="#ff8aa0"/><circle cx="1350" cy="143" r="1" fill="#ff8aa0"/><circle cx="1419" cy="193" r="0.8" fill="#ff8aa0"/><circle cx="1305" cy="149" r="0.8" fill="#b0a0ff"/><circle cx="1532" cy="246" r="1.2" fill="#6a7aff"/><circle cx="1197" cy="142" r="1.5" fill="#6a7aff"/><circle cx="1111" cy="132" r="1" fill="#ff8aa0"/><circle cx="1222" cy="97" r="1.2" fill="#b0a0ff"/><circle cx="1287" cy="113" r="0.8" fill="#6a7aff"/><circle cx="1196" cy="244" r="1" fill="#6a7aff"/><circle cx="1397" cy="189" r="1.2" fill="#ff8aa0"/><circle cx="1155" cy="245" r="1.5" fill="#8a7aff"/><circle cx="1533" cy="193" r="1" fill="#8a7aff"/><circle cx="1249" cy="153" r="1" fill="#8a7aff"/><circle cx="1171" cy="284" r="1" fill="#ff8aa0"/><circle cx="1541" cy="218" r="0.8" fill="#ff8aa0"/><circle cx="1114" cy="121" r="0.8" fill="#6a7aff"/><circle cx="1352" cy="160" r="1" fill="#ff8aa0"/><circle cx="1221" cy="202" r="1.5" fill="#b0a0ff"/><circle cx="1356" cy="139" r="0.8" fill="#8a7aff"/><circle cx="1206" cy="217" r="0.8" fill="#b0a0ff"/><circle cx="1198" cy="147" r="0.8" fill="#6a7aff"/><circle cx="1227" cy="200" r="1.5" fill="#8a7aff"/><circle cx="1120" cy="106" r="1" fill="#b0a0ff"/><circle cx="1278" cy="230" r="1" fill="#6a7aff"/><circle cx="1275" cy="130" r="1.5" fill="#b0a0ff"/><circle cx="1426" cy="282" r="1" fill="#6a7aff"/><circle cx="1562" cy="99" r="1.5" fill="#b0a0ff"/><circle cx="1448" cy="174" r="0.8" fill="#6a7aff"/><circle cx="1396" cy="257" r="0.8" fill="#ff8aa0"/><circle cx="1124" cy="282" r="1.2" fill="#b0a0ff"/><circle cx="1159" cy="113" r="0.8" fill="#ff8aa0"/><circle cx="1369" cy="189" r="0.8" fill="#8a7aff"/><circle cx="1496" cy="182" r="1.2" fill="#6a7aff"/><circle cx="1440" cy="216" r="0.8" fill="#ff8aa0"/><circle cx="1573" cy="102" r="1.5" fill="#6a7aff"/><circle cx="329" cy="294" r="1" fill="#8a7aff"/><circle cx="308" cy="211" r="1.2" fill="#6a7aff"/><circle cx="51" cy="221" r="1.2" fill="#6a7aff"/><circle cx="141" cy="322" r="1" fill="#b0a0ff"/><circle cx="179" cy="259" r="1.2" fill="#b0a0ff"/><circle cx="307" cy="268" r="1" fill="#8a7aff"/><circle cx="439" cy="279" r="0.8" fill="#b0a0ff"/><circle cx="394" cy="275" r="0.8" fill="#8a7aff"/><circle cx="317" cy="221" r="1" fill="#6a7aff"/><circle cx="127" cy="299" r="0.8" fill="#8a7aff"/><circle cx="409" cy="288" r="1.2" fill="#8a7aff"/><circle cx="140" cy="324" r="0.8" fill="#8a7aff"/><circle cx="164" cy="228" r="1.2" fill="#b0a0ff"/><circle cx="113" cy="276" r="0.8" fill="#8a7aff"/><circle cx="347" cy="329" r="1" fill="#8a7aff"/><circle cx="133" cy="251" r="1" fill="#b0a0ff"/><circle cx="138" cy="235" r="1.2" fill="#8a7aff"/><circle cx="421" cy="313" r="0.8" fill="#6a7aff"/><circle cx="206" cy="238" r="1.2" fill="#8a7aff"/><circle cx="117" cy="227" r="0.8" fill="#8a7aff"/><circle cx="189" cy="317" r="0.8" fill="#b0a0ff"/><circle cx="42" cy="245" r="0.8" fill="#6a7aff"/><circle cx="240" cy="270" r="1" fill="#6a7aff"/><circle cx="435" cy="262" r="1" fill="#b0a0ff"/><circle cx="276" cy="273" r="1.2" fill="#8a7aff"/></g>
+<!-- the giant light -->
+<circle cx="800" cy="380" r="470" fill="url(#halo)"/>
+<circle cx="800" cy="380" r="340" fill="url(#sun)"/>
+<g fill="none" stroke="#7a0c58" stroke-width="1.2" opacity=".45"><circle cx="800" cy="380" r="120"/><circle cx="800" cy="380" r="185" stroke="#ff6a1c"/><circle cx="800" cy="380" r="250" stroke="#e0153f"/><circle cx="800" cy="380" r="305"/></g>
+<polygon points="700,-10 900,-10 1180,720 420,720" fill="url(#beam)"/>
+
+<!-- surtitle: the reveal -->
+<g>
+<rect x="500" y="18" width="600" height="58" rx="4" fill="#07051a" stroke="#ff2a4a" stroke-width="1.5"/>
+<text x="800" y="38" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#ff8a6a" letter-spacing="3">THE REVEAL · WHAT THE CROWD PAID FOR YES</text>
+<text x="800" y="64" text-anchor="middle" font-family="Courier New, monospace" font-size="17" font-weight="bold" fill="#ff3a4a" filter="url(#glow)">MEASLES 10K+ 21% · SWIFT ANNOUNCES 23%</text>
+</g>
+
+<!-- the tape is the score: measles -->
+<g transform="translate(56,112) rotate(-3)">
+<path d="M0,0 L700,0 L708,44 L700,88 L0,88 L8,44 Z" fill="url(#paper)" stroke="#ff5a2a" stroke-width="1.5"/>
+<g stroke="#7a1a3a" stroke-width="1" opacity=".8"><line x1="20" y1="12" x2="690" y2="12"/><line x1="20" y1="20" x2="690" y2="20"/><line x1="20" y1="28" x2="690" y2="28"/><line x1="20" y1="36" x2="690" y2="36"/><line x1="20" y1="44" x2="690" y2="44"/></g>
+<text x="24" y="42" font-family="Georgia, serif" font-size="34" fill="#3a0a30">𝄞</text>
+<use href="#note" x="70" y="10" width="16" height="46"/><use href="#note" x="110" y="8" width="16" height="46"/><use href="#note" x="150" y="9" width="16" height="46"/><use href="#note" x="190" y="7" width="16" height="46"/>
+<use href="#note" x="300" y="2" width="16" height="46"/><use href="#note" x="380" y="-4" width="16" height="46"/><use href="#note" x="450" y="-10" width="16" height="46"/><use href="#note" x="520" y="-14" width="16" height="46"/><use href="#note" x="590" y="-18" width="16" height="46"/>
+<path d="M240,50 L660,44 M240,50 L660,56" stroke="#c0103a" stroke-width="2" fill="none"/>
+<text x="672" y="58" font-family="Georgia, serif" font-style="italic" font-weight="bold" font-size="16" fill="#c0103a">ff</text>
+<text x="350" y="78" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#2a0626">MEASLES 10,000+ US CASES · WE HOLD NO · room 4.5% → 18% · crowd 21%</text>
+</g>
+
+<!-- stage -->
+<path d="M0,690 C300,668 1300,668 1600,690 L1600,1000 L0,1000 Z" fill="url(#stage)"/>
+<ellipse cx="800" cy="712" rx="460" ry="34" fill="#ff5a2a" opacity=".22" filter="url(#soft)"/>
+<path d="M0,690 C300,668 1300,668 1600,690" stroke="#ff3a4a" stroke-width="2" fill="none" opacity=".6"/>
+
+<!-- SHORT-SELLER with the double bass -->
+<g>
+<path d="M95,520 C110,505 175,502 200,518 C212,580 214,660 206,760 L92,760 C84,660 86,580 95,520 Z" fill="url(#cloth)" stroke="#ff3a5a" stroke-width="1.5" stroke-opacity=".6"/>
+<path d="M198,525 C222,560 232,590 238,612 L224,620 C214,596 200,570 186,548 Z" fill="url(#cloth)"/>
+<g transform="translate(205,650) rotate(8)">
+<path d="M0,-150 C-30,-150 -42,-130 -40,-100 C-38,-80 -58,-70 -60,-40 C-62,-10 -40,6 -52,34 C-66,70 -40,100 0,100 C40,100 66,70 52,34 C40,6 62,-10 60,-40 C58,-70 38,-80 40,-100 C42,-130 30,-150 0,-150 Z" fill="url(#wood)" stroke="#ff4a5a" stroke-width="1.6" stroke-opacity=".7"/>
+<path d="M-12,-40 C-18,-20 -18,0 -12,20 M12,-40 C18,-20 18,0 12,20" stroke="#05051a" stroke-width="3" fill="none"/>
+<rect x="-5" y="-300" width="10" height="160" fill="#14103a"/>
+<path d="M-8,-300 C-14,-318 6,-326 8,-308" fill="#2a1460"/>
+<g stroke="#b8a8ff" stroke-width=".8" opacity=".8"><line x1="-3" y1="-296" x2="-6" y2="60"/><line x1="0" y1="-296" x2="-2" y2="60"/><line x1="3" y1="-296" x2="2" y2="60"/></g>
+</g>
+<ellipse cx="231" cy="619" rx="9" ry="7" fill="url(#hand)"/>
+<path d="M104,532 C130,522 180,500 220,480" stroke="#2a1050" stroke-width="14" stroke-linecap="round" fill="none"/>
+<ellipse cx="226" cy="477" rx="8" ry="7" fill="url(#hand)"/>
+<g class="face" data-face="the Short-seller" transform="translate(152,452) scale(.86)">
+<path d="M-14,30 C-14,44 -16,58 -20,72 L18,72 C12,58 10,46 10,36 Z" fill="url(#neck)"/>
+<path d="M-28,-10 C-31,-40 -12,-60 8,-58 C28,-56 36,-38 34,-18 C35,-10 37,-4 35,4 C34,14 30,24 22,32 C14,40 4,44 -4,42 C-14,40 -22,30 -26,18 C-30,8 -29,0 -28,-10 Z" fill="url(#heat)"/>
+<path d="M-27,-8 C-37,-10 -37,10 -26,13 C-24,6 -24,-2 -27,-8Z" fill="url(#heatE)"/>
+<path d="M-30,-6 C-36,-46 -10,-68 14,-63 C32,-60 40,-44 36,-28 C30,-42 14,-48 2,-44 C-8,-40 -16,-30 -20,-12 C-24,-14 -27,-12 -30,-6 Z" fill="#1c0c40"/>
+<path d="M-24,15 C-18,30 -4,40 12,41" stroke="#8a1450" stroke-width="1.6" fill="none" opacity=".8"/>
+<path d="M-4,-11 Q3,-14 10,-11 Q3,-8 -4,-11Z" fill="#fff6c8"/><circle cx="5" cy="-11" r="2.2" fill="#2a0626"/>
+<path d="M18,-11 Q22,-13 27,-11 Q22,-9 18,-11Z" fill="#fff6c8"/><circle cx="24" cy="-11" r="1.7" fill="#2a0626"/>
+<path d="M-6,-17 Q3,-15 11,-18" stroke="#2a0a3a" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M17,-19 Q23,-23 29,-21" stroke="#2a0a3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<path d="M13,-9 C15,-2 19,2 21,5 C18,8 14,8 11,6" stroke="#9a1648" stroke-width="1.8" fill="none"/>
+<path d="M4,19 Q14,22 26,14" stroke="#4a0630" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+<path d="M24,13 L28,11" stroke="#4a0630" stroke-width="1.6"/>
+</g>
+<rect x="88" y="764" width="122" height="20" rx="3" fill="#0a0820" stroke="#ff5a4a" stroke-width="1"/>
+<text x="149" y="778" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#ffb08a">SHORT-SELLER</text>
+</g>
+
+<!-- ACTUARY with the cello, seated -->
+<g>
+<path d="M300,560 C318,545 370,544 392,560 C402,600 404,650 398,700 L300,700 C294,650 294,600 300,560 Z" fill="url(#cloth)" stroke="#ff3a5a" stroke-width="1.5" stroke-opacity=".6"/>
+<path d="M300,700 C300,720 290,750 280,770 L300,776 C312,756 322,730 330,708 Z M392,700 C400,724 410,750 418,772 L398,778 C388,754 378,730 372,708 Z" fill="#14082e"/>
+<g transform="translate(352,688) rotate(-10)">
+<path d="M0,-90 C-22,-90 -30,-76 -28,-58 C-27,-44 -42,-38 -43,-18 C-44,2 -28,10 -36,28 C-46,52 -28,72 0,72 C28,72 46,52 36,28 C28,10 44,2 43,-18 C42,-38 27,-44 28,-58 C30,-76 22,-90 0,-90 Z" fill="url(#wood)" stroke="#ff4a5a" stroke-width="1.4" stroke-opacity=".7"/>
+<path d="M-9,-24 C-13,-10 -13,4 -9,16 M9,-24 C13,-10 13,4 9,16" stroke="#05051a" stroke-width="2.4" fill="none"/>
+<rect x="-4" y="-190" width="8" height="102" fill="#14103a"/>
+<path d="M-6,-190 C-12,-204 6,-210 7,-196" fill="#2a1460"/>
+<line x1="0" y1="72" x2="0" y2="96" stroke="#6a5ad0" stroke-width="2"/>
+</g>
+<path d="M386,566 C410,590 420,620 424,640 L410,646 C404,626 392,600 378,584 Z" fill="url(#cloth)"/>
+<ellipse cx="418" cy="646" rx="8" ry="6" fill="url(#hand)"/>
+<line x1="300" y1="672" x2="440" y2="640" stroke="#d8c8ff" stroke-width="2"/>
+<path d="M306,566 C294,560 290,540 300,520 L314,524 C308,540 310,552 318,560 Z" fill="url(#cloth)"/>
+<ellipse cx="318" cy="524" rx="7" ry="6" fill="url(#hand)"/>
+<g class="face" data-face="the Actuary" transform="translate(346,488) scale(.84)">
+<path d="M-14,30 C-14,44 -16,58 -20,72 L18,72 C12,58 10,46 10,36 Z" fill="url(#neck)"/>
+<path d="M-28,-10 C-31,-40 -12,-60 8,-58 C28,-56 36,-38 34,-18 C35,-10 37,-4 35,4 C34,14 30,24 22,32 C14,40 4,44 -4,42 C-14,40 -22,30 -26,18 C-30,8 -29,0 -28,-10 Z" fill="url(#heat)"/>
+<path d="M-27,-8 C-37,-10 -37,10 -26,13 C-24,6 -24,-2 -27,-8Z" fill="url(#heatE)"/>
+<path d="M-30,-4 C-34,-30 -26,-50 -8,-56 C-14,-48 -18,-40 -20,-30 C-22,-20 -24,-12 -30,-4 Z M-4,-57 C10,-62 26,-58 32,-46 C22,-50 10,-52 -4,-57 Z" fill="#26104a"/>
+<path d="M-24,15 C-18,30 -4,40 12,41" stroke="#8a1450" stroke-width="1.6" fill="none" opacity=".8"/>
+<path d="M-4,-11 Q3,-16 10,-11 Q3,-7 -4,-11Z" fill="#fff6c8"/><circle cx="4" cy="-10" r="2.3" fill="#2a0626"/>
+<path d="M18,-11 Q22,-15 27,-11 Q22,-8 18,-11Z" fill="#fff6c8"/><circle cx="23" cy="-10" r="1.8" fill="#2a0626"/>
+<path d="M-6,-20 Q2,-24 11,-25" stroke="#2a0a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M17,-25 Q23,-24 29,-19" stroke="#2a0a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+<path d="M-6,-32 Q6,-35 18,-32" stroke="#b81e48" stroke-width="1" fill="none"/>
+<path d="M13,-9 C15,-2 19,2 21,5 C18,8 14,8 11,6" stroke="#9a1648" stroke-width="1.8" fill="none"/>
+<path d="M6,22 Q14,17 23,21" stroke="#4a0630" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+</g>
+<rect x="296" y="784" width="100" height="20" rx="3" fill="#0a0820" stroke="#ff5a4a" stroke-width="1"/>
+<text x="346" y="798" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#ffb08a">ACTUARY</text>
+</g>
+
+<!-- BEAT REPORTER with the trumpet: Wisconsin -->
+<g>
+<path d="M478,512 C498,498 562,496 590,512 C600,560 604,620 598,700 L476,700 C470,620 470,560 478,512 Z" fill="url(#cloth)" stroke="#ff3a5a" stroke-width="1.5" stroke-opacity=".6"/>
+<path d="M480,700 L486,780 L510,780 L530,700 Z M552,700 L560,780 L586,780 L596,700 Z" fill="#14082e"/>
+<path d="M486,516 C470,490 466,462 472,436 L488,438 C486,462 490,486 500,506 Z" fill="url(#cloth)"/>
+<path d="M584,516 C566,488 540,466 512,448 L504,462 C528,478 550,500 566,524 Z" fill="url(#cloth)"/>
+<g>
+<path d="M524,456 L436,404" stroke="url(#metal)" stroke-width="7" stroke-linecap="round"/>
+<path d="M500,442 L470,424 L466,432 L496,450 Z" fill="#3a2a90" stroke="#c8b8ff" stroke-width="1"/>
+<path d="M444,406 L408,372 C396,388 396,414 404,428 L446,414 Z" fill="url(#metal)" stroke="#e8dcff" stroke-width="1.2"/>
+<ellipse cx="404" cy="400" rx="8" ry="28" transform="rotate(-30 404 400)" fill="#fff1c0" filter="url(#glow)" opacity=".9"/>
+</g>
+<ellipse cx="478" cy="432" rx="8" ry="7" fill="url(#hand)"/>
+<ellipse cx="506" cy="452" rx="8" ry="7" fill="url(#hand)"/>
+<g class="face" data-face="the Beat reporter" transform="translate(546,438) scale(-.9,.9)">
+<path d="M-14,30 C-14,44 -16,58 -20,72 L18,72 C12,58 10,46 10,36 Z" fill="url(#neck)"/>
+<path d="M-28,-10 C-31,-40 -12,-60 8,-58 C28,-56 36,-38 34,-18 C35,-10 37,-4 36,4 C38,14 34,26 24,33 C14,40 4,44 -4,42 C-14,40 -22,30 -26,18 C-30,8 -29,0 -28,-10 Z" fill="url(#heat)"/>
+<path d="M-27,-8 C-37,-10 -37,10 -26,13 C-24,6 -24,-2 -27,-8Z" fill="url(#heatE)"/>
+<path d="M-30,-6 C-34,-44 -6,-66 16,-62 C34,-58 40,-40 34,-26 C30,-36 24,-40 16,-40 C8,-48 -4,-44 -10,-36 C-16,-28 -20,-18 -22,-10 C-25,-12 -28,-10 -30,-6 Z" fill="#2a0f4e"/>
+<path d="M-10,-50 C-4,-58 6,-60 14,-56 M0,-46 C6,-52 16,-52 22,-48" stroke="#4a2a8a" stroke-width="1.4" fill="none"/>
+<circle cx="20" cy="14" r="9" fill="#ffd66a" opacity=".6"/>
+<path d="M-24,15 C-18,30 -4,40 12,41" stroke="#8a1450" stroke-width="1.6" fill="none" opacity=".8"/>
+<path d="M-5,-12 Q3,-19 11,-12 Q3,-6 -5,-12Z" fill="#fffbe0"/><circle cx="4" cy="-12" r="2.6" fill="#2a0626"/>
+<path d="M18,-12 Q22,-17 28,-12 Q22,-8 18,-12Z" fill="#fffbe0"/><circle cx="23" cy="-12" r="2" fill="#2a0626"/>
+<path d="M-6,-24 Q3,-30 11,-25" stroke="#2a0a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M17,-26 Q23,-29 29,-24" stroke="#2a0a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+<path d="M13,-9 C15,-2 19,2 21,5 C18,8 14,8 11,6" stroke="#9a1648" stroke-width="1.8" fill="none"/>
+<ellipse cx="16" cy="20" rx="5" ry="4" fill="#5a0830"/>
+</g>
+<g transform="translate(96,352) rotate(-9)">
+<path d="M0,0 C80,-14 220,-14 300,0" stroke="#ffd66a" stroke-width="1.4" fill="none" opacity=".7"/>
+<path d="M10,40 C90,28 210,28 292,40" stroke="#ffd66a" stroke-width="1.4" fill="none" opacity=".7"/>
+<text x="150" y="26" text-anchor="middle" font-family="Courier New, monospace" font-size="15" font-weight="bold" fill="#fff1a8" filter="url(#glow)">WISCONSIN: +525 CASES IN A WEEK</text>
+</g>
+<rect x="468" y="784" width="140" height="20" rx="3" fill="#0a0820" stroke="#ff5a4a" stroke-width="1"/>
+<text x="538" y="798" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#ffb08a">BEAT REPORTER</text>
+</g>
+
+<!-- THE CHAIR conducting -->
+<g>
+<path d="M720,400 C740,385 770,380 800,382 C830,380 862,386 880,402 C892,440 896,520 890,642 L712,642 C705,540 708,450 720,400 Z" fill="url(#cloth)" stroke="#ff2a4a" stroke-width="2" stroke-opacity=".7"/>
+<path d="M782,386 L800,446 L818,386 Z" fill="#c0204a"/>
+<path d="M792,392 L800,404 L808,392 L800,398 Z" fill="#14082e"/>
+<path d="M770,384 C780,420 790,470 798,520 M830,384 C820,420 810,470 802,520" stroke="#0a0620" stroke-width="2" fill="none"/>
+<path d="M862,396 C884,350 906,292 922,238 L946,246 C934,302 910,372 890,424 Z" fill="url(#cloth)" stroke="#ff2a4a" stroke-width="1.5" stroke-opacity=".6"/>
+<line x1="934" y1="228" x2="1004" y2="128" stroke="#fffbe0" stroke-width="3.5" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M926,236 C924,222 936,214 946,220 C952,226 950,238 940,242 Z" fill="url(#hand)"/>
+<path d="M736,404 C706,420 680,444 656,458 L664,476 C692,466 718,452 744,440 Z" fill="url(#cloth)" stroke="#ff2a4a" stroke-width="1.5" stroke-opacity=".6"/>
+<path d="M660,456 C646,452 632,456 626,462 C634,466 640,468 646,468 C640,474 638,480 644,480 C652,478 660,476 666,474 Z" fill="url(#hand)"/>
+<g class="face" data-face="the Chair" transform="translate(806,318) scale(1.02)">
+<path d="M-14,30 C-14,44 -16,58 -20,72 L18,72 C12,58 10,46 10,36 Z" fill="url(#neck)"/>
+<path d="M-28,-10 C-31,-40 -12,-60 8,-58 C28,-56 36,-38 34,-18 C35,-10 37,-4 35,4 C34,14 30,24 22,32 C14,40 4,44 -4,42 C-14,40 -22,30 -26,18 C-30,8 -29,0 -28,-10 Z" fill="url(#heat)"/>
+<path d="M-27,-8 C-37,-10 -37,10 -26,13 C-24,6 -24,-2 -27,-8Z" fill="url(#heatE)"/>
+<path d="M-31,-4 C-38,-40 -16,-66 10,-64 C30,-62 40,-46 36,-28 C32,-40 22,-48 10,-48 C0,-44 -6,-46 -14,-40 C-20,-32 -22,-20 -24,-12 C-27,-12 -29,-8 -31,-4 Z" fill="#200c44"/>
+<path d="M-20,-46 C-8,-56 10,-58 24,-52 M-24,-36 C-14,-44 0,-48 14,-46" stroke="#5a3aa0" stroke-width="1.2" fill="none"/>
+<path d="M-24,15 C-18,30 -4,40 12,41" stroke="#8a1450" stroke-width="1.6" fill="none" opacity=".8"/>
+<path d="M-4,-12 Q3,-17 10,-12 Q3,-9 -4,-12Z" fill="#fffbe0"/><circle cx="5" cy="-12.5" r="2.4" fill="#2a0626"/>
+<path d="M18,-12 Q22,-16 27,-12 Q22,-10 18,-12Z" fill="#fffbe0"/><circle cx="24" cy="-12.5" r="1.9" fill="#2a0626"/>
+<path d="M-6,-21 Q3,-25 11,-22" stroke="#2a0a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M17,-22 Q23,-25 29,-21" stroke="#2a0a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+<path d="M13,-10 C15,-3 19,2 21,5 C18,8 14,8 11,6" stroke="#9a1648" stroke-width="1.8" fill="none"/>
+<path d="M3,19 Q14,25 25,18" stroke="#4a0630" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+<path d="M-6,30 Q4,37 14,36" stroke="#b81e48" stroke-width="1" fill="none"/>
+</g>
+<path d="M700,642 L900,642 L914,764 L686,764 Z" fill="#100a30" stroke="#ff3a4a" stroke-width="1.5"/>
+<rect x="752" y="656" width="96" height="22" rx="3" fill="#0a0820" stroke="#ff8a4a" stroke-width="1"/>
+<text x="800" y="671" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#ffd0a0">THE CHAIR</text>
+<g fill="none" stroke="#fff1a8" stroke-width="1.4" opacity=".9"><path d="M776,300 L770,300 L770,306 M836,300 L842,300 L842,306 M776,362 L770,362 L770,356 M836,362 L842,362 L842,356"/></g>
+<text x="848" y="298" font-family="Courier New, monospace" font-size="11" fill="#fff1a8">SP1 37.9°C · calm</text>
+</g>
+
+<!-- the new bet: the ticket -->
+<g transform="translate(650,770)">
+<path d="M0,0 L300,0 L300,40 C290,40 290,60 300,60 L300,112 L0,112 L0,60 C10,60 10,40 0,40 Z" fill="url(#paper)" stroke="#ff3a4a" stroke-width="2"/>
+<line x1="64" y1="6" x2="64" y2="106" stroke="#7a1a3a" stroke-dasharray="4 3"/>
+<text x="32" y="62" text-anchor="middle" font-family="Courier New, monospace" font-size="11" fill="#5a0a30" transform="rotate(-90 32 58)">ADMIT ONE</text>
+<text x="182" y="20" text-anchor="middle" font-family="Courier New, monospace" font-size="11" fill="#7a0a30" letter-spacing="2">TODAY'S ONE NEW BET</text>
+<text x="182" y="42" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#2a0626">Will Taylor Swift announce</text>
+<text x="182" y="60" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#2a0626">a pregnancy before 2027?</text>
+<text x="182" y="82" text-anchor="middle" font-family="Courier New, monospace" font-size="14" font-weight="bold" fill="#b0082e">BOUGHT NO @ 78¢ · $3.91</text>
+<text x="182" y="101" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#3a0a30">crowd 23% Yes · room 6.5% · watch Dec 13</text>
+</g>
+
+<!-- RULES LAWYER with the violin, bow pointed at the Beat reporter -->
+<g>
+<path d="M1010,512 C1030,498 1092,496 1120,512 C1130,560 1134,620 1128,700 L1006,700 C1000,620 1000,560 1010,512 Z" fill="url(#cloth)" stroke="#ff3a5a" stroke-width="1.5" stroke-opacity=".6"/>
+<path d="M1010,700 L1016,780 L1040,780 L1058,700 Z M1080,700 L1088,780 L1114,780 L1124,700 Z" fill="#14082e"/>
+<path d="M1052,504 L1066,560 L1080,504 Z" fill="#e8e0ff" opacity=".35"/>
+<path d="M1018,516 C1000,500 988,488 976,478 L966,492 C980,504 994,516 1006,530 Z" fill="url(#cloth)"/>
+<ellipse cx="970" cy="484" rx="8" ry="7" fill="url(#hand)"/>
+<line x1="972" y1="482" x2="908" y2="456" stroke="#d8c8ff" stroke-width="2.2"/>
+<path d="M1112,520 C1124,556 1110,584 1092,600 L1080,590 C1094,574 1100,552 1098,528 Z" fill="url(#cloth)"/>
+<g transform="translate(1070,612) rotate(28)">
+<path d="M0,-44 C-12,-44 -15,-36 -14,-28 C-13,-21 -21,-18 -21,-9 C-22,1 -14,5 -18,14 C-23,26 -14,36 0,36 C14,36 23,26 18,14 C14,5 22,1 21,-9 C21,-18 13,-21 14,-28 C15,-36 12,-44 0,-44 Z" fill="url(#wood)" stroke="#ff4a5a" stroke-width="1.2"/>
+<rect x="-2.5" y="-92" width="5" height="50" fill="#14103a"/>
+</g>
+<ellipse cx="1088" cy="598" rx="8" ry="7" fill="url(#hand)"/>
+<g class="face" data-face="the Rules lawyer" transform="translate(1066,440) scale(-.9,.9)">
+<path d="M-14,30 C-14,44 -16,58 -20,72 L18,72 C12,58 10,46 10,36 Z" fill="url(#neck)"/>
+<path d="M-28,-10 C-31,-40 -12,-60 8,-58 C28,-56 36,-38 34,-18 C35,-10 37,-4 35,4 C34,14 30,24 22,32 C14,40 4,44 -4,42 C-14,40 -22,30 -26,18 C-30,8 -29,0 -28,-10 Z" fill="url(#heat)"/>
+<path d="M-27,-8 C-37,-10 -37,10 -26,13 C-24,6 -24,-2 -27,-8Z" fill="url(#heatE)"/>
+<path d="M-32,6 C-40,-30 -24,-62 6,-64 C26,-64 40,-50 38,-30 C34,-42 24,-48 12,-48 C0,-44 -12,-38 -18,-26 C-22,-18 -24,-8 -24,2 C-27,2 -30,4 -32,6 Z" fill="#e8e0ff" opacity=".9"/>
+<path d="M-34,8 C-40,14 -38,26 -30,30 M-30,-30 C-36,-20 -38,-6 -34,4" stroke="#8a7ad0" stroke-width="1.2" fill="none"/>
+<path d="M-24,15 C-18,30 -4,40 12,41" stroke="#8a1450" stroke-width="1.6" fill="none" opacity=".8"/>
+<path d="M-4,-11 Q3,-15 10,-11 Q3,-8 -4,-11Z" fill="#fffbe0"/><circle cx="5" cy="-11" r="2.2" fill="#2a0626"/>
+<path d="M18,-11 Q22,-14 27,-11 Q22,-9 18,-11Z" fill="#fffbe0"/><circle cx="24" cy="-11" r="1.8" fill="#2a0626"/>
+<path d="M-6,-19 Q3,-21 11,-19" stroke="#2a0a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M17,-24 Q23,-30 29,-24" stroke="#2a0a3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<path d="M13,-9 C15,-2 19,2 21,5 C18,8 14,8 11,6" stroke="#9a1648" stroke-width="1.8" fill="none"/>
+<path d="M4,19 Q14,23 24,18 Q14,28 4,19 Z" fill="#5a0830"/>
+</g>
+<path d="M960,302 C1020,286 1390,286 1452,302 L1452,352 C1390,366 1020,366 960,352 Z" fill="#0a0820" stroke="#ff8a4a" stroke-width="1.5"/>
+<text x="1206" y="326" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="17" fill="#fff1c0">“That is now the middle case, not the tail.”</text>
+<text x="1206" y="345" text-anchor="middle" font-family="Courier New, monospace" font-size="11" fill="#ff9a7a">the Rules lawyer, to the Beat reporter</text>
+<path d="M1036,360 L1050,380 L1056,361" fill="#0a0820" stroke="#ff8a4a" stroke-width="1.5"/>
+<rect x="1002" y="784" width="128" height="20" rx="3" fill="#0a0820" stroke="#ff5a4a" stroke-width="1"/>
+<text x="1066" y="798" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#ffb08a">RULES LAWYER</text>
+</g>
+
+<!-- QUANT at the timpani, glasses read black on infrared -->
+<g>
+<path d="M1220,540 C1240,526 1296,524 1320,540 C1330,580 1332,620 1328,660 L1214,660 C1208,620 1210,580 1220,540 Z" fill="url(#cloth)" stroke="#ff3a5a" stroke-width="1.5" stroke-opacity=".6"/>
+<path d="M1226,546 C1206,566 1196,590 1190,612 L1206,618 C1210,598 1222,578 1238,562 Z" fill="url(#cloth)"/>
+<path d="M1314,546 C1334,566 1344,590 1350,612 L1334,618 C1330,598 1318,578 1302,562 Z" fill="url(#cloth)"/>
+<ellipse cx="1198" cy="614" rx="8" ry="7" fill="url(#hand)"/><ellipse cx="1342" cy="614" rx="8" ry="7" fill="url(#hand)"/>
+<line x1="1198" y1="614" x2="1222" y2="652" stroke="#d8c8ff" stroke-width="3"/><circle cx="1224" cy="655" r="6" fill="#fff1a8"/>
+<line x1="1342" y1="614" x2="1322" y2="656" stroke="#d8c8ff" stroke-width="3"/><circle cx="1320" cy="659" r="6" fill="#fff1a8"/>
+<path d="M1150,664 C1150,736 1210,760 1236,760 C1262,760 1300,736 1300,664 Z" fill="url(#metal)" stroke="#e8dcff" stroke-width="1"/>
+<ellipse cx="1225" cy="664" rx="76" ry="16" fill="#3a2a90" stroke="#e8dcff" stroke-width="1.4"/>
+<path d="M1300,672 C1300,736 1350,758 1372,758 C1396,758 1430,736 1430,672 Z" fill="url(#metal)" stroke="#e8dcff" stroke-width="1"/>
+<ellipse cx="1365" cy="672" rx="66" ry="14" fill="#3a2a90" stroke="#e8dcff" stroke-width="1.4"/>
+<g class="face" data-face="the Quant" transform="translate(1272,470) scale(-.86,.86)">
+<path d="M-14,30 C-14,44 -16,58 -20,72 L18,72 C12,58 10,46 10,36 Z" fill="url(#neck)"/>
+<path d="M-28,-10 C-31,-40 -12,-60 8,-58 C28,-56 36,-38 34,-18 C35,-10 37,-4 35,4 C34,14 30,24 22,32 C14,40 4,44 -4,42 C-14,40 -22,30 -26,18 C-30,8 -29,0 -28,-10 Z" fill="url(#heat)"/>
+<path d="M-27,-8 C-37,-10 -37,10 -26,13 C-24,6 -24,-2 -27,-8Z" fill="url(#heatE)"/>
+<path d="M-30,-8 C-30,-44 -8,-62 14,-60 C30,-58 38,-46 36,-32 C26,-38 18,-36 10,-40 C2,-36 -10,-36 -16,-28 C-20,-22 -24,-16 -26,-10 Z" fill="#1c0c40"/>
+<path d="M-6,-18 L12,-18 L12,-5 L-6,-5 Z M16,-17 L29,-17 L29,-6 L16,-6 Z" fill="#05040f" stroke="#2a1a5a" stroke-width="1.2"/>
+<path d="M12,-12 L16,-12 M-6,-14 L-24,-10" stroke="#05040f" stroke-width="2"/>
+<path d="M-6,-23 Q3,-26 11,-23" stroke="#2a0a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M17,-23 Q23,-25 29,-22" stroke="#2a0a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+<path d="M13,-4 C15,0 19,3 21,6 C18,9 14,9 11,7" stroke="#9a1648" stroke-width="1.8" fill="none"/>
+<path d="M6,20 L23,20" stroke="#4a0630" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M-24,15 C-18,30 -4,40 12,41" stroke="#8a1450" stroke-width="1.6" fill="none" opacity=".8"/>
+</g>
+<rect x="1226" y="784" width="80" height="20" rx="3" fill="#0a0820" stroke="#ff5a4a" stroke-width="1"/>
+<text x="1266" y="798" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#ffb08a">QUANT</text>
+</g>
+
+<!-- the joke: the crowd's opera glasses on a coat rack -->
+<g>
+<path d="M1452,520 L1452,760 M1572,520 L1572,760 M1446,520 L1578,520 M1436,760 L1468,760 M1556,760 L1588,760" stroke="#6a5ad0" stroke-width="4" fill="none"/>
+<g>
+<path d="M1474,524 L1474,532 M1466,540 C1466,532 1482,532 1482,540 L1500,548 L1494,660 L1454,660 L1448,548 Z" fill="url(#seq)" stroke="#ffb040" stroke-width="1.2"/>
+<path d="M1530,524 L1530,532 M1522,540 C1522,532 1538,532 1538,540 L1558,548 L1552,670 L1508,670 L1502,548 Z" fill="#2a0f5a" stroke="#ff5a7a" stroke-width="1.2"/>
+<path d="M1508,560 L1552,560 M1508,580 L1552,580" stroke="#ff8a6a" stroke-width="1" opacity=".7"/>
+</g>
+<rect x="1428" y="686" width="160" height="50" rx="3" fill="#0a0820" stroke="#ffd66a" stroke-width="1"/>
+<text x="1508" y="704" text-anchor="middle" font-family="Courier New, monospace" font-size="11" fill="#ffd66a">THE CROWD READS OUTFITS</text>
+<text x="1508" y="726" text-anchor="middle" font-family="Courier New, monospace" font-size="11" fill="#ff9a7a">her camp: not one word</text>
+</g>
+
+<!-- passed sheets on the floor -->
+<g transform="translate(26,822) rotate(-3)">
+<path d="M0,0 L300,4 L296,40 L4,38 Z" fill="url(#cold)" stroke="#7a8aff" stroke-width="1"/>
+<path d="M240,4 L300,40" stroke="#ff2a4a" stroke-width="2.5"/>
+<text x="150" y="16" text-anchor="middle" font-family="Courier New, monospace" font-size="11" fill="#c8d0ff">PASSED · Santa tracker 8.2–8.3B</text>
+<text x="150" y="32" text-anchor="middle" font-family="Courier New, monospace" font-size="11" fill="#ff9aa0">crowd 95% · us 25%</text>
+</g>
+<g transform="translate(360,836) rotate(2)">
+<path d="M0,0 L270,-2 L272,36 L2,38 Z" fill="url(#cold)" stroke="#7a8aff" stroke-width="1"/>
+<path d="M212,0 L270,36" stroke="#ff2a4a" stroke-width="2.5"/>
+<text x="135" y="15" text-anchor="middle" font-family="Courier New, monospace" font-size="11" fill="#c8d0ff">PASSED · Avengers $400M+ open</text>
+<text x="135" y="31" text-anchor="middle" font-family="Courier New, monospace" font-size="11" fill="#ff9aa0">crowd 92% · us 43%</text>
+</g>
+
+<!-- tacet: the held five -->
+<g transform="translate(984,816)">
+<path d="M0,0 L420,0 L420,46 L0,46 Z" fill="url(#paper)" stroke="#ff5a2a" stroke-width="1.4"/>
+<text x="210" y="18" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#2a0626">TACET · five held No bets ride on</text>
+<text x="210" y="36" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#3a0a30">kippah · Syria in Yemen · Novyi Donbas · GTA VI 48M · Lutnick</text>
+</g>
+
+<!-- audience: silhouettes against the light -->
+<g>
+<use href="#aud" x="-20" y="884" width="110" height="132"/>
+<use href="#aud" x="70" y="900" width="100" height="120"/>
+<use href="#aud" x="160" y="880" width="112" height="134"/>
+<use href="#aud" x="262" y="896" width="104" height="124"/>
+<use href="#aud" x="356" y="886" width="108" height="130"/>
+<use href="#aud" x="456" y="902" width="100" height="120"/>
+<use href="#aud" x="548" y="890" width="106" height="128"/>
+<use href="#aud" x="640" y="904" width="100" height="120"/>
+<use href="#aud" x="730" y="892" width="108" height="130"/>
+<use href="#aud" x="826" y="904" width="100" height="120"/>
+<use href="#aud" x="914" y="888" width="110" height="132"/>
+<g fill="#ffcf5a" filter="url(#glow)"><circle cx="232" cy="914" r="5"/><circle cx="246" cy="911" r="5"/><circle cx="514" cy="932" r="5"/><circle cx="528" cy="929" r="5"/><circle cx="984" cy="918" r="5"/><circle cx="998" cy="915" r="5"/></g>
+<g stroke="#ffcf5a" stroke-width="1" opacity=".35" fill="none"><path d="M246,910 L1450,600"/><path d="M528,928 L1450,610"/><path d="M998,914 L1450,620"/></g>
+</g>
+
+<!-- wall label -->
+<g>
+<rect x="1036" y="878" width="548" height="110" rx="4" fill="#07051a" stroke="#ff8a4a" stroke-width="1.5"/>
+<text x="1056" y="908" font-family="Georgia, serif" font-size="22" font-weight="bold" fill="#fff1c0">Measles swelled, we held; a new No on Swift</text>
+<text x="1056" y="932" font-family="Georgia, serif" font-size="12.5" fill="#ffc8a0">Wisconsin's outbreak lifted our US measles odds from 4.5% to 18%; we held,</text>
+<text x="1056" y="950" font-family="Georgia, serif" font-size="12.5" fill="#ffc8a0">and bought No on Taylor Swift announcing a pregnancy (78¢).</text>
+<text x="1056" y="975" font-family="Courier New, monospace" font-size="11" fill="#ff8a6a">thermal camera · Polymarket council · Dec 11 2026 · 13:42–15:20 UTC</text>
+</g>
+
+<!-- camera HUD -->
+<g font-family="Courier New, monospace" fill="#ffd0a0">
+<path d="M18,40 L18,18 L40,18 M1582,40 L1582,18 L1560,18 M18,960 L18,982 L40,982" stroke="#ffd0a0" stroke-width="2" fill="none"/>
+<circle cx="40" cy="38" r="5" fill="#ff2a3a"/>
+<text x="52" y="42" font-size="13">IR REC · DEC 11 2026 · 15:20 UTC</text>
+<text x="52" y="60" font-size="11" fill="#ff9a7a">54 markets kept of 1,200 · 45 to the council · 25 blind seats</text>
+<rect x="1300" y="30" width="260" height="10" fill="url(#iron)" stroke="#ffd0a0" stroke-width=".8"/>
+<text x="1300" y="56" font-size="11">12.0°</text>
+<text x="1560" y="56" font-size="11" text-anchor="end">41.2°</text>
+<text x="1430" y="74" font-size="12" text-anchor="middle" fill="#fff1a8">WALLET $103.25 · +3.2% since Dec 8</text>
+</g>
+
+<!-- film grain and scan lines -->
+<rect width="1600" height="1000" filter="url(#grain)" opacity=".10"/>
+<rect width="1600" height="1000" fill="url(#scan)" opacity=".5"/>
+</svg>
