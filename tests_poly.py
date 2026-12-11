@@ -2692,6 +2692,63 @@ def test_card_keeps_the_spread_apart_from_the_crowds_move():
     assert got["n"] == 1 and abs(got["move"]) < 1e-9 and abs(got["paid"] - 0.006) < 1e-9, got
 
 
+
+def test_notes_price_check_flags_crowd_moves_not_our_numbers():
+    """Dec 11: three Dec 10 lessons carried crowd moves on held markets, and every chair reads the notes before its
+    blind scan. `status` names the priced lines (numbers only); our own numbers and plain facts pass."""
+    text = "\n".join([
+        "- 2026-12-10: the crowd chases thin books. Taiz Yes +8.5 points in a day on ~$9k traded, the measles 9,000 rung",
+        "  12c → 80c in a week on a $2.6k book, both with the deciding source unmoved.",
+        "  the room went to 27%, above the crowd.",
+        "- Our latest number: blind 6.0% -> informed 5.0% (Dec 10: HOLD).",
+        "- Facts: CDC counter 5,182 (Nov 5 cut-off), 6,943 (Dec 3; 9-day window, 43 outbreaks in 2026).",
+        "  The Mamdani Yes ran 16.5% → 82.5% the day before TIME's reveal.",
+        "- Exit if: the market goes 4+ points over our number; the seats gave it 3% while the chart went unread.",
+    ])
+    assert wall.priced_lines(text) == [1, 2, 3, 6], wall.priced_lines(text)
+    folder = TMP / "notes_check"
+    folder.mkdir(exist_ok=True)
+    (folder / "lessons.md").write_text(text)
+    (folder / "theses.md").write_text("## 1 A market: we hold NO\n- Our latest number: blind 4.5% -> informed 18.0%.\n")
+    assert wall.priced_notes(folder) == [("lessons.md", [1, 2, 3, 6])], wall.priced_notes(folder)
+
+
+def test_ask_reasons_lose_the_seats_numbers_keep_the_facts():
+    """Dec 11: a hand-scrubbed phase 2 ask kept "Changed from 7" (a seat's earlier number, no % sign) and three seats
+    flagged a LEAK. `asks` strips every forecaster's number from the blind reasons; a fact's own number stays."""
+    s = wall.strip_own_numbers
+    assert s("Changed from 7: ISW's Dec 10 map has now been read") == "Changed from [n]: ISW's Dec 10 map has now been read"
+    assert s("Unchanged at 5 while the print is unread") == "Unchanged at [n] while the print is unread"
+    assert s("moved from 4 to 6 after the card") == "moved from [n] to [n] after the card"
+    assert s("my model gives 10-40% (central ~24%); P(figure) ~0.9; a 1 in 20 shot") == \
+        "my model gives [n] (central [n]); P(figure) ~[n]; a [n] shot"
+    for fact in ("went from 1,143 (Dec 1) to 1,666 (Dec 8)", "hospitalizations rose from 26 to 43",
+                 "Johns Hopkins was only 34 above the CDC", "the advance edge moved 2.46 km", "up from 2.5 km"):
+        assert s(fact) == fact, (fact, s(fact))
+    ask = "\n".join(["# Phase 2 ask: 1 A market", "## The facts (dated, sourced)",
+                      "- Polymarket's book sits at 23% and the crowd moved +5 points", "<!-- the schedule -->",
+                      "## The five blind reasons (numbers taken out)", "- Actuary: Changed from 7: no new fact",
+                      "- Quant: Changed from [n]: Wisconsin went from 1,143 to 1,666", "## The ask"])
+    hits = dict(wall.ask_hits(ask))
+    assert set(hits) == {3, 4, 6}, hits
+    assert "unfilled" in hits[4] and "seat-number" in hits[6] and "venue" in hits[3], hits
+
+
+def test_briefs_write_the_calibration_line_from_the_record():
+    """Dec 11: the chair's hand-written calibration line first said our numbers ran "too far from certainty at both
+    ends"; the record said too low (toward No) at both. `briefs` now writes the line from the record."""
+    from poly import briefs as BR
+    rows = [("0%-10%", 4, 0.03, 0.5), ("10%-20%", 2, 0.13, 0.0), ("30%-40%", 2, 0.37, 0.5), ("50%-60%", 1, 0.55, 1.0),
+            ("60%-70%", 1, 0.68, 1.0), ("80%-90%", 8, 0.83, 1.0), ("90%-100%", 1, 0.90, 1.0)]
+    line = BR.calibration_line(rows)
+    assert line.startswith("19 resolved blind numbers: 0%-10%: we said 3% on 4, 2 happened;"), line
+    assert "too low (toward No) under 50% (8 calls, 24 points a call)" in line, line
+    assert "too low (toward No) from 50% up (11 calls, 20 points a call)" in line and "Small sample" in line, line
+    over = BR.calibration_line([("80%-90%", 40, 0.85, 0.70)], note="watch the tails")
+    assert "too high (toward Yes) from 50% up" in over and "Small sample" not in over, over
+    assert over.endswith("Chair's note: watch the tails"), over
+    assert BR.calibration_line([]) == BR.NO_RECORD
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0

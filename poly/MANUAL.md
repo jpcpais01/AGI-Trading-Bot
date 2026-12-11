@@ -27,9 +27,11 @@ never runs `python -m desk` trading commands.
    `**Skipped: the council is paused (<reason>)**`, run `python -m poly clock done`, commit nothing. Then the
    housekeeping, which prints counts only: `python -m poly sync` (live: the fills of earlier orders, from the
    wallet's public trades), `python -m poly mark` and `python -m poly resolve`. Then
-   `python -m poly score --blind` (our calibration record, for the Quant's brief) and read `poly_journal/notes/`
-   (theses of held markets, our past estimates). Never read `poly_journal/ledger/` before the reveal, and never its
-   `archive/` at all.
+   `python -m poly score --blind` (our calibration record; `briefs` writes it into the Quant's brief) and read
+   `poly_journal/notes/` (theses of held markets, our past estimates). Never read `poly_journal/ledger/` before the
+   reveal, and never its `archive/` at all. If `status` prints **NOTES LOOK PRICED** (a price, a crowd move or where
+   the crowd sat, in a notes file every chair reads blind; Dec 11), skip the lines it names, and rewrite them
+   price-free after the reveal.
 3. **Scan** (`prompts/poly_council.md`, stage 1): `python -m poly scan --session <session> --clarify` runs the funnel
    and prints how many markets each stage keeps, then builds the agenda: the held markets due for review, then the
    funnel's survivors, the soonest due first, at most 2 of one event, up to 50 (a market a council forecast in the
