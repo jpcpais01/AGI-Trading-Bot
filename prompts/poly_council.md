@@ -134,7 +134,9 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
   digits>.json` answers where www.sec.gov refuses tools).
 - **Science and health counts** (measles cases, an outbreak declared): the agency's counting rules and schedule, the
   last four official prints with their dates and cut-offs and the weekly growth they imply, reporting lags and
-  revisions, how the agency posted over the last holidays; who declares an outbreak and by what criteria.
+  revisions, how the agency posted over the last holidays; for a national count, the largest contributors' own
+  latest counts, each dated (state health departments can lead the CDC counter by days to weeks); who declares an
+  outbreak and by what criteria.
 - **Weather: never** (João, 2026-12-06: "from now on dont trade weather markets"). No temperature, rain, snow,
   storm, heat or climate-record market is put on an agenda, forecast or bought: the scan drops them
   (`scan.weather`), `size` and the executor refuse them, and one held from before rides to its settlement with no

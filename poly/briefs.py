@@ -48,8 +48,9 @@ PLAYBOOK = {
     "science": "Science and health counts: the publishing agency's counting rules and schedule (which day the count "
                "updates, confirmed vs probable cases, the cut-off of the week it counts), the last four official "
                "prints each with its date and cut-off, the weekly growth they imply, reporting lags and revisions, and "
-               "how the agency posted over the last holidays; for an outbreak or a pandemic, who declares it and by "
-               "what criteria.",
+               "how the agency posted over the last holidays; for a national count, the largest contributors' own "
+               "latest counts, each dated (the state or regional health departments lead the national counter by "
+               "days to weeks); for an outbreak or a pandemic, who declares it and by what criteria.",
     "finance": "Finance and crypto events: the company's or the regulator's calendar, filing rules, the listing or "
                "approval procedure and its usual timing; for a count published by an agency, how it behaved in the "
                "last shutdown and the last holidays.",
