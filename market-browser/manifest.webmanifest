@@ -1,12 +1,13 @@
 {
+  "id": "/",
   "name": "Markets",
   "short_name": "Markets",
   "description": "A clean, fast browser for live Polymarket markets, with a starred list.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f3f3f6",
-  "theme_color": "#f3f3f6",
+  "background_color": "#0a0a0c",
+  "theme_color": "#0a0a0c",
   "icons": [
     {
       "src": "/icon.svg",
