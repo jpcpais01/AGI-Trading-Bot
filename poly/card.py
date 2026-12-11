@@ -259,7 +259,7 @@ def build(state: dict, now: float | None = None) -> dict:
     return {"mode": mode, "now": now, "session": session, "start": start, "nav": nav, "cash": acct["cash"],
             "invested": invested, "realized": acct["realized"],
             "open_pnl": sum(p["pnl"] for p in positions), "positions": positions, "moves": moves,
-            "resolved": s["resolved"], "brier": s.get("ours_vs_crowd") or {},
+            "resolved": s["resolved"], "forecasts": len(fc), "brier": s.get("ours_vs_crowd") or {},
             "clv": _clv(tix, marks), "day": max(1, int((now - first) // 86400) + 1), "navs": navs,
             "reserved": acct.get("reserved", 0.0),
             "record": {"won": sum(1 for x in settled if x["pnl"] > 0), "lost": sum(1 for x in settled if x["pnl"] <= 0),
@@ -354,11 +354,15 @@ def page(d: dict) -> str:
         moves.append(f'<div class="move"><span class="verb">{m["verb"]}</span>'
                      f'<span class="mname">{html.escape(m["name"])}{side}</span><span class="mr">{right}</span></div>')
     moved = _moved_line(d["clv"])
+    # João, Dec 11, asked what "forecasts resolved" meant and why there were 246 of them: the line grades the blind
+    # first pass (every market a council forecast, bet on or not), not the bets, and says so.
+    screen = "Blind first pass (every market the council forecast, bets or not)"
     if d["resolved"] and d["brier"]:
-        judged = (f'{d["resolved"]} forecasts resolved · our Brier score {d["brier"]["ours"]:.3f} vs the crowd\'s '
-                  f'{d["brier"]["crowd"]:.3f} (lower wins) · day {d["day"]} of {TRIAL_DAYS}')
+        judged = (f'{screen}: {d["resolved"]} of {d.get("forecasts") or d["resolved"]} settled · Brier score, ours '
+                  f'{d["brier"]["ours"]:.3f} vs the crowd\'s {d["brier"]["crowd"]:.3f} (0 is perfect, 0.25 is always '
+                  f'saying 50%) · day {d["day"]} of {TRIAL_DAYS}')
     else:
-        judged = (f'Too early to judge: {d["resolved"]} of {TRIAL_RESOLVED} forecasts resolved, day '
+        judged = (f'{screen}: too early to judge, {d["resolved"]} of {TRIAL_RESOLVED} settled, day '
                   f'{min(d["day"], TRIAL_DAYS)} of {TRIAL_DAYS}.')
     css = f"""
     *{{box-sizing:border-box;margin:0;padding:0}}
