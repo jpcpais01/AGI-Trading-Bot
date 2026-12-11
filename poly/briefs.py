@@ -317,6 +317,38 @@ def seat_brief(session: str, role: str, k: int, ids: list[str], past: set[str], 
     return "\n".join(lines)
 
 
+NO_RECORD = ("no resolved forecasts yet: no buckets; lean against the known leans of model forecasters "
+             "(overconfident extremes, a Yes for the dramatic outcome).")
+
+
+def calibration_line(rows: list, note: str | None = None) -> str:
+    """The Quant's calibration line, written from the record itself: `score.calibration`'s (bucket, n, mean blind
+    number, how often it happened) rows, then the lean at each end in plain words. Dec 11: the chair's hand-written line
+    first said our numbers ran "too far from certainty at both ends" when the record said too low (toward No) at both;
+    it was corrected before any seat launched. `note` is a chair's line added after the record, never instead of it."""
+    if not rows:
+        return NO_RECORD + (f" Chair's note: {note}" if note else "")
+    n = sum(r[1] for r in rows)
+    buckets = "; ".join(f"{b}: we said {q:.0%} on {k}, {round(y * k)} happened" for b, k, q, y in rows)
+
+    def lean(sel: list, end: str) -> str | None:
+        k = sum(r[1] for r in sel)
+        if not k:
+            return None
+        tilt = sum(r[1] * (r[3] - r[2]) for r in sel) / k   # + : it happened more often than we said
+        if abs(tilt) < 0.05:
+            return f"about right {end} ({k} calls)"
+        way = "too low (toward No)" if tilt > 0 else "too high (toward Yes)"
+        return f"{way} {end} ({k} calls, {abs(tilt) * 100:.0f} points a call)"
+
+    parts = [x for x in (lean([r for r in rows if r[2] < 0.5], "under 50%"),
+                         lean([r for r in rows if r[2] >= 0.5], "from 50% up")) if x]
+    small = (" Small sample: correct only where the evidence is thin, and keep a number off the tail when the deciding "
+             "source is unread." if n < 30 else "")
+    return (f"{n} resolved blind numbers: {buckets}. Lean: {'; '.join(parts)}.{small}"
+            + (f" Chair's note: {note}" if note else ""))
+
+
 def write_all(session: str, out: Path, calibration: str, per_researcher: int = 5) -> dict:
     """Every phase 1 brief of one session, one file each, into `out`. Returns the counts."""
     rows = _rows(session)
