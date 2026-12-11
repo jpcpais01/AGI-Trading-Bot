@@ -1,7 +1,5 @@
-SHORTLIST 20261211-1342 · 45 agenda markets: 6 held (review them first), 0 already decided, 1 trade at our blind number, 0 near misses, 38 no trade
-Ranked soonest due first (João, 2026-12-06), the best return per day first within a day; only sides priced 75-95c that our blend rates higher still, in markets due within 30 days: the room ($26.09) holds every trade on the list
-  1. Taylor Swift pregnant before 2027? (id 1048199, culture)
-     ours 5.0% (seats 4 points apart) · market 23.0% (bid 0.220 / ask 0.240) · blend 11.1% · taker NO 5 @ 0.78 · $3.91 · worth $+0.53, 0.67% a day for 20 days
-No trade: our side priced outside 75-95c 21, edge under the bar 16, gap under twice the cost 1
-Room: $26.09 cash free · $74.91 deployed of the 100% cap (NAV $101.00) · 13 of 40 positions · the server's 24-hour limit leaves $150.00 · 0 of the server's 10 open-order slots taken
-Synced 3 live orders against 3 wallet trades: no change
+SHORTLIST 20261211-1342 · 45 agenda markets: 6 held (review them first), 1 already decided, 0 trade at our blind number, 0 near misses, 38 no trade
+Ranked soonest due first (João, 2026-12-06), the best return per day first within a day; only sides priced 75-95c that our blend rates higher still, in markets due within 30 days: the room ($22.18) holds every trade on the list
+No trade: our side priced outside 75-95c 19, edge under the bar 17, gap under twice the cost 2
+Room: $22.18 cash free · $78.82 deployed of the 100% cap (NAV $101.00) · 14 of 40 positions · the server's 24-hour limit leaves $146.10 · 1 of the server's 10 open-order slots taken
+Synced 4 live orders against 3 wallet trades: no change

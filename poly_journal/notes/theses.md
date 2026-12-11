@@ -5,11 +5,14 @@
 - Thesis: the CDC counter stood at 6,943 on the Dec 3 cut-off. 10,000 needs +3,057 in about three and a half weeks
   of posts (~780-870 a week), above every weekly pace this year except one 9-day catch-up print (~703 a week).
   November onset weeks ran ~400-470; holiday weeks slow reporting.
-- Exit if: two weekly posts in a row each add 800+ cases, or the CDC announces a backlog of unreported cases.
-- Our latest number: blind 6.0% -> informed 5.0% (Dec 10: HOLD).
-- Next date: Dec 11 (the Dec 10 cut-off's post), Dec 18, then the Christmas-week post (~Dec 23) and Dec 31.
-- Card: The US has its worst measles year in 35 years: 6,943 cases by Dec 3. We bet the CDC's count stays under
-  10,000 by New Year: it would need about 800 new cases a week through the holidays, faster than any week so far.
+- Exit if: the Dec 10 cut-off's post adds 1,000+ cases (Wisconsin's surge reaching the counter at full pace), two
+  weekly posts in a row each add 800+, or the CDC announces a backlog of unreported cases.
+- Our latest number: blind 4.5% -> informed 18.0% (Dec 11: HOLD).
+- Next date: Dec 12 (the Dec 10 cut-off's post, still missing on Dec 11), Dec 18, then the Christmas-week post (~Dec 23)
+  and Dec 31.
+- Card: The US has its worst measles year in 35 years: 6,943 cases by Dec 3, and Wisconsin's outbreak just added
+  about 500 in a week. We bet the CDC's count stays under 10,000 by New Year: it needs about 800 new cases a week
+  through the holidays, a pace that surge only just reaches.
 - Facts: CDC counter 5,182 (Nov 5 cut-off), 5,412 (Nov 12), 5,838 (Nov 19), 6,039 (Nov 24, Thanksgiving cut-off
   pulled forward to a Tuesday), 6,943 (Dec 3; 9-day window, no new outbreaks, 43 outbreaks in 2026). The CDC posted
   on Dec 31 in 2025. The page posts Thursday evening or Friday; Dec 24 and Dec 31 are Thursdays.
@@ -22,6 +25,11 @@
   state-sourced Johns Hopkins tally had 6,977 on Dec 3, only 34 above the CDC, so no hidden backlog; in 2025 the CDC
   posted Tue Dec 23 and Wed Dec 31 (Dec 30 cut-off), so ~27 days of data likely count and ~115-120 a day is needed
   against ~79 in late November.
+  Dec 11: still 6,943 at 15:03 UTC; the Dec 10 refresh moved only deaths (12 -> 13, a new uniform definition), the
+  data file still dated Dec 3. Wisconsin's health department (Dec 8 release): 1,666 cases since August (1,668 in
+  2026) against 1,141 on Dec 1, ~525 in a week (~205 after Dec 4), hospitalizations 26 -> 43, part of the jump
+  earlier infections reported late, four CDC Epi-Aid officers deployed; none of it on the CDC counter yet.
+  Pennsylvania 1,771 (Dec 2) -> 1,864 (Dec 9).
 
 ## 6018065 Houthis capture Taiz city by Dec 31: we hold NO
 - Status: held since 2026-12-08.
@@ -106,11 +114,16 @@
   keeps him in the administration and resolves No here (Waltz went from National Security Adviser to UN ambassador
   in May 2025).
 - Exit if: as 1796706, or a report that he would leave government altogether.
-- Our latest number: blind 7.0% -> informed 9.0% (Dec 8).
+- Our latest number: blind 6.0% -> informed 5.0% (Dec 11: HOLD).
 - Next date: Dec 17 (Senate Banking hearing).
 - Card: The same storm around Lutnick. We bet he stays somewhere in Trump's government through New Year: even if he
   loses Commerce, Trump tends to move loyalists to a new post rather than drop them.
 - Facts: as 1796706. Search on Dec 8 found no Lutnick news dated Dec 5-8.
+  Dec 10-11: the White House put him beside AG Blanche to announce charges over ~$2.5B of Nvidia-equipped servers
+  routed to China ("FBI of export controls", more indictments promised); the same day he cut short a press
+  conference over Nvidia questions; Trump says he has "not lost confidence"; Tillis (R) says resign, Cotton (R)
+  critical; per POLITICO he is courting GOP senators before Dec 17; the Dec 17 Senate Banking appearance stands
+  (public or closed-door disputed); no successor search found.
 
 ## 6026026 Russia captures Novyi Donbas by Dec 31: we hold NO
 - Status: held since 2026-12-08 (second council in the new wallet).
@@ -120,13 +133,16 @@
   (over Bilytske), where it seems to have sat since about Oct 23. ISW said "did not advance" on Dec 5, 6 and 7.
 - Exit if: ISW reports a Russian advance north of Bilytske toward Novyi Donbas, geolocated footage in the village, or
   advance shading within about 1 km of the intersection.
-- Our latest number: blind 5.0% -> informed 9.0% (Dec 8).
-- Next date: ISW's daily updates (about 23 before Dec 31).
+- Our latest number: blind 6.0% -> informed 6.0% (Dec 11: HOLD).
+- Next date: ISW's daily updates (about 20 before Dec 31; the last useful one ~Dec 30).
 - Card: Russia is pushing toward Dobropillia in eastern Ukraine. We bet the war map does not show it taking the
   village of Novyi Donbas by New Year: Russian squads have slipped in, but the line that counts has not moved closer
   in six weeks.
 - Facts: the rules use ISW's StoryMap (DeepStateMap if it is down); "Assessed Russian Infiltration Areas" and claims
   do not count; controlled terrain is 8.9 km south; a negotiated handover counts only with actual Russian control.
+  Dec 11: ISW's Dec 10 map unchanged (the intersection inside infiltration; the nearest advance edge 2.46 km SE, 2.45
+  on Dec 7); ISW recorded no Russian gains near Dobropillya Dec 5-10; DeepState (Dec 11) says Russia took Bilytske
+  overnight and advanced near Svitle, its occupied edge ~1.47 km from the intersection, the village itself grey.
 
 ## 7150916 Take-Two reports 48M+ GTA VI units before 2027: we hold NO
 - Status: held since 2026-12-08.
@@ -136,8 +152,8 @@
   at all, not how big the number would be.
 - Exit if: Take-Two or Rockstar announces a new units milestone, or Zelnick is booked for a December conference or
   interview.
-- Our latest number: blind 5.0% -> informed 5.5% (Dec 10: HOLD).
-- Next date: none scheduled (The Game Awards tonight, Dec 10, 7:30 PM ET; Take-Two's earnings in early February).
+- Our latest number: blind 5.5% -> informed 5.5% (Dec 11: HOLD).
+- Next date: none scheduled (Take-Two's earnings in early February, after the deadline).
 - Card: GTA VI is the biggest game launch ever, maybe 50 million copies in a week by outside counts. We bet Take-Two
   does not publish an official number that high before New Year: it gives units at earnings, and the next are in
   February.
@@ -148,6 +164,8 @@
   interview; outside tallies are all over 48M (Sensor Tower ~47M launch weekend, Alinea 57M, GameDiscoverCo 58.5M
   through Nov 30, which wccftech says "isn't an official one"); the rules' undefined "consensus of credible reporting"
   clause is the only route for them.
+  Dec 11: The Game Awards (Dec 10; GTA VI Game of the Year) passed with no units figure; no 8-K since Nov 20;
+  Alinea's ~60M (Dec 10) and other tallies of 53-60M do not count.
 
 ## 7287077 Jensen Huang's exit announced again by Dec 31: we hold NO
 - Status: held since 2026-12-08 (group huang with 6993355 since Dec 9; the pardon is its own event).
@@ -179,7 +197,7 @@
   it to hold back; nothing places Syrian troops in Yemen through Dec 8.
 - Exit if: the Syrian defence ministry or several named outlets report Syrian units operating inside Yemen, or a
   Syrian loss or capture inside Yemen is confirmed.
-- Our latest number: blind 4.0% -> informed 5.0% (Dec 8).
+- Our latest number: blind 3.5% -> informed 6.0% (Dec 11: HOLD).
 - Next date: none scheduled (the market may stay open to Jan 3 if entry is unclear on Dec 31).
 - Card: Syria now has soldiers in Saudi Arabia, next to the war with Yemen's Houthis. We bet none are confirmed inside
   Yemen by New Year: Damascus says they are trainers, and a claim of entry does not count.
@@ -187,6 +205,11 @@
   blamed a Houthi strike; Damascus called it a drill accident), the first official confirmation of Syrian troops in
   the kingdom; AP: a 600-strong special forces contingent was slated to follow; AFP (Nov) reported Syrians directing
   drones inside Yemen (disputed, anonymous); the Houthis took Mocha.
+  Dec 11: Middle East Eye (early December, two Western officials, anonymous) says Syrian drone specialists are
+  already deployed inside Yemen, a second outlet after AFP; neither says regular forces; the Houthis claimed the Dec 3
+  strike on border camps in Jazan and Asir housing Syrian personnel; Syria's Nov 9 denial stands; Saudi strikes on
+  Sanaa intensified Dec 9-10 after a Houthi strike on a Riyadh tower; nothing dated Dec 4-11 places Syrian regular
+  forces in Yemen.
 
 ## 2872613 Clavicular wears a yarmulke in 2026: we hold NO
 - Status: held since 2026-12-09.
@@ -195,12 +218,14 @@
   that trip, the likeliest occasion, produced no qualifying image, and the Dec 8 clarification ruled the Nov 14
   under-hat object out. Nothing Jewish-themed is scheduled.
 - Exit if: a credible report of a planned Israel trip, a synagogue or Western Wall visit, or a Jewish-themed stream.
-- Our latest number: blind 5.0% -> informed 4.0% (Dec 9).
-- Next date: none scheduled (Hanukkah ends Dec 12; his 21st birthday is Dec 17).
+- Our latest number: blind 4.5% -> informed 5.0% (Dec 11: HOLD).
+- Next date: Dec 17 (his 21st birthday; Hanukkah ends Dec 12; a promised Satoshi "reveal" ~Dec 22-23).
 - Card: A streamer who toured Tel Aviv in July had a betting market made on whether he would wear a kippah. We bet he
   does not by New Year: the trip passed without one, and the one near miss in November was ruled out.
 - Facts: JTA (Jul 12) on the trip dividing pro-Israel influencers; a Chabad rabbi gave him a Star of David necklace;
   he walked out of a Channel 13 interview; no December news found (searches Dec 9).
+  Dec 11: no sighting or Jewish-themed plan found; his news is a claim on a Dec 8-9 stream that he will name Satoshi
+  Nakamoto within two weeks; no new court date; no resolution proposal pending.
 
 ## 6993355 Another NVIDIA director's resignation or removal announced by Dec 31: we hold NO
 - Status: held since 2026-12-09 (group huang with 7287077).
@@ -239,6 +264,24 @@
   Dec 10 (headlines): the Kremlin says no new round is scheduled before the New Year (Latin Times, RBC-Ukraine,
   ua.news); at his Dec 10 press conference Putin set no timeline and invited Zelensky to Moscow, a venue Kyiv has
   refused; the CIA director says Moscow is betting on winter attrition.
+
+## 1048199 Taylor Swift announces a pregnancy before 2027: we hold NO
+- Status: held since 2026-12-11.
+- Thesis: Yes needs a credible announcement by Swift or her representatives (or a definitive consensus of credible
+  media reporting) by Dec 31, 11:59 PM ET. Rumors, outfit-reading, jokes and AI fakes do not count, and a pregnancy
+  kept private past Dec 31 resolves No. Married Jul 3, 2026: a pregnancy conceived this autumn would usually be
+  announced after the first trimester, which can fall after Dec 31.
+- Exit if: a statement from her camp, a People/Us Weekly-grade "sources confirm" report, or a named-source report.
+- Our latest number: blind 5.0% -> informed 6.5% (Dec 11: BUY NO).
+- Next date: Dec 13 (her 37th birthday, touted by fans as a reveal date), then Christmas and New Year's Eve.
+- Card: Rumors that Taylor Swift is pregnant swept the internet this month. We bet she does not announce it by New
+  Year: every clue so far is outfit-reading or unnamed tabloid sources, and couples usually wait past the first three
+  months.
+- Facts: married Jul 3, 2026 (her publicist confirmed it); a rumor wave Dec 2-10 (a gala Dec 2, a sweater at a Chiefs
+  game, the Toy Story 5 event Dec 6, the Academy/Chanel luncheon Dec 9, a holiday party video Dec 10); TMZ (Dec 9)
+  relays the Daily Mail's unnamed insiders: her stylist asked designers for one size up (2 to 4), darker hair "to
+  limit chemicals", "enjoying the suspense"; Kelce liked a bump-speculation reel; earlier waves (Dec 2025, Apr 2026, AI
+  images at Thanksgiving) came to nothing; nothing from her camp through Dec 10.
 
 ## Watched (not held)
 
