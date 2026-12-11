@@ -891,7 +891,8 @@ def test_card_shows_a_bet_that_settled_since_the_last_card():
     assert [p["market"] for p in d["positions"]] == ["23"], d["positions"]
     page = K.page(d)
     assert "Bets settled: 1 won, 1 lost (−$8.00)." in page and ">Won<" in page and "+$1.00" in page, page
-    assert "forecasts resolved" in page and "bets resolved" not in page, page    # forecasts, not the bets above
+    assert "Blind first pass (every market the council forecast, bets or not)" in page, page   # the screen...
+    assert "bets resolved" not in page, page                                                     # ...not the bets
     assert K._record_line({**d["record"], "sold": 2, "sold_pnl": 0.3}).endswith("Sold before the end: 2 (+$0.30).")
     for path in (C.TICKETS, C.FORECASTS, C.OUTCOMES, K.NAV):
         path.unlink()
