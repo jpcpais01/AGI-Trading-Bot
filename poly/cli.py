@@ -619,6 +619,11 @@ def cmd_status(args):
     if st.get("paused"):
         print(f"PAUSED: {st['paused']}")
     print(f"Mode: {st.get('mode', 'paper').upper()}" + (f" · wallet {st.get('wallet')}" if live else ""))
+    # Every chair reads the notes before its blind scan (Dec 11: three lessons carried crowd moves on held markets)
+    priced = wall.priced_notes(C.NOTES)
+    if priced:
+        print("NOTES LOOK PRICED: " + "; ".join(f"{n} lines {', '.join(map(str, ls))}" for n, ls in priced)
+              + ": a blind chair skips those lines; rewrite them price-free after the reveal")
     acct = _held()
     fc = L.forecasts()
     outs = L.outcomes()
@@ -1358,10 +1363,63 @@ def cmd_briefs(args):
     from . import briefs as BR
     session = _session(args)
     out = Path(args.out) if args.out else Path("/tmp/poly_briefs") / session
-    calibration = args.calibration or ("no resolved forecasts yet: no buckets; lean against the known leans of "
-                                       "model forecasters (overconfident extremes, a Yes for the dramatic outcome).")
+    # The record writes the Quant's line (Dec 11: a hand-written lean misread it); --calibration only adds a note
+    calibration = BR.calibration_line(SC.summary(L.forecasts(), L.outcomes()).get("calibration", []), args.calibration)
     n = BR.write_all(session, out, calibration)
     print(f"Briefs for {session}: {n['research']} researchers, {n['censor']} censors, {n['seat']} seats -> {out}/")
+
+
+ASK_ORDER = ("Actuary", "Beat reporter", "Rules lawyer", "Short-seller", "Quant")
+
+
+def cmd_asks(args):
+    """PHASE 2: the seats' asks, price-free, one file a market in /tmp/poly_asks/<s>/ (never beside the priced phase 2
+    briefs). `--market`: write each market's skeleton with the five blind reasons whole, every forecaster's number out
+    (Dec 11: a hand-scrubbed reason kept "Changed from 7" and three seats flagged a LEAK); the chair pastes phase 2's
+    facts into its sections. `--check`: before sending, each file's lines that may carry a price, a crowd's number, a
+    seat's number or an unfilled section (line numbers and kinds only)."""
+    session = _session(args)
+    folder = Path(args.out or f"/tmp/poly_asks/{session}")
+    if args.check:
+        files = sorted(folder.glob("*.md"))
+        flagged = 0
+        for f in files:
+            hits = wall.ask_hits(f.read_text())
+            if hits:
+                flagged += 1
+                print(f"{f.name}: " + "; ".join(f"line {i} {','.join(k)}" for i, k in hits))
+        print(f"Checked {len(files)} ask files in {folder}/: "
+              + (f"{flagged} with lines to look at (a fact's own number may stand; a price, a crowd's or a seat's "
+                 "number may not)" if flagged else "nothing flagged"))
+        return
+    if not args.market:
+        sys.exit("give --market <id> ... to write the ask skeletons, or --check to look them over")
+    found, _, _ = _collect(Path(args.root), session)
+    questions = {}
+    est_path = C.NOTES / "estimates.jsonl"
+    if est_path.exists():
+        for line in est_path.read_text().splitlines():
+            if line.strip():
+                r = json.loads(line)
+                if r.get("session") == session:
+                    questions[str(r.get("market"))] = r.get("question")
+    folder.mkdir(parents=True, exist_ok=True)
+    for mid in args.market:
+        seats = found.get(str(mid), {})
+        order = sorted(seats, key=lambda s: ASK_ORDER.index(s) if s in ASK_ORDER else 9)
+        reasons = "\n".join(f"- {s}: {wall.strip_own_numbers(seats[s][1]) or '(no reason given)'}" for s in order)
+        text = (f"# Phase 2 ask: {mid} {questions.get(str(mid), '?')}\n\n"
+                "Phase 2's researcher (<!-- when it searched -->).\n\n"
+                "## The facts (dated, sourced)\n<!-- phase 2's dated facts, whole, with every price, odd and crowd "
+                "reference taken out -->\n\n"
+                "## The schedule before the deadline\n<!-- what is scheduled -->\n\n"
+                "## The rules point\n<!-- the rules as they stand today -->\n\n"
+                "## The case for No\n<!-- -->\n\n## The case for Yes\n<!-- -->\n\n"
+                f"## The five blind reasons (numbers taken out)\n{reasons or '- (no seat lines found)'}\n\n"
+                f"## The ask\nReply with one line: `INFORMED {mid}: <p>% — <the new fact, or \"no change\">`. "
+                "You may answer one other seat by name.\n")
+        (folder / f"{mid}.md").write_text(text)
+        print(f"{folder}/{mid}.md: {len(seats)} blind reasons; paste the facts into its sections, then `asks --check`")
 
 
 def cmd_p2brief(args):
@@ -1878,7 +1936,8 @@ def main(argv=None):
                        "sheets (counts only)")
     p.add_argument("--session")
     p.add_argument("--out", help="where to write them (default /tmp/poly_briefs/<s>/, beside the phase 2 briefs)")
-    p.add_argument("--calibration", help="the Quant's calibration buckets, from `score --blind`")
+    p.add_argument("--calibration", help="a chair's note after the Quant's calibration line (the line itself is "
+                   "written from the record: our resolved blind numbers)")
     p.set_defaults(fn=cmd_briefs)
     p = sub.add_parser("p2brief", help="PHASE 2: write a phase 2 researcher's brief (prices with their time, refused "
                        "sites, a hard box)")
@@ -1889,6 +1948,15 @@ def main(argv=None):
     p.add_argument("--minutes", type=float, default=8.0)
     p.add_argument("--out", help="where to write it (default /tmp/poly_briefs/<s>/p2-<name>.md)")
     p.set_defaults(fn=cmd_p2brief)
+    p = sub.add_parser("asks", help="PHASE 2: write the seats' price-free ask files (the blind reasons, numbers "
+                       "out) or check them before sending")
+    p.add_argument("--session")
+    p.add_argument("--market", nargs="+", help="write a skeleton per market with its five blind reasons")
+    p.add_argument("--check", action="store_true", help="list each ask file's lines that may carry a price or a "
+                   "forecaster's number")
+    p.add_argument("--root", default="/tmp", help="where the seats' folders are (ROOT/seat_<role>/<s>/)")
+    p.add_argument("--out", help="the asks folder (default /tmp/poly_asks/<s>/)")
+    p.set_defaults(fn=cmd_asks)
     p = sub.add_parser("past", help="PHASE 2: earlier councils' numbers, decisions and notes on a market")
     p.add_argument("--session")
     p.add_argument("--market", required=True)

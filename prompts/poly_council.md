@@ -115,8 +115,8 @@ parallel agents, launch in waves of about ten and start the next wave as the fir
 - **Quant.** "You turn arguments into numbers. Decompose (P(A) = P(A|B)P(B) + ...), build the simple model the
   question deserves (an Elo from results, a polling average with a realistic error, a hazard rate, a count's
   Poisson tail), check that linked markets add up (the outcomes of one event sum to 100%), and read our own
-  calibration record (the chair pastes the buckets of `python -m poly score --blind` into your brief) to correct
-  the room's known lean."
+  calibration record (`briefs` writes our resolved blind numbers' buckets, and the lean they show, into your
+  brief) to correct the room's known lean."
 
 **The oath**, at the top of every seat's brief, which the seat writes as the three lines of `oath.txt` in its folder:
 1. the bias I could bring to these markets (a political lean from training, a famous team, a Yes for the dramatic
@@ -134,7 +134,9 @@ pledge: "Evidence-based convictions are welcome. Identity, ideology, fandom and 
   digits>.json` answers where www.sec.gov refuses tools).
 - **Science and health counts** (measles cases, an outbreak declared): the agency's counting rules and schedule, the
   last four official prints with their dates and cut-offs and the weekly growth they imply, reporting lags and
-  revisions, how the agency posted over the last holidays; who declares an outbreak and by what criteria.
+  revisions, how the agency posted over the last holidays; for a national count, the largest contributors' own
+  latest counts, each dated (state health departments can lead the CDC counter by days to weeks); who declares an
+  outbreak and by what criteria.
 - **Weather: never** (João, 2026-12-06: "from now on dont trade weather markets"). No temperature, rain, snow,
   storm, heat or climate-record market is put on an agenda, forecast or bought: the scan drops them
   (`scan.weather`), `size` and the executor refuse them, and one held from before rides to its settlement with no
@@ -179,8 +181,9 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
    `/tmp/poly_briefs/<s>/` (`research-<k>.txt`, `censor-<k>.txt`, `seat-<role>-<k>.txt`), exactly as the steps below
    describe them: launch each member with its name, the date and "your brief is the file ...: read it first and
    follow it exactly" (Dec 5: the chair wrote ~40 briefs by hand each council; a generated brief cannot drop a
-   standard question, a held market's earlier findings or a seat's folder rule). Paste the Quant's calibration
-   buckets with `--calibration "<the buckets of score --blind>"` once forecasts have resolved.
+   standard question, a held market's earlier findings or a seat's folder rule). The Quant's calibration line is
+   written from the record (Dec 11: a hand-written lean said the opposite of the buckets); `--calibration "<..>"`
+   only adds a chair's note after it.
 1. **Researchers.** Deal the agenda, in order, five markets to a researcher (`researcher-1` to `researcher-10`). Brief:
    the session id; its market ids ("their sheets are in `research/<s>/markets.md`; search the sheet for each id");
    its output, one file a market: `poly_journal/ledger/raw/<s>/<market id>.md`; the time box: about 15 minutes and
@@ -230,8 +233,11 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
    the debate happens in phase 2, market by market, where it can change money.
    A seat that cannot estimate a market without one fact may ask for it (`Q <id>: ...`, in its reply and below its
    ESTIMATE lines in its finals file): when time allows, the chair sends those to one researcher (raw → censor → lint)
-   and the seat finishes; otherwise the seat estimates without it and says so in its line. `forecast --collect` keeps
-   the questions with the market's blind number and `p2brief` hands them to the phase 2 researcher.
+   and the seat finishes; otherwise the seat estimates without it and says so in its line. When that censor also files
+   a fact under a linked market of another batch, the re-ask names only the card ids in the seat's own batch file
+   (Dec 11: a re-ask named 7500-7543 while 7523-7526 sat in batch 3's file, and two seats read them as missing
+   answers). `forecast --collect` keeps the questions with the market's blind number and `p2brief` hands them to the
+   phase 2 researcher.
 5. **Record.** `python -m poly forecast --collect` reads every seat's finals file and records each agenda market's
    blind number (the median; the spread is kept, and seats more than 20 points apart halve the stake). It prints counts
    only. A market listed MISSING needs the missing seats' lines (SendMessage to them by name), then collect again; a
@@ -282,7 +288,10 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
       ignored them) and never a ledger path (seats may not open `poly_journal/ledger/`; paste the facts inline, or,
       for a long ask, write it to a price-free file in its own folder, `/tmp/poly_asks/<s>/`, never beside the priced
       phase 2 briefs in `/tmp/poly_briefs/`, and tell the seat "open only that file there"; Dec 5 ran every ask this
-      way and no seat reported a price). Not
+      way and no seat reported a price). `python -m poly asks --market <id> ...` writes each file's skeleton with the
+      five blind reasons whole and every forecaster's number out (Dec 11: a hand-scrubbed reason kept "Changed from
+      7" and three seats flagged a LEAK); paste phase 2's facts into its sections, then `python -m poly asks --check`
+      lists any line that may still carry a price, a crowd's number, a seat's number or an empty section. Not
       the chair's condensation either: on Dec 5 a condensed Lutnick ask left out four dated facts, the seats said
       62.5% and `size` printed a No; with the facts whole they said 80.5% and the edge was gone. Each seat may answer
       one other seat by name in the same reply. The informed number is their median. No new fact, no change: the

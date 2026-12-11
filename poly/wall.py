@@ -238,3 +238,79 @@ def lint_session(session: str, research: Path | None = None, ledger: Path | None
     return {"cards": len(cards), "clean": len(clean), "held": [(c["id"], c["hits"]) for c in held],
             "sealed": snap_path.exists(), "files": len(files),
             "blind_folder": any(f.parent == research for f in files)}
+
+
+# ---- the council's own files: the notes every chair reads before its blind scan, the asks every seat reads ----
+
+# Dec 11: three Dec 10 lessons in notes/lessons.md carried crowd moves on held markets ("the measles 9,000 rung 12c ->
+# 80c in a week", "Taiz Yes +8.5 points in a day", "the Mamdani Yes ran 16.5% -> 82.5%") and Dec 8's "above the crowd";
+# every chair reads the notes before its blind scan. Our own numbers may stand in the notes; a price, a crowd move or
+# where the crowd sat may not.
+NOTE_CENTS = re.compile(r"(?<![\w.$€£])\d{1,2}(?:\.\d+)?\s?(?:c|¢)(?!\w)")
+NOTE_MOVE = re.compile(r"\b(?:Yes|No)\b[^.;\n]{0,40}?(?:[+-]\d+(?:\.\d+)?\s*points?\b|"
+                       r"\d+(?:\.\d+)?%\s*(?:→|->|to)\s*\d+(?:\.\d+)?%)")
+NOTE_CROWD = re.compile(r"\b(?:crowd|the market|price[sd]?|odds)\b[^.;\n]{0,50}?\d+(?:\.\d+)?\s*(?:%|¢|points?\b)"
+                        r"|\d+(?:\.\d+)?\s*(?:%|¢|points?\b)[^.;\n]{0,50}?\b(?:the crowd|the market)\b", re.I)
+NOTE_SIDE = re.compile(r"\b(?:above|below|over|under)\s+the\s+(?:crowd|market)\b|\bthe crowd (?:had|made|put)\b", re.I)
+
+
+def priced_lines(text: str) -> list[int]:
+    """The line numbers of a notes file that look priced: a price in cents, a side's move in points or from one % to
+    another, a number beside the crowd or the market, or where the crowd sat against us. Line numbers only: the caller
+    may be blind."""
+    return [i for i, line in enumerate(text.splitlines(), 1)
+            if any(p.search(line) for p in (NOTE_CENTS, NOTE_MOVE, NOTE_CROWD, NOTE_SIDE))]
+
+
+def priced_notes(folder: Path) -> list[tuple[str, list[int]]]:
+    """(file name, priced line numbers) for every notes/*.md that has any."""
+    out = []
+    for p in sorted(Path(folder).glob("*.md")):
+        lines = priced_lines(p.read_text())
+        if lines:
+            out.append((p.name, lines))
+    return out
+
+
+# Dec 11: a phase 2 ask carried a seat's blind reason that began "Changed from 7:" (its earlier number, written without
+# a % sign) and three seats flagged a LEAK. The reasons reach the seats with every forecaster's number out; a fact's
+# own number (cases, km, units, dates) stays.
+_UNITS = r"(?!\s*(?:km|kms|miles?|cases?|days?|weeks?|months?|years?|units?|sq|[MBK]\b|million|billion|deaths?|dead|" \
+         r"people|troops|seats?|votes?|counties|states|hours?|minutes?|points? of|percentile))"
+OWN_NUMBER = [
+    (re.compile(r"~?\d+(?:\.\d+)?\s*%?\s*[-–]\s*~?\d+(?:\.\d+)?\s*(?:%|percent\b|pct\b)", re.I), "[n]"),
+    (re.compile(r"~?\d+(?:\.\d+)?\s*(?:%|percent\b|per\s?cent\b|pct\b|pp\b)", re.I), "[n]"),
+    (re.compile(r"(?i)\b((?:changed|unchanged|moved|raised|lifted|cut|lowered|trimmed|nudged|revised|went|up|down|"
+                r"stay|stays|stayed|hold|holds|held|keep|kept|sit|sits)\s+(?:from\s+|to\s+|at\s+)?)~?"
+                r"\d{1,2}(?:\.\d+)?(?![\d,.%])" + _UNITS), r"\1[n]"),
+    (re.compile(r"(\[n\]\s*(?:->|→|to)\s*)~?\d{1,2}(?:\.\d+)?(?![\d,.%])" + _UNITS), r"\1[n]"),
+    (re.compile(r"(?<![\d.])0\.\d+\b"), "[n]"),
+    (re.compile(r"\b1\s+in\s+\d+\b"), "[n]"),
+]
+
+
+def strip_own_numbers(text: str) -> str:
+    """A seat's reason with every number of its own forecast taken out ("[n]")."""
+    for pattern, repl in OWN_NUMBER:
+        text = pattern.sub(repl, text)
+    return text
+
+
+def ask_hits(text: str) -> list[tuple[int, list[str]]]:
+    """(line number, hit kinds) for every line of a phase 2 ask that may carry a price, a crowd's number or a
+    forecaster's number: the cards' own check, the notes' price patterns, and a seat number left in a reason."""
+    out = []
+    in_reasons = False
+    for i, line in enumerate(text.splitlines(), 1):
+        if line.startswith("## "):
+            in_reasons = "blind reasons" in line.lower()
+        kinds = list(check(line))
+        kinds += [k for k, p in (("cents", NOTE_CENTS), ("move", NOTE_MOVE), ("crowd-number", NOTE_CROWD),
+                                 ("crowd-side", NOTE_SIDE)) if p.search(line)]
+        if in_reasons and strip_own_numbers(line) != line:
+            kinds.append("seat-number")
+        if "<!--" in line:
+            kinds.append("unfilled")
+        if kinds:
+            out.append((i, sorted(set(kinds))))
+    return out
