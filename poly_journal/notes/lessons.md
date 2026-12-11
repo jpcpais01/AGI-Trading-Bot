@@ -16,9 +16,9 @@
 - 2026-12-08: **seats saw the whole-session clean card file rewritten mid-read**: each batch now reads its own
   cards.clean-<k>.jsonl, written atomically (PR 91). The scan now prints its funnel counts last, so a tail of
   its output keeps them.
-- 2026-12-08: **the stats card called the spread a crowd move.** On the day of the buys it said the crowd had moved
-  against us by 0.7 points a bet; no price had moved, the 0.7 was the half-spread and fee of buying at the ask. The
-  scorecard now keeps the two apart (PR 92).
+- 2026-12-08: **the stats card called the spread a crowd move.** On the day of the buys it reported a move against us
+  when no price had moved: what it measured was the half-spread and fee of buying at the ask. The scorecard now keeps
+  the two apart (PR 92).
 - 2026-12-08 (second council, PR 93): **the censors were split, as the watch line above said.** Censors ran 19-39
   minutes and gated the seats (one wrote nothing for 33 minutes, one hit the output limit after six files). Now one
   censor a researcher, its cards written one file a market. The blind pass still closed at 68 minutes.
@@ -27,14 +27,14 @@
   whole (PR 93). The agenda was rescanned before any research.
 - 2026-12-08: **a stale base rate flipped a market.** The blind room priced the next Russia-Ukraine senior meeting at
   7% on "no talks since February"; phase 2 found a round in Abu Dhabi on Nov 10-11 and a next round "agreed", and
-  the room went to 27%, above the crowd. The recency questions from PR 91 asked for the last seven days and the most
+  the room went to 27%. The recency questions from PR 91 asked for the last seven days and the most
   recent comparable case; for "the next X by a date" markets the first search is the latest X itself, dated.
 - 2026-12-08: **seats flag their own room's numbers.** Two counted the other seats' blind numbers in a phase 2 ask
   as a LEAK, three the heading "the council's side". Asks now carry the reasons without numbers (PR 93).
 - 2026-12-08: **official page vs press (confirmed Dec 9: Chiesa won).** In the Swiss by-election the seats priced
   Chiesa at 3.5% on press reports of an Aeschi-Graber ticket, discounting the researcher's read of the parliament's own
-  page (Aeschi and Chiesa); the crowd had Chiesa the favourite. No trade (our side was outside the band). The rule is
-  now in the seats' brief: an official source beats press reports of the same fact.
+  page (Aeschi and Chiesa), and Chiesa won. No trade (our side was outside the band). The rule is now in the seats'
+  brief: an official source beats press reports of the same fact.
 - 2026-12-09: **no tail number without the deciding fact.** The Grinch reached #2 after the seats gave it 3%, while
   the chart that decides it (FlixPatrol) refused every fetch; with Chiesa that is two tail misses in a day where the
   deciding source was unread or overruled. The seats' brief now says: when the source that settles the market went
@@ -62,13 +62,15 @@
 - 2026-12-10: **an EVENT scan had no seat briefs** (no batch file under eleven markets): every scan now writes its
   batches and `briefs` seats the EVENT three (PR 101). **Nudge at the box**: researcher-1 ran ~17 minutes against
   10 while the chair waited idle; the chair sends "write what you have now" at the box, not after it.
-- 2026-12-10 (13:42 council): **the no-news jump was wrong this time.** The Mamdani Yes ran 16.5% → 82.5% the day
+- 2026-12-10 (13:42 council): **the no-news jump was wrong this time.** The Mamdani Yes jumped abruptly the day
   before TIME's reveal on no published source; the EVENT chair read it as informed flow and feared a loss; the rule
   (sell only when the market is 4+ points over our number) held. TIME named Dario Amodei alone and the No settled
   (+$1.00). One case, so no new rule: abrupt no-news jumps still get no extra weight in the blend.
-- 2026-12-10: **the crowd chases thin books.** Taiz Yes +8.5 points in a day on ~$9k traded, the measles 9,000 rung
-  12c → 80c in a week on a $2.6k book, both with the deciding source unmoved (no report inside Taiz; the CDC counter
-  flat since Dec 4). The seats held their numbers; Friday's CDC post and Dec 31 score who was right.
+- 2026-12-10: **the crowd chases thin books.** The Taiz Yes jumped in a day on ~$9k traded and the measles 9,000 rung
+  ran up in a week on a $2.6k book, both with the deciding source unmoved (no report inside Taiz; the CDC counter
+  flat since Dec 4). The seats held their numbers; Friday's CDC post and Dec 31 score who was right. **Corrected Dec
+  11:** on measles the run-up had a source we lacked: Wisconsin's own Dec 8 count was up ~525 in a week, none of it on
+  the CDC counter yet. We had read only the CDC (see the Dec 11 lesson on state counts).
 - 2026-12-10: **a market can settle mid-council.** The Mamdani book lost its bid (reveal crashed), then the CLOB
   dropped the book (review --live crashed). The tools now use a missing side's bound and fall back to the sealed
   quote (PRs 102, 103).
@@ -78,3 +80,22 @@
 - 2026-12-10: **same-day news needs the extended search.** Two researchers found nothing dated Dec 10 (Putin's press
   conference, TIME's pick) on the standard index; one extended search found the press conference (PR 103). Also:
   three of eight phase 2 researchers ran 9.5-11 minutes against 8 with the nudge sent at 8; send it at 7.
+- 2026-12-11: **our own notes leaked prices to the chair.** Before the blind scan the chair read this file, whose Dec 10
+  lines carried crowd moves on held markets (and Dec 8's where the crowd sat). No seat reads lessons, and the chair
+  flagged LEAKED. The lines above are rewritten without prices, and `poly status` now prints `NOTES LOOK PRICED` with
+  the line numbers of any notes line that carries a price, a crowd move or where the crowd sat, so a blind chair skips
+  them (PR 105). Lessons say what we did and what the facts were, never where the crowd stood.
+- 2026-12-11: **a hand-scrubbed ask leaked a seat's number.** The Actuary's blind reason kept "Changed from" and its
+  earlier number with no % sign; three seats flagged a LEAK and set it aside. `poly asks` now writes each phase 2 ask
+  with the five blind reasons whole and every forecaster's number out, and `poly asks --check` lists any line that
+  may still carry one (PR 105).
+- 2026-12-11: **state counts lead the national counter.** Phase 1 asked only for the CDC's prints, which had not moved
+  since Dec 4; phase 2 found Wisconsin's Dec 8 release (~525 new cases in a week), and the seats' measles number went
+  from 4.5% to 18%. The science playbook now asks for the largest contributors' own latest counts, each dated (PR 105).
+- 2026-12-11: **the calibration line comes from the record.** Hand-written, it first misread the buckets ("too far from
+  certainty"; the record says too low at both ends) and was corrected before any seat launched; `poly briefs` now
+  writes it (PR 105). Also: a question round's re-ask names only the card ids in that seat's own batch file (two seats
+  read another batch's copies as missing answers).
+- 2026-12-11: **three researchers came back thin.** At the 15-minute box researchers 6-8 had 18-21 of ~30 questions
+  unanswered (the others 2-11); 8-minute top-ups closed most of the gap and the blind pass ended at 79 minutes against
+  75. Watch it: if it happens twice more, give each researcher fewer markets (ten researchers, not nine).
