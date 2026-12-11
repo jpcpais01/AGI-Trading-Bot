@@ -14,3 +14,4 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -q -r requirements.txt
       - run: ./tests_smoke.sh
+      - run: node market-browser/test.mjs   # the market browser's rules, offline
