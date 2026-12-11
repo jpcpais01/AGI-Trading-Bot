@@ -22,6 +22,8 @@ function fmtUsd(v) {
 const money = (v) => (v < 1e5 ? `$${Math.round(v).toLocaleString('en-US')}` : fmtUsd(v));
 const shares = (s) => (s < 1e5 ? Math.round(s).toLocaleString('en-US') : fmtUsd(s).slice(1));
 const cents = (p) => (p == null || !Number.isFinite(p) ? '–' : p < 0.01 ? `${(p * 100).toFixed(1)}¢` : `${Math.round(p * 1000) / 10}¢`);
+// A book's spread and midpoint: to a hundredth of a cent, so a 57.3/57.4 book reads 57.35¢, not 57.3¢.
+const centsFine = (p) => (p == null || !Number.isFinite(p) ? '–' : `${+(p * 100).toFixed(2)}¢`);
 function chg(d, cls = '') {
   if (d == null || !Number.isFinite(d)) return '';
   const pts = d * 100;
@@ -1316,7 +1318,7 @@ function drawBook() {
   el.innerHTML = `<div class="ob">
     <div class="obh"><span>Price</span><span>Shares</span><span>Total</span></div>
     ${asks.length ? asks.slice().reverse().map((l) => row(l, 'ask')).join('') : '<div class="obe">No one is selling</div>'}
-    <div class="obm"><span>${spread != null ? `Spread ${cents(spread)}` : 'No spread'}</span>${mid != null ? `<span>Midpoint ${cents(mid)}</span>` : ''}</div>
+    <div class="obm"><span>${spread != null ? `Spread ${centsFine(spread)}` : 'No spread'}</span>${mid != null ? `<span>Midpoint ${centsFine(mid)}</span>` : ''}</div>
     ${bids.length ? bids.map((l) => row(l, 'bid')).join('') : '<div class="obe">No one is buying</div>'}
   </div>`;
 }
