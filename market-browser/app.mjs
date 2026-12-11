@@ -8,6 +8,7 @@ const H = 3600e3;
 const DAY = 24 * H;
 const PENDING = new Set(['pending', 'proposed', 'disputed']);
 const canHover = matchMedia('(hover: hover)').matches;
+const tick = () => { if (!canHover && navigator.vibrate) { try { navigator.vibrate(8); } catch { /* not allowed */ } } };
 
 const fmtPct = (p) => (p == null || !Number.isFinite(p) ? '–' : p < 0.005 ? '<1%' : p > 0.995 ? '>99%' : `${Math.round(p * 100)}%`);
 const trim0 = (s) => s.replace(/\.0(?=[KMB]$)/, '');
@@ -192,7 +193,7 @@ const state = {
   events: [], byId: new Map(), at: 0, loadedAt: 0, error: null, loading: true,
   query: '', found: [], searching: false, shown: 120,
   open: null, detail: null, view: urlView(),
-  starFetched: new Map(), starLoading: false,
+  starFetched: new Map(), starLoading: false, fromCache: false,
 };
 
 // ---------- stars (kept in this browser) ----------
@@ -589,6 +590,10 @@ listEl.addEventListener('error', (ev) => {
   img.replaceWith(d);
 }, true);
 function renderTopics(counts) {
+  if (state.loading && !state.events.length && state.view !== 'starred') {
+    $('#topics').innerHTML = [40, 72, 58, 64, 70, 56].map((w) => `<span class="chip ghost" style="width:${w}px" aria-hidden="true"></span>`).join('');
+    return;
+  }
   const order = ['all', 'politics', 'world', 'sports', 'finance', 'tech', 'culture', 'crypto', 'esports', 'science', 'other'];
   $('#topics').innerHTML = order.filter((k) => k === 'all' || counts[k] || prefs.topic === k)
     .map((k) => `<button type="button" class="chip" data-topic="${k}" aria-pressed="${prefs.topic === k}">${k === 'all' ? 'All' : TOPICS[k]}</button>`).join('');
@@ -625,36 +630,63 @@ function renderStatus() {
   const now = Date.now();
   const age = state.at ? now - state.at : 0;
   el.classList.toggle('err', !!state.error && !state.events.length);
+  el.classList.toggle('wait', !state.error && !state.events.length);
   el.classList.toggle('stale', !!state.events.length && (age > 5 * 60e3 || !!state.error));
   $('#statusText').textContent = !state.events.length ? (state.error ? 'Offline' : 'Loading') : age > 5 * 60e3 ? `Updated ${ago(state.at, now)}` : 'Live';
   el.title = state.at ? `Prices from ${tf.full.format(state.at)}. Click to refresh.` : 'Refresh';
 }
 
 // ---------- data ----------
+// The browser keeps a copy of the last feed, so the app opens on it at once (like a native app) and refreshes it
+// in the background. A copy older than 12 hours is not shown.
+const FEED_CACHE = 'markets-feed-v1';
+async function readCachedFeed() {
+  try {
+    if (!('caches' in window)) return null;
+    const r = await (await caches.open(FEED_CACHE)).match('/api/feed');
+    const feed = r ? await r.json() : null;
+    return feed && Array.isArray(feed.events) && feed.events.length && Date.now() - (feed.at || 0) < 12 * 3600e3 ? feed : null;
+  } catch { return null; }
+}
+function keepFeed(res) {
+  if (!('caches' in window)) return;
+  caches.open(FEED_CACHE).then((c) => c.put('/api/feed', res)).catch(() => {});
+}
+function useFeed(feed) {
+  state.events = feed.events;
+  state.byId = new Map(feed.events.map((e) => [e.id, e]));
+  for (const e of state.found) if (!state.byId.has(e.id)) state.byId.set(e.id, e);
+  state.at = feed.at || Date.now();
+}
 let inflight = null;
 async function load(force = false) {
   if (inflight) return inflight;
+  // the logo turns while the list is empty, shows a kept copy, or the user asked for a refresh; not on quiet refreshes
+  if (force || !state.events.length || state.fromCache) document.body.classList.add('fetching');
   inflight = (async () => {
     try {
       let feed;
       try {
-        feed = await api(force ? `/api/feed?t=${Date.now() >> 15}` : '/api/feed');
+        const res = await fetch(force ? `/api/feed?t=${Date.now() >> 15}` : '/api/feed', { headers: { accept: 'application/json' } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const copy = res.clone();
+        feed = await res.json();
+        if (feed && Array.isArray(feed.events) && feed.events.length) keepFeed(copy);
       } catch {
         // no feed function (or it failed): build the same feed here, through the proxy or straight from Gamma
         try { feed = await buildFeed((u) => api(u), Date.now(), '/gamma'); } catch { feed = await buildFeed((u) => api(u), Date.now(), GAMMA); }
       }
       if (!feed || !Array.isArray(feed.events)) throw new Error('Unexpected answer');
-      state.events = feed.events;
-      state.byId = new Map(feed.events.map((e) => [e.id, e]));
-      for (const e of state.found) if (!state.byId.has(e.id)) state.byId.set(e.id, e);
-      state.at = feed.at || Date.now();
+      useFeed(feed);
       state.loadedAt = Date.now();
       state.error = null;
+      state.fromCache = false;
     } catch (err) {
       state.error = String(err.message || err);
     } finally {
       state.loading = false;
       inflight = null;
+      document.body.classList.remove('fetching');
       render(); renderStatus();
       if (state.view === 'starred') ensureStarred();
     }
@@ -781,6 +813,7 @@ async function copyAll(btn) {
   const links = (view?.rows || []).filter((r) => r.e.slug).map((r) => pmLink(r.e));
   if (!links.length) return;
   const ok = await copyText(links.join('\n'));
+  if (ok) tick();
   toast(ok ? `Copied ${plural(links.length, 'link', 'links')}, one per line` : 'Couldn’t copy the links');
   if (!ok || !btn.isConnected) return;
   const was = btn.innerHTML;
@@ -890,8 +923,37 @@ function openPop() {
   pop.style.left = `${Math.max(12, Math.min(window.innerWidth - 396, r.right - 384))}px`;
   pop.style.maxHeight = `${Math.max(320, window.innerHeight - r.bottom - 20)}px`;
   pop.classList.add('show'); scrim.classList.add('show'); fbtn.setAttribute('aria-expanded', 'true');
+  syncBars();
 }
-function closePop() { pop.classList.remove('show'); scrim.classList.remove('show'); fbtn.setAttribute('aria-expanded', 'false'); }
+function closePop() { pop.classList.remove('show'); scrim.classList.remove('show'); fbtn.setAttribute('aria-expanded', 'false'); syncBars(); }
+
+// The phone's filter sheet follows a drag down on its header and closes past a point, like a native sheet.
+(() => {
+  const head = pop.querySelector('.ph');
+  let y0 = 0; let t0 = 0; let dy = 0; let dragging = false;
+  head.addEventListener('pointerdown', (ev) => {
+    if (ev.pointerType === 'mouse' || window.innerWidth > 700 || ev.target.closest('button')) return;
+    dragging = true; y0 = ev.clientY; t0 = performance.now(); dy = 0;
+    head.setPointerCapture(ev.pointerId);
+    pop.classList.add('drag');
+  });
+  head.addEventListener('pointermove', (ev) => {
+    if (!dragging) return;
+    dy = Math.max(0, ev.clientY - y0);
+    pop.style.transform = `translateY(${dy}px)`;
+    scrim.style.opacity = String(Math.max(0, 1 - dy / 420));
+  });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    const fast = dy > 24 && dy / Math.max(1, performance.now() - t0) > 0.5;
+    pop.classList.remove('drag');
+    pop.style.transform = ''; scrim.style.opacity = '';
+    if (dy > 110 || fast) closePop();
+  };
+  head.addEventListener('pointerup', end);
+  head.addEventListener('pointercancel', end);
+})();
 fbtn.addEventListener('click', () => (pop.classList.contains('show') ? closePop() : openPop()));
 scrim.addEventListener('click', () => { if (pop.classList.contains('show')) closePop(); else if (window.innerWidth < 1180) closeDrawer(); });
 $('#fdone').addEventListener('click', closePop);
@@ -920,6 +982,7 @@ function starToggle(id, fromDrawer) {
   if (!e) return;
   const was = isStarred(id);
   toggleStar(e);
+  tick();
   if (was) toast('Removed from starred', 'Undo', () => { if (!isStarred(id)) { toggleStar(e); bumpStarBtn(); } });
   else { bumpStarBtn(); if (fromDrawer && !canHover) toast('Starred'); }
 }
@@ -957,6 +1020,7 @@ async function copyLink() {
   const det = state.detail;
   if (!det || !det.slug) return;
   const ok = await copyText(pmLink(det));
+  if (ok) tick();
   clearTimeout(copyTimer);
   copyBtn.className = `copy-pm ${ok ? 'done' : 'fail'}`;
   copyBtn.innerHTML = ok ? `${ICON.check}<span>Copied</span>` : `${ICON.copy}<span>Couldn’t copy</span>`;
@@ -981,6 +1045,7 @@ async function openEvent(id, slug, push = true) {
   document.body.classList.add('open');
   drawer.setAttribute('aria-hidden', 'false');
   scrim.classList.add('dim');
+  syncBars();
   copyIdle(); drawStarBtn(); markSelected();
   if (det.slug) $('#dlink').href = pmLink(det);
   if (det.rec) { det.sel = defaultSel(det.rec); drawDetail(); } else dbody.innerHTML = '<div class="dskel">Loading…</div>';
@@ -997,6 +1062,7 @@ function closeDrawer({ pop: fromPop = false, direct = false } = {}) {
   document.body.classList.remove('open');
   drawer.setAttribute('aria-hidden', 'true');
   scrim.classList.remove('dim');
+  syncBars();
   markSelected();
   clearInterval(detailTimer);
   if (!fromPop) writeUrl(false);
@@ -1351,9 +1417,32 @@ document.addEventListener('keydown', (ev) => {
   }
 });
 
+// ---------- system bars and the app bar ----------
+// The status bar takes the colour of what sits under it: the page, a full-screen market (phones), or the dimmed page
+// under a sheet. (An installed app's bottom bar takes the manifest's colour, which the page cannot change.)
+const BARS = { light: { base: '#f3f3f6', panel: '#ffffff', dim: '#aaaaac' }, dark: { base: '#0a0a0c', panel: '#131316', dim: '#070708' } };
+const barMetas = [...document.querySelectorAll('meta[name="theme-color"]')];
+function syncBars() {
+  const w = window.innerWidth;
+  const mode = pop.classList.contains('show') ? 'dim' : state.detail ? (w <= 700 ? 'panel' : w < 1180 ? 'dim' : 'base') : 'base';
+  for (const m of barMetas) m.setAttribute('content', BARS[(m.getAttribute('media') || '').includes('dark') ? 'dark' : 'light'][mode]);
+}
+window.addEventListener('resize', syncBars, { passive: true });
+const onScroll = () => document.body.classList.toggle('scrolled', window.scrollY > 2);
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+document.addEventListener('touchstart', () => {}, { passive: true }); // lets iOS show :active press states
+
 // ---------- start ----------
 renderPop();
 render();
+readCachedFeed().then((feed) => {
+  if (!feed || state.events.length) return;
+  useFeed(feed);
+  state.fromCache = true; state.loading = false;
+  render(); renderStatus();
+  if (state.view === 'starred') ensureStarred();
+});
 load();
 if (state.view === 'starred') ensureStarred();
 const deep = new URL(location.href).searchParams.get('m');

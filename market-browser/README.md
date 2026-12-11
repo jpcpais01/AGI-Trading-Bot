@@ -25,6 +25,11 @@ never trades and holds no keys. Not part of the council.
   them, closed ones included, and copies all their Polymarket links at once, one per line. Opening a market or the
   starred page adds a history step, so Back closes it again. Keys: `/` search, Enter opens the best match, Esc
   closes, J/K step through markets, C copies the link, S stars.
+- Installed on a phone (Add to Home screen) it behaves like an app: it opens at once on the last list it saw (the
+  browser keeps a copy of the feed for 12 hours) and refreshes behind it while the logo's ring turns; the status bar
+  takes the colour of the screen under it; the filter sheet slides up and closes with a drag down. An installed
+  Android app paints its bottom bar and launch screen in the manifest's colour, which is dark to match dark mode
+  (Android re-reads the manifest about once a day; reinstalling applies a change at once).
 - `vercel.json` proxies `/gamma`, `/data` and `/clob` to Polymarket's APIs on the same origin, so the page works
   where those hosts are blocked, and skips builds when nothing in this folder changed.
 
