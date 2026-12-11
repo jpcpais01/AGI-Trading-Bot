@@ -15,9 +15,16 @@ never trades and holds no keys. Not part of the council.
   (not the end date, which is often a week-long buffer), a date the rules name ("scheduled for December 12"), the
   question's own date ("by December 31"), and otherwise the market's end date.
 - `index.html` + `app.mjs` are the page: no build step, no framework. Sorting, filters and search run in the browser
-  over the feed; search also asks Polymarket's own search, so every open market is reachable. A click opens the
-  market: when it is decided and why, the price chart, every outcome, the live order book, the numbers and the rules,
-  with Open on Polymarket and Copy link (C).
+  over the feed; search also asks Polymarket's own search, so every open market is reachable. Filters are range
+  sliders (the favourite's chance, when it resolves, volume traded) with one-tap presets, plus switches for the
+  noise; each active filter shows as a pill above the list that removes it.
+- A click opens the market: when it is decided and why, every outcome with the price to buy each side, then the side
+  you pick (Yes or No, or each team): its chart and its own live order book. Then the numbers and the rules, with
+  Open on Polymarket and Copy link (C).
+- Stars (S, or the star on a row) keep markets in this browser's storage; the starred page (`?view=starred`) lists
+  them, closed ones included, and copies all their Polymarket links at once, one per line. Opening a market or the
+  starred page adds a history step, so Back closes it again. Keys: `/` search, Enter opens the best match, Esc
+  closes, J/K step through markets, C copies the link, S stars.
 - `vercel.json` proxies `/gamma`, `/data` and `/clob` to Polymarket's APIs on the same origin, so the page works
   where those hosts are blocked, and skips builds when nothing in this folder changed.
 
