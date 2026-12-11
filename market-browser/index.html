@@ -223,7 +223,11 @@ body.open .drawer { transform: none; }
 .ib { width: 38px; height: 38px; border-radius: 10px; border: 0; background: none; display: grid; place-items: center; color: var(--ink-2); }
 .ib svg { width: 18px; height: 18px; }
 .dh .sp { flex: 1; }
-.open-pm { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 14px; text-decoration: none; }
+.copy-pm { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 14px; white-space: nowrap; transition: color .15s, border-color .15s, background .15s; }
+.copy-pm svg { width: 15px; height: 15px; }
+.copy-pm.done { color: var(--up); border-color: color-mix(in srgb, var(--up) 45%, transparent); }
+.copy-pm.fail { color: var(--down); }
+.open-pm { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; white-space: nowrap; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 14px; text-decoration: none; }
 .open-pm svg { width: 14px; height: 14px; }
 .db { overflow: auto; padding: 18px 20px 40px; overscroll-behavior: contain; flex: 1; }
 .dhead { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; }
@@ -304,9 +308,14 @@ body.open .drawer { transform: none; }
   .pop { left: 0 !important; right: 0 !important; top: auto !important; bottom: 0; width: auto; max-height: 86dvh !important; border-radius: 20px 20px 0 0; transform: translateY(24px); }
   .pfoot { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
   .drawer { width: 100vw; border-left: 0; }
+  .dh { gap: 6px; }
   .db { padding: 16px 16px calc(40px + env(safe-area-inset-bottom, 0px)); }
   .dhead h2 { font-size: 19px; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 380px) {
+  .copy-pm { padding: 0 10px; }
+  .copy-pm span { display: none; }
 }
 @media (hover: hover) {
   .status:hover { color: var(--ink-2); }
@@ -314,6 +323,7 @@ body.open .drawer { transform: none; }
   .chip:hover { border-color: var(--line-2); color: var(--ink); }
   .row:hover { background: var(--hover); }
   .ib:hover { background: var(--soft); }
+  .copy-pm:hover { background: var(--soft); }
   .out:hover { background: var(--soft); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -389,6 +399,7 @@ body.open .drawer { transform: none; }
   <div class="dh">
     <button class="ib" type="button" id="dclose" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
     <div class="sp"></div>
+    <button class="copy-pm" type="button" id="dcopy" title="Copy the Polymarket link (C)"></button>
     <a class="open-pm" id="dlink" href="https://polymarket.com" target="_blank" rel="noopener noreferrer">Open on Polymarket <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h7v7M13 3L4 12"/></svg></a>
   </div>
   <div class="db" id="dbody"></div>

@@ -551,6 +551,36 @@ listEl.addEventListener('click', (ev) => {
 });
 $('#dclose').addEventListener('click', () => closeDrawer());
 
+// copy the market's Polymarket link
+const COPY_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>';
+const CHECK_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
+const copyBtn = $('#dcopy');
+let copyTimer = 0;
+function copyIdle() { clearTimeout(copyTimer); copyBtn.className = 'copy-pm'; copyBtn.innerHTML = `${COPY_ICON}<span>Copy link</span>`; copyBtn.setAttribute('aria-label', 'Copy link'); }
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* older browsers, or no permission */ }
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  ta.remove();
+  return ok;
+}
+async function copyLink() {
+  const e = state.detail?.rec;
+  if (!e || !e.slug) return;
+  const ok = await copyText(pmLink(e));
+  clearTimeout(copyTimer);
+  copyBtn.className = `copy-pm ${ok ? 'done' : 'fail'}`;
+  copyBtn.innerHTML = ok ? `${CHECK_ICON}<span>Copied</span>` : `${COPY_ICON}<span>Couldn’t copy</span>`;
+  copyBtn.setAttribute('aria-label', ok ? 'Link copied' : 'Couldn’t copy the link');
+  copyTimer = setTimeout(copyIdle, 1600);
+}
+copyIdle();
+copyBtn.addEventListener('click', copyLink);
+
+const pmLink = (e) => `https://polymarket.com/event/${encodeURIComponent(e.slug)}`;
 function findEvent(id) { return state.byId.get(id) || state.found.find((e) => e.id === id) || null; }
 function setUrl(slug) {
   const u = new URL(location.href);
@@ -563,6 +593,7 @@ async function openEvent(id, slug) {
   state.detail = { id, rec: e, raw: null, sel: null, range: (state.detail && state.detail.range) || '1w', all: false, seq: (state.detail?.seq || 0) + 1 };
   document.body.classList.add('open');
   drawer.setAttribute('aria-hidden', 'false');
+  copyIdle();
   scrim.classList.add('dim');
   for (const r of listEl.querySelectorAll('.row')) r.setAttribute('aria-selected', String(r.dataset.id === id));
   if (e) { setUrl(e.slug); drawDetail(); } else { dbody.innerHTML = '<div class="dskel">Loading…</div>'; }
@@ -663,8 +694,7 @@ function drawDetail(quiet = false) {
   if (!det || !det.rec) return;
   const e = det.rec; const raw = det.raw;
   const now = Date.now();
-  const link = `https://polymarket.com/event/${encodeURIComponent(e.slug)}`;
-  $('#dlink').href = link;
+  $('#dlink').href = pmLink(e);
   const ms = orderMarkets(e);
   const sel = ms.find((m) => m.id === det.sel) || ms[0];
   if (sel) det.sel = sel.id;
@@ -854,6 +884,7 @@ document.addEventListener('keydown', (ev) => {
     if (typing) qEl.blur();
     return;
   }
+  if (!typing && state.open && (ev.key === 'c' || ev.key === 'C') && !ev.metaKey && !ev.ctrlKey && !ev.altKey) { ev.preventDefault(); copyLink(); return; }
   if (typing || !view || !view.rows.length) return;
   if (['ArrowDown', 'ArrowUp', 'j', 'k'].includes(ev.key) && state.open) {
     ev.preventDefault();

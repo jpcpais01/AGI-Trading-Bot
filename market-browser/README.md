@@ -16,7 +16,8 @@ never trades and holds no keys. Not part of the council.
   question's own date ("by December 31"), and otherwise the market's end date.
 - `index.html` + `app.mjs` are the page: no build step, no framework. Sorting, filters and search run in the browser
   over the feed; search also asks Polymarket's own search, so every open market is reachable. A click opens the
-  market: when it is decided and why, the price chart, every outcome, the live order book, the numbers and the rules.
+  market: when it is decided and why, the price chart, every outcome, the live order book, the numbers and the rules,
+  with Open on Polymarket and Copy link (C).
 - `vercel.json` proxies `/gamma`, `/data` and `/clob` to Polymarket's APIs on the same origin, so the page works
   where those hosts are blocked, and skips builds when nothing in this folder changed.
 
