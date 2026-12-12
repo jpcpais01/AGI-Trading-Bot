@@ -112,3 +112,17 @@
   failed on Dec 12 (due today is outside the 1-30 day band), so every PR's smoke check would have failed; fixtures
   now name dates relative to the run (`on()` and `DEADLINE` in tests_poly.py; PR 111). A run of the suite
   under libfaketime (pip install libfaketime in a venv, LD_PRELOAD) found six more that would have failed on Dec 31.
+- 2026-12-12: **a venue's own rulings are rules facts.** The seats asked how the "invade Venezuela by Jan 31, 2026"
+  market resolved after the raid that seized Maduro. The censor dropped the answer because its only source was the
+  venue, so the blind room argued about a precedent it never saw, and phase 2 found it in the venue's records: all
+  three Venezuela markets with that wording resolved No. That precedent (a snatch raid is not an invasion) is the
+  reason for the day's one bet, a Cuba No. Censors now keep such rulings as `venue-ruling` cards: the outcome only,
+  never a price (PR 112).
+- 2026-12-12: **recuse what our maker's models compete on.** The HLE market (recused by the chair on Dec 9) came back
+  onto the agenda and took a researcher, a censor and five seats before the chair recused it again. The scan now
+  recuses AI-benchmark markets (HLE, FrontierMath, ARC-AGI, SWE-bench, LMArena) like those that name our maker
+  (PR 112).
+- 2026-12-12: **the ask scrubber missed "Changed (was N)".** Three seats' earlier numbers survived `poly asks` and its
+  `--check` in the Cuba ask; four seats flagged a LEAK and ignored it. Both now catch a number in parentheses after
+  was, from or earlier. A seat's backup `finals-2.round1.txt` would also have been read by collect's glob. Collect now
+  reads only `finals-<k>.txt` and names any copy (PR 112).
