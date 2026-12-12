@@ -110,4 +110,5 @@
   invented markets only, and the notes check now also flags a move told by its direction alone.
 - 2026-12-12: **tests that name a calendar date break on that date.** Two recusal tests named "by December 12" and
   failed on Dec 12 (due today is outside the 1-30 day band), so every PR's smoke check would have failed; fixtures
-  now name dates relative to the run (`on()` in tests_poly.py).
+  now name dates relative to the run (`on()` and `DEADLINE` in tests_poly.py; PR 111). A run of the suite
+  under libfaketime (pip install libfaketime in a venv, LD_PRELOAD) found six more that would have failed on Dec 31.
