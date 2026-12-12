@@ -29,6 +29,19 @@ def iso(days: float) -> str:
     return datetime.fromtimestamp(NOW + days * 86400, timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+def on(days: float, year: bool = False) -> str:
+    """The date `days` from NOW as a question names it ("December 22", or "December 22, 2026" with the year). Dec 12:
+    two recusal tests named "by December 12" and failed on that day, once the date fell due; fixtures name dates
+    relative to NOW."""
+    t = time.gmtime(NOW + days * 86400)
+    return f"{time.strftime('%B', t)} {t.tm_mday}" + (f", {t.tm_year}" if year else "")
+
+
+# The deadline a fixture's question names ("by <DEADLINE>?"): 25 days out, past mk's 10-day end, so the market stays
+# due in 1-30 days on any run date (a "by December 31" fixture fell due on Dec 31 itself and six tests failed that day).
+DEADLINE, DEADLINE_Y = on(25), on(25, year=True)
+
+
 def mk(i, question, tags, mid=0.4321, spread=0.02, days=10.0, event=None, neg=False,
        desc="This market resolves to Yes if the named event happens by the end date, per the official source.", **kw):
     bid, ask = round(mid - spread / 2, 4), round(mid + spread / 2, 4)
@@ -471,7 +484,7 @@ def test_lanes_and_eligibility():
     assert S.eligible(mk(1, "q", ["Politics"], closed=True), NOW)[1] == "not open"
     # Finance events are in (João, Dec 4: "why are finance out?"); anything that follows a price is not; crypto is out
     fin, cry = dict(feeType="finance_fees", **fav), dict(feeType="crypto_fees", **fav)
-    assert S.eligible(mk(1, "Will Apple announce a stock split by December 31?", ["Finance"], **fin), NOW) == (True, "")
+    assert S.eligible(mk(1, f"Will Apple announce a stock split by {DEADLINE}?", ["Finance"], **fin), NOW) == (True, "")
     assert S.eligible(mk(1, "Will Coinbase list Monad by December 31?", ["Crypto"], **cry), NOW)[1] == "lane crypto"
     assert S.eligible(mk(1, "Will November 2026 CPI MoM be 0.0%?", ["Economy"], **fin), NOW) == (True, "")   # data
     for q, kw in (("Will NVIDIA close above $200 on December 31?", fin), ("Fed decision in December?", fin),
@@ -559,16 +572,16 @@ def test_no_weather_market_is_put_on_an_agenda_forecast_or_bought():
         assert S.lane(m) == "weather" and S.eligible(m, NOW) == (False, S.WEATHER_WHY), m["question"]
     fav = dict(mid=0.85)
     not_weather = [
-        mk(20, "Will there be at least 9000 measles cases in the U.S. in 2026?", ["Weather", "Pandemics", "Measles"],
-           **wx, **fav),
-        mk(21, "Hantavirus pandemic in 2026?", ["Weather", "Pandemics"], **wx, **fav),
-        mk(22, "AI data center in space by December 31, 2026?", ["Tech", "Weather", "SpaceX"], feeType="tech_fees",
+        mk(20, f"Will there be at least 9000 measles cases in the U.S. by {DEADLINE}?",
+           ["Weather", "Pandemics", "Measles"], **wx, **fav),
+        mk(21, f"Hantavirus pandemic by {DEADLINE}?", ["Weather", "Pandemics"], **wx, **fav),
+        mk(22, f"AI data center in space by {DEADLINE_Y}?", ["Tech", "Weather", "SpaceX"], feeType="tech_fees",
            **fav),
-        mk(23, "Will Russia and Ukraine sign a ceasefire by December 31?", ["Ukraine"], **fav),
-        mk(24, "Will 'Snow White' gross $100m domestic by December 31?", ["Movies"], **fav),
-        mk(25, "Will Roman Storm of Tornado Cash be pardoned by December 31?", ["Politics"], **fav),
-        mk(26, "Will Turkey sign for Eurofighter Typhoon jets by December 31?", ["Geopolitics"], **fav),
-        mk(27, "Will Snowflake announce a stock buyback by December 31?", ["Earnings"], feeType="finance_fees", **fav),
+        mk(23, f"Will Russia and Ukraine sign a ceasefire by {DEADLINE}?", ["Ukraine"], **fav),
+        mk(24, f"Will 'Snow White' gross $100m domestic by {DEADLINE}?", ["Movies"], **fav),
+        mk(25, f"Will Roman Storm of Tornado Cash be pardoned by {DEADLINE}?", ["Politics"], **fav),
+        mk(26, f"Will Turkey sign for Eurofighter Typhoon jets by {DEADLINE}?", ["Geopolitics"], **fav),
+        mk(27, f"Will Snowflake announce a stock buyback by {DEADLINE}?", ["Earnings"], feeType="finance_fees", **fav),
         mk(28, "Will Taylor Swift top triple j's Hottest 100?", ["Music"], **fav),
         mk(29, "Will the brain-computer bill pass the Senate?", ["Politics"], **fav),
     ]
@@ -581,7 +594,7 @@ def test_no_weather_market_is_put_on_an_agenda_forecast_or_bought():
                     feeType="sports_fees_v3")
     assert S.lane(hurricanes) == "sports" and S.eligible(hurricanes, NOW)[1] == "lane sports"
     # Never on an agenda, held or not: a held weather market rides to its settlement (no review, no new money)
-    politics = [mk(40 + i, f"Will bill {i} pass by December 31?", ["Politics"], **fav) for i in range(3)]
+    politics = [mk(40 + i, f"Will bill {i} pass by {DEADLINE}?", ["Politics"], **fav) for i in range(3)]
     agenda, counts = S.pick(politics + weather, n=10, now=NOW, keep=("1", "40"), skip=("2",))
     assert "40" in [m["id"] for m in agenda] and not {m["id"] for m in agenda} & {m["id"] for m in weather}
     assert counts[S.WEATHER_WHY] == len(weather) and counts["held"] == 1, counts
@@ -614,7 +627,7 @@ def test_weather_markets_are_dropped_and_refused_from_the_command_line():
          "question": "Will the highest temperature in Paris be 2°C on December 7?", "side": "NO", "action": "BUY",
          "status": "filled", "shares": 10, "price": 0.70, "fill_price": 0.70, "mode": "paper"}) + "\n")
     wx = dict(feeType="weather_fees")
-    ms = [mk(300 + i, f"Will thing {i} happen by December 31?", [lane], event=f"b{i}", mid=0.85)
+    ms = [mk(300 + i, f"Will thing {i} happen by {DEADLINE}?", [lane], event=f"b{i}", mid=0.85)
           for i, lane in enumerate(("Politics", "Pop Culture", "Tech", "Ukraine"))]
     ms += [mk(7596470, "Will the highest temperature in Paris be 2°C on December 7?", ["Weather"], mid=0.3, **wx),
            mk(7596471, "Will the highest temperature in Paris be 3°C on December 7?", ["Weather"], mid=0.3, **wx),
@@ -843,7 +856,7 @@ def test_card_lists_each_held_bet_a_council_re_checked():
         if path.exists():
             path.unlink()
     for i in (1, 2, 3):
-        q = f"Will thing {i} happen by December 31?"
+        q = f"Will thing {i} happen by {DEADLINE}?"
         L.append(C.FORECASTS, {"id": f"20261208-0046:{i}", "session": "20261208-0046", "market": str(i), "question": q,
                                "q_blind": 0.02, "q_informed": 0.015 if i == 1 else 0.06, "end": iso(20)})
         L.append(C.TICKETS, {"id": f"20261208-0046:{i}:1", "session": "20261208-0046", "market": str(i), "side": "NO",
@@ -1014,7 +1027,7 @@ def run(*args, ok=True):
 
 def test_cli_session_end_to_end():
     ms = [mk(1, "Will the bill pass the Senate?", ["Politics"], mid=0.8321),
-          mk(2, "Will the minister resign by December 31?", ["Politics"], mid=0.2468, spread=0.02),
+          mk(2, f"Will the minister resign by {DEADLINE}?", ["Politics"], mid=0.2468, spread=0.02),
           mk(3, "Will the album top the chart?", ["Pop Culture"], mid=0.8543),
           mk(4, "Lakers vs Celtics", ["NBA"], mid=0.5)]
     fixture = TMP / "gamma.json"
@@ -1036,7 +1049,7 @@ def test_cli_session_end_to_end():
     assert "blind folder" not in out and (TMP / "cli" / "research" / "20261204-1400" / "cards.clean.jsonl").exists()
     out = run("forecast", "--market", "2", "--seats", "Actuary=0.05,Beat reporter=4,Rules lawyer=0.06,"
               "Short-seller=0.03,Quant=0.05", "--why", "form and map pool")
-    assert "Will the minister resign by December 31?: 5.0%" in out and "0.2468" not in out, out
+    assert f"Will the minister resign by {DEADLINE}?: 5.0%" in out and "0.2468" not in out, out
     out = run("status")
     assert "cash $100.00" in out and "0.24" not in out
     out = run("reveal", "--market", "2")
@@ -1667,10 +1680,10 @@ def test_scan_cash_gate_and_settled_markets():
     (journal / "ledger").mkdir(parents=True, exist_ok=True)
     (journal / "ledger" / "tickets.jsonl").write_text(json.dumps(
         {"id": "20261206-1341:500:1", "session": "20261206-1341", "market": "500", "lane": "politics",
-         "question": "Will the held bill pass by December 31?", "side": "YES", "action": "BUY", "status": "filled",
+         "question": f"Will the held bill pass by {DEADLINE}?", "side": "YES", "action": "BUY", "status": "filled",
          "shares": 113.0, "price": 0.86, "fill_price": 0.86, "mode": "paper"}) + "\n")      # $97.18 of $100 in it
-    ms = [mk(500, "Will the held bill pass by December 31?", ["Politics"], mid=0.86)]
-    ms += [mk(501 + i, f"Will motion {i} pass by December 31?", ["Politics"], mid=0.85) for i in range(3)]
+    ms = [mk(500, f"Will the held bill pass by {DEADLINE}?", ["Politics"], mid=0.86)]
+    ms += [mk(501 + i, f"Will motion {i} pass by {DEADLINE}?", ["Politics"], mid=0.85) for i in range(3)]
     fixture = TMP / "gamma-cashgate.json"
     fixture.write_text(json.dumps(ms))
     out = sh("scan", "--from", str(fixture), "--session", "20261207-1341")
@@ -1755,7 +1768,7 @@ def test_cli_live_mode_end_to_end():
         return r.stdout + r.stderr
 
     fixture = TMP / "gamma-live.json"
-    fixture.write_text(json.dumps([mk(5, "Will the minister resign by December 31?", ["Politics"], mid=0.80,
+    fixture.write_text(json.dumps([mk(5, f"Will the minister resign by {DEADLINE}?", ["Politics"], mid=0.80,
                                       conditionId="0xC5")]))
     sh("scan", "--from", str(fixture), "--session", "20261205-1341", "--n", "1")
     sh("forecast", "--market", "5", "--seats", "Actuary=0.97,Beat reporter=0.98,Rules lawyer=0.96,"
@@ -2129,7 +2142,7 @@ def test_wide_council_end_to_end():
         return r.stdout + r.stderr
 
     lanes = (["Politics"], ["Pop Culture"], ["Ukraine"], ["Tech"], ["Measles"], ["Esports"])
-    ms = [mk(100 + i, f"Will thing {i} happen by December 31?", lanes[i % 6], mid=0.75 + i * 0.015, event=f"w{i}",
+    ms = [mk(100 + i, f"Will thing {i} happen by {DEADLINE}?", lanes[i % 6], mid=0.75 + i * 0.015, event=f"w{i}",
              conditionId=f"0xc{i}", days=20 if i == 4 else 5 if i == 7 else 10) for i in range(14)]
     ms += [mk(200, "Lakers vs Celtics", ["NBA"], mid=0.85),
            mk(201, "Will Elon Musk post 400-424 tweets from December 5 to December 12?", ["Tech"], mid=0.85),
@@ -2356,12 +2369,12 @@ def test_a_field_that_names_our_maker_is_recused_whole():
     ten seats' work; each is one outcome of an event whose field lists Anthropic, so neither could ever be traded. A
     market whose event's outcomes name our maker is recused like one whose own text names it, also when only the
     event's own outcome list (read after the pick) shows it."""
-    google = mk(31, "Will Google have the best AI model on December 15, 2026?", ["Tech"], event="ai15",
+    google = mk(31, f"Will Google have the best AI model on {on(3, year=True)}?", ["Tech"], event="ai15",
                 groupItemTitle="Google", mid=0.85)
-    ours = mk(32, "Will Anthropic have the best AI model on December 15, 2026?", ["Tech"], event="ai15",
+    ours = mk(32, f"Will Anthropic have the best AI model on {on(3, year=True)}?", ["Tech"], event="ai15",
               groupItemTitle="Anthropic", mid=0.85)
-    other = mk(33, "Will the Senate pass the stopgap by December 12?", ["Politics"], mid=0.85)
-    late = mk(34, "Will OpenAI have the best AI model at the end of 2026?", ["Tech"], event="ai31",
+    other = mk(33, f"Will the Senate pass the stopgap by {on(5)}?", ["Politics"], mid=0.85)
+    late = mk(34, f"Will OpenAI have the best AI model on {on(20, year=True)}?", ["Tech"], event="ai31",
               groupItemTitle="OpenAI", mid=0.85)
     assert S.maker_events([google, ours, other, late]) == {"ai15"}
     assert S.names_our_maker(["Google", "Anthropic"]) and not S.names_our_maker(["Google", "OpenAI", None])
@@ -2388,7 +2401,7 @@ def test_our_makers_leaders_are_recused_with_their_field():
               groupItemTitle="Pope Leo XIV", **fav)
     held = mk(43, "Will Zohran Mamdani be TIME Person of the Year 2026?", ["Culture"], event="poy",
               groupItemTitle="Zohran Mamdani", **fav)
-    other = mk(44, "Will the Senate pass the stopgap by December 12?", ["Politics"], **fav)
+    other = mk(44, f"Will the Senate pass the stopgap by {on(5)}?", ["Politics"], **fav)
     assert S.eligible(dario, NOW)[1] == "recused (our maker)"
     assert S.maker_events([dario, pope, held, other]) == {"poy"}
     agenda, counts = S.pick([dario, pope, held, other], n=10, now=NOW, keep=("43",))
@@ -2698,15 +2711,24 @@ def test_notes_price_check_flags_crowd_moves_not_our_numbers():
     """Dec 11: three Dec 10 lessons carried crowd moves on held markets, and every chair reads the notes before its
     blind scan. `status` names the priced lines (numbers only); our own numbers and plain facts pass."""
     text = "\n".join([
-        "- 2026-12-10: the crowd chases thin books. Taiz Yes +8.5 points in a day on ~$9k traded, the measles 9,000 rung",
-        "  12c → 80c in a week on a $2.6k book, both with the deciding source unmoved.",
+        "- 2026-12-10: the crowd chases thin books. Zubrowka Yes +9 points in a day on ~$8k traded, the Atlantis 4,000 rung",
+        "  15c → 70c in a week on a $3k book, both with the deciding source unmoved.",
         "  the room went to 27%, above the crowd.",
         "- Our latest number: blind 6.0% -> informed 5.0% (Dec 10: HOLD).",
         "- Facts: CDC counter 5,182 (Nov 5 cut-off), 6,943 (Dec 3; 9-day window, 43 outbreaks in 2026).",
-        "  The Mamdani Yes ran 16.5% → 82.5% the day before TIME's reveal.",
+        "  The Fredonia Yes ran 20% → 75% the day before the reveal.",
         "- Exit if: the market goes 4+ points over our number; the seats gave it 3% while the chart went unread.",
     ])
     assert wall.priced_lines(text) == [1, 2, 3, 6], wall.priced_lines(text)
+    # Dec 12: a crowd move with no number ("the rung ran up") is a crowd move too; a fact's rise or fall is not
+    drift = "\n".join([
+        "- 2026-12-10: the Atlantis 4,000 rung ran up in a week on a thin book.",
+        "  The Zubrowka Yes jumped the day before the reveal.",
+        "  Wisconsin's cases jumped ~525 in a week; al-Turbah fell ~Oct 4.",
+        "  A move on no news is invisible to the blind room; an abrupt no-news jump got no extra weight.",
+        "- Exit if: the Dec 10 cut-off's post adds 1,000+ cases or the CDC count dropped in a revision.",
+    ])
+    assert wall.priced_lines(drift) == [1, 2], wall.priced_lines(drift)
     folder = TMP / "notes_check"
     folder.mkdir(exist_ok=True)
     (folder / "lessons.md").write_text(text)

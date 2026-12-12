@@ -242,24 +242,30 @@ def lint_session(session: str, research: Path | None = None, ledger: Path | None
 
 # ---- the council's own files: the notes every chair reads before its blind scan, the asks every seat reads ----
 
-# Dec 11: three Dec 10 lessons in notes/lessons.md carried crowd moves on held markets ("the measles 9,000 rung 12c ->
-# 80c in a week", "Taiz Yes +8.5 points in a day", "the Mamdani Yes ran 16.5% -> 82.5%") and Dec 8's "above the crowd";
-# every chair reads the notes before its blind scan. Our own numbers may stand in the notes; a price, a crowd move or
-# where the crowd sat may not.
+# Dec 11: three Dec 10 lessons in notes/lessons.md carried crowd moves on held markets (a rung's price in cents a week
+# apart, a side's move in points in a day, a side's run from one % to another) and Dec 8's "above the crowd"; every
+# chair reads the notes before its blind scan. Our own numbers may stand in the notes; a price, a crowd move or where
+# the crowd sat may not. Dec 12: this comment quoted those real prices, and an EVENT chair read it before its reveal
+# while planning a fix. Code and tests carry invented markets only, never a real market's price.
 NOTE_CENTS = re.compile(r"(?<![\w.$€£])\d{1,2}(?:\.\d+)?\s?(?:c|¢)(?!\w)")
 NOTE_MOVE = re.compile(r"\b(?:Yes|No)\b[^.;\n]{0,40}?(?:[+-]\d+(?:\.\d+)?\s*points?\b|"
                        r"\d+(?:\.\d+)?%\s*(?:→|->|to)\s*\d+(?:\.\d+)?%)")
 NOTE_CROWD = re.compile(r"\b(?:crowd|the market|price[sd]?|odds)\b[^.;\n]{0,50}?\d+(?:\.\d+)?\s*(?:%|¢|points?\b)"
                         r"|\d+(?:\.\d+)?\s*(?:%|¢|points?\b)[^.;\n]{0,50}?\b(?:the crowd|the market)\b", re.I)
 NOTE_SIDE = re.compile(r"\b(?:above|below|over|under)\s+the\s+(?:crowd|market)\b|\bthe crowd (?:had|made|put)\b", re.I)
+# Dec 12: a lesson said a linked rung "ran up in a week": a crowd move with no number, which none of the above caught.
+# The side words (Yes, No) match only capitalised, so "a no-news jump" is not a side.
+NOTE_DRIFT = re.compile(r"(?:\b(?i:crowd|rung|the market|odds)\b|\b(?:Yes|No)\b)[^.;\n]{0,30}?"
+                        r"\b(?i:ran up|ran down|jumped|spiked|surged|rallied|soared|climbed|fell|dropped|sank|slid|"
+                        r"crashed|collapsed|tumbled|slumped)\b")
 
 
 def priced_lines(text: str) -> list[int]:
     """The line numbers of a notes file that look priced: a price in cents, a side's move in points or from one % to
-    another, a number beside the crowd or the market, or where the crowd sat against us. Line numbers only: the caller
-    may be blind."""
+    another, a number beside the crowd or the market, where the crowd sat against us, or which way the crowd moved.
+    Line numbers only: the caller may be blind."""
     return [i for i, line in enumerate(text.splitlines(), 1)
-            if any(p.search(line) for p in (NOTE_CENTS, NOTE_MOVE, NOTE_CROWD, NOTE_SIDE))]
+            if any(p.search(line) for p in (NOTE_CENTS, NOTE_MOVE, NOTE_CROWD, NOTE_SIDE, NOTE_DRIFT))]
 
 
 def priced_notes(folder: Path) -> list[tuple[str, list[int]]]:
