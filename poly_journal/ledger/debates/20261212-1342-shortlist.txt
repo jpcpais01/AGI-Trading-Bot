@@ -1,0 +1,5 @@
+SHORTLIST 20261212-1342 · 36 agenda markets: 2 held (review them first), 3 already decided, 0 trade at our blind number, 0 near misses, 31 no trade
+Ranked soonest due first (João, 2026-12-06), the best return per day first within a day; only sides priced 75-95c that our blend rates higher still, in markets due within 30 days: the room ($22.18) holds every trade on the list
+No trade: edge under the bar 15, our side priced outside 75-95c 14, gap under twice the cost 1, spread too wide 1
+Room: $22.18 cash free · $78.82 deployed of the 100% cap (NAV $101.00) · 14 of 40 positions · the server's 24-hour limit leaves $146.10 · 0 of the server's 10 open-order slots taken
+Synced 1 live orders against 1 wallet trades: no change
