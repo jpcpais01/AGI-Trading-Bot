@@ -184,6 +184,11 @@ RECUSE = r"\b(?:anthropic|claude|amodei)\b"
 # AI and encryption risk, called over Anthropic research, Dec 10) came back onto the Dec 5 agenda and took a research
 # slot it could never trade.
 RECUSED_IDS = frozenset({"7562199"})
+# AI benchmarks our maker's models compete on: the outcome turns on how a lab's model, ours among them, scores (Dec 9
+# and Dec 12: "Will the highest score achieved on Humanity's Last Exam in 2026 be 70% or higher?" twice took a
+# researcher, a censor and five seats, and the chair recused it both times). The scan recuses them like our maker.
+RECUSE_BENCH = (r"humanity.?s\s+last\s+exam|\bfrontier\s?math\b|\barc[\s-]?agi\b|\bswe[\s-]?bench\b|"
+                r"\blm\s?arena\b|\bchatbot\s+arena\b|\bgpqa\b|\bmmlu\b")
 # Sites that refused automated fetches on every try (Dec 4-6): a phase 2 brief lists them so no researcher retries.
 REFUSED_HOSTS = ("hltv.org", "liquipedia.net", "flixpatrol.com", "web.archive.org", "axios.com", "thehill.com",
                  "forbes.com", "commerce.gov", "news.usni.org", "arena.ai")   # arena.ai: HTTP 403, Dec 6
