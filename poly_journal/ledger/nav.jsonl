@@ -5,3 +5,5 @@
 {"cash": 26.0873, "invested": 75.6842, "mode": "live", "nav": 101.7715, "realized": 0.9993, "session": "20261210-1342", "ts": "2026-12-10T15:09:50Z"}
 {"cash": 22.1787, "invested": 81.0378, "mode": "live", "nav": 103.2166, "realized": 0.9993, "session": "20261211-1342", "ts": "2026-12-11T15:31:26Z"}
 {"cash": 22.1787, "invested": 78.6912, "mode": "live", "nav": 100.8699, "realized": 0.9993, "session": "20261212-0438", "ts": "2026-12-12T05:14:19Z"}
+{"cash": 22.1787, "invested": 78.4203, "mode": "live", "nav": 100.599, "realized": 0.9993, "session": "20261212-1342", "ts": "2026-12-12T15:31:39Z"}
+{"cash": 14.1058, "invested": 86.4977, "mode": "live", "nav": 100.6035, "realized": 0.9993, "session": "20261212-1342", "ts": "2026-12-12T15:31:59Z"}

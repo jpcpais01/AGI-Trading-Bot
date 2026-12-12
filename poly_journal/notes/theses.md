@@ -305,8 +305,7 @@
   source tying a reveal to Dec 13 (extended searches, Dec 12).
 
 ## 1107878 The US invades Cuba in 2026: we hold NO
-- Status: a NO bid resting from 2026-12-12 15:18 UTC for 8 hours (maker); held only once `sync` books a fill. If it
-  expired unfilled, move this entry to Watched (keep the facts, drop Status, Exit if and Card).
+- Status: held since 2026-12-12 (a maker bid that filled within ~15 minutes).
 - Thesis: Yes needs the US to "commence a military offensive intended to establish control over any portion of Cuban
   land territory" by Dec 31, 11:59 PM ET (a consensus of credible sources; Guantanamo, US-held at creation, does not
   count). The venue resolved its three "invade Venezuela" markets with the same wording No, including the one whose
@@ -314,7 +313,7 @@
   force movement stand behind the Dec 11 exile ultimatum, and Trump put Cuba "after Iran" while that war goes on.
 - Exit if: a reported order, an airborne or amphibious force moving toward Cuba, a deadline on the exile offer, or
   US troops on Cuban-held land.
-- Our latest number: blind 3.5% -> informed 3% (Dec 12: BUY NO, bid resting).
+- Our latest number: blind 3.5% -> informed 3% (Dec 12: BUY NO).
 - Next date: Dec 31 (no dated deadline found; watch the exile offer and any war powers vote).
 - Card: After Maduro was seized in January, Washington told Cuba's leaders to go into exile or face force. We bet
   there is no invasion by New Year: a raid would not count under the rules, and no troops are moving.

@@ -1,11 +1,11 @@
 # Decisions (newest first)
 
-## 2026-12-12 15:19 UTC DAILY — One Cuba No bid resting; Swift and Clavicular ride
+## 2026-12-12 15:19 UTC DAILY — One Cuba No bought; Swift and Clavicular ride
 Think time: 96m 22s · 1,201 through the funnel (49 due in 1-30 days, 49 with a tradable book), 36 forecast blind (34 new, 2 held), 4 sized, 2 held reviewed · lanes geopolitics 15, politics 11, culture 7, tech 3 · mode LIVE (sixth daily council in the new wallet)
 Stages: 1m 06s before the first · scan 0m 49s · research 16m 33s · censors 8m 57s · seats 39m 22s (a question round in every batch) · collect 0m 02s · held 29m 33s (the held reviews and the trades)
 | Market | Ours blind → informed | Market | Blend | Action |
 |---|---|---|---|---|
-| Will the US invade Cuba in 2026, 1107878 | 3.5% → 3% (spread 1; informed 2-3.5) | 9.6% | 5.4% | BUY NO 8.95 @ 0.902 maker, resting 8h ($8.07, capped by 8% of NAV in one market; edge 4.1 points after costs; wins $0.88): in the public book at 15:19 |
+| Will the US invade Cuba in 2026, 1107878 | 3.5% → 3% (spread 1; informed 2-3.5) | 9.6% | 5.4% | BUY NO 8.95 @ 0.902 maker, rested 8h ($8.07, capped by 8% of NAV in one market; edge 4.1 points after costs; wins $0.88): filled (sync 15:32) |
 | Avengers: Doomsday opening $460-475M, 7491741 | 5.0% → 6% (spread 1) | 12.5% | 8.7% | PASS: a resting bid 3.8 points after costs, under the bar |
 | Avengers: Doomsday opening $430-445M, 7491739 | 8.0% → 9.7% (spread 2) | 21.5% | 14.6% | PASS: the book's spread 7 points, over the 6-point limit |
 | HLE top score 70%+ in 2026, 3072293 | 4.0% → 4.0% (spread 7) | 22.5% | 9.9% | PASS (chair): recused, an AI-benchmark market where our maker's models compete (the tool said TRADE taker NO 5 @ 0.78) |
@@ -18,7 +18,7 @@ Why the Cuba No: the venue's own records (read in phase 2) show its three "invad
 Leak: LEAK flagged by four Cuba seats, all of whom ignored it: the ask's blind reasons kept three seats' earlier-round numbers ("Changed (was N)"); `poly asks` blanked "was N%" but not a bare "was N", and `asks --check` passed it. No price reached any seat; the file was scrubbed mid-round (15:17). Fixed in today's PR.
 Slips: censor-q2b dropped the Venezuela-precedent question because every source named a prediction market, so the blind room never had the venue's own ruling (phase 2 found it); HLE came back onto the agenda (recused by the chair on Dec 9) and took a researcher, a censor and five seats; actuary-2 left a backup finals file that collect's glob would have read (renamed before collect); researcher-5 came back thin and was topped up; the Cuba phase 2 researcher ran ~10 minutes (box 8).
 Record: 23 resolved · blind Brier 0.2456 vs the market's 0.1113 (the 0-10% bucket: said 4%, 4 of 6 happened) · closing-line value +0.20 points per share over 15 trades.
-Account: LIVE · cash $22.18 ($8.07 reserved by the resting Cuba bid) · 14 positions · 1 order resting · NAV $100.67 (+0.7% since the start; sighted 15:19).
+Account: LIVE · cash $14.11 · 15 positions (the Cuba bid filled within ~15 minutes; sync 15:32) · 0 orders resting · NAV $100.61 (+0.6% since the start; sighted 15:32).
 The sharpest thing said: "The only near-miss in 155 days came from a stunt that seems to have been set off by this market, not from a Jewish occasion." (Short-seller, to the Actuary)
 
 ## 2026-12-12 05:12 UTC EVENT — Measles jumped on real news; the No rides
