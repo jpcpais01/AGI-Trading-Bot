@@ -227,15 +227,20 @@
   outlets, by Dec 31. The market opened Jul 10 for his Tel Aviv livestream trip (talk of wanting to "kiss the wall");
   that trip, the likeliest occasion, produced no qualifying image, and the Dec 8 clarification ruled the Nov 14
   under-hat object out. Nothing Jewish-themed is scheduled.
-- Exit if: a credible report of a planned Israel trip, a synagogue or Western Wall visit, or a Jewish-themed stream.
-- Our latest number: blind 4.5% -> informed 5.0% (Dec 11: HOLD).
-- Next date: Dec 17 (his 21st birthday; Hanukkah ends Dec 12; a promised Satoshi "reveal" ~Dec 22-23).
+- Exit if: a credible report of a planned Israel trip, a synagogue or Western Wall visit, a Jewish-themed stream, or
+  a stated plan to wear one on stream.
+- Our latest number: blind 4.0% -> informed 5.5% (Dec 12: HOLD).
+- Next date: Dec 17 (his 21st birthday), then a promised Satoshi "reveal" ~Dec 22-23.
 - Card: A streamer who toured Tel Aviv in July had a betting market made on whether he would wear a kippah. We bet he
   does not by New Year: the trip passed without one, and the one near miss in November was ruled out.
 - Facts: JTA (Jul 12) on the trip dividing pro-Israel influencers; a Chabad rabbi gave him a Star of David necklace;
   he walked out of a Channel 13 interview; no December news found (searches Dec 9).
   Dec 11: no sighting or Jewish-themed plan found; his news is a claim on a Dec 8-9 stream that he will name Satoshi
   Nakamoto within two weeks; no new court date; no resolution proposal pending.
+  Dec 12: no sighting, plan or resolution proposal (extended searches); Hanukkah ended with nothing. On the Nov 14
+  stream viewers called the object a napkin at once, and an unverified Nov 16 online comment (no outlet reports it;
+  no payment found) claims someone who stood to gain paid him ~$5k for that segment: a paid, unambiguous stunt is
+  the live Yes path, and it needs no Jewish occasion. His X and Kick clips of Dec 10-12 were not searched.
 
 ## 6993355 Another NVIDIA director's resignation or removal announced by Dec 31: we hold NO
 - Status: held since 2026-12-09 (group huang with 7287077).
@@ -282,7 +287,7 @@
   kept private past Dec 31 resolves No. Married Jul 3, 2026: a pregnancy conceived this autumn would usually be
   announced after the first trimester, which can fall after Dec 31.
 - Exit if: a statement from her camp, a People/Us Weekly-grade "sources confirm" report, or a named-source report.
-- Our latest number: blind 5.0% -> informed 6.5% (Dec 11: BUY NO).
+- Our latest number: blind 5.0% -> informed 7% (Dec 12: HOLD).
 - Next date: Dec 13 (her 37th birthday, touted by fans as a reveal date), then Christmas and New Year's Eve.
 - Card: Rumors that Taylor Swift is pregnant swept the internet this month. We bet she does not announce it by New
   Year: every clue so far is outfit-reading or unnamed tabloid sources, and couples usually wait past the first three
@@ -292,6 +297,34 @@
   relays the Daily Mail's unnamed insiders: her stylist asked designers for one size up (2 to 4), darker hair "to
   limit chemicals", "enjoying the suspense"; Kelce liked a bump-speculation reel; earlier waves (Dec 2025, Apr 2026, AI
   images at Thanksgiving) came to nothing; nothing from her camp through Dec 10.
+  Dec 10: Kelce replied "the realest" with laughing emojis under a podcast clip that mentioned the pregnancy (TMZ:
+  neither confirms nor denies). Dec 11: gossip writer Rob Shuter's Substack (via Heavy) claims "two separate sources
+  have confirmed"; her rep declined to comment; his insider says "the clothing changes are deliberate" and expects
+  "more outfit changes ... during the awards push" (a reason to read a reveal as after Dec 31). Dec 12: an OK! relay
+  of a "sewing a baby blanket" line (secondhand). No People, Us Weekly or Page Six "sources confirm" item and no
+  source tying a reveal to Dec 13 (extended searches, Dec 12).
+
+## 1107878 The US invades Cuba in 2026: we hold NO
+- Status: a NO bid resting from 2026-12-12 15:18 UTC for 8 hours (maker); held only once `sync` books a fill. If it
+  expired unfilled, move this entry to Watched (keep the facts, drop Status, Exit if and Card).
+- Thesis: Yes needs the US to "commence a military offensive intended to establish control over any portion of Cuban
+  land territory" by Dec 31, 11:59 PM ET (a consensus of credible sources; Guantanamo, US-held at creation, does not
+  count). The venue resolved its three "invade Venezuela" markets with the same wording No, including the one whose
+  window held the Jan 3 raid that seized Maduro: a capture raid or strikes do not count. No order, no deadline and no
+  force movement stand behind the Dec 11 exile ultimatum, and Trump put Cuba "after Iran" while that war goes on.
+- Exit if: a reported order, an airborne or amphibious force moving toward Cuba, a deadline on the exile offer, or
+  US troops on Cuban-held land.
+- Our latest number: blind 3.5% -> informed 3% (Dec 12: BUY NO, bid resting).
+- Next date: Dec 31 (no dated deadline found; watch the exile offer and any war powers vote).
+- Card: After Maduro was seized in January, Washington told Cuba's leaders to go into exile or face force. We bet
+  there is no invasion by New Year: a raid would not count under the rules, and no troops are moving.
+- Facts: Dec 11 (NYT and ABC via UNN; CiberCuba): the US offered Diaz-Canel, Raul Castro and Raul Guillermo
+  Rodriguez Castro exile in Turkey (NBC: Turkey or Europe), force not ruled out; per ABC, a large-scale operation
+  weighed since November with no order given; US intelligence: Cuba's leaders think an invasion unlikely while the
+  US fights Iran. Search summaries name "a land assault by the 101st Airborne" among the options; no deployment
+  found. Hegseth told Guantanamo's troops to be ready for "any possible contingency" (undated). Nov 13: Trump wants
+  to "get Cuba done" before leaving office. The Senate blocked a Cuba war powers measure 51-47 on Apr 28, 2026; no
+  vote set before Dec 31; Democrats take both chambers Jan 3, 2027.
 
 ## Watched (not held)
 
@@ -301,7 +334,14 @@
   visit (handshakes, a back-slap). The rule needs both men's arms round the other; no report describes the arms in
   Shenzhen. The State Department said Xi will attend (Nov 12); Beijing had not confirmed by Dec 8.
 
-### 3072293 Highest Humanity's Last Exam score of 2026 reaches 70% (passed Dec 9, the chair)
-- Facts: the rules count only "HLE Accuracy" on agi.safe.ai, whose table (Dec 9) still tops out at 38.3% (Gemini 3
-  Pro, Nov 2025) with no 2026 model added, while other boards list 70%+ scores; the result rests on how the venue
-  reads a stale source. An AI-benchmark market where our maker's models compete.
+### 7491741 / 7491739 / 6439064 Avengers: Doomsday's domestic opening weekend (Dec 18-20) brackets
+- Dated facts: tracking runs from NRG's $280M (Dec 3, via Deadline; trade press has nothing newer) up to the presale
+  trackers: Boxoffice Pro $370-400M (Nov 27), Box Office Watch's compiled log $385-435M (Dec 8, midpoint up $10M),
+  EmpireCity $400-425M+, a fan tracker $425-450M with ~$120M previews, Dark Horizons $400-470M. Domestic presales
+  ~$200M a week out (Exhibitor Relations, Dec 10), one tracker expecting $300-350M by opening. No North American
+  IMAX (Dune: Part Three holds it for three weeks), but screens and Dolby showings are moving from Dune to Doomsday
+  (Dark Horizons: AMC Orange 30 previews 38 to 49 showtimes vs Dune 28 to 19; ~95% of Dolby shows full). The record
+  is $360M. D23 fan screenings Dec 17 fold into the previews; Thursday previews Dec 17, studio estimates Sun Dec 20,
+  actuals Mon Dec 21.
+- Rules: The Numbers' FINAL 3-day figure, previews included (not studio estimates; Box Office Mojo if no final by
+  Jan 20, 2027); a figure exactly on a boundary goes to the higher bracket.
