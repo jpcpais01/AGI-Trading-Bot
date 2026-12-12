@@ -2,17 +2,20 @@
 
 ## 716942 At least 10,000 US measles cases in 2026 (CDC counter): we hold NO
 - Status: held since 2026-12-08.
-- Thesis: the CDC counter stood at 6,943 on the Dec 3 cut-off. 10,000 needs +3,057 in about three and a half weeks
-  of posts (~780-870 a week), above every weekly pace this year except one 9-day catch-up print (~703 a week).
-  November onset weeks ran ~400-470; holiday weeks slow reporting.
-- Exit if: the Dec 10 cut-off's post adds 1,000+ cases (Wisconsin's surge reaching the counter at full pace), two
-  weekly posts in a row each add 800+, or the CDC announces a backlog of unreported cases.
-- Our latest number: blind 4.5% -> informed 18.0% (Dec 11: HOLD).
-- Next date: Dec 12 (the Dec 10 cut-off's post, still missing on Dec 11), Dec 18, then the Christmas-week post (~Dec 23)
-  and Dec 31.
-- Card: The US has its worst measles year in 35 years: 6,943 cases by Dec 3, and Wisconsin's outbreak just added
-  about 500 in a week. We bet the CDC's count stays under 10,000 by New Year: it needs about 800 new cases a week
-  through the holidays, a pace that surge only just reaches.
+- Thesis: the CDC counter stood at 7,828 on the Dec 10 cut-off (posted Fri Dec 11). 10,000 needs +2,172 in at most
+  three more posts that land by Dec 31, 11:59 PM ET (the Dec 17 cut-off, the Christmas week, the New Year week). The
+  last two posts added +904 (9 days) and +885 (7 days), and Wisconsin's +722 (Dec 11, confirmed AND probable, partly
+  older cases found with a CDC Epi-Aid team) came after the cut-off. Only confirmed cases count, and holiday weeks are
+  short. Last year's identical market settled on the Dec 31 post and ignored January revisions.
+- Exit if: the Dec 17 post adds 1,300+ (Wisconsin's backlog on the counter in full and the pace up), or the CDC sets a
+  New Year-week post with a Dec 29-31 cut-off and the count is past ~9,300 after the Dec 17 post. The rule exits only
+  when the market is 4+ points over our number.
+- Our latest number: blind 37% -> informed 37% (Dec 12 EVENT: HOLD; seats 46, 37, 30).
+- Next date: Dec 15 (Wisconsin's Tuesday update), Dec 18 (the CDC's Dec 17 cut-off post), then the Christmas-week post
+  (~Dec 22-23) and the New Year-week post (~Dec 30-31).
+- Card: The US has its worst measles year in 35 years: the CDC counted 7,828 cases by Dec 10 (885 in one week), and
+  Wisconsin just found 722 more that the CDC has not counted yet. We bet the count stays under 10,000 by New Year:
+  it needs about 2,200 more in three holiday-week updates.
 - Facts: CDC counter 5,182 (Nov 5 cut-off), 5,412 (Nov 12), 5,838 (Nov 19), 6,039 (Nov 24, Thanksgiving cut-off
   pulled forward to a Tuesday), 6,943 (Dec 3; 9-day window, no new outbreaks, 43 outbreaks in 2026). The CDC posted
   on Dec 31 in 2025. The page posts Thursday evening or Friday; Dec 24 and Dec 31 are Thursdays.
@@ -30,6 +33,13 @@
   2026) against 1,141 on Dec 1, ~525 in a week (~205 after Dec 4), hospitalizations 26 -> 43, part of the jump
   earlier infections reported late, four CDC Epi-Aid officers deployed; none of it on the CDC counter yet.
   Pennsylvania 1,771 (Dec 2) -> 1,864 (Dec 9).
+  Dec 12 (EVENT): the CDC's Dec 10 cut-off post went up Fri Dec 11 around noon ET: 7,828 (+885 in 7 days, the largest
+  7-day add this year), 44 outbreaks, 17 deaths under the new CSTE definition, 847 hospitalized; the rash-onset weeks
+  were back-filled (Nov 15-21 542, Nov 22-28 413, Nov 29-Dec 5 413 and still filling). Wisconsin (DHS, Dec 11): +722
+  since Dec 8, ~2,388 confirmed and probable, now the largest state; the split is not published; DHS expects more as
+  the Epi-Aid case-finding goes on; next updates ~Dec 15 and ~Dec 18. Pennsylvania 1,864 (Dec 9). No CDC holiday dates.
+  Last year's identical market: its 2,050 line settled Yes on the Dec 31, 2025 post (2,065 as of Dec 30); 2,100 settled
+  No though the 2025 total was later revised to 2,144 and 2,289; the CDC posted in both 2025 holiday weeks (Dec 23, Dec 31).
 
 ## 6018065 Houthis capture Taiz city by Dec 31: we hold NO
 - Status: held since 2026-12-08.

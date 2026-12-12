@@ -62,15 +62,15 @@
 - 2026-12-10: **an EVENT scan had no seat briefs** (no batch file under eleven markets): every scan now writes its
   batches and `briefs` seats the EVENT three (PR 101). **Nudge at the box**: researcher-1 ran ~17 minutes against
   10 while the chair waited idle; the chair sends "write what you have now" at the box, not after it.
-- 2026-12-10 (13:42 council): **the no-news jump was wrong this time.** The Mamdani Yes jumped abruptly the day
+- 2026-12-10 (13:42 council): **the no-news move was wrong this time.** The Mamdani book moved abruptly the day
   before TIME's reveal on no published source; the EVENT chair read it as informed flow and feared a loss; the rule
   (sell only when the market is 4+ points over our number) held. TIME named Dario Amodei alone and the No settled
-  (+$1.00). One case, so no new rule: abrupt no-news jumps still get no extra weight in the blend.
-- 2026-12-10: **the crowd chases thin books.** The Taiz Yes jumped in a day on ~$9k traded and the measles 9,000 rung
-  ran up in a week on a $2.6k book, both with the deciding source unmoved (no report inside Taiz; the CDC counter
-  flat since Dec 4). The seats held their numbers; Friday's CDC post and Dec 31 score who was right. **Corrected Dec
-  11:** on measles the run-up had a source we lacked: Wisconsin's own Dec 8 count was up ~525 in a week, none of it on
-  the CDC counter yet. We had read only the CDC (see the Dec 11 lesson on state counts).
+  (+$1.00). One case, so no new rule: abrupt no-news moves still get no extra weight in the blend.
+- 2026-12-10: **the crowd chases thin books.** Two books (Taiz, and a linked measles rung) moved hard on little volume
+  (~$9k and ~$2.6k traded) while the deciding source stood still (no report inside Taiz; the CDC counter flat since
+  Dec 4). The seats held their numbers; Friday's CDC post and Dec 31 score who was right. **Corrected Dec 11:** on
+  measles the move had a source we lacked: Wisconsin's own Dec 8 count was up ~525 in a week, none of it on the CDC
+  counter yet. We had read only the CDC (see the Dec 11 lesson on state counts).
 - 2026-12-10: **a market can settle mid-council.** The Mamdani book lost its bid (reveal crashed), then the CLOB
   dropped the book (review --live crashed). The tools now use a missing side's bound and fall back to the sealed
   quote (PRs 102, 103).
@@ -99,3 +99,15 @@
 - 2026-12-11: **three researchers came back thin.** At the 15-minute box researchers 6-8 had 18-21 of ~30 questions
   unanswered (the others 2-11); 8-minute top-ups closed most of the gap and the blind pass ended at 79 minutes against
   75. Watch it: if it happens twice more, give each researcher fewer markets (ten researchers, not nine).
+- 2026-12-12 (EVENT): **a move on published news is visible to the blind room.** The watcher woke the council on the
+  measles No after two Dec 11 posts (the CDC's 7,828 as of Dec 10, Wisconsin's +722 found with a CDC Epi-Aid team);
+  the blind cards carried both, the seats put Yes at 30-46%, and the bet rides by the rule. Unlike Dec 10, the
+  move had a source; the gap is arithmetic (Wisconsin's confirmed share, whether part of it is already counted, the
+  holiday posting dates), scored on Dec 31. Phase 2's best find was a rules precedent: last year's identical market
+  settled on the Dec 31 post and ignored January revisions.
+- 2026-12-12: **code carried prices.** A comment in poly/wall.py and its test quoted the real crowd moves of the Dec 10
+  lessons, and the EVENT chair read the comment before its reveal while planning a fix. Code and tests now use
+  invented markets only, and the notes check now also flags a move told by its direction alone.
+- 2026-12-12: **tests that name a calendar date break on that date.** Two recusal tests named "by December 12" and
+  failed on Dec 12 (due today is outside the 1-30 day band), so every PR's smoke check would have failed; fixtures
+  now name dates relative to the run (`on()` in tests_poly.py).
