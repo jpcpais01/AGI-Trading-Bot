@@ -29,6 +29,14 @@ def iso(days: float) -> str:
     return datetime.fromtimestamp(NOW + days * 86400, timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+def on(days: float, year: bool = False) -> str:
+    """The date `days` from NOW as a question names it ("December 22", or "December 22, 2026" with the year). Dec 12:
+    two recusal tests named "by December 12" and failed on that day, once the date fell due; fixtures name dates
+    relative to NOW."""
+    t = time.gmtime(NOW + days * 86400)
+    return f"{time.strftime('%B', t)} {t.tm_mday}" + (f", {t.tm_year}" if year else "")
+
+
 def mk(i, question, tags, mid=0.4321, spread=0.02, days=10.0, event=None, neg=False,
        desc="This market resolves to Yes if the named event happens by the end date, per the official source.", **kw):
     bid, ask = round(mid - spread / 2, 4), round(mid + spread / 2, 4)
@@ -2129,7 +2137,7 @@ def test_wide_council_end_to_end():
         return r.stdout + r.stderr
 
     lanes = (["Politics"], ["Pop Culture"], ["Ukraine"], ["Tech"], ["Measles"], ["Esports"])
-    ms = [mk(100 + i, f"Will thing {i} happen by December 31?", lanes[i % 6], mid=0.75 + i * 0.015, event=f"w{i}",
+    ms = [mk(100 + i, f"Will thing {i} happen by {on(25)}?", lanes[i % 6], mid=0.75 + i * 0.015, event=f"w{i}",
              conditionId=f"0xc{i}", days=20 if i == 4 else 5 if i == 7 else 10) for i in range(14)]
     ms += [mk(200, "Lakers vs Celtics", ["NBA"], mid=0.85),
            mk(201, "Will Elon Musk post 400-424 tweets from December 5 to December 12?", ["Tech"], mid=0.85),
@@ -2356,12 +2364,12 @@ def test_a_field_that_names_our_maker_is_recused_whole():
     ten seats' work; each is one outcome of an event whose field lists Anthropic, so neither could ever be traded. A
     market whose event's outcomes name our maker is recused like one whose own text names it, also when only the
     event's own outcome list (read after the pick) shows it."""
-    google = mk(31, "Will Google have the best AI model on December 15, 2026?", ["Tech"], event="ai15",
+    google = mk(31, f"Will Google have the best AI model on {on(3, year=True)}?", ["Tech"], event="ai15",
                 groupItemTitle="Google", mid=0.85)
-    ours = mk(32, "Will Anthropic have the best AI model on December 15, 2026?", ["Tech"], event="ai15",
+    ours = mk(32, f"Will Anthropic have the best AI model on {on(3, year=True)}?", ["Tech"], event="ai15",
               groupItemTitle="Anthropic", mid=0.85)
-    other = mk(33, "Will the Senate pass the stopgap by December 12?", ["Politics"], mid=0.85)
-    late = mk(34, "Will OpenAI have the best AI model at the end of 2026?", ["Tech"], event="ai31",
+    other = mk(33, f"Will the Senate pass the stopgap by {on(5)}?", ["Politics"], mid=0.85)
+    late = mk(34, f"Will OpenAI have the best AI model on {on(20, year=True)}?", ["Tech"], event="ai31",
               groupItemTitle="OpenAI", mid=0.85)
     assert S.maker_events([google, ours, other, late]) == {"ai15"}
     assert S.names_our_maker(["Google", "Anthropic"]) and not S.names_our_maker(["Google", "OpenAI", None])
@@ -2388,7 +2396,7 @@ def test_our_makers_leaders_are_recused_with_their_field():
               groupItemTitle="Pope Leo XIV", **fav)
     held = mk(43, "Will Zohran Mamdani be TIME Person of the Year 2026?", ["Culture"], event="poy",
               groupItemTitle="Zohran Mamdani", **fav)
-    other = mk(44, "Will the Senate pass the stopgap by December 12?", ["Politics"], **fav)
+    other = mk(44, f"Will the Senate pass the stopgap by {on(5)}?", ["Politics"], **fav)
     assert S.eligible(dario, NOW)[1] == "recused (our maker)"
     assert S.maker_events([dario, pope, held, other]) == {"poy"}
     agenda, counts = S.pick([dario, pope, held, other], n=10, now=NOW, keep=("43",))
@@ -2698,15 +2706,24 @@ def test_notes_price_check_flags_crowd_moves_not_our_numbers():
     """Dec 11: three Dec 10 lessons carried crowd moves on held markets, and every chair reads the notes before its
     blind scan. `status` names the priced lines (numbers only); our own numbers and plain facts pass."""
     text = "\n".join([
-        "- 2026-12-10: the crowd chases thin books. Taiz Yes +8.5 points in a day on ~$9k traded, the measles 9,000 rung",
-        "  12c → 80c in a week on a $2.6k book, both with the deciding source unmoved.",
+        "- 2026-12-10: the crowd chases thin books. Zubrowka Yes +9 points in a day on ~$8k traded, the Atlantis 4,000 rung",
+        "  15c → 70c in a week on a $3k book, both with the deciding source unmoved.",
         "  the room went to 27%, above the crowd.",
         "- Our latest number: blind 6.0% -> informed 5.0% (Dec 10: HOLD).",
         "- Facts: CDC counter 5,182 (Nov 5 cut-off), 6,943 (Dec 3; 9-day window, 43 outbreaks in 2026).",
-        "  The Mamdani Yes ran 16.5% → 82.5% the day before TIME's reveal.",
+        "  The Fredonia Yes ran 20% → 75% the day before the reveal.",
         "- Exit if: the market goes 4+ points over our number; the seats gave it 3% while the chart went unread.",
     ])
     assert wall.priced_lines(text) == [1, 2, 3, 6], wall.priced_lines(text)
+    # Dec 12: a crowd move with no number ("the rung ran up") is a crowd move too; a fact's rise or fall is not
+    drift = "\n".join([
+        "- 2026-12-10: the Atlantis 4,000 rung ran up in a week on a thin book.",
+        "  The Zubrowka Yes jumped the day before the reveal.",
+        "  Wisconsin's cases jumped ~525 in a week; al-Turbah fell ~Oct 4.",
+        "  A move on no news is invisible to the blind room; an abrupt no-news jump got no extra weight.",
+        "- Exit if: the Dec 10 cut-off's post adds 1,000+ cases or the CDC count dropped in a revision.",
+    ])
+    assert wall.priced_lines(drift) == [1, 2], wall.priced_lines(drift)
     folder = TMP / "notes_check"
     folder.mkdir(exist_ok=True)
     (folder / "lessons.md").write_text(text)
