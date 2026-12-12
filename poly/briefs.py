@@ -249,6 +249,12 @@ def censor_brief(session: str, k: int, ids: list[str]) -> str:
         "Follow your rules: keep facts, remove every price, odd, probability, crowd framing and prediction-site or "
         "bookmaker name. A percentage that is a fact (a vote share, an inflation print) is fine; a percentage that is "
         "anybody's chance of the event is not.",
+        "One exception: the venue's own ruling on an earlier market (how a market with the same or like wording "
+        "resolved, and its clarification text) is a rules fact. Keep it as a card with \"kind\": \"venue-ruling\", "
+        "the claim in the form `The venue resolved its \"<question>\" market No (closed <date>) after <event>`, the "
+        "venue's own market page as the source, and nothing else from that page: no price, volume, move or comment "
+        "(Dec 12: a censor dropped how the \"invade Venezuela by Jan 31, 2026\" market resolved after the Maduro raid, "
+        "and the blind room never had the precedent).",
         "Your reply to the chair is ONE line: `Done: <n> cards, <k> odds mentions removed.` Never quote what you "
         "removed."])
 

@@ -505,8 +505,14 @@ def _collect(root: Path, session: str) -> tuple[dict, list, dict]:
     out: dict = {}
     problems = []
     asks: dict = {}
-    files = sorted(set(Path(root).glob(f"seat_*/{session}/finals*.txt")) |
-                   set(Path(root).glob(f"seat_*/{session}/*/finals*.txt")))
+    found = (set(Path(root).glob(f"seat_*/{session}/finals*.txt")) |
+             set(Path(root).glob(f"seat_*/{session}/*/finals*.txt")))
+    # Dec 12: a seat kept its first round as finals-2.round1.txt beside its rewrite; the glob read both, and the old
+    # file's answered questions would have come back. Only finals.txt or finals-<k>.txt count; a copy is named.
+    files = sorted(f for f in found if re.fullmatch(r"finals(?:-\d+)?\.txt", f.name))
+    for f in sorted(found - set(files)):
+        role = next(p for p in reversed(f.parts) if p.startswith("seat_"))
+        problems.append(f"{role}/{f.parent.name}/{f.name}: a copy, not read (only finals-<k>.txt counts)")
     for f in files:
         role = next(p for p in reversed(f.parts) if p.startswith("seat_"))[len("seat_"):]
         seat = SEAT_FOLDERS.get(role, role.replace("_", " ").capitalize())

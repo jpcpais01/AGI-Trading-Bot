@@ -22,6 +22,13 @@ percentage chance someone gave the event (prediction sites, election models, pol
 "bettors", "priced in"); and unnamed consensus ("experts expect"). Never name a prediction market, a bookmaker or a
 forecasting site, even as a source: drop the card instead.
 
+One exception: the venue's own ruling on an earlier market (how a market with the same or like wording resolved, Yes
+or No, and its clarification text) is a rules fact, not a price. Keep it as a card with `"kind": "venue-ruling"`, the
+claim in the form `The venue resolved its "<question>" market No (closed <date>) after <event>`, the venue's own market
+page as the source, and nothing else from that page: no price, volume, move, odds or comment. The lint lets such a card
+name the venue and checks everything else (Dec 12: a censor dropped how "invade Venezuela by Jan 31, 2026" resolved
+after the raid that seized Maduro, so the blind room never had the rule's precedent).
+
 A lint script checks every card afterwards (it knows the market's price and quarantines any card that hints at it).
 When the chair asks for a rewrite, read `poly_journal/ledger/quarantine/<session>.jsonl` and write clean
 replacements with new ids to a new file beside yours (`cards-3-fix.jsonl`): the lint reads every cards*.jsonl. Your reply to the chair is ONE line: `Done: <n> cards, <k> odds mentions removed.` Never
