@@ -759,7 +759,7 @@ def cmd_reveal(args):
     snap = _snapshot(session)
     ids = [args.market] if args.market else snap.get("agenda", [])
     fc = {str(f["market"]): f for f in L.forecasts() if f.get("session") == session}
-    print(f"REVEAL {session} (sealed {snap.get('taken')}). Phase 2: the council's blind numbers are already written.")
+    lines = [f"REVEAL {session} (sealed {snap.get('taken')}). Phase 2: the council's blind numbers are already written."]
     for mid_id in ids:
         m = _market(snap, mid_id)
         q = _quote(m)
@@ -768,12 +768,20 @@ def cmd_reveal(args):
         f = fc.get(str(m["id"]), {})
         ours = f.get("q_blind")
         gap = f" · ours {_pct(ours)} · gap {(ours - q.mid) * 100:+.1f} points" if ours is not None else ""
-        print(f"- {m.get('question')} [{m.get('lane')}] id {m['id']}")
-        print(f"    YES bid {q.bid:.3f} / ask {q.ask:.3f} (mid {q.mid:.3f}, last {m.get('last')}) · spread "
-              f"{q.spread * 100:.1f} · fee {q.fee_rate:g} · min {q.min_size:g} sh · tick {q.tick:g}{gap}"
-              f"{_one_sided(q)}")
-        print(f"    moved {(m.get('move1d') or 0) * 100:+.1f} points in a day, {(m.get('move1w') or 0) * 100:+.1f} "
-              f"in a week · 24h volume ${m.get('volume24h') or 0:,.0f} · liquidity ${m.get('liquidity') or 0:,.0f}")
+        lines.append(f"- {m.get('question')} [{m.get('lane')}] id {m['id']}")
+        lines.append(f"    YES bid {q.bid:.3f} / ask {q.ask:.3f} (mid {q.mid:.3f}, last {m.get('last')}) · spread "
+                     f"{q.spread * 100:.1f} · fee {q.fee_rate:g} · min {q.min_size:g} sh · tick {q.tick:g}{gap}"
+                     f"{_one_sided(q)}")
+        lines.append(f"    moved {(m.get('move1d') or 0) * 100:+.1f} points in a day, "
+                     f"{(m.get('move1w') or 0) * 100:+.1f} in a week · 24h volume ${m.get('volume24h') or 0:,.0f} · "
+                     f"liquidity ${m.get('liquidity') or 0:,.0f}")
+    print("\n".join(lines))
+    # Kept for `p2brief` (Dec 13: an EVENT council has no shortlist, so its phase 2 brief carried no price, no move and
+    # no time, and the chair typed the reveal's quote in by hand). Appended, so a later `--market` reveal adds to it.
+    C.DEBATES.mkdir(parents=True, exist_ok=True)
+    with open(C.DEBATES / f"{session}-reveal.txt", "a") as fh:
+        fh.write(f"== reveal at {time.strftime('%Y-%m-%d %H:%M', time.gmtime())} UTC "
+                 f"({'live book' if args.live else 'sealed quote'}) ==\n" + "\n".join(lines) + "\n")
 
 
 def _forecast_row(session: str, market: str) -> dict:
@@ -1437,6 +1445,10 @@ def cmd_p2brief(args):
     short_path = C.DEBATES / f"{session}-shortlist.txt"
     short = short_path.read_text() if short_path.exists() else ""
     at = time.strftime("%H:%M UTC", time.gmtime(short_path.stat().st_mtime)) if short else "?"
+    try:
+        snap = _snapshot(session)
+    except SystemExit:                       # no sealed scan (a brief written by hand for another session)
+        snap = {}
     est = {}
     est_path = C.NOTES / "estimates.jsonl"
     if est_path.exists():
@@ -1448,10 +1460,7 @@ def cmd_p2brief(args):
     parts = []
     for mid in args.market:
         r = est.get(str(mid), {})
-        m = re.search(rf"\(id {mid},.*?\n\s+ours .*?market ([\d.]+)% \(bid ([\d.]+) / ask ([\d.]+)\)", short)
-        price = (f"at the shortlist ({at}) the market's Yes was {m.group(1)}% (bid {m.group(2)} / ask {m.group(3)}); "
-                 "it may have moved since: read the live book before you call a side swapped" if m else
-                 "not on the shortlist: read the live book")
+        price = _p2_price(session, str(mid), short, at, snap)
         seats = ", ".join(f"{k} {v * 100:.0f}%" for k, v in (r.get("seats") or {}).items())
         files = [C.RAW / session / f"{mid}.md", C.RAW / session / f"{mid}-q.md"]
         parts.append(f"## {mid}: {r.get('question', '?')}\n"
@@ -1484,7 +1493,46 @@ def cmd_p2brief(args):
     out = Path(args.out or f"/tmp/poly_briefs/{session}/p2-{args.name}.md")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(brief)
-    print(f"{out} · {len(args.market)} markets · prices as of the shortlist {at} · {len(refused)} refused sites listed")
+    print(f"{out} · {len(args.market)} markets · prices as of "
+          f"{'the shortlist ' + at if short else 'the reveal (or the scan seal)'} · {len(refused)} refused sites listed")
+
+
+def _p2_price(session: str, mid: str, short: str, at: str, snap: dict) -> str:
+    """Where the market sat, for a phase 2 brief: the shortlist's quote; else the session's latest `reveal` (an EVENT
+    council and the held reviews have no shortlist line); else the scan's sealed quote. Then the moves the scan saw
+    and the last earlier council's reveal price, so the researcher knows which move to explain (Dec 13: an EVENT
+    brief said only "not on the shortlist: read the live book", and the chair typed the reveal's quote in by hand)."""
+    tail = "it may have moved since: read the live book before you call a side swapped"
+    m = re.search(rf"\(id {mid},.*?\n\s+ours .*?market ([\d.]+)% \(bid ([\d.]+) / ask ([\d.]+)\)", short)
+    if m:
+        return (f"at the shortlist ({at}) the market's Yes was {m.group(1)}% (bid {m.group(2)} / ask {m.group(3)}); "
+                + tail)
+    where = None
+    rev = C.DEBATES / f"{session}-reveal.txt"
+    if rev.exists():
+        for block in re.split(r"(?m)^(?=== reveal at )", rev.read_text()):
+            hit = re.search(rf"\bid {re.escape(mid)}\n\s+YES bid ([\d.]+) / ask ([\d.]+) \(mid ([\d.]+)", block)
+            if hit:                          # the latest reveal of this market wins
+                head = re.match(r"== reveal at \S+ (\d\d:\d\d) UTC", block)
+                where = (f"at the reveal ({head.group(1) if head else '?'} UTC)", float(hit.group(3)),
+                         hit.group(1), hit.group(2))
+    sm = (snap.get("markets") or {}).get(mid) if snap else None
+    if where is None and sm:
+        q = _quote(sm)
+        where = (f"at the scan's seal ({str(snap.get('taken') or '?')[11:16]} UTC)", q.mid, f"{q.bid:.3f}",
+                 f"{q.ask:.3f}")
+    if where is None:
+        return "not on the shortlist: read the live book"
+    text = f"{where[0]} the market's Yes was {where[1] * 100:.1f}% (bid {where[2]} / ask {where[3]})"
+    if sm and (sm.get("move1d") is not None or sm.get("move1w") is not None):
+        text += (f"; by the scan it had moved {(sm.get('move1d') or 0) * 100:+.1f} points in a day and "
+                 f"{(sm.get('move1w') or 0) * 100:+.1f} in a week")
+    prior = sorted((f for f in L.forecasts() if str(f.get("market")) == mid and f.get("session") != session
+                    and f.get("p_reveal") is not None), key=lambda f: str(f.get("session")))
+    if prior:
+        text += (f"; at the last council's reveal ({prior[-1]['session']}) it was {prior[-1]['p_reveal'] * 100:.1f}%: "
+                 "find what moved it")
+    return text + "; " + tail
 
 
 def cmd_past(args):
