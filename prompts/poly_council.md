@@ -187,7 +187,8 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
 1. **Researchers.** Deal the agenda, in order, five markets to a researcher (`researcher-1` to `researcher-10`). Brief:
    the session id; its market ids ("their sheets are in `research/<s>/markets.md`; search the sheet for each id");
    its output, one file a market: `poly_journal/ledger/raw/<s>/<market id>.md`; the time box: about 15 minutes and
-   about 20 searches for the five (4 a market; the held ones first); and for every market the **standard questions**:
+   about 20 searches for the five (4 a market; the held ones first, each with no more than a new one gets: the seats
+   read its earlier facts in the notes themselves); and for every market the **standard questions**:
    1. Where things stand today: the latest dated facts, the last seven days first: a search of the last seven days on
       its own, and the subject's own latest filing, post or official count.
    2. What is scheduled before the deadline: dates, procedures, who decides.
@@ -233,7 +234,11 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
    the debate happens in phase 2, market by market, where it can change money.
    A seat that cannot estimate a market without one fact may ask for it (`Q <id>: ...`, in its reply and below its
    ESTIMATE lines in its finals file): when time allows, the chair sends those to one researcher (raw → censor → lint)
-   and the seat finishes; otherwise the seat estimates without it and says so in its line. When that censor also files
+   and the seat finishes; otherwise the seat estimates without it and says so in its line. `python -m poly qround
+   --batch <k>` writes the round's two briefs from the batch's Q lines (`qround-<k>.txt` for `researcher-q<k>`, the
+   soonest due market first; `censor-q<k>.txt`, card ids from (2k-1)×1000+500), and once its censor has replied and
+   `poly lint` has run, `poly qround --batch <k> --reask` writes the message for the batch's five seats (Dec 13: five
+   rounds written by hand took about 25 minutes of the blind pass). When that censor also files
    a fact under a linked market of another batch, the re-ask names only the card ids in the seat's own batch file
    (Dec 11: a re-ask named 7500-7543 while 7523-7526 sat in batch 3's file, and two seats read them as missing
    answers). `forecast --collect` keeps the questions with the market's blind number and `p2brief` hands them to the

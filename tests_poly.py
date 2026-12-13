@@ -2589,7 +2589,9 @@ def test_research_brief_points_at_the_blind_notes_not_theses():
     text = briefs.research_brief("20261210-1342", 1, [{"id": "777", "held": True}, {"id": "778"}], notes)
     assert "research/20261210-1342/notes.blind.md" in text and "theses.md" not in text, text
     assert "- 777 is HELD" in text and "- 778 " not in text, text
-    assert "re-check each dated fact at its own source and cite that source" in text, text
+    assert "Re-check at its own source only the fact the market turns on" in text, text
+    assert "do not copy its facts into your file" in text, text   # Dec 13: the seats read the notes themselves
+    assert "no more searches on it than on a new market" in text, text
     assert 'mode: "extended"' in text, text          # the last two days: the extended index (Dec 10)
     censor = briefs.censor_brief("20261210-1342", 1, ["777"])
     assert "a file of ours (anything under poly_journal/) is never a card's source" in censor, censor
@@ -2872,3 +2874,48 @@ if __name__ == "__main__":
             print(f"FAIL {name}: {type(e).__name__}: {e}")
     print(f"{len(tests) - failed}/{len(tests)} passed")
     sys.exit(1 if failed else 0)
+
+
+def test_question_round_briefs_and_reask_come_from_the_seats_files():
+    """Dec 11-13: the chair copied each batch's `Q <id>:` lines by hand into a researcher's brief and a censor's,
+    then wrote the seats' re-ask with the answer cards' ids (five rounds on Dec 13). `poly qround` writes all three:
+    the questions whole, the soonest due market first, card ids from the batch's own range, and the re-ask naming
+    only the round's cards in that batch's file."""
+    import argparse
+    from poly import cli
+    session = "20261213-0042"
+    res = C.RESEARCH / session
+    res.mkdir(parents=True, exist_ok=True)
+    (res / "batch-2.md").write_text("# Batch 2\n- id 31 Will A happen?\n- id 32 Will B happen?\n- id 33 Will C?\n")
+    (res / "markets.jsonl").write_text("".join(json.dumps(r) + "\n" for r in (
+        {"id": "31", "question": "Will A happen by December 30?", "days_left": 17.4},
+        {"id": "32", "question": "Will B happen by December 20?", "days_left": 6.6},
+        {"id": "33", "question": "Will C happen by December 25?", "days_left": 11.0})))
+    root = TMP / "qround_seats"
+    for role, lines in (("actuary", "ESTIMATE 31: 9% | a base rate\nQ 31: When is the hearing set?\n"
+                                    "ESTIMATE 32: 20% | a count\nQ 32: What did the Dec 12 count say?\n"),
+                        ("quant", "ESTIMATE 31: 7% | a model\nQ 31: Was the hearing moved?\nESTIMATE 32: 15% | x\n")):
+        folder = root / f"seat_{role}" / session / "b2"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "finals-2.txt").write_text(lines)
+    out = TMP / "qround_out"
+    base = dict(session=session, batch=2, market=None, round=1, minutes=9, searches=14, reask=False,
+                root=str(root), out=str(out))
+    cli.cmd_qround(argparse.Namespace(**base))
+    brief = (out / "qround-2.txt").read_text()
+    assert brief.index("32 (Will B happen by December 20?; due in 7 days)") < brief.index("31 (Will A"), brief
+    assert "- Actuary: When is the hearing set?" in brief and "- Quant: Was the hearing moved?" in brief, brief
+    assert "33 (" not in brief, brief                                   # nobody asked on 33
+    assert f"/ledger/raw/{session}/q2-<market id>.md" in brief and "9 minutes hard" in brief, brief
+    censor = (out / "censor-q2.txt").read_text()
+    assert "Card ids from 3500 (3500, 3501, ...)" in censor and "cards-q2-<market id>.jsonl" in censor, censor
+    assert "venue-ruling" in censor and "never a card's source" in censor, censor
+    # the re-ask: only the round's cards in batch 2's own file, as spans
+    (res / "cards.clean-2.jsonl").write_text("".join(json.dumps({"id": i, "market": "31", "claim": "x"}) + "\n"
+                                                     for i in (3000, 3001, 3500, 3501, 3502, 3507)))
+    cli.cmd_qround(argparse.Namespace(**{**base, "reask": True}))
+    reask = (out / "reask-q2.txt").read_text()
+    assert "cards 3500-3502, 3507 in your batch file" in reask and "3000" not in reask, reask
+    assert "finals-2.txt" in reask and "Keep no copy beside it" in reask, reask
+    from poly import briefs as BR
+    assert BR.qround_first_id(2, 2) == 4500 and BR.qround_tag(2, 2) == "q2r2"
