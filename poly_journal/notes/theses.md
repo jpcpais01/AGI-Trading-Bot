@@ -287,8 +287,8 @@
   kept private past Dec 31 resolves No. Married Jul 3, 2026: a pregnancy conceived this autumn would usually be
   announced after the first trimester, which can fall after Dec 31.
 - Exit if: a statement from her camp, a People/Us Weekly-grade "sources confirm" report, or a named-source report.
-- Our latest number: blind 5.0% -> informed 7% (Dec 12: HOLD).
-- Next date: Dec 13 (her 37th birthday, touted by fans as a reveal date), then Christmas and New Year's Eve.
+- Our latest number: blind 5.0% -> informed 4.5% (Dec 13 EVENT: HOLD).
+- Next date: Dec 25 (Christmas), then Dec 31 (a reveal after 11:59 PM ET falls outside).
 - Card: Rumors that Taylor Swift is pregnant swept the internet this month. We bet she does not announce it by New
   Year: every clue so far is outfit-reading or unnamed tabloid sources, and couples usually wait past the first three
   months.
@@ -303,6 +303,14 @@
   "more outfit changes ... during the awards push" (a reason to read a reveal as after Dec 31). Dec 12: an OK! relay
   of a "sewing a baby blanket" line (secondhand). No People, Us Weekly or Page Six "sources confirm" item and no
   source tying a reveal to Dec 13 (extended searches, Dec 12).
+  Dec 12-13 (phase 2, searched 09:10 UTC Dec 13): CNN (Dec 12, via ABC17/KRDO) covered the wave as a rumour, the
+  couple's teams not answering; Fox (Dec 12) the backlash over body scrutiny and her 2024 "invasive" remark; no
+  People, Us Weekly, E!, Page Six or TMZ item of their own; no denial by her camp of this wave or of the false Dec
+  2025 and Apr 2026 waves (so "declined to comment" tells nothing). The Section's "Taylor's pregnancy" was one item
+  in a list of the Dec 3 game's viral talking points (next to Max Strus), not a report; Kelce may have been laughing
+  at Strus. Fans expecting birthday news mostly guess music (a Reputation re-recording, one report says due early
+  2027). No Swift appearance or release found for Dec 14-31. Her 37th birthday (Chiefs at Bengals, 1 PM ET that
+  day) was still ahead at the time of that search.
 
 ## 1107878 The US invades Cuba in 2026: we hold NO
 - Status: held since 2026-12-12 (a maker bid that filled within ~15 minutes).

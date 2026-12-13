@@ -126,3 +126,14 @@
   `--check` in the Cuba ask; four seats flagged a LEAK and ignored it. Both now catch a number in parentheses after
   was, from or earlier. A seat's backup `finals-2.round1.txt` would also have been read by collect's glob. Collect now
   reads only `finals-<k>.txt` and names any copy (PR 112).
+- 2026-12-13 (EVENT): **a move with no news, the second one.** The watcher woke the council on the Swift No; phase 2
+  found no denial, no new report and no failed reveal behind the move (her birthday still ahead), and the seats only
+  re-weighed old facts (a podcast's list of talking points, an emoji, a non-denial that the false waves also got).
+  The bet rides by the rule. As on Dec 10, a no-news move gets no extra weight in the blend.
+- 2026-12-13: **an EVENT phase 2 brief had no price.** `p2brief` read the price only from the shortlist, which an
+  EVENT council never runs, so it wrote "not on the shortlist" with no quote, no move and no time, and the chair typed
+  the reveal's quote in by hand. `reveal` now saves its quotes and `p2brief` falls back to them, with the last
+  council's reveal price beside them.
+- 2026-12-13: **a seat's sub-number in points survived the ask scrubber.** The Short-seller's blind reason kept "plus
+  ~0.5pt for" a resolution route in the phase 2 ask; the Beat reporter flagged a LEAK and ignored it. `poly asks`
+  now blanks a number in points too.
