@@ -133,7 +133,7 @@
 - 2026-12-13: **an EVENT phase 2 brief had no price.** `p2brief` read the price only from the shortlist, which an
   EVENT council never runs, so it wrote "not on the shortlist" with no quote, no move and no time, and the chair typed
   the reveal's quote in by hand. `reveal` now saves its quotes and `p2brief` falls back to them, with the last
-  council's reveal price beside them.
-- 2026-12-13: **a seat's sub-number in points survived the ask scrubber.** The Short-seller's blind reason kept "plus
-  ~0.5pt for" a resolution route in the phase 2 ask; the Beat reporter flagged a LEAK and ignored it. `poly asks`
-  now blanks a number in points too.
+  council's reveal price beside them (PR 113).
+- 2026-12-13: **a seat's sub-number in points survived the ask scrubber.** The Short-seller's blind reason kept its
+  own add for a resolution route, written in points ("pt"), in the phase 2 ask; the Beat reporter flagged a LEAK and
+  ignored it. `poly asks` now blanks a number in points too (PR 113).
