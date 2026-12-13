@@ -137,3 +137,22 @@
 - 2026-12-13: **a seat's sub-number in points survived the ask scrubber.** The Short-seller's blind reason kept its
   own add for a resolution route, written in points ("pt"), in the phase 2 ask; the Beat reporter flagged a LEAK and
   ignored it. `poly asks` now blanks a number in points too (PR 113).
+- 2026-12-13: **held markets ate the research box, again.** Researchers 5, 6 and 8 came back with 12 to 17 of 25
+  questions unanswered: each carried two held markets and spent most of its box re-checking facts the seats already
+  read in the notes. The brief now has a held market re-checked only on the fact it turns on, at its own source, then
+  what changed, with no more searches than a new market gets (PR 114).
+- 2026-12-13: **question rounds by hand cost 25 minutes.** The chair wrote five rounds' briefs and re-asks by hand and
+  the blind pass closed at 82 minutes against 75. `poly qround --batch <k>` now writes the round's researcher and
+  censor briefs from the seats' Q lines (soonest due first, card ids from (2k-1)x1000+500), and `--reask` the seats'
+  message (PR 114).
+- 2026-12-13: **collect cut the seats' reasons at 110 characters**, so later councils' seats read half-sentences in
+  `notes/estimates.jsonl`. Now 260, cut on a word (PR 114).
+- 2026-12-13: **a figure of another scope bounds nothing.** The blind room priced Kai Cenat's Marvel-marathon
+  peak-viewer brackets off the press's 300K+ peaks, which counted YouTube too; the resolution source's Twitch-only
+  peak was about 113K. Phase 2 caught it before money moved (the bracket No became a pass, the seats going from 5% to
+  14% on a separate 164,700 stream), but the room's numbers on the low brackets were far off. Researchers now look
+  for the settling page's own figure and say what a press figure counts; the seats' rules say a figure of another
+  scope bounds nothing (PR 114).
+- 2026-12-13: **the early record leans Yes.** By-date markets settle Yes as soon as the thing happens and No only at
+  the deadline, so the first 25 resolved over-count Yes (the 0-10% bucket: we said 4%, 5 of 8 happened). Read the
+  Brier gap with that in mind until the Dec 31 deadlines settle.

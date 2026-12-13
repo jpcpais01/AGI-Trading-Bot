@@ -6,7 +6,7 @@ Stages: 1m 06s before the first · scan 0m 58s · research 24m 32s · censors 0m
 | Market | Ours blind → informed | Market | Blend | Action |
 |---|---|---|---|---|
 | David Sacks leaves the Trump administration before 2027, 948639 | 3% → 3% (spread 1; informed 2-3) | 11.5% | 6.0% | BUY NO 8.99 @ 0.897 at the ask ($8.07, capped by 8% of NAV in one market; edge 4.2 points after costs; wins $0.92): filled (sync 15:19) |
-| Lebanon declares a state of emergency by Dec 31, 7643367 | 3% → 1.5% (spread 1; informed 1.5-2) | 10.0% | 4.0% | BUY NO 8.91 @ 0.91 at the ask ($8.12, capped by 8% of NAV; edge 5.0 points; wins $0.79), funded by SELL 8.58 NO of Tesla-SpaceX (2252540) at the 98c ceiling (bid 0.986, ~$8.46, filled 15:20; SHORT OF CASH): placed when the server runs |
+| Lebanon declares a state of emergency by Dec 31, 7643367 | 3% → 1.5% (spread 1; informed 1.5-2) | 10.0% | 4.0% | BUY NO 8.91 @ 0.91 at the ask ($8.12, capped by 8% of NAV; edge 5.0 points; wins $0.79), funded by SELL 8.58 NO of Tesla-SpaceX (2252540) at the 98c ceiling (bid 0.986, ~$8.46, filled 15:20; SHORT OF CASH): filled (sync 15:25) |
 | Kai Cenat's marathon peak 150,000-169,999, 7714417 | 5% → 14% (spread 0; informed 11-16) | 18.6% | 16.2% | PASS: a resting bid 2.4 points after costs, under the bar |
 | Taiz falls to the Houthis by Dec 31, 6018065 | 3% → 3% | 12.5% | 6.2% | HOLD NO 8.98 sh (edge +6.3) |
 | Trump pardons Jensen Huang before 2027, 6992277 | 1% → 1% | 3.3% | 1.8% | HOLD NO 8.66 sh (+1.5) |
