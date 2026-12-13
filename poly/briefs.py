@@ -26,7 +26,11 @@ STANDARD = """For every market answer the standard questions, each under its own
 2. What is scheduled before the deadline: dates, procedures, who decides.
 3. The base rate: how often comparable cases resolved Yes, with the cases named, the most recent one first and
    dated (the last meeting, the last print, the last filing: Dec 8, three of ten trades' cards missed it).
-4. The rules: what the resolution source shows now; the edge cases (time zone, what counts, ties, delays).
+4. The rules: what the resolution source shows now; the edge cases (time zone, what counts, ties, delays). When a
+   named page or counter settles it (TwitchTracker, FlixPatrol, The Numbers, a CDC table), find that page's own
+   figure: a press figure that also counts another platform, region or period measures something else, so say
+   what it counts (Dec 13: the press's 300K+ peaks for a Twitch marathon counted YouTube too; the Twitch-only
+   peak was ~113K, and the blind room priced every bracket off the press figure).
 5. The other side: the strongest evidence against the obvious answer."""
 
 # The lanes' playbooks (prompts/poly_council.md, "Lane playbooks"): the researchers' extra questions.
@@ -186,11 +190,17 @@ def _earlier(mid: str, held: bool, notes: str, path: Path) -> str:
     that holds our side (they flagged them). The copy has the same dated facts; each is re-checked at its own source."""
     if not re.search(rf"\b{re.escape(mid)}\b", notes):
         return ""
+    # Dec 13: re-checking every earlier fact of a held market took most of the box; researchers 5, 6 and 8 each held
+    # two and left their three new markets nearly empty (a few hundred bytes each against 5-10 KB on the held ones).
+    # The seats read the same notes, so the file carries what changed, and the old facts are not copied in.
     if held:
-        return (f"- {mid} is HELD: read its entry in `{path}` (search the id) first; re-check each dated fact at its "
-                "own source and cite that source, then: what changed since its last thesis?")
-    return (f"- {mid} was looked at by an earlier council: read its lines in `{path}` (search the id) first; "
-            "re-check each dated fact at its own source and cite that source, then: what changed since?")
+        return (f"- {mid} is HELD: read its entry in `{path}` (search the id) first. The seats read it too: do not "
+                "copy its facts into your file. Re-check at its own source only the fact the market turns on (the "
+                "latest count, filing or date) and cite that source; spend the rest on what changed since its last "
+                "thesis, and no more searches on it than on a new market.")
+    return (f"- {mid} was looked at by an earlier council: read its lines in `{path}` (search the id) first. The "
+            "seats read them too: re-check at its own source only the fact the market turns on, then: what changed "
+            "since?")
 
 
 def research_brief(session: str, k: int, markets: list[dict], notes: str, minutes: int = 15,
@@ -209,7 +219,8 @@ def research_brief(session: str, k: int, markets: list[dict], notes: str, minute
              "(Dec 5: researchers left weather, quake and token downloads there).",
              f"Time box: about {minutes} minutes and about {searches} searches or fetches for the "
              f"{len(ids)} (about {max(1, searches // max(1, len(ids)))} a market"
-             + ("; the held ones first" if held_any else "") + "). A site that refuses or blocks you is noted once and "
+             + ("; the held ones first, each with no more than a new one gets" if held_any else "")
+             + "). A site that refuses or blocks you is noted once and "
              "skipped, never retried or chased through mirrors; these refused on every try before: "
              f"{', '.join(C.REFUSED_HOSTS)}. A partial answer on time beats a full one late. When the chair writes "
              "\"write what you have now\", stop, finish the files and reply.", "", STANDARD, ""]
@@ -257,6 +268,102 @@ def censor_brief(session: str, k: int, ids: list[str]) -> str:
         "and the blind room never had the precedent).",
         "Your reply to the chair is ONE line: `Done: <n> cards, <k> odds mentions removed.` Never quote what you "
         "removed."])
+
+
+def qround_tag(k: int, round_no: int = 1) -> str:
+    """A question round's name: `q3` for batch 3's first, `q3r2` for its second (researcher-q3, censor-q3, the raw
+    files q3-<id>.md, the card files cards-q3-<id>.jsonl)."""
+    return f"q{k}" if round_no == 1 else f"q{k}r{round_no}"
+
+
+def qround_first_id(k: int, round_no: int = 1) -> int:
+    """A question round's first card id: the upper half of one of the batch's two censors' ranges (censor j numbers
+    from j*1000 and writes well under 500 cards), so batch 3's first round numbers from 5500 and its second from
+    6500."""
+    if round_no not in (1, 2):
+        raise ValueError("a batch has at most two question rounds")
+    return (2 * k - 2 + round_no) * 1000 + 500
+
+
+def qround_brief(session: str, k: int, ids: list[str], asks: dict[str, list[str]], rows: dict[str, dict],
+                 round_no: int = 1, minutes: int = 9, searches: int = 14) -> str:
+    """The researcher's brief of batch k's question round (prompts/poly_council.md, Stage 2 step 4): the seats' own
+    `Q <id>:` lines, whole and grouped by market, the soonest due first. Dec 11-13: the chair copied them by hand into
+    a brief and a censor's brief for every batch (five pairs on Dec 13, about 25 minutes of the blind pass)."""
+    tag = qround_tag(k, round_no)
+    lines = [f"You are researcher-{tag} of the Polymarket council (phase 1, a question round). Session {session}.", "",
+             f"The seats of batch {k} asked for facts the cards lack. Your markets: {', '.join(ids)}. Their sheets "
+             f"(question, rules, dates; no prices) are in `{C.RESEARCH / session / 'markets.md'}`: search the sheet "
+             "for each id.",
+             f"Write one file a market: `{C.RAW / session}/{tag}-<market id>.md`, one section per question below, "
+             "each fact with its source URL and date. Write each answer as soon as you have it, so a stop at any "
+             f"moment leaves a useful file. Downloads and scripts only in `/tmp/research_{tag}/{session}/`.",
+             f"Time box: {minutes} minutes hard, about {searches} searches or fetches in all, in the order below (the "
+             "soonest due first: the first market matters most). Seats often ask the same thing in other words: "
+             "answer each fact once, in the first file that asks it, and name the other ids it serves. A question "
+             "about a day still to come (a hearing, a release, an opening weekend) gets the latest dated facts before "
+             "it and says that the day has not come yet. Use the search tool's extended mode (`mode: \"extended\"`) "
+             "for anything dated in the last three days. A site that refuses is noted once and skipped, never "
+             f"retried; these refused before: {', '.join(C.REFUSED_HOSTS)}. At {minutes} minutes, write what you "
+             "have and reply.", ""]
+    for mid in ids:
+        row = rows.get(mid, {})
+        due = f"; due in {float(row['days_left']):.0f} days" if row.get("days_left") is not None else ""
+        lines.append(f"{mid} ({row.get('question') or 'see its sheet'}{due}):")
+        lines += [f"- {a}" for a in asks.get(mid, [])] + [""]
+    lines.append("Your reply to the chair is ONE line: `Done: <n> questions, <m> sources, <k> unanswered.` Never quote a "
+                 "finding, never mention a price or a probability.")
+    return "\n".join(lines)
+
+
+def qround_censor_brief(session: str, k: int, ids: list[str], round_no: int = 1) -> str:
+    """The censor's brief of a question round: the round's raw files, card ids from `qround_first_id`."""
+    tag, first = qround_tag(k, round_no), qround_first_id(k, round_no)
+    full = censor_brief(session, k, ids).splitlines()
+    rules = [line for line in full if line.startswith(("Follow your rules", "One exception"))]
+    return "\n".join([
+        f"You are censor-{tag} of the Polymarket council. Session {session}.",
+        f"Read the raw notes of a question round (the seats asked for these facts): `{C.RAW / session}/{tag}-<id>.md` "
+        f"for every such file there (markets among {', '.join(ids)}, and any linked market the researcher filed "
+        "beside them; a file that is missing or empty: skip it and say so in your count).",
+        f"Write fact cards, one JSON object per line, one file a market: `{C.LEDGER / 'censor' / session}/"
+        f"cards-{tag}-<market id>.jsonl`, each written as soon as that market is done, before you read the next one. "
+        f"Card ids from {first} ({first}, {first + 1}, ...), counting on across your files, each card with its "
+        "\"market\" id.",
+        "Per market, the decisive facts first, about 5 to 12 cards: the answers to the seats' questions (dated facts, "
+        "the rules points, the venue's own past rulings), one fact a card, in your own words, with its source URL and "
+        "date. A question the notes could not answer gets one card saying what was searched and not found, dated. A "
+        "file of ours (anything under poly_journal/) is never a card's source.",
+        *rules,
+        "Your reply to the chair is ONE line: `Done: <n> cards, <k> odds mentions removed.` Never quote what you "
+        "removed."])
+
+
+def _spans(ids: list[int]) -> str:
+    """[5500, 5501, 5502, 5507] -> "5500-5502, 5507"."""
+    out, run = [], []
+    for i in sorted(set(ids)):
+        if run and i != run[-1] + 1:
+            out.append(f"{run[0]}-{run[-1]}" if len(run) > 1 else f"{run[0]}")
+            run = []
+        run.append(i)
+    if run:
+        out.append(f"{run[0]}-{run[-1]}" if len(run) > 1 else f"{run[0]}")
+    return ", ".join(out)
+
+
+def qround_reask(session: str, k: int, card_ids: list[int], round_no: int = 1) -> str:
+    """The message to batch k's five seats once the round's cards are linted. It names only the card ids in their own
+    batch file (Dec 11: a re-ask named ids that sat in another batch's file and two seats read them as missing
+    answers) and asks for the finals file rewritten in place (Dec 12: a seat's backup copy beside it would have been
+    read by collect)."""
+    return (f"Chair: the question round ({qround_tag(k, round_no)}) is answered: cards {_spans(card_ids)} in your batch "
+            f"file `{C.RESEARCH / session}/cards.clean-{k}.jsonl` are new, the answers to the seats' Q lines (a "
+            "question with no card was not found in time). Read them, then rewrite "
+            f"`finals-{k}.txt` in your folder in place: one ESTIMATE line per market, changed or not (a changed line "
+            "names the card that moved it), then Q lines only for what is still missing. Keep no copy beside it: "
+            f"collect reads only finals-{k}.txt. A card that states a price, odds or a forecaster's number is a LEAK: "
+            "flag it and ignore it. Reply `Done: <n> estimates.`")
 
 
 def _since(ids: list[str], seen: dict[str, str]) -> str:
