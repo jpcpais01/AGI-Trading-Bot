@@ -1,0 +1,256 @@
+== reveal at 2026-12-13 15:05 UTC (live book) ==
+REVEAL 20261213-1343 (sealed 2026-12-13T13:43:37+00:00). Phase 2: the council's blind numbers are already written.
+- US x Iran effective ceasefire continues through December 15, 2026? [geopolitics] id 7488574
+    YES bid 0.870 / ask 0.880 (mid 0.875, last 0.88) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 90.0% · gap +2.5 points
+    moved +2.0 points in a day, +27.0 in a week · 24h volume $23,339 · liquidity $21,534
+- Will Trump and Xi hug at the G20? [politics] id 7549986
+    YES bid 0.200 / ask 0.230 (mid 0.215, last 0.23) · spread 3.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 17.0% · gap -4.5 points
+    moved +6.0 points in a day, +7.5 in a week · 24h volume $1,567 · liquidity $5,783
+- Will "The Murder of JonBenét Ramsey: Limited Series" be the top US Netflix show this week? [culture] id 7694345
+    YES bid 0.887 / ask 0.950 (mid 0.918, last 0.876) · spread 6.3 · fee 0.01 · min 5 sh · tick 0.001 · ours 39.0% · gap -52.8 points
+    moved -9.0 points in a day, +0.0 in a week · 24h volume $6,049 · liquidity $2,229
+- Will "Trinity: Season 1" be the top US Netflix show this week? [culture] id 7694343
+    YES bid 0.026 / ask 0.048 (mid 0.037, last 0.068) · spread 2.2 · fee 0.01 · min 5 sh · tick 0.001 · ours 13.0% · gap +9.3 points
+    moved +5.9 points in a day, +0.0 in a week · 24h volume $2,871 · liquidity $3,037
+- Howard Lutnick publicly testifies before Congress by December 17? [politics] id 7547386
+    YES bid 0.920 / ask 0.940 (mid 0.930, last 0.92) · spread 2.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 91.0% · gap -2.0 points
+    moved +4.0 points in a day, +6.0 in a week · 24h volume $2,171 · liquidity $6,681
+- US x Iran effective ceasefire continues through December 18, 2026? [geopolitics] id 7745904
+    YES bid 0.790 / ask 0.800 (mid 0.795, last 0.79) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 83.0% · gap +3.5 points
+    moved -1.5 points in a day, +0.0 in a week · 24h volume $10,597 · liquidity $11,579
+- Will "Avengers: Doomsday" Opening Weekend Box Office be at least 400m? [culture] id 6439064
+    YES bid 0.930 / ask 0.940 (mid 0.935, last 0.94) · spread 1.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 51.0% · gap -42.5 points
+    moved +0.0 points in a day, +9.5 in a week · 24h volume $9,474 · liquidity $36,087
+- Will "Avengers: Doomsday" Opening Weekend Box Office be between 360m and 400m? [culture] id 6439063
+    YES bid 0.055 / ask 0.060 (mid 0.057, last 0.062) · spread 0.5 · fee 0.01 · min 5 sh · tick 0.001 · ours 27.0% · gap +21.3 points
+    moved +0.8 points in a day, -6.7 in a week · 24h volume $1,265 · liquidity $32,086
+- Will "Avengers: Doomsday" Opening Weekend Box Office be between 430m and 445m? [culture] id 7491739
+    YES bid 0.120 / ask 0.130 (mid 0.125, last 0.14) · spread 1.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 9.0% · gap -3.5 points
+    moved -9.0 points in a day, -3.5 in a week · 24h volume $6,320 · liquidity $6,651
+- Will "Avengers: Doomsday" Opening Weekend Box Office be between 415m and 430m? [culture] id 7491738
+    YES bid 0.070 / ask 0.110 (mid 0.090, last 0.11) · spread 4.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 11.0% · gap +2.0 points
+    moved -2.0 points in a day, -10.5 in a week · 24h volume $5,112 · liquidity $8,913
+- Will Kai Cenat's Marvel marathon peak viewers be between 110,000 and 129,999? [culture] id 7714415
+    YES bid 0.803 / ask 0.808 (mid 0.806, last 0.804) · spread 0.5 · fee 0.01 · min 5 sh · tick 0.001 · ours 5.0% · gap -75.6 points
+    moved -14.6 points in a day, +0.0 in a week · 24h volume $53,362 · liquidity $2,429
+- Will Kai Cenat's Marvel marathon peak viewers be between 150,000 and 169,999? [culture] id 7714417
+    YES bid 0.179 / ask 0.196 (mid 0.188, last 0.18) · spread 1.7 · fee 0.01 · min 5 sh · tick 0.001 · ours 5.0% · gap -13.8 points
+    moved +17.7 points in a day, +0.0 in a week · 24h volume $20,759 · liquidity $4,307
+- Will Santa deliver between 8,200,000,000 and 8,300,000,000 gifts for Christmas 2026? [culture] id 7657980
+    YES bid 0.936 / ask 0.955 (mid 0.946, last 0.954) · spread 1.9 · fee 0.01 · min 5 sh · tick 0.001 · ours 22.0% · gap -72.5 points
+    moved +1.0 points in a day, +0.0 in a week · 24h volume $73,980 · liquidity $31,245
+- Israel x Iran ceasefire continues through December 28? [geopolitics] id 7687065
+    YES bid 0.940 / ask 0.950 (mid 0.945, last 0.95) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 93.5% · gap -1.0 points
+    moved +2.0 points in a day, +0.0 in a week · 24h volume $3,421 · liquidity $52,939
+- Jensen Huang announced resignation or removal again by December 31, 2026? [tech] id 7287077
+    YES bid 0.048 / ask 0.049 (mid 0.049, last 0.048) · spread 0.1 · fee 0.05 · min 5 sh · tick 0.001 · ours 3.0% · gap -1.9 points
+    moved +0.0 points in a day, -7.5 in a week · 24h volume $146,279 · liquidity $279,196
+- US announces end of Iranian blockade by December 31, 2026? [geopolitics] id 3128886
+    YES bid 0.055 / ask 0.057 (mid 0.056, last 0.055) · spread 0.2 · fee 0 · min 5 sh · tick 0.001 · ours 2.0% · gap -3.6 points
+    moved +0.7 points in a day, -1.7 in a week · 24h volume $42,162 · liquidity $134,722
+- Israel x Iran ceasefire continues through December 31? [geopolitics] id 3399468
+    YES bid 0.920 / ask 0.930 (mid 0.925, last 0.92) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 92.5% · gap +0.0 points
+    moved +0.0 points in a day, +14.0 in a week · 24h volume $20,076 · liquidity $77,766
+- Tesla and SpaceX merger officially announced by December 31? [tech] id 2252540
+    YES bid 0.013 / ask 0.014 (mid 0.013, last 0.02) · spread 0.1 · fee 0.05 · min 5 sh · tick 0.001 · ours 0.8% · gap -0.5 points
+    moved +0.2 points in a day, -39.1 in a week · 24h volume $7,486 · liquidity $50,808
+- Pete Hegseth out as Secretary of Defense by December 31? [politics] id 1811265
+    YES bid 0.050 / ask 0.060 (mid 0.055, last 0.06) · spread 1.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 4.5% · gap -1.0 points
+    moved +0.0 points in a day, -7.0 in a week · 24h volume $24,026 · liquidity $79,371
+- Will the U.S. invade Cuba in 2026? [geopolitics] id 1107878
+    YES bid 0.034 / ask 0.037 (mid 0.036, last 0.048) · spread 0.3 · fee 0 · min 5 sh · tick 0.001 · ours 2.5% · gap -1.1 points
+    moved -4.5 points in a day, -0.1 in a week · 24h volume $54,119 · liquidity $95,181
+- Howard Lutnick out as Secretary of Commerce by December 31? [politics] id 1796706
+    YES bid 0.120 / ask 0.130 (mid 0.125, last 0.15) · spread 1.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 7.5% · gap -5.0 points
+    moved +2.5 points in a day, -4.0 in a week · 24h volume $35,490 · liquidity $41,552
+- Will Trump pardon Jensen Huang before 2027? [politics] id 6992277
+    YES bid 0.032 / ask 0.034 (mid 0.033, last 0.035) · spread 0.2 · fee 0.01 · min 5 sh · tick 0.001 · ours 1.0% · gap -2.3 points
+    moved -0.2 points in a day, -3.6 in a week · 24h volume $5,943 · liquidity $67,412
+- US strike on Cuba by December 31? [geopolitics] id 1107582
+    YES bid 0.087 / ask 0.110 (mid 0.099, last 0.116) · spread 2.3 · fee 0 · min 5 sh · tick 0.001 · ours 6.0% · gap -3.9 points
+    moved -1.8 points in a day, +6.0 in a week · 24h volume $12,969 · liquidity $29,589
+- Will Russia and Ukraine hold any diplomatic meeting by December 31, 2026? [geopolitics] id 6991847
+    YES bid 0.941 / ask 0.959 (mid 0.950, last 0.93) · spread 1.8 · fee 0 · min 5 sh · tick 0.001 · ours 38.0% · gap -57.0 points
+    moved +2.6 points in a day, +23.2 in a week · 24h volume $2,454 · liquidity $54,462
+- Kimberly Powell announced resignation or removal by December 31, 2026? [tech] id 6975336
+    YES bid 0.080 / ask 0.090 (mid 0.085, last 0.09) · spread 1.0 · fee 0.05 · min 5 sh · tick 0.01 · ours 5.0% · gap -3.5 points
+    moved +2.0 points in a day, -6.5 in a week · 24h volume $11,405 · liquidity $72,161
+- Houthis capture Taiz city by December 31? [geopolitics] id 6018065
+    YES bid 0.120 / ask 0.130 (mid 0.125, last 0.11) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 3.0% · gap -9.5 points
+    moved -4.0 points in a day, -0.5 in a week · 24h volume $6,522 · liquidity $37,630
+- Venezuela election scheduled by December 31, 2026? [politics] id 1301552
+    YES bid 0.040 / ask 0.060 (mid 0.050, last 0.05) · spread 2.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 1.5% · gap -3.5 points
+    moved -0.5 points in a day, -3.0 in a week · 24h volume $446 · liquidity $21,094
+- Will Clavicular wear a Yarmulke in 2026? [culture] id 2872613
+    YES bid 0.190 / ask 0.230 (mid 0.210, last 0.21) · spread 4.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 4.0% · gap -17.0 points
+    moved +5.5 points in a day, -34.5 in a week · 24h volume $2,118 · liquidity $4,713
+- Will 4 Jensen Huang affairs be reported by December 31? [politics] id 6999516
+    YES bid 0.930 / ask 0.950 (mid 0.940, last 0.92) · spread 2.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 90.0% · gap -4.0 points
+    moved +0.5 points in a day, +7.5 in a week · 24h volume $3,126 · liquidity $46,446
+- Will David Sacks leave the Trump administration before 2027? [politics] id 948639
+    YES bid 0.102 / ask 0.129 (mid 0.115, last 0.146) · spread 2.7 · fee 0.01 · min 5 sh · tick 0.001 · ours 3.0% · gap -8.5 points
+    moved +4.0 points in a day, -1.3 in a week · 24h volume $17,535 · liquidity $16,958
+- Israeli airspace closed by December 31, 2026? [geopolitics] id 4599796
+    YES bid 0.060 / ask 0.070 (mid 0.065, last 0.06) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 4.5% · gap -2.0 points
+    moved -0.5 points in a day, -6.0 in a week · 24h volume $8,852 · liquidity $45,482
+- Will Take-Two report less than 9 million GTA VI units sold before 2027? [culture] id 7150902
+    YES bid 0.127 / ask 0.132 (mid 0.130, last 0.134) · spread 0.5 · fee 0.01 · min 5 sh · tick 0.001 · ours 8.0% · gap -5.0 points
+    moved +0.0 points in a day, +2.4 in a week · 24h volume $788 · liquidity $13,176
+- Viktor Orbán arrested by...? [politics] id 2839955
+    YES bid 0.044 / ask 0.057 (mid 0.051, last 0.079) · spread 1.3 · fee 0.01 · min 5 sh · tick 0.001 · ours 2.0% · gap -3.1 points
+    moved -0.5 points in a day, +2.5 in a week · 24h volume $2,314 · liquidity $40,972
+- Ilhan Omar federally charged by December 31? [politics] id 5609864
+    YES bid 0.050 / ask 0.060 (mid 0.055, last 0.05) · spread 1.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 6.0% · gap +0.5 points
+    moved -1.5 points in a day, -8.5 in a week · 24h volume $5,702 · liquidity $63,836
+- Will any state enact a data center moratorium by December 31? [politics] id 2839991
+    YES bid 0.753 / ask 0.782 (mid 0.768, last 0.776) · spread 2.9 · fee 0 · min 5 sh · tick 0.001 · ours 44.0% · gap -32.8 points
+    moved +11.3 points in a day, +22.9 in a week · 24h volume $5,353 · liquidity $17,995
+- Next Russia-Ukraine senior diplomatic meeting by December 31, 2026? [geopolitics] id 6992295
+    YES bid 0.080 / ask 0.090 (mid 0.085, last 0.1) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 9.0% · gap +0.5 points
+    moved -1.5 points in a day, -33.5 in a week · 24h volume $1,486 · liquidity $23,555
+- Will no qualifying US-Iran senior diplomatic meeting take place by December 31, 2026? [geopolitics] id 4867865
+    YES bid 0.930 / ask 0.950 (mid 0.940, last 0.93) · spread 2.0 · fee 0 · min 5 sh · tick 0.01 · ours 93.0% · gap -1.0 points
+    moved +0.5 points in a day, +2.5 in a week · 24h volume $663 · liquidity $56,682
+- Saudi-Houthi ceasefire agreement announced by December 31? [geopolitics] id 5238391
+    YES bid 0.058 / ask 0.059 (mid 0.058, last 0.058) · spread 0.1 · fee 0 · min 5 sh · tick 0.001 · ours 5.0% · gap -0.8 points
+    moved +1.6 points in a day, -4.2 in a week · 24h volume $7,503 · liquidity $23,887
+- Another NVIDIA board member announced resignation or removal by December 31, 2026? [tech] id 6993355
+    YES bid 0.130 / ask 0.140 (mid 0.135, last 0.13) · spread 1.0 · fee 0.05 · min 5 sh · tick 0.01 · ours 4.0% · gap -9.5 points
+    moved +0.0 points in a day, -2.0 in a week · 24h volume $397 · liquidity $78,452
+- Lebanon declares state of emergency by December 31, 2026? [politics] id 7643367
+    YES bid 0.090 / ask 0.110 (mid 0.100, last 0.07) · spread 2.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 3.0% · gap -7.0 points
+    moved +3.5 points in a day, +0.0 in a week · 24h volume $207 · liquidity $10,385
+- Will Export-control chip security become law this year? [politics] id 1426259
+    YES bid 0.100 / ask 0.130 (mid 0.115, last 0.15) · spread 3.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 7.0% · gap -4.5 points
+    moved -1.0 points in a day, -46.0 in a week · 24h volume $176 · liquidity $7,611
+- Will Sheikh Hasina return to Bangladesh by December 31? [geopolitics] id 7506658
+    YES bid 0.070 / ask 0.100 (mid 0.085, last 0.1) · spread 3.0 · fee 0 · min 5 sh · tick 0.01 · ours 5.0% · gap -3.5 points
+    moved -4.0 points in a day, -4.0 in a week · 24h volume $5,161 · liquidity $12,709
+== reveal at 2026-12-13 15:05 UTC (live book) ==
+REVEAL 20261213-1343 (sealed 2026-12-13T13:43:37+00:00). Phase 2: the council's blind numbers are already written.
+- US x Iran effective ceasefire continues through December 15, 2026? [geopolitics] id 7488574
+    YES bid 0.870 / ask 0.880 (mid 0.875, last 0.88) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 90.0% · gap +2.5 points
+    moved +2.0 points in a day, +27.0 in a week · 24h volume $23,339 · liquidity $21,534
+- Will Trump and Xi hug at the G20? [politics] id 7549986
+    YES bid 0.200 / ask 0.230 (mid 0.215, last 0.23) · spread 3.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 17.0% · gap -4.5 points
+    moved +6.0 points in a day, +7.5 in a week · 24h volume $1,567 · liquidity $5,783
+- Will "The Murder of JonBenét Ramsey: Limited Series" be the top US Netflix show this week? [culture] id 7694345
+    YES bid 0.911 / ask 0.946 (mid 0.928, last 0.876) · spread 3.5 · fee 0.01 · min 5 sh · tick 0.001 · ours 39.0% · gap -53.8 points
+    moved -9.0 points in a day, +0.0 in a week · 24h volume $6,049 · liquidity $2,229
+- Will "Trinity: Season 1" be the top US Netflix show this week? [culture] id 7694343
+    YES bid 0.026 / ask 0.048 (mid 0.037, last 0.068) · spread 2.2 · fee 0.01 · min 5 sh · tick 0.001 · ours 13.0% · gap +9.3 points
+    moved +5.9 points in a day, +0.0 in a week · 24h volume $2,871 · liquidity $3,037
+- Howard Lutnick publicly testifies before Congress by December 17? [politics] id 7547386
+    YES bid 0.920 / ask 0.940 (mid 0.930, last 0.92) · spread 2.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 91.0% · gap -2.0 points
+    moved +4.0 points in a day, +6.0 in a week · 24h volume $2,171 · liquidity $6,681
+- US x Iran effective ceasefire continues through December 18, 2026? [geopolitics] id 7745904
+    YES bid 0.790 / ask 0.800 (mid 0.795, last 0.79) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 83.0% · gap +3.5 points
+    moved -1.5 points in a day, +0.0 in a week · 24h volume $10,597 · liquidity $11,579
+- Will "Avengers: Doomsday" Opening Weekend Box Office be at least 400m? [culture] id 6439064
+    YES bid 0.930 / ask 0.940 (mid 0.935, last 0.94) · spread 1.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 51.0% · gap -42.5 points
+    moved +0.0 points in a day, +9.5 in a week · 24h volume $9,474 · liquidity $36,087
+- Will "Avengers: Doomsday" Opening Weekend Box Office be between 360m and 400m? [culture] id 6439063
+    YES bid 0.055 / ask 0.060 (mid 0.057, last 0.062) · spread 0.5 · fee 0.01 · min 5 sh · tick 0.001 · ours 27.0% · gap +21.3 points
+    moved +0.8 points in a day, -6.7 in a week · 24h volume $1,265 · liquidity $32,086
+- Will "Avengers: Doomsday" Opening Weekend Box Office be between 430m and 445m? [culture] id 7491739
+    YES bid 0.120 / ask 0.130 (mid 0.125, last 0.14) · spread 1.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 9.0% · gap -3.5 points
+    moved -9.0 points in a day, -3.5 in a week · 24h volume $6,320 · liquidity $6,651
+- Will "Avengers: Doomsday" Opening Weekend Box Office be between 415m and 430m? [culture] id 7491738
+    YES bid 0.070 / ask 0.110 (mid 0.090, last 0.11) · spread 4.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 11.0% · gap +2.0 points
+    moved -2.0 points in a day, -10.5 in a week · 24h volume $5,112 · liquidity $8,913
+- Will Kai Cenat's Marvel marathon peak viewers be between 110,000 and 129,999? [culture] id 7714415
+    YES bid 0.803 / ask 0.808 (mid 0.806, last 0.804) · spread 0.5 · fee 0.01 · min 5 sh · tick 0.001 · ours 5.0% · gap -75.6 points
+    moved -14.6 points in a day, +0.0 in a week · 24h volume $53,362 · liquidity $2,429
+- Will Kai Cenat's Marvel marathon peak viewers be between 150,000 and 169,999? [culture] id 7714417
+    YES bid 0.179 / ask 0.196 (mid 0.188, last 0.18) · spread 1.7 · fee 0.01 · min 5 sh · tick 0.001 · ours 5.0% · gap -13.8 points
+    moved +17.7 points in a day, +0.0 in a week · 24h volume $20,759 · liquidity $4,307
+- Will Santa deliver between 8,200,000,000 and 8,300,000,000 gifts for Christmas 2026? [culture] id 7657980
+    YES bid 0.936 / ask 0.955 (mid 0.946, last 0.954) · spread 1.9 · fee 0.01 · min 5 sh · tick 0.001 · ours 22.0% · gap -72.5 points
+    moved +1.0 points in a day, +0.0 in a week · 24h volume $73,980 · liquidity $31,245
+- Israel x Iran ceasefire continues through December 28? [geopolitics] id 7687065
+    YES bid 0.940 / ask 0.950 (mid 0.945, last 0.95) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 93.5% · gap -1.0 points
+    moved +2.0 points in a day, +0.0 in a week · 24h volume $3,421 · liquidity $52,939
+- Jensen Huang announced resignation or removal again by December 31, 2026? [tech] id 7287077
+    YES bid 0.048 / ask 0.049 (mid 0.049, last 0.048) · spread 0.1 · fee 0.05 · min 5 sh · tick 0.001 · ours 3.0% · gap -1.9 points
+    moved +0.0 points in a day, -7.5 in a week · 24h volume $146,279 · liquidity $279,196
+- US announces end of Iranian blockade by December 31, 2026? [geopolitics] id 3128886
+    YES bid 0.055 / ask 0.057 (mid 0.056, last 0.055) · spread 0.2 · fee 0 · min 5 sh · tick 0.001 · ours 2.0% · gap -3.6 points
+    moved +0.7 points in a day, -1.7 in a week · 24h volume $42,162 · liquidity $134,722
+- Israel x Iran ceasefire continues through December 31? [geopolitics] id 3399468
+    YES bid 0.920 / ask 0.930 (mid 0.925, last 0.92) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 92.5% · gap +0.0 points
+    moved +0.0 points in a day, +14.0 in a week · 24h volume $20,076 · liquidity $77,766
+- Tesla and SpaceX merger officially announced by December 31? [tech] id 2252540
+    YES bid 0.013 / ask 0.014 (mid 0.013, last 0.02) · spread 0.1 · fee 0.05 · min 5 sh · tick 0.001 · ours 0.8% · gap -0.5 points
+    moved +0.2 points in a day, -39.1 in a week · 24h volume $7,486 · liquidity $50,808
+- Pete Hegseth out as Secretary of Defense by December 31? [politics] id 1811265
+    YES bid 0.050 / ask 0.060 (mid 0.055, last 0.06) · spread 1.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 4.5% · gap -1.0 points
+    moved +0.0 points in a day, -7.0 in a week · 24h volume $24,026 · liquidity $79,371
+- Will the U.S. invade Cuba in 2026? [geopolitics] id 1107878
+    YES bid 0.034 / ask 0.037 (mid 0.036, last 0.048) · spread 0.3 · fee 0 · min 5 sh · tick 0.001 · ours 2.5% · gap -1.1 points
+    moved -4.5 points in a day, -0.1 in a week · 24h volume $54,119 · liquidity $95,181
+- Howard Lutnick out as Secretary of Commerce by December 31? [politics] id 1796706
+    YES bid 0.120 / ask 0.130 (mid 0.125, last 0.15) · spread 1.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 7.5% · gap -5.0 points
+    moved +2.5 points in a day, -4.0 in a week · 24h volume $35,490 · liquidity $41,552
+- Will Trump pardon Jensen Huang before 2027? [politics] id 6992277
+    YES bid 0.032 / ask 0.034 (mid 0.033, last 0.035) · spread 0.2 · fee 0.01 · min 5 sh · tick 0.001 · ours 1.0% · gap -2.3 points
+    moved -0.2 points in a day, -3.6 in a week · 24h volume $5,943 · liquidity $67,412
+- US strike on Cuba by December 31? [geopolitics] id 1107582
+    YES bid 0.087 / ask 0.110 (mid 0.099, last 0.116) · spread 2.3 · fee 0 · min 5 sh · tick 0.001 · ours 6.0% · gap -3.9 points
+    moved -1.8 points in a day, +6.0 in a week · 24h volume $12,969 · liquidity $29,589
+- Will Russia and Ukraine hold any diplomatic meeting by December 31, 2026? [geopolitics] id 6991847
+    YES bid 0.941 / ask 0.959 (mid 0.950, last 0.93) · spread 1.8 · fee 0 · min 5 sh · tick 0.001 · ours 38.0% · gap -57.0 points
+    moved +2.6 points in a day, +23.2 in a week · 24h volume $2,454 · liquidity $54,462
+- Kimberly Powell announced resignation or removal by December 31, 2026? [tech] id 6975336
+    YES bid 0.080 / ask 0.090 (mid 0.085, last 0.09) · spread 1.0 · fee 0.05 · min 5 sh · tick 0.01 · ours 5.0% · gap -3.5 points
+    moved +2.0 points in a day, -6.5 in a week · 24h volume $11,405 · liquidity $72,161
+- Houthis capture Taiz city by December 31? [geopolitics] id 6018065
+    YES bid 0.120 / ask 0.130 (mid 0.125, last 0.11) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 3.0% · gap -9.5 points
+    moved -4.0 points in a day, -0.5 in a week · 24h volume $6,522 · liquidity $37,630
+- Venezuela election scheduled by December 31, 2026? [politics] id 1301552
+    YES bid 0.040 / ask 0.060 (mid 0.050, last 0.05) · spread 2.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 1.5% · gap -3.5 points
+    moved -0.5 points in a day, -3.0 in a week · 24h volume $446 · liquidity $21,094
+- Will Clavicular wear a Yarmulke in 2026? [culture] id 2872613
+    YES bid 0.190 / ask 0.230 (mid 0.210, last 0.21) · spread 4.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 4.0% · gap -17.0 points
+    moved +5.5 points in a day, -34.5 in a week · 24h volume $2,118 · liquidity $4,713
+- Will 4 Jensen Huang affairs be reported by December 31? [politics] id 6999516
+    YES bid 0.930 / ask 0.950 (mid 0.940, last 0.92) · spread 2.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 90.0% · gap -4.0 points
+    moved +0.5 points in a day, +7.5 in a week · 24h volume $3,126 · liquidity $46,446
+- Will David Sacks leave the Trump administration before 2027? [politics] id 948639
+    YES bid 0.102 / ask 0.128 (mid 0.115, last 0.146) · spread 2.6 · fee 0.01 · min 5 sh · tick 0.001 · ours 3.0% · gap -8.5 points
+    moved +4.0 points in a day, -1.3 in a week · 24h volume $17,535 · liquidity $16,958
+- Israeli airspace closed by December 31, 2026? [geopolitics] id 4599796
+    YES bid 0.060 / ask 0.070 (mid 0.065, last 0.06) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 4.5% · gap -2.0 points
+    moved -0.5 points in a day, -6.0 in a week · 24h volume $8,852 · liquidity $45,482
+- Will Take-Two report less than 9 million GTA VI units sold before 2027? [culture] id 7150902
+    YES bid 0.127 / ask 0.132 (mid 0.130, last 0.134) · spread 0.5 · fee 0.01 · min 5 sh · tick 0.001 · ours 8.0% · gap -5.0 points
+    moved +0.0 points in a day, +2.4 in a week · 24h volume $788 · liquidity $13,176
+- Viktor Orbán arrested by...? [politics] id 2839955
+    YES bid 0.044 / ask 0.058 (mid 0.051, last 0.079) · spread 1.4 · fee 0.01 · min 5 sh · tick 0.001 · ours 2.0% · gap -3.1 points
+    moved -0.5 points in a day, +2.5 in a week · 24h volume $2,314 · liquidity $40,972
+- Ilhan Omar federally charged by December 31? [politics] id 5609864
+    YES bid 0.050 / ask 0.060 (mid 0.055, last 0.05) · spread 1.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 6.0% · gap +0.5 points
+    moved -1.5 points in a day, -8.5 in a week · 24h volume $5,702 · liquidity $63,836
+- Will any state enact a data center moratorium by December 31? [politics] id 2839991
+    YES bid 0.753 / ask 0.782 (mid 0.768, last 0.776) · spread 2.9 · fee 0 · min 5 sh · tick 0.001 · ours 44.0% · gap -32.8 points
+    moved +11.3 points in a day, +22.9 in a week · 24h volume $5,353 · liquidity $17,995
+- Next Russia-Ukraine senior diplomatic meeting by December 31, 2026? [geopolitics] id 6992295
+    YES bid 0.080 / ask 0.090 (mid 0.085, last 0.1) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 9.0% · gap +0.5 points
+    moved -1.5 points in a day, -33.5 in a week · 24h volume $1,486 · liquidity $23,555
+- Will no qualifying US-Iran senior diplomatic meeting take place by December 31, 2026? [geopolitics] id 4867865
+    YES bid 0.930 / ask 0.950 (mid 0.940, last 0.93) · spread 2.0 · fee 0 · min 5 sh · tick 0.01 · ours 93.0% · gap -1.0 points
+    moved +0.5 points in a day, +2.5 in a week · 24h volume $663 · liquidity $56,682
+- Saudi-Houthi ceasefire agreement announced by December 31? [geopolitics] id 5238391
+    YES bid 0.058 / ask 0.059 (mid 0.058, last 0.058) · spread 0.1 · fee 0 · min 5 sh · tick 0.001 · ours 5.0% · gap -0.8 points
+    moved +1.6 points in a day, -4.2 in a week · 24h volume $7,503 · liquidity $23,887
+- Another NVIDIA board member announced resignation or removal by December 31, 2026? [tech] id 6993355
+    YES bid 0.130 / ask 0.140 (mid 0.135, last 0.13) · spread 1.0 · fee 0.05 · min 5 sh · tick 0.01 · ours 4.0% · gap -9.5 points
+    moved +0.0 points in a day, -2.0 in a week · 24h volume $397 · liquidity $78,452
+- Lebanon declares state of emergency by December 31, 2026? [politics] id 7643367
+    YES bid 0.090 / ask 0.110 (mid 0.100, last 0.07) · spread 2.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 3.0% · gap -7.0 points
+    moved +3.5 points in a day, +0.0 in a week · 24h volume $207 · liquidity $10,385
+- Will Export-control chip security become law this year? [politics] id 1426259
+    YES bid 0.100 / ask 0.130 (mid 0.115, last 0.15) · spread 3.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 7.0% · gap -4.5 points
+    moved -1.0 points in a day, -46.0 in a week · 24h volume $176 · liquidity $7,611
+- Will Sheikh Hasina return to Bangladesh by December 31? [geopolitics] id 7506658
+    YES bid 0.070 / ask 0.100 (mid 0.085, last 0.1) · spread 3.0 · fee 0 · min 5 sh · tick 0.01 · ours 5.0% · gap -3.5 points
+    moved -4.0 points in a day, -4.0 in a week · 24h volume $5,161 · liquidity $12,709
