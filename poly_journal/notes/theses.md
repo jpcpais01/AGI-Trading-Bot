@@ -47,8 +47,11 @@
   plus images, by Dec 31. The castle and old city have been government-held since 2015-16; every report for Dec 3-7
   put the fighting on the city's edges. A siege or claims do not count.
 - Exit if: credible reports of Houthi forces inside the city centre or the old city, or of a negotiated handover.
-- Our latest number: blind 2.0% -> informed 2.0% (Dec 10: HOLD).
+- Our latest number: blind 3.0% -> informed 3.0% (Dec 13: HOLD; phase 2 found nothing against us).
 - Next date: none scheduled (no talks, truce or UN date found; it is settled on the ground).
+- Dec 13: the Dec 9-10 assault was beaten back (AFP, Dec 11; Al Jazeera, Dec 12: "Taiz city is under government
+  control"); fighting on the western, eastern and Sabr fronts on Dec 13 with government air raids; the Houthis' Dec 10
+  claim of the Al-Arish school and Al-Qahfa mosque on the Jabal Sabr front is not placed against the castle.
 - Card: The Houthis have encircled Taiz, Yemen's third city, since October. We bet they do not take its old castle
   by New Year: the government has held it for ten years and the fighting is still on the outskirts.
 - Facts: al-Turbah fell ~Oct 4, cutting the Aden road (AP, 2026-10-13); a Houthi mobilization around Taiz was
@@ -59,23 +62,6 @@
   9); the government says it repelled a Houthi offensive NEAR Taiz (Afreeque, Dec 10); nothing places Houthi forces
   inside the city, on Mount Sabr or near the castle.
 
-## 2252540 Tesla and SpaceX merger officially announced by Dec 31: we hold NO
-- Status: held since 2026-12-08.
-- Thesis: on Dec 7 Tesla filed that the special committees could not agree on terms, including valuation, and
-  "terminated discussions"; the Tesla Special Committee was dissolved and its advisors let go. A Yes needs an
-  official announcement that one will merge with or take control of the other; talks or a Musk post do not count.
-- Exit if: an official statement that talks have resumed with a new committee, or a filed merger agreement.
-- Our latest number: blind 1.0% -> informed 0.8% (Dec 10: HOLD).
-- Next date: none scheduled.
-- Card: Tesla and SpaceX called off their merger talks on Dec 7 and dissolved the committee that ran them. We bet
-  no merger is announced by New Year: restarting would take a new committee, new advisers and a deal in 24 days.
-- Facts: Denholm told the Dec 3 annual meeting a merger was not guaranteed; Musk (October): "a lot of merit to
-  combining the companies"; the two share Terafab; a WSJ report said the deal would have forced Tesla to divest its
-  China business.
-  Dec 10: SpaceX's EDGAR ends at its own Dec 7 termination 8-K (item 8.01; no item 1.01 since June 16); Tesla has
-  filed no 8-K since Dec 7; three searches found no revival or statement dated Dec 8-10; holders had expected a ~20%
-  premium (WSJ via Futurism).
-
 ## 6992277 Trump pardons Jensen Huang before 2027: we hold NO
 - Status: held since 2026-12-08.
 - Thesis: only a granted pardon, commutation or reprieve counts. Huang is uncharged: AG Blanche (Dec 6) has "no
@@ -83,8 +69,8 @@
   is not facing a probe. A pre-emptive pardon now would read as guilt.
 - Exit if: Huang is charged or named a target, DOJ opens a criminal case, or the White House says a pardon is being
   prepared.
-- Our latest number: blind 1.0% -> informed 1.0% (Dec 10: HOLD).
-- Next date: Dec 17 (Lutnick at Senate Banking); any charge or target letter.
+- Our latest number: blind 1.0% -> informed 1.0% (Dec 13: HOLD; no charge, no target letter, no new word from Trump).
+- Next date: Dec 17 (Lutnick at Senate Banking); any charge or target letter; a pre-Christmas clemency batch.
 - Card: Nvidia's CEO is in a Washington storm over chip exports. We bet Trump does not pardon him this year: he has
   not been charged, and the Attorney General says there is no evidence of a crime.
 - Facts: Trump (Nov 24): a pardon "is always an option"; Nvidia's Dec 4 late-filing notice cites material weaknesses
@@ -105,8 +91,11 @@
   in public on Dec 17. A move to another post counts as Yes here.
 - Exit if: Trump criticises him or stops backing him, a successor is named or a search reported, or the Dec 17
   hearing goes badly enough that Republican leaders call for him to go.
-- Our latest number: blind 6.5% -> informed 6.5% (Dec 10: HOLD).
-- Next date: Dec 17 (Senate Banking hearing, subpoena authorised if he skips it).
+- Our latest number: blind 7.5% -> informed 7.5% (Dec 13: HOLD).
+- Next date: Dec 17 (Senate Banking, sworn; public or closed is disputed), then the holiday recess.
+- Dec 13: Punchbowl (Dec 12, via UPI and Yahoo): Lutnick is steering the chip blame toward Treasury Secretary Bessent;
+  Commerce called it "a complete and total lie"; Trump backs him and takes no side. The Hill's piece floating Sen.
+  Daines as a replacement is from Dec 3. No cabinet exit since the midterms (Chavez-DeRemer left ~Apr 20, 2026).
 - Card: Republican senators are turning on Commerce Secretary Lutnick over Nvidia chip exports. We bet he is still
   in the job on New Year's Eve: Trump keeps backing him, and replacing him over the holidays is hard.
 - Facts: Tillis (Dec 2): "he should immediately resign"; Cramer (Dec 3): "plenty of people who think that"; Daines
@@ -184,8 +173,10 @@
   its probe (since Nov 8) has disclosed no findings, and a review like OpenAI's after Altman took about three months.
 - Exit if: the 10-Q is not certified by Huang, an 8-K under item 5.02, or the board's review reports findings against
   him.
-- Our latest number: blind 5.0% -> informed 2.0% (Dec 10: HOLD).
+- Our latest number: blind 3.0% -> informed 3.0% (Dec 13: HOLD; nothing dated Dec 11-13).
 - Next date: Dec 17 (Lutnick at Senate Banking); the board's probe (no end date); any 8-K under item 5.02.
+- Dec 13: still open: the board's probe (it also covers ex-sales chief Puri), the Delaware suit and Rep. Waters' Dec 11
+  letter to the SEC; against: Blanche (Dec 6) "absolutely" no evidence of a crime, Vance (Dec 7), pay set through FY2028.
 - Card: Nvidia's board ousted Jensen Huang in November and brought him back on Nov 23. We bet he is not announced out
   again by New Year: the board backed him unanimously, and its probe has found nothing in public.
 - Facts: Nvidia's Dec 4 late-filing notice (material weaknesses tied to his conduct, "tone at the top"); no 8-K since
@@ -229,7 +220,7 @@
   under-hat object out. Nothing Jewish-themed is scheduled.
 - Exit if: a credible report of a planned Israel trip, a synagogue or Western Wall visit, a Jewish-themed stream, or
   a stated plan to wear one on stream.
-- Our latest number: blind 4.0% -> informed 5.5% (Dec 12: HOLD).
+- Our latest number: blind 4.0% -> informed 4.0% (Dec 13: HOLD; no clip, plan or offer found Dec 8-13).
 - Next date: Dec 17 (his 21st birthday), then a promised Satoshi "reveal" ~Dec 22-23.
 - Card: A streamer who toured Tel Aviv in July had a betting market made on whether he would wear a kippah. We bet he
   does not by New Year: the trip passed without one, and the one near miss in November was ruled out.
@@ -249,7 +240,7 @@
   usual refresh moves (adding seats, a director not standing again at the June 2027 meeting) resolve No.
 - Exit if: an 8-K under Item 5.02 for a director, the board's review reports findings, or the 10-Q discloses a board or
   audit-committee change.
-- Our latest number: blind 4.0% -> informed 5.0% (Dec 10: HOLD).
+- Our latest number: blind 4.0% -> informed 4.0% (Dec 13: HOLD; no director exit, no 8-K after Dec 9 but pay).
 - Next date: the board's probe (no end date); a director's exit needs an 8-K within four business days.
 - Card: Nvidia's board fired and rehired its CEO in November. We bet no other director quits or is pushed out by New
   Year: nobody left when the board settled it on Nov 23, and its review has no end date.
@@ -269,8 +260,12 @@
   Peskov (Dec 7): Moscow has not "officially agreed to anything" on a new round before the New Year.
 - Exit if: a date or venue is announced for the next round, the Europe-Russia call happens, or Witkoff and Kushner fly
   to Moscow with a round in view.
-- Our latest number: blind 6.5% -> informed 4.0% (Dec 10: HOLD).
-- Next date: none scheduled (a round has been announced ~2.5 weeks ahead before).
+- Our latest number: blind 9.0% -> informed 9.0% (Dec 13: HOLD).
+- Next date: the big swap (Moscow proposed Dec 15-16; Interfax-Ukraine); no round scheduled.
+- Dec 13: the Dec 11 Trump-Putin call agreed holiday truces (Dec 31-Jan 2, Jan 6-8) and confirmed the 3,404-person swap
+  agreed in Abu Dhabi on Nov 10-11 (Kyiv Post, Dec 12): no meeting is needed to carry it out. The Kremlin (Dec 7): "no
+  agreement" on another round this year; Budanov (Dec 7) hoped for one "this month". A swap counts only with a named
+  senior official of each side present; ombudsmen and calls do not.
 - Card: Russia and Ukraine last met face to face in Abu Dhabi on Nov 10-11. We bet they do not meet again by New Year:
   no date is set, they disagree on whether Europe sits at the table, and the Kremlin says nothing is agreed.
 - Facts: the Nov 10-11 round (the first direct talks in nine months) agreed a large prisoner swap, no breakthrough;
@@ -321,7 +316,9 @@
   force movement stand behind the Dec 11 exile ultimatum, and Trump put Cuba "after Iran" while that war goes on.
 - Exit if: a reported order, an airborne or amphibious force moving toward Cuba, a deadline on the exile offer, or
   US troops on Cuban-held land.
-- Our latest number: blind 3.5% -> informed 3% (Dec 12: BUY NO).
+- Our latest number: blind 2.5% -> informed 2.5% (Dec 13: HOLD).
+- Dec 13: Trump on the West Palm Beach tarmac (RTE/AFP): the US is "not thinking about that quite yet", but "something
+  will probably happen with Cuba over the not too distant future"; no troop movement reported.
 - Next date: Dec 31 (no dated deadline found; watch the exile offer and any war powers vote).
 - Card: After Maduro was seized in January, Washington told Cuba's leaders to go into exile or face force. We bet
   there is no invasion by New Year: a raid would not count under the rules, and no troops are moving.
@@ -332,6 +329,47 @@
   found. Hegseth told Guantanamo's troops to be ready for "any possible contingency" (undated). Nov 13: Trump wants
   to "get Cuba done" before leaving office. The Senate blocked a Cuba war powers measure 51-47 on Apr 28, 2026; no
   vote set before Dec 31; Democrats take both chambers Jan 3, 2027.
+
+## 948639 David Sacks leaves the Trump administration before 2027: we hold NO
+- Status: held since 2026-12-13 (bought at the ask; filled within minutes).
+- Thesis: Yes needs an announcement that he will leave the administration, or that he has ceased to be in it, by Dec
+  31, 11:59 PM ET ("administration": people Trump formally appointed). He left the AI and crypto czar post on Mar 26,
+  2026 (the 130-day cap for a special government employee) and became co-chair of the President's Council of Advisors
+  on Science and Technology (PCAST) with OSTP director Kratsios; the venue kept the market open through that move. No
+  December report of an exit; he was active on Dec 11-12 (All-In's 300th episode, an X post on open-source models);
+  nothing is scheduled for him before Dec 31.
+- Exit if: a report that he is leaving PCAST or every role, his name gone from the White House PCAST page, or a
+  resolver treating the March move as an exit.
+- Our latest number: blind 3.0% -> informed 3.0% (Dec 13: BUY NO).
+- Next date: none scheduled; PCAST runs to about Jan 23, 2027 unless extended.
+- Card: David Sacks, the tech investor who was Trump's AI and crypto czar, moved in March to co-chair the President's
+  science advisory council. We bet he is still in the administration on New Year's Eve: no sign of an exit, and the
+  holidays are quiet.
+- Facts: CNBC, 2026-03-26 (czar post to PCAST co-chair); the White House PCAST page names Sacks and Kratsios as
+  co-chairs (the index's copy is from about late October); a Wikipedia infobox may give Mar 26 as the end of his
+  co-chair term (most likely a mislabel for the czar post; unverified); headlines call him "former AI czar" (true of
+  the czar post) or a White House AI adviser; he is not named in the coverage of the NVIDIA chip affair.
+
+## 7643367 Lebanon declares a state of emergency by Dec 31: we hold NO
+- Status: ordered 2026-12-13 at the ask (funded by selling the Tesla-SpaceX No at the 98c ceiling).
+- Thesis: Yes needs a Council of Ministers decree that explicitly declares a "state of emergency", adopted at a session
+  held by Dec 31. It needs two-thirds of the cabinet (16 of 24; Constitution art. 65, Decree 52/1967), and the
+  Hezbollah and Amal ministers are staying away. President Aoun turned down the calls for emergency rule, warning it
+  endangers the army (Al-Jareeda, ~Dec 7-8), and a ministerial source says neither Aoun nor PM Salam intends one
+  (Asharq Al-Awsat, Dec 9). The idea lawmakers push, a Beirut "security zone", would not count. The only one since the
+  civil war: Beirut after the port blast (Aug 2020).
+- Exit if: a cabinet session called on an emergency, Aoun or Salam backing one, or a mass-casualty shock (a deadly
+  clash, a bombing).
+- Our latest number: blind 3.0% -> informed 1.5% (Dec 13: BUY NO).
+- Next date: the cabinet session put off from Dec 10 to "next week" (no day reported; agenda: electricity, Solidere,
+  public-sector reform).
+- Card: Hezbollah supporters have blocked roads in Beirut for ten days in protest at the government's moves against
+  the group. We bet the cabinet does not declare a state of emergency by New Year: the president and the prime
+  minister have both ruled it out, and it needs two-thirds of a cabinet the Shia ministers are boycotting.
+- Facts: Dec 10 session blocked by Hezbollah supporters at the Grand Serail (Naharnet; Reuters); about 115 security
+  personnel hurt and dozens detained in ~10 days of roadblocks; Salam (Dec 10, TV): no reversal under threat; an
+  official source to Al Arabiya: "no need ... at present"; Arab News (Dec 6): jurists doubt the law supports emergency
+  measures now; a US sovereignty proposal reached Beirut (Dec 11-12).
 
 ## Watched (not held)
 

@@ -388,3 +388,4 @@
 {"decision": "HOLD NO (edge +6.3 points)", "id": "20261213-1343:6018065", "p_reveal": 0.125, "q_blend": 0.06232712483075002, "q_informed": 0.03, "ts": "2026-12-13T15:16:57Z"}
 {"decision": "HOLD NO (edge +0.6 points)", "id": "20261213-1343:1107878", "p_reveal": 0.035500000000000004, "q_blend": 0.029805044142829525, "q_informed": 0.025, "ts": "2026-12-13T15:16:58Z"}
 {"decision": "taker NO 8.99 @ 0.897 (capped by 8% in one market)", "id": "20261213-1343:948639", "kind": "hold", "p_reveal": 0.11549999999999999, "q_blend": 0.05975288039929723, "q_informed": 0.03, "ts": "2026-12-13T15:17:16Z"}
+{"decision": "taker NO 8.91 @ 0.91 (capped by 8% in one market)", "id": "20261213-1343:7643367", "kind": "hold", "p_reveal": 0.1, "q_blend": 0.03950930773268888, "q_informed": 0.015, "ts": "2026-12-13T15:21:12Z"}

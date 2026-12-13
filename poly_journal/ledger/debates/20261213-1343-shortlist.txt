@@ -1,12 +1,7 @@
-SHORTLIST 20261213-1343 · 42 agenda markets: 9 held (review them first), 0 already decided, 3 trade at our blind number, 0 near misses, 30 no trade
-Ranked soonest due first (João, 2026-12-06), the best return per day first within a day; only sides priced 75-95c that our blend rates higher still, in markets due within 30 days: these trades need $20.82 and the room is $14.11, so the money runs out before the list does
-  1. Will Kai Cenat's Marvel marathon peak viewers be between 150,000 and 169,999? (id 7714417, culture)
-     ours 5.0% (seats 0 points apart) · market 18.8% (bid 0.179 / ask 0.196) · blend 9.9% · taker NO 5.68 @ 0.821 · $4.67 · worth $+0.44, 0.82% a day for 12 days
-  2. Lebanon declares state of emergency by December 31, 2026? (id 7643367, politics)
-     ours 3.0% (seats 1 points apart) · market 10.0% (bid 0.090 / ask 0.110) · blend 5.5% · maker NO 8.97 @ 0.9 (capped by 8% in one market) · $8.07 · worth $+0.40, 0.27% a day for 18 days
-  3. Will David Sacks leave the Trump administration before 2027? (id 948639, politics)
-     ours 3.0% (seats 1 points apart) · market 11.6% (bid 0.102 / ask 0.130) · blend 6.0% · taker NO 8.98 @ 0.898 (capped by 8% in one market) · $8.07 · worth $+0.37, 0.25% a day for 18 days
-     linked? Trump (held 6992277, held 666665): if one piece of news moves them together, size them with --group <topic>
+SHORTLIST 20261213-1343 · 42 agenda markets: 10 held (review them first), 1 already decided, 1 trade at our blind number, 0 near misses, 30 no trade
+Ranked soonest due first (João, 2026-12-06), the best return per day first within a day; only sides priced 75-95c that our blend rates higher still, in markets due within 30 days: the room ($6.03) holds every trade on the list
+  1. Lebanon declares state of emergency by December 31, 2026? (id 7643367, politics)
+     ours 3.0% (seats 1 points apart) · market 10.0% (bid 0.090 / ask 0.110) · blend 5.5% · maker NO 6.7 @ 0.9 (capped by 100% deployed) · $6.03 · worth $+0.30, 0.27% a day for 18 days
 No trade: edge under the bar 15, our side priced outside 75-95c 14, gap under twice the cost 1
-Room: $14.11 cash free · $86.89 deployed of the 100% cap (NAV $101.00) · 15 of 40 positions · the server's 24-hour limit leaves $141.93 · 0 of the server's 10 open-order slots taken
-Synced 2 live orders against 2 wallet trades: no change
+Room: $6.03 cash free · $94.97 deployed of the 100% cap (NAV $101.00) · 16 of 40 positions · the server's 24-hour limit leaves $141.94 · 1 of the server's 10 open-order slots taken
+Synced 4 live orders against 3 wallet trades: no change
