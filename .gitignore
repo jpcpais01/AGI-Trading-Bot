@@ -19,3 +19,6 @@ poly_journal/ledger/scout/*/board-*.md
 experiments/strategy_hunt/results/*.png
 *.good.svg
 doom_journal/cache/
+
+# Downloaded wheels (Dec 12: four were committed by accident with a libfaketime test run)
+*.whl
