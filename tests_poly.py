@@ -2438,6 +2438,32 @@ def test_p2brief_prints_the_price_time_refused_sites_and_a_hard_box():
     assert "8 minutes, hard" in text and "example.com" in text and "hltv.org" in text, text[-700:]
     assert 'mode: "extended"' in text, text          # Dec 10: the standard index lagged a day on same-day news
 
+
+def test_p2brief_without_a_shortlist_takes_the_reveal_and_the_last_councils_price():
+    """Dec 13: an EVENT council runs no shortlist, so its phase 2 brief said only "not on the shortlist: read the live
+    book" (no price, no move, no time) and the chair typed the reveal's quote in by hand. `reveal` now keeps its quotes
+    and `p2brief` falls back to the latest one, with the last earlier council's reveal price: the move to explain."""
+    s, prev = "20991231-0001", "20991230-1342"
+    C.DEBATES.mkdir(parents=True, exist_ok=True)
+    (C.DEBATES / f"{s}-reveal.txt").write_text(
+        f"== reveal at 2099-12-31 08:15 UTC (live book) ==\nREVEAL {s} (sealed x).\n"
+        "- Will it snow? [culture] id 535353\n    YES bid 0.200 / ask 0.220 (mid 0.210, last 0.2) · spread 2.0\n"
+        "    moved -3.0 points in a day, -5.0 in a week · 24h volume $1 · liquidity $1\n"
+        f"== reveal at 2099-12-31 09:00 UTC (live book) ==\nREVEAL {s} (sealed x).\n"
+        "- Will it snow? [culture] id 535353\n    YES bid 0.150 / ask 0.160 (mid 0.155, last 0.18) · spread 1.0\n"
+        "    moved -7.0 points in a day, -10.5 in a week · 24h volume $1 · liquidity $1\n")
+    L.append(C.FORECASTS, {"id": f"{prev}:535353", "session": prev, "market": "535353", "question": "Will it snow?",
+                           "q_blind": 0.05, "q_informed": 0.07, "p_reveal": 0.295})
+    out = TMP / "p2-event.md"
+    r = subprocess.run([sys.executable, "-m", "poly", "p2brief", "--session", s, "--name", "snow", "--market",
+                        "535353", "--out", str(out)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-400:]
+    assert "the reveal (or the scan seal)" in r.stdout, r.stdout
+    text = out.read_text()
+    assert "at the reveal (09:00 UTC) the market's Yes was 15.5% (bid 0.150 / ask 0.160)" in text, text[:900]
+    assert f"at the last council's reveal ({prev}) it was 29.5%: find what moved it" in text, text[:900]
+    assert "not on the shortlist" not in text and "read the live book before you call a side swapped" in text
+
 def test_card_reads_the_whole_wrapped_story():
     """Dec 5: the theses file wraps a long `- Card:` line, and the card showed only its first line, cutting every
     story before "We bet ..."."""
@@ -2615,6 +2641,10 @@ def test_reveal_and_review_survive_a_one_sided_book():
     sh("forecast", "--market", "950", "--seats", "Beat reporter=0.02,Rules lawyer=0.01,Short-seller=0.02")
     out = sh("reveal", "--market", "950")
     assert "YES bid 0.000 / ask 0.004" in out and "one-sided book: no Yes bid" in out, out
+    kept = (journal / "ledger" / "debates" / "20261210-1342-reveal.txt").read_text()   # for p2brief (Dec 13)
+    assert kept.startswith("== reveal at ") and "id 950\n    YES bid 0.000 / ask 0.004" in kept, kept
+    sh("p2brief", "--name", "mayor", "--market", "950", "--out", str(TMP / "p2-mayor.md"))
+    assert "at the reveal (" in (TMP / "p2-mayor.md").read_text()
     out = sh("review", "--market", "950", "--record")
     assert "HOLD" in out and "one-sided book: no Yes bid" in out, out
 
@@ -2749,9 +2779,14 @@ def test_ask_reasons_lose_the_seats_numbers_keep_the_facts():
     assert s("Changed (was 5). No forces move") == "Changed (was [n]). No forces move"
     assert s("Changed (was 6.5) on cards 11002 and 11012") == "Changed (was [n]) on cards 11002 and 11012"
     assert s("Changed (from 4; the precedent is read)") == "Changed (from [n]; the precedent is read)"
+    # Dec 13: "plus ~0.5pt for a definitive credible-media consensus" survived; a number in points is a seat's own
+    assert s("~20% plus ~0.5pt for a definitive credible-media consensus") == \
+        "[n] plus [n] for a definitive credible-media consensus"
+    assert s("adds 2-3 pts for the rules; edge +14.4 points") == "adds [n] for the rules; edge +[n]"
     for fact in ("went from 1,143 (Dec 1) to 1,666 (Dec 8)", "hospitalizations rose from 26 to 43",
                  "Johns Hopkins was only 34 above the CDC", "the advance edge moved 2.46 km", "up from 2.5 km",
-                 "the count (was 1,143 a week ago) rose", "a range (from 26 to 43) of cases"):
+                 "the count (was 1,143 a week ago) rose", "a range (from 26 to 43) of cases",
+                 "a 10-point lead in the polls", "3.5 points of GDP"):
         assert s(fact) == fact, (fact, s(fact))
     ask = "\n".join(["# Phase 2 ask: 1 A market", "## The facts (dated, sourced)",
                       "- Polymarket's book sits at 23% and the crowd moved +5 points", "<!-- the schedule -->",
