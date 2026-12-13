@@ -213,6 +213,8 @@ def screen(m: dict, now: float | None = None) -> tuple[int, str]:
     text = " ".join(str(x or "") for x in (q, m.get("description"), m.get("slug"), ev.get("title")))
     if re.search(C.RECUSE, text, re.I) or str(m.get("id")) in C.RECUSED_IDS:
         return 1, "recused (our maker)"
+    if re.search(C.RECUSE_BENCH, text, re.I):
+        return 1, "recused (our maker's models compete)"
     if (_num(m.get("volume1wk")) or 0.0) < C.FUNNEL_VOL7:
         return 2, f"under ${C.FUNNEL_VOL7:,.0f} traded in 7 days"
     qt = quote(m)

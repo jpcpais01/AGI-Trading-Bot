@@ -163,10 +163,28 @@ def snapshot_prices(snapshot: dict, market: str | None) -> list[float]:
     return [m.get(k) for m in chosen for k in ("mid", "bid", "ask", "last") if m.get(k) is not None]
 
 
+# A venue's own ruling on an earlier market: how a market with the same or like wording resolved, Yes or No, and its
+# clarification text (Dec 12: the seats asked how "invade Venezuela by Jan 31, 2026" resolved after the raid that
+# seized Maduro; the censor dropped the answer because its only source was the venue, so the blind room never had the
+# rule's precedent and phase 2 found it). A card of this kind may cite the venue's own page and say "the venue"; the
+# outcome is a rules fact, not a price, and every other check still runs on it.
+VENUE_RULING = "venue-ruling"
+VENUE_RULING_HOSTS = ("polymarket.com",)
+
+
+def venue_ruling(card: dict) -> bool:
+    """A venue-ruling card: its kind says so, its source is the venue's own page and its claim says how it resolved."""
+    host = (urlparse(str(card.get("source") or "")).hostname or "").lower()
+    return (card.get("kind") == VENUE_RULING and any(host == h or host.endswith("." + h) for h in VENUE_RULING_HOSTS)
+            and bool(re.search(r"\b(?:resolved|ruled|clarif\w*)\b", str(card.get("claim") or ""), re.I)))
+
+
 def lint_cards(cards: list[dict], snapshot: dict) -> tuple[list[dict], list[dict]]:
     clean, held = [], []
     for card in cards:
         hits = check(card_text(card), snapshot_prices(snapshot, card.get("market")), str(card.get("source", "")))
+        if hits and venue_ruling(card):
+            hits = [h for h in hits if h != "venue"]
         if not str(card.get("source", "")).strip():
             hits.append("no-source")
         if hits:
@@ -290,6 +308,10 @@ OWN_NUMBER = [
                 r"stay|stays|stayed|hold|holds|held|keep|kept|sit|sits)\s+(?:from\s+|to\s+|at\s+)?)~?"
                 r"\d{1,2}(?:\.\d+)?(?![\d,.%])" + _UNITS), r"\1[n]"),
     (re.compile(r"(\[n\]\s*(?:->|→|to)\s*)~?\d{1,2}(?:\.\d+)?(?![\d,.%])" + _UNITS), r"\1[n]"),
+    # Dec 12: "Changed (was 5)" kept three seats' earlier numbers in a Cuba ask (no % sign, and "was" is no verb of
+    # change above); four seats flagged a LEAK. A number in parentheses after was/from/earlier is a forecaster's.
+    (re.compile(r"(?i)(\(\s*(?:was|were|from|previously|earlier|before|blind|round\s*1)\s*:?\s*~?)\d{1,2}(?:\.\d+)?"
+                r"(?![\d,.%])(?=\s*[),;])"), r"\1[n]"),
     (re.compile(r"(?<![\d.])0\.\d+\b"), "[n]"),
     (re.compile(r"\b1\s+in\s+\d+\b"), "[n]"),
 ]

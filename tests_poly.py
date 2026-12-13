@@ -2745,8 +2745,13 @@ def test_ask_reasons_lose_the_seats_numbers_keep_the_facts():
     assert s("moved from 4 to 6 after the card") == "moved from [n] to [n] after the card"
     assert s("my model gives 10-40% (central ~24%); P(figure) ~0.9; a 1 in 20 shot") == \
         "my model gives [n] (central [n]); P(figure) ~[n]; a [n] shot"
+    # Dec 12: "Changed (was 5)" kept three seats' earlier numbers in an ask; four seats flagged a LEAK
+    assert s("Changed (was 5). No forces move") == "Changed (was [n]). No forces move"
+    assert s("Changed (was 6.5) on cards 11002 and 11012") == "Changed (was [n]) on cards 11002 and 11012"
+    assert s("Changed (from 4; the precedent is read)") == "Changed (from [n]; the precedent is read)"
     for fact in ("went from 1,143 (Dec 1) to 1,666 (Dec 8)", "hospitalizations rose from 26 to 43",
-                 "Johns Hopkins was only 34 above the CDC", "the advance edge moved 2.46 km", "up from 2.5 km"):
+                 "Johns Hopkins was only 34 above the CDC", "the advance edge moved 2.46 km", "up from 2.5 km",
+                 "the count (was 1,143 a week ago) rose", "a range (from 26 to 43) of cases"):
         assert s(fact) == fact, (fact, s(fact))
     ask = "\n".join(["# Phase 2 ask: 1 A market", "## The facts (dated, sourced)",
                       "- Polymarket's book sits at 23% and the crowd moved +5 points", "<!-- the schedule -->",
@@ -2755,6 +2760,8 @@ def test_ask_reasons_lose_the_seats_numbers_keep_the_facts():
     hits = dict(wall.ask_hits(ask))
     assert set(hits) == {3, 4, 6}, hits
     assert "unfilled" in hits[4] and "seat-number" in hits[6] and "venue" in hits[3], hits
+    left = "## The five blind reasons (numbers taken out)\n- Beat reporter: Changed (was 5). No order is confirmed."
+    assert dict(wall.ask_hits(left)) == {2: ["seat-number"]}, wall.ask_hits(left)
 
 
 def test_briefs_write_the_calibration_line_from_the_record():
@@ -2771,6 +2778,52 @@ def test_briefs_write_the_calibration_line_from_the_record():
     assert "too high (toward Yes) from 50% up" in over and "Small sample" not in over, over
     assert over.endswith("Chair's note: watch the tails"), over
     assert BR.calibration_line([]) == BR.NO_RECORD
+
+
+def test_collect_reads_only_the_finals_not_a_seats_copy():
+    """Dec 12: a seat kept its first round as finals-2.round1.txt beside its rewritten finals-2.txt; the glob read
+    both, and the old file's answered questions would have come back. Only finals-<k>.txt counts; the copy is named."""
+    from poly import cli
+    root = TMP / "collect_copy"
+    folder = root / "seat_actuary" / "s1" / "b2"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "finals-2.round1.txt").write_text("ESTIMATE 11: 9% | first round\nQ 11: an answered question\n")
+    (folder / "finals-2.txt").write_text("ESTIMATE 11: 4% | after the question round\n")
+    found, problems, asks = cli._collect(root, "s1")
+    assert found["11"]["Actuary"][1] == "after the question round", found
+    assert "11" not in asks, asks
+    assert any("finals-2.round1.txt" in p and "a copy, not read" in p for p in problems), problems
+
+
+def test_ai_benchmarks_our_makers_models_compete_on_are_recused():
+    """Dec 9 and Dec 12: a market on 2026's top score on Humanity's Last Exam twice took a researcher, a censor and
+    five seats, and the chair recused it both times: our maker's models compete on it. The scan recuses such
+    benchmark markets like one that names our maker."""
+    fav = dict(mid=0.8)
+    for q in ("Will a model score 60% or more on Humanity\u2019s Last Exam by June 30?",
+              "Will any AI solve 50% of FrontierMath tier 4 by March?", "Top score on ARC-AGI-3 above 40% in 2027?",
+              "Will an AI reach 90% on SWE-bench Verified by May?"):
+        assert S.eligible(mk(1, q, ["Tech"], **fav), NOW)[1] == "recused (our maker's models compete)", q
+    for q in ("Will the Last Exam film open above $50M?", "Will Congress pass the exam reform bill?"):
+        assert S.eligible(mk(1, q, ["Politics"], **fav), NOW) == (True, ""), q
+
+
+def test_a_venue_ruling_card_may_cite_the_venue_and_nothing_else_passes():
+    """Dec 12: the seats asked how an "invade" market with this wording resolved after a raid that seized a leader;
+    the censor dropped the answer because its only source was the venue. A "venue-ruling" card may cite the venue's
+    own page and say how a market resolved; every other check still runs on it."""
+    ruling = {"id": 1, "market": "77", "kind": "venue-ruling", "date": "2026-02-01",
+              "claim": "The venue resolved its \"Will the US invade Atlantis by January 31?\" market No (closed Feb 1) "
+                       "after the raid that seized its leader.",
+              "source": "https://polymarket.com/event/will-the-us-invade-atlantis-by-january-31"}
+    plain = {**ruling, "id": 2, "kind": None}
+    priced = {**ruling, "id": 3, "claim": ruling["claim"] + " Bettors had it at long odds."}
+    elsewhere = {**ruling, "id": 4, "source": "https://kalshi.com/markets/atlantis"}
+    no_outcome = {**ruling, "id": 5, "claim": "The venue lists a market on Atlantis."}
+    clean, held = wall.lint_cards([ruling, plain, priced, elsewhere, no_outcome], {"markets": {}})
+    assert [c["id"] for c in clean] == [1], (clean, held)
+    assert {c["id"]: c["hits"] for c in held}[2] == ["venue"], held
+    assert "odds-word" in {c["id"]: c["hits"] for c in held}[3], held
 
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
