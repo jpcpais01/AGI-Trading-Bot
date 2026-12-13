@@ -351,7 +351,7 @@
   the czar post) or a White House AI adviser; he is not named in the coverage of the NVIDIA chip affair.
 
 ## 7643367 Lebanon declares a state of emergency by Dec 31: we hold NO
-- Status: ordered 2026-12-13 at the ask (funded by selling the Tesla-SpaceX No at the 98c ceiling).
+- Status: bought 2026-12-13, filled the same hour (funded by selling the nearly-won Tesla-SpaceX No).
 - Thesis: Yes needs a Council of Ministers decree that explicitly declares a "state of emergency", adopted at a session
   held by Dec 31. It needs two-thirds of the cabinet (16 of 24; Constitution art. 65, Decree 52/1967), and the
   Hezbollah and Amal ministers are staying away. President Aoun turned down the calls for emergency rule, warning it
@@ -372,6 +372,16 @@
   measures now; a US sovereignty proposal reached Beirut (Dec 11-12).
 
 ## Watched (not held)
+
+### 7714417 / 7714415 Kai Cenat's Marvel marathon peak viewers (TwitchTracker brackets)
+- Facts (Dec 13): the marathon ended Dec 11 (Kotaku, Dec 12). Viewers' posts quoting TwitchTracker put the film
+  streams' Twitch-only peak at about 113K; the 300K+ and ~359K press figures also counted YouTube, so they bound
+  nothing (a figure of another scope is not the resolution source's). A separate Dec 12 cast stream peaked at
+  164,700: TwitchTracker merged it into the Fantastic Four entry for ~12 hours, then split it out (posts Dec 13 06:59
+  and 11:11 UTC). The rules: each TwitchTracker entry is its own stream, and time live after the final film has "no
+  bearing"; a dispute is threatened.
+- Our number: 150-169,999 blind 5% -> informed 14% (Dec 13: passed, the edge under the bar). The blind seats read
+  the press peaks as Twitch's; the Twitch-only figure is the one that settles every bracket.
 
 ### 7549986 Trump and Xi hug at the G20 (Doral, Dec 14-15)
 - Facts: on 2026-11-18 Xi greeted Trump on the Shenzhen tarmac and they embraced ("brief embrace", "briefly hugged";

@@ -1,5 +1,34 @@
 # Decisions (newest first)
 
+## 2026-12-13 15:22 UTC DAILY — Two No bets: Sacks stays, Lebanon holds off
+Think time: 99m 27s · 1,101 through the funnel (46 due in 1-30 days, 46 with a tradable book), 42 forecast blind (33 new, 9 held) · 3 sized, 9 held reviewed · lanes geopolitics 14, politics 13, culture 11, tech 4 · mode LIVE (seventh daily council in the new wallet)
+Stages: 1m 06s before the first · scan 0m 58s · research 24m 32s · censors 0m 59s · seats 36m 31s · blind 18m 09s (five question rounds, one a batch) · collect 0m 42s · held 12m 07s (seven phase 2 researchers for the trades and the held reviews) · trades 4m 24s
+| Market | Ours blind → informed | Market | Blend | Action |
+|---|---|---|---|---|
+| David Sacks leaves the Trump administration before 2027, 948639 | 3% → 3% (spread 1; informed 2-3) | 11.5% | 6.0% | BUY NO 8.99 @ 0.897 at the ask ($8.07, capped by 8% of NAV in one market; edge 4.2 points after costs; wins $0.92): filled (sync 15:19) |
+| Lebanon declares a state of emergency by Dec 31, 7643367 | 3% → 1.5% (spread 1; informed 1.5-2) | 10.0% | 4.0% | BUY NO 8.91 @ 0.91 at the ask ($8.12, capped by 8% of NAV; edge 5.0 points; wins $0.79), funded by SELL 8.58 NO of Tesla-SpaceX (2252540) at the 98c ceiling (bid 0.986, ~$8.46, filled 15:20; SHORT OF CASH): placed when the server runs |
+| Kai Cenat's marathon peak 150,000-169,999, 7714417 | 5% → 14% (spread 0; informed 11-16) | 18.6% | 16.2% | PASS: a resting bid 2.4 points after costs, under the bar |
+| Taiz falls to the Houthis by Dec 31, 6018065 | 3% → 3% | 12.5% | 6.2% | HOLD NO 8.98 sh (edge +6.3) |
+| Trump pardons Jensen Huang before 2027, 6992277 | 1% → 1% | 3.3% | 1.8% | HOLD NO 8.66 sh (+1.5) |
+| Lutnick out as Commerce Secretary by Dec 31, 1796706 | 7.5% → 7.5% | 12.5% | 9.7% | HOLD NO 5.04 sh (+2.8) |
+| Jensen Huang's exit announced again by Dec 31, 7287077 | 3% → 3% | 5.0% | 3.9% | HOLD NO 8.91 sh (+1.1) |
+| Clavicular wears a yarmulke in 2026, 2872613 | 4% → 4% | 19.0% | 9.0% | HOLD NO 5.04 sh (+10.0) |
+| Another NVIDIA director out by Dec 31, 6993355 | 4% → 4% | 13.5% | 7.5% | HOLD NO 6.96 sh (+6.0) |
+| Next Russia-Ukraine senior meeting by Dec 31, 6992295 | 9% → 9% | 8.5% | 8.7% | HOLD NO 7.14 sh (-0.2; EXIT needs the market 4+ points over us) |
+| The US invades Cuba in 2026, 1107878 | 2.5% → 2.5% | 3.6% | 3.0% | HOLD NO 8.95 sh (+0.6) |
+| Tesla-SpaceX merger announced by Dec 31, 2252540 | 0.8% → 0.8% | 1.4% | 1.0% | HOLD (+0.3), then SOLD at 98c+ to fund the Lebanon No |
+Held: all nine due bets ride. Phase 2 found nothing against our side on any of them (Taiz's Dec 9-10 assault beaten back; the Dec 11 Trump-Putin call settled the holiday truces and the 3,404 swap without a meeting; no NVIDIA filing, charge or exit; Punchbowl's Lutnick-Bessent story met a denial and Trump's backing; Trump on Cuba: "not thinking about that quite yet"), so their informed numbers are the blind ones and the seats were not re-asked.
+Passed: the Kai Cenat 150-170K No. Phase 2 found the room's 300K+ press peaks counted YouTube too: viewers quoting TwitchTracker read the films' Twitch-only peak near 113K, and the only path to this bracket is a 164,700 peak from a separate Dec 12 cast stream that TwitchTracker merged into the Fantastic Four entry for ~12 hours and then split out. The seats went from 5% to 11-16% (a dispute is threatened); the edge fell under the bar.
+Stopped because: the list ran out of edge (a second shortlist at 15:19 UTC found only Lebanon); about $6 of cash stays free once the Lebanon order fills.
+Why the Sacks No: he moved from AI czar to PCAST co-chair in March and the venue kept the market open through it; the White House page still lists him; no December exit news (only All-In and X commentary Dec 11-12); the Yes doubled after the Dec 12 reveal and halved back with no news found, in a thin book. Linked by the name Trump to the Lutnick and Huang-pardon bets, but it rides on neither the chip affair nor the Huang probe, so its own group.
+Why the Lebanon No: a decree needs two-thirds of a cabinet the Shia ministers are boycotting, and both men who would drive it are on record against it (Aoun turned the calls down, warning it endangers the army; a ministerial source to Asharq Al-Awsat, Dec 9: neither Aoun nor Salam intends one). Lawmakers push a Beirut "security zone" instead, which the rules exclude; the next session's agenda is electricity, Solidere and reform. The Yes rose 6.5% to 10% on $207 of volume.
+The room's misses (none tradable: our side outside 75-95c): Kai Cenat 110-130K (ours 5% vs 80.6%: the same press-peak error), Santa 8.2-8.3B gifts (22% vs 94.6%), Russia-Ukraine any meeting (38% vs 95%), Avengers $400M+ (51% vs 93.5%), JonBenet top Netflix show (39% vs 91.8%), a state data-center moratorium (44% vs 76.8%). Several rest on a page the blind room cannot read (TwitchTracker, FlixPatrol); scored when they settle.
+Leak: none. Every seat of five batches, five question rounds and three informed rounds reported no LEAK. The chair read code (poly/briefs.py, cli.py, wall.py) during the wait to draft today's fix; no price is in it since Dec 12.
+Slips: researchers 5, 6 and 8 came back thin at the box again (12-17 of 25 unanswered; 5-8 minute top-ups closed it): each held two held markets and spent most of the box re-checking their old facts. Five question rounds were written by hand (~25 minutes), and the blind pass closed at 82 minutes against 75. Collect cut each seat's reason at 110 characters into estimates.jsonl (later councils' seats read half-sentences). All three fixed in today's PR. Seven held reviews took informed = blind without a seat round (nothing new against us), to keep the clock for the trades.
+Record: 25 resolved · blind Brier 0.2626 vs the market's 0.1374 (the 0-10% bucket: said 4%, 5 of 8 happened; by-date markets settle Yes early and No only at the deadline, so the early record over-counts Yes) · closing-line value +1.14 points per share over 16 trades.
+Account: LIVE · cash $14.48 ($8.12 reserved by the Lebanon order) · 15 positions · 1 order resting · NAV $102.21 (+2.2% since the start; sighted 15:23).
+The sharpest thing said: "The roadblock crisis you call the live path is the path Aoun and Salam have already weighed and declined." (Short-seller, to the Quant)
+
 ## 2026-12-13 09:11 UTC EVENT — Swift's Yes slid on no news; the No rides
 Think time: 33m 53s · woken by the move watcher (08:36 UTC: MOVE on 1048199, our NO) · 1 held market re-estimated blind (3 seats, a researcher, a censor, a phase 2 researcher) · lanes culture 1 · mode LIVE
 Stages: 1m 05s before the first · scan 0m 10s · research 9m 42s · censors 6m 12s · seats 5m 34s · collect 0m 07s · held 11m 03s (phase 2 research and the informed round inside it)
