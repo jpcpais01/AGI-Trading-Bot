@@ -2592,6 +2592,7 @@ def test_research_brief_points_at_the_blind_notes_not_theses():
     assert "Re-check at its own source only the fact the market turns on" in text, text
     assert "do not copy its facts into your file" in text, text   # Dec 13: the seats read the notes themselves
     assert "no more searches on it than on a new market" in text, text
+    assert "find that page's own\n   figure" in text, text   # Dec 13: a press peak of another scope (Twitch + YouTube)
     assert 'mode: "extended"' in text, text          # the last two days: the extended index (Dec 10)
     censor = briefs.censor_brief("20261210-1342", 1, ["777"])
     assert "a file of ours (anything under poly_journal/) is never a card's source" in censor, censor

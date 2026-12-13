@@ -26,7 +26,11 @@ STANDARD = """For every market answer the standard questions, each under its own
 2. What is scheduled before the deadline: dates, procedures, who decides.
 3. The base rate: how often comparable cases resolved Yes, with the cases named, the most recent one first and
    dated (the last meeting, the last print, the last filing: Dec 8, three of ten trades' cards missed it).
-4. The rules: what the resolution source shows now; the edge cases (time zone, what counts, ties, delays).
+4. The rules: what the resolution source shows now; the edge cases (time zone, what counts, ties, delays). When a
+   named page or counter settles it (TwitchTracker, FlixPatrol, The Numbers, a CDC table), find that page's own
+   figure: a press figure that also counts another platform, region or period measures something else, so say
+   what it counts (Dec 13: the press's 300K+ peaks for a Twitch marathon counted YouTube too; the Twitch-only
+   peak was ~113K, and the blind room priced every bracket off the press figure).
 5. The other side: the strongest evidence against the obvious answer."""
 
 # The lanes' playbooks (prompts/poly_council.md, "Lane playbooks"): the researchers' extra questions.

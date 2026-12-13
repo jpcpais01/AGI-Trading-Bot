@@ -196,7 +196,10 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
       dated. (Dec 8: three of the ten trades' cards missed the latest case: the two leaders' embrace three weeks
       earlier, a late-filing notice four days earlier, and the last two weekly counts. Each time phase 2 found it,
       and one top trade turned into a pass.)
-   4. The rules: what the resolution source shows now; the edge cases (time zone, what counts, ties, delays).
+   4. The rules: what the resolution source shows now; the edge cases (time zone, what counts, ties, delays). When
+      a named page or counter settles it, that page's own figure: a press figure that also counts another
+      platform, region or period measures something else (Dec 13: a Twitch marathon's press peaks counted
+      YouTube too).
    5. The other side: the strongest evidence against the obvious answer.
    Add the lane's playbook questions, and for a held market: "what changed since <the date of its last thesis>"
    (`notes/theses.md`). Replies are counts. At 12 minutes send each researcher still out "write what you have now"
