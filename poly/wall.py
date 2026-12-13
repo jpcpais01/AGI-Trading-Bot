@@ -301,9 +301,13 @@ def priced_notes(folder: Path) -> list[tuple[str, list[int]]]:
 # own number (cases, km, units, dates) stays.
 _UNITS = r"(?!\s*(?:km|kms|miles?|cases?|days?|weeks?|months?|years?|units?|sq|[MBK]\b|million|billion|deaths?|dead|" \
          r"people|troops|seats?|votes?|counties|states|hours?|minutes?|points? of|percentile))"
+_POINTS = r"pp\b|ppts?\b|pts?\b|points?\b(?!\s+of\b)"
 OWN_NUMBER = [
-    (re.compile(r"~?\d+(?:\.\d+)?\s*%?\s*[-–]\s*~?\d+(?:\.\d+)?\s*(?:%|percent\b|pct\b)", re.I), "[n]"),
-    (re.compile(r"~?\d+(?:\.\d+)?\s*(?:%|percent\b|per\s?cent\b|pct\b|pp\b)", re.I), "[n]"),
+    # Dec 13: "plus ~0.5pt for a definitive credible-media consensus" (a seat's own add, in points) survived both
+    # patterns below and the Beat reporter flagged a LEAK. A number in points (pt, pts, ppt, points) is a forecaster's
+    # arithmetic; "points of" (as in "3.5 points of GDP") and a "10-point lead" stay.
+    (re.compile(r"~?\d+(?:\.\d+)?\s*%?\s*[-–]\s*~?\d+(?:\.\d+)?\s*(?:%|percent\b|pct\b|" + _POINTS + ")", re.I), "[n]"),
+    (re.compile(r"~?\d+(?:\.\d+)?\s*(?:%|percent\b|per\s?cent\b|pct\b|" + _POINTS + ")", re.I), "[n]"),
     (re.compile(r"(?i)\b((?:changed|unchanged|moved|raised|lifted|cut|lowered|trimmed|nudged|revised|went|up|down|"
                 r"stay|stays|stayed|hold|holds|held|keep|kept|sit|sits)\s+(?:from\s+|to\s+|at\s+)?)~?"
                 r"\d{1,2}(?:\.\d+)?(?![\d,.%])" + _UNITS), r"\1[n]"),

@@ -271,7 +271,9 @@ every price and writes the blind sheets: the whole agenda in `research/<s>/marke
       "phase 2: search freely, odds included, for why the market sits at X% and we sit at Y%; write
       `ledger/raw/<s>/phase2-<id>.md` and summarize it for the room in five lines".
       `python -m poly p2brief --name <topic> --market <id> [<id> ...] [--refused <sites>]` writes that brief: the
-      blind numbers and reasons, the shortlist's price with its time, the files to read first, the sites that already
+      blind numbers and reasons, the shortlist's price with its time (a market with no shortlist line, a held
+      review or an EVENT council's: the latest `reveal`'s quote, else the scan's seal, with the moves and the last
+      council's reveal price beside it; Dec 13), the files to read first, the sites that already
       refused (skipped, never retried) and **a hard 8 minutes** ("at 8 minutes, write what you have and reply"; Dec 5:
       phase 2 researchers ran 21-36 minutes, much of it on refused fetches). `size --live` is the only price that
       decides (Dec 5: a book that moved after the F-16 news looked like a swapped side). **Keep three or four of these working ahead of you** on
