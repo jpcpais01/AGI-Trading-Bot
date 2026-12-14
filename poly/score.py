@@ -7,8 +7,10 @@ is positive and beats the dumb baseline, (2) average closing-line value is at le
 from __future__ import annotations
 
 import math
+import time
 from statistics import mean
 
+from . import scan as S
 from .book import blend, clamp, logit, taker_fee
 from .ledger import filled
 
@@ -30,6 +32,28 @@ def calibration(qs, ys, buckets: int = 10) -> list[tuple[str, int, float, float]
         if pairs:
             rows.append((f"{lo:.0%}-{hi:.0%}", len(pairs), mean(q for q, _ in pairs), mean(y for _, y in pairs)))
     return rows
+
+
+def deadline(r: dict) -> float | None:
+    """A forecast's deadline: the due date the scan recorded with it, else the one the scan's rule gives from its
+    scheduled end and its question's own date ("by December 31"), as of the forecast's time. None when unknown."""
+    if r.get("due"):
+        t = S._time(str(r["due"]))
+        if t is not None:
+            return t
+    at = S._time(str(r.get("ts") or "")) or time.time()
+    return S.due({"endDate": r.get("end"), "question": r.get("question")}, now=at)
+
+
+def matured(r: dict, now: float) -> bool:
+    """Whether a resolved forecast counts in the calibration record yet: its deadline has passed (unknown: it counts).
+    A by-date market settles Yes the day the thing happens but No only at its deadline, so a record read before the
+    deadlines counts the Yes outcomes early and the No outcomes late (Dec 13-14: on the first 25 resolved, the 0-10%
+    bucket said 4% and 5 of 8 happened, while most of that bucket's No outcomes were still open until Dec 31; the
+    Quant's brief read it as a lean of 43 points a call toward No). Held back until its deadline, an early Yes counts
+    together with the No outcomes it was drawn from."""
+    t = deadline(r)
+    return t is None or t <= now
 
 
 def _solve(a: list[list[float]], b: list[float]) -> list[float]:
@@ -126,8 +150,10 @@ def baseline(markets: list[dict], outcomes: dict, stake: float = 2.0, band: tupl
     return {"bets": n, "open": open_, "pnl": pnl, "staked": n * stake}
 
 
-def summary(forecasts: list[dict], outcomes: dict) -> dict:
-    """The forecast scorecard over resolved markets: each market's latest forecast before it resolved."""
+def summary(forecasts: list[dict], outcomes: dict, now: float | None = None) -> dict:
+    """The forecast scorecard over resolved markets: each market's latest forecast before it resolved. The
+    calibration buckets count only the matured ones (`matured`: the deadline has passed); `calibration_early` counts
+    the rest, which wait for their deadlines."""
     latest: dict = {}
     for f in forecasts:
         if str(f.get("market")) in outcomes:
@@ -183,8 +209,12 @@ def summary(forecasts: list[dict], outcomes: dict) -> dict:
     with_both = [(r["q_blind"], r["p_mid"], y) for r, y in zip(rows, ys)
                  if r.get("q_blind") is not None and r.get("p_mid") is not None]
     out["blend_test"] = blend_test(*zip(*with_both)) if with_both else {"n": 0, "ok": False}
-    blind = [(r["q_blind"], y) for r, y in zip(rows, ys) if r.get("q_blind") is not None]
-    out["calibration"] = calibration(*zip(*blind)) if blind else []
+    now = time.time() if now is None else now
+    blind = [(r["q_blind"], y, matured(r, now)) for r, y in zip(rows, ys) if r.get("q_blind") is not None]
+    ripe = [(q, y) for q, y, ok in blind if ok]
+    early = [y for _, y, ok in blind if not ok]
+    out["calibration"] = calibration(*zip(*ripe)) if ripe else []
+    out["calibration_early"] = {"n": len(early), "yes": sum(1 for y in early if y >= 0.5)}
     return out
 
 

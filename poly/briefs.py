@@ -435,13 +435,25 @@ NO_RECORD = ("no resolved forecasts yet: no buckets; lean against the known lean
              "(overconfident extremes, a Yes for the dramatic outcome).")
 
 
-def calibration_line(rows: list, note: str | None = None) -> str:
+def _early_line(early: dict | None) -> str:
+    """The resolved forecasts the record holds back until their deadlines (`score.matured`), in plain words."""
+    if not early or not early.get("n"):
+        return ""
+    n, yes = early["n"], early.get("yes", 0)
+    return (f" Held back until their deadlines: {n} market{'' if n == 1 else 's'} that settled early ({yes} Yes): a "
+            "by-date market settles Yes the day the thing happens and No only at its deadline, so counting them now "
+            "would over-count Yes.")
+
+
+def calibration_line(rows: list, note: str | None = None, early: dict | None = None) -> str:
     """The Quant's calibration line, written from the record itself: `score.calibration`'s (bucket, n, mean blind
     number, how often it happened) rows, then the lean at each end in plain words. Dec 11: the chair's hand-written line
     first said our numbers ran "too far from certainty at both ends" when the record said too low (toward No) at both;
-    it was corrected before any seat launched. `note` is a chair's line added after the record, never instead of it."""
+    it was corrected before any seat launched. `note` is a chair's line added after the record, never instead of it.
+    `early` (`score.summary`'s calibration_early): the resolved forecasts whose deadlines are still ahead, which the
+    buckets leave out (Dec 14: read early, the record told the Quant to lean 43 points a call toward Yes)."""
     if not rows:
-        return NO_RECORD + (f" Chair's note: {note}" if note else "")
+        return NO_RECORD + _early_line(early) + (f" Chair's note: {note}" if note else "")
     n = sum(r[1] for r in rows)
     buckets = "; ".join(f"{b}: we said {q:.0%} on {k}, {round(y * k)} happened" for b, k, q, y in rows)
 
@@ -459,8 +471,8 @@ def calibration_line(rows: list, note: str | None = None) -> str:
                          lean([r for r in rows if r[2] >= 0.5], "from 50% up")) if x]
     small = (" Small sample: correct only where the evidence is thin, and keep a number off the tail when the deciding "
              "source is unread." if n < 30 else "")
-    return (f"{n} resolved blind numbers: {buckets}. Lean: {'; '.join(parts)}.{small}"
-            + (f" Chair's note: {note}" if note else ""))
+    return (f"{n} resolved blind numbers whose deadlines have passed: {buckets}. Lean: {'; '.join(parts)}.{small}"
+            + _early_line(early) + (f" Chair's note: {note}" if note else ""))
 
 
 def write_all(session: str, out: Path, calibration: str, per_researcher: int = 5) -> dict:

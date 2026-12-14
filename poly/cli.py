@@ -485,7 +485,8 @@ def _record_forecast(session: str, m: dict, seats: dict, why: str, flags: list |
     spread = max(seats.values()) - min(seats.values())
     fid = f"{session}:{m['id']}"
     L.append(C.FORECASTS, {"id": fid, "session": session, "market": m["id"], "question": m.get("question"),
-                           "lane": m.get("lane"), "end": m.get("end"), "seats": seats, "q_blind": q_blind,
+                           "lane": m.get("lane"), "end": m.get("end"), "due": m.get("due"), "seats": seats,
+                           "q_blind": q_blind,
                            "spread": spread, "p_mid": m.get("mid"), "why": why, "via": m.get("via"),
                            **({"flags": flags} if flags else {}), **({"asks": asks} if asks else {})})
     L.append(C.NOTES / "estimates.jsonl", {"id": fid, "session": session, "market": m["id"],
@@ -1387,7 +1388,8 @@ def cmd_briefs(args):
     session = _session(args)
     out = Path(args.out) if args.out else Path("/tmp/poly_briefs") / session
     # The record writes the Quant's line (Dec 11: a hand-written lean misread it); --calibration only adds a note
-    calibration = BR.calibration_line(SC.summary(L.forecasts(), L.outcomes()).get("calibration", []), args.calibration)
+    record = SC.summary(L.forecasts(), L.outcomes())
+    calibration = BR.calibration_line(record.get("calibration", []), args.calibration, record.get("calibration_early"))
     n = BR.write_all(session, out, calibration)
     print(f"Briefs for {session}: {n['research']} researchers, {n['censor']} censors, {n['seat']} seats -> {out}/")
 
@@ -1798,6 +1800,10 @@ def cmd_score(args):
         print(f"  blend test: not yet ({bt.get('why', 'too few')})")
     for b, n, q, y in s.get("calibration", []):
         print(f"  calibration {b}: n {n} · said {q:.0%} · happened {y:.0%}")
+    early = s.get("calibration_early") or {}
+    if early.get("n"):
+        print(f"  calibration held back: {early['n']} settled before their deadlines ({early['yes']} Yes), counted once "
+              "the deadline passes (a by-date market settles Yes early and No only at its deadline)")
     if args.blind:
         return                    # phase 1 may see our calibration record, never money or prices
     tix = L.tickets()

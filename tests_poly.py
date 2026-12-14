@@ -2809,13 +2809,36 @@ def test_briefs_write_the_calibration_line_from_the_record():
     rows = [("0%-10%", 4, 0.03, 0.5), ("10%-20%", 2, 0.13, 0.0), ("30%-40%", 2, 0.37, 0.5), ("50%-60%", 1, 0.55, 1.0),
             ("60%-70%", 1, 0.68, 1.0), ("80%-90%", 8, 0.83, 1.0), ("90%-100%", 1, 0.90, 1.0)]
     line = BR.calibration_line(rows)
-    assert line.startswith("19 resolved blind numbers: 0%-10%: we said 3% on 4, 2 happened;"), line
+    assert line.startswith("19 resolved blind numbers whose deadlines have passed: 0%-10%: we said 3% on 4, 2 happened;"), line
     assert "too low (toward No) under 50% (8 calls, 24 points a call)" in line, line
     assert "too low (toward No) from 50% up (11 calls, 20 points a call)" in line and "Small sample" in line, line
     over = BR.calibration_line([("80%-90%", 40, 0.85, 0.70)], note="watch the tails")
     assert "too high (toward Yes) from 50% up" in over and "Small sample" not in over, over
     assert over.endswith("Chair's note: watch the tails"), over
     assert BR.calibration_line([]) == BR.NO_RECORD
+
+
+def test_calibration_waits_for_the_deadline():
+    """Dec 14: a by-date market settles Yes the day the thing happens but No only at its deadline, so the first 25
+    resolved counted the early Yes outcomes while their No-side peers were still open (we said 4% on 8, 5 happened) and
+    the Quant's brief read a 43-point lean toward No. The buckets now count a resolved forecast once its deadline has
+    passed; the rest are counted as held back."""
+    from poly import briefs as BR
+    past, ahead = iso(-2), iso(17)
+    fc = [{"market": "1", "q_blind": 0.04, "end": ahead, "due": ahead, "ts": iso(-6)},       # early Yes: held back
+          {"market": "2", "q_blind": 0.05, "end": past, "due": past, "ts": iso(-9)},         # deadline passed: counts
+          {"market": "3", "q_blind": 0.03, "end": iso(200), "ts": iso(-6),                   # no due recorded: the
+           "question": f"Will it happen by {DEADLINE}?"},                                     # question's date decides
+          {"market": "4", "q_blind": 0.85, "ts": iso(-6)}]                                    # no deadline known: counts
+    s = SC.summary(fc, {"1": 1.0, "2": 0.0, "3": 1.0, "4": 1.0}, now=NOW)
+    assert s["calibration_early"] == {"n": 2, "yes": 2}, s["calibration_early"]
+    assert sum(n for _, n, _, _ in s["calibration"]) == 2, s["calibration"]
+    later = SC.summary(fc, {"1": 1.0, "2": 0.0, "3": 1.0, "4": 1.0}, now=NOW + 40 * 86400)
+    assert later["calibration_early"]["n"] == 0 and sum(n for _, n, _, _ in later["calibration"]) == 4
+    line = BR.calibration_line(s["calibration"], early=s["calibration_early"])
+    assert "whose deadlines have passed" in line and "Held back until their deadlines: 2 markets" in line, line
+    assert "(2 Yes)" in line and "over-count Yes" in line, line
+    assert BR.calibration_line([], early={"n": 3, "yes": 3}).startswith(BR.NO_RECORD + " Held back"), "no buckets yet"
 
 
 def test_collect_reads_only_the_finals_not_a_seats_copy():
