@@ -434,13 +434,34 @@ def cmd_pick(args) -> None:
         print(f"Paper only: --record books these {len(buys)} buys.")
 
 
+def near_misses(verdicts: dict[str, dict], since: float | None) -> list[str]:
+    """The report's near-misses: every NOT verdict with a reason, a line per event and reason (a ladder of dates is
+    one line), those judged after `since` (this run's scan) first. Nothing is cut: the list once stopped at 60 lines,
+    alphabetically, and a ladder of 17 days hid every question starting with "Will"."""
+    groups: dict[tuple[bool, str, str], list[str]] = defaultdict(list)
+    for v in verdicts.values():
+        if v["verdict"] == "NOT" and v.get("why"):
+            new = since is not None and (scan._time(v.get("at")) or 0) > since
+            groups[(new, v.get("event") or v["market"], v["why"])].append(v.get("question") or f"M{v['market']}")
+    lines = []
+    for new, head in ((True, "Judged this run"), (False, "Judged before")):
+        rows = sorted(((sorted(qs, key=scan.natural), why) for (n, _, why), qs in groups.items() if n == new),
+                      key=lambda r: scan.natural(r[0][0]))
+        if rows:
+            n = sum(len(qs) for qs, _ in rows)
+            lines += [f"### {head} ({n} market{'' if n == 1 else 's'})", ""]
+            lines += [f"- {qs[0]}" + (f" (and {len(qs) - 1} more like it)" if len(qs) > 1 else "") + f": {why}"
+                      for qs, why in rows] + [""]
+    return lines
+
+
 def report(now: float, priced: list[dict], buys: list[dict]) -> None:
     """The run's report (doom_journal/runs/<date>.md): the picks, the doomsday markets passed over and why, the book."""
     book = read_book()
     pos, cash = positions(book)
     snap = json.load(gzip.open(SCAN, "rt")) if SCAN.exists() else {}
     verdicts = load_verdicts()
-    near = [v for v in verdicts.values() if v["verdict"] == "NOT" and v.get("why")]
+    near = near_misses(verdicts, scan._time(snap.get("at")))
     lines = [f"# Doomsday run {now_iso(now)[:16].replace('T', ' ')} UTC", ""]
     if snap:
         c = snap["counts"]
@@ -467,10 +488,13 @@ def report(now: float, priced: list[dict], buys: list[dict]) -> None:
     lines += ["", f"Cash ${cash:.2f} · at cost ${spent:.2f} · if the world goes on: +${profit:.2f} "
               f"({profit / spent:.2%} on the money in, {book_yield(pos, now):.1%} a year)" if spent else
               f"Cash ${cash:.2f}, nothing held.", ""]
+    if pos:                                                     # marked at the bids this pick just read
+        bids = {p["market"]: p.get("bid") for p in priced}
+        nav = cash + sum(p["shares"] * (bids.get(k) or p["spent"] / p["shares"]) for k, p in pos.items())
+        lines += [f"Marked at the bid: NAV ${nav:.2f} ({nav / core.NAV0 - 1:+.2%} since the ${core.NAV0:.0f} start)"
+                  + ("" if all(bids.get(k) for k in pos) else "; a market without a bid counts at cost") + ".", ""]
     if near:
-        lines += ["## Looked like doomsdays, judged NOT", ""]
-        for v in sorted(near, key=lambda v: v["question"])[:60]:
-            lines.append(f"- {v['question']}: {v['why']}")
+        lines += ["## Looked like doomsdays, judged NOT", ""] + near
     RUNS.mkdir(parents=True, exist_ok=True)
     path = RUNS / f"{now_iso(now)[:10]}.md"
     path.write_text("\n".join(lines) + "\n")

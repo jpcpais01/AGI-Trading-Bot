@@ -148,7 +148,20 @@ close(b["spent"], 25.0, 1e-3)                          # the market cap of a $10
 assert b["ask"] == 0.991 and b["limit"] < 0.996        # never above the max price the hurdle allows
 close(b["shares"], 20 + (25 - 20 * 0.991) / 0.992, 1e-3)
 assert b["holding_rewards"] is True
-assert (cli.RUNS / f"{cli.now_iso()[:10]}.md").exists()
+report = (cli.RUNS / f"{cli.now_iso()[:10]}.md").read_text()
+assert f"Marked at the bid: NAV ${75 + b['shares'] * 0.990:.2f} (" in report, report
+assert "### Judged before (1 market)\n\n- NATO x Russia military clash by December 31, 2026?: a clash pays on any " \
+       "exchange of fire\n" in report, report
+near = {"a": {"market": "a", "event": "7", "verdict": "NOT", "why": "one ship pays", "at": iso(1), "question": "Ship hit "
+              "on December 10?"},
+        "b": {"market": "b", "event": "7", "verdict": "NOT", "why": "one ship pays", "at": iso(1), "question": "Ship hit "
+              "on December 9?"},
+        "c": {"market": "c", "event": "", "verdict": "NOT", "why": "a test", "at": iso(-9), "question": "Will X test?"},
+        "d": {"market": "d", "event": "9", "verdict": "DOOM", "why": "(b)", "at": iso(1), "question": "Will Y invade?"},
+        "e": {"market": "e", "event": "9", "verdict": "NOT", "why": "", "at": iso(1), "question": "No reason given"}}
+assert cli.near_misses(near, NOW) == [                 # a ladder is one line, this run's first, nothing cut
+    "### Judged this run (2 markets)", "", "- Ship hit on December 9? (and 1 more like it): one ship pays", "",
+    "### Judged before (1 market)", "", "- Will X test?: a test", ""], cli.near_misses(near, NOW)
 cli.main(["pick", "--record"])                         # the cap is full: nothing more
 assert len(cli.read_book()) == 1
 MARKETS["1"]["description"] = "New rules."
