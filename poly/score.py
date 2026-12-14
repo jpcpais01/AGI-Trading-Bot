@@ -215,6 +215,11 @@ def summary(forecasts: list[dict], outcomes: dict, now: float | None = None) -> 
     early = [y for _, y, ok in blind if not ok]
     out["calibration"] = calibration(*zip(*ripe)) if ripe else []
     out["calibration_early"] = {"n": len(early), "yes": sum(1 for y in early if y >= 0.5)}
+    both = [(r["q_blind"], r["p_mid"], y) for r, y in zip(rows, ys)
+            if r.get("q_blind") is not None and r.get("p_mid") is not None and matured(r, now)]
+    if both:                      # ours vs the crowd on the same matured markets: the early Yes outcomes left out
+        out["matured"] = {"n": len(both), "brier_ours": brier([a for a, _, _ in both], [c for _, _, c in both]),
+                          "brier_market": brier([b for _, b, _ in both], [c for _, _, c in both])}
     return out
 
 

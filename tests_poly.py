@@ -2833,6 +2833,7 @@ def test_calibration_waits_for_the_deadline():
     s = SC.summary(fc, {"1": 1.0, "2": 0.0, "3": 1.0, "4": 1.0}, now=NOW)
     assert s["calibration_early"] == {"n": 2, "yes": 2}, s["calibration_early"]
     assert sum(n for _, n, _, _ in s["calibration"]) == 2, s["calibration"]
+    assert "matured" not in s, "no matured market has a crowd price in this fixture"
     later = SC.summary(fc, {"1": 1.0, "2": 0.0, "3": 1.0, "4": 1.0}, now=NOW + 40 * 86400)
     assert later["calibration_early"]["n"] == 0 and sum(n for _, n, _, _ in later["calibration"]) == 4
     line = BR.calibration_line(s["calibration"], early=s["calibration_early"])

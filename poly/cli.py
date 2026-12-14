@@ -1783,6 +1783,10 @@ def cmd_score(args):
             print(f"  {label:9s} Brier {s[key]['brier']:.4f} · log loss {s[key]['logloss']:.4f} (n {s[key]['n']})")
     if "skill_vs_market" in s:
         print(f"  skill vs the market: {s['skill_vs_market']:+.1%} (positive: our blind number beat the price)")
+    if s.get("matured"):
+        m = s["matured"]
+        print(f"  matured (deadline passed, the early Yes outcomes left out): n {m['n']} · ours {m['brier_ours']:.4f} "
+              f"vs market {m['brier_market']:.4f}")
     for lane, v in sorted(s.get("lanes", {}).items()):
         print(f"  lane {lane}: n {v['n']} · ours {v['brier_ours']:.4f} vs market {v['brier_market']:.4f}")
     for via, v in sorted(s.get("vias", {}).items()):
