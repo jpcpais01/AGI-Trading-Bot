@@ -488,6 +488,11 @@ def report(now: float, priced: list[dict], buys: list[dict]) -> None:
     lines += ["", f"Cash ${cash:.2f} · at cost ${spent:.2f} · if the world goes on: +${profit:.2f} "
               f"({profit / spent:.2%} on the money in, {book_yield(pos, now):.1%} a year)" if spent else
               f"Cash ${cash:.2f}, nothing held.", ""]
+    if pos:                                                     # marked at the bids this pick just read
+        bids = {p["market"]: p.get("bid") for p in priced}
+        nav = cash + sum(p["shares"] * (bids.get(k) or p["spent"] / p["shares"]) for k, p in pos.items())
+        lines += [f"Marked at the bid: NAV ${nav:.2f} ({nav / core.NAV0 - 1:+.2%} since the ${core.NAV0:.0f} start)"
+                  + ("" if all(bids.get(k) for k in pos) else "; a market without a bid counts at cost") + ".", ""]
     if near:
         lines += ["## Looked like doomsdays, judged NOT", ""] + near
     RUNS.mkdir(parents=True, exist_ok=True)

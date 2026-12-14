@@ -149,6 +149,7 @@ assert b["ask"] == 0.991 and b["limit"] < 0.996        # never above the max pri
 close(b["shares"], 20 + (25 - 20 * 0.991) / 0.992, 1e-3)
 assert b["holding_rewards"] is True
 report = (cli.RUNS / f"{cli.now_iso()[:10]}.md").read_text()
+assert f"Marked at the bid: NAV ${75 + b['shares'] * 0.990:.2f} (" in report, report
 assert "### Judged before (1 market)\n\n- NATO x Russia military clash by December 31, 2026?: a clash pays on any " \
        "exchange of fire\n" in report, report
 near = {"a": {"market": "a", "event": "7", "verdict": "NOT", "why": "one ship pays", "at": iso(1), "question": "Ship hit "
