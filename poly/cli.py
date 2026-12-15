@@ -538,6 +538,14 @@ def _collect(root: Path, session: str) -> tuple[dict, list, dict]:
     return out, problems, asks
 
 
+def _clip(text: str, n: int) -> str:
+    """`text` cut to about n characters at a word boundary, with an ellipsis when it was cut."""
+    text = text.strip()
+    if len(text) <= n:
+        return text
+    return text[:n].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
 def _forecast_collect(args, session: str, snap: dict) -> None:
     """The wide council's blind pass: every agenda market's seats, in one go. Prints counts, never a number."""
     found, problems, asks = _collect(Path(args.collect), session)
@@ -551,7 +559,8 @@ def _forecast_collect(args, session: str, snap: dict) -> None:
         if len(got) < args.min_seats:
             short.append((mid_id, sorted(got)))
             continue
-        why = "; ".join(f"{k}: {w[:110]}" for k, (_, w) in sorted(got.items()) if w)
+        # Dec 13: a cut at 110 characters left later councils' seats half-sentences in notes/estimates.jsonl
+        why = "; ".join(f"{k}: {_clip(w, 260)}" for k, (_, w) in sorted(got.items()) if w)
         flags = [f"UNTRADEABLE ({k}): {w[:160]}" for k, (_, w) in sorted(got.items()) if re.search(r"\buntradeable\b", w, re.I)]
         _record_forecast(session, snap["markets"][mid_id], {k: v for k, (v, _) in got.items()}, why, flags,
                          asks.get(mid_id))
@@ -1383,6 +1392,59 @@ def cmd_briefs(args):
     print(f"Briefs for {session}: {n['research']} researchers, {n['censor']} censors, {n['seat']} seats -> {out}/")
 
 
+def cmd_qround(args):
+    """Phase 1: a seat batch's question round (prompts/poly_council.md, Stage 2 step 4), blind-safe (the seats' own
+    questions; it prints counts and paths only). Without --reask: the round's researcher and censor briefs from batch
+    k's `Q <id>:` lines, the soonest due first. With --reask, after the censor and `poly lint`: the message for the
+    batch's five seats, naming the round's card ids in their own batch file. Dec 11-13: the chair wrote both briefs
+    and the message by hand for every batch (five rounds on Dec 13)."""
+    from . import briefs as BR
+    session = _session(args)
+    batches = BR._batches(session)
+    if args.batch not in batches:
+        sys.exit(f"no batch {args.batch} in research/{session}/ (batches: {', '.join(map(str, batches)) or 'none'})")
+    ids = batches[args.batch]
+    out = Path(args.out) if args.out else Path("/tmp/poly_briefs") / session
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        tag, first = BR.qround_tag(args.batch, args.round), BR.qround_first_id(args.batch, args.round)
+    except ValueError as e:
+        sys.exit(str(e))
+    if args.reask:
+        clean = C.RESEARCH / session / f"cards.clean-{args.batch}.jsonl"
+        got = []
+        for card in (wall.read_cards(clean) if clean.exists() else []):
+            try:
+                if first <= int(card.get("id")) < first + 500:
+                    got.append(int(card["id"]))
+            except (TypeError, ValueError):
+                continue
+        if not got:
+            sys.exit(f"no card of round {tag} (ids from {first}) in {clean.name} yet: wait for censor-{tag}'s reply, "
+                     "run `poly lint`, then again")
+        (out / f"reask-{tag}.txt").write_text(BR.qround_reask(session, args.batch, got, args.round) + "\n")
+        print(f"Round {tag}: {len(got)} cards in {clean.name}. The re-ask for batch {args.batch}'s five seats (send it "
+              f"to each by name) -> {out}/reask-{tag}.txt")
+        return
+    _, _, asks = _collect(Path(args.root), session)
+    rows = {str(r["id"]): r for r in BR._rows(session)}
+    want = [str(m) for m in args.market] if args.market else ids
+    stray = [m for m in want if m not in ids]
+    if stray:
+        sys.exit(f"not in batch {args.batch}: {', '.join(stray)}")
+    chosen = sorted((m for m in want if asks.get(m)),
+                    key=lambda m: (rows.get(m, {}).get("days_left", 999), ids.index(m)))
+    if not chosen:
+        sys.exit(f"batch {args.batch}'s seats asked nothing (no `Q <id>:` line in their finals files)")
+    (out / f"qround-{args.batch}{'' if args.round == 1 else f'r{args.round}'}.txt").write_text(
+        BR.qround_brief(session, args.batch, chosen, asks, rows, args.round, args.minutes, args.searches) + "\n")
+    (out / f"censor-{tag}.txt").write_text(BR.qround_censor_brief(session, args.batch, chosen, args.round) + "\n")
+    print(f"Round {tag}: {sum(len(asks[m]) for m in chosen)} questions on {len(chosen)} markets (soonest due first; "
+          f"cards from {first}) -> {out}/qround-{args.batch}{'' if args.round == 1 else f'r{args.round}'}.txt and "
+          f"censor-{tag}.txt. Launch researcher-{tag}, then censor-{tag} when it replies, `poly lint`, then "
+          f"`poly qround --batch {args.batch} --reask`.")
+
+
 ASK_ORDER = ("Actuary", "Beat reporter", "Rules lawyer", "Short-seller", "Quant")
 
 
@@ -1993,6 +2055,19 @@ def main(argv=None):
     p.add_argument("--calibration", help="a chair's note after the Quant's calibration line (the line itself is "
                    "written from the record: our resolved blind numbers)")
     p.set_defaults(fn=cmd_briefs)
+    p = sub.add_parser("qround", help="phase 1: a seat batch's question round: the researcher's and censor's briefs "
+                       "from the seats' Q lines, then (--reask) the seats' message naming the answer cards")
+    p.add_argument("--session")
+    p.add_argument("--batch", type=int, required=True, help="the seat batch (k of batch-<k>.md)")
+    p.add_argument("--market", nargs="+", help="only these markets of the batch (default: every one a seat asked on)")
+    p.add_argument("--round", type=int, default=1, help="the batch's first (1, cards from (2k-1)x1000+500) or second "
+                   "(2, from 2kx1000+500) round")
+    p.add_argument("--minutes", type=int, default=9, help="the researcher's hard box (default 9)")
+    p.add_argument("--searches", type=int, default=14, help="searches or fetches in all (default 14)")
+    p.add_argument("--reask", action="store_true", help="after the censor and `poly lint`: the seats' message")
+    p.add_argument("--root", default="/tmp", help="where the seats' folders are (default /tmp)")
+    p.add_argument("--out", help="where to write (default /tmp/poly_briefs/<s>/)")
+    p.set_defaults(fn=cmd_qround)
     p = sub.add_parser("p2brief", help="PHASE 2: write a phase 2 researcher's brief (prices with their time, refused "
                        "sites, a hard box)")
     p.add_argument("--session")

@@ -38,3 +38,8 @@ Two rules from misses (Dec 9):
   a list, a vote's result) and nobody could read it (a refused page, an unanswered Q), say so in your reason and stay
   off the tail (not under 5% or over 95%): the unread data may already say Yes. (Dec 8: the Grinch at #2 got 3% with
   the chart unread; it was #2.)
+
+From a miss (Dec 13): a figure of another scope bounds nothing. When a named page or counter settles the market, a
+press figure that also counts another platform, region or period is a different measure: price the source's own
+number, and if no card gives it, the rule above applies. (The press's 300K+ peaks for a Twitch marathon counted
+YouTube too; the Twitch-only peak was ~113K, and the room priced its brackets off the press figure.)
