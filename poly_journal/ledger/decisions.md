@@ -1,5 +1,8 @@
 # Decisions (newest first)
 
+## 2026-12-15 13:45 UTC DAILY — Skipped: paused at João's STOP EVERYTHING
+João wrote "STOP EVERYTHING" in the project chat on 2026-12-14 at 14:34 UTC. The Dec 14 council was halted mid-way through its blind pass, before any order (nothing of it was pushed), and he has not lifted the stop since. This scheduled run read no market, forecast nothing and sent no order. It set `poly pause`, so the daily and EVENT councils stand down and the watcher fires nothing until he says go (`poly resume`). The 16 held bets ride to their ends; nothing rests on the server.
+
 ## 2026-12-13 15:22 UTC DAILY — Two No bets: Sacks stays, Lebanon holds off
 Think time: 99m 27s · 1,101 through the funnel (46 due in 1-30 days, 46 with a tradable book), 42 forecast blind (33 new, 9 held) · 3 sized, 9 held reviewed · lanes geopolitics 14, politics 13, culture 11, tech 4 · mode LIVE (seventh daily council in the new wallet)
 Stages: 1m 06s before the first · scan 0m 58s · research 24m 32s · censors 0m 59s · seats 36m 31s · blind 18m 09s (five question rounds, one a batch) · collect 0m 42s · held 12m 07s (seven phase 2 researchers for the trades and the held reviews) · trades 4m 24s
