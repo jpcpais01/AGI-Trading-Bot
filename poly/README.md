@@ -1,54 +1,52 @@
 # The Polymarket council (live since 2026-12-04)
 
-An odds-blind forecasting desk for Polymarket. Design: [`DESIGN.md`](DESIGN.md) (every rule, why, the evidence, the risks and the open questions; the first design page, for approval: https://claude.ai/artifact/HTSezkDj5G186S8S3eWGiE)
+An odds-blind forecasting council for Polymarket. Why every rule exists, the evidence and the open questions:
+[`DESIGN.md`](DESIGN.md). João's standing rules: [`RULES.md`](RULES.md). A session: [`MANUAL.md`](MANUAL.md). The
+meeting: [`prompts/poly_council.md`](../prompts/poly_council.md).
 
-Five seats estimate each market's probability without ever seeing a price, a betting line or anyone's forecast
-(phase 1). Only after the council's number is written does the chair reveal the market's price (phase 2), blend the
-two in log-odds and bet on the gap, at the ask when the edge there clears the bar (else a bid resting inside the
-spread), inside hard caps. It buys only a side the market prices at 75-95c and the blend rates higher still, in a
-market due within 30 days, with a stake that wins 1% of NAV if the side wins (never more than quarter-Kelly), and
-looks at the markets due soonest first (João, 2026-12-06 and 2026-12-07). A script, not an agent, picks the markets
-(`poly scan`, the funnel).
+A script picks the markets (`poly scan`, the funnel). Researchers write dated, sourced facts, and a lint drops any
+line with a price in it. Tables of three members (Historian, Reporter, Skeptic) estimate each market without ever
+seeing a price, first alone, then talking freely with each other. Every number goes on record before the chair
+reveals the market's price (phase 2), blends the two in log-odds and bets on the gap inside hard caps. It buys only a
+side the market prices at 75-95c and the blend rates higher still, in a market due within 30 days, with a stake that
+wins 1% of NAV if the side wins (never more than quarter-Kelly), the soonest due first. What the council learns about
+a market is kept in its memory (`poly_journal/memory/`), so a later council starts from it.
 
-**Nothing in the cloud can place an order or holds a key.** In paper mode tickets fill on paper at a conservative
-price (a BUY at the mid for a maker, at the ask plus the fee for a taker; a maker SELL above the mid rests until a
-later mark's bid reaches its limit, and is never booked under it). In live mode (João, 2026-12-04: "Build it, live once
-it works") a ticket is an order: [`executor.py`](executor.py) on João's always-on server places it with a session key
-that cannot withdraw ([AWS guide](AWS.md), [any computer](EXECUTOR.md)), and `sync` books the fills from the wallet's public trades.
-
-A council session follows [`MANUAL.md`](MANUAL.md); the meeting itself (the funnel, research, seats, reveal, the
-trades one by one) is [`prompts/poly_council.md`](../prompts/poly_council.md), and the members' tool limits are in
-`.claude/agents/poly-*.md` (seats have no web; researchers reply with a count; the censor writes the only cards the
-seats read).
+**Nothing in the cloud can place an order or holds a key.** A ticket is an order that
+[`executor.py`](executor.py) on João's always-on server places with a session key that cannot withdraw
+([AWS guide](AWS.md), [any computer](EXECUTOR.md)); `sync` books the fills from the wallet's public trades. (Paper
+mode fills tickets on paper at a conservative price.) The members' tool limits are in `.claude/agents/poly-*.md`
+(members have no web; researchers reply with a count).
 
 ## A session
 
 | Step | Command | Prints |
 | --- | --- | --- |
-| Scan: the funnel (every market with $10,000+ traded in 7 days → kept topics → the favourite priced 75-95c → due in 1-30 days → a book we can trade), then the agenda (the held markets due for review, then up to 50 survivors, the soonest due first; the held ones only when less than $5 is free to spend), seal every price, write blind sheets and seat batches | `python -m poly scan --session S --clarify [--ignore-cash]` | the funnel's counts and the agenda, no prices |
-| The Researcher writes raw notes to `ledger/raw/`; the Censor writes fact cards to `ledger/censor/<session>/cards*.jsonl`; the lint copies the clean ones to `research/<session>/cards.clean.jsonl` | (agents) | a count only |
-| Lint the cards: odds words, betting lines, prediction sites, the market's own price in any form | `python -m poly lint` | card ids and hit kinds |
-| Record the seats' sealed finals: every agenda market from the seats' files, or one market | `python -m poly forecast --collect` · `python -m poly forecast --market ID --seats "Actuary=0.31,..."` | counts · our number |
-| **Shortlist** (phase 2 starts here): the new markets worth buying now (sides priced 75-95c that our blend rates higher still, due within 30 days), the soonest due first | `python -m poly shortlist --live` | prices, our numbers, the plan for each |
-| The sealed prices next to our numbers, one market or all | `python -m poly reveal [--market ID] --live` | prices and our numbers |
-| What earlier councils found on a market (into the phase 2 brief) | `python -m poly past --market ID` | their numbers, decisions, note files |
-| Size each market: blend, the band, edge after costs, the stake (to win 1% of NAV, at most quarter-Kelly), caps | `python -m poly size --market ID [--q-informed Q] [--kind catalyst --exit ".."] --record` | TRADE or PASS, and why |
-| Held positions: hold, sell as a maker, or exit | `python -m poly review --market ID --record` | the verdict (recorded, HOLD included) |
-| Correct an informed number after the fact (no ticket) | `python -m poly correct --market ID --q-informed Q --why ".."` | the old and new number and blend |
-| EVENT council: just the held markets the watcher named | `python -m poly scan --markets ID,ID --clarify` | the agenda, no prices |
-| Housekeeping (network, counts only) | `python -m poly sync` · `python -m poly mark` · `python -m poly resolve` | counts |
-| Live: withdraw a resting order | `python -m poly cancel --ticket ID --why ".."` | the request (the executor cancels it) |
-| Live: the switch (after the executor's self-test) | `python -m poly live --wallet 0x..` · `python -m poly paper` | the mode |
-| Live: a restart in a new wallet, on João's word (the history goes to `ledger/archive/`, never read) | `python -m poly restart --wallet 0x.. --why ".."` | what moved, and the new start |
-| Live: João's deposit (+) or withdrawal (-), once he says he made it (the start and the cash move together) | `python -m poly flow [--usd X --why ".."]` | the flows and the start |
-| Live: the server's limits (24-hour buys, one order, orders resting), or João's new one | `python -m poly server [--day-usd X] [--order-usd X] [--open-orders N] [--why ".."]` | the limits and what is left |
-| The scorecard | `python -m poly score` | Brier (by lane, by seat, and by way in: held, funnel, settled), the blend test, closing-line value, P&L, the dumb baseline, and forecasts and bets by how sure we were (under 60%, 60-75%, 75-90%, 90%+) |
+| Scan: the funnel (every market with $10,000+ traded in 7 days → kept topics → the favourite priced 75-95c → due in 1-30 days → a book we can trade), then the agenda (held markets due for review, then up to 50 survivors, the soonest first; held ones only when less than $5 is free), seal every price, write the blind sheets and the tables | `python -m poly scan --session S --clarify [--ignore-cash]` | the funnel's counts, the agenda (KNOWN or new), no prices |
+| The briefs: one researcher per 5 markets (a known market is asked only what changed), one per table member | `python -m poly brief` | counts |
+| The researchers write fact sheets to `ledger/raw/<S>/`; the lint keeps the clean lines in `research/<S>/facts/` | (agents) · `python -m poly lint` | counts and the kinds of lines dropped |
+| A table's round on record (1 alone, 2-3 the talk); writes the transcript, the questions brief and the next round's message | `python -m poly table K --round N` · `--all` | counts, open markets |
+| One market's number by hand | `python -m poly forecast --market ID --seats "Historian=0.31,..."` | our number |
+| **Shortlist** (phase 2 starts here): new markets worth buying now, the soonest due first | `python -m poly shortlist --live` | prices, our numbers, the plan for each |
+| The sealed prices next to our numbers | `python -m poly reveal [--market ID] --live` | prices and our numbers |
+| What earlier councils found on a market, and its memory | `python -m poly past --market ID` | their numbers, decisions, the memory's date |
+| The phase 2 researcher's brief (the table's questions and reasons, no prices) | `python -m poly p2brief --market ID` | the brief |
+| The table's second look, price-free (`--check` flags a pasted line that may carry a price) | `python -m poly asks --market ID ...` · `--check` | the files |
+| Size: blend, the band, edge after costs, the stake, the caps | `python -m poly size --market ID [--q-informed Q] --record` | TRADE or PASS, and why |
+| Held positions: hold, sell as a maker, or exit | `python -m poly review --market ID --record` | the verdict |
+| Correct an informed number after the fact (no ticket) | `python -m poly correct --market ID --q-informed Q --why ".."` | old and new |
+| Remember: the session's facts and the tables' numbers and reasons into each market's memory | `python -m poly remember` · `--market ID --facts F` | counts |
+| EVENT council: just the held markets the watcher named (one table) | `python -m poly scan --markets ID,ID --clarify` | the agenda |
+| Housekeeping (network, counts only) | `python -m poly sync` · `mark` · `resolve` | counts |
+| Live: withdraw a resting order | `python -m poly cancel --ticket ID --why ".."` | the request |
+| Live: the switch, a restart in a new wallet (on João's word), his deposits, the server's limits | `poly live --wallet 0x..` · `paper` · `restart --wallet 0x.. --why ".."` · `flow` · `server` | the state |
+| The scorecard | `python -m poly score` | Brier (first round, table, informed, blend, the crowd; by lane, member, way in), the blend test, closing-line value, P&L, the dumb baseline, by how sure we were |
 | The stats card for João (after the painting) | `python -m poly card` | a PNG in `/mnt/project-files/poly-cards/` |
 
 `status` is blind (cash and counts); `status --sighted` shows positions and P&L and belongs to phase 2.
 `clock start|lap|stop|done` is the council's own clock and lock (the equity desk's lock is never touched; `lap --stage <name>` marks a stage, and `stop` prints each stage's length);
 `pause --reason` / `resume` is João's switch; `score --blind` is the forecast record phase 1 may read;
-`sketch` borrows the equity desk's painter with the council's own folder and branch.
+`sketch` is the council's painter ([`paint.py`](paint.py), [`prompts/painter.md`](../prompts/painter.md)).
 
 ## The move watcher (every 10 minutes, on João's server)
 
@@ -65,9 +63,10 @@ logs what it would send and wakes nobody.
 
 ## The journal (`poly_journal/`, or `$POLY_JOURNAL`)
 
-- `notes/`, `research/`: blind-safe. Theses, our own past estimates, the blind sheets and the clean fact cards.
+- `notes/`, `research/`, `memory/`: blind-safe. Theses, our own past estimates, the blind sheets, the clean facts,
+  the tables' transcripts, and each market's memory (facts and reasons, never a price).
 - `ledger/`: sighted, phase 2 only. Sealed price snapshots (compressed: a stray `cat` or `grep` shows no
-  numbers), the Researcher's raw notes, quarantined cards, forecasts, tickets (paper fills, or live orders and their
+  numbers), the researchers' raw fact sheets, quarantined lines, forecasts, tickets (paper fills, or live orders and their
   synced fills), marks and outcomes.
 - `state.json`: the mode (paper or live, and the wallet's public address), the start cash, the pause.
 

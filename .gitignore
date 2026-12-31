@@ -4,21 +4,9 @@ __pycache__/
 .watch_state.json
 .env
 .desk_sketch*
-world/data/raw/
-world/out/bt/
-world/out/bt1/
-world/out/bt2/
-world/out/bt_ci/
-world/out/infographic.html
-world/out/infographic.png
-world/out/logs/
-world/out/final_fit.pkl
-world/out/agg_backtest.npz
-world/out/markets/
+.poly_sketch*
 poly_journal/ledger/scout/*/board-*.md
-experiments/strategy_hunt/results/*.png
 *.good.svg
-doom_journal/cache/
 
 # Downloaded wheels (Dec 12: four were committed by accident with a libfaketime test run)
 *.whl

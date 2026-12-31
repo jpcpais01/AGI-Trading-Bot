@@ -12,7 +12,7 @@ One portfolio owns the whole account (João, 2026-12-04): net long 1.5-1.7x of N
 weeks to months. The PORTFOLIO line shows the exposure against that band, the gross against its cap, the risk at the
 thesis stops against the book cap, the disaster stops, the margin, the mix, the slots and the record.
 
-Risk budget (judgement, inside the hard caps; prompts/council.md):
+Risk budget (judgement, inside the hard caps; desk/council.md):
   CLUSTER_MAX_PCT   one bet (same cluster and direction, or residual corr >= SAME_BET_CORR) carries at most this % of
                     NAV at its stops, however many tickers express it. The core index is the book's beta, not a bet:
                     it never counts toward one (judging "same bet" on raw correlation made every tech name the core's
