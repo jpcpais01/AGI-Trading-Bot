@@ -1,10 +1,11 @@
-"""python -m poly <command>: the Polymarket council's tools (design: https://claude.ai/artifact/HTSezkDj5G186S8S3eWGiE).
+"""python -m poly <command>: the Polymarket council's tools (poly/README.md; why each rule exists: poly/DESIGN.md).
 
-Phase 1 (blind) commands print no market prices: clock, scan, lint, forecast, status, score --blind.
+Phase 1 (blind) commands print no market prices: clock, scan, brief, lint, table, remember, forecast, status,
+score --blind.
 Phase 2 (after the council's number is written): reveal, past, size, review, correct, status --sighted, score, card.
 Housekeeping (network, any time; they print counts only): sync, mark, resolve.
 Paper mode: tickets fill on paper at a conservative price. Live mode (`live --wallet`): tickets are orders that the
-executor on João's computer places (poly/executor.py); `sync` books their fills from the wallet's public trades.
+executor on João's server places (poly/executor.py); `sync` books their fills from the wallet's public trades.
 Nothing in the cloud holds a key or can place an order.
 """
 from __future__ import annotations
@@ -24,6 +25,7 @@ from . import ledger as L
 from . import live as LV
 from . import scan as S
 from . import score as SC
+from . import council as CO
 from . import clock, sealed, wall
 
 
@@ -355,8 +357,8 @@ def cmd_scan(args):
             # our maker leaves the agenda, and the pick runs again without it.
             recused: set = set()
             for _ in range(3):
-                for ev in {S.event_of(m).get("id") for m in agenda} - {None} - set(fields):
-                    fields[ev] = S.fetch_event_outcomes(str(ev))
+                fields.update(S.fetch_many(lambda ev: S.fetch_event_outcomes(str(ev)),
+                                           list({S.event_of(m).get("id") for m in agenda} - {None} - set(fields))))
                 late = {str(ev) for ev in {S.event_of(m).get("id") for m in agenda} - {None}
                         if str(ev) not in recused and S.names_our_maker(fields.get(ev))}
                 if not late:
@@ -382,33 +384,32 @@ def cmd_scan(args):
                 sibs[ev] = got or sibs.get(ev, [])
     snap = S.snapshot(pool, agenda, session)
     path = sealed.seal(snap, session)
+    clar = S.fetch_many(S.fetch_clarifications, [str(m["id"]) for m in agenda]) if args.clarify else {}
     sheets = []
     for m in agenda:
         me = m.get("groupItemTitle") or m.get("question")
         others = [q for q in sibs.get(S.event_of(m).get("id"), []) if q != me]
         sh = S.sheet(m, others or None, now)
         if args.clarify:
-            sh["clarifications"] = S.fetch_clarifications(str(m["id"]))
+            sh["clarifications"] = clar.get(str(m["id"])) or []
         sh["held"] = str(m.get("id")) in keep
+        sh["known"] = CO.known(str(m.get("id")), now)
         sheets.append(sh)
     folder = C.RESEARCH / session
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "markets.md").write_text(S.render(sheets))
     (folder / "markets.jsonl").write_text("".join(json.dumps(s, ensure_ascii=False) + "\n" for s in sheets))
-    for old in folder.glob("batch-*.md"):
+    for old in list(folder.glob("table-*.md")) + list(folder.glob("batch-*.md")):
         old.unlink()
-    # Every agenda gets its seat batches, a single batch for ten markets or fewer (Dec 10: the EVENT scan of one market
-    # wrote no batch file, so `briefs` wrote no seat brief and `lint` no batch card file, and the chair wrote the three
-    # seats' briefs by hand; a daily agenda of ten or fewer, the cash gate's held markets only, had the same hole).
-    batches = [sheets[i:i + C.SEAT_BATCH] for i in range(0, len(sheets), C.SEAT_BATCH)]
+    # Tables of ten, every agenda at least one (an EVENT scan of one market too)
+    batches = [sheets[i:i + C.TABLE_SIZE] for i in range(0, len(sheets), C.TABLE_SIZE)]
     for k, b in enumerate(batches, 1):
-        (folder / f"batch-{k}.md").write_text(S.render(b).replace("# Blind market sheets", f"# Blind market sheets, "
-                                                                  f"batch {k} of {len(batches)}", 1))
-    # The EVENT council's three seats (prompts/poly_council.md, "The EVENT council"): `briefs` reads this marker
+        (folder / f"table-{k}.md").write_text(S.render(b).replace("# Blind market sheets", f"# Blind market sheets, "
+                                                                  f"table {k} of {len(batches)}", 1))
     event = folder / C.EVENT_MARKER
     if args.markets:
-        event.write_text("EVENT: the Beat reporter, the Rules lawyer and the Short-seller re-estimate the named held "
-                         "markets (prompts/poly_council.md, \"The EVENT council\")\n")
+        event.write_text("EVENT: one table re-estimates the named held markets (prompts/poly_council.md, "
+                         "\"The EVENT council\")\n")
     else:
         event.unlink(missing_ok=True)
     lanes: dict = {}
@@ -418,15 +419,17 @@ def cmd_scan(args):
     # The agenda's lines first and the counts last (Dec 8: the chair read the scan through `tail` and lost the funnel's
     # counts above a 50-line agenda; the decision quotes them, and they were recounted by hand)
     for i, s in enumerate(sheets, 1):
-        tag = " · HELD, due for review" if s["held"] else ""
+        tag = (" · HELD, due for review" if s["held"] else "") + (" · known" if s.get("known") else "")
         print(f"  {i}. [{s['lane']}] {s.get('question')} · {s.get('days_to_due', s.get('days_left', '?'))} days · id "
               f"{s.get('id')}{tag}")
     skipped = {k: v for k, v in counts.items() if k not in ("eligible", "held")}
     if skipped and not args.markets:          # an EVENT scan named each dropped market above
         print("Skipped: " + ", ".join(f"{k} {v}" for k, v in sorted(skipped.items(), key=lambda kv: -kv[1])))
     print(f"Sealed: {path} (scripts only)")
-    print(f"Sheets: {folder / 'markets.md'}" + (f" · seat batches of {C.SEAT_BATCH}: "
-                                                f"{folder}/batch-1..{len(batches)}.md" if batches else ""))
+    print(f"Sheets: {folder / 'markets.md'}" + (f" · tables of {C.TABLE_SIZE}: "
+                                                f"{folder}/table-1..{len(batches)}.md" if batches else "")
+          + f" · {sum(1 for s in sheets if s.get('known'))} known to the council's memory, "
+            f"{sum(1 for s in sheets if not s.get('known'))} new")
     if args.markets:
         print(f"Session {session} · EVENT · agenda {len(agenda)} of the {sum(counts.values())} named markets ({mix})")
     else:
@@ -444,18 +447,17 @@ def cmd_scan(args):
 
 
 def cmd_lint(args):
+    """The researchers' fact sheets -> the clean facts the tables read: every line with odds, a betting line, a
+    prediction site or the market's own sealed price is dropped. Counts and kinds only."""
     session = _session(args)
-    r = wall.lint_session(session)
-    held = "; ".join(f"card {cid}: {', '.join(k)}" for cid, k in r["held"]) or "none"
-    print(f"Lint {session}: {r['cards']} cards, {r['clean']} clean, {len(r['held'])} held ({held})"
-          f" · {r['files']} Censor file(s)")
+    r = CO.lint_session(session)
+    kinds = ", ".join(f"{k} {v}" for k, v in sorted(r["kinds"].items())) or "none"
+    print(f"Lint {session}: {r['files']} fact sheets, {r['facts']} clean facts, {r['dropped']} lines dropped ({kinds})")
     if not r["files"]:
-        print(f"WARNING: no cards: the Censor writes them to {C.LEDGER / 'censor' / session}/cards*.jsonl")
-    if r["blind_folder"]:
-        print("WARNING: the unlinted cards sit in the blind folder: the Censor writes to ledger/censor/<session>/")
+        print(f"WARNING: no fact sheets yet: researchers write them to {C.RAW / session}/<id>.md")
     if not r["sealed"]:
         print("WARNING: no sealed snapshot for this session, so the market's own price was not looked for.")
-    print(f"The council reads only {C.RESEARCH / session / 'cards.clean.jsonl'}")
+    print(f"The tables read only {CO.facts_dir(session)}/")
 
 
 def _parse_seats(text: str) -> dict:
@@ -469,14 +471,6 @@ def _parse_seats(text: str) -> dict:
     if not seats or not all(0 < v < 1 for v in seats.values()):
         sys.exit("--seats takes name=probability pairs, e.g. 'Actuary=0.30,Quant=0.35' (each between 0 and 1)")
     return seats
-
-
-SEAT_FOLDERS = {"actuary": "Actuary", "beat": "Beat reporter", "rules": "Rules lawyer", "short": "Short-seller",
-                "quant": "Quant"}
-# `ESTIMATE <id>: <p>% | <why>`, read on the line's core (S.line_core: no markdown), and forgiving of a missing colon,
-# "market"/"id"/"#" before the id, "~" before the number, "percent", and any separator before the reason.
-ESTIMATE = re.compile(r"^ESTIMATE\b\s*(?:market|id)?\s*#?\s*(\d+)\b(?:\s*[:=\u2014\u2013-]+\s*|\s+)[~\u2248]?\s*"
-                      r"(\d+(?:\.\d+)?)\s*(%|percent\b|pct\b)?\s*(?:[|\u2014\u2013:;,.()-]+\s*)?(.*?)\s*\)?$", re.I)
 
 
 def _record_forecast(session: str, m: dict, seats: dict, why: str, flags: list | None = None,
@@ -495,99 +489,12 @@ def _record_forecast(session: str, m: dict, seats: dict, why: str, flags: list |
     return q_blind, spread
 
 
-def _collect(root: Path, session: str) -> tuple[dict, list, dict]:
-    """The seats' sealed finals, from their private folders: <root>/seat_<role>/<session>/b<k>/finals-<k>.txt (one
-    folder per seat instance; Dec 5: the five batches of one role shared <root>/seat_<role>/<session>/, overwrote one
-    another's oath and could see one another's models) or, for older sessions, <root>/seat_<role>/<session>/finals*.txt;
-    one line a market: `ESTIMATE <id>: <p>% | <the reason in a line>`, then the seat's questions for phase 2,
-    `Q <id>: <the fact it lacked>` (Dec 5: 25 seats asked ~130 questions in their replies and the chair copied them into
-    the phase 2 briefs by hand). Returns ({market: {seat: (p, why)}}, unreadable lines,
-    {market: ["<seat>: <question>", ...]})."""
-    out: dict = {}
-    problems = []
-    asks: dict = {}
-    found = (set(Path(root).glob(f"seat_*/{session}/finals*.txt")) |
-             set(Path(root).glob(f"seat_*/{session}/*/finals*.txt")))
-    # Dec 12: a seat kept its first round as finals-2.round1.txt beside its rewrite; the glob read both, and the old
-    # file's answered questions would have come back. Only finals.txt or finals-<k>.txt count; a copy is named.
-    files = sorted(f for f in found if re.fullmatch(r"finals(?:-\d+)?\.txt", f.name))
-    for f in sorted(found - set(files)):
-        role = next(p for p in reversed(f.parts) if p.startswith("seat_"))
-        problems.append(f"{role}/{f.parent.name}/{f.name}: a copy, not read (only finals-<k>.txt counts)")
-    for f in files:
-        role = next(p for p in reversed(f.parts) if p.startswith("seat_"))[len("seat_"):]
-        seat = SEAT_FOLDERS.get(role, role.replace("_", " ").capitalize())
-        for line in f.read_text().splitlines():
-            core = S.line_core(line)
-            qa = re.match(r"Q\s+(\d+)\s*:\s*(.+)", core)
-            if qa:
-                ask = f"{seat}: {qa.group(2).strip()[:300]}"
-                if ask not in asks.setdefault(qa.group(1), []):
-                    asks[qa.group(1)].append(ask)
-                continue
-            mt = ESTIMATE.match(core)
-            if not mt:
-                if re.match(r"ESTIMATE\b", core, re.I):
-                    problems.append(f"seat_{role}/{f.name}: {core[:50]}")
-                continue
-            v = float(mt.group(2))
-            v = v / 100 if mt.group(3) or v > 1 else v
-            if not 0 < v < 1:
-                problems.append(f"seat_{role}/{f.name}: market {mt.group(1)} (not between 0% and 100%)")
-                continue
-            out.setdefault(mt.group(1), {})[seat] = (v, (mt.group(4) or "").strip())
-    return out, problems, asks
-
-
-def _clip(text: str, n: int) -> str:
-    """`text` cut to about n characters at a word boundary, with an ellipsis when it was cut."""
-    text = text.strip()
-    if len(text) <= n:
-        return text
-    return text[:n].rsplit(" ", 1)[0].rstrip(",;:") + "…"
-
-
-def _forecast_collect(args, session: str, snap: dict) -> None:
-    """The wide council's blind pass: every agenda market's seats, in one go. Prints counts, never a number."""
-    found, problems, asks = _collect(Path(args.collect), session)
-    agenda = [str(i) for i in snap.get("agenda", [])]
-    done = {str(f["market"]) for f in L.forecasts() if f.get("session") == session}
-    recorded, short = [], []
-    for mid_id in agenda:
-        got = found.get(mid_id, {})
-        if mid_id in done:
-            continue
-        if len(got) < args.min_seats:
-            short.append((mid_id, sorted(got)))
-            continue
-        # Dec 13: a cut at 110 characters left later councils' seats half-sentences in notes/estimates.jsonl
-        why = "; ".join(f"{k}: {_clip(w, 260)}" for k, (_, w) in sorted(got.items()) if w)
-        flags = [f"UNTRADEABLE ({k}): {w[:160]}" for k, (_, w) in sorted(got.items()) if re.search(r"\buntradeable\b", w, re.I)]
-        _record_forecast(session, snap["markets"][mid_id], {k: v for k, (v, _) in got.items()}, why, flags,
-                         asks.get(mid_id))
-        recorded.append(mid_id)
-    print(f"Collected the seats' sealed finals ({args.collect}/seat_*/{session}/finals*.txt): {len(recorded)} markets "
-          f"recorded now, {len(done & set(agenda))} already on record, {len(agenda)} on the agenda")
-    for mid_id, seats in short:
-        print(f"  MISSING: market {mid_id}: {len(seats)} seats ({', '.join(seats) or 'none'}), at least "
-              f"{args.min_seats} needed: ask the missing seats for its ESTIMATE line, then collect again")
-    stray = sorted(set(found) - set(agenda), key=int)
-    if stray:
-        print(f"  not on the agenda, ignored: {', '.join(stray)}")
-    for line in problems:
-        print(f"  unreadable: {line}")
-    left = [i for i in agenda if i not in done and i not in recorded]
-    print("Every agenda market has its blind number: the reveal may start." if not left else
-          f"{len(left)} agenda markets have no blind number yet: no reveal until they do.")
-
-
 def cmd_forecast(args):
     session = _session(args)
     snap = _snapshot(session)
-    if args.collect:
-        return _forecast_collect(args, session, snap)
     if not args.market or not args.seats:
-        sys.exit("forecast takes --market and --seats (one market), or --collect (the seats' files, every market)")
+        sys.exit("forecast takes --market and --seats (one market, by hand); a table's numbers go on record with "
+                 "`poly table`")
     m = _market(snap, args.market)
     if S.weather_row(m):
         sys.exit(f"{m.get('question')}: a weather market, never forecast or traded (João, 2026-12-06: \"from now on "
@@ -636,7 +543,7 @@ def cmd_status(args):
         print(f"PAUSED: {st['paused']}")
     print(f"Mode: {st.get('mode', 'paper').upper()}" + (f" · wallet {st.get('wallet')}" if live else ""))
     # Every chair reads the notes before its blind scan (Dec 11: three lessons carried crowd moves on held markets)
-    priced = wall.priced_notes(C.NOTES)
+    priced = wall.priced_notes(C.NOTES) + [(f"memory/{n}", ls) for n, ls in wall.priced_notes(C.MEMORY)]
     if priced:
         print("NOTES LOOK PRICED: " + "; ".join(f"{n} lines {', '.join(map(str, ls))}" for n, ls in priced)
               + ": a blind chair skips those lines; rewrite them price-free after the reveal")
@@ -1381,123 +1288,136 @@ def cmd_correct(args):
           f"whether the trade still stands, and say so in the decision.")
 
 
-def cmd_briefs(args):
-    """Phase 1: write every researcher's, censor's and seat's brief from the blind sheets (blind-safe: it reads no
-    price and prints counts and a path only). Dec 5: the chair wrote ~40 briefs by hand each council."""
-    from . import briefs as BR
+def cmd_brief(args):
+    """The blind pass's briefs: researchers (new markets get the five questions, known ones what changed since their
+    memory) and the members of every table. Blind-safe: counts and a path only."""
     session = _session(args)
     out = Path(args.out) if args.out else Path("/tmp/poly_briefs") / session
-    # The record writes the Quant's line (Dec 11: a hand-written lean misread it); --calibration only adds a note
     record = SC.summary(L.forecasts(), L.outcomes())
-    calibration = BR.calibration_line(record.get("calibration", []), args.calibration, record.get("calibration_early"))
-    n = BR.write_all(session, out, calibration)
-    print(f"Briefs for {session}: {n['research']} researchers, {n['censor']} censors, {n['seat']} seats -> {out}/")
+    calibration = CO.calibration_line(record.get("calibration", []), args.calibration, record.get("calibration_early"))
+    n = CO.write_briefs(session, out, calibration)
+    print(f"Briefs for {session}: {n['research']} researchers ({n['known']} known markets: what changed since), "
+          f"{n['members']} table members -> {out}/")
 
 
-def cmd_qround(args):
-    """Phase 1: a seat batch's question round (prompts/poly_council.md, Stage 2 step 4), blind-safe (the seats' own
-    questions; it prints counts and paths only). Without --reask: the round's researcher and censor briefs from batch
-    k's `Q <id>:` lines, the soonest due first. With --reask, after the censor and `poly lint`: the message for the
-    batch's five seats, naming the round's card ids in their own batch file. Dec 11-13: the chair wrote both briefs
-    and the message by hand for every batch (five rounds on Dec 13)."""
-    from . import briefs as BR
+def cmd_table(args):
+    """A table's round on record (blind-safe: counts, ids and paths only, never a number). After round 1: the
+    council's first numbers, the transcript, the questions' brief and the markets to settle. After round 2 or 3: the
+    table's final numbers. `--all` runs every table."""
     session = _session(args)
-    batches = BR._batches(session)
-    if args.batch not in batches:
-        sys.exit(f"no batch {args.batch} in research/{session}/ (batches: {', '.join(map(str, batches)) or 'none'})")
-    ids = batches[args.batch]
-    out = Path(args.out) if args.out else Path("/tmp/poly_briefs") / session
+    snap = _snapshot(session)
+    sheets = {str(r["id"]): r for r in CO.rows(session)}
+    ks = list(CO.tables(session)) if args.all else [args.k]
+    if not ks or None in ks:
+        sys.exit("give a table number (`poly table 2 --round 1`) or --all")
+    out = Path("/tmp/poly_briefs") / session
     out.mkdir(parents=True, exist_ok=True)
-    try:
-        tag, first = BR.qround_tag(args.batch, args.round), BR.qround_first_id(args.batch, args.round)
-    except ValueError as e:
-        sys.exit(str(e))
-    if args.reask:
-        clean = C.RESEARCH / session / f"cards.clean-{args.batch}.jsonl"
-        got = []
-        for card in (wall.read_cards(clean) if clean.exists() else []):
-            try:
-                if first <= int(card.get("id")) < first + 500:
-                    got.append(int(card["id"]))
-            except (TypeError, ValueError):
-                continue
-        if not got:
-            sys.exit(f"no card of round {tag} (ids from {first}) in {clean.name} yet: wait for censor-{tag}'s reply, "
-                     "run `poly lint`, then again")
-        (out / f"reask-{tag}.txt").write_text(BR.qround_reask(session, args.batch, got, args.round) + "\n")
-        print(f"Round {tag}: {len(got)} cards in {clean.name}. The re-ask for batch {args.batch}'s five seats (send it "
-              f"to each by name) -> {out}/reask-{tag}.txt")
-        return
-    _, _, asks = _collect(Path(args.root), session)
-    rows = {str(r["id"]): r for r in BR._rows(session)}
-    want = [str(m) for m in args.market] if args.market else ids
-    stray = [m for m in want if m not in ids]
-    if stray:
-        sys.exit(f"not in batch {args.batch}: {', '.join(stray)}")
-    chosen = sorted((m for m in want if asks.get(m)),
-                    key=lambda m: (rows.get(m, {}).get("days_left", 999), ids.index(m)))
-    if not chosen:
-        sys.exit(f"batch {args.batch}'s seats asked nothing (no `Q <id>:` line in their finals files)")
-    (out / f"qround-{args.batch}{'' if args.round == 1 else f'r{args.round}'}.txt").write_text(
-        BR.qround_brief(session, args.batch, chosen, asks, rows, args.round, args.minutes, args.searches) + "\n")
-    (out / f"censor-{tag}.txt").write_text(BR.qround_censor_brief(session, args.batch, chosen, args.round) + "\n")
-    print(f"Round {tag}: {sum(len(asks[m]) for m in chosen)} questions on {len(chosen)} markets (soonest due first; "
-          f"cards from {first}) -> {out}/qround-{args.batch}{'' if args.round == 1 else f'r{args.round}'}.txt and "
-          f"censor-{tag}.txt. Launch researcher-{tag}, then censor-{tag} when it replies, `poly lint`, then "
-          f"`poly qround --batch {args.batch} --reask`.")
+    left = 0
+    for k in ks:
+        if k not in CO.tables(session):
+            sys.exit(f"no table {k} in research/{session}/")
+        r = CO.record(session, k, args.round, snap, L.append, min_members=args.min_members, root=args.root)
+        talk = C.RESEARCH / session / f"talk-{k}.md"
+        talk.write_text(CO.transcript(session, k, r["round"], sheets, root=args.root))
+        line = (f"Table {k}, round {r['round']}: {len(r['recorded'])} on record, {len(r['missing'])} missing · "
+                f"transcript {talk}")
+        if r["missing"]:
+            line += " · MISSING " + "; ".join(f"{m} ({', '.join(x) or 'no member'})" for m, x in r["missing"])
+            left += len(r["missing"])
+        print(line)
+        if r["round"] == 1 and r["asks"]:
+            (out / f"questions-{k}.txt").write_text(CO.question_brief(session, k, r["asks"], sheets) + "\n")
+            print(f"  questions: {sum(len(v) for v in r['asks'].values())} on {len(r['asks'])} markets -> "
+                  f"{out}/questions-{k}.txt (researcher-q{k}; `poly lint` once it replies)")
+        if r["round"] < 3:
+            nxt = r["round"] + 1
+            answered = [m for m in r["asks"] if (C.RAW / session / f"q-{m}.md").exists()]
+            (out / f"talk-{k}-r{nxt}.txt").write_text(CO.talk_message(session, k, nxt, r["open"], answered) + "\n")
+            print(f"  to settle: {', '.join(r['open']) or 'none'} · the round {nxt} message -> "
+                  f"{out}/talk-{k}-r{nxt}.txt")
+    agenda = [str(i) for i in snap.get("agenda", [])]
+    done = {str(f["market"]) for f in L.forecasts() if f.get("session") == session}
+    rest = [i for i in agenda if i not in done]
+    print("Every agenda market has the council's number: the reveal may start once the tables are done talking."
+          if not rest else f"{len(rest)} agenda markets have no number yet: no reveal until they do.")
 
 
-ASK_ORDER = ("Actuary", "Beat reporter", "Rules lawyer", "Short-seller", "Quant")
+def cmd_remember(args):
+    """Fold the session into the council's memory: every agenda market's clean facts and its table's numbers and
+    reasons (memory/<id>.md, blind-safe). `--facts FILE` adds a price-free file's fact lines (a phase 2 ask's facts)
+    to one market's memory."""
+    session = _session(args)
+    sheets = {str(r["id"]): r for r in CO.rows(session)}
+    fc = {str(f["market"]): f for f in L.forecasts() if f.get("session") == session}
+    ids = [str(args.market)] if args.market else list(sheets)
+    n = 0
+    for mid in ids:
+        extra = []
+        if args.facts:
+            extra = [ln for ln in Path(args.facts).read_text().splitlines() if re.match(r"\s*- \d{4}-\d\d-\d\d", ln)]
+        if mid in sheets or extra:
+            CO.remember(session, mid, sheets.get(mid, {"question": fc.get(mid, {}).get("question")}), fc.get(mid), extra)
+            n += 1
+    print(f"Memory: {n} markets updated in {C.MEMORY}/")
 
 
 def cmd_asks(args):
-    """PHASE 2: the seats' asks, price-free, one file a market in /tmp/poly_asks/<s>/ (never beside the priced phase 2
-    briefs). `--market`: write each market's skeleton with the five blind reasons whole, every forecaster's number out
-    (Dec 11: a hand-scrubbed reason kept "Changed from 7" and three seats flagged a LEAK); the chair pastes phase 2's
-    facts into its sections. `--check`: before sending, each file's lines that may carry a price, a crowd's number, a
-    seat's number or an unfilled section (line numbers and kinds only)."""
+    """PHASE 2: the table's ask on one market, price-free, in /tmp/poly_asks/<s>/<id>.md (never beside the priced
+    phase 2 briefs). `--market`: the skeleton (sections for phase 2's facts, the table's conversation so far, the
+    ask); the chair pastes the facts in, every price, odd and crowd reference taken out. `--check`: the lines of the
+    pasted sections that may still carry a price or a crowd's number, by line number and kind."""
     session = _session(args)
     folder = Path(args.out or f"/tmp/poly_asks/{session}")
     if args.check:
         files = sorted(folder.glob("*.md"))
         flagged = 0
         for f in files:
-            hits = wall.ask_hits(f.read_text())
+            hits = _ask_hits(f.read_text())
             if hits:
                 flagged += 1
                 print(f"{f.name}: " + "; ".join(f"line {i} {','.join(k)}" for i, k in hits))
         print(f"Checked {len(files)} ask files in {folder}/: "
-              + (f"{flagged} with lines to look at (a fact's own number may stand; a price, a crowd's or a seat's "
-                 "number may not)" if flagged else "nothing flagged"))
+              + (f"{flagged} with lines to look at" if flagged else "nothing flagged"))
         return
     if not args.market:
         sys.exit("give --market <id> ... to write the ask skeletons, or --check to look them over")
-    found, _, _ = _collect(Path(args.root), session)
-    questions = {}
-    est_path = C.NOTES / "estimates.jsonl"
-    if est_path.exists():
-        for line in est_path.read_text().splitlines():
-            if line.strip():
-                r = json.loads(line)
-                if r.get("session") == session:
-                    questions[str(r.get("market"))] = r.get("question")
+    fc = {str(f["market"]): f for f in L.forecasts() if f.get("session") == session}
     folder.mkdir(parents=True, exist_ok=True)
     for mid in args.market:
-        seats = found.get(str(mid), {})
-        order = sorted(seats, key=lambda s: ASK_ORDER.index(s) if s in ASK_ORDER else 9)
-        reasons = "\n".join(f"- {s}: {wall.strip_own_numbers(seats[s][1]) or '(no reason given)'}" for s in order)
-        text = (f"# Phase 2 ask: {mid} {questions.get(str(mid), '?')}\n\n"
-                "Phase 2's researcher (<!-- when it searched -->).\n\n"
-                "## The facts (dated, sourced)\n<!-- phase 2's dated facts, whole, with every price, odd and crowd "
-                "reference taken out -->\n\n"
-                "## The schedule before the deadline\n<!-- what is scheduled -->\n\n"
-                "## The rules point\n<!-- the rules as they stand today -->\n\n"
+        f = fc.get(str(mid), {})
+        k = f.get("table")
+        talk = ""
+        tpath = C.RESEARCH / session / f"talk-{k}.md"
+        if k and tpath.exists():
+            block = re.search(rf"(?ms)^## {re.escape(str(mid))}:.*?(?=^## |\Z)", tpath.read_text())
+            talk = "\n".join(block.group(0).splitlines()[1:]).strip() if block else ""
+        text = (f"# Phase 2: {mid} {f.get('question', '?')}\n\n"
+                "The chair brings the table what a researcher found once our number was on record. Prices stay out "
+                "of the room: the market's number is weighed by the arithmetic, never by the table.\n\n"
+                "## The facts (dated, sourced)\n<!-- phase 2's dated facts, whole, every price, odd and crowd "
+                "reference taken out: `- YYYY-MM-DD · fact · URL` -->\n\n"
+                "## The schedule before the deadline\n<!-- -->\n\n## The rules point\n<!-- -->\n\n"
                 "## The case for No\n<!-- -->\n\n## The case for Yes\n<!-- -->\n\n"
-                f"## The five blind reasons (numbers taken out)\n{reasons or '- (no seat lines found)'}\n\n"
-                f"## The ask\nReply with one line: `INFORMED {mid}: <p>% — <the new fact, or \"no change\">`. "
-                "You may answer one other seat by name.\n")
+                f"## The table so far\n{talk or '- (no transcript found)'}\n\n"
+                f"## The ask\nTalk it through: answer the others by name, change your mind if the facts say so. End "
+                f"with one line: `INFORMED {mid}: <p>% | <the fact that moved you, or \"no change\">`.\n")
         (folder / f"{mid}.md").write_text(text)
-        print(f"{folder}/{mid}.md: {len(seats)} blind reasons; paste the facts into its sections, then `asks --check`")
+        print(f"{folder}/{mid}.md: paste the facts into its sections, then `asks --check`")
+
+
+def _ask_hits(text: str) -> list[tuple[int, list[str]]]:
+    """wall.ask_hits over the sections the chair pastes; the table's own talk is the members' and is left as is."""
+    out, skip = [], False
+    for i, line in enumerate(text.splitlines(), 1):
+        if line.startswith("## "):
+            skip = line.lower().startswith(("## the table so far", "## the ask"))
+            continue
+        if skip:
+            continue
+        hits = wall.ask_hits(line)
+        if hits:
+            out.append((i, hits[0][1]))
+    return out
 
 
 def cmd_p2brief(args):
@@ -1526,14 +1446,14 @@ def cmd_p2brief(args):
         r = est.get(str(mid), {})
         price = _p2_price(session, str(mid), short, at, snap)
         seats = ", ".join(f"{k} {v * 100:.0f}%" for k, v in (r.get("seats") or {}).items())
-        files = [C.RAW / session / f"{mid}.md", C.RAW / session / f"{mid}-q.md"]
+        files = [C.RAW / session / f"{mid}.md", C.RAW / session / f"q-{mid}.md"]
         parts.append(f"## {mid}: {r.get('question', '?')}\n"
                      f"- The council's blind number: {_pct(r.get('q_blind'))} Yes ({seats or 'seats not found'}); "
                      f"{price}.\n"
-                     f"- The seats' blind reasons: {r.get('why', '-')}\n"
+                     f"- The table's reasons: {r.get('why', '-')}\n"
                      f"- Earlier councils: run `python -m poly past --market {mid}` and confirm or update each "
                      "finding, then what changed since.\n"
-                     + ("- The blind seats asked for (answer these first, dated and sourced):\n"
+                     + ("- The table asked for (answer these first, dated and sourced):\n"
                         + "".join(f"  - {a}\n" for a in r["asks"]) if r.get("asks") else "") +
                      f"- Read first: {', '.join(str(f) for f in files if f.exists()) or 'no blind-stage notes'}.\n"
                      f"- Write: {C.RAW / session}/phase2-{mid}.md\n")
@@ -1605,6 +1525,10 @@ def cmd_past(args):
     session = _session(args)
     market = str(args.market)
     rows = [f for f in L.forecasts() if str(f.get("market")) == market and f.get("session") != session]
+    mem = CO.memory_path(market)
+    if mem.exists():
+        print(f"Memory: {mem.relative_to(C.JOURNAL)} (last entry {CO.memory_date(market) or '?'}): the phase 2 "
+              "researcher reads it first")
     if not rows:
         print(f"No earlier council saw market {market}.")
         return
@@ -1664,7 +1588,7 @@ def cmd_live(args):
     _save_state(st)
     note = f" · {len(held)} positions already there stay João's ([MANUAL])" if held else ""
     print(f"LIVE: wallet {args.wallet} · starting cash ${cash:.2f}{note}. From now on `size --record` writes orders "
-          f"that the executor on João's computer places.")
+          f"that the executor on João's server places.")
 
 
 def cmd_restart(args):
@@ -1974,12 +1898,26 @@ def cmd_card(args):
 
 
 def sketch(rest: list[str]) -> int:
-    """The equity desk's painter, pointed at the council's own journal, folder and branch."""
-    import os
-    import subprocess
-    env = {**os.environ, "DESK_JOURNAL": str(C.JOURNAL), "DESK_SKETCH_SHARED": "/mnt/project-files/poly-sketches",
-           "DESK_SKETCH_REPO": "https://github.com/jpcpais01/AGI-Trading-Bot/blob/claude/poly-journal"}
-    return subprocess.run([sys.executable, "-m", "desk", "sketch", *rest], env=env, cwd=C.ROOT).returncode
+    """The painter's tools (poly/paint.py): --brief | --time | --wait | --preview | [FILE] [--title --caption --medium]."""
+    from . import paint as P
+    ap = argparse.ArgumentParser(prog="python -m poly sketch")
+    ap.add_argument("svg", nargs="?", default=P.SKETCH_SRC)
+    for flag in ("--brief", "--time", "--wait", "--preview"):
+        ap.add_argument(flag, action="store_true")
+    for opt in ("--title", "--caption", "--medium"):
+        ap.add_argument(opt)
+    a = ap.parse_args(rest)
+    if a.brief:
+        print(P.art_direction(src=a.svg))
+    elif a.time:
+        print(P.sketch_time())
+    elif a.wait:
+        print(P.sketch_wait(a.svg))
+    elif a.preview:
+        print(P.preview(a.svg))
+    else:
+        print(P.file_sketch(a.svg, title=a.title, caption=a.caption, medium=a.medium))
+    return 0
 
 
 def main(argv=None):
@@ -1999,19 +1937,36 @@ def main(argv=None):
                                      "named them")
     p.set_defaults(fn=cmd_scan)
 
-    p = sub.add_parser("lint", help="the odds lint over the Censor's fact cards")
+    p = sub.add_parser("lint", help="the odds lint: the researchers' fact sheets -> the clean facts the tables read")
     p.add_argument("--session")
     p.set_defaults(fn=cmd_lint)
 
-    p = sub.add_parser("forecast", help="record the council's sealed finals (phase 1's last step)")
+    p = sub.add_parser("forecast", help="record one market's blind number by hand (a table's go on record with "
+                       "`poly table`)")
     p.add_argument("--session")
     p.add_argument("--market")
-    p.add_argument("--seats", help="'Actuary=0.30,Beat reporter=0.35,...'")
+    p.add_argument("--seats", help="'Historian=0.30,Reporter=0.35,Skeptic=0.28'")
     p.add_argument("--why", default="", help="the council's reasons in a line (blind-safe notes)")
-    p.add_argument("--collect", nargs="?", const="/tmp", metavar="ROOT", help="every agenda market at once, from the "
-                   "seats' files ROOT/seat_<role>/<session>/finals*.txt (default ROOT /tmp); prints counts only")
-    p.add_argument("--min-seats", type=int, default=3, help="--collect: seats a market needs (default 3)")
     p.set_defaults(fn=cmd_forecast)
+
+    p = sub.add_parser("brief", help="blind: write the researchers' and the table members' briefs (counts only)")
+    p.add_argument("--session")
+    p.add_argument("--out", help="where to write them (default /tmp/poly_briefs/<s>/)")
+    p.add_argument("--calibration", help="a chair's note after the calibration line (the line is the record's)")
+    p.set_defaults(fn=cmd_brief)
+    p = sub.add_parser("table", help="blind: put a table's round on record and write its transcript (counts only)")
+    p.add_argument("k", type=int, nargs="?", help="the table (k of table-<k>.md)")
+    p.add_argument("--all", action="store_true", help="every table")
+    p.add_argument("--round", type=int, default=1, choices=(1, 2, 3))
+    p.add_argument("--session")
+    p.add_argument("--min-members", type=int, default=2, help="members a market needs on record (default 2 of 3)")
+    p.add_argument("--root", default=C.TABLE_ROOT, help="where the members' folders are")
+    p.set_defaults(fn=cmd_table)
+    p = sub.add_parser("remember", help="fold the session's facts and the tables' numbers into the council's memory")
+    p.add_argument("--session")
+    p.add_argument("--market", help="one market only")
+    p.add_argument("--facts", help="with --market: a price-free file whose `- YYYY-MM-DD · fact · URL` lines join it")
+    p.set_defaults(fn=cmd_remember)
 
     p = sub.add_parser("status", help="blind: cash and counts; --sighted: positions and P&L (phase 2)")
     p.add_argument("--sighted", action="store_true")
@@ -2058,26 +2013,6 @@ def main(argv=None):
     p.add_argument("--why", required=True, help="what the research missed, dated")
     p.add_argument("--p-reveal", type=prob_arg, help="the price the decision used (default: the recorded one)")
     p.set_defaults(fn=cmd_correct)
-    p = sub.add_parser("briefs", help="phase 1: write the researchers', censors' and seats' briefs from the blind "
-                       "sheets (counts only)")
-    p.add_argument("--session")
-    p.add_argument("--out", help="where to write them (default /tmp/poly_briefs/<s>/, beside the phase 2 briefs)")
-    p.add_argument("--calibration", help="a chair's note after the Quant's calibration line (the line itself is "
-                   "written from the record: our resolved blind numbers)")
-    p.set_defaults(fn=cmd_briefs)
-    p = sub.add_parser("qround", help="phase 1: a seat batch's question round: the researcher's and censor's briefs "
-                       "from the seats' Q lines, then (--reask) the seats' message naming the answer cards")
-    p.add_argument("--session")
-    p.add_argument("--batch", type=int, required=True, help="the seat batch (k of batch-<k>.md)")
-    p.add_argument("--market", nargs="+", help="only these markets of the batch (default: every one a seat asked on)")
-    p.add_argument("--round", type=int, default=1, help="the batch's first (1, cards from (2k-1)x1000+500) or second "
-                   "(2, from 2kx1000+500) round")
-    p.add_argument("--minutes", type=int, default=9, help="the researcher's hard box (default 9)")
-    p.add_argument("--searches", type=int, default=14, help="searches or fetches in all (default 14)")
-    p.add_argument("--reask", action="store_true", help="after the censor and `poly lint`: the seats' message")
-    p.add_argument("--root", default="/tmp", help="where the seats' folders are (default /tmp)")
-    p.add_argument("--out", help="where to write (default /tmp/poly_briefs/<s>/)")
-    p.set_defaults(fn=cmd_qround)
     p = sub.add_parser("p2brief", help="PHASE 2: write a phase 2 researcher's brief (prices with their time, refused "
                        "sites, a hard box)")
     p.add_argument("--session")
@@ -2087,13 +2022,10 @@ def main(argv=None):
     p.add_argument("--minutes", type=float, default=8.0)
     p.add_argument("--out", help="where to write it (default /tmp/poly_briefs/<s>/p2-<name>.md)")
     p.set_defaults(fn=cmd_p2brief)
-    p = sub.add_parser("asks", help="PHASE 2: write the seats' price-free ask files (the blind reasons, numbers "
-                       "out) or check them before sending")
+    p = sub.add_parser("asks", help="PHASE 2: write the table's price-free ask files, or check them before sending")
     p.add_argument("--session")
-    p.add_argument("--market", nargs="+", help="write a skeleton per market with its five blind reasons")
-    p.add_argument("--check", action="store_true", help="list each ask file's lines that may carry a price or a "
-                   "forecaster's number")
-    p.add_argument("--root", default="/tmp", help="where the seats' folders are (ROOT/seat_<role>/<s>/)")
+    p.add_argument("--market", nargs="+", help="write a skeleton per market with the table's talk on it")
+    p.add_argument("--check", action="store_true", help="list the pasted lines that may carry a price")
     p.add_argument("--out", help="the asks folder (default /tmp/poly_asks/<s>/)")
     p.set_defaults(fn=cmd_asks)
     p = sub.add_parser("past", help="PHASE 2: earlier councils' numbers, decisions and notes on a market")
@@ -2105,8 +2037,8 @@ def main(argv=None):
     p.add_argument("action", choices=("start", "lap", "stop", "done"))
     p.add_argument("--depth", choices=("DAILY", "EVENT"), help="start: the council's kind (default DAILY); lap: "
                    "defaults to the one start was given")
-    p.add_argument("--stage", help="lap: the stage starting now (scan, research, censors, seats, collect, held, "
-                   "trades); `stop` prints each stage's length")
+    p.add_argument("--stage", help="lap: the stage starting now (scan, research, round1, talk, held, trades); "
+                   "`stop` prints each stage's length")
     p.set_defaults(fn=cmd_clock)
     p = sub.add_parser("pause", help="João's switch: nothing new is sized")
     p.add_argument("--reason", required=True)
@@ -2152,7 +2084,7 @@ def main(argv=None):
     p.add_argument("--out", help="the folder for the PNG (default: /mnt/project-files/poly-cards)")
     p.add_argument("--dry", action="store_true", help="do not append the NAV row to ledger/nav.jsonl")
     p.set_defaults(fn=cmd_card)
-    sub.add_parser("sketch", help="the painter: --brief | --wait | --preview | FILE (as `desk sketch`)")
+    sub.add_parser("sketch", help="the painter: --brief | --wait | --preview | --time | FILE")
     p = sub.add_parser("mark", help="network: record today's mid of every forecast market")
     p.set_defaults(fn=cmd_mark)
     p = sub.add_parser("resolve", help="network: record outcomes of ended markets")

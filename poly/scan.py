@@ -504,37 +504,62 @@ def iso(t: float) -> str:
     return datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _pages(params: dict, floor: float, pages: int, workers: int = 8) -> tuple[list, bool]:
+    """Gamma's list, read `workers` pages at a time (Dec 31: one page after another took 8 seconds for 700 markets;
+    in parallel about 1). Reading stops at the first page that ends under the volume floor or comes back short.
+    Returns the markets and whether the list was read to its end (False: Gamma's offset cap came first)."""
+    from concurrent.futures import ThreadPoolExecutor
+    out: list = []
+    with ThreadPoolExecutor(workers) as pool:
+        for first in range(0, pages, workers):
+            offsets = [100 * i for i in range(first, min(pages, first + workers))]
+            got = list(pool.map(lambda o: _safe_get(f"{C.GAMMA}/markets", {**params, "offset": o}), offsets))
+            for batch in got:
+                if batch is None:
+                    if out:
+                        return out, False
+                    raise RuntimeError("Gamma did not answer the first page")
+                out += batch
+                if len(batch) < 100 or (_num(batch[-1].get("volume1wk")) or 0.0) < floor:
+                    return out, True
+    return out, False
+
+
+def _safe_get(url: str, params):
+    try:
+        return _get(url, params)
+    except Exception:  # noqa: BLE001  (a page that fails ends the read; the caller says what it has)
+        return None
+
+
 def fetch_markets(now: float | None = None, floor: float = C.FUNNEL_VOL7, pages: int = 20) -> list[dict]:
     """Every open market ending a day out or later that traded at least `floor` dollars in the last 7 days, the
     busiest first, tags included: the funnel's volume cut, done by Gamma (it sorts by 7-day volume and serves 100 a
-    page; paging stops at the floor). Gamma refuses offsets past ~2,000: if the floor is not reached by then, the
-    markets ending within the day band are read again on their own, so none due within a month is missed."""
+    page). Gamma refuses offsets past ~2,000: if the floor is not reached by then, the markets ending within the day
+    band are read again on their own, so none due within a month is missed."""
     now = now or time.time()
     base = {"limit": 100, "active": "true", "closed": "false", "order": "volume1wk", "ascending": "false",
             "include_tag": "true", "end_date_min": iso(now + C.DAYS_BAND[0] * 86400)}
-
-    def sweep(params: dict) -> tuple[list, bool]:
-        out: list = []
-        for _ in range(pages):
-            try:
-                batch = _get(f"{C.GAMMA}/markets", {**params, "offset": len(out)})
-            except Exception:
-                if out:
-                    return out, False
-                raise
-            if not batch:
-                return out, True
-            out += batch
-            if (_num(batch[-1].get("volume1wk")) or 0.0) < floor:
-                return out, True
-        return out, False
-
-    out, whole = sweep(base)
+    out, whole = _pages(base, floor, pages)
     if not whole:
         have = {str(m.get("id")) for m in out}
-        more, _ = sweep({**base, "end_date_max": iso(now + C.DAYS_BAND[1] * 86400)})
+        more, _ = _pages({**base, "end_date_max": iso(now + C.DAYS_BAND[1] * 86400)}, floor, pages)
         out += [m for m in more if str(m.get("id")) not in have]
-    return out
+    seen, unique = set(), []
+    for m in out:                 # parallel pages can overlap when the order shifts between reads
+        if str(m.get("id")) not in seen:
+            seen.add(str(m.get("id")))
+            unique.append(m)
+    return unique
+
+
+def fetch_many(fn, items: list, workers: int = 8) -> dict:
+    """fn(item) for every item, `workers` at a time: {item: result}. The scan's per-market reads (clarifications,
+    each event's outcomes) took a request each, one after another."""
+    from concurrent.futures import ThreadPoolExecutor
+    items = list(dict.fromkeys(items))
+    with ThreadPoolExecutor(workers) as pool:
+        return dict(zip(items, pool.map(fn, items)))
 
 
 def fetch_market(market_id: str) -> dict:

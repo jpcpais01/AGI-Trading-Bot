@@ -1038,15 +1038,14 @@ def test_cli_session_end_to_end():
         assert price not in out and price not in sheets, price                  # phase 1 sees no price
     assert "Agenda 3: 0 held, 3 through the funnel" in out and "lane sports 1" in out, out
     assert "→ 3 kept topics" in out and "→ 3 the favourite priced 75-95c" in out, out   # the funnel, stage by stage
-    cards = TMP / "cli" / "ledger" / "censor" / "20261204-1400" / "cards.jsonl"
-    cards.parent.mkdir(parents=True, exist_ok=True)
-    cards.write_text(json.dumps({"id": 1, "market": "2", "claim": "The minister survived a confidence vote on 1 "
-                                 "December.", "source": "https://news.example/x", "date": "2026-12-01"}) + "\n" +
-                     json.dumps({"id": 2, "market": "2", "claim": "It trades around 25c after the vote.",
-                                 "source": "https://x.example", "date": "2026-12-01"}) + "\n")
+    raw = TMP / "cli" / "ledger" / "raw" / "20261204-1400" / "2.md"
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    raw.write_text("## Now\n- 2026-12-01 · The minister survived a confidence vote on 1 December · "
+                   "https://news.example/x\n- 2026-12-01 · It trades around 25c after the vote · https://x.example\n")
     out = run("lint")
-    assert "2 cards, 1 clean, 1 held (card 2: sealed-price)" in out and "25c" not in out
-    assert "blind folder" not in out and (TMP / "cli" / "research" / "20261204-1400" / "cards.clean.jsonl").exists()
+    assert "1 fact sheets, 1 clean facts, 1 lines dropped (sealed-price 1)" in out and "25c" not in out, out
+    clean = (TMP / "cli" / "research" / "20261204-1400" / "facts" / "2.md").read_text()
+    assert "confidence vote" in clean and "25c" not in clean
     out = run("forecast", "--market", "2", "--seats", "Actuary=0.05,Beat reporter=4,Rules lawyer=0.06,"
               "Short-seller=0.03,Quant=0.05", "--why", "form and map pool")
     assert f"Will the minister resign by {DEADLINE}?: 5.0%" in out and "0.2468" not in out, out
@@ -1983,23 +1982,18 @@ def test_event_scan_seals_only_the_named_held_markets():
     assert "the event's other outcomes: Will the bill pass the House?" in sheets
     for price in ("0.4321", "43.2", "0.4221"):
         assert price not in out and price not in sheets, price
-    # Dec 10: the EVENT scan of one market wrote no seat batch, so `briefs` wrote no seat brief and the chair wrote
-    # three by hand. Now it writes batch 1 and a marker, and `briefs` seats the EVENT council's three.
+    # An EVENT scan writes one table and a marker; `brief` seats its three members, told it is a review
     research = journal / "research" / "20261205-2010"
-    assert (research / "batch-1.md").exists() and (research / "EVENT").exists()
+    assert (research / "table-1.md").exists() and (research / "EVENT").exists()
     briefs = TMP / "event-briefs"
-    out = sh("briefs", "--session", "20261205-2010", "--out", str(briefs))
-    assert "1 researchers, 1 censors, 3 seats" in out, out
-    names = sorted(f.name for f in briefs.glob("seat-*.txt"))
-    assert names == ["seat-beat-1.txt", "seat-rules-1.txt", "seat-short-1.txt"], names
-    beat = (briefs / "seat-beat-1.txt").read_text()
-    assert "This is an EVENT review" in beat and "Your first question: what happened since" in beat, beat
-    assert "batch-1.md` (1 market:" in beat and "cards.clean-1.jsonl" in beat, beat
-    rules = (briefs / "seat-rules-1.txt").read_text()
-    assert "This is an EVENT review" in rules and "Your first question" not in rules
-    for text in (beat, rules):
-        assert "0.4321" not in text and "43.2" not in text
-    sh("forecast", "--market", "901", "--seats", "Beat reporter=0.50,Rules lawyer=0.48,Short-seller=0.45")
+    out = sh("brief", "--session", "20261205-2010", "--out", str(briefs))
+    assert "1 researchers" in out and "3 table members" in out, out
+    names = sorted(f.name for f in briefs.glob("member-*.txt"))
+    assert names == ["member-historian-1.txt", "member-reporter-1.txt", "member-skeptic-1.txt"], names
+    rep = (briefs / "member-reporter-1.txt").read_text()
+    assert "This is an EVENT review" in rep and "table-1.md` (question, rules" in rep, rep
+    assert "0.4321" not in rep and "43.2" not in rep
+    sh("forecast", "--market", "901", "--seats", "Historian=0.50,Reporter=0.48,Skeptic=0.45")
     out = sh("review", "--market", "901", "--record")
     assert any(v in out for v in ("HOLD", "SELL", "EXIT")), out
     row = [json.loads(x) for x in (journal / "ledger" / "forecasts.jsonl").read_text().splitlines()][-1]
@@ -2168,81 +2162,106 @@ def test_wide_council_end_to_end():
     # Soonest due first (João, 2026-12-06): 107 ends in 5 days, 104 in 20, the rest in 10
     assert snap["agenda"][0] == "107" and snap["agenda"][-1] == "104" and len(snap["agenda"]) == 12, snap["agenda"]
     research = journal / "research" / session
-    assert (research / "batch-1.md").exists() and (research / "batch-2.md").exists()
-    assert not (research / "EVENT").exists()                    # a daily scan seats the five, not the EVENT three
-    assert (research / "batch-1.md").read_text().count("\n## ") == 10
-    assert "0.8100" not in (research / "batch-2.md").read_text()
-    # The phase 1 briefs, written from the blind sheets: every agenda market dealt once, every batch has its censor
-    # and five seats, each seat in its own folder; no price, and no ask for thinking written out.
+    assert (research / "table-1.md").exists() and (research / "table-2.md").exists()
+    assert not (research / "EVENT").exists()
+    assert (research / "table-1.md").read_text().count("\n## ") == 10
+    assert "0.8100" not in (research / "table-2.md").read_text()
+    assert "12 new" in sh("scan", "--from", str(fixture), "--session", session, "--n", "12")
+    # The briefs: every agenda market dealt to one researcher, three members a table, each in its own folder; no
+    # price, and no ask for thinking written out.
     briefs = TMP / "wide-briefs"
-    out = sh("briefs", "--session", session, "--out", str(briefs))
-    assert "3 researchers, 3 censors, 10 seats" in out, out                    # a censor a researcher (Dec 8)
+    out = sh("brief", "--session", session, "--out", str(briefs))
+    assert "2 researchers (0 known markets" in out and "6 table members" in out, out
     texts = {f.name: f.read_text() for f in briefs.glob("*.txt")}
-    dealt = [i for k in (1, 2, 3) for i in re.search(r"Your markets: ([\d, ]+)\.", texts[f"research-{k}.txt"]).group(1).split(", ")]
+    dealt = [i for k in (1, 2) for i in re.search(r"Your markets: ([\d, ]+)\.", texts[f"research-{k}.txt"]).group(1).split(", ")]
     assert dealt == snap["agenda"], (dealt, snap["agenda"])
-    assert "/tmp/seat_quant/" + session + "/b2/finals-2.txt" in texts["seat-quant-2.txt"]
-    assert "calibration record" in texts["seat-quant-1.txt"] and "calibration record" not in texts["seat-rules-1.txt"]
-    assert "cards-2-<market id>.jsonl" in texts["censor-2.txt"] and "from 2000" in texts["censor-2.txt"]
-    for k in (1, 2, 3):                                     # each censor takes exactly its researcher's markets
-        mine = re.search(r"Your markets: ([\d, ]+)\.", texts[f"research-{k}.txt"]).group(1)
-        assert f"for {mine} (a file" in texts[f"censor-{k}.txt"], (k, mine)
+    assert f"/table/{session}/t2/skeptic/" in texts["member-skeptic-2.txt"]
+    assert "calibration record" in texts["member-historian-1.txt"]
     banned = re.compile(r"think (it|this|each \w+) through|out loud|private draft|(your|its|their) (reasoning|thinking)\b"
                         r"|chain[- ]of[- ]thought|thought process|<thinking>|scratchpad section|show your work", re.I)
     for name, text in texts.items():
         assert not banned.search(text), name
         for price in ("0.8100", "81%", "81.0%", "0.855"):
             assert price not in text, (name, price)
-    # The seats: one line a market in their own folders. Market 104 sits at 81%, the seats say 95% (the blend 90%:
-    # bought at the ask); 107 sits at 85.5%, they say 94% (the blend 90.6%: a bid rests a tick over the bid).
+    # The researchers' raw sheets -> the clean facts: a line with odds is dropped, the rest stays
+    raw = journal / "ledger" / "raw" / session
+    raw.mkdir(parents=True, exist_ok=True)
+    (raw / "104.md").write_text("## Now\n- 2026-12-04 · The vote is set for Dec 15 · https://example.gov/a\n"
+                                "- 2026-12-04 · Bettors give it an 81% chance · https://example.com/b\n")
+    out = sh("lint", "--session", session)
+    assert "1 fact sheets, 1 clean facts, 1 lines dropped" in out, out
+    clean = (research / "facts" / "104.md").read_text()
+    assert "vote is set" in clean and "Bettors" not in clean
+    # Round 1, alone: market 104 sits at 81%, the table says 96%; 107 sits at 85.5%, they say 95%. Market 110: only one member wrote yet.
     agenda = snap["agenda"]
-    roles = ("actuary", "beat", "rules", "short", "quant")
-    for n, role in enumerate(roles):
-        folder = seats_root / f"seat_{role}" / session                    # the old layout: one folder a role...
-        if role in ("short", "quant"):
-            folder = folder / "b1"                                        # ...and one folder a seat instance
-        folder.mkdir(parents=True, exist_ok=True)
-        lines = []
-        for i in agenda:
-            if i == "110" and role in ("rules", "short", "quant"):
-                continue                                                  # three seats have not done 110 yet
-            p = 0.93 + n / 100 if i == "104" else 0.92 + n / 100 if i == "107" else snap["markets"][i]["mid"]
-            if role == "beat":                                            # models write markdown: it still reads
-                lines.append(f"**ESTIMATE {i}: {p * 100:.1f}%** \u2014 {role} reason for {i}")
-            elif role == "rules":
-                flag = " UNTRADEABLE: the venue decides what counts" if i == "104" else ""
-                lines.append(f"{len(lines) + 1}. ESTIMATE {i}: ~{p * 100:.1f} %. {role} reason for {i}.{flag}")
-            else:
-                lines.append(f"ESTIMATE {i}: {p * 100:.1f}% | {role} reason for {i}")
-        lines.append("ESTIMATE 104: lots")                                # unreadable: reported, not recorded
-        if role in ("actuary", "quant"):                                  # a seat's questions for phase 2
-            lines.append(f"Q 104: when is the vote? ({role})")
-        (folder / "finals-1.txt").write_text("\n".join(lines) + "\n")
-    out = sh("forecast", "--collect", str(seats_root))
-    assert "11 markets recorded now" in out and "MISSING: market 110: 2 seats (Actuary, Beat reporter)" in out, out
-    assert "1 agenda markets have no blind number yet" in out and "unreadable" in out, out
-    bare = out.replace(str(TMP), "")                                      # the random temp dir can hold digits
-    assert "95" not in bare and "94" not in bare and "81" not in bare    # counts only, no numbers
-    with open(seats_root / "seat_quant" / session / "b1" / "finals-1.txt", "a") as f:
-        f.write("ESTIMATE 110: 40% | quant reason\n")
-    out = sh("forecast", "--collect", str(seats_root))
-    assert "1 markets recorded now, 11 already on record" in out and "Every agenda market has its blind number" in out
+    tables = {1: agenda[:10], 2: agenda[10:]}
+    for k, ids in tables.items():
+        for n, member in enumerate(("historian", "reporter", "skeptic")):
+            folder = seats_root / session / f"t{k}" / member
+            folder.mkdir(parents=True, exist_ok=True)
+            lines = []
+            for i in ids:
+                if i == "110" and member != "historian":
+                    continue
+                p = 0.95 + n / 100 if i == "104" else 0.94 + n / 100 if i == "107" else snap["markets"][i]["mid"]
+                if i == "106":
+                    p = 0.60 + n * 0.15                                   # far apart: the table settles it
+                if member == "reporter":                                  # models write markdown: it still reads
+                    lines.append(f"**ESTIMATE {i}: {p * 100:.1f}%** \u2014 {member} reason for {i}")
+                elif member == "skeptic":
+                    flag = " UNTRADEABLE: the venue decides what counts" if i == "104" else ""
+                    lines.append(f"{len(lines) + 1}. ESTIMATE {i}: ~{p * 100:.1f} %. {member} reason for {i}.{flag}")
+                else:
+                    lines.append(f"ESTIMATE {i}: {p * 100:.1f}% | {member} reason for {i}")
+            if member == "historian" and "104" in ids:
+                lines.append("Q 104: when is the vote?")
+            if member == "historian" and "106" in ids:
+                lines.append("SAY 106 to Skeptic: the base rate is lower than you think")
+            (folder / "r1.txt").write_text("\n".join(lines) + "\n")
+    t104, t106, t110 = (next(k for k, ids in tables.items() if i in ids) for i in ("104", "106", "110"))
+    out = sh("table", "--all", "--round", "1", "--session", session, "--root", str(seats_root))
+    assert f"Table {t110}, round 1: {len(tables[t110]) - 1} on record, 1 missing" in out, out
+    assert "MISSING 110 (historian)" in out and "1 agenda markets have no number yet" in out, out
+    assert "questions: 1 on 1 markets" in out and "to settle: " in out, out
+    bare = out.replace(str(TMP), "")
+    assert "95" not in bare and "94" not in bare and "81" not in bare      # counts only, no numbers
+    talk = (research / f"talk-{t106}.md").read_text()
+    assert "Historian to Skeptic: the base rate is lower" in talk, talk
+    assert "Historian asked: when is the vote?" in (research / f"talk-{t104}.md").read_text()
+    msg = (Path("/tmp/poly_briefs") / session / f"talk-{t106}-r2.txt").read_text()
+    assert "106" in msg.split("settle these")[1].splitlines()[0], msg
+    for member in ("reporter", "skeptic"):
+        with open(seats_root / session / f"t{t110}" / member / "r1.txt", "a") as f:
+            f.write("ESTIMATE 110: 40% | late reason\n")
+    # Round 2: the table talks; the Skeptic comes down on 106
+    (seats_root / session / f"t{t106}" / "skeptic" / "r2.txt").write_text(
+        "SAY 106 to Historian: fair, the 2019 case cuts the other way\nESTIMATE 106: 70% | moved by the base rate\n")
+    out = sh("table", str(t106), "--round", "2", "--session", session, "--root", str(seats_root))
+    out += sh("table", str(t110), "--round", "1", "--session", session, "--root", str(seats_root))
+    assert "Every agenda market has the council's number" in out, out
     rows = {r["market"]: r for r in L.latest(L.rows(journal / "ledger" / "forecasts.jsonl"))}
-    assert abs(rows["104"]["q_blind"] - 0.95) < 1e-9 and rows["110"]["seats"].keys() == {"Actuary", "Beat reporter",
-                                                                                            "Quant"}
-    assert "Actuary: actuary reason for 104" in rows["104"]["why"] and "Beat reporter: beat reason for 104" in \
-        rows["104"]["why"] and "Rules lawyer: rules reason for 104" in rows["104"]["why"], rows["104"]["why"]
-    assert rows["104"]["asks"] == ["Actuary: when is the vote? (actuary)", "Quant: when is the vote? (quant)"], rows["104"]
-    assert "asks" not in rows["106"]
+    assert abs(rows["104"]["q_blind"] - 0.96) < 1e-9, rows["104"]
+    assert set(rows["110"]["seats"]) == {"Historian", "Reporter",
+                                                                                         "Skeptic"}
+    assert abs(rows["106"]["q_first"] - 0.75) < 1e-9 and abs(rows["106"]["q_blind"] - 0.70) < 1e-9, rows["106"]
+    assert "Historian: historian reason for 104" in rows["104"]["why"], rows["104"]["why"]
+    assert rows["104"]["asks"] == ["Historian: when is the vote?"], rows["104"]
+    assert "Skeptic to Historian: fair" in (research / f"talk-{t106}.md").read_text()
+    # The memory: facts and the table's words, no price; a later scan calls the market known
+    out = sh("remember", "--session", session)
+    assert "12 markets updated" in out, out
+    mem = (journal / "memory" / "104.md").read_text()
+    assert "vote is set for Dec 15" in mem and "The council: 96.0% Yes" in mem and "81" not in mem, mem
     # Phase 2: the shortlist lists what is worth buying now, the soonest due first: 107 (5 days), then 104 (20)
     assert "LIVE" in sh("live", "--wallet", "0x" + "cd" * 20, "--start-cash", "100")
     out = sh("shortlist")
     assert "2 trade at our blind number" in out and "worth $+" in out and "Ranked soonest due first" in out, out
     assert out.index("  1. Will thing 7 happen") < out.index("  2. Will thing 4 happen"), out
-    assert "FLAG UNTRADEABLE (Rules lawyer): rules reason for 104. UNTRADEABLE: the venue decides" in out, out
+    assert "FLAG UNTRADEABLE (Skeptic): skeptic reason for 104. UNTRADEABLE: the venue decides" in out, out
     assert (journal / "ledger" / "debates" / f"{session}-shortlist.txt").exists()
     sh("p2brief", "--name", "thing", "--market", "104", "--out", str(TMP / "p2-thing.md"))
-    brief = (TMP / "p2-thing.md").read_text()                             # the seats' questions reach the researcher
-    assert "The blind seats asked for" in brief and "Quant: when is the vote? (quant)" in brief, brief
+    brief = (TMP / "p2-thing.md").read_text()                             # the table's questions reach the researcher
+    assert "The table asked for" in brief and "Historian: when is the vote?" in brief, brief
     assert "the server's 24-hour limit leaves $60.00" in out, out
     assert "buys at most $60" in sh("server") and "One order at most $15" in sh("server")
     assert "--why" in sh("server", "--day-usd", "5", ok=False)
@@ -2259,7 +2278,7 @@ def test_wide_council_end_to_end():
     sh("server", "--day-usd", "4.5", "--why", "a test")                  # to win $1 at 82c needs $4.60
     out = sh("size", "--market", "104", "--record")
     assert "capped by the server's 24-hour buying limit" in out and "Recorded LIVE order" in out, out
-    assert "FLAG UNTRADEABLE (Rules lawyer)" in out and "wins $" in out, out
+    assert "FLAG UNTRADEABLE (Skeptic)" in out and "wins $" in out, out
     assert "buys at most $4.5 in any 24 hours (a test); $0.0" in sh("server"), sh("server")
     out = sh("shortlist")
     assert "1 already decided" in out and "0 trade at our blind number" in out, out
@@ -2493,7 +2512,7 @@ def test_clarifications_render_as_date_and_words():
 def test_blind_notes_drop_our_side_and_numbers():
     """Dec 5: two seats flagged theses.md as a leak: a held market's side plus our informed number bounds the price we
     bet against. The seats read research/<s>/notes.blind.md: the dated facts and rules, no side, no numbers of ours."""
-    from poly import briefs as BR
+    from poly import council as BR
     theses = ("# Theses (blind-safe: no price, no P&L, no entry level)\n\n"
               "## 515151 Thing happens by Dec 31: we hold NO\n"
               "- Status: bought at the ask Dec 5.\n- Thesis: the vote is set for Jan 9 (Reuters, Dec 3).\n"
@@ -2530,21 +2549,20 @@ def test_blind_notes_drop_our_side_and_numbers():
                  "- Rules: Yes if he leaves office by Dec 20."):
         assert kept in out, (kept, out)
 
-def test_seat_brief_names_no_empty_notes_file():
-    """Dec 8, the first council after the restart: every seat brief pointed at notes.blind.md, an empty file. With no
-    held or watched market the brief says so instead."""
-    from poly import briefs as BR
-    full = BR.seat_brief("20261208-0046", "quant", 1, ["11", "12"], set(), "none")
-    assert "notes.blind.md" in full and "none yet" not in full, full
-    empty = BR.seat_brief("20261208-0046", "quant", 1, ["11", "12"], set(), "none", notes=False)
-    assert "notes.blind.md" not in empty and "Earlier councils' dated facts: none yet" in empty, empty
-
+def test_member_brief_names_no_empty_notes_file():
+    """Dec 8: every seat brief pointed at an empty notes.blind.md. With no held or watched market the brief says so."""
+    from poly import council as CO
+    full = CO.member_brief("20261208-0046", "historian", 1, ["11", "12"], "none", notes=True)
+    assert "notes.blind.md" in full and "Earlier councils' notes: none" not in full, full
+    empty = CO.member_brief("20261208-0046", "historian", 1, ["11", "12"], "none", notes=False)
+    assert "notes.blind.md" not in empty and "Earlier councils' notes: none" in empty, empty
+    assert "Reporter and the Skeptic" in full and "oath.txt" in full, full
 
 def test_blind_notes_join_wrapped_lines_before_filtering():
     """Dec 7: three seats flagged notes.blind.md. A header's bracket of our numbers wrapped onto the next line ('(our
     blind 16% / 13%, Dec 6; never held: the Dec 5 NO' + '  bid expired unfilled)'), a thesis carried our decimal
     probability ('likely to pass (~0.87)'), and 'Related: held' + '  1090496.' named a position across the wrap."""
-    from poly import briefs as BR
+    from poly import council as BR
     theses = ("# Theses (blind-safe: no price, no P&L, no entry level)\n\n"
               "## 373737 Leader out by Dec 13: we hold NO\n"
               "- Thesis: a Sunday sitting is rare. Ra'am keeps a held\n  vote likely to pass (~0.87). A scheduled vote is"
@@ -2565,7 +2583,7 @@ def test_blind_notes_join_wrapped_lines_before_filtering():
 def test_blind_notes_drop_a_heading_bracket_that_names_our_side():
     """Dec 9: two seats flagged notes.blind.md: a watched heading read '(passed Dec 8: our side was YES)'. The bracket
     began with 'passed', so the '(our ...)' rule missed it. Any heading bracket naming our side or a pass goes."""
-    from poly import briefs as BR
+    from poly import council as BR
     theses = ("# Theses\n\n## Watched (not held)\n\n"
               "### 6992295 Next meeting by Dec 31 (passed Dec 8: our side was YES)\n- Facts: a round on Nov 10-11.\n"
               "### 7549986 Two leaders hug at the G20 (Doral, Dec 14-15)\n- Facts: an embrace on Nov 18.\n"
@@ -2579,24 +2597,20 @@ def test_blind_notes_drop_a_heading_bracket_that_names_our_side():
         assert kept in out, (kept, out)
 
 
-def test_research_brief_points_at_the_blind_notes_not_theses():
-    """Dec 10: researchers read a held market's entry in notes/theses.md and cited that file as their facts' source;
-    the censors passed it on, and four cards told the seats which file holds our side (they flagged them). The
-    research brief names the seats' copy instead, and the censor brief bars a file of ours as a card's source."""
-    from poly import briefs
-    notes = briefs.blind_notes("# Theses\n\n### 777 Will X happen by December 31?: we hold NO\n- Facts: X said no on "
-                               "Dec 8 (https://news.example/x, 2026-12-08).\n")
-    text = briefs.research_brief("20261210-1342", 1, [{"id": "777", "held": True}, {"id": "778"}], notes)
-    assert "research/20261210-1342/notes.blind.md" in text and "theses.md" not in text, text
-    assert "- 777 is HELD" in text and "- 778 " not in text, text
-    assert "Re-check at its own source only the fact the market turns on" in text, text
-    assert "do not copy its facts into your file" in text, text   # Dec 13: the seats read the notes themselves
-    assert "no more searches on it than on a new market" in text, text
-    assert "find that page's own\n   figure" in text, text   # Dec 13: a press peak of another scope (Twitch + YouTube)
-    assert 'mode: "extended"' in text, text          # the last two days: the extended index (Dec 10)
-    censor = briefs.censor_brief("20261210-1342", 1, ["777"])
-    assert "a file of ours (anything under poly_journal/) is never a card's source" in censor, censor
-
+def test_research_brief_asks_known_markets_only_what_changed():
+    """The council's memory: a market seen lately is researched for what changed since its memory's last date, at
+    half the searches; a new one gets the five questions. The brief never names notes/theses.md (it holds our side)."""
+    from poly import council as CO
+    C.MEMORY.mkdir(parents=True, exist_ok=True)
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    (C.MEMORY / "777.md").write_text(f"# X\n\n## What we know\n\n- {today} · X said no · https://n.example\n\n"
+                                     f"## What the council said\n\n### {today} (session s0)\n- The council: 20.0% Yes\n")
+    assert CO.known("777") and not CO.known("778")
+    text = CO.research_brief("20261210-1342", 1, [{"id": "777"}, {"id": "778", "lane": "science"}])
+    assert "Known to the council: 777" in text and "New to the council: 778" in text, text
+    assert "about 6 searches" in text and "theses.md" not in text, text
+    assert "that page's own figure" in text and "extended mode" in text and "- RULING:" in text, text
+    assert "science:" in text, text
 
 def test_reveal_and_review_survive_a_one_sided_book():
     """Dec 10: the held TIME Person of the Year No had no Yes bid left once TIME had named someone else, and `reveal
@@ -2805,11 +2819,11 @@ def test_ask_reasons_lose_the_seats_numbers_keep_the_facts():
 def test_briefs_write_the_calibration_line_from_the_record():
     """Dec 11: the chair's hand-written calibration line first said our numbers ran "too far from certainty at both
     ends"; the record said too low (toward No) at both. `briefs` now writes the line from the record."""
-    from poly import briefs as BR
+    from poly import council as BR
     rows = [("0%-10%", 4, 0.03, 0.5), ("10%-20%", 2, 0.13, 0.0), ("30%-40%", 2, 0.37, 0.5), ("50%-60%", 1, 0.55, 1.0),
             ("60%-70%", 1, 0.68, 1.0), ("80%-90%", 8, 0.83, 1.0), ("90%-100%", 1, 0.90, 1.0)]
     line = BR.calibration_line(rows)
-    assert line.startswith("19 resolved blind numbers whose deadlines have passed: 0%-10%: we said 3% on 4, 2 happened;"), line
+    assert line.startswith("19 resolved numbers whose deadlines have passed: 0%-10%: we said 3% on 4, 2 happened;"), line
     assert "too low (toward No) under 50% (8 calls, 24 points a call)" in line, line
     assert "too low (toward No) from 50% up (11 calls, 20 points a call)" in line and "Small sample" in line, line
     over = BR.calibration_line([("80%-90%", 40, 0.85, 0.70)], note="watch the tails")
@@ -2823,7 +2837,7 @@ def test_calibration_waits_for_the_deadline():
     resolved counted the early Yes outcomes while their No-side peers were still open (we said 4% on 8, 5 happened) and
     the Quant's brief read a 43-point lean toward No. The buckets now count a resolved forecast once its deadline has
     passed; the rest are counted as held back."""
-    from poly import briefs as BR
+    from poly import council as BR
     past, ahead = iso(-2), iso(17)
     fc = [{"market": "1", "q_blind": 0.04, "end": ahead, "due": ahead, "ts": iso(-6)},       # early Yes: held back
           {"market": "2", "q_blind": 0.05, "end": past, "due": past, "ts": iso(-9)},         # deadline passed: counts
@@ -2842,20 +2856,31 @@ def test_calibration_waits_for_the_deadline():
     assert BR.calibration_line([], early={"n": 3, "yes": 3}).startswith(BR.NO_RECORD + " Held back"), "no buckets yet"
 
 
-def test_collect_reads_only_the_finals_not_a_seats_copy():
-    """Dec 12: a seat kept its first round as finals-2.round1.txt beside its rewritten finals-2.txt; the glob read
-    both, and the old file's answered questions would have come back. Only finals-<k>.txt counts; the copy is named."""
-    from poly import cli
-    root = TMP / "collect_copy"
-    folder = root / "seat_actuary" / "s1" / "b2"
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "finals-2.round1.txt").write_text("ESTIMATE 11: 9% | first round\nQ 11: an answered question\n")
-    (folder / "finals-2.txt").write_text("ESTIMATE 11: 4% | after the question round\n")
-    found, problems, asks = cli._collect(root, "s1")
-    assert found["11"]["Actuary"][1] == "after the question round", found
-    assert "11" not in asks, asks
-    assert any("finals-2.round1.txt" in p and "a copy, not read" in p for p in problems), problems
-
+def test_a_later_round_is_never_undone_and_markdown_still_reads():
+    """A table's round files: a member's latest round wins, a re-run of round 1 after round 2 keeps round 2, and a
+    model's markdown (bold, numbering) still reads as the plain line it means."""
+    from poly import council as CO
+    root, session = str(TMP / "tables"), "s-rounds"
+    res = C.RESEARCH / session
+    res.mkdir(parents=True, exist_ok=True)
+    (res / "table-1.md").write_text("# t\n- id 11 · lane politics\n- id 12 · lane tech\n")
+    for member, p in (("historian", 30), ("reporter", 40), ("skeptic", 50)):
+        d = Path(root) / session / "t1" / member
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "r1.txt").write_text(f"1. **ESTIMATE 11: {p}%** | first\nESTIMATE 12: 10% | x\nQ 12: when?\n")
+    (Path(root) / session / "t1" / "skeptic" / "r2.txt").write_text("SAY 11 to Historian: you are right\n"
+                                                                     "ESTIMATE 11: 32% | conceded\n")
+    assert CO.last_round(session, 1, root) == 2
+    nums = CO.standing(session, 1, 2, root)
+    assert nums["11"]["skeptic"][:2] == (0.32, "conceded") and nums["11"]["historian"][0] == 0.30
+    rows = []
+    r = CO.record(session, 1, 1, {"markets": {"11": {"question": "A?"}, "12": {"question": "B?"}}},
+                  lambda path, row: rows.append(row), root=root)
+    assert r["round"] == 2 and abs(rows[0]["q_blind"] - 0.32) < 1e-9 and abs(rows[0]["q_first"] - 0.40) < 1e-9
+    assert r["open"] == ["11"], r["open"]       # 30/40/32: still 10 points apart; 12's question was round 1's
+    assert rows[2]["asks"] == ["Historian: when?", "Reporter: when?", "Skeptic: when?"], rows[2]
+    talk = CO.transcript(session, 1, 2, {"11": {"question": "A?"}}, root=root)
+    assert "Skeptic to Historian: you are right" in talk and "**Skeptic 32.0%**" in talk, talk
 
 def test_ai_benchmarks_our_makers_models_compete_on_are_recused():
     """Dec 9 and Dec 12: a market on 2026's top score on Humanity's Last Exam twice took a researcher, a censor and
@@ -2899,48 +2924,3 @@ if __name__ == "__main__":
             print(f"FAIL {name}: {type(e).__name__}: {e}")
     print(f"{len(tests) - failed}/{len(tests)} passed")
     sys.exit(1 if failed else 0)
-
-
-def test_question_round_briefs_and_reask_come_from_the_seats_files():
-    """Dec 11-13: the chair copied each batch's `Q <id>:` lines by hand into a researcher's brief and a censor's,
-    then wrote the seats' re-ask with the answer cards' ids (five rounds on Dec 13). `poly qround` writes all three:
-    the questions whole, the soonest due market first, card ids from the batch's own range, and the re-ask naming
-    only the round's cards in that batch's file."""
-    import argparse
-    from poly import cli
-    session = "20261213-0042"
-    res = C.RESEARCH / session
-    res.mkdir(parents=True, exist_ok=True)
-    (res / "batch-2.md").write_text("# Batch 2\n- id 31 Will A happen?\n- id 32 Will B happen?\n- id 33 Will C?\n")
-    (res / "markets.jsonl").write_text("".join(json.dumps(r) + "\n" for r in (
-        {"id": "31", "question": "Will A happen by December 30?", "days_left": 17.4},
-        {"id": "32", "question": "Will B happen by December 20?", "days_left": 6.6},
-        {"id": "33", "question": "Will C happen by December 25?", "days_left": 11.0})))
-    root = TMP / "qround_seats"
-    for role, lines in (("actuary", "ESTIMATE 31: 9% | a base rate\nQ 31: When is the hearing set?\n"
-                                    "ESTIMATE 32: 20% | a count\nQ 32: What did the Dec 12 count say?\n"),
-                        ("quant", "ESTIMATE 31: 7% | a model\nQ 31: Was the hearing moved?\nESTIMATE 32: 15% | x\n")):
-        folder = root / f"seat_{role}" / session / "b2"
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / "finals-2.txt").write_text(lines)
-    out = TMP / "qround_out"
-    base = dict(session=session, batch=2, market=None, round=1, minutes=9, searches=14, reask=False,
-                root=str(root), out=str(out))
-    cli.cmd_qround(argparse.Namespace(**base))
-    brief = (out / "qround-2.txt").read_text()
-    assert brief.index("32 (Will B happen by December 20?; due in 7 days)") < brief.index("31 (Will A"), brief
-    assert "- Actuary: When is the hearing set?" in brief and "- Quant: Was the hearing moved?" in brief, brief
-    assert "33 (" not in brief, brief                                   # nobody asked on 33
-    assert f"/ledger/raw/{session}/q2-<market id>.md" in brief and "9 minutes hard" in brief, brief
-    censor = (out / "censor-q2.txt").read_text()
-    assert "Card ids from 3500 (3500, 3501, ...)" in censor and "cards-q2-<market id>.jsonl" in censor, censor
-    assert "venue-ruling" in censor and "never a card's source" in censor, censor
-    # the re-ask: only the round's cards in batch 2's own file, as spans
-    (res / "cards.clean-2.jsonl").write_text("".join(json.dumps({"id": i, "market": "31", "claim": "x"}) + "\n"
-                                                     for i in (3000, 3001, 3500, 3501, 3502, 3507)))
-    cli.cmd_qround(argparse.Namespace(**{**base, "reask": True}))
-    reask = (out / "reask-q2.txt").read_text()
-    assert "cards 3500-3502, 3507 in your batch file" in reask and "3000" not in reask, reask
-    assert "finals-2.txt" in reask and "Keep no copy beside it" in reask, reask
-    from poly import briefs as BR
-    assert BR.qround_first_id(2, 2) == 4500 and BR.qround_tag(2, 2) == "q2r2"
