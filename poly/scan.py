@@ -341,7 +341,7 @@ def sheet(m: dict, siblings: list[str] | None = None, now: float | None = None) 
     end, when = _time(m.get("endDate")), due(m, now)
     if end:
         s["days_left"] = round((end - now) / 86400, 1)
-    if end and when is not None and when < end - 86400:     # the question's own date comes first: the seats' clock
+    if end and when is not None and when < end - 86400:     # the question's own date comes first: the council's clock
         s["due"], s["days_to_due"] = iso(when)[:10], round((when - now) / 86400, 1)
     if siblings:
         s["other_outcomes"] = sorted(siblings, key=natural)   # the API's order follows volume: never let it show
@@ -395,7 +395,7 @@ def pick(markets: list[dict], n: int = C.AGENDA_N, per_event: int = 2, now: floa
     funnel longer than the agenda is read whole over two days instead of its front twice. Markets in `skip` (held,
     not due) never join, nor does a weather market (a held one rides to its settlement), nor a market of an event in
     `recused` (its outcomes name our maker: `maker_events`). The agenda is returned soonest due first, so the first
-    researchers and seat batches take the markets that end first. Returns (agenda, counts by reason)."""
+    researchers and tables take the markets that end first. Returns (agenda, counts by reason)."""
     now = time.time() if now is None else now
     counts: dict = {}
     ok = []
@@ -587,7 +587,7 @@ def fetch_event_outcomes(event_id: str) -> list[str]:
 
 def clarification_text(r) -> str:
     """One clarification as the sheet shows it: its date and its words. Gamma's rows carry the words in `content`
-    next to chain bookkeeping (adapter address, tx hash, queue times) that only cluttered the seats' sheets (Dec 5:
+    next to chain bookkeeping (adapter address, tx hash, queue times) that only cluttered the blind sheets (Dec 5:
     a whole row dict was printed)."""
     if not isinstance(r, dict):
         return str(r)

@@ -502,7 +502,7 @@ def cmd_forecast(args):
     seats = _parse_seats(args.seats)
     q_blind, spread = _record_forecast(session, m, seats, args.why)
     print(f"Recorded the blind number for {m.get('question')}: {_pct(q_blind)} "
-          f"(seats {_pct(min(seats.values()))} to {_pct(max(seats.values()))}, spread {spread * 100:.0f} points)")
+          f"(members {_pct(min(seats.values()))} to {_pct(max(seats.values()))}, spread {spread * 100:.0f} points)")
 
 
 def _state() -> dict:
@@ -1702,9 +1702,9 @@ def cmd_score(args):
     outs = L.outcomes()
     s = SC.summary(fc, outs)
     print(f"Forecasts: {len(fc)} · resolved {s['resolved']}")
-    for key, label in (("q_blind", "blind"), ("q_informed", "informed"), ("q_blend", "blend"), ("p_mid", "market")):
+    for key, label in (("q_first", "first round"), ("q_blind", "table"), ("q_informed", "informed"), ("q_blend", "blend"), ("p_mid", "market")):
         if key in s:
-            print(f"  {label:9s} Brier {s[key]['brier']:.4f} · log loss {s[key]['logloss']:.4f} (n {s[key]['n']})")
+            print(f"  {label:11s} Brier {s[key]['brier']:.4f} · log loss {s[key]['logloss']:.4f} (n {s[key]['n']})")
     if "skill_vs_market" in s:
         print(f"  skill vs the market: {s['skill_vs_market']:+.1%} (positive: our blind number beat the price)")
     if s.get("matured"):

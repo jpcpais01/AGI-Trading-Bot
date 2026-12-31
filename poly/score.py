@@ -163,7 +163,7 @@ def summary(forecasts: list[dict], outcomes: dict, now: float | None = None) -> 
     out = {"resolved": len(rows)}
     if not rows:
         return out
-    for key in ("q_blind", "q_informed", "q_blend", "p_mid"):
+    for key in ("q_first", "q_blind", "q_informed", "q_blend", "p_mid"):
         pairs = [(r[key], y) for r, y in zip(rows, ys) if r.get(key) is not None]
         if pairs:
             out[key] = {"n": len(pairs), "brier": brier(*zip(*pairs)), "logloss": logloss(*zip(*pairs))}

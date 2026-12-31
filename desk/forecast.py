@@ -1,6 +1,6 @@
 """Forecasts: the council's base and bear cases against QQQ, logged at each council and scored when they mature.
 
-The council argues in expected excess return over QQQ (prompts/council.md, the FORECAST line):
+The council argues in expected excess return over QQQ (desk/council.md, the FORECAST line):
     <Member>: FORECAST: <COIN> <horizon> base <±x>% p<0.xx> bear <±y>% p<0.xx> [bull <±z>% p<0.xx>] — <the path>
 where each case is the name's return MINUS QQQ's over the horizon. `desk forecast add` stamps every line with the
 name's and XYZ100's price (journal/forecasts.jsonl); `desk forecast score` sets each against what happened since, and

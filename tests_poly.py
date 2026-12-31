@@ -1000,19 +1000,19 @@ def test_clock_and_lock():
     assert clock.done() == "council lock released"
     assert "lock held until" in clock.start()                           # a released lock is free again
     assert held["token"] != json.loads((clock.STATE / "session.lock.json").read_text())["token"]
-    # The wide daily council: the blind pass by 75 minutes, then phase 2 one market at a time until 180
+    # The daily council: the blind pass by 60 minutes, then phase 2 one market at a time until 150
     d = json.loads(clock.CLOCK.read_text())
-    assert json.loads((clock.STATE / "session.lock.json").read_text())["until_ts"] > time.time() + 190 * 60
-    clock.CLOCK.write_text(json.dumps({**d, "start": time.time() - 80 * 60}))
-    assert "PHASE 2" in clock.lap() and "forecast --collect" in clock.lap()
-    clock.CLOCK.write_text(json.dumps({**d, "start": time.time() - 181 * 60}))
+    assert json.loads((clock.STATE / "session.lock.json").read_text())["until_ts"] > time.time() + 160 * 60
+    clock.CLOCK.write_text(json.dumps({**d, "start": time.time() - 65 * 60}))
+    assert "PHASE 2" in clock.lap() and "poly table" in clock.lap()
+    clock.CLOCK.write_text(json.dumps({**d, "start": time.time() - 151 * 60}))
     assert "No new market" in clock.lap()
-    clock.CLOCK.write_text(json.dumps({**d, "start": time.time() - 16 * 60, "depth": "EVENT"}))
-    assert "CLOSE: sealed finals" in clock.lap()                         # an EVENT council keeps its short floor
+    clock.CLOCK.write_text(json.dumps({**d, "start": time.time() - 21 * 60, "depth": "EVENT"}))
+    assert "CLOSE: the table's numbers" in clock.lap()                   # an EVENT council keeps its short floor
     assert clock.done() == "council lock released"
     assert "lock held until" in clock.start("EVENT")                    # an EVENT council's lock lapses sooner
     until = json.loads((clock.STATE / "session.lock.json").read_text())["until_ts"]
-    assert time.time() + 45 * 60 < until < time.time() + 55 * 60 and clock.done() == "council lock released"
+    assert time.time() + 55 * 60 < until < time.time() + 65 * 60 and clock.done() == "council lock released"
 
 
 # ---- the command line, end to end, offline ----
@@ -2171,9 +2171,9 @@ def test_wide_council_end_to_end():
     # price, and no ask for thinking written out.
     briefs = TMP / "wide-briefs"
     out = sh("brief", "--session", session, "--out", str(briefs))
-    assert "2 researchers (0 known markets" in out and "6 table members" in out, out
+    assert "3 researchers (0 known markets" in out and "6 table members" in out, out
     texts = {f.name: f.read_text() for f in briefs.glob("*.txt")}
-    dealt = [i for k in (1, 2) for i in re.search(r"Your markets: ([\d, ]+)\.", texts[f"research-{k}.txt"]).group(1).split(", ")]
+    dealt = [i for k in (1, 2, 3) for i in re.search(r"Your markets: ([\d, ]+)\.", texts[f"research-{k}.txt"]).group(1).split(", ")]
     assert dealt == snap["agenda"], (dealt, snap["agenda"])
     assert f"/table/{session}/t2/skeptic/" in texts["member-skeptic-2.txt"]
     assert "calibration record" in texts["member-historian-1.txt"]
@@ -2348,7 +2348,7 @@ def test_briefs_never_ask_for_written_out_thinking():
     out, in a file or in a reply."""
     import re
     root = Path(__file__).resolve().parent
-    files = sorted((root / ".claude" / "agents").glob("*.md")) + sorted((root / "prompts").glob("*.md"))
+    files = sorted((root / ".claude" / "agents").glob("*.md")) + sorted((root / "prompts").glob("*.md")) + [root / "desk" / "council.md"]
     assert len(files) >= 5, files
     banned = re.compile(r"think (it|this|each \w+) through|out loud|private draft|(your|its|their) (reasoning|thinking)\b"
                         r"|chain[- ]of[- ]thought|thought process|<thinking>|scratchpad section|show your work", re.I)
@@ -2433,8 +2433,8 @@ def test_phase2_asks_carry_no_price_and_no_ledger_path():
     """Dec 5: the prompt told the chair to send seats "the market's price and book" in phase 2, which the seat brief
     forbids; four seats flagged a LEAK. The ask carries the researcher's facts whole, never a price or a ledger path."""
     text = (Path(__file__).resolve().parent / "prompts" / "poly_council.md").read_text()
-    step = text[text.index("c. **The seats' informed numbers.**"):text.index("d. **Size**")]
-    assert "price and book," not in step and "Never the" in step and "never a ledger path" in step, step[:400]
+    step = text[text.index("c. **The table again.**"):text.index("d. **Size.**")]
+    assert "price and book," not in step and "Never" in step and "never a ledger path" in step, step[:400]
 
 def test_p2brief_prints_the_price_time_refused_sites_and_a_hard_box():
     """Dec 5: phase 2 briefs were hand-written; researchers overran an 8-minute box by 13-28 minutes on refused

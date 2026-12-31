@@ -162,7 +162,7 @@ COUNTS_SKIP = (r"\b(?:tweets?|truth social posts?|x posts?)\b|\bpost\s+[<>]?\s*\
 # picks them; at 50 a day the council reads every survivor within two days, with no smaller council in front.
 AGENDA_N = 50            # markets researched a day
 TABLE_SIZE = 10          # markets a table of three talks through (five tables for 50 markets)
-PER_RESEARCHER = 6       # markets a researcher takes
+PER_RESEARCHER = 5       # markets a researcher takes: researchers 2k-1 and 2k cover table k
 TABLE_ROOT = "/tmp/table"  # the members' private folders: /tmp/table/<session>/t<k>/<member>/r<round>.txt
 TALK_SPREAD = 0.10       # members this far apart after round 1: the chair asks the table to settle the market
 # The council's memory (João, 2026-12-31: "when we need to analyze some markets, like you remember the things"): a
