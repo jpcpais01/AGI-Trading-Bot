@@ -1,0 +1,177 @@
+== reveal at 2027-01-01 13:57 UTC (live book) ==
+REVEAL 20270101-1342 (sealed 2027-01-01T13:43:19+00:00). Phase 2: the council's blind numbers are already written.
+- Houthis capture Taiz city by December 31? [geopolitics] id 6018065
+    YES bid 0.010 / ask 0.017 (mid 0.014, last 0.007) · spread 0.7 · fee 0 · min 5 sh · tick 0.001 · ours 1.5% · gap +0.1 points
+    moved -2.5 points in a day, -21.9 in a week · 24h volume $19,531 · liquidity $50,688
+- Next Russia-Ukraine senior diplomatic meeting by December 31, 2026? [geopolitics] id 6992295
+    YES bid 0.040 / ask 0.075 (mid 0.057, last 0.058) · spread 3.5 · fee 0 · min 5 sh · tick 0.001 · ours 12.0% · gap +6.2 points
+    moved +5.2 points in a day, -3.4 in a week · 24h volume $102,671 · liquidity $25,090
+- Syrian troops enter Yemen by December 31, 2026? [geopolitics] id 5426105
+    YES bid 0.000 / ask 0.005 (mid 0.003, last 0.008) · spread 0.5 · fee 0 · min 5 sh · tick 0.001 · ours 3.0% · gap +2.8 points · one-sided book: no Yes bid
+    moved -0.7 points in a day, -7.3 in a week · 24h volume $7,496 · liquidity $9,822
+- Lebanon declares state of emergency by December 31, 2026? [politics] id 7643367
+    YES bid 0.000 / ask 0.001 (mid 0.001, last 0.001) · spread 0.1 · fee 0.01 · min 5 sh · tick 0.001 · ours 1.5% · gap +1.4 points · one-sided book: no Yes bid
+    moved -0.5 points in a day, -3.1 in a week · 24h volume $466 · liquidity $1,136
+- Israel x Iran ceasefire continues through January 2, 2027? [geopolitics] id 8139997
+    YES bid 0.810 / ask 0.830 (mid 0.820, last 0.81) · spread 2.0 · fee 0 · min 5 sh · tick 0.01 · ours 93.0% · gap +11.0 points
+    moved +1.5 points in a day, +0.0 in a week · 24h volume $714,138 · liquidity $108,251
+- US x Iran effective ceasefire continues through January 2, 2027? [geopolitics] id 8165524
+    YES bid 0.820 / ask 0.840 (mid 0.830, last 0.82) · spread 2.0 · fee 0 · min 5 sh · tick 0.01 · ours 93.0% · gap +10.0 points
+    moved +0.0 points in a day, +0.0 in a week · 24h volume $161,736 · liquidity $26,425
+- Will "Avengers: Doomsday" gross at least $55M on its 3rd weekend? [culture] id 8092333
+    YES bid 0.230 / ask 0.270 (mid 0.250, last 0.35) · spread 4.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 52.0% · gap +27.0 points
+    moved -37.0 points in a day, +0.0 in a week · 24h volume $12,447 · liquidity $6,312
+- Will "Avengers: Doomsday" gross at least $50M on its 3rd weekend? [culture] id 8092328
+    YES bid 0.700 / ask 0.780 (mid 0.740, last 0.8) · spread 8.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 83.0% · gap +9.0 points
+    moved -11.0 points in a day, +0.0 in a week · 24h volume $14,447 · liquidity $1,793
+- Israel x Iran ceasefire continues through January 3, 2027? [geopolitics] id 8139994
+    YES bid 0.760 / ask 0.780 (mid 0.770, last 0.78) · spread 2.0 · fee 0 · min 5 sh · tick 0.01 · ours 90.0% · gap +13.0 points
+    moved +2.5 points in a day, +0.0 in a week · 24h volume $279,941 · liquidity $50,141
+- US x Iran effective ceasefire continues through January 3, 2027? [geopolitics] id 8165525
+    YES bid 0.760 / ask 0.780 (mid 0.770, last 0.75) · spread 2.0 · fee 0 · min 5 sh · tick 0.01 · ours 90.0% · gap +13.0 points
+    moved +0.0 points in a day, +0.0 in a week · 24h volume $36,580 · liquidity $13,710
+- 255-259 votes for Hakeem Jeffries to be Speaker on first ballot? [politics] id 6702803
+    YES bid 0.910 / ask 0.930 (mid 0.920, last 0.93) · spread 2.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 43.0% · gap -49.0 points
+    moved +0.5 points in a day, +5.0 in a week · 24h volume $55 · liquidity $34,708
+- US x Cuba effective ceasefire continues through January 5, 2027? [geopolitics] id 8123291
+    YES bid 0.870 / ask 0.880 (mid 0.875, last 0.88) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 91.0% · gap +3.5 points
+    moved +9.0 points in a day, +0.0 in a week · 24h volume $66,517 · liquidity $154,208
+- US x Cuba effective ceasefire continues through January 8, 2027? [geopolitics] id 8123292
+    YES bid 0.820 / ask 0.840 (mid 0.830, last 0.83) · spread 2.0 · fee 0 · min 5 sh · tick 0.01 · ours 86.0% · gap +3.0 points
+    moved +6.0 points in a day, +0.0 in a week · 24h volume $17,845 · liquidity $119,118
+- Will China delay rare earth export controls by January 10? [geopolitics] id 7881679
+    YES bid 0.900 / ask 0.910 (mid 0.905, last 0.9) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 92.0% · gap +1.5 points
+    moved +9.0 points in a day, +9.0 in a week · 24h volume $3,474 · liquidity $33,782
+- Will annual inflation in Argentina increase by between 30% and 32.9% in December 2026? [finance] id 7911515
+    YES bid 0.870 / ask 0.890 (mid 0.880, last 0.87) · spread 2.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 79.0% · gap -9.0 points
+    moved +4.0 points in a day, +4.0 in a week · 24h volume $584 · liquidity $2,901
+- US announces evacuation of Havana Embassy by January 15, 2027? [geopolitics] id 8104018
+    YES bid 0.110 / ask 0.140 (mid 0.125, last 0.12) · spread 3.0 · fee 0 · min 5 sh · tick 0.01 · ours 25.0% · gap +12.5 points
+    moved -12.5 points in a day, +0.0 in a week · 24h volume $4,742 · liquidity $32,151
+- Iran full airspace closure by January 15, 2027? [geopolitics] id 8158126
+    YES bid 0.170 / ask 0.190 (mid 0.180, last 0.2) · spread 2.0 · fee 0 · min 5 sh · tick 0.01 · ours 20.0% · gap +2.0 points
+    moved +7.0 points in a day, +0.0 in a week · 24h volume $19,085 · liquidity $31,934
+- Next general-purpose Gemini model released by January 15, 2027? [tech] id 7929933
+    YES bid 0.740 / ask 0.780 (mid 0.760, last 0.74) · spread 4.0 · fee 0.05 · min 5 sh · tick 0.01 · ours 35.0% · gap -41.0 points
+    moved +7.5 points in a day, -3.5 in a week · 24h volume $1,479 · liquidity $15,240
+- Will Bola Tinubu win the 2027 Nigerian Presidential Election? [politics] id 2420428
+    YES bid 0.870 / ask 0.880 (mid 0.875, last 0.86) · spread 1.0 · fee 0.05 · min 5 sh · tick 0.01 · ours 68.0% · gap -19.5 points
+    moved +2.0 points in a day, +1.5 in a week · 24h volume $1,467 · liquidity $102,152
+== reveal at 2027-01-01 13:57 UTC (live book) ==
+REVEAL 20270101-1342 (sealed 2027-01-01T13:43:19+00:00). Phase 2: the council's blind numbers are already written.
+- Houthis capture Taiz city by December 31? [geopolitics] id 6018065
+    YES bid 0.010 / ask 0.017 (mid 0.014, last 0.007) · spread 0.7 · fee 0 · min 5 sh · tick 0.001 · ours 1.5% · gap +0.1 points
+    moved -2.5 points in a day, -21.9 in a week · 24h volume $19,531 · liquidity $50,688
+- Next Russia-Ukraine senior diplomatic meeting by December 31, 2026? [geopolitics] id 6992295
+    YES bid 0.040 / ask 0.075 (mid 0.057, last 0.058) · spread 3.5 · fee 0 · min 5 sh · tick 0.001 · ours 12.0% · gap +6.2 points
+    moved +5.2 points in a day, -3.4 in a week · 24h volume $102,671 · liquidity $25,090
+- Syrian troops enter Yemen by December 31, 2026? [geopolitics] id 5426105
+    YES bid 0.000 / ask 0.005 (mid 0.003, last 0.008) · spread 0.5 · fee 0 · min 5 sh · tick 0.001 · ours 3.0% · gap +2.8 points · one-sided book: no Yes bid
+    moved -0.7 points in a day, -7.3 in a week · 24h volume $7,496 · liquidity $9,822
+- Lebanon declares state of emergency by December 31, 2026? [politics] id 7643367
+    YES bid 0.000 / ask 0.001 (mid 0.001, last 0.001) · spread 0.1 · fee 0.01 · min 5 sh · tick 0.001 · ours 1.5% · gap +1.4 points · one-sided book: no Yes bid
+    moved -0.5 points in a day, -3.1 in a week · 24h volume $466 · liquidity $1,136
+- Israel x Iran ceasefire continues through January 2, 2027? [geopolitics] id 8139997
+    YES bid 0.810 / ask 0.830 (mid 0.820, last 0.81) · spread 2.0 · fee 0 · min 5 sh · tick 0.01 · ours 93.0% · gap +11.0 points
+    moved +1.5 points in a day, +0.0 in a week · 24h volume $714,138 · liquidity $108,251
+- US x Iran effective ceasefire continues through January 2, 2027? [geopolitics] id 8165524
+    YES bid 0.820 / ask 0.840 (mid 0.830, last 0.82) · spread 2.0 · fee 0 · min 5 sh · tick 0.01 · ours 93.0% · gap +10.0 points
+    moved +0.0 points in a day, +0.0 in a week · 24h volume $161,736 · liquidity $26,425
+- Will "Avengers: Doomsday" gross at least $55M on its 3rd weekend? [culture] id 8092333
+    YES bid 0.230 / ask 0.270 (mid 0.250, last 0.35) · spread 4.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 52.0% · gap +27.0 points
+    moved -37.0 points in a day, +0.0 in a week · 24h volume $12,447 · liquidity $6,312
+- Will "Avengers: Doomsday" gross at least $50M on its 3rd weekend? [culture] id 8092328
+    YES bid 0.700 / ask 0.780 (mid 0.740, last 0.8) · spread 8.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 83.0% · gap +9.0 points
+    moved -11.0 points in a day, +0.0 in a week · 24h volume $14,447 · liquidity $1,793
+- Israel x Iran ceasefire continues through January 3, 2027? [geopolitics] id 8139994
+    YES bid 0.770 / ask 0.780 (mid 0.775, last 0.78) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 90.0% · gap +12.5 points
+    moved +2.5 points in a day, +0.0 in a week · 24h volume $279,941 · liquidity $50,141
+- US x Iran effective ceasefire continues through January 3, 2027? [geopolitics] id 8165525
+    YES bid 0.760 / ask 0.780 (mid 0.770, last 0.75) · spread 2.0 · fee 0 · min 5 sh · tick 0.01 · ours 90.0% · gap +13.0 points
+    moved +0.0 points in a day, +0.0 in a week · 24h volume $36,580 · liquidity $13,710
+- 255-259 votes for Hakeem Jeffries to be Speaker on first ballot? [politics] id 6702803
+    YES bid 0.910 / ask 0.930 (mid 0.920, last 0.93) · spread 2.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 43.0% · gap -49.0 points
+    moved +0.5 points in a day, +5.0 in a week · 24h volume $55 · liquidity $34,708
+- US x Cuba effective ceasefire continues through January 5, 2027? [geopolitics] id 8123291
+    YES bid 0.870 / ask 0.880 (mid 0.875, last 0.88) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 91.0% · gap +3.5 points
+    moved +9.0 points in a day, +0.0 in a week · 24h volume $66,517 · liquidity $154,208
+- US x Cuba effective ceasefire continues through January 8, 2027? [geopolitics] id 8123292
+    YES bid 0.820 / ask 0.840 (mid 0.830, last 0.83) · spread 2.0 · fee 0 · min 5 sh · tick 0.01 · ours 86.0% · gap +3.0 points
+    moved +6.0 points in a day, +0.0 in a week · 24h volume $17,845 · liquidity $119,118
+- Will China delay rare earth export controls by January 10? [geopolitics] id 7881679
+    YES bid 0.900 / ask 0.910 (mid 0.905, last 0.9) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 92.0% · gap +1.5 points
+    moved +9.0 points in a day, +9.0 in a week · 24h volume $3,474 · liquidity $33,782
+- Will annual inflation in Argentina increase by between 30% and 32.9% in December 2026? [finance] id 7911515
+    YES bid 0.870 / ask 0.890 (mid 0.880, last 0.87) · spread 2.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 79.0% · gap -9.0 points
+    moved +4.0 points in a day, +4.0 in a week · 24h volume $584 · liquidity $2,901
+- US announces evacuation of Havana Embassy by January 15, 2027? [geopolitics] id 8104018
+    YES bid 0.110 / ask 0.140 (mid 0.125, last 0.12) · spread 3.0 · fee 0 · min 5 sh · tick 0.01 · ours 25.0% · gap +12.5 points
+    moved -12.5 points in a day, +0.0 in a week · 24h volume $4,742 · liquidity $32,151
+- Iran full airspace closure by January 15, 2027? [geopolitics] id 8158126
+    YES bid 0.150 / ask 0.190 (mid 0.170, last 0.2) · spread 4.0 · fee 0 · min 5 sh · tick 0.01 · ours 20.0% · gap +3.0 points
+    moved +7.0 points in a day, +0.0 in a week · 24h volume $19,085 · liquidity $31,934
+- Next general-purpose Gemini model released by January 15, 2027? [tech] id 7929933
+    YES bid 0.740 / ask 0.780 (mid 0.760, last 0.74) · spread 4.0 · fee 0.05 · min 5 sh · tick 0.01 · ours 35.0% · gap -41.0 points
+    moved +7.5 points in a day, -3.5 in a week · 24h volume $1,479 · liquidity $15,240
+- Will Bola Tinubu win the 2027 Nigerian Presidential Election? [politics] id 2420428
+    YES bid 0.870 / ask 0.880 (mid 0.875, last 0.86) · spread 1.0 · fee 0.05 · min 5 sh · tick 0.01 · ours 68.0% · gap -19.5 points
+    moved +2.0 points in a day, +1.5 in a week · 24h volume $1,467 · liquidity $102,152
+== reveal at 2027-01-01 13:57 UTC (live book) ==
+REVEAL 20270101-1342 (sealed 2027-01-01T13:43:19+00:00). Phase 2: the council's blind numbers are already written.
+- Houthis capture Taiz city by December 31? [geopolitics] id 6018065
+    YES bid 0.010 / ask 0.017 (mid 0.014, last 0.007) · spread 0.7 · fee 0 · min 5 sh · tick 0.001 · ours 1.5% · gap +0.1 points
+    moved -2.5 points in a day, -21.9 in a week · 24h volume $19,531 · liquidity $50,688
+- Next Russia-Ukraine senior diplomatic meeting by December 31, 2026? [geopolitics] id 6992295
+    YES bid 0.040 / ask 0.073 (mid 0.056, last 0.058) · spread 3.3 · fee 0 · min 5 sh · tick 0.001 · ours 12.0% · gap +6.3 points
+    moved +5.2 points in a day, -3.4 in a week · 24h volume $102,671 · liquidity $25,090
+- Syrian troops enter Yemen by December 31, 2026? [geopolitics] id 5426105
+    YES bid 0.000 / ask 0.005 (mid 0.003, last 0.008) · spread 0.5 · fee 0 · min 5 sh · tick 0.001 · ours 3.0% · gap +2.8 points · one-sided book: no Yes bid
+    moved -0.7 points in a day, -7.3 in a week · 24h volume $7,496 · liquidity $9,822
+- Lebanon declares state of emergency by December 31, 2026? [politics] id 7643367
+    YES bid 0.000 / ask 0.001 (mid 0.001, last 0.001) · spread 0.1 · fee 0.01 · min 5 sh · tick 0.001 · ours 1.5% · gap +1.4 points · one-sided book: no Yes bid
+    moved -0.5 points in a day, -3.1 in a week · 24h volume $466 · liquidity $1,136
+- Israel x Iran ceasefire continues through January 2, 2027? [geopolitics] id 8139997
+    YES bid 0.810 / ask 0.830 (mid 0.820, last 0.81) · spread 2.0 · fee 0 · min 5 sh · tick 0.01 · ours 93.0% · gap +11.0 points
+    moved +1.5 points in a day, +0.0 in a week · 24h volume $714,138 · liquidity $108,251
+- US x Iran effective ceasefire continues through January 2, 2027? [geopolitics] id 8165524
+    YES bid 0.820 / ask 0.840 (mid 0.830, last 0.82) · spread 2.0 · fee 0 · min 5 sh · tick 0.01 · ours 93.0% · gap +10.0 points
+    moved +0.0 points in a day, +0.0 in a week · 24h volume $161,736 · liquidity $26,425
+- Will "Avengers: Doomsday" gross at least $55M on its 3rd weekend? [culture] id 8092333
+    YES bid 0.230 / ask 0.270 (mid 0.250, last 0.35) · spread 4.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 52.0% · gap +27.0 points
+    moved -37.0 points in a day, +0.0 in a week · 24h volume $12,447 · liquidity $6,312
+- Will "Avengers: Doomsday" gross at least $50M on its 3rd weekend? [culture] id 8092328
+    YES bid 0.700 / ask 0.780 (mid 0.740, last 0.8) · spread 8.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 83.0% · gap +9.0 points
+    moved -11.0 points in a day, +0.0 in a week · 24h volume $14,447 · liquidity $1,793
+- Israel x Iran ceasefire continues through January 3, 2027? [geopolitics] id 8139994
+    YES bid 0.770 / ask 0.780 (mid 0.775, last 0.78) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 90.0% · gap +12.5 points
+    moved +2.5 points in a day, +0.0 in a week · 24h volume $279,941 · liquidity $50,141
+- US x Iran effective ceasefire continues through January 3, 2027? [geopolitics] id 8165525
+    YES bid 0.760 / ask 0.780 (mid 0.770, last 0.75) · spread 2.0 · fee 0 · min 5 sh · tick 0.01 · ours 90.0% · gap +13.0 points
+    moved +0.0 points in a day, +0.0 in a week · 24h volume $36,580 · liquidity $13,710
+- 255-259 votes for Hakeem Jeffries to be Speaker on first ballot? [politics] id 6702803
+    YES bid 0.910 / ask 0.930 (mid 0.920, last 0.93) · spread 2.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 43.0% · gap -49.0 points
+    moved +0.5 points in a day, +5.0 in a week · 24h volume $55 · liquidity $34,708
+- US x Cuba effective ceasefire continues through January 5, 2027? [geopolitics] id 8123291
+    YES bid 0.870 / ask 0.880 (mid 0.875, last 0.88) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 91.0% · gap +3.5 points
+    moved +9.0 points in a day, +0.0 in a week · 24h volume $66,517 · liquidity $154,208
+- US x Cuba effective ceasefire continues through January 8, 2027? [geopolitics] id 8123292
+    YES bid 0.820 / ask 0.840 (mid 0.830, last 0.83) · spread 2.0 · fee 0 · min 5 sh · tick 0.01 · ours 86.0% · gap +3.0 points
+    moved +6.0 points in a day, +0.0 in a week · 24h volume $17,845 · liquidity $119,118
+- Will China delay rare earth export controls by January 10? [geopolitics] id 7881679
+    YES bid 0.900 / ask 0.910 (mid 0.905, last 0.9) · spread 1.0 · fee 0 · min 5 sh · tick 0.01 · ours 92.0% · gap +1.5 points
+    moved +9.0 points in a day, +9.0 in a week · 24h volume $3,474 · liquidity $33,782
+- Will annual inflation in Argentina increase by between 30% and 32.9% in December 2026? [finance] id 7911515
+    YES bid 0.870 / ask 0.890 (mid 0.880, last 0.87) · spread 2.0 · fee 0.01 · min 5 sh · tick 0.01 · ours 79.0% · gap -9.0 points
+    moved +4.0 points in a day, +4.0 in a week · 24h volume $584 · liquidity $2,901
+- US announces evacuation of Havana Embassy by January 15, 2027? [geopolitics] id 8104018
+    YES bid 0.110 / ask 0.140 (mid 0.125, last 0.12) · spread 3.0 · fee 0 · min 5 sh · tick 0.01 · ours 25.0% · gap +12.5 points
+    moved -12.5 points in a day, +0.0 in a week · 24h volume $4,742 · liquidity $32,151
+- Iran full airspace closure by January 15, 2027? [geopolitics] id 8158126
+    YES bid 0.150 / ask 0.190 (mid 0.170, last 0.2) · spread 4.0 · fee 0 · min 5 sh · tick 0.01 · ours 20.0% · gap +3.0 points
+    moved +7.0 points in a day, +0.0 in a week · 24h volume $19,085 · liquidity $31,934
+- Next general-purpose Gemini model released by January 15, 2027? [tech] id 7929933
+    YES bid 0.740 / ask 0.780 (mid 0.760, last 0.74) · spread 4.0 · fee 0.05 · min 5 sh · tick 0.01 · ours 35.0% · gap -41.0 points
+    moved +7.5 points in a day, -3.5 in a week · 24h volume $1,479 · liquidity $15,240
+- Will Bola Tinubu win the 2027 Nigerian Presidential Election? [politics] id 2420428
+    YES bid 0.870 / ask 0.880 (mid 0.875, last 0.86) · spread 1.0 · fee 0.05 · min 5 sh · tick 0.01 · ours 68.0% · gap -19.5 points
+    moved +2.0 points in a day, +1.5 in a week · 24h volume $1,467 · liquidity $102,152

@@ -1,5 +1,25 @@
 # Decisions (newest first)
 
+## 2027-01-01 13:56 UTC DAILY — Four Yes bets: Iran stays quiet through Jan 3
+Think time: 14m 48s · 17 through the funnel (804 read), 19 forecast blind (4 held, 15 new; 0 known) · 4 sized, 4 held reviewed · two tables of three, 7 markets talked over in round 2 · mode LIVE (one council on João's card pick of Jan 1 00:49 UTC, "One council tomorrow, then ask"; the pause was lifted for this run only)
+Stages: 1m 07s before the first · scan 0m 10s · research 4m 12s · round1 1m 32s · talk 2m 27s · held 4m 33s · trades 0m 48s
+| Market | First → table → informed | Market | Blend | Action |
+|---|---|---|---|---|
+| US x Iran ceasefire holds through Jan 2, 8165524 | 93% → 93% → 93% (spread 2) | 83% | 89.0% | BUY YES 7.09 @ 0.84 at the ask ($5.96; wins $1.13): filled (sync 14:00) |
+| Israel x Iran ceasefire holds through Jan 2, 8139997 | 93% → 93% → 94% (spread 1) | 82.5% | 89.1% | BUY YES 6.67 @ 0.83 at the ask ($5.54; wins $1.13): filled (sync 14:00) |
+| Israel x Iran ceasefire holds through Jan 3, 8139994 | 91% → 90% → 91% (spread 2) | 76.5% | 85.2% | BUY YES 5 @ 0.77 at the ask ($3.85; wins $1.15): the ask moved, resting 8h in the public book |
+| US x Iran ceasefire holds through Jan 3, 8165525 | 88% → 90% → 90% (spread 3) | 77.5% | 84.8% | BUY YES 5.16 @ 0.78 at the ask ($4.02; wins $1.14): filled (sync 14:00) |
+| Next Russia-Ukraine senior meeting by Dec 31 (held NO), 6992295 | 4% → 12% → 17% (spread 9) | 5.5% | 9.8% | EXIT: SELL 7.14 NO @ 0.93: filled ($6.64) (market 4.3 points over us on our side) |
+| Houthis take Taiz by Dec 31 (held NO), 6018065 | 1.5% → 1.5% → 1.5% | 1.4% | 1.5% | HOLD NO 8.98 sh |
+| Syrian troops enter Yemen by Dec 31 (held NO), 5426105 | 3% → 3% → 2.5% | 0.2% | 0.8% | HOLD NO 7.14 sh |
+| Lebanon state of emergency by Dec 31 (held NO), 7643367 | 2% → 1.5% → 1.5% | 0.1% | 0.4% | HOLD NO 8.91 sh |
+The four Iran lines are one bet (group iran-strike, $19.37 of the $22.61 cap): a single US strike on Iranian land, or an Israel-Iran exchange, loses all four. Phase 2: CENTCOM and the White House denied on record any strike behind the Dec 31/Jan 1 blasts (Fars: at sea off Qeshm); no land strike confirmed since early September; Trump "nothing imminent", "no decisions yet" (Dec 31). The market prices his Nov 19 "we will see after January 1", the Dec 30 adviser meetings, tankers at Ben Gurion and oil's 5% jump; the table weighed all of it and still sees about a 3-5% daily hazard, not 8-10%.
+Held: Taiz, Syria-Yemen and Lebanon ride to settlement (deadlines passed, nothing found for Yes). Russia-Ukraine EXIT: phase 2 found a Dec 16 trilateral in one room at the Novaya Guta crossing (Kushner, Witkoff, listed Ukrainians Budanov, Umerov, Arakhamia), with substance (truce-violation rules, more swaps); Russia's only attendee was its ambassador to Belarus, Gryzlov, not on the rules' list and, per an RBC-Ukraine source, not on its negotiating team. Whether he counts as "designated by the head of state" is the resolver's call, and the market's resolution is in an open UMA dispute. The table went 4% → 17%; the rule sells.
+Passed: no other agenda market put our side inside 75-95c with the edge: side outside the band 7, edge under the bar 3, spread too wide 1. The room's big misses, none tradable: Jeffries 255-259 votes (ours 43% vs 92%), the next Gemini by Jan 15 (35% vs 76%), Tinubu wins (68% vs 87.5%), Avengers 3rd weekend $55M+ (52% vs 25%), Havana embassy evacuation (25% vs 12.5%), Argentina 30-32.9% (79% vs 88%).
+Stopped because: nothing else cleared the bar; $71.94 cash free once the last order fills.
+The sharpest thing said: "AP means direct talks, not the rules' indirect kind." (Historian, table 1, on the Russia-Ukraine meeting)
+Leak: none. Every member reported no LEAK; `asks --check` flagged one venue line (the UMA dispute) in the Russia-Ukraine ask, and the chair took it out before the table read it.
+
 ## 2026-12-15 13:45 UTC DAILY — Skipped: paused at João's STOP EVERYTHING
 João wrote "STOP EVERYTHING" in the project chat on 2026-12-14 at 14:34 UTC. The Dec 14 council was halted mid-way through its blind pass, before any order (nothing of it was pushed), and he has not lifted the stop since. This scheduled run read no market, forecast nothing and sent no order. It set `poly pause`, so the daily and EVENT councils stand down and the watcher fires nothing until he says go (`poly resume`). The 16 held bets ride to their ends; nothing rests on the server.
 
