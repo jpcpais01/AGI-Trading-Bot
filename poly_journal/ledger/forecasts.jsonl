@@ -431,3 +431,7 @@
 {"decision": "HOLD NO (edge -0.5 points)", "id": "20270101-1342:5426105", "p_reveal": 0.0025, "q_blend": 0.007952682346899147, "q_informed": 0.025, "ts": "2027-01-01T13:55:45Z"}
 {"decision": "HOLD NO (edge -0.3 points)", "id": "20270101-1342:7643367", "p_reveal": 0.0005, "q_blend": 0.003889129903382592, "q_informed": 0.015, "ts": "2027-01-01T13:55:45Z"}
 {"decision": "EXIT NO at 0.930 (edge -4.3 points)", "id": "20270101-1342:6992295", "p_reveal": 0.05500000000000001, "q_blend": 0.0984346634084645, "q_informed": 0.17, "ts": "2027-01-01T13:55:46Z"}
+{"decision": "taker YES 7.09 @ 0.84", "id": "20270101-1342:8165524", "kind": "hold", "p_reveal": 0.83, "q_blend": 0.8895505420391024, "q_informed": 0.93, "ts": "2027-01-01T13:56:45Z"}
+{"decision": "taker YES 6.67 @ 0.83", "id": "20270101-1342:8139997", "kind": "hold", "p_reveal": 0.8200000000000001, "q_blend": 0.8941585984930294, "q_informed": 0.94, "ts": "2027-01-01T13:56:46Z"}
+{"decision": "taker YES 5 @ 0.77", "id": "20270101-1342:8139994", "kind": "hold", "p_reveal": 0.765, "q_blend": 0.8515692904573703, "q_informed": 0.91, "ts": "2027-01-01T13:56:48Z"}
+{"decision": "taker YES 5.16 @ 0.78", "id": "20270101-1342:8165525", "kind": "hold", "p_reveal": 0.77, "q_blend": 0.8458958918283509, "q_informed": 0.9, "ts": "2027-01-01T13:56:50Z"}
