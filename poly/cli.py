@@ -1420,6 +1420,16 @@ def _ask_hits(text: str) -> list[tuple[int, list[str]]]:
     return out
 
 
+def _p2_past(session: str, mid: str) -> str:
+    """The earlier councils' findings, pasted into the brief (a researcher may not run `poly past`: Jan 1, three
+    phase 2 researchers skipped the step the brief asked for, because their rules forbid poly commands)."""
+    lines = _past_lines(session, mid)
+    if not lines:
+        return "- Earlier councils: none saw this market.\n"
+    return ("- Earlier councils (confirm or update each finding, then what changed since):\n"
+            + "".join(f"  {ln}\n" for ln in lines))
+
+
 def cmd_p2brief(args):
     """PHASE 2: write one phase 2 researcher's brief for a few markets (Dec 5: the chair wrote these by hand, the
     researchers ran 21-36 minutes against an 8-minute box, mostly on sites that had already refused, and one read a
@@ -1451,8 +1461,7 @@ def cmd_p2brief(args):
                      f"- The council's blind number: {_pct(r.get('q_blind'))} Yes ({seats or 'seats not found'}); "
                      f"{price}.\n"
                      f"- The table's reasons: {r.get('why', '-')}\n"
-                     f"- Earlier councils: run `python -m poly past --market {mid}` and confirm or update each "
-                     "finding, then what changed since.\n"
+                     + _p2_past(session, str(mid))
                      + ("- The table asked for (answer these first, dated and sourced):\n"
                         + "".join(f"  - {a}\n" for a in r["asks"]) if r.get("asks") else "") +
                      f"- Read first: {', '.join(str(f) for f in files if f.exists()) or 'no blind-stage notes'}.\n"
@@ -1519,28 +1528,38 @@ def _p2_price(session: str, mid: str, short: str, at: str, snap: dict) -> str:
     return text + "; " + tail
 
 
+def _past_lines(session: str, market: str) -> list:
+    """Earlier councils' numbers, decisions and note files on one market (what `poly past` prints, and what
+    `p2brief` pastes into a phase 2 brief: researchers run no poly commands, Jan 1)."""
+    out = []
+    mem = CO.memory_path(market)
+    if mem.exists():
+        out.append(f"Memory: {mem} (last entry {CO.memory_date(market) or '?'}): read it first")
+    rows = [f for f in L.forecasts() if str(f.get("market")) == market and f.get("session") != session]
+    for f in rows:
+        line = (f"- {f.get('session')}: blind {_pct(f.get('q_blind'))} · informed {_pct(f.get('q_informed'))} · "
+                f"market at the reveal {_pct(f.get('p_reveal', f.get('p_mid')))}")
+        out.append(line + (f" · {f['decision']}" if f.get("decision") else ""))
+        if f.get("correction"):
+            out.append(f"    correction: {f['correction']}")
+        for path in (C.RAW / str(f.get("session")) / f"phase2-{market}.md", C.RAW / str(f.get("session")) / f"{market}.md"):
+            if path.exists():
+                out.append(f"    notes: {path}")
+    return out
+
+
 def cmd_past(args):
     """PHASE 2: what earlier councils found on this market (their numbers, decisions and phase 2 notes), so a phase 2
     researcher starts from them instead of re-discovering or missing them (Dec 4: the FAA slide the morning had)."""
     session = _session(args)
     market = str(args.market)
-    rows = [f for f in L.forecasts() if str(f.get("market")) == market and f.get("session") != session]
-    mem = CO.memory_path(market)
-    if mem.exists():
-        print(f"Memory: {mem.relative_to(C.JOURNAL)} (last entry {CO.memory_date(market) or '?'}): the phase 2 "
-              "researcher reads it first")
-    if not rows:
+    lines = _past_lines(session, market)
+    for ln in lines:
+        print(ln)
+    if not any(ln.startswith("- ") for ln in lines):
         print(f"No earlier council saw market {market}.")
         return
-    for f in rows:
-        line = (f"- {f.get('session')}: blind {_pct(f.get('q_blind'))} · informed {_pct(f.get('q_informed'))} · "
-                f"market at the reveal {_pct(f.get('p_reveal', f.get('p_mid')))}")
-        print(line + (f" · {f['decision']}" if f.get("decision") else ""))
-        if f.get("correction"):
-            print(f"    correction: {f['correction']}")
-        for path in (C.RAW / str(f.get("session")) / f"phase2-{market}.md", C.RAW / str(f.get("session")) / f"{market}.md"):
-            if path.exists():
-                print(f"    notes: {path.relative_to(C.JOURNAL)}")
+    for f in [f for f in L.forecasts() if str(f.get("market")) == market and f.get("session") != session]:
         deb = C.DEBATES / f"{f.get('session')}.md"
         if deb.exists():
             hits = [ln.strip() for ln in deb.read_text().splitlines() if market in ln]
