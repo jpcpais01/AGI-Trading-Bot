@@ -156,3 +156,9 @@
 - 2026-12-13: **the early record leans Yes.** By-date markets settle Yes as soon as the thing happens and No only at
   the deadline, so the first 25 resolved over-count Yes (the 0-10% bucket: we said 4%, 5 of 8 happened). Read the
   Brier gap with that in mind until the Dec 31 deadlines settle.
+- 2027-01-01: **phase 2 researchers skipped `poly past`.** The p2brief told them to run it, but their rules forbid
+  poly commands, so none read the earlier councils' findings (harmless today: the held markets' deadlines had passed).
+  p2brief now pastes those findings into the brief (PR 117).
+- 2027-01-01: **a misread date nearly moved four numbers.** A "12/7/2026" page stamp (day/month: 12 July) was read as
+  Dec 7 and became a "recent strike on Iran" in round 2; phase 2 caught it from the image path and the weekday. Read a
+  foreign site's numeric date as day/month unless the page says otherwise, and check it against the weekday named.
