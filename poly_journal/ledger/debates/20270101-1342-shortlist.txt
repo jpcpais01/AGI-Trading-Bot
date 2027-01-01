@@ -1,0 +1,17 @@
+SHORTLIST 20270101-1342 · 19 agenda markets: 4 held (review them first), 0 already decided, 4 trade at our blind number, 0 near misses, 11 no trade
+Ranked soonest due first (João, 2026-12-06), the best return per day first within a day; only sides priced 75-95c that our blend rates higher still, in markets due within 30 days: the room ($84.67) holds every trade on the list
+  1. US x Iran effective ceasefire continues through January 2, 2027? (id 8165524, geopolitics)
+     ours 93.0% (seats 3 points apart) · market 81.0% (bid 0.800 / ask 0.820) · blend 88.3% · taker YES 6.28 @ 0.82 · $5.15 · worth $+0.39, 5.38% a day for 1 days
+     linked? Iran (#2, #3, #4): if one piece of news moves them together, size them with --group <topic>
+  2. Israel x Iran ceasefire continues through January 2, 2027? (id 8139997, geopolitics)
+     ours 93.0% (seats 2 points apart) · market 82.5% (bid 0.820 / ask 0.830) · blend 88.8% · taker YES 6.65 @ 0.83 · $5.52 · worth $+0.38, 4.90% a day for 1 days
+     linked? Iran (#1, #3, #4); Israel (#3): if one piece of news moves them together, size them with --group <topic>
+  3. Israel x Iran ceasefire continues through January 3, 2027? (id 8139994, geopolitics)
+     ours 90.0% (seats 3 points apart) · market 77.5% (bid 0.770 / ask 0.780) · blend 84.8% · taker YES 5.13 @ 0.78 · $4.00 · worth $+0.35, 3.59% a day for 2 days
+     linked? Iran (#1, #2, #4); Israel (#2): if one piece of news moves them together, size them with --group <topic>
+  4. US x Iran effective ceasefire continues through January 3, 2027? (id 8165525, geopolitics)
+     ours 90.0% (seats 4 points apart) · market 77.5% (bid 0.770 / ask 0.780) · blend 84.8% · taker YES 5.13 @ 0.78 · $4.00 · worth $+0.35, 3.59% a day for 2 days
+     linked? Iran (#1, #2, #3): if one piece of news moves them together, size them with --group <topic>
+No trade: our side priced outside 75-95c 7, edge under the bar 3, spread too wide 1
+Room: $84.67 cash free · $28.39 deployed of the 100% cap (NAV $113.06) · 4 of 40 positions · the server's 24-hour limit leaves $150.00 · 0 of the server's 10 open-order slots taken
+Synced: no live orders to check
