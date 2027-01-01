@@ -17,9 +17,9 @@ from pathlib import Path
 
 CLOCK = Path(tempfile.gettempdir()) / "poly_session_clock.json"   # outside the repo: survives git checkouts
 STATE = Path("/mnt/project-files/poly-state")                     # every session of the project sees it
-BLIND_CLOSE_MIN = {"DAILY": 75, "EVENT": 15}   # every blind number recorded by then; the reveal follows
-HARD_STOP_MIN = {"DAILY": 180, "EVENT": 60}     # no new market after it: finish the one in hand, write the decision
-LOCK_TTL_MIN = {"DAILY": 200, "EVENT": 50}      # a crashed session's lock lapses on its own
+BLIND_CLOSE_MIN = {"DAILY": 60, "EVENT": 20}   # every table's number on record by then; the reveal follows
+HARD_STOP_MIN = {"DAILY": 150, "EVENT": 50}     # no new market after it: finish the one in hand, write the decision
+LOCK_TTL_MIN = {"DAILY": 170, "EVENT": 60}      # a crashed session's lock lapses on its own
 
 
 def _hms(sec: float) -> str:
@@ -78,7 +78,7 @@ def start(depth: str = "DAILY") -> str:
 
 def lap(depth: str | None = None, stage: str = "") -> str:
     """Where the council stands against its clock. `stage` marks the start of a named stage (scan, research,
-    censors, seats, collect, held, trades): `stop` prints how long each one took."""
+    round1, talk, held, trades): `stop` prints how long each one took."""
     d = _read(CLOCK)
     if not d:
         return "clock: not started (`python -m poly clock start`)"
@@ -90,16 +90,17 @@ def lap(depth: str | None = None, stage: str = "") -> str:
     m = (time.time() - d["start"]) / 60
     close, hard = BLIND_CLOSE_MIN[depth], HARD_STOP_MIN[depth]
     if m >= hard:
-        verdict = ("STOP: past the hard limit. Record the sealed finals you have, reveal, and decide now."
+        verdict = ("STOP: past the hard limit. Put the table's numbers on record, reveal, and decide now."
                    if depth == "EVENT" else
                    "STOP: past the hard limit. No new market: finish the one in hand, then write the decision.")
     elif m >= close:
-        verdict = ("CLOSE: sealed finals now, then the reveal." if depth == "EVENT" else
-                   f"PHASE 2: every blind number should be on record (`poly forecast --collect`); work the shortlist "
-                   f"one market at a time. {hard - m:.0f} min to the hard stop.")
+        verdict = ("CLOSE: the table's numbers on record now (`poly table`), then the reveal." if depth == "EVENT" else
+                   f"PHASE 2: every table's number should be on record (`poly table`); work the shortlist one market "
+                   f"at a time. {hard - m:.0f} min to the hard stop.")
     elif m >= close - 5:
-        verdict = (f"WRAP UP: about {close - m:.0f} min left; drive each market to its sealed finals." if depth == "EVENT"
-                   else f"WRAP UP: about {close - m:.0f} min left in the blind pass: collect the seats' sealed numbers.")
+        verdict = (f"WRAP UP: about {close - m:.0f} min left; ask the table for its last numbers." if depth == "EVENT"
+                   else f"WRAP UP: about {close - m:.0f} min left in the blind pass: close the talk, put every "
+                        "table's number on record.")
     else:
         verdict = (f"GO: {close - m:.0f} min of floor left." if depth == "EVENT" else
                    f"GO: {close - m:.0f} min left in the blind pass.")

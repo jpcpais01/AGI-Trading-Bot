@@ -15,7 +15,8 @@ JOURNAL = Path(os.environ.get("POLY_JOURNAL", ROOT / "poly_journal"))
 NOTES = JOURNAL / "notes"          # theses and our own past estimates, never a market price
 THESES = NOTES / "theses.md"       # one entry per held market: thesis, invalidation, our last number
 STATE = JOURNAL / "state.json"       # mode (paper|live) and the pause switch
-RESEARCH = JOURNAL / "research"    # per session: the blind market sheets and the clean fact cards
+RESEARCH = JOURNAL / "research"    # per session: the blind market sheets, the clean facts, the tables' talk
+MEMORY = JOURNAL / "memory"        # one file a market: what the council knows about it, dated (never a price)
 
 # Sighted: phase 2 only. Nothing in here is read, printed or grepped before the reveal.
 LEDGER = JOURNAL / "ledger"
@@ -158,15 +159,19 @@ COUNTS_SKIP = (r"\b(?:tweets?|truth social posts?|x posts?)\b|\bpost\s+[<>]?\s*\
                r"google (?:year in search|trends)")
 
 # The wide council (João, 2026-12-04: "it should at least investigate deeply 50 or even like 100 markets"). The funnel
-# picks them (Dec 7: it replaced the five scouts and the four queues). 88 markets passed it on Dec 7, 75 of them due on
-# Dec 31 (New York time); new ones arrive a few a day (7 of the 88 were listed that week) and in a wave as each month's
-# end comes inside 30 days. At 50 a day the council reads them all every two days, with no smaller council in front.
-AGENDA_N = 50            # markets researched in depth a day; 100 once a day fits in about three hours
-SEAT_BATCH = 10          # markets per seat instance in the blind pass, so no forecaster juggles 50 at once
-# An EVENT scan (`scan --markets`) leaves this file in research/<session>/; `briefs` then writes the EVENT council's
-# three seats (prompts/poly_council.md, "The EVENT council"), not the daily five
+# picks them; at 50 a day the council reads every survivor within two days, with no smaller council in front.
+AGENDA_N = 50            # markets researched a day
+TABLE_SIZE = 10          # markets a table of three talks through (five tables for 50 markets)
+PER_RESEARCHER = 5       # markets a researcher takes: researchers 2k-1 and 2k cover table k
+TABLE_ROOT = "/tmp/table"  # the members' private folders: /tmp/table/<session>/t<k>/<member>/r<round>.txt
+TALK_SPREAD = 0.10       # members this far apart after round 1: the chair asks the table to settle the market
+# The council's memory (João, 2026-12-31: "when we need to analyze some markets, like you remember the things"): a
+# market seen within MEMORY_FRESH_DAYS is researched for what changed since, at half the searches of a new one
+MEMORY_FRESH_DAYS = 14
+MEMORY_FACTS = 60        # fact lines a memory keeps, newest first
+MEMORY_TALKS = 6         # council entries a memory keeps, newest first
+# An EVENT scan (`scan --markets`) leaves this file in research/<session>/: `brief` then writes the EVENT table
 EVENT_MARKER = "EVENT"
-EVENT_SEATS = ("beat", "rules", "short")
 # A held market joins the daily agenda only when it is due: it moved REVIEW_MOVE since a council last priced it, no
 # council priced it for REVIEW_EVERY_DAYS (counted on UTC dates, so the third daily council after: cli._days_since),
 # it ends within REVIEW_ENDING_DAYS, it is a catalyst trade (its exit plan), or a date on its thesis's `- Next date:`
